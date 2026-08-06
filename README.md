@@ -116,6 +116,11 @@ To enable remote playback:
 
 Your provider decides how identifiers are resolved, how auth works, and where audio comes from. The public client only knows the generic Music API contract.
 
+### Catalog integration
+
+A distributor can provide a separately operated catalog integration. This public
+repository does not include one.
+
 ## Account Integration
 
 Account mode is optional and disabled in public builds by default. The public source leaves every account origin blank, so **Settings -> Integrations** reports that account integration is unavailable until a distributor supplies build-time configuration.
