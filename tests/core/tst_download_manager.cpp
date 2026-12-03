@@ -158,6 +158,7 @@ class DownloadManagerTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void nothingDownloadsByItselfUntilTurnedOn();
     void namesAreMadeSafe();
     void downloadsCompleteWithTheEarlierNames();
     void twoTransfersAtOnce();
@@ -215,6 +216,27 @@ void DownloadManagerTest::removeAllDeletesFilesAndDropsTransfers()
     fixture.fetcher.finish("b");
     QTRY_VERIFY(!QFileInfo::exists(runningPart));
     QVERIFY(fixture.manager.snapshot().jobs.isEmpty());
+}
+
+// Liked and recently played songs download by themselves only once their
+// switch is on: a PC whose settings never named them downloads nothing
+// unasked. A switch the user turned on stays on.
+void DownloadManagerTest::nothingDownloadsByItselfUntilTurnedOn()
+{
+    {
+        Fixture fixture;
+        fixture.manager.initialize();
+        QCOMPARE(fixture.manager.snapshot().autoDownloadLiked, false);
+        QCOMPARE(fixture.manager.snapshot().keepRecentOffline, false);
+    }
+    {
+        Fixture fixture;
+        fixture.settings.setBoolean(lmp::core::settings::keys::AutoDownloadLiked, true);
+        fixture.settings.setBoolean(lmp::core::settings::keys::KeepRecentOffline, true);
+        fixture.manager.initialize();
+        QCOMPARE(fixture.manager.snapshot().autoDownloadLiked, true);
+        QCOMPARE(fixture.manager.snapshot().keepRecentOffline, true);
+    }
 }
 
 void DownloadManagerTest::namesAreMadeSafe()
