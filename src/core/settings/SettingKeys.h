@@ -131,11 +131,11 @@ inline constexpr QLatin1StringView PendingAccountCleanupOwnerId{"PendingAccountC
 inline constexpr QLatin1StringView DownloadFolder{"DownloadFolder"};
 // bool, default true. Avoid metered networks.
 inline constexpr QLatin1StringView DownloadOnlyOnWifi{"DownloadOnlyOnWifi"};
-// bool, default true.
+// bool, default false. Download songs when they are liked.
 inline constexpr QLatin1StringView AutoDownloadLiked{"AutoDownloadLiked"};
 // bool, default false.
 inline constexpr QLatin1StringView DownloadOnBattery{"DownloadOnBattery"};
-// bool, default true. Download recently played songs.
+// bool, default false. Download recently played songs.
 inline constexpr QLatin1StringView KeepRecentOffline{"KeepRecentOffline"};
 
 // number in dB, default 0. "EqBand0" to "EqBand9".
