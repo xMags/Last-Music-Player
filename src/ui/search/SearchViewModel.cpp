@@ -297,7 +297,7 @@ void SearchViewModel::apply(quint64 generation, const QString& query, SearchHits
         m_topSong = song;
         m_topTitle = core::displayTitle(song.title);
         m_topPill = tr("Song");
-        m_topDetail = QStringList{song.artist, song.durationText}.join(QStringLiteral(" · "));
+        m_topDetail = song.artist;
         m_topArtworkUrl = CoverSource::forLibraryTrack(song).displayUrl();
         m_topArtworkId = CoverSource::placeholderIdFor(song);
     }
@@ -354,7 +354,7 @@ void SearchViewModel::applyOnline(quint64 generation, const QString& query, cons
         m_topSong = song;
         m_topTitle = core::displayTitle(song.title);
         m_topPill = tr("Song");
-        m_topDetail = QStringList{song.artist, song.durationText}.join(QStringLiteral(" · "));
+        m_topDetail = song.artist;
         m_topArtworkUrl = CoverSource::forTrack(song).displayUrl();
         m_topArtworkId = CoverSource::placeholderIdFor(song);
     } else if (found.topItem) {

@@ -122,16 +122,6 @@ QVariantList Theme::shadowShelfArrow() const
     return shadowLayers({{0, 2, 12, 0, black(0.22f)}});
 }
 
-QVariantList Theme::shadowSearchTopArt() const
-{
-    return shadowLayers({{0, 10, 28, 0, black(0.35f)}});
-}
-
-QVariantList Theme::shadowSearchTopPlay() const
-{
-    return shadowLayers({{0, 8, 22, 0, black(0.40f)}});
-}
-
 QVariantList Theme::shadowCategoryCover() const
 {
     return shadowLayers({{0, 6, 18, 0, black(0.28f)}});

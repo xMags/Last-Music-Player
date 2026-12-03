@@ -144,6 +144,7 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont searchTopKind READ searchTopKind CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSearchCategory READ lineHeightSearchCategory CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSearchTopTitle READ lineHeightSearchTopTitle CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightSearchTopKind READ lineHeightSearchTopKind CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightHeroTitle READ lineHeightHeroTitle CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightMixBlurb READ lineHeightMixBlurb CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightCollectionTitle READ lineHeightCollectionTitle CONSTANT FINAL)
@@ -341,6 +342,7 @@ public:
     [[nodiscard]] QFont searchTopKind() const { return m_text.searchTopKind.font; }
     [[nodiscard]] qreal lineHeightSearchCategory() const { return m_text.searchCategory.lineHeight; }
     [[nodiscard]] qreal lineHeightSearchTopTitle() const { return m_text.searchTopTitle.lineHeight; }
+    [[nodiscard]] qreal lineHeightSearchTopKind() const { return m_text.searchTopKind.lineHeight; }
     [[nodiscard]] qreal lineHeightHeroTitle() const { return m_text.heroTitle.lineHeight; }
     [[nodiscard]] qreal lineHeightMixBlurb() const { return m_text.mixBlurb.lineHeight; }
     [[nodiscard]] qreal lineHeightCollectionTitle() const { return m_text.collectionTitle.lineHeight; }
