@@ -149,9 +149,11 @@ void DownloadManager::initialize()
     const QString configured = m_deps.settings.string(keys::DownloadFolder, QString());
     m_root = configured.isEmpty() ? m_deps.defaultFolder : configured;
     m_avoidMetered = m_deps.settings.boolean(keys::DownloadOnlyOnWifi, true);
-    m_autoLiked = m_deps.settings.boolean(keys::AutoDownloadLiked, true);
+    // Nothing downloads by itself until the user asks: liked and recently
+    // played songs are kept only once their switch is turned on in Settings.
+    m_autoLiked = m_deps.settings.boolean(keys::AutoDownloadLiked, false);
     m_onBattery = m_deps.settings.boolean(keys::DownloadOnBattery, false);
-    m_keepRecent = m_deps.settings.boolean(keys::KeepRecentOffline, true);
+    m_keepRecent = m_deps.settings.boolean(keys::KeepRecentOffline, false);
     load();
     QDir().mkpath(m_root);
     requeueMissingFiles();
