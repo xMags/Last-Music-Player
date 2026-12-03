@@ -4,25 +4,36 @@ import LastMusicPlayer
 
 // The search box (.search-bar, styles.css 431-473): a 44px rounded field with
 // a search icon, the field and the keyboard shortcut chip. The border turns
-// accent while the field has focus. (The reference's clear button is a phone
-// control.)
+// accent while the field has focus. With text in it, an × clears it all at
+// once and stands where the shortcut chip was.
 //
 // `queryEdited` fires on every change. `queryCommitted` fires once typing has
 // paused for Motion.searchCommitDelay, or at once on Enter; `submitted` only
 // on Enter. Deciding what a query is worth searching for is the caller's job.
+//
+// With `clickOpens` a click does not put the caret here: the box only emits
+// `clicked`, for a box that stands in for a search held elsewhere (Home's
+// box, which opens Browse). Keyboard focus and typing still work.
 FocusScope {
     id: root
 
     property alias text: input.text
     property string placeholderText: ""
     property string shortcutHint: ""
+    property bool clickOpens: false
 
     signal queryEdited(string text)
+    signal clicked()
     signal queryCommitted(string text)
     signal submitted(string text)
 
+    // Empties the field and says so, as typing it away would, then leaves
+    // the caret in it.
     function clear() {
+        commitTimer.stop()
         input.clear()
+        root.queryEdited("")
+        root.queryCommitted("")
         input.forceActiveFocus()
     }
 
@@ -115,9 +126,21 @@ FocusScope {
             }
         }
 
+        IconButton {
+            objectName: "clearButton"
+            visible: input.text.length > 0
+            implicitWidth: 28
+            implicitHeight: 28
+            iconName: "close"
+            iconSize: 14
+            focusPolicy: Qt.NoFocus
+            Accessible.name: qsTr("Clear search")
+            onClicked: root.clear()
+        }
+
         // .kbd-chip: 24px high, padding 0 8px.
         Rectangle {
-            visible: root.shortcutHint !== ""
+            visible: root.shortcutHint !== "" && input.text.length === 0
             implicitWidth: hint.implicitWidth + 16
             implicitHeight: 24
             radius: Theme.radiusSm
@@ -134,5 +157,14 @@ FocusScope {
                 color: Theme.fgTertiary
             }
         }
+    }
+
+    // Above the field, so the field never takes the press (a TapHandler
+    // around it never sees one: TextInput accepts it first).
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.clickOpens
+        cursorShape: Qt.IBeamCursor
+        onClicked: root.clicked()
     }
 }
