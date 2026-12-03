@@ -154,6 +154,8 @@ private slots:
     void seekThenPlayFinishesFromThere();
     void supersededLoadIsNotReported();
     void unsupportedAddressFails();
+    void filesWithAnyNameOpen_data();
+    void filesWithAnyNameOpen();
 
 private:
     QTemporaryDir m_folder;
@@ -296,6 +298,38 @@ void WindowsAudioPlayerTest::unsupportedAddressFails()
     player.play();
     player.seek(0.2);
     QCOMPARE(log.events.size(), before);
+}
+
+void WindowsAudioPlayerTest::filesWithAnyNameOpen_data()
+{
+    QTest::addColumn<QString>("name");
+    // A downloaded song's title, a library file named in Hindi, and the two
+    // characters a file address must still encode.
+    QTest::newRow("curly apostrophe") << QStringLiteral("Let’s Go! (x).wav");
+    QTest::newRow("Devanagari") << QStringLiteral("तुम ही हो.wav");
+    QTest::newRow("hash and percent") << QStringLiteral("Track #1 100% done.wav");
+    QTest::newRow("escape-like text") << QStringLiteral("a%20b.wav");
+}
+
+// A file opens whatever its name holds (the player was handed percent-encoded
+// UTF-8, which it read as missing files: 0x80070002).
+void WindowsAudioPlayerTest::filesWithAnyNameOpen()
+{
+    QFETCH(QString, name);
+    const QString path = m_folder.filePath(name);
+    QFile::remove(path);
+    QVERIFY(QFile::copy(m_silence.toLocalFile(), path));
+
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    const quint64 id = player.open(QUrl::fromLocalFile(path), false, 0.0);
+    QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Paused) || log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QVERIFY2(!log.error(id), qPrintable(name));
+    QCOMPARE(log.states(id), (QList<State>{State::Loading, State::Paused}));
 }
 
 QTEST_GUILESS_MAIN(WindowsAudioPlayerTest)
