@@ -4,6 +4,7 @@
 
 #include "platform/windows/WindowsAudioPlayerNative.h"
 
+#include <QDir>
 #include <QLatin1StringView>
 #include <QMetaObject>
 #include <QUrl>
@@ -133,11 +134,21 @@ std::optional<QString> playerAddress(const QUrl& source)
         return std::nullopt;
     }
     if (source.isLocalFile()) {
-        const QString path = source.toLocalFile();
+        const QString path = QDir::fromNativeSeparators(source.toLocalFile());
         if (path.isEmpty()) {
             return std::nullopt;
         }
-        return QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
+        // The player reads a percent-encoded file address byte by byte, not as
+        // UTF-8: "Let%E2%80%99s" names a file that does not exist
+        // (0x80070002), so any name with a character outside ASCII failed.
+        // It takes the characters as they are; only "%" and "#" are encoded,
+        // which it would otherwise read as an escape and as a fragment.
+        QString escaped = path;
+        escaped.replace(QLatin1Char('%'), QLatin1StringView("%25"));
+        escaped.replace(QLatin1Char('#'), QLatin1StringView("%23"));
+        // A share path ("//server/share/...") names its host after "file:".
+        return escaped.startsWith(QLatin1StringView("//")) ? QStringLiteral("file:") + escaped
+                                                            : QStringLiteral("file:///") + escaped;
     }
     const QString scheme = source.scheme().toLower();
     if ((scheme != u"http" && scheme != u"https") || source.host().isEmpty()) {
