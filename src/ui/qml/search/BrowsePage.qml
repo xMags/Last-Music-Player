@@ -204,15 +204,16 @@ Item {
             visible: App.search.state === "results"
             spacing: 26
 
-            // grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr); gap 24px.
+            // grid-template-columns: auto minmax(0, 1fr); gap 32px. The top
+            // result keeps its own width; the songs take the rest.
             Row {
                 id: topRow
 
                 readonly property bool hasTop: App.search.topKind !== ""
-                readonly property real topWidth: hasTop ? Math.max(260, (width - 24) * 2 / 5) : 0
+                readonly property real topWidth: hasTop ? topCard.implicitWidth : 0
 
                 width: parent.width
-                spacing: hasTop ? 24 : 0
+                spacing: hasTop ? 32 : 0
                 visible: App.search.topSongs.count > 0 || hasTop
 
                 Column {
@@ -224,9 +225,12 @@ Item {
                         text: qsTr("TOP RESULT")
                     }
 
+                    // Both columns end on the same line, whichever is taller.
                     SearchTopCard {
+                        id: topCard
+
                         width: parent.width
-                        height: Math.max(188, topSongs.height)
+                        height: Math.max(implicitHeight, topSongs.height)
                         onClicked: App.search.openTop()
                     }
                 }
