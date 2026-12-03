@@ -74,8 +74,8 @@ class SearchViewModel : public QObject {
     // The top result: "song", "artist", "album" or "" (none).
     Q_PROPERTY(QString topKind READ topKind NOTIFY resultsChanged FINAL)
     Q_PROPERTY(QString topTitle READ topTitle NOTIFY resultsChanged FINAL)
-    // The top result's kind pill ("Song", "Artist", "Album", "Single", ...)
-    // and what follows it ("Pritam · 3:45").
+    // What the top result is ("Song", "Artist", "Album", "Single", ...) and
+    // who made it ("Pritam"); the card joins them into one line.
     Q_PROPERTY(QString topPill READ topPill NOTIFY resultsChanged FINAL)
     Q_PROPERTY(QString topDetail READ topDetail NOTIFY resultsChanged FINAL)
     // A song top result's like button.
