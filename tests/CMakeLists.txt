@@ -701,6 +701,10 @@ lmp_add_test(tst_wheel_scroll
     SOURCES ui/tst_wheel_scroll.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_search_field
+    SOURCES ui/tst_search_field.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 # A manual check, built but not registered with CTest: see tests/manual/userdata_probe.cpp.
 qt_add_executable(userdata_probe manual/userdata_probe.cpp)
 target_link_libraries(userdata_probe PRIVATE lmp_core)

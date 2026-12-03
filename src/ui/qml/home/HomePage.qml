@@ -55,10 +55,8 @@ Item {
                     page.openBrowse(query)
             }
             onSubmitted: query => page.openBrowse(query)
-
-            TapHandler {
-                onTapped: page.openBrowse(homeSearch.text)
-            }
+            clickOpens: true
+            onClicked: page.openBrowse(homeSearch.text)
         }
 
         Item { width: 1; height: 28 }
