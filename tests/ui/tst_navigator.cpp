@@ -1,3 +1,4 @@
+#include <QList>
 #include <QObject>
 #include <QPointer>
 #include <QSignalSpy>
@@ -23,6 +24,7 @@ private slots:
     void pushAndBack();
     void replaceKeepsDepth();
     void scrollOffsetIsKeptPerEntry();
+    void leavingComesWhileTheEntryIsStillCurrent();
     void theReturnOffsetOutlivesAReload();
     void pageViewModelBelongsToItsEntry();
     void openViewOnlyOpensMainViews();
@@ -89,6 +91,42 @@ void NavigatorTest::scrollOffsetIsKeptPerEntry()
     navigator.back();
     QCOMPARE(navigator.currentScrollOffset(), 120.0);
     navigator.setCurrentScrollOffset(-5);
+    QCOMPARE(navigator.currentScrollOffset(), 0.0);
+}
+
+void NavigatorTest::leavingComesWhileTheEntryIsStillCurrent()
+{
+    Navigator navigator;
+    // The page on screen records its place as it is left, like ScrollMemory.
+    QList<Route::Kind> left;
+    qreal place = 0;
+    QObject::connect(&navigator, &Navigator::leaving, &navigator, [&navigator, &left, &place]() {
+        left.append(navigator.current().kind());
+        navigator.setCurrentScrollOffset(place);
+    });
+    place = 120;
+    navigator.push(Route(Route::Kind::Library));
+    // A move after the route changed belongs to the new entry.
+    QCOMPARE(navigator.currentScrollOffset(), 0.0);
+    place = 640;
+    navigator.push(Route(Route::Kind::Collection, {{QStringLiteral("key"), QStringLiteral("a")}}));
+    place = 900;
+    navigator.replace(Route(Route::Kind::Collection, {{QStringLiteral("key"), QStringLiteral("b")}}));
+    place = 50;
+    navigator.back();
+    QCOMPARE(navigator.returnScrollOffset(), 640.0);
+    navigator.back();
+    QCOMPARE(navigator.returnScrollOffset(), 120.0);
+    navigator.back(); // the first page: nothing is left
+    QCOMPARE(left, (QList<Route::Kind>{Route::Kind::Home, Route::Kind::Library, Route::Kind::Collection,
+                                       Route::Kind::Collection, Route::Kind::Library}));
+
+    place = 75;
+    navigator.push(Route(Route::Kind::CatalogDetail));
+    navigator.startOver(); // a page that gives way to Home is left too
+    QCOMPARE(left.size(), 7);
+    QCOMPARE(left.constLast(), Route::Kind::CatalogDetail);
+    QCOMPARE(navigator.current().kind(), Route::Kind::Home);
     QCOMPARE(navigator.currentScrollOffset(), 0.0);
 }
 
