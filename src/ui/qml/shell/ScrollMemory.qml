@@ -1,8 +1,9 @@
 import QtQuick
 import LastMusicPlayer
 
-// Keeps how far a page's own list is scrolled in its history entry and,
-// when the page is returned to with Back, scrolls the list there again.
+// Keeps how far a page's own list is scrolled in its history entry when the
+// page is left and, when the page is returned to with Back, scrolls the
+// list there again.
 // For pages that scroll themselves (PageHost.scrollsItself), whose list the
 // content scroller cannot see. The offset is measured from the top of the
 // list's header, so a header of any height restores to the same place.
@@ -47,12 +48,16 @@ Item {
         }
     }
 
+    // The place is kept once, as the page is left (not on every move): a
+    // list on its way out still moves, and by then the history's current
+    // entry is the next page's.
     Connections {
-        target: memory.target
+        target: App.navigator
 
-        function onContentYChanged() {
+        function onLeaving() {
             const view = memory.target
-            App.navigator.setCurrentScrollOffset(view.contentY - view.originY + view.topMargin)
+            if (view !== null)
+                App.navigator.setCurrentScrollOffset(view.contentY - view.originY + view.topMargin)
         }
     }
 }
