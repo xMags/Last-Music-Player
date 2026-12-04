@@ -36,6 +36,7 @@ QObject* Navigator::currentPage() const
 
 void Navigator::push(const Route& route)
 {
+    emit leaving();
     m_entries.append(Entry{route, 0, {}});
     m_returning = false;
     emit currentChanged();
@@ -44,6 +45,7 @@ void Navigator::push(const Route& route)
 
 void Navigator::replace(const Route& route)
 {
+    emit leaving();
     Entry& entry = m_entries.last();
     releasePage(entry);
     entry = Entry{route, 0, {}};
@@ -57,6 +59,7 @@ void Navigator::back()
     if (!canGoBack()) {
         return;
     }
+    emit leaving();
     releasePage(m_entries.last());
     m_entries.removeLast();
     m_returning = true;
@@ -80,6 +83,11 @@ void Navigator::startOver()
     const bool keepCurrent = current().isMainView();
     if (keepCurrent && m_entries.size() == 1) {
         return;
+    }
+    if (!keepCurrent) {
+        // Nothing returns to the entries let go here, but every change of
+        // page tells the page it is left, while its entry still exists.
+        emit leaving();
     }
     const qsizetype kept = keepCurrent ? m_entries.size() - 1 : m_entries.size();
     for (qsizetype index = 0; index < kept; ++index) {
@@ -119,6 +127,9 @@ void Navigator::setCurrentFocus(const QString& name, int index)
 
 void Navigator::setCurrentScrollOffset(qreal offset)
 {
+    if (m_entries.isEmpty()) {
+        return;
+    }
     m_entries.last().scrollOffset = qMax<qreal>(0, offset);
 }
 

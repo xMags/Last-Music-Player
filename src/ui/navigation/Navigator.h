@@ -72,7 +72,8 @@ public:
     // Back to this entry brings it back; the page is not shown again.
     Q_INVOKABLE void setCurrentParam(const QString& name, const QString& value);
 
-    // The current page reports how far it is scrolled, so the entry can keep it.
+    // The current page reports how far it is scrolled, so the entry can keep
+    // it. Called from `leaving`, while the entry is still the page's own.
     Q_INVOKABLE void setCurrentScrollOffset(qreal offset);
     Q_INVOKABLE void setCurrentFocus(const QString& name, int index);
     // Hands the current page's view model to its entry, which owns it from
@@ -83,6 +84,11 @@ public:
     [[nodiscard]] static QString titleFor(Route::Kind kind);
 
 signals:
+    // The current page is about to be left (push, replace, Back, starting
+    // over): it records its scroll place now. Afterwards a page on its way
+    // out may still move (its list shrinks or resets), and recording then
+    // would write into the next entry.
+    void leaving();
     void currentChanged();
     void currentPageChanged();
     // The number of pages in the history changed (canGoBack may differ).

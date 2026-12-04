@@ -80,6 +80,14 @@ Item {
     Connections {
         target: App.navigator
 
+        // The history entry keeps how far its page is scrolled, read as the
+        // page is left: once the route has changed, a move of the scroller
+        // (the next page taking its height) is no longer this entry's.
+        function onLeaving() {
+            if (!scroller.pageScrollsItself)
+                App.navigator.setCurrentScrollOffset(scroller.contentY)
+        }
+
         function onCurrentChanged() {
             host.showCurrent()
         }
@@ -98,12 +106,6 @@ Item {
         contentHeight: page.height
         interactive: !pageScrollsItself
         boundsBehavior: Flickable.StopAtBounds
-
-        // The history entry keeps how far its page is scrolled.
-        onContentYChanged: {
-            if (!pageScrollsItself)
-                App.navigator.setCurrentScrollOffset(contentY)
-        }
 
         AppScrollBar.vertical: AppScrollBar {
             visible: !scroller.pageScrollsItself && size < 1
