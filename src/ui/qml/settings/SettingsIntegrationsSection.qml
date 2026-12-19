@@ -62,8 +62,9 @@ Column {
         }
 
 
+        // Only where this PC can cast (not in Offline or API key mode).
         SettingsSwitchRow {
-            shown: section.discordOn
+            shown: section.discordOn && App.capabilities.castToDevices
             title: qsTr("Show Cast device")
             description: App.settings.discordShowCastDevice ? qsTr("Adds the speaker or TV you are casting to")
                                                             : qsTr("Casting looks the same as playing here")

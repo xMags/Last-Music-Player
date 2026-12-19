@@ -227,7 +227,8 @@ Item {
 
                 width: groups.width
                 opacity: libraryInView.inView ? 1 : 0
-                title: qsTr("Library and downloads")
+                // Downloads only where songs can be downloaded (not in Offline mode).
+                title: App.capabilities.downloadSongs ? qsTr("Library and downloads") : qsTr("Library")
 
                 SettingsLibraryCard {
                     width: parent.width
