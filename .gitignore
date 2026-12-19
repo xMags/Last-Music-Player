@@ -8,6 +8,9 @@ installer/Output/
 
 # Visual Studio state
 .vs/
+# The solution tools\vs.ps1 writes; it opens the projects in .build\vs.
+/LastMusicPlayer.sln
+/LastMusicPlayer.slnx
 *.user
 *.VC.db
 *.VC.opendb
