@@ -19,8 +19,8 @@ constexpr int CurveRendering = 2;
 
 } // namespace
 
-// AppText draws small text with the system rasteriser, and text from 15px
-// up, or semibold and heavier from 13px up, from its outlines.
+// AppText draws text below 20px with the system rasteriser, whatever its
+// weight, and text from 20px up from its outlines.
 class AppTextTest : public QObject {
     Q_OBJECT
 
@@ -32,14 +32,14 @@ private slots:
         QTest::newRow("description 12px") << QStringLiteral("font.pixelSize: 12") << NativeRendering;
         QTest::newRow("body 14px") << QStringLiteral("font.pixelSize: 14") << NativeRendering;
         QTest::newRow("bold label 11px") << QStringLiteral("font.pixelSize: 11; font.weight: Font.Bold") << NativeRendering;
-        QTest::newRow("semibold 12px") << QStringLiteral("font.pixelSize: 12; font.weight: Font.DemiBold") << NativeRendering;
-        QTest::newRow("semibold 13px") << QStringLiteral("font.pixelSize: 13; font.weight: Font.DemiBold") << CurveRendering;
-        QTest::newRow("song title 14px") << QStringLiteral("font.pixelSize: 14; font.weight: Font.DemiBold") << CurveRendering;
-        QTest::newRow("medium 14px") << QStringLiteral("font.pixelSize: 14; font.weight: Font.Medium") << NativeRendering;
-        QTest::newRow("regular 15px") << QStringLiteral("font.pixelSize: 15") << CurveRendering;
+        QTest::newRow("song title 14px") << QStringLiteral("font.pixelSize: 14; font.weight: Font.DemiBold") << NativeRendering;
+        QTest::newRow("regular 15px") << QStringLiteral("font.pixelSize: 15") << NativeRendering;
+        QTest::newRow("bold 19px") << QStringLiteral("font.pixelSize: 19; font.weight: Font.Bold") << NativeRendering;
+        QTest::newRow("regular 20px") << QStringLiteral("font.pixelSize: 20") << CurveRendering;
+        QTest::newRow("bold 24px") << QStringLiteral("font.pixelSize: 24; font.weight: Font.Bold") << CurveRendering;
         QTest::newRow("greeting 44px") << QStringLiteral("font.pixelSize: 44") << CurveRendering;
-        QTest::newRow("in points, 16px") << QStringLiteral("font.pointSize: 12") << CurveRendering;
-        QTest::newRow("in points, 12px") << QStringLiteral("font.pointSize: 9") << NativeRendering;
+        QTest::newRow("in points, 16px") << QStringLiteral("font.pointSize: 12") << NativeRendering;
+        QTest::newRow("in points, 20px") << QStringLiteral("font.pointSize: 15") << CurveRendering;
     }
 
     void renderTypeFollowsTheSize()

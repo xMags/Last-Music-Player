@@ -34,13 +34,12 @@ int main(int argc, char* argv[])
 
     lmp::app::CompositionRoot root;
 
-    // Text drawn by Windows' own rasteriser (DirectWrite, ClearType), hinted
-    // to the pixel grid as in other Windows apps. The alternatives each fell
-    // short at 125% and 150%: distance fields and outline (curve) rendering
-    // look soft, FreeType drew thin, pale strokes, and grey DirectWrite
-    // glyphs (a styled Text) came out heavy and crowded in bold. Large text
-    // is drawn from its outlines instead (AppText.qml). Must be set before
-    // any window or text item exists.
+    // Text drawn by Windows' own rasteriser (DirectWrite), hinted to the
+    // pixel grid as in other Windows apps. The Qt kit's text fixes render it
+    // in grayscale with DirectWrite's contrast and gamma correction (stock Qt
+    // falls back to ClearType here). Distance fields, Qt's default, read soft
+    // at 125% and 150%. Large text is drawn from its outlines instead
+    // (AppText.qml). Must be set before any window or text item exists.
     QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
     // A see-through surface when Settings asks for Mica or Acrylic. Before
     // the window exists.
