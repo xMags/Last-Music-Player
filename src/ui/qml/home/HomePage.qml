@@ -48,7 +48,9 @@ Item {
 
             width: Math.min(implicitWidth, parent.width)
             anchors.horizontalCenter: parent.horizontalCenter
-            placeholderText: qsTr("Search songs, artists, albums, links…")
+            // Links only lead somewhere where they can be imported (not in Offline mode).
+            placeholderText: App.capabilities.importFromLink ? qsTr("Search songs, artists, albums, links…")
+                                                             : qsTr("Search songs, artists, albums…")
             shortcutHint: qsTr("Ctrl + K")
             onQueryEdited: query => {
                 if (query !== "")
