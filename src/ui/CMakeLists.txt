@@ -525,3 +525,5 @@ if(MSVC)
             PROPERTIES COMPILE_OPTIONS /wd4702)
     endforeach()
 endif()
+
+lmp_group_sources_by_folder(lmp_ui)

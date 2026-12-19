@@ -22,6 +22,7 @@ endif()
 
 include(CompilerWarnings)
 include(PrivateConfig)
+include(SourceGroups)
 
 add_subdirectory(third_party/sqlite)
 add_subdirectory(third_party/taglib)
