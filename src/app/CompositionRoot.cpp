@@ -456,7 +456,8 @@ CompositionRoot::CompositionRoot()
                        words.synced = kept->syncedLyrics;
                        return words;
                    });
-               })
+               },
+               [this]() { return m_mode.mode() != core::mode::SourceMode::LocalOnly; })
     , m_offlineArtistPhotos(m_catalog, m_paths.pictureCacheFolder() + QStringLiteral("/artist-photos.json"))
     , m_offline({.downloads = m_downloads,
                  .actions = m_trackActions,

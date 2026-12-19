@@ -35,7 +35,7 @@ class LyricsViewModel : public QObject {
 
     // "idle" (nothing plays), "loading", "synced", "plain", "instrumental",
     // "missing" (no lyrics found), "failed", "unavailable" (no account or
-    // key to ask with).
+    // key to ask with, in a source that would ask online).
     Q_PROPERTY(QString state READ state NOTIFY changed FINAL)
     Q_PROPERTY(QStringList lines READ lines NOTIFY changed FINAL)
     Q_PROPERTY(QString plain READ plain NOTIFY changed FINAL)
@@ -52,10 +52,16 @@ public:
     // GUI thread; empty when it has none.
     using SavedLyrics = std::function<QFuture<std::optional<core::lyrics::LyricsResult>>(const core::Track&)>;
 
+    // Whether the music source fetches lyrics online once it has an account
+    // or key. False in Offline mode, where a song's only lyrics are the ones
+    // saved with it: a song without them is "missing", not "unavailable".
+    using FetchesOnline = std::function<bool()>;
+
     // Both outlive the view model. Saved lyrics, when given, come first:
-    // they need no network and show in Offline mode too.
+    // they need no network and show in Offline mode too. Without
+    // `fetchesOnline` the source is taken to fetch online.
     LyricsViewModel(core::PlayerController& player, core::lyrics::LyricsService& lyrics, SavedLyrics saved = {},
-                    QObject* parent = nullptr);
+                    FetchesOnline fetchesOnline = {}, QObject* parent = nullptr);
 
     [[nodiscard]] QString state() const { return m_state; }
     [[nodiscard]] QStringList lines() const;
@@ -77,12 +83,16 @@ private:
     void load();
     void loadOnline(const core::Track& track, std::uint64_t request, const QString& key);
     void show(const core::lyrics::LyricsResult& result);
+    // Nothing can be asked for: "unavailable", or "missing" in a source that
+    // never asks online.
+    void showNothingToAsk();
     void followPosition();
     void setState(const QString& state);
 
     core::PlayerController& m_player;
     core::lyrics::LyricsService& m_lyrics;
     SavedLyrics m_saved;
+    FetchesOnline m_fetchesOnline;
     QTimer m_debounce;
     std::uint64_t m_request = 0;
     // The song shown, by its lyrics key; and the one whose request failed.

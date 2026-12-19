@@ -11,11 +11,12 @@ namespace lmp::ui {
 namespace lyrics = core::lyrics;
 
 LyricsViewModel::LyricsViewModel(core::PlayerController& player, lyrics::LyricsService& service, SavedLyrics saved,
-                                 QObject* parent)
+                                 FetchesOnline fetchesOnline, QObject* parent)
     : QObject(parent)
     , m_player(player)
     , m_lyrics(service)
     , m_saved(std::move(saved))
+    , m_fetchesOnline(std::move(fetchesOnline))
 {
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(DebounceMs);
@@ -57,7 +58,7 @@ void LyricsViewModel::onTrackChanged()
     m_songTitle = core::displayTitle(track->title);
     m_result = {};
     if (!m_lyrics.available() && !m_saved) {
-        setState(QStringLiteral("unavailable"));
+        showNothingToAsk();
         return;
     }
     if (key == m_failedKey) {
@@ -96,7 +97,7 @@ void LyricsViewModel::load()
 void LyricsViewModel::loadOnline(const core::Track& track, std::uint64_t request, const QString& key)
 {
     if (!m_lyrics.available()) {
-        setState(QStringLiteral("unavailable"));
+        showNothingToAsk();
         return;
     }
     m_lyrics.lyricsFor(track).then(this, [this, request, key](const core::Result<lyrics::LyricsResult>& answer) {
@@ -129,6 +130,12 @@ void LyricsViewModel::show(const lyrics::LyricsResult& result)
         return;
     }
     setState(result.instrumental ? QStringLiteral("instrumental") : QStringLiteral("missing"));
+}
+
+void LyricsViewModel::showNothingToAsk()
+{
+    const bool asksOnline = !m_fetchesOnline || m_fetchesOnline();
+    setState(asksOnline ? QStringLiteral("unavailable") : QStringLiteral("missing"));
 }
 
 void LyricsViewModel::followPosition()

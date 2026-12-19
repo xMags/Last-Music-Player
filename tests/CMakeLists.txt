@@ -81,6 +81,10 @@ lmp_add_test(tst_fullscreen_player_view_model
     SOURCES ui/tst_fullscreen_player_view_model.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_ui)
 
+lmp_add_test(tst_lyrics_view_model
+    SOURCES ui/tst_lyrics_view_model.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_ui)
+
 lmp_add_test(tst_queue_list_model
     SOURCES ui/tst_queue_list_model.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_ui)
