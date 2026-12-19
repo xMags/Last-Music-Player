@@ -76,9 +76,21 @@ GlassSurface {
                 : App.cast.active ? qsTr("Casting to %1").arg(App.cast.deviceName)
                 : qsTr("Connect to a device")
 
+            // Offered where this PC can cast (Account mode), and while music
+            // is cast or plays on another device, so it can be brought back.
+            // Offline and API key modes can do neither, so their panel would
+            // hold only this PC.
+            readonly property bool offered: App.capabilities.castToDevices || App.cast.active || App.playerBar.remote
+
+            // An open panel closes with the button (the source changed).
+            onOfferedChanged: {
+                if (!offered)
+                    App.layout.closeConnect()
+            }
+
             // Always the 18px filled devices glyph (a laptop and a phone, the
-            // web player bar's materialIcon("devices")), always offered
-            // (casting from this PC is always possible).
+            // web player bar's materialIcon("devices")).
+            visible: offered
             iconName: "solid-devices"
             iconSize: 18
             active: App.cast.active || App.playerBar.remote || App.layout.connectOpen
