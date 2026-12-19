@@ -5,7 +5,8 @@ function(lmp_add_test name)
     qt_add_executable(${name} ${ARG_SOURCES})
     target_link_libraries(${name} PRIVATE Qt6::Test ${ARG_LIBS})
     set_target_properties(${name} PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
+        FOLDER "tests")
     lmp_enable_strict_warnings(${name})
     # Every test links the static core and UI libraries, so a full Debug PDB
     # copies their whole debug info into each test (about 1 GB per test).
@@ -712,5 +713,7 @@ lmp_add_test(tst_search_field
 # A manual check, built but not registered with CTest: see tests/manual/userdata_probe.cpp.
 qt_add_executable(userdata_probe manual/userdata_probe.cpp)
 target_link_libraries(userdata_probe PRIVATE lmp_core)
-set_target_properties(userdata_probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
+set_target_properties(userdata_probe PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
+    FOLDER "tests")
 lmp_enable_strict_warnings(userdata_probe)

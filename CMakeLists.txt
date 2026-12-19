@@ -33,5 +33,20 @@ add_subdirectory(src/app)
 # In the Visual Studio solution (tools\vs.ps1), F5 builds and starts the app.
 set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT lmp_app)
 
+# Puts the helper targets Qt generates for the QML module under Qt's own
+# folder in the solution, leaving the app and its libraries at the top. Some
+# of them are created only when Qt finalizes the project, hence the deferral.
+function(lmp_group_qt_helper_targets)
+    foreach(dir IN ITEMS "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/ui")
+        get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
+        foreach(target IN LISTS targets)
+            if(target MATCHES "^(all_aotstats|generate_qmlls_build_ini_file|lmp_ui_resources_[0-9]+|lmp_uiplugin_init)$")
+                set_property(TARGET ${target} PROPERTY FOLDER "QtInternalTargets")
+            endif()
+        endforeach()
+    endforeach()
+endfunction()
+cmake_language(DEFER CALL lmp_group_qt_helper_targets)
+
 enable_testing()
 add_subdirectory(tests)
