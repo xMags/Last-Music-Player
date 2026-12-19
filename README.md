@@ -99,7 +99,7 @@ To work in Visual Studio, generate a solution and open it:
 .\tools\vs.ps1                       # writes LastMusicPlayer.slnx at the repository root and opens it
 ```
 
-Pick Debug or Release and press F5 to build and start the app. The solution is generated for your PC (git ignores it) and its projects live in `.build\vs`. It picks up changes to `CMakeLists.txt` files by itself; run the script again after adding or renaming a target, such as a new test, or after switching Qt kits.
+Pick Debug or Release and press F5 to build and start the app. Each project shows its files in their folders. The solution is generated for your PC (git ignores it); its projects and their build files live outside the repository, in `%LOCALAPPDATA%\LastMusicPlayer-build`. It picks up changes to `CMakeLists.txt` files by itself; run the script again after adding or renaming a target, such as a new test, or after switching Qt kits.
 
 The project is a CMake project (`CMakePresets.json`, preset `windows`), so any IDE with CMake support can also open the folder directly.
 
