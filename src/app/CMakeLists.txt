@@ -37,3 +37,5 @@ target_link_libraries(lmp_app
     PRIVATE lmp_core lmp_platform_windows lmp_ui lmp_uiplugin Qt6::Gui Qt6::Qml Qt6::Quick)
 
 lmp_enable_warnings(lmp_app)
+
+lmp_group_sources_by_folder(lmp_app)

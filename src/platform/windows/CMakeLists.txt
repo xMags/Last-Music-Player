@@ -53,3 +53,5 @@ target_compile_definitions(lmp_platform_windows PRIVATE
 # include folders the MSVC environment already lists. They need standard
 # coroutine support, which C++20 provides, and nothing else.
 lmp_enable_strict_warnings(lmp_platform_windows)
+
+lmp_group_sources_by_folder(lmp_platform_windows)

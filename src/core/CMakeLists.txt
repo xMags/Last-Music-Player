@@ -404,3 +404,5 @@ target_compile_definitions(lmp_core PRIVATE
     LMP_VERSION_STRING="${PROJECT_VERSION}")
 
 lmp_enable_strict_warnings(lmp_core)
+
+lmp_group_sources_by_folder(lmp_core)
