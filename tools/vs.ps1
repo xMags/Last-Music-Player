@@ -4,9 +4,11 @@
     Generates a Visual Studio solution for the project and opens it.
 
 .DESCRIPTION
-    CMake writes the build files to .build\vs, and this script puts the
-    solution that opens them at the repository root (LastMusicPlayer.slnx, or
-    .sln with Visual Studio 2022). It has Debug and Release configurations and
+    This script puts the solution at the repository root (LastMusicPlayer.slnx,
+    or .sln with Visual Studio 2022). CMake writes the projects it opens to
+    %LOCALAPPDATA%\LastMusicPlayer-build\vs-<id>, outside the repository: Git
+    marks every file in an ignored folder, so projects inside .build would all
+    show as ignored in Solution Explorer. The id tells clones apart. It has Debug and Release configurations and
     the app (lmp_app) as the startup project, so F5 builds and starts
     Last_Music_Player.exe from x64\<Config>. The projects re-run CMake by
     themselves when a CMakeLists.txt changes; run this script again after
@@ -47,7 +49,9 @@ if (-not $generator) {
 }
 
 $repoRoot = Get-RepoRoot
-$buildDir = Join-Path $repoRoot '.build\vs'
+$repoHash = [Convert]::ToHexString(
+    [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($repoRoot.ToLowerInvariant())))
+$buildDir = Join-Path $env:LOCALAPPDATA "LastMusicPlayer-build\vs-$($repoHash.Substring(0, 8).ToLowerInvariant())"
 $cache = Join-Path $buildDir 'CMakeCache.txt'
 $wantedQtDir = "$env:LMP_QT_ROOT/lib/cmake/Qt6"
 
@@ -95,18 +99,21 @@ if (-not $generatedSolution) {
     throw "CMake finished but no solution was found in $buildDir."
 }
 
-# A copy at the repository root, so the solution opens from there. CMake keeps
-# the build files in .build\vs, so the copy's project paths point into it.
+# A copy at the repository root, so the solution opens from there. Its
+# project paths point at the projects in the build folder.
 # The copy lists the targets as they are now: run this script again after
 # adding or renaming a target (a new test, for example).
 $solutionName = Split-Path -Leaf $generatedSolution
 $solution = Join-Path $repoRoot $solutionName
 $text = Get-Content -LiteralPath $generatedSolution -Raw
+$projectRoot = $buildDir.TrimEnd('\') + '\'
 if ($solutionName.EndsWith('.slnx')) {
-    $text = [regex]::Replace($text, '(\b(?:Path|Project)=")([^"]+\.vcxproj")', '$1.build/vs/$2')
+    $text = [regex]::Replace($text, '(\b(?:Path|Project)=")([^"]+\.vcxproj")',
+        { param($m) $m.Groups[1].Value + $projectRoot + $m.Groups[2].Value.Replace('/', '\') })
 }
 else {
-    $text = [regex]::Replace($text, '(", ")([^"]+\.vcxproj")', '$1.build\vs\$2')
+    $text = [regex]::Replace($text, '(", ")([^"]+\.vcxproj")',
+        { param($m) $m.Groups[1].Value + $projectRoot + $m.Groups[2].Value })
 }
 Set-Content -LiteralPath $solution -Value $text -NoNewline -Encoding utf8NoBOM
 # Only one copy may exist, or the two would be opened by mistake.
