@@ -4,9 +4,12 @@
 
 Set-StrictMode -Version Latest
 
-# The Qt version this project is developed against. Override the location by
-# setting LMP_QT_ROOT before running any tool script.
-$script:DefaultQtRoot = 'C:\Qt\6.10.3\msvc2022_64'
+# The Qt kit this project is built with: Qt 6.10.3 with the text and resize
+# fixes from the qt-fixes patches, built shared (see README.md). Override the
+# location by setting LMP_QT_ROOT before running any tool script.
+$script:DefaultQtRoot = 'C:\Qt\6.10.3-fixes'
+# Written into a kit built with the fixes; a kit without it is stock Qt.
+$script:QtFixesMarkerName = 'qt-fixes.txt'
 
 function Get-RepoRoot {
     return (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -15,7 +18,10 @@ function Get-RepoRoot {
 function Get-QtRoot {
     $qtRoot = if ($env:LMP_QT_ROOT) { $env:LMP_QT_ROOT } else { $script:DefaultQtRoot }
     if (-not (Test-Path -LiteralPath (Join-Path $qtRoot 'bin\qmake.exe'))) {
-        throw "Qt was not found at '$qtRoot'. Install it there or set LMP_QT_ROOT."
+        throw "Qt was not found at '$qtRoot'. Build the patched kit there (README.md) or set LMP_QT_ROOT."
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $qtRoot $script:QtFixesMarkerName))) {
+        Write-Warning "$qtRoot is not built with the Qt fixes: text will draw heavier and less clear than in release builds."
     }
     return $qtRoot
 }
@@ -87,8 +93,20 @@ function Invoke-Build {
     Enter-BuildEnvironment
     Push-Location (Get-RepoRoot)
     try {
-        if (-not (Test-Path -LiteralPath '.build\qt\CMakeCache.txt')) {
+        $cache = '.build\qt\CMakeCache.txt'
+        # A build tree configured against another Qt kit is configured again
+        # from scratch: CMake keeps the first kit's paths in its cache.
+        $wantedQtDir = "$env:LMP_QT_ROOT/lib/cmake/Qt6"
+        $configuredQtDir = if (Test-Path -LiteralPath $cache) {
+            (Select-String -LiteralPath $cache -Pattern '^Qt6_DIR:PATH=(.*)$' |
+                Select-Object -First 1).Matches.Groups[1].Value
+        }
+        if (-not (Test-Path -LiteralPath $cache)) {
             Invoke-Checked cmake --preset windows
+        }
+        elseif ($configuredQtDir -ne $wantedQtDir) {
+            Write-Host "Reconfiguring: the build tree was set up for $configuredQtDir"
+            Invoke-Checked cmake --preset windows --fresh
         }
         Invoke-Checked cmake --build --preset $Config.ToLowerInvariant()
     }

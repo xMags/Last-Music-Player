@@ -76,7 +76,13 @@ Requirements:
 
 - Windows 10 2004 or later, or Windows 11
 - Visual Studio 2022 or later with the **Desktop development with C++** workload and the **C++ CMake tools for Windows** component (CMake and Ninja come with it)
-- Qt 6.10.3 for MSVC 2022 64-bit, installed at `C:\Qt\6.10.3\msvc2022_64`, or anywhere else with `LMP_QT_ROOT` pointing at it
+- Qt 6.10.3 with the [qt-fixes](https://github.com/xMags/qt-fixes) patches, which make Qt Quick's text on Windows as clear as the system's own. Build the kit with that repository's script, shared and with Qt WebSockets:
+
+  ```powershell
+  scripts\build-qt.ps1 -Shared -Modules qtbase,qtshadertools,qtdeclarative,qtsvg,qtimageformats,qtwebsockets,qttools
+  ```
+
+  It installs into `C:\Qt\6.10.3-fixes`. A kit elsewhere, or a stock Qt 6.10.3 for MSVC 2022 64-bit, works with `LMP_QT_ROOT` pointing at it; the build warns that its text will not match release builds
 
 The scripts in `tools/` load the compiler environment themselves, so a plain PowerShell 7 window is enough:
 
