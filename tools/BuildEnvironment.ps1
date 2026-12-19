@@ -106,6 +106,15 @@ function Invoke-Build {
         }
         elseif ($configuredQtDir -ne $wantedQtDir) {
             Write-Host "Reconfiguring: the build tree was set up for $configuredQtDir"
+            # windeployqt adds and updates the Qt files next to the exe but
+            # never removes any, so plugins of the previous kit would stay and
+            # load with this one (a leftover TLS plugin left the app with no
+            # working HTTPS backend). x64\<Config> holds only build output.
+            foreach ($outputDir in 'x64\Debug', 'x64\Release') {
+                if (Test-Path -LiteralPath $outputDir) {
+                    Remove-Item -LiteralPath $outputDir -Recurse -Force
+                }
+            }
             Invoke-Checked cmake --preset windows --fresh
         }
         Invoke-Checked cmake --build --preset $Config.ToLowerInvariant()
