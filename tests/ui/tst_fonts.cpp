@@ -75,9 +75,14 @@ void FontsTest::familiesFollowTheStacks()
 {
     const lmp::ui::Theme theme;
     const QStringList families = QFontDatabase::families();
-    // The classic Segoe UI, not Segoe UI Variable (TextStyles.cpp).
-    if (families.contains(QStringLiteral("Segoe UI"))) {
+    // Small text in Segoe UI Variable Text where Windows has it (Windows 11),
+    // the classic Segoe UI otherwise; large text in the classic Segoe UI.
+    if (families.contains(QStringLiteral("Segoe UI Variable Text"))) {
+        QCOMPARE(theme.fontText(), QStringLiteral("Segoe UI Variable Text"));
+    } else if (families.contains(QStringLiteral("Segoe UI"))) {
         QCOMPARE(theme.fontText(), QStringLiteral("Segoe UI"));
+    }
+    if (families.contains(QStringLiteral("Segoe UI"))) {
         QCOMPARE(theme.fontDisplay(), QStringLiteral("Segoe UI"));
     }
     QCOMPARE(theme.sectionTitle().family(), theme.fontDisplay());
@@ -95,8 +100,8 @@ void FontsTest::variableFontsGetTheExactWeight()
     if (!QFontDatabase::families().contains(QStringLiteral("Segoe UI"))) {
         QSKIP("Segoe UI is not installed here");
     }
-    // Semibold is a face of its own in the classic Segoe UI.
-    QCOMPARE(QFontInfo(theme.playerBarTitle()).weight(), 600);
+    // Semibold is a face of its own in the classic Segoe UI (the display face).
+    QCOMPARE(QFontInfo(theme.modalTitle()).weight(), 600);
 }
 
 QTEST_MAIN(FontsTest)

@@ -78,11 +78,14 @@ TextStyle makeTextStyle(const TextStyleSpec& unscaled)
 FontFamilies FontFamilies::resolve()
 {
     return FontFamilies{
+        // Segoe UI Variable Text, the system's own text face on Windows 11:
+        // fuller strokes than the classic Segoe UI at 12 to 14 px, which reads
+        // thin in grayscale. Its weights come from the wght axis (set here
+        // and kept in step by AppText); Qt lists only its Regular and Bold.
+        // Windows 10 has only the classic face.
+        .text = FontLoader::firstAvailableFamily({QStringLiteral("Segoe UI Variable Text"), QStringLiteral("Segoe UI")}),
         // The classic Segoe UI: a face of its own for each weight (Light to
-        // Black), well hinted for small, pixel-snapped text. Segoe UI
-        // Variable, under the FreeType engine once used, drew 600 as Bold or
-        // Regular and broke the thin joins of h, n and m.
-        .text = FontLoader::firstAvailableFamily({QStringLiteral("Segoe UI")}),
+        // Black), for large text drawn from its outlines.
         .display = FontLoader::firstAvailableFamily({QStringLiteral("Segoe UI")}),
         .expressive = FontLoader::firstAvailableFamily(
             {QStringLiteral("Mr De Haviland"), QStringLiteral("Segoe Script")}),

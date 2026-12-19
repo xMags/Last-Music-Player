@@ -1,4 +1,5 @@
 #include <QByteArray>
+#include <QFont>
 #include <QGuiApplication>
 #include <QQmlComponent>
 #include <QQmlEngine>
@@ -53,6 +54,49 @@ private slots:
         std::unique_ptr<QObject> text(component.create());
         QVERIFY2(text, qPrintable(component.errorString()));
         QCOMPARE(text->property("renderType").toInt(), renderType);
+    }
+
+    // A weight set on the item reaches Segoe UI Variable's weight axis, which
+    // Qt would otherwise round to Regular or Bold; other fonts keep no axis.
+    void weightReachesTheVariableAxis_data()
+    {
+        QTest::addColumn<QString>("family");
+        QTest::addColumn<int>("weight");
+        QTest::addColumn<bool>("hasAxis");
+        QTest::newRow("variable semibold") << QStringLiteral("Segoe UI Variable Text") << 600 << true;
+        QTest::newRow("variable medium") << QStringLiteral("Segoe UI Variable Text") << 500 << true;
+        QTest::newRow("classic semibold") << QStringLiteral("Segoe UI") << 600 << false;
+    }
+
+    void weightReachesTheVariableAxis()
+    {
+        QFETCH(QString, family);
+        QFETCH(int, weight);
+        QFETCH(bool, hasAxis);
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        component.setData(QStringLiteral("import QtQuick\nimport LastMusicPlayer\nAppText { text: \"Magneto\"; font.pixelSize: 14; font.family: \"%1\"; font.weight: %2 }")
+                              .arg(family)
+                              .arg(weight)
+                              .toUtf8(),
+                          QUrl());
+        std::unique_ptr<QObject> text(component.create());
+        QVERIFY2(text, qPrintable(component.errorString()));
+        const QFont font = text->property("font").value<QFont>();
+        QCOMPARE(font.variableAxisTags().contains(QFont::Tag("wght")), hasAxis);
+        if (hasAxis) {
+            QCOMPARE(font.variableAxisValue(QFont::Tag("wght")), static_cast<float>(weight));
+        }
+        // Changing the weight later moves the axis with it.
+        text->setProperty("font", [&font]() {
+            QFont bolder = font;
+            bolder.setWeight(QFont::Bold);
+            return bolder;
+        }());
+        const QFont after = text->property("font").value<QFont>();
+        if (hasAxis) {
+            QCOMPARE(after.variableAxisValue(QFont::Tag("wght")), 700.0f);
+        }
     }
 };
 

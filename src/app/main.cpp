@@ -12,6 +12,7 @@
 #include "app/CompositionRoot.h"
 #include "core/app/AppIdentity.h"
 #include "platform/windows/WindowsSingleInstance.h"
+#include "ui/theme/TextStyles.h"
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
 
@@ -44,9 +45,10 @@ int main(int argc, char* argv[])
     // A see-through surface when Settings asks for Mica or Acrylic. Before
     // the window exists.
     root.prepareWindowSurface();
-    // Text without a theme font is hinted as the theme's fonts are
-    // (TextStyles.cpp).
+    // Text without a theme font takes the theme's text face and is hinted as
+    // the theme's fonts are (TextStyles.cpp).
     QFont defaultFont = QGuiApplication::font();
+    defaultFont.setFamily(lmp::ui::FontFamilies::resolve().text);
     defaultFont.setHintingPreference(QFont::PreferVerticalHinting);
     QGuiApplication::setFont(defaultFont);
 

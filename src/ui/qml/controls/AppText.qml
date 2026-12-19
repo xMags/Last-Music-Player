@@ -15,4 +15,19 @@ Text {
     readonly property real requestedPixelSize: appText.font.pixelSize > 0 ? appText.font.pixelSize : appText.font.pointSize * 4 / 3
 
     renderType: appText.requestedPixelSize < 20 ? Text.NativeRendering : Text.CurveRendering
+
+    // Qt lists only Regular and Bold for Segoe UI Variable and draws any
+    // other weight as one of them (600 comes out Bold); the font's wght axis
+    // draws the exact weight. Theme fonts set the axis already; this keeps
+    // it in step when an item sets font.weight itself. Other fonts are left
+    // alone: their axes, if any, come from the theme.
+    function syncWeightAxis() {
+        if (!appText.font.family.startsWith("Segoe UI Variable"))
+            return
+        const weight = appText.font.weight
+        if (appText.font.variableAxes.wght !== weight)
+            appText.font.variableAxes = { "wght": weight }
+    }
+    onFontChanged: appText.syncWeightAxis()
+    Component.onCompleted: appText.syncWeightAxis()
 }
