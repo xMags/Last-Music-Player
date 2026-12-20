@@ -670,6 +670,10 @@ lmp_add_test(tst_cover_wash
     SOURCES ui/tst_cover_wash.cpp
     LIBS lmp_ui)
 
+lmp_add_test(tst_cover_resize
+    SOURCES ui/tst_cover_resize.cpp
+    LIBS lmp_ui)
+
 lmp_add_test(tst_staged_build
     SOURCES ui/tst_staged_build.cpp
     LIBS lmp_ui)

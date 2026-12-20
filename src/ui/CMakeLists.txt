@@ -310,6 +310,8 @@ qt_add_qml_module(lmp_ui
         player/FullscreenPlayerViewModel.cpp
         player/FullscreenPlayerViewModel.h
         images/ArtworkImageProvider.cpp
+        images/CoverResize.cpp
+        images/CoverResize.h
         images/CoverWash.cpp
         images/CoverWash.h
         images/ChartArtImageProvider.cpp

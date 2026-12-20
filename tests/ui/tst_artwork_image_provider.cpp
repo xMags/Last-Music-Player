@@ -13,6 +13,7 @@
 #include "../core/ModeServiceFixture.h"
 #include "core/remote/ArtworkService.h"
 #include "ui/images/ArtworkImageProvider.h"
+#include "ui/images/CoverResize.h"
 #include "ui/player/CoverSource.h"
 
 using lmp::core::remote::ArtworkService;
@@ -120,7 +121,7 @@ void ArtworkImageProviderTest::decodeKeepsDetailLikeAFullSizeReduction()
     // picture itself differs from this reference by more than 1 level.
     const QByteArray bytes = detailedJpegOf(1200);
     const QSize fit(246, 246);
-    const QImage reference = QImage::fromData(bytes).scaled(fit, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    const QImage reference = lmp::ui::shrinkCover(QImage::fromData(bytes), fit);
     const QImage decoded = ArtworkImageProvider::decode(bytes, fit);
     QCOMPARE(decoded.size(), fit);
     QVERIFY2(meanLumaDifference(decoded, reference) < 0.25,
