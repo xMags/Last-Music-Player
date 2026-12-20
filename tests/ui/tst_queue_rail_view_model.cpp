@@ -57,6 +57,7 @@ private slots:
     void menuActionsFollowTheSongWhenTheQueueMoves();
     void removeOffersUndoThatPutsTheSongBack();
     void removeOffersNoUndoWhenTheSongIsStillQueued();
+    void removeRowRemovesThatSongUnlessTheRowChanged();
     void clearEmptiesTheList();
     void autoplayStatusSaysWhenItIsOff();
     void idlePanelListsSixRecentPlaysAndPlaysThem();
@@ -277,6 +278,22 @@ void QueueRailViewModelTest::removeOffersNoUndoWhenTheSongIsStillQueued()
     QCOMPARE(visibleTitles(*m_player), QStringList({"b", "c"}));
     QCOMPARE(m_toasts->count(), 1);
     QVERIFY(m_toasts->index(0).data(ToastQueue::ActionLabelRole).toString().isEmpty());
+}
+
+void QueueRailViewModelTest::removeRowRemovesThatSongUnlessTheRowChanged()
+{
+    makeViewModel();
+    playSongs({"a", "b", "c", "d"});
+    const QString staleKey = keyAt(0); // "b"
+    m_rail->removeRow(1, keyAt(1));    // "c"
+    QCOMPARE(visibleTitles(*m_player), QStringList({"b", "d"}));
+    QCOMPARE(m_toasts->count(), 1);
+    QCOMPARE(m_toasts->index(0).data(ToastQueue::ActionLabelRole).toString(), QStringLiteral("Undo"));
+
+    // A row that now holds another song is left alone.
+    m_rail->removeRow(1, staleKey);
+    m_rail->removeRow(7, keyAt(0));
+    QCOMPARE(visibleTitles(*m_player), QStringList({"b", "d"}));
 }
 
 void QueueRailViewModelTest::clearEmptiesTheList()

@@ -45,6 +45,12 @@ private slots:
     void dropSlotSkipsTheLiftedRow();
     void nearAnEdgeTheListScrolls();
     void aListChangeCallsTheDragOff();
+    void aLeftSwipePastTheThresholdRemoves();
+    void aShortSwipeSlidesBack();
+    void aSwipeNeverGoesRight();
+    void aHeldRowPulledLeftSwipes();
+    void aCarriedRowPulledLeftStaysCarried();
+    void aListChangeCallsTheSwipeOff();
 };
 
 void QueueRowDragTest::thresholdsMatchReference()
@@ -205,6 +211,121 @@ void QueueRowDragTest::aListChangeCallsTheDragOff()
     QVERIFY(!drag.dragging());
     drag.release();
     QCOMPARE(dropped.count(), 0);
+}
+
+void QueueRowDragTest::aLeftSwipePastTheThresholdRemoves()
+{
+    QueueRowDrag drag;
+    layOut(drag);
+    drag.setSwipeThreshold(100);
+    QSignalSpy tapped(&drag, &QueueRowDrag::tapped);
+    QSignalSpy dropped(&drag, &QueueRowDrag::dropped);
+    QSignalSpy swiped(&drag, &QueueRowDrag::swiped);
+    const qreal y = 2 * kRow + kRow / 2;
+    drag.press(2, QStringLiteral("key-2"), 2 * kRow, QPointF(200, y), y);
+    drag.move(QPointF(190, y + 2), y);
+    QVERIFY(drag.swiping());
+    QVERIFY(!drag.dragging());
+    QCOMPARE(drag.swipedRow(), 2);
+    QCOMPARE(drag.swipeOffset(), -10.0);
+    QVERIFY(!drag.swipeArmed());
+    drag.move(QPointF(95, y + 6), y);
+    QCOMPARE(drag.swipeOffset(), -105.0);
+    QVERIFY(drag.swipeArmed());
+    drag.release();
+    QVERIFY(!drag.swiping());
+    QCOMPARE(drag.swipedRow(), -1);
+    QCOMPARE(drag.swipeOffset(), 0.0);
+    QCOMPARE(swiped.count(), 1);
+    QCOMPARE(swiped.at(0).at(0).toInt(), 2);
+    QCOMPARE(swiped.at(0).at(1).toString(), QStringLiteral("key-2"));
+    QCOMPARE(tapped.count(), 0);
+    QCOMPARE(dropped.count(), 0);
+}
+
+void QueueRowDragTest::aShortSwipeSlidesBack()
+{
+    QueueRowDrag drag;
+    layOut(drag);
+    drag.setSwipeThreshold(100);
+    QSignalSpy swiped(&drag, &QueueRowDrag::swiped);
+    QSignalSpy tapped(&drag, &QueueRowDrag::tapped);
+    const qreal y = kRow / 2;
+    drag.press(0, QStringLiteral("key-0"), 0, QPointF(200, y), y);
+    drag.move(QPointF(120, y), y);
+    QVERIFY(drag.swiping());
+    // Back towards its place before letting go.
+    drag.move(QPointF(150, y), y);
+    QCOMPARE(drag.swipeOffset(), -50.0);
+    drag.release();
+    QCOMPARE(swiped.count(), 0);
+    QCOMPARE(tapped.count(), 0);
+}
+
+void QueueRowDragTest::aSwipeNeverGoesRight()
+{
+    QueueRowDrag drag;
+    layOut(drag);
+    const qreal y = kRow / 2;
+    drag.press(0, QStringLiteral("key-0"), 0, QPointF(200, y), y);
+    drag.move(QPointF(180, y), y);
+    QVERIFY(drag.swiping());
+    drag.move(QPointF(260, y), y);
+    QCOMPARE(drag.swipeOffset(), 0.0);
+    QVERIFY(!drag.swipeArmed());
+}
+
+void QueueRowDragTest::aHeldRowPulledLeftSwipes()
+{
+    QueueRowDrag drag;
+    layOut(drag);
+    drag.setSwipeThreshold(100);
+    QSignalSpy swiped(&drag, &QueueRowDrag::swiped);
+    QSignalSpy dropped(&drag, &QueueRowDrag::dropped);
+    const qreal y = 3 * kRow + kRow / 2;
+    drag.press(3, QStringLiteral("key-3"), 3 * kRow, QPointF(200, y), y);
+    QTRY_VERIFY_WITH_TIMEOUT(drag.dragging(), 1000);
+    drag.move(QPointF(185, y + 1), y);
+    QVERIFY(drag.swiping());
+    QVERIFY(!drag.dragging());
+    QCOMPARE(drag.liftedRow(), -1);
+    drag.move(QPointF(60, y + 3), y);
+    drag.release();
+    QCOMPARE(swiped.count(), 1);
+    QCOMPARE(dropped.count(), 0);
+}
+
+void QueueRowDragTest::aCarriedRowPulledLeftStaysCarried()
+{
+    QueueRowDrag drag;
+    layOut(drag);
+    QSignalSpy swiped(&drag, &QueueRowDrag::swiped);
+    const qreal y = kRow / 2;
+    drag.press(0, QStringLiteral("key-0"), 0, QPointF(200, y), y);
+    drag.move(QPointF(200, y + 30), y + 30);
+    QVERIFY(drag.dragging());
+    // Once carried up or down, a sideways pull is part of the carry.
+    drag.move(QPointF(20, y + 32), y + 32);
+    QVERIFY(drag.dragging());
+    QVERIFY(!drag.swiping());
+    drag.release();
+    QCOMPARE(swiped.count(), 0);
+}
+
+void QueueRowDragTest::aListChangeCallsTheSwipeOff()
+{
+    QueueRowDrag drag;
+    layOut(drag);
+    drag.setSwipeThreshold(100);
+    QSignalSpy swiped(&drag, &QueueRowDrag::swiped);
+    const qreal y = kRow + kRow / 2;
+    drag.press(1, QStringLiteral("key-1"), kRow, QPointF(200, y), y);
+    drag.move(QPointF(40, y), y);
+    QVERIFY(drag.swipeArmed());
+    drag.setRowCount(4);
+    QVERIFY(!drag.swiping());
+    drag.release();
+    QCOMPARE(swiped.count(), 0);
 }
 
 QTEST_MAIN(QueueRowDragTest)

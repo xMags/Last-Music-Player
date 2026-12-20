@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
+#include <algorithm>
 #include <chrono>
 
 namespace lmp::ui {
@@ -16,8 +17,14 @@ namespace lmp::ui {
 // moves SlopPixels mostly up or down, lifts the row, which then follows the
 // pointer until release drops it into the slot under the pointer. Near the
 // list's top or bottom edge (AutoScrollEdge) the list scrolls by
-// AutoScrollStep each frame while lifted. A sideways start ends the gesture
-// with nothing done.
+// AutoScrollStep each frame while lifted.
+//
+// A press that moves SlopPixels mostly to the left, straight away or once
+// held and lifted but before it has been carried up or down, swipes the row
+// instead: it follows the pointer sideways (never right of its place), and a
+// release at least swipeThreshold to the left removes it (swiped); an
+// earlier release lets it slide back. A start mostly to the right ends the
+// gesture with nothing done.
 //
 // Positions are in the list content's coordinates (they do not change while
 // the list scrolls), the viewport position in the list's own. Rows are
@@ -38,6 +45,15 @@ class QueueRowDrag : public QObject {
     Q_PROPERTY(qreal liftOffset READ liftOffset NOTIFY dragChanged FINAL)
     // The scroll step each frame while lifted: negative up, 0 for none.
     Q_PROPERTY(int scrollStep READ scrollStep NOTIFY dragChanged FINAL)
+    // How far left a swipe must go to remove the row; set from the row width.
+    Q_PROPERTY(qreal swipeThreshold READ swipeThreshold WRITE setSwipeThreshold NOTIFY layoutChanged FINAL)
+    Q_PROPERTY(bool swiping READ swiping NOTIFY dragChanged FINAL)
+    // The swiped row, -1 while none.
+    Q_PROPERTY(int swipedRow READ swipedRow NOTIFY dragChanged FINAL)
+    // How far the swiped row has moved: 0 or negative (left).
+    Q_PROPERTY(qreal swipeOffset READ swipeOffset NOTIFY dragChanged FINAL)
+    // A release now would remove the row.
+    Q_PROPERTY(bool swipeArmed READ swipeArmed NOTIFY dragChanged FINAL)
 
 public:
     static constexpr qreal SlopPixels = 8;
@@ -58,12 +74,19 @@ public:
     [[nodiscard]] int targetRow() const { return dragging() ? m_target : -1; }
     [[nodiscard]] qreal liftOffset() const { return dragging() ? m_pointerY - m_startY : 0; }
     [[nodiscard]] int scrollStep() const;
+    [[nodiscard]] qreal swipeThreshold() const { return m_swipeThreshold; }
+    void setSwipeThreshold(qreal threshold);
+    [[nodiscard]] bool swiping() const { return m_mode == Mode::Swiping; }
+    [[nodiscard]] int swipedRow() const { return swiping() ? m_row : -1; }
+    [[nodiscard]] qreal swipeOffset() const { return swiping() ? std::min<qreal>(0, m_pointerX - m_startX) : 0; }
+    [[nodiscard]] bool swipeArmed() const { return swiping() && -swipeOffset() >= m_swipeThreshold; }
 
     // A left press on `row` (its model key, and its top in the content) at
     // `point`; `viewportY` is the same point in the list's own coordinates.
     Q_INVOKABLE void press(int row, const QString& rowKey, qreal rowTop, QPointF point, qreal viewportY);
     Q_INVOKABLE void move(QPointF point, qreal viewportY);
-    // Ends the gesture: reports a tap or a drop (only when the row moved).
+    // Ends the gesture: reports a tap, a drop (only when the row moved) or a
+    // swipe past the threshold.
     Q_INVOKABLE void release();
     Q_INVOKABLE void cancel();
     // One auto-scroll frame: the list's next contentY, kept within
@@ -81,11 +104,13 @@ signals:
     // `rowKey` is the key the row had when pressed.
     void tapped(int row, const QString& rowKey);
     void dropped(int from, int to, const QString& rowKey);
+    void swiped(int row, const QString& rowKey);
 
 private:
-    enum class Mode { Idle, Pressing, Dragging };
+    enum class Mode { Idle, Pressing, Dragging, Swiping };
 
     void startDrag();
+    void startSwipe();
     void updateTarget();
     void reset();
 
@@ -102,8 +127,10 @@ private:
     int m_target = -1;
     // Where rows start in the content: the pressed row's top less its rows.
     qreal m_origin = 0;
+    qreal m_swipeThreshold = 96;
     qreal m_startX = 0;
     qreal m_startY = 0;
+    qreal m_pointerX = 0;
     qreal m_pointerY = 0;
     qreal m_viewportY = 0;
     // The lifted row travelled far enough to count as a drag, not a hold.

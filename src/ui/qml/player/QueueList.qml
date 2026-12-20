@@ -7,6 +7,7 @@ import LastMusicPlayer
 // The Up Next rows (views/queue.ts 395-685; list-flip.ts), shared by the
 // queue rail and the full-screen side panel. A click plays the row; a press
 // that is held or moves up or down carries it to a new place (QueueRowDrag);
+// one pulled left removes it (see below);
 // right click, the "..." button, the Menu key and Shift+F10 open its menu.
 // When the queue changes, rows glide to their new places, new rows slide in
 // from the right one after another, and rows that left fade and shrink away.
@@ -14,6 +15,9 @@ import LastMusicPlayer
 // The list is 8px wider than its column on each side, as the rows reach
 // 8px past the text (.queue-item margin 0 -8px); `listHeader` is laid out
 // inside those 8px. `onDark` takes the full-screen player's colours.
+//
+// A row pressed and pulled left (also once held) is swiped: past a third of
+// its width a release removes it, with Undo in the toast as from its menu.
 Item {
     id: root
 
@@ -124,6 +128,9 @@ Item {
             lifted: drag.dragging && drag.liftedRow === row.index
             carried: row.lifted ? drag.liftOffset : 0
             dropEdge: drag.dragging && !row.lifted && row.index === drag.targetRow ? (drag.targetRow < drag.liftedRow ? -1 : 1) : 0
+            swiping: drag.swipedRow === row.index
+            swipe: row.swiping ? drag.swipeOffset : 0
+            swipeArmed: row.swiping && drag.swipeArmed
             titleColor: root.titleColor
             subColor: root.subColor
             hoverColor: root.hoverColor
@@ -144,8 +151,16 @@ Item {
         rowHeight: 44 + 2 * 6
         rowCount: list.count
         viewportHeight: list.height
+        // About a third of the row's width.
+        swipeThreshold: list.width * 0.35
         onTapped: (row, rowKey) => App.queueRail.playRow(row, rowKey)
         onDropped: (from, to, rowKey) => App.queueRail.moveRow(from, to, rowKey)
+        onSwiped: (row, rowKey) => {
+            const swipedRow = list.itemAtIndex(row) as QueueRow
+            if (swipedRow)
+                swipedRow.dismissing = true
+            App.queueRail.removeRow(row, rowKey)
+        }
     }
 
     // Near an edge while a row is carried, the list scrolls every frame.

@@ -73,6 +73,10 @@ public:
 
     Q_INVOKABLE void playRow(int row, const QString& rowKey);
     Q_INVOKABLE void moveRow(int from, int to, const QString& rowKey);
+    // Removes the row (a swipe), offering Undo as the menu's Remove does.
+    // Nothing happens when the row is no longer that song, or while another
+    // device plays (the queue menu is not offered then either).
+    Q_INVOKABLE void removeRow(int row, const QString& rowKey);
     // Fills `menu` for the row; false when the row is no longer there.
     Q_INVOKABLE bool prepareMenu(int row, const QString& rowKey);
     // Runs a menu item on the row the menu was prepared for, wherever that

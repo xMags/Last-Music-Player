@@ -49,6 +49,17 @@ void QueueRowDrag::setViewportHeight(qreal height)
     emit layoutChanged();
 }
 
+void QueueRowDrag::setSwipeThreshold(qreal threshold)
+{
+    // At least the slop, so a swipe can never remove on its first frame.
+    const qreal bounded = std::max(threshold, SlopPixels);
+    if (bounded == m_swipeThreshold) {
+        return;
+    }
+    m_swipeThreshold = bounded;
+    emit layoutChanged();
+}
+
 int QueueRowDrag::scrollStep() const
 {
     if (!dragging()) {
@@ -75,6 +86,7 @@ void QueueRowDrag::press(int row, const QString& rowKey, qreal rowTop, QPointF p
     m_origin = rowTop - row * m_rowHeight;
     m_startX = point.x();
     m_startY = point.y();
+    m_pointerX = point.x();
     m_pointerY = point.y();
     m_viewportY = viewportY;
     m_moved = false;
@@ -88,18 +100,32 @@ void QueueRowDrag::move(QPointF point, qreal viewportY)
     }
     const qreal dx = point.x() - m_startX;
     const qreal dy = point.y() - m_startY;
+    m_pointerX = point.x();
     m_pointerY = point.y();
     m_viewportY = viewportY;
+    if (m_mode == Mode::Swiping) {
+        emit dragChanged();
+        return;
+    }
+    const bool sideways = std::abs(dy) < std::abs(dx);
     if (m_mode == Mode::Pressing) {
         if (std::hypot(dx, dy) < SlopPixels) {
             return;
         }
-        if (std::abs(dy) < std::abs(dx)) {
-            reset();
+        if (sideways) {
+            if (dx < 0) {
+                startSwipe();
+            } else {
+                reset();
+            }
             return;
         }
         m_hold.stop();
         m_mode = Mode::Dragging;
+    } else if (!m_moved && sideways && dx <= -SlopPixels) {
+        // Held and lifted, then pulled left before being carried anywhere.
+        startSwipe();
+        return;
     }
     m_moved = m_moved || std::abs(dy) >= SlopPixels / 2;
     updateTarget();
@@ -112,7 +138,14 @@ void QueueRowDrag::release()
     const int to = m_target;
     const QString key = m_key;
     const bool moved = m_moved;
+    const bool armed = swipeArmed();
     reset();
+    if (ended == Mode::Swiping) {
+        if (armed) {
+            emit swiped(from, key);
+        }
+        return;
+    }
     if (ended == Mode::Pressing) {
         const int interval = QGuiApplication::styleHints()->mouseDoubleClickInterval();
         if (m_lastTap.isValid() && m_lastTap.elapsed() < interval) {
@@ -173,6 +206,14 @@ void QueueRowDrag::startDrag()
     updateTarget();
 }
 
+void QueueRowDrag::startSwipe()
+{
+    m_hold.stop();
+    m_mode = Mode::Swiping;
+    m_target = m_row;
+    emit dragChanged();
+}
+
 void QueueRowDrag::updateTarget()
 {
     m_target = dropSlot(m_row, m_pointerY - m_origin, m_rowHeight, m_rowCount);
@@ -182,7 +223,7 @@ void QueueRowDrag::updateTarget()
 void QueueRowDrag::reset()
 {
     m_hold.stop();
-    const bool wasDragging = dragging();
+    const bool wasDragging = dragging() || swiping();
     m_mode = Mode::Idle;
     m_row = -1;
     m_key.clear();
