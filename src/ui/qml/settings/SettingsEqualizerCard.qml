@@ -16,6 +16,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Equalizer")
+        iconName: "eq"
         description: App.equalizer.unavailableReason !== "" ? App.equalizer.unavailableReason
                                                             : qsTr("Shape the sound with a preset or the bands")
 

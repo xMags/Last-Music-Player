@@ -28,6 +28,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Music region")
+        iconName: "globe"
         description: section.model.regionError !== "" ? section.model.regionError
                                                       : qsTr("Charts, new releases and catalog in Browse")
         descriptionError: section.model.regionError !== ""
@@ -55,6 +56,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Recommendation languages")
+        iconName: "languages"
         description: qsTr("Autoplay, Home and similar artists keep to these. Search, charts, your library and playlists still show everything.")
 
         SettingsSegmented {
@@ -69,6 +71,7 @@ SettingsSection {
     // languages, or that every language is included.
     SettingsBlock {
         joined: true
+        underRowText: true
         keywords: qsTr("Recommendation languages")
 
         ColumnLayout {
@@ -333,6 +336,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Tune your recommendations")
+        iconName: "sparkle"
         description: qsTr("Pick your languages and the artists you like in one go")
 
         SettingsButton {

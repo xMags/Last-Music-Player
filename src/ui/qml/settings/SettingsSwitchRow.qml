@@ -12,6 +12,8 @@ T.AbstractButton {
 
     property string title: ""
     property string description: ""
+    // The icon left of the words (an Icons name), or none.
+    property string iconName: ""
     property bool shown: true
 
     signal changeRequested(bool value)
@@ -64,6 +66,7 @@ T.AbstractButton {
                 Layout.alignment: Qt.AlignVCenter
                 title: row.title
                 description: row.description
+                iconName: row.iconName
             }
 
             // Part of the row: a click on it toggles the row like a click

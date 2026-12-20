@@ -191,6 +191,7 @@ Item {
 
                     SettingsRow {
                         title: qsTr("Your music folder and downloads")
+                        iconName: "laptop"
                         description: qsTr("Library shows both. Likes from your account carry over to downloaded songs.")
 
                         SettingsButton {

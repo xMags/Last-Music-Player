@@ -41,6 +41,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Provider URL")
+        iconName: "link"
         description: qsTr("The address of your provider")
 
         SettingsTextField {
@@ -57,6 +58,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("API key")
+        iconName: "key"
         description: App.source.providerConnected ? qsTr("A key is stored. Enter a new one to replace it.")
                                                   : qsTr("Kept in Windows Credential Manager")
 

@@ -17,6 +17,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Folder")
+        iconName: "folder"
         description: App.librarySettings.folder !== "" ? App.librarySettings.folder : qsTr("No folder selected")
 
         Row {
@@ -38,6 +39,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("File formats")
+        iconName: "file-audio"
         description: section.editingFormats ? qsTr("Tick the formats to include.") : qsTr("Included when scanning.")
 
         RowLayout {
@@ -69,6 +71,7 @@ SettingsSection {
     SettingsBlock {
         shown: section.editingFormats
         joined: true
+        underRowText: true
 
         Flow {
             width: parent.width
@@ -92,6 +95,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Scan for new songs")
+        iconName: "refresh"
         description: App.librarySettings.scanStatus !== "" ? App.librarySettings.scanStatus
                                                            : qsTr("Finds songs added to the folder since the last scan.")
 
@@ -118,6 +122,7 @@ SettingsSection {
     SettingsBlock {
         shown: App.librarySettings.scanning
         joined: true
+        underRowText: true
 
         Rectangle {
             width: parent.width
