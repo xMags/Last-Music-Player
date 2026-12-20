@@ -35,6 +35,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Display name")
+        iconName: "person"
         description: qsTr("Shown in the greeting and the sidebar")
 
         RowLayout {

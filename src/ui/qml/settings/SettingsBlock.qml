@@ -16,6 +16,8 @@ Item {
     // Padding above and below the content (the card's line comes first).
     property int topPadding: joined ? 0 : 14
     property int bottomPadding: 14
+    // Starts under the words of the row above, past its icon.
+    property bool underRowText: false
     default property alias content: body.data
 
     width: parent ? parent.width : 0
@@ -38,9 +40,9 @@ Item {
     Item {
         id: body
 
-        x: 20
+        x: 20 + (block.underRowText ? SettingsStyle.iconInset : 0)
         y: (block.joined ? 0 : 1) + block.topPadding
-        width: parent.width - 2 * 20
+        width: parent.width - x - 20
         height: childrenRect.height
     }
 }

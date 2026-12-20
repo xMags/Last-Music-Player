@@ -8,6 +8,7 @@ SettingsSection {
 
     SettingsSwitchRow {
         title: qsTr("Autoplay")
+        iconName: "infinity"
         description: App.settings.autoplay ? qsTr("Keep playing similar music when your queue ends")
                                            : qsTr("Stop when your queue ends")
         checked: App.settings.autoplay
@@ -16,6 +17,7 @@ SettingsSection {
 
     SettingsSwitchRow {
         title: qsTr("Gapless playback")
+        iconName: "waveform"
         description: qsTr("Remove silence between consecutive tracks.")
         checked: App.settings.gapless
         onChangeRequested: value => App.settings.gapless = value
@@ -24,6 +26,7 @@ SettingsSection {
     SettingsSwitchRow {
         shown: App.capabilities.chooseLowQualityStreams
         title: qsTr("Data saver")
+        iconName: "gauge"
         description: App.settings.dataSaver ? qsTr("Active · lower-quality audio for songs that are not cached")
                                             : qsTr("Use less data with lower-quality audio")
         checked: App.settings.dataSaver
@@ -32,6 +35,7 @@ SettingsSection {
 
     SettingsSelectRow {
         title: qsTr("Output device")
+        iconName: "speaker"
         description: qsTr("Where the sound plays.")
         choices: App.audioOutput.choices
         currentIndex: App.audioOutput.currentIndex
@@ -40,6 +44,7 @@ SettingsSection {
 
     SettingsSelectRow {
         title: qsTr("When closing the window")
+        iconName: "window-close"
         description: App.settings.closeBehavior === 0
             ? qsTr("%1 keeps playing in the notification area").arg(AppInfo.displayName)
             : qsTr("Closing the window quits %1").arg(AppInfo.displayName)

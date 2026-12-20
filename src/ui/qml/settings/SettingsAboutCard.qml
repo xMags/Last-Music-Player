@@ -42,6 +42,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Licenses and credits")
+        iconName: "scroll"
         description: qsTr("The open-source parts this app is built with")
 
         SettingsButton {

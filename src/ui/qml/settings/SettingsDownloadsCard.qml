@@ -9,6 +9,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Downloaded songs")
+        iconName: "download"
         description: App.offline.storedSummary
 
         SettingsButton {
@@ -19,6 +20,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Download folder")
+        iconName: "folder-download"
         description: App.offline.folder
 
         SettingsButton {
@@ -29,6 +31,7 @@ SettingsSection {
 
     SettingsSwitchRow {
         title: qsTr("Download Liked Songs")
+        iconName: "heart"
         description: App.offline.autoLiked ? qsTr("On · every song you like is kept on this PC")
                                            : qsTr("Off · only songs you download yourself")
         checked: App.offline.autoLiked
@@ -37,6 +40,7 @@ SettingsSection {
 
     SettingsSwitchRow {
         title: qsTr("Keep recently played songs")
+        iconName: "history"
         description: qsTr("Songs you play are saved on this PC for later.")
         checked: App.offline.keepRecent
         onChangeRequested: value => App.offline.keepRecent = value
@@ -44,6 +48,7 @@ SettingsSection {
 
     SettingsSwitchRow {
         title: qsTr("Download only on Wi-Fi")
+        iconName: "wifi"
         description: qsTr("Wait for a connection that does not count against a data plan.")
         checked: App.offline.avoidMetered
         onChangeRequested: value => App.offline.avoidMetered = value
@@ -51,6 +56,7 @@ SettingsSection {
 
     SettingsSwitchRow {
         title: qsTr("Download on battery")
+        iconName: "battery"
         description: qsTr("Keep downloading when the PC is not plugged in.")
         checked: App.offline.onBattery
         onChangeRequested: value => App.offline.onBattery = value

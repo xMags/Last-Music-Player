@@ -43,6 +43,10 @@ QtObject {
 
     readonly property string family: Theme.fontText
 
+    // A row's words start this far in when it has an icon: the 20px icon
+    // and 16px after it.
+    readonly property int iconInset: 20 + 16
+
     // The search box's text; the page clears it when it closes.
     property string query: ""
     readonly property string needle: query.trim().toLowerCase()

@@ -18,13 +18,18 @@ SettingsSection {
             spacing: 12
 
             SettingsRowText {
+                id: themeText
+
                 Layout.fillWidth: true
                 title: qsTr("Theme")
                 description: qsTr("Light, dark, or follow Windows")
+                iconName: "palette"
             }
 
+            // Under the words, past the icon.
             RowLayout {
                 Layout.fillWidth: true
+                Layout.leftMargin: themeText.textInset
                 spacing: 8
 
                 Repeater {
@@ -54,6 +59,7 @@ SettingsSection {
         readonly property var stored: ["Solid", "Mica", "Acrylic"]
 
         title: qsTr("Window background")
+        iconName: "window"
         segmented: true
         description: App.windowChrome.backdropNeedsRestart ? qsTr("Restart Last Music Player to see it")
             : App.settings.windowBackdrop === "Solid" ? qsTr("A plain sidebar and title bar")
@@ -66,6 +72,7 @@ SettingsSection {
 
     SettingsRow {
         title: qsTr("Accent color")
+        iconName: "brush"
         description: qsTr("Highlights, sliders and the progress bar")
 
         Row {
@@ -89,6 +96,7 @@ SettingsSection {
 
     SettingsSwitchRow {
         title: qsTr("Album art on player bar")
+        iconName: "album"
         description: qsTr("Display artwork next to the now-playing track.")
         checked: App.settings.showAlbumArt
         onChangeRequested: value => App.settings.showAlbumArt = value

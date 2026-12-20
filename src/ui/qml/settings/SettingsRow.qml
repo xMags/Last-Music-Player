@@ -11,6 +11,8 @@ Item {
 
     property string title: ""
     property string description: ""
+    // The icon left of the words (an Icons name), or none.
+    property string iconName: ""
     // The description in the danger colour, for a failed load or save.
     property bool descriptionError: false
     // The title in the danger colour.
@@ -48,6 +50,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             title: row.title
             description: row.description
+            iconName: row.iconName
             titleDanger: row.titleDanger
             descriptionError: row.descriptionError
         }

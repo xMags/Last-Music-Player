@@ -23,6 +23,7 @@ Column {
 
         SettingsRow {
             title: qsTr("Data folder")
+            iconName: "folder"
             description: qsTr("Where the library, settings and caches are kept on this PC")
 
             SettingsButton {
@@ -40,6 +41,7 @@ Column {
         SettingsRow {
             shown: section.accountData
             title: qsTr("Clear listening history")
+            iconName: "history"
             description: App.dataPrivacy.historySubtitle
 
             SettingsButton {
@@ -53,6 +55,7 @@ Column {
         SettingsRow {
             shown: App.offline.hasAnyDownloads
             title: qsTr("Remove all downloads")
+            iconName: "trash"
             description: qsTr("Frees the space they use. Songs stay in your library.")
 
             // Asked in a dialog: a two-press button would be disarmed by
@@ -73,6 +76,7 @@ Column {
 
         SettingsRow {
             title: qsTr("Reset settings")
+            iconName: "reset"
             description: qsTr("Restore all preferences to their defaults. Your music and data are not affected.")
 
             SettingsButton {
@@ -84,6 +88,7 @@ Column {
         SettingsRow {
             shown: section.accountData
             title: qsTr("Reset app data")
+            iconName: "database"
             description: qsTr("Sign out and erase settings, queue, artwork and audio caches on this computer. Your synced likes, playlists and history stay online.")
 
             SettingsButton {
@@ -102,6 +107,7 @@ Column {
 
         SettingsRow {
             title: qsTr("Delete all data")
+            iconName: "trash"
             description: App.dataSettings.status !== "" ? App.dataSettings.status
                 : qsTr("Clears the library, history, likes, playlists, queues, settings, sign-in and caches. Music files on disk are not deleted.")
 

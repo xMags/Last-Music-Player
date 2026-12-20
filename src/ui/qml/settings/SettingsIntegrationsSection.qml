@@ -20,6 +20,7 @@ Column {
         SettingsSwitchRow {
             shown: App.presenceAvailable
             title: qsTr("Discord Rich Presence")
+            iconName: "gamepad"
             description: !App.settings.discordPresence ? qsTr("Show what you're listening to. Needs Discord running.")
                 : App.settings.discordSnoozed ? qsTr("Sharing paused until %1").arg(App.settings.discordSnoozeEnd)
                                               : qsTr("Discord shows what you are listening to")
@@ -31,6 +32,7 @@ Column {
         SettingsSelectRow {
             shown: section.discordOn
             title: qsTr("Show on Discord")
+            iconName: "eye"
             segmented: true
             description: App.settings.discordShowSong ? qsTr("The song, artist and cover")
                                                       : qsTr("Only that you are listening, never which song")
@@ -43,6 +45,7 @@ Column {
         SettingsSelectRow {
             shown: section.discordOn
             title: qsTr("Card layout")
+            iconName: "layout"
             description: App.settings.discordShowSong ? qsTr("How the song is laid out on your profile")
                                                       : qsTr("Not used while the song is kept private")
             selectEnabled: App.settings.discordShowSong
@@ -55,6 +58,7 @@ Column {
         SettingsSelectRow {
             shown: section.discordOn
             title: qsTr("When paused")
+            iconName: "pause"
             description: qsTr("What your profile shows while the music is paused")
             choices: App.settings.discordWhenPausedChoices
             currentIndex: App.settings.discordWhenPaused
@@ -66,6 +70,7 @@ Column {
         SettingsSwitchRow {
             shown: section.discordOn && App.capabilities.castToDevices
             title: qsTr("Show Cast device")
+            iconName: "cast"
             description: App.settings.discordShowCastDevice ? qsTr("Adds the speaker or TV you are casting to")
                                                             : qsTr("Casting looks the same as playing here")
             checked: App.settings.discordShowCastDevice
@@ -76,6 +81,7 @@ Column {
         SettingsRow {
             shown: section.discordOn
             title: qsTr("Pause sharing")
+            iconName: "timer"
             description: App.settings.discordSnoozed ? qsTr("Nothing is shared until %1").arg(App.settings.discordSnoozeEnd)
                                                      : qsTr("Hide your listening from Discord for an hour")
 
@@ -93,6 +99,7 @@ Column {
 
         SettingsSwitchRow {
             title: qsTr("Windows media controls")
+            iconName: "monitor-play"
             description: qsTr("Play and pause from the system media controls and the media keys.")
             checked: App.settings.mediaControls
             onChangeRequested: value => App.settings.mediaControls = value
