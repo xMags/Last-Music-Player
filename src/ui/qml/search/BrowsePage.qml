@@ -391,8 +391,10 @@ Item {
         color: Theme.surface
         border.width: 1
         border.color: Theme.stroke
-        clip: true
 
+        // The first and last rows round their own corners (TrackRow); a
+        // clip here would cut to the square box and leave their fills and
+        // the last divider poking past the rounded corners.
         Column {
             id: column
 
@@ -407,6 +409,8 @@ Item {
                     required property int index
 
                     width: column.width
+                    roundTop: songRow.index === 0
+                    roundBottom: songRow.index === rows.count - 1
                     onClicked: App.search.playSong(table.list, songRow.index)
                     onLikeRequested: App.search.likeSong(table.list, songRow.index)
                     onMenuRequested: (at, fromKeyboard) => {
