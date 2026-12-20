@@ -12,6 +12,11 @@ import LastMusicPlayer
 // row the lifted one would land before or after shows a 2px accent line on
 // that side. Carried rows settle back over Motion.queueRowSettle.
 //
+// A row swiped left follows the pointer sideways over a red strip with a bin
+// that fills in once letting go would remove it; let go short of that it
+// slides back, and a removed row (`dismissing`) slides the rest of the way
+// out while the list takes it away.
+//
 // The row only reports input; the list decides what it means. Rows without
 // `showMore` (the idle panel's) take left clicks only and have no menu.
 Item {
@@ -32,6 +37,13 @@ Item {
     property int dropEdge: 0
     // How far the row is carried from its place.
     property real carried: 0
+    // Swiped left: how far (0 or negative), and whether a release removes it.
+    property bool swiping: false
+    property real swipe: 0
+    property bool swipeArmed: false
+    // Removed by a swipe: slides out. Undone after a while if the row stays
+    // (the removal did not happen), so it can never be left off to the side.
+    property bool dismissing: false
     property color titleColor: Theme.fg
     property color subColor: Theme.fgTertiary
     property color hoverColor: Theme.hover
@@ -55,12 +67,25 @@ Item {
     Accessible.name: title
 
     transform: Translate {
+        id: shift
+
+        x: row.dismissing ? -row.width : row.swipe
         y: row.carried
 
+        Behavior on x {
+            enabled: !row.swiping && !Motion.reduced
+            NumberAnimation { duration: Motion.queueRowSettle; easing: Motion.ease }
+        }
         Behavior on y {
             enabled: !row.lifted && !Motion.reduced
             NumberAnimation { duration: Motion.queueRowSettle; easing: Motion.ease }
         }
+    }
+
+    Timer {
+        running: row.dismissing
+        interval: 600
+        onTriggered: row.dismissing = false
     }
 
     Keys.onMenuPressed: row.menuRequested(Qt.point(12, row.height - 8), true)
@@ -85,10 +110,29 @@ Item {
         radius: Theme.radiusMd
     }
 
+    // The strip the row uncovers as it moves left: just right of the row,
+    // so it fills exactly the gap the row leaves.
+    Rectangle {
+        x: row.width
+        width: Math.max(0, -shift.x)
+        height: row.height
+        visible: width > 0
+        radius: Theme.radiusMd
+        color: row.swipeArmed || row.dismissing ? Theme.danger : Qt.alpha(Theme.danger, 0.16)
+
+        Icon {
+            anchors.centerIn: parent
+            visible: parent.width > 36
+            name: "trash"
+            size: 18
+            color: row.swipeArmed || row.dismissing ? "white" : Theme.danger
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusMd
-        color: row.lifted ? Theme.surfaceAlt : hover.hovered ? row.hoverColor : "transparent"
+        color: row.lifted || row.swiping ? Theme.surfaceAlt : hover.hovered ? row.hoverColor : "transparent"
     }
 
     PressRipple {

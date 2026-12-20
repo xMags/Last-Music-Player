@@ -123,6 +123,14 @@ void QueueRailViewModel::moveRow(int from, int to, const QString& rowKey)
     m_player.commitVisibleOrder(reordered);
 }
 
+void QueueRailViewModel::removeRow(int row, const QString& rowKey)
+{
+    if (remote() || !rowStillMatches(row, rowKey)) {
+        return;
+    }
+    removeWithUndo(row);
+}
+
 bool QueueRailViewModel::prepareMenu(int row, const QString& rowKey)
 {
     if (remote() || !rowStillMatches(row, rowKey)) {
