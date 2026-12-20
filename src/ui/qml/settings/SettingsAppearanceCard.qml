@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // Appearance: the theme (its words, then the three tiles across the card,
-// 12px apart), the window background, the accent swatches and the cover on
+// 8px apart), the window background, the accent swatches and the cover on
 // the player bar.
 SettingsSection {
     title: qsTr("Appearance")
@@ -25,7 +25,7 @@ SettingsSection {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 12
+                spacing: 8
 
                 Repeater {
                     model: [

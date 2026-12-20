@@ -2,10 +2,12 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// One theme choice: a tile padded 10px with 10px corners, a 64px preview of
-// the window in that theme (light, dark, or half of each for System) over
-// its 13px label, 10px apart. Selected, the border turns to the accent.
-// `mode` is "light", "dark" or "system".
+// One theme choice, 128px tall with 6px corners: a 72px sketch of the
+// window in that theme (a sidebar, two grey lines and one in the accent;
+// light, dark, or split down the middle for System), 12px in from the
+// edges, over its 13px label, centred 12px below. Selected, the tile takes
+// an accent tint and a 2px accent border. `mode` is "light", "dark" or
+// "system".
 T.AbstractButton {
     id: tile
 
@@ -13,7 +15,7 @@ T.AbstractButton {
     property bool selected: false
 
     implicitWidth: 140
-    implicitHeight: 10 + 64 + 10 + label.implicitHeight + 10
+    implicitHeight: 128
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.RadioButton
@@ -23,11 +25,59 @@ T.AbstractButton {
         cursorShape: Qt.PointingHandCursor
     }
 
-    background: Rectangle {
-        radius: 10
-        color: SettingsStyle.tile
+    // The sketch of the window in one theme.
+    component WindowSketch: Rectangle {
+        id: sketch
+
+        property bool dark: false
+
+        radius: 4
+        color: dark ? "#202020" : "#F3F3F3"
         border.width: 1
-        border.color: tile.selected ? Theme.accentColor : (tile.hovered ? SettingsStyle.quietHover : SettingsStyle.quiet)
+        border.color: dark ? "#3A3A3A" : "#D6D6D6"
+
+        Rectangle {
+            x: 6
+            y: 6
+            width: 22
+            height: sketch.height - 12
+            radius: 2
+            color: sketch.dark ? "#2B2B2B" : "#E5E5E5"
+        }
+
+        Repeater {
+            model: [
+                { y: 10, share: 1.0 },
+                { y: 22, share: 0.7 },
+                { y: 34, share: 0.45 }
+            ]
+
+            Rectangle {
+                required property int index
+                required property var modelData
+
+                x: 34
+                y: modelData.y
+                width: (sketch.width - 46) * modelData.share
+                height: 6
+                radius: 3
+                color: index === 2 ? Theme.accentColor : (sketch.dark ? "#5A5A5A" : "#C8C8C8")
+            }
+        }
+    }
+
+    background: Rectangle {
+        radius: 6
+        color: tile.selected ? Qt.alpha(Theme.accentColor, Theme.dark ? 0.16 : 0.1)
+            : tile.hovered ? Theme.mixSrgb(Theme.fg, Theme.surface, 0.035)
+            : SettingsStyle.card
+        border.width: tile.selected ? 2 : 1
+        border.color: tile.selected ? Theme.accentColor : SettingsStyle.quiet
+
+        Behavior on color {
+            enabled: !Motion.reduced
+            ColorAnimation { duration: Motion.chipFade; easing: Motion.ease }
+        }
 
         Behavior on border.color {
             enabled: !Motion.reduced
@@ -36,42 +86,41 @@ T.AbstractButton {
 
         FocusRing {
             shown: tile.visualFocus
-            controlRadius: 10
+            controlRadius: 6
         }
     }
 
     contentItem: Item {
-        Rectangle {
+        WindowSketch {
             id: preview
 
-            x: 10
-            y: 10
-            width: parent.width - 2 * 10
-            height: 64
-            radius: 6
-            color: tile.mode === "dark" ? "#202020" : "#F3F3F3"
-            border.width: 1
-            border.color: tile.mode === "light" ? "#DDDDDD" : "#3A3A3A"
+            x: 12
+            y: 12
+            width: parent.width - 24
+            height: 72
+            dark: tile.mode === "dark"
 
-            // System: the right half dark (linear-gradient(90deg, light 50%,
-            // dark 50%)), inside the border and its right corners.
-            Rectangle {
+            // System: the right half is the dark sketch, cut straight down
+            // the middle.
+            Item {
                 visible: tile.mode === "system"
-                x: parent.width / 2
-                y: 1
-                width: parent.width / 2 - 1
-                height: parent.height - 2
-                color: "#202020"
-                topRightRadius: preview.radius - 1
-                bottomRightRadius: preview.radius - 1
+                x: preview.width / 2
+                width: preview.width / 2
+                height: preview.height
+                clip: true
+
+                WindowSketch {
+                    x: -parent.x
+                    width: preview.width
+                    height: preview.height
+                    dark: true
+                }
             }
         }
 
         AppText {
-            id: label
-
-            x: 10
-            y: preview.y + preview.height + 10
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 12 + 72 + 12
             text: tile.text
             font.family: SettingsStyle.family
             font.pixelSize: 13
