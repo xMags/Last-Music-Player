@@ -32,11 +32,15 @@ T.AbstractButton {
     hoverEnabled: true
     focusPolicy: Qt.NoFocus
 
+    // The system draws active caption glyphs pure black on light title bars
+    // (and white on dark, which is the dark theme's own text colour).
+    readonly property color glyphInk: Theme.dark ? Theme.fg : "black"
+
     contentItem: CaptionGlyph {
         id: label
 
         kind: control.kind
-        color: control.overPlayer ? Theme.fullscreenCaptionGlyph : control.windowActive ? Theme.fg : Theme.fgTertiary
+        color: control.overPlayer ? Theme.fullscreenCaptionGlyph : control.windowActive ? control.glyphInk : Theme.fgTertiary
     }
 
     background: Rectangle {
