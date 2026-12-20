@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// About: the app's mark (a note on a 56px tile tinted by the accent), its
-// name and version, then the licences (not written yet, so the button
-// waits). What removes data is in Privacy and data.
+// About: the app's logo, its name, version and platform with a button that
+// copies them (for bug reports), then the website and the licences (not
+// written yet, so that button waits). What removes data is in Privacy and
+// data.
 SettingsSection {
     id: section
 
@@ -15,18 +16,9 @@ SettingsSection {
             width: parent.width
             spacing: 16
 
-            Rectangle {
-                Layout.preferredWidth: 56
-                Layout.preferredHeight: 56
-                radius: 14
-                color: SettingsStyle.chosenFill
-
-                Icon {
-                    anchors.centerIn: parent
-                    name: "music-note"
-                    size: 28
-                    color: Theme.accentColor
-                }
+            BrandMark {
+                Layout.alignment: Qt.AlignVCenter
+                size: 56
             }
 
             SettingsRowText {
@@ -35,8 +27,43 @@ SettingsSection {
                 title: AppInfo.displayName
                 titleSize: 16
                 titleStrong: true
-                description: qsTr("Version %1").arg(AppInfo.version)
+                description: qsTr("Version %1").arg(AppInfo.version) + " · " + AppInfo.platform
             }
+
+            SettingsButton {
+                id: copyButton
+
+                // "Copied" for two seconds after a click.
+                property bool copied: false
+
+                Layout.alignment: Qt.AlignVCenter
+                text: copied ? qsTr("Copied") : qsTr("Copy version")
+                Accessible.name: qsTr("Copy version")
+                onClicked: {
+                    AppInfo.copyVersion()
+                    copied = true
+                    copiedTimer.restart()
+                }
+
+                Timer {
+                    id: copiedTimer
+
+                    interval: 2000
+                    onTriggered: copyButton.copied = false
+                }
+            }
+        }
+    }
+
+    SettingsRow {
+        title: qsTr("Website")
+        iconName: "globe"
+        description: "lastmusic.site"
+
+        SettingsButton {
+            text: qsTr("Open")
+            trailingIconName: "open"
+            onClicked: Qt.openUrlExternally("https://lastmusic.site")
         }
     }
 
