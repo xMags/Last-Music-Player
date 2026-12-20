@@ -155,25 +155,33 @@ void LoopbackCallbackTest::acceptsCodeAfterRefusedRequest()
 
 void LoopbackCallbackTest::answersWithFixedPages()
 {
-    const QByteArray headers = "Content-Type: text/html; charset=utf-8\r\n"
-                               "Cache-Control: no-store\r\n"
-                               "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'\r\n"
-                               "Referrer-Policy: no-referrer\r\n"
-                               "X-Content-Type-Options: nosniff\r\n"
-                               "Connection: close\r\n\r\n";
+    const QByteArray headers =
+        "Content-Type: text/html; charset=utf-8\r\n"
+        "Cache-Control: no-store\r\n"
+        "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n"
+        "Referrer-Policy: no-referrer\r\n"
+        "X-Content-Type-Options: nosniff\r\n"
+        "Connection: close\r\n\r\n";
     LoopbackCallback callback;
     const CodeFuture future = callback.start(QStringLiteral("s"));
     const QString redirectUri = callback.redirectUri();
-    QCOMPARE(exchange(redirectUri, requestFor(redirectUri, "/callback?state=s")),
-             "HTTP/1.1 400 Bad Request\r\n" + headers
-                 + "<!doctype html><html><head><meta charset=\"utf-8\"><title>Sign-in stopped</title></head>"
-                   "<body><main><h1>Sign-in stopped</h1><p>Return to Last Music Player and try again.</p></main>"
-                   "</body></html>");
-    QCOMPARE(exchange(redirectUri, requestFor(redirectUri, "/callback?code=c&state=s")),
-             "HTTP/1.1 200 OK\r\n" + headers
-                 + "<!doctype html><html><head><meta charset=\"utf-8\"><title>Sign-in complete</title></head>"
-                   "<body><main><h1>Sign-in complete</h1><p>You can return to Last Music Player.</p></main>"
-                   "</body></html>");
+
+    const QByteArray refused = exchange(redirectUri, requestFor(redirectUri, "/callback?state=s"));
+    QVERIFY(refused.startsWith("HTTP/1.1 400 Bad Request\r\n" + headers + "<!doctype html>"));
+    QVERIFY(refused.contains("<title>Sign-in failed - Last Music Player</title>"));
+    QVERIFY(refused.contains("This sign-in did not match the request that started it."));
+    QVERIFY(refused.contains("history.replaceState(null,\"\",\"/sign-in-failed\")"));
+    QVERIFY(refused.endsWith("</html>"));
+
+    const QByteArray accepted = exchange(redirectUri, requestFor(redirectUri, "/callback?code=secret-code&state=s"));
+    QVERIFY(accepted.startsWith("HTTP/1.1 200 OK\r\n" + headers + "<!doctype html>"));
+    QVERIFY(accepted.contains("<title>Signed in - Last Music Player</title>"));
+    QVERIFY(accepted.contains("<h2>You're signed in</h2>"));
+    QVERIFY(accepted.contains("history.replaceState(null,\"\",\"/signed-in\")"));
+    QVERIFY(accepted.endsWith("</html>"));
+    // Nothing from the request is echoed.
+    QVERIFY(!accepted.contains("secret-code"));
     QTRY_VERIFY(future.isFinished());
 }
 
@@ -184,6 +192,7 @@ void LoopbackCallbackTest::browserErrorCancels()
     const QString redirectUri = callback.redirectUri();
     const QByteArray page = exchange(redirectUri, requestFor(redirectUri, "/callback?error=access_denied&state=s"));
     QVERIFY(page.startsWith("HTTP/1.1 400 Bad Request\r\n"));
+    QVERIFY(page.contains("Sign-in was cancelled in the browser."));
     QTRY_VERIFY(future.isFinished());
     QCOMPARE(failureOf(future), FailureKind::Cancelled);
 }

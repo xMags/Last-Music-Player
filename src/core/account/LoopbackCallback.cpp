@@ -18,29 +18,126 @@ namespace {
 // keep the sign-in open by probing it.
 constexpr int kMaxRefusedRequests = 8;
 
-// The pages and their headers are fixed: no request data is ever echoed, and
-// the browser may not run, embed or remember anything from them.
-constexpr QByteArrayView kSuccessPage{
-    "HTTP/1.1 200 OK\r\n"
+// The headers every page is sent with. The address still holds the one-time
+// code, so nothing is cached or sent on as a referrer; the page is
+// self-contained (its own style and one inline script), and nothing is
+// loaded, framed or submitted.
+constexpr QByteArrayView kPageHeaders{
     "Content-Type: text/html; charset=utf-8\r\n"
     "Cache-Control: no-store\r\n"
-    "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'\r\n"
+    "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+    "base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n"
     "Referrer-Policy: no-referrer\r\n"
     "X-Content-Type-Options: nosniff\r\n"
-    "Connection: close\r\n\r\n"
-    "<!doctype html><html><head><meta charset=\"utf-8\"><title>Sign-in complete</title></head>"
-    "<body><main><h1>Sign-in complete</h1><p>You can return to Last Music Player.</p></main></body></html>"};
+    "Connection: close\r\n\r\n"};
 
-constexpr QByteArrayView kFailurePage{
-    "HTTP/1.1 400 Bad Request\r\n"
-    "Content-Type: text/html; charset=utf-8\r\n"
-    "Cache-Control: no-store\r\n"
-    "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'\r\n"
-    "Referrer-Policy: no-referrer\r\n"
-    "X-Content-Type-Options: nosniff\r\n"
-    "Connection: close\r\n\r\n"
-    "<!doctype html><html><head><meta charset=\"utf-8\"><title>Sign-in stopped</title></head>"
-    "<body><main><h1>Sign-in stopped</h1><p>Return to Last Music Player and try again.</p></main></body></html>"};
+// The look of the page: the Last Music record sleeve from the sign-in screen,
+// small, as the cross-platform desktop app shows it. Only fonts Windows ships,
+// so the page needs no network.
+constexpr QByteArrayView kPageStyle{
+    "html,body{height:100%;margin:0}"
+    "body{display:grid;place-items:center;padding:24px;box-sizing:border-box;overflow:hidden;"
+    "background:#0e1416 radial-gradient(60% 55% at 50% 45%,#15262a 0%,#0e1416 70%);color:#f4f1ea;"
+    "font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}"
+    ".deck{position:relative;width:min(380px,100%);padding-top:120px}"
+    ".slot{position:absolute;left:50%;top:0;width:240px;height:240px;margin-left:-120px;"
+    "animation:rise 1.1s cubic-bezier(.2,.8,.2,1) .2s both}"
+    ".rec{width:100%;height:100%;border-radius:50%;"
+    "background:repeating-radial-gradient(circle,#171717 0 1px,#0f0f0f 1px 2.5px);"
+    "box-shadow:0 24px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04);"
+    "animation:spin 8s linear infinite}"
+    ".rec::after{content:\"\";position:absolute;inset:33%;border-radius:50%;"
+    "background:radial-gradient(circle,#0e1416 0 8%,#f0806a 9% 86%,#0b0b0b 87%)}"
+    ".sleeve{position:relative;padding:26px 24px 24px;background:#00505e;"
+    "box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 40px 70px -20px rgba(0,0,0,.7),"
+    "0 14px 28px rgba(0,0,0,.35);animation:fade .6s cubic-bezier(.2,.8,.2,1) both}"
+    ".meta{display:flex;justify-content:space-between;align-items:center;gap:12px;"
+    "font:500 11px/1 'Cascadia Mono',Consolas,monospace;letter-spacing:.16em;color:#cde7ec}"
+    ".status{display:flex;align-items:center;gap:8px}"
+    ".dot{width:7px;height:7px;border-radius:50%}"
+    ".ok .dot{background:#6ee7b7}.bad .dot{background:#ff9f87}"
+    "h1{margin:26px 0 0;font:900 34px/1 'Arial Black','Segoe UI Black',sans-serif;"
+    "letter-spacing:-.01em;white-space:nowrap}"
+    "h1 span{color:#f0806a}"
+    "h2{margin:22px 0 6px;font-size:18px;font-weight:600}"
+    "p{margin:0;font-size:14px;line-height:1.5;color:#dcebee}"
+    ".foot{margin-top:26px;font-size:10px;letter-spacing:.14em}"
+    "@keyframes spin{to{transform:rotate(360deg)}}"
+    "@keyframes rise{from{transform:translateY(90px) rotate(-60deg)}to{transform:none}}"
+    "@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}"
+    "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"};
+
+// What one page says. Every field is a constant from this file, never
+// request data, so nothing is escaped.
+struct PageText {
+    QByteArrayView statusLine;
+    bool signedIn = false;
+    QByteArrayView heading;
+    QByteArrayView message;
+};
+
+QByteArray buildPage(const PageText& text)
+{
+    QByteArray page;
+    page.reserve(4096);
+    page += text.statusLine;
+    page += "\r\n";
+    page += kPageHeaders;
+    page += "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+            "<meta name=\"color-scheme\" content=\"dark\"><title>";
+    page += text.signedIn ? "Signed in - Last Music Player" : "Sign-in failed - Last Music Player";
+    page += "</title><style>";
+    page += kPageStyle;
+    page += "</style></head><body><div class=\"deck\"><div class=\"slot\" aria-hidden=\"true\">"
+            "<div class=\"rec\"></div></div><main class=\"sleeve ";
+    page += text.signedIn ? "ok" : "bad";
+    page += "\"><div class=\"meta\"><span class=\"status\"><span class=\"dot\"></span>";
+    page += text.signedIn ? "SIGNED IN" : "SIGN-IN FAILED";
+    page += "</span><span>VOL. 01</span></div><h1>LAST <span>MUSIC</span></h1><h2>";
+    page += text.heading;
+    page += "</h2><p>";
+    page += text.message;
+    page += "</p><div class=\"meta foot\"><span>INVITE ONLY</span><span>&copy; LAST PROJECTS 2026</span></div>"
+            "</main></div>"
+            // Takes the one-time code out of the address bar and the tab's
+            // history entry. Nothing is requested: the listener has closed.
+            "<script>try{history.replaceState(null,\"\",\"";
+    page += text.signedIn ? "/signed-in" : "/sign-in-failed";
+    page += "\")}catch(e){}</script></body></html>";
+    return page;
+}
+
+// The answer to each outcome, built once.
+const QByteArray& pageFor(LoopbackRequestOutcome outcome)
+{
+    static const QByteArray signedIn = buildPage({
+        .statusLine = "HTTP/1.1 200 OK",
+        .signedIn = true,
+        .heading = "You're signed in",
+        .message = "You can close this tab and go back to Last Music Player.",
+    });
+    static const QByteArray cancelled = buildPage({
+        .statusLine = "HTTP/1.1 400 Bad Request",
+        .heading = "Sign-in failed",
+        .message = "Sign-in was cancelled in the browser. Nothing was changed on your account.",
+    });
+    static const QByteArray refused = buildPage({
+        .statusLine = "HTTP/1.1 400 Bad Request",
+        .heading = "Sign-in failed",
+        .message = "This sign-in did not match the request that started it. "
+                   "Go back to Last Music Player and try again.",
+    });
+    switch (outcome) {
+    case LoopbackRequestOutcome::Code:
+        return signedIn;
+    case LoopbackRequestOutcome::Cancelled:
+        return cancelled;
+    case LoopbackRequestOutcome::Invalid:
+        break;
+    }
+    return refused;
+}
 
 // Text that must travel as single bytes; empty when a character is outside
 // ASCII.
@@ -196,7 +293,7 @@ void LoopbackCallback::answerRequest()
 
     const LoopbackRequestResult request = parseLoopbackRequest(m_request, m_authority, m_expectedPath, m_expectedState);
     m_request.clear();
-    const QByteArrayView page = request.outcome == LoopbackRequestOutcome::Code ? kSuccessPage : kFailurePage;
+    const QByteArray& page = pageFor(request.outcome);
     if (socket->state() == QAbstractSocket::ConnectedState) {
         // The socket closes itself once the page is written.
         connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
