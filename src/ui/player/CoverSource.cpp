@@ -8,6 +8,7 @@
 #include "core/library/EmbeddedArtwork.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/playback/QueueTrackIdentity.h"
+#include "ui/images/CoverResize.h"
 
 namespace lmp::ui {
 
@@ -15,18 +16,6 @@ namespace {
 
 constexpr QByteArray::Base64Options kIdEncoding =
     QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals;
-
-[[nodiscard]] QImage fitWithin(QImage image, QSize fit)
-{
-    if (image.isNull() || !fit.isValid() || fit.isEmpty()) {
-        return image;
-    }
-    const QSize covering = image.size().scaled(fit, Qt::KeepAspectRatioByExpanding);
-    if (covering.width() >= image.width()) {
-        return image; // never scaled up
-    }
-    return image.scaled(covering, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-}
 
 } // namespace
 
@@ -133,14 +122,14 @@ QImage CoverSource::load(QSize fit) const
         }
         QImageReader reader(path);
         reader.setAutoTransform(true);
-        return fitWithin(reader.read(), fit);
+        return shrinkCover(reader.read(), fit);
     }
     if (kind == Kind::Embedded) {
         const std::optional<core::EmbeddedArtwork> artwork = core::tryReadEmbeddedArtworkFromFile(path);
         if (!artwork) {
             return {};
         }
-        return fitWithin(QImage::fromData(artwork->bytes), fit);
+        return shrinkCover(QImage::fromData(artwork->bytes), fit);
     }
     return {};
 }

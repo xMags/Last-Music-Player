@@ -1,6 +1,7 @@
 #include "ui/images/ArtworkImageProvider.h"
 
 #include "core/remote/ArtworkService.h"
+#include "ui/images/CoverResize.h"
 #include "ui/player/CoverSource.h"
 
 #include <QBuffer>
@@ -36,18 +37,10 @@ QImage ArtworkImageProvider::decode(const QByteArray& bytes, QSize fit)
     }
     QImageReader reader(&buffer);
     reader.setAutoTransform(true);
-    // Decoded at full size, then reduced with area averaging. Asking the
-    // reader for the smaller size instead lets the JPEG decoder shrink the
-    // picture itself, which measured 15-25% less fine detail at tile sizes.
-    const QImage image = reader.read();
-    if (image.isNull() || !fit.isValid() || fit.isEmpty()) {
-        return image;
-    }
-    const QSize covering = image.size().scaled(fit, Qt::KeepAspectRatioByExpanding);
-    if (covering.width() >= image.width()) {
-        return image; // never scaled up
-    }
-    return image.scaled(covering, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    // Decoded at full size, then reduced by shrinkCover. Asking the reader
+    // for the smaller size instead lets the JPEG decoder shrink the picture
+    // itself, which measured 15-25% less fine detail at tile sizes.
+    return shrinkCover(reader.read(), fit);
 }
 
 ArtworkImageResponse::ArtworkImageResponse(core::remote::ArtworkService& service, QString url, QSize requestedSize,
