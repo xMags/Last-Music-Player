@@ -90,34 +90,15 @@ RowLayout {
                 elide: Text.ElideRight
             }
 
-            // The artist, then the quality badge right after the name; a long
-            // name is cut short to leave the badge its room.
-            Item {
+            AppText {
                 width: parent.width
-                implicitHeight: artistLine.implicitHeight
-
-                AppText {
-                    id: artistLine
-
-                    width: Math.min(implicitWidth, parent.width - (qualityBadge.shown ? qualityBadge.implicitWidth + 8 : 0))
-                    topPadding: 2
-                    text: App.playerBar.displayArtist
-                    font: Theme.playerBarArtist
-                    lineHeight: Theme.lineHeightPlayerBarArtist
-                    lineHeightMode: Text.FixedHeight
-                    color: Theme.fgSecondary
-                    elide: Text.ElideRight
-                }
-
-                QualityBadge {
-                    id: qualityBadge
-
-                    x: artistLine.width + 8
-                    // Centred on the artist's line, below its top padding.
-                    y: artistLine.topPadding + (Theme.lineHeightPlayerBarArtist - height) / 2
-                    text: block.idle ? "" : App.playerBar.quality
-                    detail: App.playerBar.qualityDetail
-                }
+                topPadding: 2
+                text: App.playerBar.displayArtist
+                font: Theme.playerBarArtist
+                lineHeight: Theme.lineHeightPlayerBarArtist
+                lineHeightMode: Text.FixedHeight
+                color: Theme.fgSecondary
+                elide: Text.ElideRight
             }
 
             // While another of the account's devices plays.
