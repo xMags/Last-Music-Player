@@ -11,6 +11,7 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <optional>
 #include <QtGlobal>
 
 namespace lmp::core {
@@ -141,6 +142,9 @@ public:
     [[nodiscard]] QFuture<Result<void>> refreshProviderStatus();
 
     void setConnectivity(Connectivity connectivity);
+    // What the chosen account server offers beyond the core, or nothing for
+    // the built-in service (CapabilityInputs::accountServerFeatures).
+    void setAccountServerFeatures(const std::optional<QStringList>& features);
     [[nodiscard]] Capabilities capabilities() const;
 
     [[nodiscard]] RemoteScope captureScope() const { return {m_mode, m_generation}; }
@@ -176,6 +180,7 @@ private:
     SourceMode m_mode = SourceMode::LocalOnly;
     bool m_providerConfigured = false;
     QStringList m_providerCapabilities;
+    std::optional<QStringList> m_accountServerFeatures;
     Connectivity m_connectivity;
     quint64 m_generation = 1;
     // Pending connects; a newer connect, a disconnect or a mode change makes

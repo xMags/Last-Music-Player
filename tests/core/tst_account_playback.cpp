@@ -98,7 +98,7 @@ struct ResolverFixture {
         , resolver({.remote = remoteMusic,
                     .settings = modes.session.settings,
                     .network = network,
-                    .mediaOrigin = kMedia,
+                    .mediaTrust = [] { return lmp::core::account::AccountMediaTrust{.origin = kMedia}; },
                     .now = [] { return kNowMs; }})
     {
         (void)modes.modes.start();

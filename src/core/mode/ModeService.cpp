@@ -283,9 +283,24 @@ void ModeService::setConnectivity(Connectivity connectivity)
     emit changed();
 }
 
+void ModeService::setAccountServerFeatures(const std::optional<QStringList>& features)
+{
+    if (m_accountServerFeatures == features) {
+        return;
+    }
+    m_accountServerFeatures = features;
+    // Requests made for the other server's features must not land.
+    ++m_generation;
+    emit changed();
+}
+
 Capabilities ModeService::capabilities() const
 {
-    return Capabilities::compute(CapabilityInputs{m_mode, conditions(), m_providerCapabilities, m_connectivity});
+    return Capabilities::compute(CapabilityInputs{.mode = m_mode,
+                                                  .conditions = conditions(),
+                                                  .providerCapabilities = m_providerCapabilities,
+                                                  .accountServerFeatures = m_accountServerFeatures,
+                                                  .connectivity = m_connectivity});
 }
 
 bool ModeService::isCurrent(const RemoteScope& scope) const

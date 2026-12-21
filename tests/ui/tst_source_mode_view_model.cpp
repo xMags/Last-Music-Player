@@ -11,6 +11,7 @@
 #include "core/async/Result.h"
 #include "core/mode/SourceMode.h"
 #include "core/net/UserMessages.h"
+#include "core/account/AccountServerChoice.h"
 #include "ui/settings/SourceModeViewModel.h"
 
 using lmp::core::FailureKind;
@@ -48,6 +49,7 @@ private:
 
     std::unique_ptr<lmp::test::ModeServiceFixture> m_fixture;
     std::unique_ptr<lmp::core::account::LocalAccountSignOut> m_signOut;
+    std::unique_ptr<lmp::core::account::AccountServerChoice> m_serverChoice;
     std::unique_ptr<SourceModeViewModel> m_model;
 };
 
@@ -56,11 +58,18 @@ void SourceModeViewModelTest::init()
     m_fixture = std::make_unique<lmp::test::ModeServiceFixture>();
     (void)m_fixture->modes.start();
     m_signOut = std::make_unique<lmp::core::account::LocalAccountSignOut>(m_fixture->session.service);
+    m_serverChoice = std::make_unique<lmp::core::account::AccountServerChoice>(
+        lmp::core::account::AccountServerChoice::Dependencies{.client = m_fixture->session.client,
+                                                              .session = m_fixture->session.service,
+                                                              .mode = m_fixture->modes,
+                                                              .settings = m_fixture->session.settings});
+    m_serverChoice->start();
     m_model = std::make_unique<SourceModeViewModel>(SourceModeViewModel::Parts{
         .mode = m_fixture->modes,
         .session = m_fixture->session.service,
         .accountClient = m_fixture->session.client,
         .signOut = *m_signOut,
+        .serverChoice = *m_serverChoice,
         .links = m_fixture->session.links,
         .library = nullptr,
     });
@@ -69,6 +78,7 @@ void SourceModeViewModelTest::init()
 void SourceModeViewModelTest::cleanup()
 {
     m_model.reset();
+    m_serverChoice.reset();
     m_signOut.reset();
     m_fixture.reset();
 }

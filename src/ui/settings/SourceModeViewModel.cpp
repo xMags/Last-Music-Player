@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "core/account/AccountClient.h"
+#include "core/account/AccountServerChoice.h"
 #include "core/account/AccountSessionService.h"
 #include "core/account/AccountSessionState.h"
 #include "core/account/AccountSignOutCoordinator.h"
@@ -115,11 +116,13 @@ SourceModeViewModel::SourceModeViewModel(Parts parts, QObject* parent)
     , m_session(parts.session)
     , m_accountClient(parts.accountClient)
     , m_signOut(parts.signOut)
+    , m_serverChoice(parts.serverChoice)
     , m_links(parts.links)
     , m_library(parts.library)
 {
     connect(&m_mode, &core::mode::ModeService::changed, this, &SourceModeViewModel::changed);
     connect(&m_session, &core::account::AccountSessionService::stateChanged, this, &SourceModeViewModel::changed);
+    connect(&m_serverChoice, &core::account::AccountServerChoice::changed, this, &SourceModeViewModel::changed);
 }
 
 QString SourceModeViewModel::mode() const
@@ -152,7 +155,11 @@ QVariantList SourceModeViewModel::cards() const
     QString accountStatusLine;
     if (signedIn()) {
         const QString username = m_session.profile().username;
-        accountStatusLine = username.isEmpty() ? tr("Signed in") : tr("Signed in as @%1").arg(username);
+        if (const std::optional<core::account::AccountServer>& server = m_serverChoice.server()) {
+            accountStatusLine = tr("Signed in · %1").arg(server->name);
+        } else {
+            accountStatusLine = username.isEmpty() ? tr("Signed in") : tr("Signed in as @%1").arg(username);
+        }
     } else {
         accountStatusLine = accountAvailable ? tr("Not signed in") : tr("Unavailable in this build");
     }
@@ -316,15 +323,31 @@ void SourceModeViewModel::beginSignIn()
 {
     const quint64 attempt = ++m_signInAttempt;
     setSignInError(QString());
-    m_session.beginSignIn().then(this, [this, attempt](const core::Result<void>& result) {
+    setCheckingServer(false);
+    watchSignIn(attempt, m_session.beginSignIn(), ServerSignIn::Browser);
+}
+
+void SourceModeViewModel::watchSignIn(quint64 attempt, const QFuture<core::Result<void>>& outcome,
+                                      ServerSignIn method)
+{
+    QFuture<core::Result<void>> future = outcome;
+    future.then(this, [this, attempt, method](const core::Result<void>& result) {
         // A click while waiting starts a new sign-in; the one it replaced
         // finishes as cancelled and must not touch the dialog.
         if (attempt != m_signInAttempt) {
             return;
         }
         if (!result) {
-            const std::optional<core::net::UserMessage> message =
-                core::net::userMessageForSignInFailure(result.failure());
+            const core::Failure& failure = result.failure();
+            if (method == ServerSignIn::Password && failure.httpStatus == 401) {
+                setSignInError(tr("That name and password don't match."));
+                return;
+            }
+            if (failure.kind == core::FailureKind::RateLimited || failure.httpStatus == 429) {
+                setSignInError(tr("Too many tries. Wait a few minutes and try again."));
+                return;
+            }
+            const std::optional<core::net::UserMessage> message = core::net::userMessageForSignInFailure(failure);
             setSignInError(message ? core::net::userMessageText(*message) : QString());
             return;
         }
@@ -334,6 +357,121 @@ void SourceModeViewModel::beginSignIn()
         }
         emit signInFinished();
     });
+}
+
+bool SourceModeViewModel::customServer() const
+{
+    return m_serverChoice.server().has_value();
+}
+
+QString SourceModeViewModel::serverName() const
+{
+    const std::optional<core::account::AccountServer>& server = m_serverChoice.server();
+    return server ? server->name : QString();
+}
+
+QString SourceModeViewModel::serverAddress() const
+{
+    const std::optional<core::account::AccountServer>& server = m_serverChoice.server();
+    if (!server) {
+        return {};
+    }
+    const QUrl origin(server->origin);
+    return origin.port() > 0 ? origin.host() + QLatin1Char(':') + QString::number(origin.port()) : origin.host();
+}
+
+bool SourceModeViewModel::serverBrowserSignIn() const
+{
+    const std::optional<core::account::AccountServer>& server = m_serverChoice.server();
+    return !server || server->browserSignIn;
+}
+
+bool SourceModeViewModel::serverPasswordSignIn() const
+{
+    const std::optional<core::account::AccountServer>& server = m_serverChoice.server();
+    return server && server->passwordSignIn;
+}
+
+void SourceModeViewModel::setCheckingServer(bool checking)
+{
+    if (m_checkingServer == checking) {
+        return;
+    }
+    m_checkingServer = checking;
+    emit changed();
+}
+
+void SourceModeViewModel::signInToServer(const QString& address)
+{
+    startServerSignIn(address, ServerSignIn::Browser, QString(), QString());
+}
+
+void SourceModeViewModel::signInToServerWithPassword(const QString& address, const QString& name,
+                                                     const QString& password)
+{
+    if (name.trimmed().isEmpty() || password.isEmpty()) {
+        ++m_signInAttempt;
+        setSignInError(tr("Enter your name and password."));
+        return;
+    }
+    startServerSignIn(address, ServerSignIn::Password, name.trimmed(), password);
+}
+
+void SourceModeViewModel::startServerSignIn(const QString& address, ServerSignIn method, const QString& name,
+                                            const QString& password)
+{
+    const quint64 attempt = ++m_signInAttempt;
+    setSignInError(QString());
+    if (address.trimmed().isEmpty()) {
+        setSignInError(tr("Enter your server's address."));
+        return;
+    }
+    setCheckingServer(true);
+    m_serverChoice.describe(address).then(
+        this, [this, attempt, method, name, password](const core::Result<core::account::AccountServer>& described) {
+            if (attempt != m_signInAttempt) {
+                return;
+            }
+            setCheckingServer(false);
+            if (!described) {
+                const core::Failure& failure = described.failure();
+                if (failure.detail == QLatin1StringView("address")) {
+                    setSignInError(tr("That address can't be used. Use https, or http on your home network."));
+                } else if (failure.kind == core::FailureKind::Network || failure.kind == core::FailureKind::Timeout) {
+                    setSignInError(tr("Could not reach that server. Check the address."));
+                } else {
+                    setSignInError(tr("That isn't a compatible music server."));
+                }
+                return;
+            }
+            const core::account::AccountServer& server = described.value();
+            if (!m_serverChoice.choose(server)) {
+                setSignInError(tr("Sign out before choosing another server."));
+                return;
+            }
+            if (method == ServerSignIn::Browser && !server.browserSignIn) {
+                setSignInError(tr("This server signs in with a password."));
+                return;
+            }
+            if (method == ServerSignIn::Password && !server.passwordSignIn) {
+                setSignInError(tr("This server signs in through the browser."));
+                return;
+            }
+            watchSignIn(attempt,
+                        method == ServerSignIn::Browser ? m_session.beginSignIn()
+                                                        : m_session.beginPasswordSignIn(name, password),
+                        method);
+        });
+}
+
+void SourceModeViewModel::useBuiltInServer()
+{
+    ++m_signInAttempt;
+    setCheckingServer(false);
+    setSignInError(QString());
+    if (!m_serverChoice.choose(std::nullopt)) {
+        setSignInError(tr("Sign out before choosing another server."));
+    }
 }
 
 void SourceModeViewModel::cancelSignIn()

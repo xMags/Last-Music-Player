@@ -374,6 +374,10 @@ lmp_add_test(tst_mode_service_api_key
     SOURCES core/tst_mode_service_api_key.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_core)
 
+lmp_add_test(tst_account_server
+    SOURCES core/tst_account_server.cpp core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_appearance_settings
     SOURCES core/tst_appearance_settings.cpp
     LIBS lmp_core)

@@ -8,6 +8,7 @@
 
 #include "core/account/AccountClient.h"
 #include "core/account/AccountDataLifecycleService.h"
+#include "core/account/AccountServerChoice.h"
 #include "core/account/AccountLibraryEditor.h"
 #include "core/account/AccountSessionService.h"
 #include "core/account/AccountSignOutCoordinator.h"
@@ -254,6 +255,8 @@ private:
     core::account::AccountSessionService m_session;
     core::provider::ProviderClient m_providerClient;
     core::mode::ModeService m_mode;
+    // The account server the app signs in to: built in, or chosen by address.
+    core::account::AccountServerChoice m_accountServerChoice;
     // The account service's catalogue calls, and the one way to the remote
     // music source (account or provider, by mode).
     core::catalog::CatalogClient m_catalogClient;

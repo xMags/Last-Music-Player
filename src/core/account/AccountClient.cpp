@@ -3,6 +3,7 @@
 #include "core/app/AppIdentity.h"
 
 #include <QJsonDocument>
+#include <QUrlQuery>
 #include <QJsonObject>
 #include <QLatin1StringView>
 #include <QFuture>
@@ -50,10 +51,86 @@ template <typename T>
 
 AccountClient::AccountClient(net::IHttpTransport& transport, const PrivateConfig& config, LoopbackHttp loopback)
     : m_transport(transport)
-    , m_baseOrigin(normalizeTrustedAccountOrigin(config.accountApiOrigin, loopback))
-    , m_frontendOrigin(normalizeTrustedAccountOrigin(config.accountFrontendOrigin, loopback))
+    , m_builtInOrigin(normalizeTrustedAccountOrigin(config.accountApiOrigin, loopback))
+    , m_builtInFrontendOrigin(normalizeTrustedAccountOrigin(config.accountFrontendOrigin, loopback))
+    , m_builtInMediaOrigin(config.withDefaults().accountMediaOrigin)
+    , m_builtInLoopback(loopback)
+    , m_baseOrigin(m_builtInOrigin)
+    , m_frontendOrigin(m_builtInFrontendOrigin)
     , m_loopback(loopback)
 {
+}
+
+void AccountClient::setServer(const std::optional<AccountServer>& server)
+{
+    m_server = server;
+    if (!server) {
+        m_baseOrigin = m_builtInOrigin;
+        m_frontendOrigin = m_builtInFrontendOrigin;
+        m_loopback = m_builtInLoopback;
+        return;
+    }
+    // A server read back from settings or a description was checked under
+    // this rule already; checking again keeps an invalid one from being used.
+    m_baseOrigin = normalizeTrustedAccountOrigin(server->origin, AccountServerHttp);
+    m_frontendOrigin.clear();
+    m_loopback = AccountServerHttp;
+}
+
+QString AccountClient::mediaOrigin() const
+{
+    return m_server ? m_baseOrigin : m_builtInMediaOrigin;
+}
+
+QFuture<Result<AccountServer>> AccountClient::describeServer(const QString& origin)
+{
+    const QString trusted = normalizeTrustedAccountOrigin(origin, AccountServerHttp);
+    if (trusted.isEmpty()) {
+        return failedFuture<AccountServer>(Failure::of(FailureKind::NotAvailable, QStringLiteral("server address is not usable")));
+    }
+    net::HttpRequest request;
+    request.method = net::HttpMethod::Get;
+    request.url = QUrl(trusted + QStringLiteral("/v1/server"), QUrl::StrictMode);
+    request.timeout = std::chrono::seconds(10);
+    request.redirects = net::RedirectPolicy::Refuse;
+    request.maxResponseBytes = 64 * 1024;
+    request.headers.append({QByteArrayLiteral("X-Requested-With"), AppIdentity::accountRequestedWith().toUtf8()});
+    request.headers.append({QByteArrayLiteral("Accept"), QByteArrayLiteral("application/json")});
+    return m_transport.send(request).then([trusted](const Result<net::HttpResponse>& response) -> Result<AccountServer> {
+        if (!response) {
+            return response.failure();
+        }
+        std::optional<AccountServer> server = parseAccountServer(response.value().body, trusted);
+        if (!server) {
+            return Failure::of(FailureKind::InvalidResponse, QStringLiteral("answer is not a server description"));
+        }
+        return std::move(*server);
+    });
+}
+
+QFuture<Result<QString>> AccountClient::signInWithPassword(const QString& name, const QString& password)
+{
+    if (!m_server || !m_server->passwordSignIn) {
+        return failedFuture<QString>(Failure::of(FailureKind::NotAvailable, QStringLiteral("server has no password sign-in")));
+    }
+    const QJsonObject payload{
+        {QStringLiteral("name"), name},
+        {QStringLiteral("password"), password},
+    };
+    AccountCall call;
+    call.method = net::HttpMethod::Post;
+    call.pathAndQuery = QStringLiteral("/v1/auth/password");
+    call.jsonBody = QJsonDocument(payload).toJson(QJsonDocument::Compact);
+    return send(call).then([](const Result<net::HttpResponse>& response) -> Result<QString> {
+        if (!response) {
+            return response.failure();
+        }
+        QString bearer = parseAccountBearerSession(response.value().body);
+        if (bearer.isEmpty()) {
+            return Failure::of(FailureKind::InvalidResponse, QStringLiteral("sign-in answer holds no valid session"));
+        }
+        return bearer;
+    });
 }
 
 QUrl AccountClient::managementUrl() const
@@ -66,7 +143,94 @@ QUrl AccountClient::managementUrl() const
 
 QString AccountClient::authorizeUrl(const QString& redirectUri, const PkceTransaction& transaction) const
 {
-    return buildAccountAuthorizeUrl(m_baseOrigin, redirectUri, transaction);
+    if (!m_server || !m_server->oauth) {
+        return buildAccountAuthorizeUrl(m_baseOrigin, redirectUri, transaction);
+    }
+    if (m_baseOrigin.isEmpty() || redirectUri.isEmpty() || transaction.state.isEmpty()
+        || transaction.challenge.isEmpty()) {
+        return {};
+    }
+    QUrlQuery query;
+    const auto add = [&query](const QString& name, const QString& value) {
+        query.addQueryItem(name, QString::fromLatin1(QUrl::toPercentEncoding(value)));
+    };
+    add(QStringLiteral("client_id"), m_server->oauth->clientId);
+    add(QStringLiteral("response_type"), QStringLiteral("code"));
+    add(QStringLiteral("scope"), QStringLiteral("openid"));
+    add(QStringLiteral("redirect_uri"), redirectUri);
+    add(QStringLiteral("state"), transaction.state);
+    add(QStringLiteral("code_challenge"), transaction.challenge);
+    add(QStringLiteral("code_challenge_method"), QStringLiteral("S256"));
+    return m_baseOrigin + m_server->oauth->authorizePath + QLatin1Char('?') + query.toString(QUrl::FullyEncoded);
+}
+
+net::HttpRequest AccountClient::serverRequest(const QString& origin, const QString& path, QByteArray body,
+                                              const QByteArray& contentType, const QString& bearer)
+{
+    net::HttpRequest request;
+    request.method = net::HttpMethod::Post;
+    request.url = QUrl(origin + path, QUrl::StrictMode);
+    request.timeout = std::chrono::seconds(20);
+    request.redirects = net::RedirectPolicy::Refuse;
+    request.maxResponseBytes = 64 * 1024;
+    request.headers.append({QByteArrayLiteral("X-Requested-With"), AppIdentity::accountRequestedWith().toUtf8()});
+    request.headers.append({QByteArrayLiteral("Accept"), QByteArrayLiteral("application/json")});
+    if (!bearer.isEmpty()) {
+        request.headers.append({QByteArrayLiteral("Authorization"), "Bearer " + bearer.toUtf8()});
+    }
+    if (!contentType.isEmpty()) {
+        request.headers.append({QByteArrayLiteral("Content-Type"), contentType});
+    }
+    request.body = std::move(body);
+    return request;
+}
+
+QFuture<Result<QString>> AccountClient::exchangeOAuthCode(const QString& code, const QString& redirectUri,
+                                                          const QString& verifier)
+{
+    const OAuthBrowserSignIn oauth = *m_server->oauth;
+    const QString origin = m_baseOrigin;
+    QUrlQuery form;
+    const auto add = [&form](const QString& name, const QString& value) {
+        form.addQueryItem(name, QString::fromLatin1(QUrl::toPercentEncoding(value)));
+    };
+    add(QStringLiteral("grant_type"), QStringLiteral("authorization_code"));
+    add(QStringLiteral("code"), code);
+    add(QStringLiteral("redirect_uri"), redirectUri);
+    add(QStringLiteral("client_id"), oauth.clientId);
+    add(QStringLiteral("code_verifier"), verifier);
+    net::IHttpTransport& transport = m_transport;
+    // The transport outlives the client, and the continuations capture only
+    // copies and it, so they need no context object.
+    return transport
+        .send(serverRequest(origin, oauth.tokenPath, form.toString(QUrl::FullyEncoded).toLatin1(),
+                            QByteArrayLiteral("application/x-www-form-urlencoded"), QString()))
+        .then([&transport, origin, oauth](const Result<net::HttpResponse>& response) -> QFuture<Result<QString>> {
+            if (!response) {
+                return failedFuture<QString>(response.failure());
+            }
+            const QString token = parseAccountBearerSession(response.value().body);
+            if (token.isEmpty()) {
+                return failedFuture<QString>(
+                    Failure::of(FailureKind::InvalidResponse, QStringLiteral("token answer holds no valid session")));
+            }
+            if (oauth.sessionPath.isEmpty()) {
+                return QtFuture::makeReadyValueFuture(Result<QString>(token));
+            }
+            return transport.send(serverRequest(origin, oauth.sessionPath, QByteArray(), QByteArray(), token))
+                .then([](const Result<net::HttpResponse>& session) -> Result<QString> {
+                    if (!session) {
+                        return session.failure();
+                    }
+                    QString bearer = parseAccountBearerSession(session.value().body);
+                    if (bearer.isEmpty()) {
+                        return Failure::of(FailureKind::InvalidResponse,
+                                           QStringLiteral("session answer holds no valid session"));
+                    }
+                    return bearer;
+                });
+        })
+        .unwrap();
 }
 
 QFuture<Result<net::HttpResponse>> AccountClient::send(const AccountCall& call)
@@ -97,6 +261,12 @@ QFuture<Result<net::HttpResponse>> AccountClient::send(const AccountCall& call)
 QFuture<Result<QString>> AccountClient::exchangeCode(const QString& code, const QString& redirectUri,
                                                      const QString& verifier)
 {
+    if (m_server && m_server->oauth) {
+        if (m_baseOrigin.isEmpty()) {
+            return failedFuture<QString>(Failure::of(FailureKind::NotAvailable, QStringLiteral("account service is not configured")));
+        }
+        return exchangeOAuthCode(code, redirectUri, verifier);
+    }
     const QJsonObject payload{
         {QStringLiteral("grant_type"), QStringLiteral("authorization_code")},
         {QStringLiteral("client_id"), AppIdentity::accountClientId()},
@@ -129,11 +299,16 @@ QFuture<Result<AccountProfile>> AccountClient::fetchProfile(const QString& beare
     call.pathAndQuery = QStringLiteral("/v1/auth/me");
     call.bearerSession = bearerSession;
     const LoopbackHttp loopback = m_loopback;
-    return send(call).then([loopback](const Result<net::HttpResponse>& response) -> Result<AccountProfile> {
+    // Empty for the built-in service, whose ids are used as they are.
+    const QString scope = m_server ? m_baseOrigin : QString();
+    return send(call).then([loopback, scope](const Result<net::HttpResponse>& response) -> Result<AccountProfile> {
         if (!response) {
             return response.failure();
         }
         AccountProfile profile = parseAccountProfile(response.value().body, loopback);
+        if (!scope.isEmpty()) {
+            profile.id = scopedOwnerId(scope, profile.id);
+        }
         if (profile.id.isEmpty()) {
             return Failure::of(FailureKind::InvalidResponse, QStringLiteral("profile answer holds no valid owner"));
         }

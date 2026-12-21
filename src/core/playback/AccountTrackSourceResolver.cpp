@@ -36,7 +36,8 @@ AccountTrackSourceResolver::AccountTrackSourceResolver(Dependencies dependencies
 
 QFuture<Result<QUrl>> AccountTrackSourceResolver::resolve(const Track& track)
 {
-    const QString trusted = remote::trustedAccountStreamUrl(track.filePath, m_deps.mediaOrigin, m_deps.now());
+    const account::AccountMediaTrust media = m_deps.mediaTrust();
+    const QString trusted = remote::trustedAccountStreamUrl(track.filePath, media.origin, m_deps.now(), media.httpRule);
     if (!trusted.isEmpty()) {
         return ready(QUrl(trusted, QUrl::StrictMode));
     }
@@ -54,15 +55,16 @@ QFuture<Result<QUrl>> AccountTrackSourceResolver::resolveRemotely(const Track& t
         return ready(Failure::of(FailureKind::NotFound, QStringLiteral("song has no source address")));
     }
     const bool lowQuality = m_deps.settings.boolean(settings::keys::DataSaver, false) && m_deps.network.metered();
-    const QString mediaOrigin = m_deps.mediaOrigin;
+    const account::AccountMediaTrust media = m_deps.mediaTrust();
     const std::function<qint64()> now = m_deps.now;
     return m_deps.remote.resolve(track.sourceUrl, lowQuality)
-        .then([mediaOrigin, now](const Result<QByteArray>& answer) -> Result<QUrl> {
+        .then([media, now](const Result<QByteArray>& answer) -> Result<QUrl> {
             if (!answer) {
                 return answer.failure();
             }
             const QString stream = remote::parseResolvedStream(answer.value()).streamUrl;
-            if (!account::isTrustedAccountMediaUrl(stream, mediaOrigin, account::AccountMediaScope::Stream, now())) {
+            if (!account::isTrustedAccountMediaUrl(stream, media.origin, account::AccountMediaScope::Stream, now(),
+                                                   media.httpRule)) {
                 return Failure::of(FailureKind::NotFound, QStringLiteral("no playable stream in the answer"));
             }
             return QUrl(stream, QUrl::StrictMode);

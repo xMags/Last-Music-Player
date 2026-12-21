@@ -41,6 +41,14 @@ enum class QueryFieldKind {
 // compared without regard to case.
 [[nodiscard]] bool isLoopbackHost(QStringView host);
 
+// Whether a host is this machine or on a private network: the loopback hosts,
+// IPv4 10/8, 172.16/12, 192.168/16, 169.254/16 and 100.64/10 (shared address
+// space, as used by mesh VPNs), IPv6 unique local (fc00::/7) and link-local
+// (fe80::/10) addresses, and names with no dot or ending in .local, .lan,
+// .home.arpa or .internal. Used only for addresses the user typed for their
+// own server, which may then be plain http.
+[[nodiscard]] bool isLocalNetworkHost(QStringView host);
+
 // Starts with "http://" or "https://" (case-sensitive, as before).
 [[nodiscard]] bool isHttpUrl(QStringView text);
 

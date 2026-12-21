@@ -53,6 +53,12 @@ public:
         return true;
     }
 
+    bool openTypedAddress(const QUrl& url) override
+    {
+        opened.append(url);
+        return true;
+    }
+
     QList<QUrl> opened;
 };
 

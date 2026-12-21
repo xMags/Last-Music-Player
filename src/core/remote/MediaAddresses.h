@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/account/AccountUrlPolicy.h"
+
 #include <QByteArray>
 #include <QString>
 #include <QStringView>
@@ -29,7 +31,8 @@ namespace lmp::core::remote {
 // stream scope, at `nowMsSinceEpoch`); empty otherwise, and then the song
 // must be resolved again.
 [[nodiscard]] QString trustedAccountStreamUrl(const QString& filePath, const QString& mediaOrigin,
-                                              qint64 nowMsSinceEpoch);
+                                              qint64 nowMsSinceEpoch,
+                                              account::LoopbackHttp httpRule = account::loopbackHttpForThisBuild());
 
 // What a resolve answer gives: {"result": {"streamUrl", "artworkUrl"}}.
 // Both empty when the body is not that shape; fields of the wrong type are

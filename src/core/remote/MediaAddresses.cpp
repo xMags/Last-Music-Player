@@ -50,12 +50,13 @@ QString accountArtworkUrl(const QString& artworkUrl, const QString& mediaOrigin)
     return withoutFragment(net::removeLegacyProviderUrlCredential(artworkUrl));
 }
 
-QString trustedAccountStreamUrl(const QString& filePath, const QString& mediaOrigin, qint64 nowMsSinceEpoch)
+QString trustedAccountStreamUrl(const QString& filePath, const QString& mediaOrigin, qint64 nowMsSinceEpoch,
+                                account::LoopbackHttp httpRule)
 {
     const QString stream = accountStreamUrl(filePath, mediaOrigin);
     if (stream.isEmpty()
         || !account::isTrustedAccountMediaUrl(stream, mediaOrigin, account::AccountMediaScope::Stream,
-                                              nowMsSinceEpoch)) {
+                                              nowMsSinceEpoch, httpRule)) {
         return {};
     }
     return stream;

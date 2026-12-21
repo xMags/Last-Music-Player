@@ -16,8 +16,12 @@ public:
     explicit WindowsExternalLinks(QString dataRoot);
 
     [[nodiscard]] bool open(const QUrl& url) override;
+    [[nodiscard]] bool openTypedAddress(const QUrl& url) override;
 
 private:
+    // Hands an address that passed a rule to the shell.
+    [[nodiscard]] static bool shellOpen(const QUrl& url);
+
     QString m_dataRoot;
 };
 

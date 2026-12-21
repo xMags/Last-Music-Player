@@ -161,6 +161,8 @@ CompositionRoot::CompositionRoot()
               .provider = m_providerClient,
               .accounts = m_accounts,
               .operationGate = m_userDataGate})
+    , m_accountServerChoice(
+          {.client = m_accountClient, .session = m_session, .mode = m_mode, .settings = m_settings})
     , m_catalogClient(m_accountClient)
     , m_remote({.mode = m_mode,
                 .session = m_session,
@@ -170,7 +172,11 @@ CompositionRoot::CompositionRoot()
     , m_accountResolver({.remote = m_remote,
                          .settings = m_settings,
                          .network = m_network,
-                         .mediaOrigin = m_privateConfig.accountMediaOrigin,
+                         .mediaTrust =
+                             [this]() {
+                                 return core::account::AccountMediaTrust{.origin = m_accountClient.mediaOrigin(),
+                                                                         .httpRule = m_accountClient.httpRule()};
+                             },
                          .now = {}})
     , m_streamCache(m_paths.streamCacheFolder(), m_userDataGate, m_streamDownloader)
     , m_providerResolver({.remote = m_remote, .mode = m_mode, .cache = m_streamCache, .tracks = m_tracks})
@@ -307,6 +313,7 @@ CompositionRoot::CompositionRoot()
                 .session = m_session,
                 .accountClient = m_accountClient,
                 .signOut = m_signOut,
+                .serverChoice = m_accountServerChoice,
                 .links = m_externalLinks,
                 .library = m_databaseOpen ? &m_library : nullptr})
     , m_firstRun(m_settings, m_mode, m_navigator)
@@ -959,6 +966,9 @@ CompositionRoot::CompositionRoot()
     m_firstRun.decide(sourceChoice);
     // Checks a stored account session with the service (or falls back to
     // the saved profile while offline); without one it stays signed out.
+    // The chosen server first, so the stored session is checked with the
+    // server that issued it.
+    m_accountServerChoice.start();
     m_session.restore();
 
     // Songs whose files were removed since the last run leave the library

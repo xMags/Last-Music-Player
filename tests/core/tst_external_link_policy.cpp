@@ -7,6 +7,7 @@
 #include "core/app/ExternalLinkPolicy.h"
 
 using lmp::core::isAllowedExternalLink;
+using lmp::core::isAllowedTypedWebAddress;
 
 namespace {
 
@@ -32,6 +33,8 @@ private slots:
     void filesInsideTheDataFolder();
     void filesOutsideTheDataFolder();
     void withoutADataFolderNoFileIsAllowed();
+    void typedAddresses_data();
+    void typedAddresses();
 };
 
 void ExternalLinkPolicyTest::webAddresses_data()
@@ -57,6 +60,30 @@ void ExternalLinkPolicyTest::webAddresses()
     QFETCH(QString, address);
     QFETCH(bool, allowed);
     QCOMPARE(isAllowedExternalLink(QUrl(address), dataRoot()), allowed);
+}
+
+void ExternalLinkPolicyTest::typedAddresses_data()
+{
+    QTest::addColumn<QString>("address");
+    QTest::addColumn<bool>("allowed");
+    QTest::newRow("https server") << QStringLiteral("https://music.example.test/oidc/auth?state=a") << true;
+    QTest::newRow("home server") << QStringLiteral("http://192.168.1.20:4810/oidc/auth?state=a") << true;
+    QTest::newRow("this machine") << QStringLiteral("http://127.0.0.1:4810/oidc/auth") << true;
+    QTest::newRow("no host") << QStringLiteral("http:///oidc/auth") << false;
+    QTest::newRow("user info") << QStringLiteral("http://user:secret@192.168.1.20/") << false;
+    QTest::newRow("file") << QStringLiteral("file:///C:/Windows/notepad.exe") << false;
+    QTest::newRow("share") << QStringLiteral("file://server/share/x") << false;
+    QTest::newRow("script") << QStringLiteral("javascript:alert(1)") << false;
+    QTest::newRow("other scheme") << QStringLiteral("ms-settings:privacy") << false;
+    QTest::newRow("relative") << QStringLiteral("/oidc/auth") << false;
+    QTest::newRow("empty") << QString() << false;
+}
+
+void ExternalLinkPolicyTest::typedAddresses()
+{
+    QFETCH(QString, address);
+    QFETCH(bool, allowed);
+    QCOMPARE(isAllowedTypedWebAddress(QUrl(address)), allowed);
 }
 
 void ExternalLinkPolicyTest::filesInsideTheDataFolder()

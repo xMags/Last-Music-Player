@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/account/AccountUrlPolicy.h"
 #include "core/playback/TrackSourceResolver.h"
 
 #include <QString>
@@ -42,8 +43,9 @@ public:
         remote::RemoteMusicService& remote;
         SettingsStore& settings;
         platform::INetworkStatus& network;
-        // The configured media origin (PrivateConfig::accountMediaOrigin).
-        QString mediaOrigin;
+        // Where stream links must point, read at each play: the built-in
+        // media origin or the chosen server's (AccountClient::mediaOrigin).
+        std::function<account::AccountMediaTrust()> mediaTrust;
         // Milliseconds since the epoch, for the token freshness check.
         std::function<qint64()> now;
     };

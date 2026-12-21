@@ -86,6 +86,9 @@ SettingsSection {
                 description: {
                     if (!card.signedIn)
                         return App.source.accountStatus
+                    // On a server chosen by address: where the account lives.
+                    if (App.source.customServer)
+                        return [App.source.serverName, App.source.serverAddress].join(" · ")
                     const parts = [App.source.accountUsername !== "" ? qsTr("Signed in as %1").arg(App.source.accountUsername)
                                                                      : qsTr("Signed in")]
                     if (App.profile.plan !== "")

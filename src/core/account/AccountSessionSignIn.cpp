@@ -20,25 +20,27 @@ namespace {
 
 } // namespace
 
-QFuture<Result<void>> AccountSessionService::beginSignIn()
+std::optional<AccountSessionService::Token> AccountSessionService::startSignInAttempt(QFuture<Result<void>>& outcome)
 {
     std::optional<UserDataOperationGate::Lease> lease = m_operationGate.tryEnter();
     if (!lease) {
-        return refusedSignIn(Failure::of(FailureKind::NotAvailable, QStringLiteral("user data is being cleaned up")));
+        outcome = refusedSignIn(Failure::of(FailureKind::NotAvailable, QStringLiteral("user data is being cleaned up")));
+        return std::nullopt;
     }
     const Token token = beginIntent();
     if (!m_client.isConfigured()) {
         // Nothing starts, so the state stays; only the reason is reported.
         m_lastFailure = Failure::of(FailureKind::NotAvailable, QStringLiteral("account service is not configured"));
         emit stateChanged();
-        return refusedSignIn(*m_lastFailure);
+        outcome = refusedSignIn(*m_lastFailure);
+        return std::nullopt;
     }
 
     m_signIn.emplace();
     m_signIn->token = token;
     m_signIn->lease = std::move(lease);
     m_signIn->promise.start();
-    const QFuture<Result<void>> outcome = m_signIn->promise.future();
+    outcome = m_signIn->promise.future();
 
     // The profile and session of a previous sign-in stay until this one ends.
     ++m_generation;
@@ -46,12 +48,35 @@ QFuture<Result<void>> AccountSessionService::beginSignIn()
     m_lastFailure.reset();
     emit stateChanged();
     if (!isSignInCurrent(token)) {
+        return std::nullopt;
+    }
+    return token;
+}
+
+QFuture<Result<void>> AccountSessionService::beginSignIn()
+{
+    QFuture<Result<void>> outcome;
+    const std::optional<Token> token = startSignInAttempt(outcome);
+    if (!token) {
         return outcome;
     }
-
     const PkceTransaction transaction = createPkceTransaction();
     const QFuture<Result<QString>> code = m_callback.start(transaction.state);
-    openBrowser(token, transaction, code);
+    openBrowser(*token, transaction, code);
+    return outcome;
+}
+
+QFuture<Result<void>> AccountSessionService::beginPasswordSignIn(const QString& name, const QString& password)
+{
+    QFuture<Result<void>> outcome;
+    const std::optional<Token> token = startSignInAttempt(outcome);
+    if (!token) {
+        return outcome;
+    }
+    const Token current = *token;
+    m_client.signInWithPassword(name, password).then(this, [this, current](const Result<QString>& bearer) {
+        onCodeExchanged(current, bearer);
+    });
     return outcome;
 }
 
@@ -65,7 +90,11 @@ void AccountSessionService::openBrowser(Token token, const PkceTransaction& tran
     }
     const QString authorize = m_client.authorizeUrl(redirectUri, transaction);
     const QUrl address = QUrl::fromEncoded(authorize.toLatin1(), QUrl::StrictMode);
-    if (authorize.isEmpty() || !address.isValid() || !m_links.open(address)) {
+    // A server the user chose by address may be plain http on the local
+    // network, which only the typed-address opener allows.
+    const bool opened = address.isValid()
+        && (m_client.server() ? m_links.openTypedAddress(address) : m_links.open(address));
+    if (authorize.isEmpty() || !opened) {
         // No continuation is attached yet, so ending the wait finishes
         // nothing but the listener.
         m_callback.cancel();
