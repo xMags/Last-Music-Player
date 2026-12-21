@@ -47,8 +47,15 @@ public:
     explicit AccountServerChoice(const Dependencies& dependencies, QObject* parent = nullptr);
 
     // Reads and applies the stored choice. A stored value that is no longer
-    // valid is removed and the built-in service is used.
+    // valid is removed and the built-in service is used. A stored server is
+    // then asked again what it offers (refresh()).
     void start();
+
+    // Asks the chosen server again what it offers and, when that changed,
+    // keeps and applies the new description, signed in or not: the origin
+    // stays the same, so the session does too. Nothing changes when the
+    // server can't be reached, or when another server was chosen meanwhile.
+    void refresh();
 
     // The chosen server; nothing for the built-in service.
     [[nodiscard]] const std::optional<AccountServer>& server() const;
