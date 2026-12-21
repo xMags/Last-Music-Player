@@ -39,7 +39,7 @@ void AccountServerChoice::refresh()
     }
     const QString origin = current->origin;
     // `this` as the context: the answer is dropped if this object is gone.
-    m_deps.client.describeServer(origin).then(this, [this, origin](const Result<AccountServer>& answer) {
+    m_deps.client.describeServer({.origin = origin, .path = {}}).then(this, [this, origin](const Result<AccountServer>& answer) {
         const std::optional<AccountServer>& now = m_deps.client.server();
         if (!answer || !now || now->origin != origin || answer.value().origin != origin || answer.value() == *now) {
             return;
@@ -58,12 +58,12 @@ const std::optional<AccountServer>& AccountServerChoice::server() const
 
 QFuture<Result<AccountServer>> AccountServerChoice::describe(const QString& typedAddress)
 {
-    const QString origin = accountServerOriginFromTyped(typedAddress);
-    if (origin.isEmpty()) {
+    const std::optional<AccountServerAddress> address = accountServerAddressFromTyped(typedAddress);
+    if (!address) {
         return QtFuture::makeReadyValueFuture(
             Result<AccountServer>(Failure::of(FailureKind::InvalidResponse, QStringLiteral("address"))));
     }
-    return m_deps.client.describeServer(origin);
+    return m_deps.client.describeServer(*address);
 }
 
 bool AccountServerChoice::choose(const std::optional<AccountServer>& server)

@@ -85,11 +85,11 @@ public:
     // The http rule for this server's addresses.
     [[nodiscard]] LoopbackHttp httpRule() const { return m_loopback; }
 
-    // GET <origin>/v1/server, without a session and whatever server is
+    // GET <origin><path>/v1/server, without a session and whatever server is
     // chosen: what a server the user typed offers. InvalidResponse when the
     // answer is not a server description (parseAccountServer); NotAvailable
     // when the origin is not usable.
-    [[nodiscard]] QFuture<Result<AccountServer>> describeServer(const QString& origin);
+    [[nodiscard]] QFuture<Result<AccountServer>> describeServer(const AccountServerAddress& address);
 
     // "<frontend origin>/account", the page where the user manages the
     // account; empty when the build has no trusted frontend origin.

@@ -82,15 +82,15 @@ QString AccountClient::mediaOrigin() const
     return m_server ? m_baseOrigin : m_builtInMediaOrigin;
 }
 
-QFuture<Result<AccountServer>> AccountClient::describeServer(const QString& origin)
+QFuture<Result<AccountServer>> AccountClient::describeServer(const AccountServerAddress& address)
 {
-    const QString trusted = normalizeTrustedAccountOrigin(origin, AccountServerHttp);
+    const QString trusted = normalizeTrustedAccountOrigin(address.origin, AccountServerHttp);
     if (trusted.isEmpty()) {
         return failedFuture<AccountServer>(Failure::of(FailureKind::NotAvailable, QStringLiteral("server address is not usable")));
     }
     net::HttpRequest request;
     request.method = net::HttpMethod::Get;
-    request.url = QUrl(trusted + QStringLiteral("/v1/server"), QUrl::StrictMode);
+    request.url = QUrl(trusted + address.path + QStringLiteral("/v1/server"), QUrl::StrictMode);
     request.timeout = std::chrono::seconds(10);
     request.redirects = net::RedirectPolicy::Refuse;
     request.maxResponseBytes = 64 * 1024;

@@ -22,7 +22,8 @@ using lmp::core::account::AccountMediaScope;
 using lmp::core::account::AccountServer;
 using lmp::core::account::AccountSessionState;
 using lmp::core::account::LoopbackHttp;
-using lmp::core::account::accountServerOriginFromTyped;
+using lmp::core::account::accountServerAddressFromTyped;
+using lmp::core::account::AccountServerAddress;
 using lmp::core::account::deserializeAccountServer;
 using lmp::core::account::isTrustedAccountMediaUrl;
 using lmp::core::account::parseAccountServer;
@@ -104,26 +105,39 @@ void AccountServerTest::typedAddresses_data()
 {
     QTest::addColumn<QString>("typed");
     QTest::addColumn<QString>("origin");
-    QTest::newRow("home server") << QStringLiteral(" 192.168.1.20:4810 ") << kHome;
-    QTest::newRow("trailing slash") << QStringLiteral("http://192.168.1.20:4810/") << kHome;
-    QTest::newRow("machine name") << QStringLiteral("nas:4810") << QStringLiteral("http://nas:4810");
-    QTest::newRow("mesh network") << QStringLiteral("100.86.1.2") << QStringLiteral("http://100.86.1.2");
-    QTest::newRow("public name") << QStringLiteral("music.example.com") << QStringLiteral("https://music.example.com");
+    QTest::addColumn<QString>("path");
+    QTest::newRow("home server") << QStringLiteral(" 192.168.1.20:4810 ") << kHome << QString();
+    QTest::newRow("trailing slash") << QStringLiteral("http://192.168.1.20:4810/") << kHome << QString();
+    QTest::newRow("machine name") << QStringLiteral("nas:4810") << QStringLiteral("http://nas:4810") << QString();
+    QTest::newRow("mesh network") << QStringLiteral("100.86.1.2") << QStringLiteral("http://100.86.1.2") << QString();
+    QTest::newRow("public name") << QStringLiteral("music.example.com") << QStringLiteral("https://music.example.com") << QString();
     QTest::newRow("public https") << QStringLiteral("https://music.example.com:8443")
-                                  << QStringLiteral("https://music.example.com:8443");
-    QTest::newRow("public http") << QStringLiteral("http://music.example.com") << QString();
-    QTest::newRow("path") << QStringLiteral("https://music.example.com/app") << QString();
-    QTest::newRow("query") << QStringLiteral("https://music.example.com/?a=b") << QString();
-    QTest::newRow("user info") << QStringLiteral("https://me:pw@music.example.com") << QString();
-    QTest::newRow("other scheme") << QStringLiteral("ftp://192.168.1.20") << QString();
-    QTest::newRow("empty") << QStringLiteral("  ") << QString();
+                                  << QStringLiteral("https://music.example.com:8443") << QString();
+    QTest::newRow("public http") << QStringLiteral("http://music.example.com") << QString() << QString();
+    QTest::newRow("path") << QStringLiteral("media.example.com/music") << QStringLiteral("https://media.example.com")
+                          << QStringLiteral("/music");
+    QTest::newRow("path with a slash") << QStringLiteral("http://192.168.1.20:4810/music/") << kHome << QStringLiteral("/music");
+    QTest::newRow("path on public http") << QStringLiteral("http://music.example.com/music") << QString() << QString();
+    QTest::newRow("path that climbs") << QStringLiteral("https://music.example.com/a/../b") << QString() << QString();
+    QTest::newRow("escaped path") << QStringLiteral("https://music.example.com/a%2fb") << QString() << QString();
+    QTest::newRow("path and query") << QStringLiteral("https://music.example.com/music?a=b") << QString() << QString();
+    QTest::newRow("query") << QStringLiteral("https://music.example.com/?a=b") << QString() << QString();
+    QTest::newRow("user info") << QStringLiteral("https://me:pw@music.example.com") << QString() << QString();
+    QTest::newRow("other scheme") << QStringLiteral("ftp://192.168.1.20") << QString() << QString();
+    QTest::newRow("empty") << QStringLiteral("  ") << QString() << QString();
 }
 
 void AccountServerTest::typedAddresses()
 {
     QFETCH(QString, typed);
     QFETCH(QString, origin);
-    QCOMPARE(accountServerOriginFromTyped(typed), origin);
+    QFETCH(QString, path);
+    const std::optional<AccountServerAddress> address = accountServerAddressFromTyped(typed);
+    QCOMPARE(address.has_value(), !origin.isEmpty());
+    if (address) {
+        QCOMPARE(address->origin, origin);
+        QCOMPARE(address->path, path);
+    }
 }
 
 void AccountServerTest::localNetworkHosts()
@@ -272,11 +286,20 @@ void AccountServerTest::clientFollowsTheChosenServer()
     fixture.transport.script(QStringLiteral("/v1/server"),
                              FakeHttpTransport::ok(R"({"name":"Home Media","signIn":{"browser":true}})"));
     const std::optional<Result<AccountServer>> described =
-        waitFor(fixture.client.describeServer(QStringLiteral("http://192.168.1.30:4810")));
+        waitFor(fixture.client.describeServer({.origin = QStringLiteral("http://192.168.1.30:4810"), .path = {}}));
     QVERIFY(described.has_value() && described->isOk());
     QCOMPARE(described->value().origin, QStringLiteral("http://192.168.1.30:4810"));
     QCOMPARE(fixture.transport.requests.last().url.toString(), QStringLiteral("http://192.168.1.30:4810/v1/server"));
     QVERIFY(fixture.transport.requests.last().header("Authorization").isEmpty());
+
+    // An address with a path: described there, and the same server as without it.
+    fixture.transport.script(QStringLiteral("/music/v1/server"),
+                             FakeHttpTransport::ok(R"({"name":"Home Media","signIn":{"browser":true}})"));
+    const std::optional<Result<AccountServer>> underPath = waitFor(
+        fixture.client.describeServer({.origin = QStringLiteral("http://192.168.1.30:4810"), .path = QStringLiteral("/music")}));
+    QVERIFY(underPath.has_value() && underPath->isOk());
+    QCOMPARE(fixture.transport.requests.last().url.toString(), QStringLiteral("http://192.168.1.30:4810/music/v1/server"));
+    QCOMPARE(underPath->value(), described->value());
 
     fixture.client.setServer(std::nullopt);
     QCOMPARE(fixture.client.baseOrigin(), builtIn);
