@@ -85,12 +85,25 @@ struct AccountServer {
 // may be plain http on this machine or the local network.
 inline constexpr LoopbackHttp AccountServerHttp = LoopbackHttp::LocalNetwork;
 
-// The origin for an address as the user typed it: white space trimmed, a
-// missing scheme taken as http for a local network host and https
-// otherwise, and the result a trusted origin under AccountServerHttp (so a
-// path, query, user name or public http address is refused). Empty when the
-// address cannot be used.
-[[nodiscard]] QString accountServerOriginFromTyped(const QString& typed);
+// Where a typed address leads. A server may give the app an address of its
+// own on a host it shares ("https://media.example.com/music"): `path` is where
+// its description is read ("<origin><path>/v1/server"). Everything after that
+// is on the origin itself, so both forms of the address are one server.
+struct AccountServerAddress {
+    // The trusted origin, without a trailing slash.
+    QString origin;
+    // Empty, or "/" and more, without a trailing slash.
+    QString path;
+
+    friend bool operator==(const AccountServerAddress&, const AccountServerAddress&) = default;
+};
+
+// Reads an address as the user typed it: white space trimmed, a missing
+// scheme taken as http for a local network host and https otherwise, and the
+// origin trusted under AccountServerHttp (so a query, user name or public
+// http address is refused). A path may hold letters, digits and "/._-".
+// Nothing when the address cannot be used.
+[[nodiscard]] std::optional<AccountServerAddress> accountServerAddressFromTyped(const QString& typed);
 
 // The GET /v1/server answer for `origin`. Nothing when the body is not an
 // object, the name is missing, longer than 80 characters or holds a control

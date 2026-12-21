@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <array>
+#include <utility>
 
 namespace lmp::core::account {
 
@@ -143,11 +144,11 @@ constexpr std::array<QLatin1StringView, 8> kKnownFeatures{
 
 } // namespace
 
-QString accountServerOriginFromTyped(const QString& typed)
+std::optional<AccountServerAddress> accountServerAddressFromTyped(const QString& typed)
 {
     QString text = typed.trimmed();
     if (text.isEmpty() || hasControlCharacter(text)) {
-        return {};
+        return std::nullopt;
     }
     if (!text.contains(QLatin1StringView("://"))) {
         // The host is what comes before a port or path.
@@ -155,7 +156,24 @@ QString accountServerOriginFromTyped(const QString& typed)
         const bool local = probe.isValid() && net::isLocalNetworkHost(probe.host());
         text = (local ? QStringLiteral("http://") : QStringLiteral("https://")) + text;
     }
-    return normalizeTrustedAccountOrigin(text, AccountServerHttp);
+    QUrl url(text, QUrl::StrictMode);
+    if (!url.isValid()) {
+        return std::nullopt;
+    }
+    QString path = url.path(QUrl::FullyEncoded);
+    while (path.endsWith(QLatin1Char('/'))) {
+        path.chop(1);
+    }
+    if (!path.isEmpty() && !isServerPath(path)) {
+        return std::nullopt;
+    }
+    // The rest must be a trusted origin once the path is taken off.
+    url.setPath(QString());
+    QString origin = normalizeTrustedAccountOrigin(url.toString(QUrl::FullyEncoded), AccountServerHttp);
+    if (origin.isEmpty()) {
+        return std::nullopt;
+    }
+    return AccountServerAddress{.origin = std::move(origin), .path = std::move(path)};
 }
 
 std::optional<AccountServer> parseAccountServer(const QByteArray& payload, const QString& origin)
