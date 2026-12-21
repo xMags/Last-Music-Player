@@ -200,6 +200,8 @@ struct TextStyles {
     TextStyle profileDots;
     TextStyle playerTime;
     TextStyle repeatBadge;
+    TextStyle qualityLabel;
+    TextStyle qualityDetail;
     TextStyle nowPlayingArtist;
     TextStyle queueDuration;
     TextStyle queueAction;
