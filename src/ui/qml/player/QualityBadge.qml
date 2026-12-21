@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import LastMusicPlayer
 
-// The playing song's quality beside the artist in the player bar: "LOSSLESS"
+// The playing song's quality in the player bar (see PlayerTransport): "LOSSLESS"
 // or "HI-RES LOSSLESS" in the small-capitals pill the app uses for counts,
 // with the format behind it ("24-bit · 96 kHz · FLAC") on hover. It fades in
 // once the player reports the format and keeps its last words while it fades
