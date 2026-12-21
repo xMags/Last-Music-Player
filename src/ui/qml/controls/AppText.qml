@@ -28,6 +28,25 @@ Text {
         if (appText.font.variableAxes.wght !== weight)
             appText.font.variableAxes = { "wght": weight }
     }
-    onFontChanged: appText.syncWeightAxis()
-    Component.onCompleted: appText.syncWeightAxis()
+
+    // Indic scripts, Japanese and Chinese come from other fonts, whose hints
+    // break up at these sizes: jagged diagonals, and strokes one pixel thin.
+    // Text holding any of them is drawn without hinting, which keeps it
+    // smooth; all other text stays on the pixel grid.
+    readonly property bool hintsBadly: /[\u0900-\u0DFF\u2E80-\uA4CF\uD840-\uD88F\uF900-\uFAFF\uFF00-\uFFEF]/.test(appText.text)
+
+    function syncHinting() {
+        const wanted = appText.hintsBadly ? Font.PreferNoHinting : Font.PreferVerticalHinting
+        if (appText.font.hintingPreference !== wanted)
+            appText.font.hintingPreference = wanted
+    }
+    onHintsBadlyChanged: appText.syncHinting()
+    onFontChanged: {
+        appText.syncWeightAxis()
+        appText.syncHinting()
+    }
+    Component.onCompleted: {
+        appText.syncWeightAxis()
+        appText.syncHinting()
+    }
 }

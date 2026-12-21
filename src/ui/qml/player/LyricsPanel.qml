@@ -291,6 +291,9 @@ Item {
                 // motion.css 295-304: the sung line grows 4.5% from its start.
                 transformOrigin: Item.Left
                 scale: line.active && !Motion.reduced ? 1.045 : 1
+                // Enlarged from its outlines: the system's letter bitmaps
+                // smear when they are stretched.
+                renderType: label.scale !== 1 || label.requestedPixelSize >= 20 ? Text.CurveRendering : Text.NativeRendering
 
                 Behavior on color {
                     enabled: !Motion.reduced
