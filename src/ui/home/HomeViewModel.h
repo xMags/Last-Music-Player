@@ -12,6 +12,7 @@
 
 #include "core/model/Track.h"
 #include "ui/catalog/CatalogCardModel.h"
+#include "ui/catalog/SingleSongLookup.h"
 #include "ui/home/HomeCatalogFeed.h"
 #include "ui/home/HomeListModels.h"
 #include "ui/library/CollectionCardModel.h"
@@ -173,8 +174,8 @@ public:
     Q_INVOKABLE lmp::ui::ChartCardModel* chartRow(const QString& key);
     // A chart row's title ("genreCharts", "cityCharts"), for its Charts page.
     Q_INVOKABLE QString chartsTitle(const QString& key) const;
-    // A catalogue card: a song plays with the shelf's other songs; anything
-    // else opens its page.
+    // A catalogue card: a song plays with the shelf's other songs, a single
+    // plays as its one song, and anything else opens its page.
     Q_INVOKABLE void playCatalogCard(const QString& key, int row);
     // A chart card opens the chart.
     Q_INVOKABLE void openChart(const QString& key, int row);
@@ -207,6 +208,7 @@ private:
     void followPlayer();
     [[nodiscard]] QList<core::Track> tracksOf(const QString& kind, const QString& key);
     void openCollection(const QString& kind, const QString& key, const QString& title);
+    void openCatalogItem(const core::catalog::CatalogItem& item);
 
     core::db::LibraryQueries& m_library;
     core::TrackActions& m_actions;
@@ -227,6 +229,8 @@ private:
     std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> m_download;
     // Account mode's catalogue; null without one.
     HomeCatalogFeed* m_feed = nullptr;
+    // The song of a single that was clicked; made with the feed.
+    SingleSongLookup* m_singleSongs = nullptr;
 
     QString m_greetingTime;
     std::optional<core::Track> m_hero;
