@@ -45,7 +45,7 @@ GlassSurface {
     }
 
     // .right-scroll: the rest of the rail, padding 0 24px 16px. Up Next
-    // shows the queue; Lyrics shows the playing song above its lyrics.
+    // shows the queue; Lyrics shows the lyrics alone.
     Item {
         id: body
 

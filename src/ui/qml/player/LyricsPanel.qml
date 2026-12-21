@@ -5,24 +5,17 @@ import LastMusicPlayer
 
 // The lyrics of the playing song (App.lyrics; views/queue.ts 834-975 and
 // the .lyrics-* rules of styles.css 1994-2015, 2288-2310). Synced lines
-// follow playback: the playing line lights up and scrolls to the middle,
-// unless the reader has scrolled away, until they click a line, which also
-// seeks there. Plain lyrics read as text; a song without lyrics, an
-// instrumental and a failed request show a centred notice, the failure with
-// "Try again". `fullscreen` gives the full-screen player's larger lines on
-// a dark panel.
-//
-// `header` (the rail's playing song) is the first thing in the one scrolling
-// area: the synced lines' list holds it as its header, and the other states
-// (loading, plain lyrics, a notice) as its footer, so one instance of it
-// scrolls away with whatever shows. Without one (the full-screen player) the
-// states sit in the panel as they always have.
+// follow playback: the playing line lights up and stays in the middle, from
+// the moment the panel shows. A reader who scrolls away is left alone for a
+// few seconds, then taken back to the playing line; clicking a line seeks
+// there and follows at once. While paused the reader is never moved. Plain
+// lyrics read as text; a song without lyrics, an instrumental and a failed
+// request show a centred notice, the failure with "Try again". `fullscreen`
+// gives the full-screen player's larger lines on a dark panel.
 Item {
     id: panel
 
     property bool fullscreen: false
-    // Scrolls above the lyrics, with them; none by default.
-    property Component header: null
 
     // Whether the playing line scrolls into view; reading elsewhere stops it.
     property bool follow: true
@@ -34,30 +27,66 @@ Item {
     readonly property color headingColor: fullscreen ? Theme.fullscreenText : Theme.fg
     readonly property color detailColor: fullscreen ? Theme.fullscreenSecondaryText : Theme.fgSecondary
 
-    function centreActive(): void {
-        if (!panel.follow || App.lyrics.activeLine < 0 || lines.count === 0) {
+    // Glides to the playing line, or goes straight to it: when the panel has
+    // just opened or changed size there is nothing to glide from.
+    function centreActive(glide: bool): void {
+        if (!panel.follow || lines.count === 0) {
             return
         }
-        const item = lines.itemAtIndex(App.lyrics.activeLine)
-        if (item === null) {
+        scroll.stop()
+        const from = lines.contentY
+        if (App.lyrics.activeLine < 0) {
+            lines.positionViewAtBeginning()
+        } else {
             lines.positionViewAtIndex(App.lyrics.activeLine, ListView.Center)
+            // A line not made yet lands at the top, as the list does not know
+            // of the lines above it until it is laid out.
+            lines.forceLayout()
+            lines.positionViewAtIndex(App.lyrics.activeLine, ListView.Center)
+        }
+        // The list has worked out where the line belongs; start from where it was.
+        const to = lines.contentY
+        if (!glide || Motion.reduced || from === to) {
             return
         }
-        const target = item.y + item.height / 2 - lines.height / 2
-        scroll.to = Math.max(lines.originY - lines.topMargin,
-                             Math.min(target, lines.contentHeight + lines.originY - lines.height + lines.bottomMargin))
-        scroll.restart()
+        lines.contentY = from
+        scroll.to = to
+        scroll.start()
+    }
+
+    // The reader moved the lyrics on their own.
+    function leaveToReader(): void {
+        panel.follow = false
+        scroll.stop()
+        resume.restart()
+    }
+
+    Timer {
+        id: resume
+
+        // Keeps waiting while the song is paused or the reader is dragging.
+        interval: 4000
+        repeat: true
+        onTriggered: {
+            if (!App.playerBar.playing || lines.moving) {
+                return
+            }
+            resume.stop()
+            panel.follow = true
+            panel.centreActive(true)
+        }
     }
 
     Connections {
         target: App.lyrics
 
         function onActiveLineChanged(): void {
-            panel.centreActive()
+            panel.centreActive(true)
         }
 
         function onChanged(): void {
             if (App.lyrics.state !== "synced") {
+                resume.stop()
                 panel.follow = true
             }
         }
@@ -189,64 +218,37 @@ Item {
         }
     }
 
-    // The scrolling header and the gap under it.
-    Component {
-        id: headerSlot
-
-        Item {
-            width: lines.width
-            implicitHeight: headerLoader.implicitHeight > 0 ? headerLoader.implicitHeight + 8 : 0
-            height: implicitHeight
-
-            Loader {
-                id: headerLoader
-
-                width: parent.width
-                sourceComponent: panel.header
-            }
-        }
-    }
-
-    // Under the header, the state that is not synced lines.
-    Component {
-        id: stateFooter
-
-        StateBody {
-            width: lines.width
-            minimum: lines.height - lines.topMargin - lines.bottomMargin
-                - (lines.headerItem !== null ? lines.headerItem.height : 0)
-            height: implicitHeight
-        }
-    }
-
-    // Synced lines; with a header, every state (see above).
+    // Synced lines.
     ListView {
         id: lines
 
         anchors.fill: parent
-        visible: panel.state === "synced" || panel.header !== null
+        visible: panel.state === "synced"
         clip: true
         Accessible.role: Accessible.List
         Accessible.name: qsTr("Lyrics")
         model: panel.state === "synced" ? App.lyrics.lines : []
-        header: panel.header !== null ? headerSlot : null
-        footer: panel.header !== null && panel.state !== "synced" ? stateFooter : null
         boundsBehavior: Flickable.StopAtBounds
         // Room above the first line and below the last, so either can sit
         // in the middle.
         topMargin: panel.fullscreen ? height / 2 - 30 : 4
         bottomMargin: panel.fullscreen ? height / 2 - 30 : 24
 
-        onMovementStarted: panel.follow = false
+        onMovementStarted: panel.leaveToReader()
+        onMovementEnded: panel.leaveToReader()
         onModelChanged: {
+            resume.stop()
             panel.follow = true
-            positionViewAtBeginning()
+            Qt.callLater(panel.centreActive, false)
         }
+        // Also the first size it gets, after its tab opens.
+        onHeightChanged: Qt.callLater(panel.centreActive, false)
+        onWidthChanged: Qt.callLater(panel.centreActive, false)
 
         // A drag or the wheel: the user reads on their own.
         WheelScroll {
             flickable: lines
-            onScrolled: panel.follow = false
+            onScrolled: panel.leaveToReader()
         }
 
         NumberAnimation {
@@ -267,6 +269,14 @@ Item {
             readonly property bool active: index === App.lyrics.activeLine
             // .lyrics-line.active + .lyrics-line: the next line comes up a little.
             readonly property bool next: App.lyrics.activeLine >= 0 && index === App.lyrics.activeLine + 1
+
+            function choose(): void {
+                resume.stop()
+                panel.follow = true
+                App.lyrics.seekToLine(line.index)
+                // The playing line itself: nothing else would bring it back.
+                panel.centreActive(true)
+            }
 
             width: ListView.view.width
             height: label.implicitHeight + (panel.fullscreen ? 16 : 10)
@@ -314,27 +324,24 @@ Item {
 
             TapHandler {
                 onTapped: {
-                    panel.follow = true
-                    App.lyrics.seekToLine(line.index)
+                    line.choose()
                 }
             }
 
             Accessible.role: Accessible.Button
             Accessible.name: label.text
             Accessible.onPressAction: {
-                panel.follow = true
-                App.lyrics.seekToLine(line.index)
+                line.choose()
             }
         }
     }
 
-    // Without a header: the other states in the panel itself; plain lyrics
-    // scroll on their own.
+    // The other states; plain lyrics scroll on their own.
     Flickable {
         id: stateScroll
 
         anchors.fill: parent
-        visible: panel.header === null && panel.state !== "synced"
+        visible: panel.state !== "synced"
         clip: true
         contentHeight: stateBody.height
         boundsBehavior: Flickable.StopAtBounds
