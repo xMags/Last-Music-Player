@@ -42,6 +42,7 @@ private slots:
     void signOutReturnsToOffline();
     void cancelledSignInShowsNoError();
     void failedSignInShowsWhy();
+    void refreshesTheChosenServerAtStart();
 
 private:
     [[nodiscard]] QVariantMap card(int index) const { return m_model->cards().at(index).toMap(); }
@@ -259,6 +260,44 @@ void SourceModeViewModelTest::failedSignInShowsWhy()
 
     m_model->clearSignInError();
     QCOMPARE(m_model->signInError(), QString());
+}
+
+// A server chosen before it offered more is asked again at start, and what it
+// offers now applies without signing in again.
+void SourceModeViewModelTest::refreshesTheChosenServerAtStart()
+{
+    using lmp::core::account::AccountServer;
+    using lmp::core::account::AccountServerChoice;
+    AccountServer chosen;
+    chosen.origin = QStringLiteral("http://192.168.1.20:4810");
+    chosen.name = QStringLiteral("Home Media");
+    chosen.browserSignIn = true;
+    m_fixture->session.settings.setString(lmp::core::settings::keys::AccountServer,
+                                          lmp::core::account::serializeAccountServer(chosen));
+    m_fixture->session.transport.script(
+        QStringLiteral("/v1/server"),
+        FakeHttpTransport::ok(R"({"name":"Home Media","signIn":{"browser":true},"features":["catalog"]})"));
+
+    AccountServerChoice choice({.client = m_fixture->session.client,
+                                .session = m_fixture->session.service,
+                                .mode = m_fixture->modes,
+                                .settings = m_fixture->session.settings});
+    choice.start();
+    QVERIFY(choice.server().has_value());
+    QVERIFY(QTest::qWaitFor([&choice] { return choice.server() && !choice.server()->features.isEmpty(); }, 3000));
+    QCOMPARE(choice.server()->features, QStringList{QStringLiteral("catalog")});
+    // Kept for the next start.
+    const std::optional<AccountServer> stored = lmp::core::account::deserializeAccountServer(
+        m_fixture->session.settings.string(lmp::core::settings::keys::AccountServer));
+    QVERIFY(stored.has_value());
+    QCOMPARE(stored->features, QStringList{QStringLiteral("catalog")});
+
+    // An unreachable server keeps what was stored.
+    m_fixture->session.transport.script(QStringLiteral("/v1/server"),
+                                        FakeHttpTransport::failed(FailureKind::Network));
+    choice.refresh();
+    QTest::qWait(50);
+    QCOMPARE(choice.server()->features, QStringList{QStringLiteral("catalog")});
 }
 
 QTEST_MAIN(SourceModeViewModelTest)

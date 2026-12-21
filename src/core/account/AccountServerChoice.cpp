@@ -26,6 +26,29 @@ void AccountServerChoice::start()
         m_deps.settings.remove(settings::keys::AccountServer);
     }
     apply(server);
+    if (server) {
+        refresh();
+    }
+}
+
+void AccountServerChoice::refresh()
+{
+    const std::optional<AccountServer>& current = m_deps.client.server();
+    if (!current) {
+        return;
+    }
+    const QString origin = current->origin;
+    // `this` as the context: the answer is dropped if this object is gone.
+    m_deps.client.describeServer(origin).then(this, [this, origin](const Result<AccountServer>& answer) {
+        const std::optional<AccountServer>& now = m_deps.client.server();
+        if (!answer || !now || now->origin != origin || answer.value().origin != origin || answer.value() == *now) {
+            return;
+        }
+        if (!m_deps.settings.trySetString(settings::keys::AccountServer, serializeAccountServer(answer.value()))) {
+            return;
+        }
+        apply(answer.value());
+    });
 }
 
 const std::optional<AccountServer>& AccountServerChoice::server() const
