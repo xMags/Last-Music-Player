@@ -1,5 +1,6 @@
 #include "ui/catalog/CatalogItemMenu.h"
 
+#include "core/catalog/CatalogParser.h"
 #include "core/catalog/CatalogService.h"
 #include "core/library/TrackActions.h"
 #include "core/share/ShareLinks.h"
@@ -107,11 +108,11 @@ void CatalogItemMenu::trigger(const QString& itemId)
         } else if (itemId == QLatin1StringView("shuffle")) {
             m_actions.shufflePlay(tracks);
         } else if (itemId == QLatin1StringView("download") && m_download) {
-            (void)m_download(item.title, item.subtitle, item.artworkUrl, tracks);
+            (void)m_download(item.title, catalog::bylineOf(item), item.artworkUrl, tracks);
         } else if (itemId == QLatin1StringView("share") && m_share != nullptr) {
             m_share->share({.kind = core::share::ShareKind::List,
                             .title = item.title,
-                            .subtitle = item.subtitle,
+                            .subtitle = catalog::bylineOf(item),
                             .artworkUrl = item.artworkUrl,
                             .tracks = tracks},
                            tr("Could not share this playlist."));
@@ -127,7 +128,7 @@ void CatalogItemMenu::withTracks(const std::function<void(const QList<core::Trac
     const catalog::CatalogItem item = *m_item;
     QFuture<core::Result<catalog::Detail>> load;
     if (item.collectionTarget && m_providerAlbum) {
-        load = m_providerAlbum(*item.collectionTarget, item.subtitle);
+        load = m_providerAlbum(*item.collectionTarget, catalog::bylineOf(item));
     } else if (!item.externalPlaylistId.isEmpty()) {
         load = m_catalog.externalPlaylist(item.externalPlaylistId);
     } else if (!item.catalogId.isEmpty()) {

@@ -123,7 +123,28 @@ private slots:
     void aLateAlbumLookupLeavesTheNewPageAlone();
     void aSingleOnTheSinglesPagePlaysItsSong();
     void anotherAlbumShowsNoCoverWhileItLoads();
+    void aSingleSaysSoAboveItsTitle();
 };
+
+void CatalogPageViewModelTest::aSingleSaysSoAboveItsTitle()
+{
+    PageFixture fixture;
+    (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+    settle();
+    fixture.navigator.push(Route(Route::Kind::CatalogDetail, {{QStringLiteral("type"), QStringLiteral("album")},
+                                                              {QStringLiteral("id"), QStringLiteral("333")},
+                                                              {QStringLiteral("title"), QStringLiteral("Alone")}}));
+    settle();
+    QVERIFY(fixture.modes.session.transport.answer(
+        QStringLiteral("/v1/music/catalog/albums/333"),
+        FakeHttpTransport::ok(R"({"album":{"resourceType":"album","catalogId":"333","title":"Alone",)"
+                              R"("artistName":"Mira Sol","releaseType":"single"},"tracks":[]})")));
+    QTRY_VERIFY(!fixture.page.loading());
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("SINGLE"));
+    QCOMPARE(fixture.page.byline(), QStringLiteral("Mira Sol"));
+}
 
 void CatalogPageViewModelTest::anotherAlbumShowsNoCoverWhileItLoads()
 {

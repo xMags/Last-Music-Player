@@ -492,7 +492,10 @@ void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QStri
     catalog::applyAlbumArtworkToTracks(shown);
     m_loading = false;
     m_kind = kind;
-    m_eyebrow = kind == QLatin1StringView("album") ? tr("ALBUM") : tr("PLAYLIST");
+    m_eyebrow = kind != QLatin1StringView("album")               ? tr("PLAYLIST")
+        : shown.item.releaseKind == catalog::ReleaseKind::Single ? tr("SINGLE")
+        : shown.item.releaseKind == catalog::ReleaseKind::Ep     ? tr("EP")
+                                                                 : tr("ALBUM");
     m_title = shown.item.title;
     m_byline = shown.item.subtitle;
     m_description = shown.item.description;

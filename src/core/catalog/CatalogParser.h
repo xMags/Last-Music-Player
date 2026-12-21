@@ -82,6 +82,8 @@ struct ChartRefOptions {
 // The item marked as a single or an EP: its subtitle starts with "Single"
 // or "EP" ("EP · Artist").
 [[nodiscard]] CatalogItem withReleaseKind(CatalogItem item, ReleaseKind kind);
+// Who the item is by: its subtitle without that "Single" or "EP".
+[[nodiscard]] QString bylineOf(const CatalogItem& item);
 // An artist's singles and EPs: an album of one song is a single, a longer
 // one an EP; items already marked, or without a song count, stay as they are.
 [[nodiscard]] QList<CatalogItem> asSinglesAndEps(QList<CatalogItem> items);

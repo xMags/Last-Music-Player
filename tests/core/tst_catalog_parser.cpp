@@ -164,7 +164,7 @@ void CatalogParserTest::shelvesSayWhenTheyOpenInFull()
     const catalog::Discovery discovery =
         catalog::parseDiscovery(json("{'shelves':["
                                      "{'id':'recently-added','title':'Recently added','resourceType':'album','seeAll':true,"
-                                     "'items':[{'catalogId':'a1','resourceType':'album','title':'One'}]},"
+                                     "'items':[{'catalogId':'a1','resourceType':'album','title':'One','artistName':'Band','releaseType':'single'}]},"
                                      "{'id':'picked','title':'Picked','resourceType':'album',"
                                      "'items':[{'catalogId':'a2','resourceType':'album','title':'Two'}]},"
                                      "{'id':'../escape','title':'Bad','resourceType':'album','seeAll':true,"
@@ -173,6 +173,10 @@ void CatalogParserTest::shelvesSayWhenTheyOpenInFull()
             .value();
     QCOMPARE(discovery.shelves.size(), 3);
     QVERIFY(discovery.shelves.at(0).seeAll);
+    // A Home card says it is a single, once.
+    QCOMPARE(discovery.shelves.at(0).items.at(0).releaseKind, catalog::ReleaseKind::Single);
+    QCOMPARE(discovery.shelves.at(0).items.at(0).subtitle, QStringLiteral("Single · Band"));
+    QCOMPARE(discovery.shelves.at(1).items.at(0).releaseKind, catalog::ReleaseKind::None);
     QVERIFY(!discovery.shelves.at(1).seeAll);
     // An id that can't go in a path never pages.
     QVERIFY(!discovery.shelves.at(2).seeAll);
@@ -396,6 +400,10 @@ void CatalogParserTest::singlesAndEpsAreMarked()
     QCOMPARE(marked.at(1).releaseKind, catalog::ReleaseKind::Ep);
     QCOMPARE(marked.at(2).releaseKind, catalog::ReleaseKind::None);
     QCOMPARE(catalog::withReleaseKind(catalog::CatalogItem{}, catalog::ReleaseKind::Ep).subtitle, QStringLiteral("EP"));
+    // Who it is by, without the mark.
+    QCOMPARE(catalog::bylineOf(marked.at(0)), QStringLiteral("Artist"));
+    QCOMPARE(catalog::bylineOf(marked.at(2)), QStringLiteral("Artist"));
+    QVERIFY(catalog::bylineOf(catalog::withReleaseKind(catalog::CatalogItem{}, catalog::ReleaseKind::Ep)).isEmpty());
 }
 
 void CatalogParserTest::presentationRules()
