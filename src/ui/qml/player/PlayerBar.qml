@@ -36,12 +36,27 @@ GlassSurface {
     }
 
     PlayerTransport {
+        id: transport
+
         x: track.x + track.width + 20 + (centreWidth - width) / 2
         width: Math.min(500, centreWidth)
         anchors.verticalCenter: parent.verticalCenter
         idle: bar.idle
 
         readonly property real centreWidth: bar.inner - bar.leftWidth - bar.sideWidth
+    }
+
+    // The playing song's quality, just after the song's buttons, in the room
+    // the centred transport leaves; it fades out when that room is too small.
+    QualityBadge {
+        id: qualityBadge
+
+        readonly property bool fits: x + implicitWidth <= transport.x - 12
+
+        x: track.x + track.width + 20
+        anchors.verticalCenter: parent.verticalCenter
+        text: !bar.idle && fits ? App.playerBar.quality : ""
+        detail: App.playerBar.qualityDetail
     }
 
     // .pb-right: gap 8px, aligned to the end.
