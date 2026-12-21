@@ -89,6 +89,7 @@ private slots:
     void modeChangeDropsEverything();
     void songsWithoutAPictureAreResolvedFirst();
     void outsideAccountModeTheAddressIsFetched();
+    void apiKeyModeSendsTheKeyToTheProviderOnly();
     void cacheDropsTheLeastRecentlyUsedPastItsBudget();
     void aPictureLargerThanTheBudgetIsNotCached();
     void coverLinksLoadFromTheAccountService();
@@ -322,6 +323,32 @@ void ArtworkServiceTest::outsideAccountModeTheAddressIsFetched()
     // Resolving a song's picture needs Account mode.
     QCOMPARE(fixture.service.fetch(QString(), QStringLiteral("https://music.example.test/t/1")).result().failure().kind,
              FailureKind::NotFound);
+}
+
+void ArtworkServiceTest::apiKeyModeSendsTheKeyToTheProviderOnly()
+{
+    ArtworkFixture fixture;
+    fixture.modes.storeProvider(QStringLiteral("https://provider.example.test"), QStringLiteral("key-a"));
+    (void)fixture.modes.modes.start();
+    QCOMPARE(fixture.modes.modes.mode(), lmp::core::mode::SourceMode::ApiKey);
+    FakeHttpTransport& transport = fixture.modes.session.transport;
+
+    // The provider's own picture, named under an older address of the
+    // provider: fetched from the saved address with the key.
+    transport.script(QStringLiteral("/v1/artwork/abc"), FakeHttpTransport::ok("cover"));
+    const QFuture<Result<QByteArray>> own = fixture.service.fetch(QStringLiteral("http://old-address.test:4810/v1/artwork/abc"));
+    settle();
+    QCOMPARE(own.result().value(), QByteArray("cover"));
+    QCOMPARE(transport.requests.last().url,
+             QUrl(QStringLiteral("https://provider.example.test/v1/artwork/abc?access_token=key-a")));
+
+    // Any other picture is fetched as it is, without the key.
+    transport.script(QStringLiteral("/7.jpg"), FakeHttpTransport::ok("direct"));
+    const QFuture<Result<QByteArray>> other = fixture.service.fetch(picture(7));
+    settle();
+    QCOMPARE(other.result().value(), QByteArray("direct"));
+    QCOMPARE(transport.requests.last().url, QUrl(picture(7)));
+    QVERIFY(!transport.requests.last().url.toString().contains(QStringLiteral("key-a")));
 }
 
 void ArtworkServiceTest::cacheDropsTheLeastRecentlyUsedPastItsBudget()
