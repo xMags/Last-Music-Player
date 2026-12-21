@@ -474,6 +474,33 @@ QFuture<Result<ItemPage>> CatalogService::newReleasesPage(NewReleasesKind kind, 
         });
 }
 
+QFuture<Result<ItemPage>> CatalogService::shelfPage(const QString& shelfId, int offset)
+{
+    const QString code = region();
+    if (offset < 0 || !isValidShelfId(shelfId)) {
+        return ready<ItemPage>(Failure::of(FailureKind::Unknown, QStringLiteral("Invalid shelf page.")));
+    }
+    return uncached<ItemPage>(
+        [this, code, shelfId, offset](const QString& bearer) {
+            return m_deps.client.shelf(bearer, code, shelfId, offset, CatalogMorePage);
+        },
+        [this](const QByteArray& payload) -> Result<ItemPage> {
+            const QJsonDocument document = QJsonDocument::fromJson(payload);
+            if (!document.isObject()) {
+                return Failure::of(FailureKind::InvalidResponse, QStringLiteral("This list could not be loaded."));
+            }
+            const QJsonObject root = document.object();
+            ItemPage page;
+            for (const QJsonValue& entry : root.value(QLatin1StringView("items")).toArray()) {
+                if (std::optional<CatalogItem> item = parseCatalogItem(entry, m_deps.tags)) {
+                    page.items.append(std::move(*item));
+                }
+            }
+            page.nextOffset = parseNextOffset(root.value(QLatin1StringView("nextOffset")));
+            return page;
+        });
+}
+
 QFuture<Result<SearchAll>> CatalogService::searchAll(const QString& query)
 {
     const QString trimmed = query.trimmed();

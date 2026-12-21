@@ -26,6 +26,7 @@ private slots:
     void shelfPillsFollowTheIdThenTheType();
     void releaseDatesAndListsReadLikeTheReference();
     void discoveryIsRead();
+    void shelvesSayWhenTheyOpenInFull();
     void songsCarryTheirTrack();
     void sourceLabelsAreNeverBylines();
     void discoveryForAnotherRegionFails();
@@ -156,6 +157,29 @@ void CatalogParserTest::unsafeArtworkIsDropped()
     // A cover link is kept as it is.
     QCOMPARE(discovery.shelves.at(0).items.at(1).artworkUrl, QStringLiteral("/v1/music/art/abcdefghijklmnopqrstuv"));
     QVERIFY(discovery.charts.at(0).artworkUrl.isEmpty());
+}
+
+void CatalogParserTest::shelvesSayWhenTheyOpenInFull()
+{
+    const catalog::Discovery discovery =
+        catalog::parseDiscovery(json("{'shelves':["
+                                     "{'id':'recently-added','title':'Recently added','resourceType':'album','seeAll':true,"
+                                     "'items':[{'catalogId':'a1','resourceType':'album','title':'One'}]},"
+                                     "{'id':'picked','title':'Picked','resourceType':'album',"
+                                     "'items':[{'catalogId':'a2','resourceType':'album','title':'Two'}]},"
+                                     "{'id':'../escape','title':'Bad','resourceType':'album','seeAll':true,"
+                                     "'items':[{'catalogId':'a3','resourceType':'album','title':'Three'}]}]}"),
+                                QStringLiteral("in"), {}, testTags())
+            .value();
+    QCOMPARE(discovery.shelves.size(), 3);
+    QVERIFY(discovery.shelves.at(0).seeAll);
+    QVERIFY(!discovery.shelves.at(1).seeAll);
+    // An id that can't go in a path never pages.
+    QVERIFY(!discovery.shelves.at(2).seeAll);
+    QVERIFY(catalog::isValidShelfId(u"genre-1a2b.c_d"));
+    QVERIFY(!catalog::isValidShelfId(u".hidden"));
+    QVERIFY(!catalog::isValidShelfId(u"a/b"));
+    QVERIFY(!catalog::isValidShelfId(QString(81, QLatin1Char('a'))));
 }
 
 void CatalogParserTest::globalShelfInfersItsChart()

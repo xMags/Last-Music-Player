@@ -203,10 +203,10 @@ QString HomeCatalogFeed::shelfTitle(const QString& key) const
     return m_titles.value(key);
 }
 
-bool HomeCatalogFeed::shelfHasChart(const QString& key) const
+bool HomeCatalogFeed::shelfHasSeeAll(const QString& key) const
 {
     const std::optional<catalog::Shelf> shelf = discoveryShelf(key);
-    return shelf && shelf->chart.has_value();
+    return shelf && (shelf->chart.has_value() || shelf->seeAll);
 }
 
 std::optional<catalog::Shelf> HomeCatalogFeed::discoveryShelf(const QString& key) const

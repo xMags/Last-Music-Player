@@ -224,6 +224,8 @@ private:
     std::optional<core::catalog::ChartRef> m_chart;
     core::catalog::ResourceType m_shelfType = core::catalog::ResourceType::Unknown;
     QString m_shelfKey;
+    // A service shelf whose See all pages from the service; empty otherwise.
+    QString m_pagedShelfId;
     // A catalogue artist's section in full, which pages.
     QString m_artistId;
     std::optional<core::catalog::ArtistSection> m_artistSection;

@@ -2,6 +2,7 @@
 
 #include "core/account/AccountClient.h"
 #include "core/catalog/CatalogDetailParser.h"
+#include "core/catalog/CatalogParser.h"
 #include "core/share/ShareLinks.h"
 
 #include <QJsonDocument>
@@ -197,6 +198,21 @@ QFuture<Result<QByteArray>> CatalogClient::newReleases(const QString& bearer, co
         {QStringLiteral("limit"), QString::number(NewReleasesPage)},
     };
     return get(bearer, QStringLiteral("/v1/music/catalog/new-releases?") + queryText(items));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::shelf(const QString& bearer, const QString& region, const QString& id,
+                                                 int offset, int limit)
+{
+    const std::optional<QString> code = normalizeRegionCode(region);
+    if (!code || !isValidShelfId(id) || offset < 0) {
+        return refused(QStringLiteral("Invalid shelf."));
+    }
+    const QList<std::pair<QString, QString>> items{
+        {QStringLiteral("storefront"), *code},
+        {QStringLiteral("offset"), QString::number(offset)},
+        {QStringLiteral("limit"), QString::number(std::clamp(limit, 1, 100))},
+    };
+    return get(bearer, QStringLiteral("/v1/music/catalog/shelves/") + id + QLatin1Char('?') + queryText(items));
 }
 
 QFuture<Result<QByteArray>> CatalogClient::resolveArtist(const QString& bearer, const QString& region,

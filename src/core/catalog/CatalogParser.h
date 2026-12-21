@@ -7,6 +7,7 @@
 #include <QJsonValue>
 #include <QList>
 #include <QString>
+#include <QStringView>
 
 #include <optional>
 
@@ -17,6 +18,10 @@
 // answer fails only when it is not JSON or names a different region or chart
 // than the one asked for. Pure functions, no I/O.
 namespace lmp::core::catalog {
+
+// A discovery shelf id that may go in a path: 1 to 80 of [A-Za-z0-9._-],
+// not starting with a dot.
+[[nodiscard]] bool isValidShelfId(QStringView id);
 
 // A next page's offset: a whole number of at least 0; anything else means
 // the list is complete.

@@ -171,6 +171,7 @@ void CatalogPageViewModel::reset(const QString& kind)
     m_pager.reset();
     m_chart.reset();
     m_shelfKey.clear();
+    m_pagedShelfId.clear();
     m_artistId.clear();
     m_artistSection.reset();
     m_tracks.setTracks({});
@@ -442,17 +443,42 @@ void CatalogPageViewModel::load(const Route& route, bool force)
         }
         m_loading = false;
         // CATALOG_SHELF_PAGES: New Songs and New Albums by name, the rest
-        // under the shelf's own title; Moods is playlists, the rest sit
-        // under New and trending.
+        // under the shelf's own title; Moods is playlists, the other built-in
+        // shelves sit under New and trending, and the service's own shelves
+        // under what they hold.
         m_title = m_shelfKey == QLatin1StringView("newSongs")    ? tr("New Songs")
             : m_shelfKey == QLatin1StringView("newAlbums")        ? tr("New Albums")
                                                                    : shelf->title;
-        m_eyebrow = m_shelfKey == QLatin1StringView("moods") ? tr("COLLECTIONS") : tr("NEW AND TRENDING");
+        if (m_shelfKey == QLatin1StringView("moods")) {
+            m_eyebrow = tr("COLLECTIONS");
+        } else if (!m_shelfKey.startsWith(QLatin1StringView("catalog:"))) {
+            m_eyebrow = tr("NEW AND TRENDING");
+        } else {
+            switch (shelf->type) {
+            case catalog::ResourceType::Song:
+                m_eyebrow = tr("SONGS");
+                break;
+            case catalog::ResourceType::Album:
+                m_eyebrow = tr("ALBUMS");
+                break;
+            case catalog::ResourceType::Artist:
+                m_eyebrow = tr("ARTISTS");
+                break;
+            case catalog::ResourceType::Playlist:
+                m_eyebrow = tr("PLAYLISTS");
+                break;
+            case catalog::ResourceType::Unknown:
+                m_eyebrow.clear();
+                break;
+            }
+        }
         m_shelfType = shelf->type;
         m_showsCards = shelf->type != catalog::ResourceType::Song;
-        // New Songs and New Albums page in full; Home's row shows at once
-        // while the first page loads.
-        const bool paged = m_shelfKey == QLatin1StringView("newSongs") || m_shelfKey == QLatin1StringView("newAlbums");
+        // New Songs, New Albums and any service shelf that opens in full page
+        // in full; Home's row shows at once while the first page loads.
+        m_pagedShelfId = shelf->seeAll && m_shelfKey.startsWith(QLatin1StringView("catalog:")) ? shelf->id : QString();
+        const bool paged = m_shelfKey == QLatin1StringView("newSongs") || m_shelfKey == QLatin1StringView("newAlbums")
+            || !m_pagedShelfId.isEmpty();
         startPager(shelf->items, paged ? std::optional<int>(0) : std::nullopt, paged);
         if (paged) {
             loadMore();
@@ -546,6 +572,8 @@ void CatalogPageViewModel::loadMore()
         page = m_catalog.newReleasesPage(m_shelfKey == QLatin1StringView("newSongs") ? catalog::NewReleasesKind::Songs
                                                                                      : catalog::NewReleasesKind::Albums,
                                          request->offset);
+    } else if (!m_pagedShelfId.isEmpty()) {
+        page = m_catalog.shelfPage(m_pagedShelfId, request->offset);
     } else {
         m_pager->cancel();
         return;

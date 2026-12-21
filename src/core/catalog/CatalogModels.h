@@ -162,6 +162,9 @@ struct Shelf {
     QList<CatalogItem> items;
     // The full chart behind the shelf ("See all").
     std::optional<ChartRef> chart;
+    // "See all" pages the shelf's whole list from
+    // GET /v1/music/catalog/shelves/<id> (a discovery shelf's "seeAll": true).
+    bool seeAll = false;
     // Where the next page starts, for lists the service pages.
     std::optional<int> nextOffset;
 };

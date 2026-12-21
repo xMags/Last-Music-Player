@@ -69,7 +69,9 @@ public:
     // The keys of the discovery's own shelves, in its order.
     [[nodiscard]] QStringList discoveryShelfKeys() const;
     [[nodiscard]] QString shelfTitle(const QString& key) const;
-    [[nodiscard]] bool shelfHasChart(const QString& key) const;
+    // Whether the shelf opens in full on "See all": a chart behind it, or a
+    // service shelf that pages its own list.
+    [[nodiscard]] bool shelfHasSeeAll(const QString& key) const;
     // Always a model; empty when the shelf has nothing.
     [[nodiscard]] CatalogCardModel* shelf(const QString& key);
     [[nodiscard]] ChartCardModel* charts(const QString& key);

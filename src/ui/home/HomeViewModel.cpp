@@ -412,7 +412,7 @@ void HomeViewModel::readAccountSections()
                     if (m_feed->shelf(id)->count() > 0) {
                         add({.key = id, .title = layout.shelfTitleOverride(key).value_or(m_feed->shelfTitle(id)),
                              .tier = {}, .capability = catalogue, .kind = QStringLiteral("catalog"),
-                             .link = m_feed->shelfHasChart(id)});
+                             .link = m_feed->shelfHasSeeAll(id)});
                     }
                 } else if (key == QLatin1StringView("genreCharts") || key == QLatin1StringView("cityCharts")) {
                     if (m_feed->charts(key)->count() > 0) {
@@ -434,7 +434,7 @@ void HomeViewModel::readAccountSections()
                         continue;
                     }
                     add({.key = id, .title = m_feed->shelfTitle(id), .tier = {}, .capability = catalogue,
-                         .kind = QStringLiteral("catalog"), .link = m_feed->shelfHasChart(id)});
+                         .kind = QStringLiteral("catalog"), .link = m_feed->shelfHasSeeAll(id)});
                 }
             }
         }
