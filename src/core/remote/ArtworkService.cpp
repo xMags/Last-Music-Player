@@ -8,7 +8,9 @@
 #include "core/net/IHttpTransport.h"
 #include "core/net/RemoteUrlPolicy.h"
 #include "core/playback/PlaybackClock.h"
+#include "core/provider/ProviderClient.h"
 #include "core/remote/ArtworkDiskCache.h"
+#include "core/remote/MediaAddresses.h"
 
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -639,8 +641,17 @@ QFuture<Result<QByteArray>> ArtworkService::download(const QString& url)
                 return bytes;
             });
     }
-    const QUrl address(url, QUrl::StrictMode);
-    if (!address.isValid() || !net::isHttpUrl(url)) {
+    // A provider's own pictures ("/v1/artwork") need its API key, which the
+    // image request can only carry as access_token; it goes only to the saved
+    // provider address. The cache keys above keep the address without it.
+    QString fetchUrl = url;
+    if (m_deps.mode.mode() == mode::SourceMode::ApiKey) {
+        if (const std::optional<provider::ProviderConnection> connection = m_deps.mode.providerConnection()) {
+            fetchUrl = providerArtworkUrl(url, connection->baseUrl, connection->apiKey);
+        }
+    }
+    const QUrl address(fetchUrl, QUrl::StrictMode);
+    if (!address.isValid() || !net::isHttpUrl(fetchUrl)) {
         return ready(Result<QByteArray>(Failure::of(FailureKind::NotFound, QStringLiteral("picture address is invalid"))));
     }
     net::HttpRequest request;
