@@ -44,11 +44,11 @@ public:
     // download; empty when it streams (or cannot play).
     [[nodiscard]] QString localFile(const Track& track) const;
 
-    [[nodiscard]] QFuture<Result<QUrl>> resolve(const Track& track) override;
-    [[nodiscard]] QFuture<Result<QUrl>> refresh(const Track& track) override;
+    [[nodiscard]] QFuture<Result<TrackSource>> resolve(const Track& track) override;
+    [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override;
 
 private:
-    [[nodiscard]] TrackSourceResolver* remoteResolver(Result<QUrl>& refusal) const;
+    [[nodiscard]] TrackSourceResolver* remoteResolver(Result<TrackSource>& refusal) const;
 
     TrackSourceResolver& m_local;
     TrackSourceResolver& m_account;

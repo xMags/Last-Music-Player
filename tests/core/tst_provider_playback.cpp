@@ -103,24 +103,24 @@ void ProviderPlaybackTest::resolvedStreamCarriesTheKeyAndIsFetchedAhead()
     fixture.modes.session.transport.script(
         QStringLiteral("/v1/resolve"),
         FakeHttpTransport::ok("{\"result\":{\"streamUrl\":\"http://elsewhere.example.test/v1/stream/remote%3Aabc?url=x&media_token=old\"}}"));
-    const Result<QUrl> url = resultOf(fixture.resolver.resolve(song()));
+    const Result<lmp::core::TrackSource> url = resultOf(fixture.resolver.resolve(song()));
     QVERIFY(url.isOk());
-    QCOMPARE(url.value().toString(QUrl::FullyEncoded),
+    QCOMPARE(url.value().url.toString(QUrl::FullyEncoded),
              QStringLiteral("https://provider.example.test/v1/stream/remote%3Aabc?url=x&access_token=key%20a"));
     // The stream is fetched ahead for next time.
     QCOMPARE(fixture.downloader.urls.size(), 1);
-    QCOMPARE(fixture.downloader.urls.constFirst(), url.value());
+    QCOMPARE(fixture.downloader.urls.constFirst(), url.value().url);
 }
 
 void ProviderPlaybackTest::unresolvedSongStillStreamsFromItsLink()
 {
     Fixture fixture;
     fixture.modes.session.transport.script(QStringLiteral("/v1/resolve"), FakeHttpTransport::failed(FailureKind::Server, 500));
-    const Result<QUrl> url = resultOf(fixture.resolver.resolve(song()));
+    const Result<lmp::core::TrackSource> url = resultOf(fixture.resolver.resolve(song()));
     QVERIFY(url.isOk());
-    QVERIFY(url.value().toString(QUrl::FullyEncoded)
+    QVERIFY(url.value().url.toString(QUrl::FullyEncoded)
                 .startsWith(QStringLiteral("https://provider.example.test/v1/stream/remote%3A")));
-    QCOMPARE(QUrlQuery(url.value()).queryItemValue(QStringLiteral("url"), QUrl::FullyDecoded), song().sourceUrl);
+    QCOMPARE(QUrlQuery(url.value().url).queryItemValue(QStringLiteral("url"), QUrl::FullyDecoded), song().sourceUrl);
     // A song without a link cannot stream.
     lmp::core::Track bare = song();
     bare.sourceUrl.clear();
@@ -140,9 +140,9 @@ void ProviderPlaybackTest::cachedSongPlaysFromItsFile()
     written.write("audio");
     written.close();
     const int before = static_cast<int>(fixture.modes.session.transport.requests.size());
-    const Result<QUrl> url = resultOf(fixture.resolver.resolve(song()));
+    const Result<lmp::core::TrackSource> url = resultOf(fixture.resolver.resolve(song()));
     QVERIFY(url.isOk());
-    QCOMPARE(url.value(), QUrl::fromLocalFile(file));
+    QCOMPARE(url.value().url, QUrl::fromLocalFile(file));
     QCOMPARE(static_cast<int>(fixture.modes.session.transport.requests.size()), before);
 }
 

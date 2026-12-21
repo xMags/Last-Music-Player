@@ -57,6 +57,7 @@ private slots:
     void restoreShowsTheSongAndFirstPlayOpensItAtItsPoint();
     void restoreIsIgnoredWhileASongIsCurrent();
     void audioFormatFollowsTheOpenSong();
+    void declaredFormatWinsOverThePlayers();
 };
 
 void PlayerControllerTest::playInContextStartsTheChosenSong()
@@ -554,6 +555,49 @@ void PlayerControllerTest::audioFormatFollowsTheOpenSong()
     QVERIFY(player->audioFormat().has_value());
     player->reset();
     QVERIFY(!player->audioFormat().has_value());
+}
+
+void PlayerControllerTest::declaredFormatWinsOverThePlayers()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+
+    // 24-bit ALAC, which the player reports by its general 16-bit header.
+    lmp::platform::AudioFormat declared;
+    declared.codec = lmp::platform::AudioCodec::Alac;
+    declared.bitsPerSample = 24;
+    declared.sampleRateHz = 48000;
+    fixture.resolver.declared = declared;
+    lmp::platform::AudioFormat reported;
+    reported.codec = lmp::platform::AudioCodec::Other;
+    reported.bitsPerSample = 16;
+    reported.sampleRateHz = 48000;
+    reported.channels = 2;
+
+    lmp::core::Track song;
+    song.title = QStringLiteral("Remote");
+    song.sourceUrl = QStringLiteral("https://music.example.test/t/remote");
+    player->playInContext(song, {song});
+    settle();
+    QVERIFY(!player->audioFormat().has_value());
+    fixture.audio.format(reported);
+    lmp::platform::AudioFormat expected = declared;
+    expected.channels = 2;
+    QCOMPARE(player->audioFormat(), std::optional(expected));
+
+    // A player that names no format leaves what the service said.
+    player->playInContext(song, {song});
+    settle();
+    QVERIFY(!player->audioFormat().has_value());
+    fixture.audio.start();
+    QCOMPARE(player->audioFormat(), std::optional(declared));
+
+    // A song on this PC has only the player's word.
+    player->playInContext(fixture.song(QStringLiteral("a")), fixture.songs({"a"}));
+    settle();
+    fixture.audio.format(reported);
+    QCOMPARE(player->audioFormat(), std::optional(reported));
 }
 
 QTEST_GUILESS_MAIN(PlayerControllerTest)

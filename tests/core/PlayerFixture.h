@@ -32,26 +32,26 @@
 
 class FakeSourceResolver final : public lmp::core::TrackSourceResolver {
 public:
-    [[nodiscard]] QFuture<lmp::core::Result<QUrl>> resolve(const lmp::core::Track& track) override
+    [[nodiscard]] QFuture<lmp::core::Result<lmp::core::TrackSource>> resolve(const lmp::core::Track& track) override
     {
         ++calls;
         if (!deferred) {
             return QtFuture::makeReadyValueFuture(answerFor(track));
         }
-        Pending pending{track, std::make_unique<QPromise<lmp::core::Result<QUrl>>>()};
+        Pending pending{track, std::make_unique<QPromise<lmp::core::Result<lmp::core::TrackSource>>>()};
         pending.promise->start();
-        QFuture<lmp::core::Result<QUrl>> future = pending.promise->future();
+        QFuture<lmp::core::Result<lmp::core::TrackSource>> future = pending.promise->future();
         m_pending.push_back(std::move(pending));
         return future;
     }
 
     // A fresh lookup (mid-song recovery): answered at once.
-    [[nodiscard]] QFuture<lmp::core::Result<QUrl>> refresh(const lmp::core::Track& track) override
+    [[nodiscard]] QFuture<lmp::core::Result<lmp::core::TrackSource>> refresh(const lmp::core::Track& track) override
     {
         ++refreshCalls;
         if (refreshFailure) {
             return QtFuture::makeReadyValueFuture(
-                lmp::core::Result<QUrl>(lmp::core::Failure::of(*refreshFailure, QStringLiteral("refresh failed"))));
+                lmp::core::Result<lmp::core::TrackSource>(lmp::core::Failure::of(*refreshFailure, QStringLiteral("refresh failed"))));
         }
         return QtFuture::makeReadyValueFuture(answerFor(track));
     }
@@ -70,25 +70,27 @@ public:
     // How songs that fail to resolve fail.
     lmp::core::FailureKind brokenKind = lmp::core::FailureKind::NotFound;
     std::optional<lmp::core::FailureKind> refreshFailure;
+    // What the service says remote songs hold.
+    std::optional<lmp::platform::AudioFormat> declared;
     int calls = 0;
     int refreshCalls = 0;
 
 private:
     struct Pending {
         lmp::core::Track track;
-        std::unique_ptr<QPromise<lmp::core::Result<QUrl>>> promise;
+        std::unique_ptr<QPromise<lmp::core::Result<lmp::core::TrackSource>>> promise;
     };
 
-    [[nodiscard]] lmp::core::Result<QUrl> answerFor(const lmp::core::Track& track) const
+    [[nodiscard]] lmp::core::Result<lmp::core::TrackSource> answerFor(const lmp::core::Track& track) const
     {
         const QString key = track.filePath.isEmpty() ? track.sourceUrl : track.filePath;
         if (broken.contains(key)) {
             return lmp::core::Failure::of(brokenKind, QStringLiteral("missing"));
         }
         if (track.filePath.isEmpty() && !track.sourceUrl.isEmpty()) {
-            return QUrl(track.sourceUrl);
+            return lmp::core::TrackSource(QUrl(track.sourceUrl), declared);
         }
-        return QUrl::fromLocalFile(track.filePath);
+        return lmp::core::TrackSource(QUrl::fromLocalFile(track.filePath));
     }
 
     std::vector<Pending> m_pending;

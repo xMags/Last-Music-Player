@@ -49,7 +49,7 @@ QString PlaybackSourceRouter::localFile(const Track& track) const
     return m_downloaded ? m_downloaded(track) : QString();
 }
 
-TrackSourceResolver* PlaybackSourceRouter::remoteResolver(Result<QUrl>& refusal) const
+TrackSourceResolver* PlaybackSourceRouter::remoteResolver(Result<TrackSource>& refusal) const
 {
     if (m_mode.accountSelected()) {
         return &m_account;
@@ -61,29 +61,29 @@ TrackSourceResolver* PlaybackSourceRouter::remoteResolver(Result<QUrl>& refusal)
     return nullptr;
 }
 
-QFuture<Result<QUrl>> PlaybackSourceRouter::resolve(const Track& track)
+QFuture<Result<TrackSource>> PlaybackSourceRouter::resolve(const Track& track)
 {
     if (!isRemote(track) || playsFromDisk(track)) {
         return m_local.resolve(track);
     }
     if (m_downloaded) {
         if (const QString file = m_downloaded(track); !file.isEmpty()) {
-            return QtFuture::makeReadyValueFuture(Result<QUrl>(QUrl::fromLocalFile(file)));
+            return QtFuture::makeReadyValueFuture(Result<TrackSource>(QUrl::fromLocalFile(file)));
         }
     }
-    Result<QUrl> refusal = Failure::of(FailureKind::Unknown);
+    Result<TrackSource> refusal = Failure::of(FailureKind::Unknown);
     if (TrackSourceResolver* resolver = remoteResolver(refusal)) {
         return resolver->resolve(track);
     }
     return QtFuture::makeReadyValueFuture(refusal);
 }
 
-QFuture<Result<QUrl>> PlaybackSourceRouter::refresh(const Track& track)
+QFuture<Result<TrackSource>> PlaybackSourceRouter::refresh(const Track& track)
 {
     if (!isRemote(track) || playsFromDisk(track)) {
         return m_local.refresh(track);
     }
-    Result<QUrl> refusal = Failure::of(FailureKind::Unknown);
+    Result<TrackSource> refusal = Failure::of(FailureKind::Unknown);
     if (TrackSourceResolver* resolver = remoteResolver(refusal)) {
         return resolver->refresh(track);
     }

@@ -24,6 +24,8 @@
 
 namespace lmp::core {
 
+struct TrackSource;
+
 // Plays the queue: starts songs through the resolver and the audio player,
 // moves through the queue (QueueEngine rules), skips broken songs, keeps the
 // playback preferences and writes plays to the history. Volume is 0 to 1.
@@ -74,8 +76,10 @@ public:
     }
     [[nodiscard]] double positionSeconds() const noexcept { return m_position; }
     [[nodiscard]] double durationSeconds() const noexcept { return m_duration; }
-    // What this PC's player reports the current song decodes to; nothing
-    // until it is open, and nothing on a sink that cannot tell (Cast).
+    // The current song's audio: what the service that streams it says the
+    // file holds, with the gaps filled by what this PC's player reports; for
+    // any other song the player's report alone. Nothing until the player has
+    // opened it, and nothing on a sink that cannot tell (Cast).
     [[nodiscard]] const std::optional<platform::AudioFormat>& audioFormat() const noexcept
     {
         return m_audioFormat;
@@ -216,7 +220,7 @@ private:
     // treating it as a new play.
     void reopenCurrent(bool play);
     void applyQueue(const QueueEngine& queue);
-    void handleResolved(RequestScope::Token token, const Result<QUrl>& source);
+    void handleResolved(RequestScope::Token token, const Result<TrackSource>& source);
     void handleTrackFailure();
     void handleEnded();
     void skipBrokenTrack();
@@ -228,7 +232,7 @@ private:
     // Remote streams (PlayerControllerRecovery.cpp).
     void noticeResolveFailure(const Failure& failure);
     void recoverStream();
-    void handleRecovered(RequestScope::Token token, const Result<QUrl>& source, double resumeAt);
+    void handleRecovered(RequestScope::Token token, const Result<TrackSource>& source, double resumeAt);
     void pauseOnFailedStream();
     void observeHistory(bool playing);
     void applyVolume();
@@ -265,6 +269,8 @@ private:
     double m_duration = 0.0;
     // Kept through a stream recovery, which reopens the same song.
     std::optional<platform::AudioFormat> m_audioFormat;
+    // What the service said about the open stream, if it did.
+    std::optional<platform::AudioFormat> m_declaredFormat;
     double m_volume = PlaybackPreferences::LaunchVolumeAfterSilence;
     bool m_muted = false;
     bool m_wantsPlay = false;

@@ -9,26 +9,27 @@
 
 namespace lmp::core::cast {
 
-// The account resolver, with only web addresses let through.
+// The account resolver, with only web addresses let through. The format is
+// left out: what the Cast device plays it as is not known.
 class CastController::Resolver final : public TrackSourceResolver {
 public:
     explicit Resolver(TrackSourceResolver& account) : m_account(account) {}
 
-    [[nodiscard]] QFuture<Result<QUrl>> resolve(const Track& track) override { return checked(m_account.resolve(track)); }
-    [[nodiscard]] QFuture<Result<QUrl>> refresh(const Track& track) override { return checked(m_account.refresh(track)); }
+    [[nodiscard]] QFuture<Result<TrackSource>> resolve(const Track& track) override { return checked(m_account.resolve(track)); }
+    [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override { return checked(m_account.refresh(track)); }
 
 private:
-    [[nodiscard]] static QFuture<Result<QUrl>> checked(QFuture<Result<QUrl>> future)
+    [[nodiscard]] static QFuture<Result<TrackSource>> checked(QFuture<Result<TrackSource>> future)
     {
-        return future.then([](const Result<QUrl>& answer) -> Result<QUrl> {
+        return future.then([](const Result<TrackSource>& answer) -> Result<TrackSource> {
             if (!answer) {
                 return answer;
             }
-            const QString scheme = answer.value().scheme();
+            const QString scheme = answer.value().url.scheme();
             if (scheme != QLatin1StringView("https") && scheme != QLatin1StringView("http")) {
                 return Failure::of(FailureKind::NotAvailable, QStringLiteral("Only web addresses can be cast."));
             }
-            return answer;
+            return TrackSource(answer.value().url);
         });
     }
 

@@ -1,11 +1,14 @@
 #pragma once
 
 #include "core/account/AccountUrlPolicy.h"
+#include "platform/AudioFormat.h"
 
 #include <QByteArray>
 #include <QString>
 #include <QStringView>
 #include <QtGlobal>
+
+#include <optional>
 
 // The stream and artwork address rules of both server modes, as earlier
 // versions applied them. Pure functions, no I/O.
@@ -34,12 +37,15 @@ namespace lmp::core::remote {
                                               qint64 nowMsSinceEpoch,
                                               account::LoopbackHttp httpRule = account::loopbackHttpForThisBuild());
 
-// What a resolve answer gives: {"result": {"streamUrl", "artworkUrl"}}.
-// Both empty when the body is not that shape; fields of the wrong type are
-// empty.
+// What a resolve answer gives: {"result": {"streamUrl", "artworkUrl",
+// "audio": {"codec", "bitDepth", "sampleRate", "bitrate"}}}. All empty when
+// the body is not that shape; fields of the wrong type are empty. `format`
+// is what the service says the stream holds, and nothing unless it names a
+// codec the app knows.
 struct ResolvedStream {
     QString streamUrl;
     QString artworkUrl;
+    std::optional<platform::AudioFormat> format;
 };
 [[nodiscard]] ResolvedStream parseResolvedStream(const QByteArray& body);
 

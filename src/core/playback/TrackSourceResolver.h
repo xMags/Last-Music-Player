@@ -2,11 +2,29 @@
 
 #include "core/async/Result.h"
 #include "core/model/Track.h"
+#include "platform/AudioFormat.h"
 
 #include <QFuture>
 #include <QUrl>
 
+#include <optional>
+#include <utility>
+
 namespace lmp::core {
+
+// What the audio player opens for a song, and the audio it holds when the
+// service that handed it out said so.
+struct TrackSource {
+    // Implicit on purpose: most sources are only an address.
+    TrackSource(QUrl address, std::optional<platform::AudioFormat> declaredFormat = std::nullopt) // NOLINT(google-explicit-constructor)
+        : url(std::move(address))
+        , format(std::move(declaredFormat))
+    {
+    }
+
+    QUrl url;
+    std::optional<platform::AudioFormat> format;
+};
 
 // Finds the address the audio player opens for a song: a local file, or a
 // remote address a service hands out. The player controller asks once per
@@ -19,12 +37,12 @@ class TrackSourceResolver {
 public:
     virtual ~TrackSourceResolver() = default;
 
-    [[nodiscard]] virtual QFuture<Result<QUrl>> resolve(const Track& track) = 0;
+    [[nodiscard]] virtual QFuture<Result<TrackSource>> resolve(const Track& track) = 0;
 
     // Like resolve, but never reuses an address the song already carries:
     // used when that address stopped working mid-song. The same as resolve
     // for sources that hand out no addresses of their own.
-    [[nodiscard]] virtual QFuture<Result<QUrl>> refresh(const Track& track) { return resolve(track); }
+    [[nodiscard]] virtual QFuture<Result<TrackSource>> refresh(const Track& track) { return resolve(track); }
 
 protected:
     TrackSourceResolver() = default;
@@ -37,7 +55,7 @@ protected:
 // answer is ready at once (the check is a single file lookup).
 class LocalFileSourceResolver final : public TrackSourceResolver {
 public:
-    [[nodiscard]] QFuture<Result<QUrl>> resolve(const Track& track) override;
+    [[nodiscard]] QFuture<Result<TrackSource>> resolve(const Track& track) override;
 };
 
 } // namespace lmp::core
