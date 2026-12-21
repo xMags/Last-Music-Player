@@ -12,9 +12,11 @@
 // origin, the media token in the query) and parse it with QUrl for the rest.
 namespace lmp::core::account {
 
-// Whether plain http to this machine (127.0.0.1, ::1, localhost) is accepted
-// where https is otherwise required.
-enum class LoopbackHttp { Refused, Allowed };
+// Whether plain http is accepted where https is otherwise required: never,
+// to this machine only (127.0.0.1, ::1, localhost), or also to a host on a
+// private network (net::isLocalNetworkHost). LocalNetwork is used only for
+// an account server whose address the user typed.
+enum class LoopbackHttp { Refused, Allowed, LocalNetwork };
 
 // Debug builds accept loopback http, so the app can talk to a service running
 // on the developer's machine. Release builds never do.
@@ -50,6 +52,13 @@ enum class LoopbackHttp { Refused, Allowed };
 // folded) is a credential or signed-delivery name (net::QueryFieldKind).
 [[nodiscard]] bool isSafeAccountProfileUrl(const QString& url,
                                            LoopbackHttp loopback = loopbackHttpForThisBuild());
+
+// Where the account server's signed stream links must point, and the http
+// rule for them; read when a song is played, so a change of server applies.
+struct AccountMediaTrust {
+    QString origin;
+    LoopbackHttp httpRule = loopbackHttpForThisBuild();
+};
 
 // What a media address of the account service is for. Streams live under
 // "/v1/stream/<id>" and pictures at "/v1/artwork".

@@ -21,6 +21,19 @@ bool WindowsExternalLinks::open(const QUrl& url)
     if (!core::isAllowedExternalLink(url, m_dataRoot)) {
         return false;
     }
+    return shellOpen(url);
+}
+
+bool WindowsExternalLinks::openTypedAddress(const QUrl& url)
+{
+    if (!core::isAllowedTypedWebAddress(url)) {
+        return false;
+    }
+    return shellOpen(url);
+}
+
+bool WindowsExternalLinks::shellOpen(const QUrl& url)
+{
     // A folder is handed over as its path so the shell opens it in File
     // Explorer; a web address keeps its percent-encoding.
     const QString target = url.isLocalFile() ? QDir::toNativeSeparators(url.toLocalFile())

@@ -1,0 +1,76 @@
+#include "core/account/AccountServerChoice.h"
+
+#include "core/account/AccountClient.h"
+#include "core/account/AccountSessionService.h"
+#include "core/mode/ModeService.h"
+#include "core/settings/SettingKeys.h"
+#include "core/settings/SettingsStore.h"
+
+namespace lmp::core::account {
+
+AccountServerChoice::AccountServerChoice(const Dependencies& dependencies, QObject* parent)
+    : QObject(parent)
+    , m_deps(dependencies)
+{
+}
+
+void AccountServerChoice::start()
+{
+    const QString stored = m_deps.settings.string(settings::keys::AccountServer);
+    if (stored.isEmpty()) {
+        apply(std::nullopt);
+        return;
+    }
+    std::optional<AccountServer> server = deserializeAccountServer(stored);
+    if (!server) {
+        m_deps.settings.remove(settings::keys::AccountServer);
+    }
+    apply(server);
+}
+
+const std::optional<AccountServer>& AccountServerChoice::server() const
+{
+    return m_deps.client.server();
+}
+
+QFuture<Result<AccountServer>> AccountServerChoice::describe(const QString& typedAddress)
+{
+    const QString origin = accountServerOriginFromTyped(typedAddress);
+    if (origin.isEmpty()) {
+        return QtFuture::makeReadyValueFuture(
+            Result<AccountServer>(Failure::of(FailureKind::InvalidResponse, QStringLiteral("address"))));
+    }
+    return m_deps.client.describeServer(origin);
+}
+
+bool AccountServerChoice::choose(const std::optional<AccountServer>& server)
+{
+    if (m_deps.session.state() != AccountSessionState::SignedOut) {
+        return false;
+    }
+    if (server == m_deps.client.server()) {
+        return true;
+    }
+    bool saved = false;
+    if (server) {
+        saved = m_deps.settings.trySetString(settings::keys::AccountServer, serializeAccountServer(*server));
+    } else {
+        // remove() is false when there was nothing to remove, which is fine.
+        saved = m_deps.settings.remove(settings::keys::AccountServer)
+            || !m_deps.settings.contains(settings::keys::AccountServer);
+    }
+    if (!saved) {
+        return false;
+    }
+    apply(server);
+    return true;
+}
+
+void AccountServerChoice::apply(const std::optional<AccountServer>& server)
+{
+    m_deps.client.setServer(server);
+    m_deps.mode.setAccountServerFeatures(server ? std::optional<QStringList>(server->features) : std::nullopt);
+    emit changed();
+}
+
+} // namespace lmp::core::account

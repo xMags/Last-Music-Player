@@ -1,6 +1,9 @@
 #include "core/mode/Capabilities.h"
 
+#include "core/account/AccountServer.h"
 #include "core/provider/ProviderClient.h"
+
+#include <QLatin1StringView>
 
 namespace lmp::core::mode {
 
@@ -46,30 +49,39 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool accountValidated = account && inputs.conditions.sessionState == AccountSessionState::Validated;
     const bool online = inputs.connectivity.online;
 
+    // The built-in service has every optional feature; a chosen server only
+    // those it lists (account::features).
+    const auto offers = [&inputs](QLatin1StringView feature) {
+        return !inputs.accountServerFeatures || inputs.accountServerFeatures->contains(feature);
+    };
+    const bool catalogue = account && offers(core::account::features::Catalog);
+    const bool accountSearch = account && (offers(core::account::features::Search) || catalogue);
+
     Capabilities result;
-    result.searchOnline = remote;
-    result.browseCatalogue = account;
-    result.chooseRegion = account;
-    result.showCatalogueHome = account;
-    result.showOnlineMixes = remote;
-    result.showLyrics = remote;
+    result.searchOnline = provider || accountSearch;
+    result.browseCatalogue = catalogue;
+    result.chooseRegion = catalogue;
+    result.showCatalogueHome = catalogue;
+    result.showOnlineMixes = provider || accountSearch;
+    result.showLyrics = provider || (account && offers(core::account::features::Lyrics));
     // Without a network a stream can only fail; downloaded songs still play.
-    result.playRadio = remote && online;
+    // Radio asks for related songs and falls back to search.
+    result.playRadio = (provider || (account && (offers(core::account::features::Related) || accountSearch))) && online;
     result.streamRemoteSongs = remote && online;
     result.prefetchUpcomingSongs = provider && online;
     result.downloadSongs = remote;
     result.castToDevices = account;
-    result.createShareLinks = account;
+    result.createShareLinks = account && offers(core::account::features::Shares);
     // The account service always has these pages; a provider only when its
     // status answer lists them.
     result.openOnlineArtistPages =
-        account || (provider && inputs.providerCapabilities.contains(provider::ArtistDetailCapability));
+        catalogue || (provider && inputs.providerCapabilities.contains(provider::ArtistDetailCapability));
     result.openOnlineAlbumPages =
-        account || (provider && inputs.providerCapabilities.contains(provider::AlbumDetailCapability));
+        catalogue || (provider && inputs.providerCapabilities.contains(provider::AlbumDetailCapability));
     result.loadArtistPictures = remote;
-    result.importFromLink = remote;
-    result.followArtistsOnServer = account;
-    result.browseServerArtistList = account;
+    result.importFromLink = provider || (account && offers(core::account::features::Import));
+    result.followArtistsOnServer = account && offers(core::account::features::Artists);
+    result.browseServerArtistList = account && offers(core::account::features::Artists);
     result.editServerPlaylists = account;
     result.likeOnServer = account;
     result.recordServerHistory = account;
@@ -82,7 +94,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     result.lookUpPresenceArtwork = provider;
     result.chooseLowQualityStreams = account;
     result.lowQualityOnThisConnection = account && inputs.connectivity.metered;
-    result.controlOtherDevices = accountValidated && online;
+    result.controlOtherDevices = accountValidated && online && offers(core::account::features::Connect);
     return result;
 }
 

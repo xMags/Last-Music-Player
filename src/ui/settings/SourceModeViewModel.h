@@ -1,5 +1,8 @@
 #pragma once
 
+#include "core/async/Result.h"
+
+#include <QFuture>
 #include <QObject>
 #include <QString>
 #include <QVariantList>
@@ -10,6 +13,7 @@ namespace lmp::core::account {
 class AccountSessionService;
 class AccountSignOutCoordinator;
 class AccountClient;
+class AccountServerChoice;
 } // namespace lmp::core::account
 
 namespace lmp::core::db {
@@ -74,6 +78,16 @@ class SourceModeViewModel : public QObject {
     Q_PROPERTY(QString signInError READ signInError NOTIFY signInErrorChanged FINAL)
     Q_PROPERTY(bool signingOut READ signingOut NOTIFY changed FINAL)
     Q_PROPERTY(QString signOutError READ signOutError NOTIFY changed FINAL)
+    // The account server: the built-in service, or one the user chose by
+    // address ("customServer"), with its name, address (host and port) and
+    // which sign-ins it offers.
+    Q_PROPERTY(bool customServer READ customServer NOTIFY changed FINAL)
+    Q_PROPERTY(QString serverName READ serverName NOTIFY changed FINAL)
+    Q_PROPERTY(QString serverAddress READ serverAddress NOTIFY changed FINAL)
+    Q_PROPERTY(bool serverBrowserSignIn READ serverBrowserSignIn NOTIFY changed FINAL)
+    Q_PROPERTY(bool serverPasswordSignIn READ serverPasswordSignIn NOTIFY changed FINAL)
+    // A typed address is being checked (GET /v1/server).
+    Q_PROPERTY(bool checkingServer READ checkingServer NOTIFY changed FINAL)
 
 public:
     struct Parts {
@@ -81,6 +95,7 @@ public:
         core::account::AccountSessionService& session;
         const core::account::AccountClient& accountClient;
         core::account::AccountSignOutCoordinator& signOut;
+        core::account::AccountServerChoice& serverChoice;
         platform::IExternalLinks& links;
         // Null when the database did not open.
         core::db::LibraryQueries* library = nullptr;
@@ -109,6 +124,20 @@ public:
     [[nodiscard]] QString signInError() const { return m_signInError; }
     [[nodiscard]] bool signingOut() const { return m_signingOut; }
     [[nodiscard]] QString signOutError() const { return m_signOutError; }
+    [[nodiscard]] bool customServer() const;
+    [[nodiscard]] QString serverName() const;
+    [[nodiscard]] QString serverAddress() const;
+    [[nodiscard]] bool serverBrowserSignIn() const;
+    [[nodiscard]] bool serverPasswordSignIn() const;
+    [[nodiscard]] bool checkingServer() const { return m_checkingServer; }
+
+    // Checks the server at `address`, chooses it, then signs in to it in
+    // the browser or with a name and password. Each reports through
+    // signInError and signInFinished like beginSignIn.
+    Q_INVOKABLE void signInToServer(const QString& address);
+    Q_INVOKABLE void signInToServerWithPassword(const QString& address, const QString& name, const QString& password);
+    // Goes back to the service built into the app (only while signed out).
+    Q_INVOKABLE void useBuiltInServer();
 
     // A card was picked. Account without a session asks for the sign-in
     // dialog (signInRequested) and stays where it was.
@@ -142,7 +171,14 @@ signals:
     void connected();
 
 private:
+    enum class ServerSignIn { Browser, Password };
+
     void setApiKeyStatus(const QString& status);
+    // Describes and chooses the server, then starts the sign-in.
+    void startServerSignIn(const QString& address, ServerSignIn method, const QString& name, const QString& password);
+    // Reports a sign-in's outcome while `attempt` is still the newest.
+    void watchSignIn(quint64 attempt, const QFuture<core::Result<void>>& outcome, ServerSignIn method);
+    void setCheckingServer(bool checking);
     void setSignInError(const QString& error);
     [[nodiscard]] QString localStatus() const;
     // The message for the last failed sign-in or restore, while signed out.
@@ -152,11 +188,13 @@ private:
     core::account::AccountSessionService& m_session;
     const core::account::AccountClient& m_accountClient;
     core::account::AccountSignOutCoordinator& m_signOut;
+    core::account::AccountServerChoice& m_serverChoice;
     platform::IExternalLinks& m_links;
     core::db::LibraryQueries* m_library;
 
     bool m_connecting = false;
     bool m_signingOut = false;
+    bool m_checkingServer = false;
     QString m_signOutError;
     QString m_apiKeyStatus;
     QString m_signInError;

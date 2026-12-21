@@ -18,6 +18,12 @@ public:
     // by the rule above or the system could not open it.
     [[nodiscard]] virtual bool open(const QUrl& url) = 0;
 
+    // Opens a web page at an address the user typed themselves, such as the
+    // sign-in page of their own server, which may be plain http on a home
+    // network (core::isAllowedTypedWebAddress). Never for an address that
+    // came from a server answer or a file: those go through open().
+    [[nodiscard]] virtual bool openTypedAddress(const QUrl& url) = 0;
+
 protected:
     IExternalLinks() = default;
     IExternalLinks(const IExternalLinks&) = default;

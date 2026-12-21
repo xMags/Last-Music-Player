@@ -7,6 +7,8 @@
 #include <QObject>
 #include <QStringList>
 
+#include <optional>
+
 namespace lmp::core::mode {
 
 // What the mode rules need to know about the two remote sources.
@@ -42,6 +44,10 @@ struct CapabilityInputs {
     ModeConditions conditions;
     // From the provider's status answer; only read in ApiKey mode.
     QStringList providerCapabilities;
+    // What a chosen account server lists (account::AccountServer::features);
+    // nothing for the built-in service, which has every feature. Only read
+    // in Account mode.
+    std::optional<QStringList> accountServerFeatures;
     Connectivity connectivity;
 };
 

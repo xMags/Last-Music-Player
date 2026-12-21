@@ -36,6 +36,16 @@ public:
         return accept;
     }
 
+    bool openTypedAddress(const QUrl& url) override
+    {
+        openedTyped.append(url);
+        opened.append(url);
+        return accept;
+    }
+
+    // What went through openTypedAddress (also listed in `opened`).
+    QList<QUrl> openedTyped;
+
     QList<QUrl> opened;
     bool accept = true;
 };

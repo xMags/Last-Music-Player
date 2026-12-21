@@ -1,4 +1,8 @@
 qt_add_library(lmp_core STATIC
+    account/AccountServer.cpp
+    account/AccountServer.h
+    account/AccountServerChoice.cpp
+    account/AccountServerChoice.h
     account/AccountClient.cpp
     account/AccountClient.h
     account/AccountClientMusic.cpp

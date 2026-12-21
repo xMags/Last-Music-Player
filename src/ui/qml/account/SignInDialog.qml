@@ -30,6 +30,97 @@ T.Popup {
     readonly property color accent: "#F0806A"
 
     readonly property bool waiting: App.source.signingIn
+    // Signing in to a server the user chose by address instead of Magneto,
+    // in the browser or, with usePassword, with a name and password.
+    property bool ownServer: false
+    property bool usePassword: false
+    readonly property bool busy: App.source.signingIn || App.source.checkingServer
+    // The browser and password switch shows unless the chosen server is
+    // known to offer only one of them.
+    readonly property bool canSwitchMethod: !App.source.customServer
+        || (App.source.serverBrowserSignIn && App.source.serverPasswordSignIn)
+
+    function submitSignIn() {
+        if (!dialog.ownServer)
+            App.source.beginSignIn()
+        else if (dialog.usePassword)
+            App.source.signInToServerWithPassword(addressField.text, nameField.text, passwordField.text)
+        else
+            App.source.signInToServer(addressField.text)
+    }
+
+    function showOwnServer(shown) {
+        if (App.source.signingIn)
+            App.source.cancelSignIn()
+        App.source.clearSignInError()
+        if (!shown)
+            App.source.useBuiltInServer()
+        dialog.ownServer = shown
+        dialog.usePassword = shown && App.source.customServer && !App.source.serverBrowserSignIn
+        if (shown)
+            addressField.forceActiveFocus()
+    }
+
+    // A field on the sleeve: 46px, a faint dark face and a light edge.
+    component SleeveField: T.TextField {
+        id: field
+
+        implicitHeight: 46
+        leftPadding: 14
+        rightPadding: 14
+        verticalAlignment: TextInput.AlignVCenter
+        font.family: Theme.signInTagline.family
+        font.pixelSize: 15
+        color: dialog.ink
+        selectionColor: Qt.rgba(240 / 255, 128 / 255, 106 / 255, 0.45)
+        selectedTextColor: dialog.ink
+        enabled: !dialog.busy
+        onAccepted: dialog.submitSignIn()
+
+        background: Rectangle {
+            radius: 6
+            color: Qt.rgba(14 / 255, 20 / 255, 22 / 255, 0.35)
+            border.width: 1
+            border.color: field.activeFocus ? dialog.link : Qt.rgba(244 / 255, 241 / 255, 234 / 255, 0.28)
+        }
+    }
+
+    // A small label above a sleeve field.
+    component SleeveLabel: AppText {
+        font: Theme.signInLabel
+        color: dialog.label
+    }
+
+    // A text link on the sleeve, reachable by keyboard.
+    component SleeveLink: T.AbstractButton {
+        id: link
+
+        hoverEnabled: true
+        focusPolicy: Qt.StrongFocus
+        implicitWidth: linkText.implicitWidth
+        implicitHeight: linkText.implicitHeight + 8
+
+        HoverHandler {
+            cursorShape: Qt.PointingHandCursor
+        }
+
+        contentItem: AppText {
+            id: linkText
+
+            text: link.text
+            verticalAlignment: Text.AlignVCenter
+            font.family: Theme.signInHelp.family
+            font.pixelSize: 14
+            font.weight: Font.DemiBold
+            color: link.hovered ? "white" : dialog.link
+        }
+
+        background: FocusRing {
+            shown: link.visualFocus
+            controlRadius: 4
+            offset: 3
+        }
+    }
     // At 860px or less the record rises above a full-width sleeve (auth.css
     // 589-683); wider, the 800px deck shows smaller in a short window.
     readonly property bool compact: width <= 860
@@ -48,6 +139,8 @@ T.Popup {
 
     onAboutToShow: {
         App.source.clearSignInError()
+        dialog.ownServer = App.source.customServer
+        dialog.usePassword = App.source.customServer && !App.source.serverBrowserSignIn
         dialog.playEntrance()
     }
 
@@ -540,7 +633,7 @@ T.Popup {
                                 }
 
                                 AppText {
-                                    text: "LOSSLESS"
+                                    text: dialog.ownServer ? qsTr("YOUR SERVER") : "LOSSLESS"
                                     font: Theme.signInMeta
                                     color: dialog.label
                                 }
@@ -562,7 +655,8 @@ T.Popup {
                             AppText {
                                 Layout.fillWidth: true
                                 Layout.topMargin: dialog.compact ? 12 : 14
-                                text: qsTr("Your library, synced across every platform.")
+                                text: dialog.ownServer ? qsTr("Your library, from your own server.")
+                                                       : qsTr("Your library, synced across every platform.")
                                 font.family: Theme.signInTagline.family
                                 font.weight: Theme.signInTagline.weight
                                 font.pixelSize: dialog.compact ? 14 : 15
@@ -572,8 +666,77 @@ T.Popup {
                                 wrapMode: Text.Wrap
                             }
 
+                            // The chosen server's address, then on the password
+                            // side its name and password.
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.topMargin: dialog.compact ? 18 : 24
+                                visible: dialog.ownServer
+                                spacing: 10
+
+                                SleeveLabel {
+                                    text: qsTr("SERVER ADDRESS")
+                                }
+
+                                SleeveField {
+                                    id: addressField
+
+                                    Layout.fillWidth: true
+                                    text: App.source.serverAddress
+                                    inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
+                                    Accessible.name: qsTr("Server address")
+                                }
+
+                                GridLayout {
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: 8
+                                    visible: dialog.usePassword
+                                    columns: dialog.compact ? 1 : 2
+                                    columnSpacing: 12
+                                    rowSpacing: 10
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        Layout.preferredWidth: 1
+                                        spacing: 10
+
+                                        SleeveLabel {
+                                            text: qsTr("NAME")
+                                        }
+
+                                        SleeveField {
+                                            id: nameField
+
+                                            Layout.fillWidth: true
+                                            inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                                            Accessible.name: qsTr("Name")
+                                        }
+                                    }
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        Layout.preferredWidth: 1
+                                        spacing: 10
+
+                                        SleeveLabel {
+                                            text: qsTr("PASSWORD")
+                                        }
+
+                                        SleeveField {
+                                            id: passwordField
+
+                                            Layout.fillWidth: true
+                                            echoMode: TextInput.Password
+                                            inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+                                            Accessible.name: qsTr("Password")
+                                        }
+                                    }
+                                }
+                            }
+
                             // .auth-platforms: four 38px outlined tiles.
                             GridLayout {
+                                visible: !dialog.ownServer
                                 Layout.fillWidth: true
                                 Layout.topMargin: dialog.compact ? 12 : 14
                                 columns: 4
@@ -642,6 +805,7 @@ T.Popup {
                             Item {
                                 id: wave
 
+                                visible: !(dialog.ownServer && dialog.usePassword)
                                 Layout.fillWidth: true
                                 Layout.topMargin: dialog.compact ? 22 : 30
                                 implicitHeight: dialog.compact ? 44 : 56
@@ -784,9 +948,19 @@ T.Popup {
                                 focusPolicy: Qt.StrongFocus
                                 // BUTTON_TEXT.magneto: idle, then "Open Magneto again"
                                 // while the browser is open.
-                                text: dialog.waiting ? qsTr("Open Magneto again") : qsTr("Sign in with Magneto")
+                                text: {
+                                    if (!dialog.ownServer)
+                                        return dialog.waiting ? qsTr("Open Magneto again") : qsTr("Sign in with Magneto")
+                                    if (dialog.usePassword)
+                                        return dialog.busy ? qsTr("Signing in…") : qsTr("Sign in")
+                                    if (App.source.checkingServer)
+                                        return qsTr("Checking server…")
+                                    return dialog.waiting ? qsTr("Open the browser again") : qsTr("Continue in browser")
+                                }
+                                enabled: !(dialog.ownServer && App.source.checkingServer)
+                                         && !(dialog.ownServer && dialog.usePassword && dialog.busy)
 
-                                onClicked: App.source.beginSignIn()
+                                onClicked: dialog.submitSignIn()
 
                                 HoverHandler {
                                     cursorShape: Qt.PointingHandCursor
@@ -822,6 +996,7 @@ T.Popup {
                                         spacing: 12
 
                                         Image {
+                                            visible: !dialog.ownServer
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: 24
                                             height: 22
@@ -842,6 +1017,7 @@ T.Popup {
                                     // .auth-btn-arrow: an arrow up and to the
                                     // right (M7 17 17 7, M8 7h9v9 on 24), 18px.
                                     Shape {
+                                        visible: !(dialog.ownServer && dialog.usePassword)
                                         anchors.right: parent.right
                                         anchors.rightMargin: dialog.compact ? 16 : 18
                                         anchors.verticalCenter: parent.verticalCenter
@@ -863,6 +1039,46 @@ T.Popup {
                                             PathSvg { path: "M7 17 17 7M8 7h9v9" }
                                         }
                                     }
+                                }
+                            }
+
+                            // Your own server, the other sign-in on it, or back to Magneto.
+                            Row {
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.topMargin: dialog.compact ? 12 : 14
+                                spacing: 10
+
+                                SleeveLink {
+                                    visible: !dialog.ownServer
+                                    text: qsTr("Sign in with your own server")
+                                    onClicked: dialog.showOwnServer(true)
+                                }
+
+                                SleeveLink {
+                                    visible: dialog.ownServer && dialog.canSwitchMethod
+                                    text: dialog.usePassword ? qsTr("Use the browser instead") : qsTr("Use a password instead")
+                                    onClicked: {
+                                        if (App.source.signingIn)
+                                            App.source.cancelSignIn()
+                                        App.source.clearSignInError()
+                                        dialog.usePassword = !dialog.usePassword
+                                        if (dialog.usePassword)
+                                            nameField.forceActiveFocus()
+                                    }
+                                }
+
+                                AppText {
+                                    visible: dialog.ownServer && dialog.canSwitchMethod
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "·"
+                                    font.pixelSize: 14
+                                    color: dialog.muted
+                                }
+
+                                SleeveLink {
+                                    visible: dialog.ownServer
+                                    text: qsTr("Sign in with Magneto")
+                                    onClicked: dialog.showOwnServer(false)
                                 }
                             }
 
@@ -894,7 +1110,13 @@ T.Popup {
 
                                 AppText {
                                     Layout.fillWidth: true
-                                    text: dialog.waiting ? qsTr("WAITING ON BROWSER") : qsTr("INVITE ONLY")
+                                    text: {
+                                        if (dialog.waiting && !(dialog.ownServer && dialog.usePassword))
+                                            return qsTr("WAITING ON BROWSER")
+                                        if (dialog.ownServer)
+                                            return dialog.busy ? qsTr("SIGNING IN") : qsTr("SELF-HOSTED")
+                                        return qsTr("INVITE ONLY")
+                                    }
                                     font: Theme.signInLabel
                                     color: dialog.label
                                 }
@@ -915,7 +1137,8 @@ T.Popup {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.min(460, dialog.width - 48)
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Need help signing in? <a href=\"https://magnetofx.com/\">Contact Last Music Support</a>")
+                text: dialog.ownServer ? qsTr("Your server's owner can send you an invite.")
+                                       : qsTr("Need help signing in? <a href=\"https://magnetofx.com/\">Contact Last Music Support</a>")
                 textFormat: Text.StyledText
                 linkColor: dialog.link
                 font.family: Theme.signInHelp.family

@@ -82,6 +82,10 @@ public:
     // exchange, profile, then the session is stored and read back before it
     // counts. Finishes with success when the session is validated.
     [[nodiscard]] QFuture<Result<void>> beginSignIn();
+    // Signs in with a name and password on a chosen server that offers it
+    // (AccountClient::signInWithPassword), then reads the profile and stores
+    // the session like beginSignIn. A newer sign-in supersedes it.
+    [[nodiscard]] QFuture<Result<void>> beginPasswordSignIn(const QString& name, const QString& password);
     // Stops a sign-in that is still waiting for the browser.
     void cancelSignIn();
 
@@ -124,6 +128,10 @@ private:
     };
 
     Token beginIntent();
+    // The common start of both sign-ins: refused while user data is being
+    // cleaned up or the client has no server; otherwise the new attempt's
+    // token, with the state SigningIn.
+    [[nodiscard]] std::optional<Token> startSignInAttempt(QFuture<Result<void>>& outcome);
     [[nodiscard]] bool isSignInCurrent(Token token) const;
     void openBrowser(Token token, const PkceTransaction& transaction, QFuture<Result<QString>> code);
     void onCallbackFinished(Token token, const Result<QString>& code);

@@ -62,8 +62,18 @@ bool hasAllowedScheme(const QUrl& url, LoopbackHttp loopback)
     if (scheme == QLatin1StringView("https")) {
         return true;
     }
-    return loopback == LoopbackHttp::Allowed && scheme == QLatin1StringView("http")
-        && net::isLoopbackHost(url.host());
+    if (scheme != QLatin1StringView("http")) {
+        return false;
+    }
+    switch (loopback) {
+    case LoopbackHttp::Refused:
+        return false;
+    case LoopbackHttp::Allowed:
+        return net::isLoopbackHost(url.host());
+    case LoopbackHttp::LocalNetwork:
+        return net::isLocalNetworkHost(url.host());
+    }
+    return false;
 }
 
 bool hasUserInfo(const QUrl& url)
@@ -273,10 +283,29 @@ bool mediaTokenNeedsRefresh(const QString& mediaUrl, AccountMediaScope scope, qi
 bool isTrustedAccountMediaUrl(const QString& mediaUrl, const QString& mediaOrigin, AccountMediaScope scope,
                               qint64 nowMsSinceEpoch, LoopbackHttp loopback)
 {
-    if (mediaOrigin.isEmpty() || !net::isSafeRemoteUrl(mediaUrl, net::RemoteUrlUse::EphemeralMedia)) {
+    if (mediaOrigin.isEmpty()) {
         return false;
     }
     const std::optional<QUrl> parsed = parseAbsolute(mediaUrl);
+    if (!parsed) {
+        return false;
+    }
+    // The general rule accepts http only on this machine. A server on the
+    // local network may stream over http when its origin allows it (checked
+    // below), so its address is checked for credential fields as https.
+    QString checked = mediaUrl;
+    if (loopback == LoopbackHttp::LocalNetwork && foldCaseAscii(parsed->scheme()) == QLatin1StringView("http")
+        && net::isLocalNetworkHost(parsed->host())) {
+        QUrl asHttps = *parsed;
+        asHttps.setScheme(QStringLiteral("https"));
+        if (parsed->port() < 0) {
+            asHttps.setPort(80);
+        }
+        checked = asHttps.toString(QUrl::FullyEncoded);
+    }
+    if (!net::isSafeRemoteUrl(checked, net::RemoteUrlUse::EphemeralMedia)) {
+        return false;
+    }
     return parsed && isUrlFromTrustedAccountOrigin(mediaUrl, mediaOrigin, loopback) && hasScopePath(*parsed, scope)
         && !mediaTokenNeedsRefresh(mediaUrl, scope, nowMsSinceEpoch);
 }

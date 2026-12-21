@@ -63,4 +63,16 @@ bool isAllowedExternalLink(const QUrl& url, const QString& dataRoot)
     return false;
 }
 
+bool isAllowedTypedWebAddress(const QUrl& url)
+{
+    if (!url.isValid() || url.isRelative()) {
+        return false;
+    }
+    const QString scheme = url.scheme();
+    if (scheme != QLatin1StringView("https") && scheme != QLatin1StringView("http")) {
+        return false;
+    }
+    return isAllowedWebAddress(url);
+}
+
 } // namespace lmp::core

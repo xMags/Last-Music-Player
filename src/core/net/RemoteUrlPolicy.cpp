@@ -2,6 +2,7 @@
 
 #include "core/text/CaseFold.h"
 
+#include <QHostAddress>
 #include <QLatin1StringView>
 #include <QStringList>
 #include <QUrl>
@@ -73,6 +74,42 @@ bool isLoopbackHost(QStringView host)
     const QString lowered = foldCaseAscii(host);
     return lowered == QLatin1StringView("127.0.0.1") || lowered == QLatin1StringView("::1")
         || lowered == QLatin1StringView("localhost");
+}
+
+bool isLocalNetworkHost(QStringView host)
+{
+    if (host.isEmpty()) {
+        return false;
+    }
+    if (isLoopbackHost(host)) {
+        return true;
+    }
+    const QString lowered = foldCaseAscii(host);
+    QHostAddress address;
+    if (address.setAddress(lowered)) {
+        if (address.protocol() == QAbstractSocket::IPv4Protocol) {
+            const quint32 v4 = address.toIPv4Address();
+            const auto inRange = [v4](quint32 network, int bits) {
+                const quint32 mask = bits == 0 ? 0 : ~quint32(0) << (32 - bits);
+                return (v4 & mask) == network;
+            };
+            return inRange(0x0A000000, 8) || inRange(0xAC100000, 12) || inRange(0xC0A80000, 16)
+                || inRange(0xA9FE0000, 16) || inRange(0x64400000, 10) || inRange(0x7F000000, 8);
+        }
+        const Q_IPV6ADDR v6 = address.toIPv6Address();
+        return (v6[0] & 0xFE) == 0xFC || (v6[0] == 0xFE && (v6[1] & 0xC0) == 0x80);
+    }
+    // A name: no dot (a machine on this network), or a local-only suffix.
+    if (!lowered.contains(QLatin1Char('.'))) {
+        return true;
+    }
+    for (const QLatin1StringView suffix : {QLatin1StringView(".local"), QLatin1StringView(".lan"),
+                                           QLatin1StringView(".home.arpa"), QLatin1StringView(".internal")}) {
+        if (lowered.endsWith(suffix)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool isSafeRemoteUrl(const QString& url, RemoteUrlUse use)

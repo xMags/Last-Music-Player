@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/account/AccountMusicContract.h"
+#include "core/account/AccountServer.h"
 #include "core/account/AccountSessionProtocol.h"
 #include "core/account/AccountSyncTransport.h"
 #include "core/account/LibraryArtistContract.h"
@@ -70,6 +71,26 @@ public:
     // The API origin without a trailing slash, or empty.
     [[nodiscard]] QString baseOrigin() const { return m_baseOrigin; }
 
+    // Points every later call at a server the user chose (AccountServer),
+    // or, with nothing, back at the service built into this app. A chosen
+    // server has no account page and streams from its own origin, which may
+    // be plain http on the local network. Call on the GUI thread only, and
+    // only while no session is signed in: a session belongs to the server
+    // that issued it.
+    void setServer(const std::optional<AccountServer>& server);
+    // The chosen server; nothing while the built-in service is used.
+    [[nodiscard]] const std::optional<AccountServer>& server() const { return m_server; }
+    // Where signed stream links must point (account::isTrustedAccountMediaUrl).
+    [[nodiscard]] QString mediaOrigin() const;
+    // The http rule for this server's addresses.
+    [[nodiscard]] LoopbackHttp httpRule() const { return m_loopback; }
+
+    // GET <origin>/v1/server, without a session and whatever server is
+    // chosen: what a server the user typed offers. InvalidResponse when the
+    // answer is not a server description (parseAccountServer); NotAvailable
+    // when the origin is not usable.
+    [[nodiscard]] QFuture<Result<AccountServer>> describeServer(const QString& origin);
+
     // "<frontend origin>/account", the page where the user manages the
     // account; empty when the build has no trusted frontend origin.
     [[nodiscard]] QUrl managementUrl() const;
@@ -82,11 +103,20 @@ public:
     [[nodiscard]] QFuture<Result<net::HttpResponse>> send(const AccountCall& call);
 
     // POST /v1/sso/token: trades the code from the browser for a bearer
-    // session. InvalidResponse when the answer holds no valid session.
+    // session. InvalidResponse when the answer holds no valid session. On a
+    // chosen server with an OAuth sign-in (AccountServer::oauth) the code
+    // goes to its token path as a form instead, and the token, when the
+    // server names a session path, is then traded there for the session.
     [[nodiscard]] QFuture<Result<QString>> exchangeCode(const QString& code, const QString& redirectUri,
                                                         const QString& verifier);
 
+    // POST /v1/auth/password {"name", "password"}: signs in with a name and
+    // password on a chosen server; the answer is read like exchangeCode's.
+    // The password is sent only in the body and never logged.
+    [[nodiscard]] QFuture<Result<QString>> signInWithPassword(const QString& name, const QString& password);
+
     // GET /v1/auth/me. InvalidResponse when the answer has no valid owner id.
+    // On a chosen server the id is scoped to it (scopedOwnerId).
     [[nodiscard]] QFuture<Result<AccountProfile>> fetchProfile(const QString& bearerSession);
 
     // POST /v1/auth/logout: ends the session on the service.
@@ -178,7 +208,19 @@ public:
     [[nodiscard]] QFuture<Result<int>> probeStream(const QString& bearerSession, const QString& streamUrl);
 
 private:
+    // A request to a path on the chosen server outside "/v1/" (its OAuth
+    // endpoints), with the same headers and limits as send().
+    [[nodiscard]] static net::HttpRequest serverRequest(const QString& origin, const QString& path, QByteArray body,
+                                                        const QByteArray& contentType, const QString& bearer);
+    [[nodiscard]] QFuture<Result<QString>> exchangeOAuthCode(const QString& code, const QString& redirectUri,
+                                                             const QString& verifier);
+
     net::IHttpTransport& m_transport;
+    QString m_builtInOrigin;
+    QString m_builtInFrontendOrigin;
+    QString m_builtInMediaOrigin;
+    LoopbackHttp m_builtInLoopback;
+    std::optional<AccountServer> m_server;
     QString m_baseOrigin;
     QString m_frontendOrigin;
     LoopbackHttp m_loopback;

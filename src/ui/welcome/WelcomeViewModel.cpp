@@ -114,6 +114,12 @@ void WelcomeViewModel::checkAfterSync()
     if (!context || m_visible || m_checkedOwners.contains(context->ownerId)) {
         return;
     }
+    // Its steps pick languages and artists from the online catalogue, which
+    // a server chosen by address may not have.
+    const std::optional<core::account::AccountServer>& server = m_client.server();
+    if (server && !server->hasFeature(core::account::features::Catalog)) {
+        return;
+    }
     m_checkedOwners.insert(context->ownerId);
     // Music in the account means the listener is not new.
     bool hasMusic = false;
