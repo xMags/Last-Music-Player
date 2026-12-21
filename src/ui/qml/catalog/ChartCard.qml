@@ -6,7 +6,8 @@ import LastMusicPlayer
 // cover in the chart's palette, the catalogue's own picture over it when the
 // chart has one, and the label band (hidden under a picture): a small line
 // ("Top songs" with rising bars on drawn covers, a "City chart" pill on city
-// cards), the name, and on city cards the chart's subtitle.
+// cards), the name, and on city cards the chart's subtitle. It answers the
+// pointer as every card does (CardFrame).
 T.AbstractButton {
     id: card
 
@@ -28,35 +29,34 @@ T.AbstractButton {
     Accessible.name: card.name
 
     HoverHandler {
+        id: pointer
+
         cursorShape: Qt.PointingHandCursor
     }
 
     contentItem: Item {
-        ArtTile {
-            id: drawnCover
-
+        CardFrame {
             anchors.fill: parent
-            source: card.artSource
-            artworkId: "chart:" + card.name
+            hovered: card.hovered
+            pointerAt: pointer.point.position
             radius: Theme.radius2xl
-            scale: card.hovered && !picture.loaded ? 1.045 : 1
 
-            Behavior on scale {
-                NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+            ArtTile {
+                id: drawnCover
+
+                anchors.fill: parent
+                source: card.artSource
+                artworkId: "chart:" + card.name
+                radius: Theme.radius2xl
             }
-        }
 
-        ArtTile {
-            id: picture
+            ArtTile {
+                id: picture
 
-            anchors.fill: parent
-            visible: card.artworkUrl.toString() !== ""
-            source: card.artworkUrl
-            radius: Theme.radius2xl
-            scale: card.hovered ? 1.045 : 1
-
-            Behavior on scale {
-                NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+                anchors.fill: parent
+                visible: card.artworkUrl.toString() !== ""
+                source: card.artworkUrl
+                radius: Theme.radius2xl
             }
         }
 

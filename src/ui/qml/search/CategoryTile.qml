@@ -5,7 +5,8 @@ import LastMusicPlayer
 // A Browse category (.search-category-card, views.css 1855-1900): a 104px
 // tile of the category's colour with its name (two lines at most) and, in
 // the lower right, a square tilted 22 degrees: one of the user's own covers
-// with a shadow, or a darker shape.
+// with a shadow, or a darker shape. It answers the pointer as every card
+// does (CardFrame).
 T.AbstractButton {
     id: tile
 
@@ -19,16 +20,27 @@ T.AbstractButton {
     focusPolicy: Qt.StrongFocus
     Accessible.name: qsTr("Browse %1").arg(title)
 
-    HoverHandler { cursorShape: Qt.PointingHandCursor }
+    HoverHandler {
+        id: pointer
 
-    background: Rectangle {
-        radius: 16
-        color: tile.gradientStart
+        cursorShape: Qt.PointingHandCursor
+    }
 
-        // The tilted cover runs past the corner: cut to the tile's corners.
-        RoundedClip {
+    background: Item {
+        CardFrame {
             anchors.fill: parent
+            hovered: tile.hovered
+            pointerAt: pointer.point.position
             radius: 16
+            shadowAtRest: false
+            // The tilted cover runs past the corner.
+            overflows: true
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 16
+                color: tile.gradientStart
+            }
 
             Item {
                 x: parent.width - 72 + 8

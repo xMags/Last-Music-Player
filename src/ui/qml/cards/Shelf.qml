@@ -10,9 +10,9 @@ import LastMusicPlayer
 // arrows scroll it; a page of cards per arrow. The row runs edge to edge:
 // it reaches through the page's side gutter (`bleed`), so cards clip at the
 // panel's edge rather than in the middle of the gutter, and a matching
-// margin keeps the first card under the heading at rest. Above the cards the
-// row is clipped `overhang` higher, so a card that grows on hover (a chart
-// card) rises whole instead of losing its top edge.
+// margin keeps the first card under the heading at rest. The clip
+// leaves room above the cards (`overhang`) for a focus ring and below them
+// (`underhang`) for the deeper shadow of a hovered card without text under it.
 Column {
     id: shelf
 
@@ -32,9 +32,11 @@ Column {
     property int cardHeight: cardWidth + 12 + 22 + 18
     // How far the row reaches past each side: the page's gutter.
     property real bleed: Theme.contentGutter
-    // Room above the cards inside the clip, past a hover zoom of 1.045
-    // (4px on a 184px card) and into the 16px under the heading.
+    // Room above the cards inside the clip, into the 16px under the heading.
     readonly property int overhang: 8
+    // Room below the row, into the gap before the next one: with the row's
+    // own 8px, past the end of Theme.shadowCardHover.
+    readonly property int underhang: 28
 
     signal linkClicked()
 
@@ -72,12 +74,12 @@ Column {
             }
         }
 
-        // The clip: the row's width, and `overhang` taller at the top.
+        // The clip: the row's width, taller by `overhang` and `underhang`.
         Item {
             x: -shelf.bleed
             y: -shelf.overhang
             width: viewport.width + 2 * shelf.bleed
-            height: viewport.height + shelf.overhang
+            height: viewport.height + shelf.overhang + shelf.underhang
             clip: true
 
             ListView {
