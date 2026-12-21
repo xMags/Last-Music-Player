@@ -66,6 +66,12 @@ const std::vector<IconEntry>& lineIcons()
             {"M16 3 L21 3 L21 8 M4 20L21 3 M21 16 L21 21 L16 21 M15 15L21 21 M4 4L9 9",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        // An audio waveform: the player bar's lossless mark.
+        {"wave",
+         {
+            {"M2 12h2.5l2-4 2.5 9 3-14 3 13 2.5-8 1.5 4H22",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"repeat",
          {
             {"M17 1 L21 5 L17 9 M3 11V9a4 4 0 0 1 4-4h14 M7 23 L3 19 L7 15 M21 13v2a4 4 0 0 1-4 4H3",
