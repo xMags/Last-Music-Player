@@ -118,6 +118,8 @@ public:
     [[nodiscard]] QFuture<Result<Detail>> providerAlbum(const account::LibraryArtistIdentity& identity,
                                                         const QString& artist, bool force = false);
     [[nodiscard]] QFuture<Result<Detail>> externalPlaylist(const QString& id, bool force = false);
+    // A page of a discovery shelf that has more (not kept).
+    [[nodiscard]] QFuture<Result<ItemPage>> shelfPage(const QString& shelfId, int offset);
     // A New Songs or New Albums page (not kept).
     [[nodiscard]] QFuture<Result<ItemPage>> newReleasesPage(NewReleasesKind kind, int offset);
     // The catalogue artist a name stands for, or nothing. A miss is not

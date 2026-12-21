@@ -19,6 +19,18 @@ namespace lmp::core::catalog {
 
 namespace values = catalog_values;
 
+bool isValidShelfId(QStringView id)
+{
+    if (id.isEmpty() || id.size() > 80 || id.front() == QLatin1Char('.')) {
+        return false;
+    }
+    return std::all_of(id.cbegin(), id.cend(), [](QChar character) {
+        const char16_t unit = character.unicode();
+        return (unit >= u'a' && unit <= u'z') || (unit >= u'A' && unit <= u'Z') || (unit >= u'0' && unit <= u'9')
+            || unit == u'.' || unit == u'_' || unit == u'-';
+    });
+}
+
 namespace {
 
 // A catalogue id for a song or album of the catalogue's own: digits only.
@@ -314,6 +326,7 @@ std::optional<Shelf> parseShelf(const QJsonValue& value, const QString& region, 
     }
     shelf.id = values::text(raw, "id");
     shelf.title = values::text(raw, "title");
+    shelf.seeAll = raw.value(QLatin1StringView("seeAll")).toBool(false) && isValidShelfId(shelf.id);
     shelf.chart = parseChartRef(raw.value(QLatin1StringView("chart")), {.fallbackRegion = region});
     if (!shelf.chart) {
         // Older answers name a global chart by the shelf id alone.

@@ -72,6 +72,10 @@ public:
     // GET /v1/music/catalog/new-releases?storefront&kind&offset&limit=20
     [[nodiscard]] QFuture<Result<QByteArray>> newReleases(const QString& bearer, const QString& region,
                                                           NewReleasesKind kind, int offset);
+    // GET /v1/music/catalog/shelves/<id>?storefront&offset&limit: a discovery
+    // shelf in full, for one that says it has more.
+    [[nodiscard]] QFuture<Result<QByteArray>> shelf(const QString& bearer, const QString& region, const QString& id,
+                                                    int offset, int limit);
     // GET /v1/music/catalog/artists/resolve?storefront&name
     [[nodiscard]] QFuture<Result<QByteArray>> resolveArtist(const QString& bearer, const QString& region,
                                                             const QString& name);
