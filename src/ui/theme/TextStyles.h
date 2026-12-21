@@ -201,7 +201,6 @@ struct TextStyles {
     TextStyle playerTime;
     TextStyle repeatBadge;
     TextStyle qualityLabel;
-    TextStyle qualityDetail;
     TextStyle nowPlayingArtist;
     TextStyle queueDuration;
     TextStyle queueAction;

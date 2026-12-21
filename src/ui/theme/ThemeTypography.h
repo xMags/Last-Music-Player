@@ -181,9 +181,7 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont playerTime READ playerTime CONSTANT FINAL)
     Q_PROPERTY(QFont repeatBadge READ repeatBadge CONSTANT FINAL)
     Q_PROPERTY(QFont qualityLabel READ qualityLabel CONSTANT FINAL)
-    Q_PROPERTY(QFont qualityDetail READ qualityDetail CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightQualityLabel READ lineHeightQualityLabel CONSTANT FINAL)
-    Q_PROPERTY(qreal lineHeightQualityDetail READ lineHeightQualityDetail CONSTANT FINAL)
     Q_PROPERTY(QFont nowPlayingArtist READ nowPlayingArtist CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightNowPlayingArtist READ lineHeightNowPlayingArtist CONSTANT FINAL)
     Q_PROPERTY(QFont queueDuration READ queueDuration CONSTANT FINAL)
@@ -383,9 +381,7 @@ public:
     [[nodiscard]] QFont playerTime() const { return m_text.playerTime.font; }
     [[nodiscard]] QFont repeatBadge() const { return m_text.repeatBadge.font; }
     [[nodiscard]] QFont qualityLabel() const { return m_text.qualityLabel.font; }
-    [[nodiscard]] QFont qualityDetail() const { return m_text.qualityDetail.font; }
     [[nodiscard]] qreal lineHeightQualityLabel() const { return m_text.qualityLabel.lineHeight; }
-    [[nodiscard]] qreal lineHeightQualityDetail() const { return m_text.qualityDetail.lineHeight; }
     [[nodiscard]] QFont nowPlayingArtist() const { return m_text.nowPlayingArtist.font; }
     [[nodiscard]] qreal lineHeightNowPlayingArtist() const { return m_text.nowPlayingArtist.lineHeight; }
     [[nodiscard]] QFont queueDuration() const { return m_text.queueDuration.font; }
