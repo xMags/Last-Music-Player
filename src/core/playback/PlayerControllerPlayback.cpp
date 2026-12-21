@@ -32,6 +32,7 @@ void PlayerController::load(const Track& track, double startAtSeconds, bool auto
     if (m_sink != nullptr && !m_sink->accepts(track)) {
         const bool somethingOpen = m_audioLoadId != 0;
         m_audioLoadId = 0;
+        setAudioFormat(std::nullopt);
         if (somethingOpen) {
             m_audio->stop();
         }
@@ -49,6 +50,7 @@ void PlayerController::load(const Track& track, double startAtSeconds, bool auto
     // forgotten first, so the Idle it reports is ignored.
     const bool somethingOpen = m_audioLoadId != 0;
     m_audioLoadId = 0;
+    setAudioFormat(std::nullopt);
     if (somethingOpen) {
         m_audio->stop();
     }
@@ -104,6 +106,7 @@ void PlayerController::handleResolved(RequestScope::Token token, const Result<QU
         handleTrackFailure();
         return;
     }
+    setAudioFormat(std::nullopt);
     m_audioLoadId = m_audio->open(source.value(), m_wantsPlay, m_position);
     // Re-applied for every song, as before, in case the player reset it.
     applyVolume();
@@ -262,6 +265,14 @@ void PlayerController::onAudioPosition(quint64 loadId, double seconds)
     if (m_state == State::Playing) {
         observeHistory(true);
     }
+}
+
+void PlayerController::onAudioFormat(quint64 loadId, const platform::AudioFormat& format)
+{
+    if (loadId == 0 || loadId != m_audioLoadId) {
+        return;
+    }
+    setAudioFormat(format);
 }
 
 void PlayerController::onAudioDuration(quint64 loadId, double seconds)

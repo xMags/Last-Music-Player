@@ -5,6 +5,8 @@
 #include <QUrl>
 #include <QtGlobal>
 
+#include "platform/AudioFormat.h"
+
 namespace lmp::platform {
 
 // Plays one source at a time: a local file or a remote address.
@@ -25,6 +27,8 @@ namespace lmp::platform {
 // The Paused after Loading means "metadata loaded": the duration is known
 // and the source can be played or sought. durationChanged is skipped while
 // the duration is still unknown and is repeated if it later changes.
+// formatChanged comes once, before that Paused, when the player can tell what
+// the source decodes to; a player that cannot tell never sends it.
 class IAudioPlayer : public QObject {
     Q_OBJECT
 
@@ -82,6 +86,7 @@ signals:
     void stateChanged(quint64 loadId, lmp::platform::IAudioPlayer::State state);
     void positionChanged(quint64 loadId, double seconds);
     void durationChanged(quint64 loadId, double seconds);
+    void formatChanged(quint64 loadId, const lmp::platform::AudioFormat& format);
     // `detail` is for logs only.
     void errorOccurred(quint64 loadId, lmp::platform::IAudioPlayer::ErrorKind kind,
                        const QString& detail);

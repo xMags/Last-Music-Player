@@ -76,7 +76,9 @@ void WindowsAudioPlayer::openSource(quint64 loadId, const QUrl& source, bool pla
         mediaSource.CustomProperties().Insert(media::LoadIdProperty,
                                               winrt::box_value(static_cast<std::uint64_t>(loadId)));
         const wmp::MediaPlayer& player = m_native->player;
-        player.Source(mediaSource);
+        // A playback item, not the bare source, so the audio track's format
+        // can be read once it opens (finishOpen).
+        player.Source(wmp::MediaPlaybackItem(mediaSource));
         if (playNow) {
             player.Play();
         }
@@ -292,6 +294,12 @@ void WindowsAudioPlayer::finishOpen(double durationSeconds)
     updateDuration(durationSeconds);
     if (loadId != m_loadId) {
         return;
+    }
+    if (const std::optional<AudioFormat> format = media::formatOf(m_native->player, loadId)) {
+        emit formatChanged(loadId, *format);
+        if (loadId != m_loadId) {
+            return;
+        }
     }
 
     double start = 0.0;

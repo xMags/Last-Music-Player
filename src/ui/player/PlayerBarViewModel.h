@@ -67,6 +67,11 @@ class PlayerBarViewModel : public QObject {
     Q_PROPERTY(qreal volumeRatio READ volumeRatio NOTIFY volumeChanged FINAL)
     Q_PROPERTY(bool remote READ remote NOTIFY trackChanged FINAL)
     Q_PROPERTY(QString playingOn READ playingOn NOTIFY trackChanged FINAL)
+    // "Lossless" or "Hi-Res Lossless" from what this PC's player decodes;
+    // empty for other audio, before the song opens, and while remote.
+    Q_PROPERTY(QString quality READ quality NOTIFY qualityChanged FINAL)
+    // "24-bit · 96 kHz · FLAC" behind the label; empty when it is.
+    Q_PROPERTY(QString qualityDetail READ qualityDetail NOTIFY qualityChanged FINAL)
 
 public:
     // `player`, and `link` when given, must outlive this view model.
@@ -100,6 +105,8 @@ public:
     [[nodiscard]] qreal volumeRatio() const;
     [[nodiscard]] bool remote() const;
     [[nodiscard]] QString playingOn() const;
+    [[nodiscard]] QString quality() const;
+    [[nodiscard]] QString qualityDetail() const;
 
     Q_INVOKABLE void togglePlay();
     Q_INVOKABLE void previous();
@@ -133,6 +140,7 @@ signals:
     void stateChanged();
     void positionChanged();
     void volumeChanged();
+    void qualityChanged();
     void shareRequested();
     // Another song replaced the one shown (not the launch restore, which
     // shows a song without opening it); previousTitle and previousArtist

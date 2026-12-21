@@ -21,6 +21,7 @@
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Media.Core.h>
+#include <winrt/Windows.Media.MediaProperties.h>
 #include <winrt/Windows.Media.Playback.h>
 #pragma warning(pop)
 
@@ -73,6 +74,11 @@ inline constexpr wchar_t LoadIdProperty[] = L"LastMusicPlayer.LoadId";
     const winrt::Windows::Media::Playback::MediaPlaybackSession& session) noexcept;
 [[nodiscard]] double positionOf(
     const winrt::Windows::Media::Playback::MediaPlaybackSession& session) noexcept;
+
+// What the player's current source decodes to, read from its selected audio
+// track; nothing when the source is not the load `loadId` or cannot say.
+[[nodiscard]] std::optional<AudioFormat> formatOf(
+    const winrt::Windows::Media::Playback::MediaPlayer& player, quint64 loadId) noexcept;
 
 // The address the player is given: local files as file addresses, remote
 // http(s) sources as they are. Nothing for anything else.
