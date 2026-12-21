@@ -6,6 +6,7 @@
 #include "core/provider/ProviderClient.h"
 #include "core/text/CaseFold.h"
 
+#include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
@@ -62,6 +63,40 @@ QString trustedAccountStreamUrl(const QString& filePath, const QString& mediaOri
     return stream;
 }
 
+namespace {
+
+[[nodiscard]] platform::AudioCodec codecNamed(const QString& name)
+{
+    using platform::AudioCodec;
+    static const QHash<QString, AudioCodec> codecs{
+        {QStringLiteral("aac"), AudioCodec::Aac},   {QStringLiteral("mp3"), AudioCodec::Mp3},
+        {QStringLiteral("flac"), AudioCodec::Flac}, {QStringLiteral("alac"), AudioCodec::Alac},
+        {QStringLiteral("pcm"), AudioCodec::Pcm},   {QStringLiteral("opus"), AudioCodec::Opus},
+        {QStringLiteral("vorbis"), AudioCodec::Vorbis},
+    };
+    return codecs.value(name.toLower(), AudioCodec::Unknown);
+}
+
+[[nodiscard]] std::optional<platform::AudioFormat> declaredFormat(const QJsonObject& audio)
+{
+    platform::AudioFormat format;
+    format.codec = codecNamed(audio.value(QLatin1StringView("codec")).toString());
+    if (format.codec == platform::AudioCodec::Unknown) {
+        return std::nullopt;
+    }
+    // A value outside what audio can be is left unknown.
+    const auto number = [&audio](QLatin1StringView key, int highest) {
+        const int value = audio.value(key).toInt();
+        return value > 0 && value <= highest ? value : 0;
+    };
+    format.bitsPerSample = number(QLatin1StringView("bitDepth"), 64);
+    format.sampleRateHz = number(QLatin1StringView("sampleRate"), 12'000'000);
+    format.bitrate = number(QLatin1StringView("bitrate"), 200'000'000);
+    return format;
+}
+
+} // namespace
+
 ResolvedStream parseResolvedStream(const QByteArray& body)
 {
     QJsonParseError error;
@@ -78,7 +113,8 @@ ResolvedStream parseResolvedStream(const QByteArray& body)
         const QJsonValue value = object.value(key);
         return value.isString() ? value.toString() : QString();
     };
-    return {text(QLatin1StringView("streamUrl")), text(QLatin1StringView("artworkUrl"))};
+    return {text(QLatin1StringView("streamUrl")), text(QLatin1StringView("artworkUrl")),
+            declaredFormat(object.value(QLatin1StringView("audio")).toObject())};
 }
 
 namespace {

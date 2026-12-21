@@ -74,7 +74,7 @@ void PlayerController::load(const Track& track, double startAtSeconds, bool auto
     // May run at once when the answer is ready; everything above is in
     // place by then. A cancelled resolve counts as a failed one.
     m_resolver->resolve(track)
-        .then(this, [this, token](Result<QUrl> source) { handleResolved(token, source); })
+        .then(this, [this, token](Result<TrackSource> source) { handleResolved(token, source); })
         .onCanceled(this, [this, token]() {
             handleResolved(token, Failure::of(FailureKind::Cancelled, QStringLiteral("The resolve was cancelled.")));
         });
@@ -86,13 +86,13 @@ void PlayerController::reopenCurrent(bool play)
     m_wantsPlay = play;
     setState(State::Loading);
     m_resolver->resolve(*m_current)
-        .then(this, [this, token](Result<QUrl> source) { handleResolved(token, source); })
+        .then(this, [this, token](Result<TrackSource> source) { handleResolved(token, source); })
         .onCanceled(this, [this, token]() {
             handleResolved(token, Failure::of(FailureKind::Cancelled, QStringLiteral("The resolve was cancelled.")));
         });
 }
 
-void PlayerController::handleResolved(RequestScope::Token token, const Result<QUrl>& source)
+void PlayerController::handleResolved(RequestScope::Token token, const Result<TrackSource>& source)
 {
     if (!m_loads.isCurrent(token)) {
         return; // a newer load started
@@ -107,7 +107,8 @@ void PlayerController::handleResolved(RequestScope::Token token, const Result<QU
         return;
     }
     setAudioFormat(std::nullopt);
-    m_audioLoadId = m_audio->open(source.value(), m_wantsPlay, m_position);
+    m_declaredFormat = source.value().format;
+    m_audioLoadId = m_audio->open(source.value().url, m_wantsPlay, m_position);
     // Re-applied for every song, as before, in case the player reset it.
     applyVolume();
 }
@@ -239,6 +240,10 @@ void PlayerController::onAudioState(quint64 loadId, platform::IAudioPlayer::Stat
         m_startedThisLoad = true;
         m_wantsPlay = true;
         m_brokenTracks.trackStarted();
+        // The player opened it without naming its audio.
+        if (!m_audioFormat && m_declaredFormat) {
+            setAudioFormat(m_declaredFormat);
+        }
         setState(State::Playing);
         observeHistory(true);
         return;
@@ -272,7 +277,23 @@ void PlayerController::onAudioFormat(quint64 loadId, const platform::AudioFormat
     if (loadId == 0 || loadId != m_audioLoadId) {
         return;
     }
-    setAudioFormat(format);
+    if (!m_declaredFormat) {
+        setAudioFormat(format);
+        return;
+    }
+    // The service read the file itself; the player may only see a general
+    // header, which for 24-bit ALAC often says 16.
+    platform::AudioFormat merged = *m_declaredFormat;
+    const auto fill = [](int& value, int reported) {
+        if (value == 0) {
+            value = reported;
+        }
+    };
+    fill(merged.bitsPerSample, format.bitsPerSample);
+    fill(merged.sampleRateHz, format.sampleRateHz);
+    fill(merged.channels, format.channels);
+    fill(merged.bitrate, format.bitrate);
+    setAudioFormat(merged);
 }
 
 void PlayerController::onAudioDuration(quint64 loadId, double seconds)

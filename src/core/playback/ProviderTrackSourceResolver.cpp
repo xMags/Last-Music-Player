@@ -17,7 +17,7 @@ namespace lmp::core {
 
 namespace {
 
-[[nodiscard]] QFuture<Result<QUrl>> ready(Result<QUrl> result)
+[[nodiscard]] QFuture<Result<TrackSource>> ready(Result<TrackSource> result)
 {
     return QtFuture::makeReadyValueFuture(std::move(result));
 }
@@ -29,21 +29,21 @@ ProviderTrackSourceResolver::ProviderTrackSourceResolver(Dependencies dependenci
 {
 }
 
-QFuture<Result<QUrl>> ProviderTrackSourceResolver::resolve(const Track& track)
+QFuture<Result<TrackSource>> ProviderTrackSourceResolver::resolve(const Track& track)
 {
     const QString key = track_keys::streamCacheKey(m_deps.remote.scopeKeyParts(), track);
     if (const QString cached = m_deps.cache.readyPath(key); !cached.isEmpty()) {
-        return ready(QUrl::fromLocalFile(cached));
+        return ready(TrackSource(QUrl::fromLocalFile(cached)));
     }
     return resolveRemotely(track);
 }
 
-QFuture<Result<QUrl>> ProviderTrackSourceResolver::refresh(const Track& track)
+QFuture<Result<TrackSource>> ProviderTrackSourceResolver::refresh(const Track& track)
 {
     return resolveRemotely(track);
 }
 
-QFuture<Result<QUrl>> ProviderTrackSourceResolver::resolveRemotely(const Track& track)
+QFuture<Result<TrackSource>> ProviderTrackSourceResolver::resolveRemotely(const Track& track)
 {
     if (!net::isHttpUrl(track.sourceUrl)) {
         return ready(Failure::of(FailureKind::NotFound, QStringLiteral("song has no source address")));
@@ -56,13 +56,13 @@ QFuture<Result<QUrl>> ProviderTrackSourceResolver::resolveRemotely(const Track& 
     StreamCache* cache = &m_deps.cache;
     db::TrackRepository* tracks = &m_deps.tracks;
     return m_deps.remote.resolve(track.sourceUrl)
-        .then(cache, [cache, tracks, track, key, connection = *connection](const Result<QByteArray>& answer) -> Result<QUrl> {
+        .then(cache, [cache, tracks, track, key, connection = *connection](const Result<QByteArray>& answer) -> Result<TrackSource> {
             if (!answer && answer.failure().kind == FailureKind::Cancelled) {
                 return answer.failure();
             }
             // A provider that cannot resolve the song still streams it from its link.
-            const QString resolved = answer ? remote::parseResolvedStream(answer.value()).streamUrl : QString();
-            const QString stream = remote::providerStreamUrl(resolved, track.sourceUrl, track.sourceTag,
+            const remote::ResolvedStream resolved = answer ? remote::parseResolvedStream(answer.value()) : remote::ResolvedStream();
+            const QString stream = remote::providerStreamUrl(resolved.streamUrl, track.sourceUrl, track.sourceTag,
                                                              connection.baseUrl, connection.apiKey);
             if (stream.isEmpty()) {
                 return Failure::of(FailureKind::NotFound, QStringLiteral("no stream address for this song"));
@@ -75,7 +75,7 @@ QFuture<Result<QUrl>> ProviderTrackSourceResolver::resolveRemotely(const Track& 
             if (const QString sourceKey = catalogSourceKey(track); !sourceKey.isEmpty()) {
                 [[maybe_unused]] const Result<qint64> kept = tracks->upsertRemoteTrack(track, sourceKey);
             }
-            return url;
+            return TrackSource(url, resolved.format);
         });
 }
 

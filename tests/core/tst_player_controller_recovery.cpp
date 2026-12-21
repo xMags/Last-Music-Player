@@ -285,17 +285,17 @@ void PlayerControllerRecoveryTest::localFileResolverFindsFilesOnly()
     lmp::core::LocalFileSourceResolver resolver;
     Track present;
     present.filePath = path;
-    const lmp::core::Result<QUrl> found = resolver.resolve(present).result();
+    const lmp::core::Result<lmp::core::TrackSource> found = resolver.resolve(present).result();
     QVERIFY(found.isOk());
-    QCOMPARE(found.value(), QUrl::fromLocalFile(path));
+    QCOMPARE(found.value().url, QUrl::fromLocalFile(path));
 
     Track missing;
     missing.filePath = dir.filePath(QStringLiteral("missing.mp3"));
-    const lmp::core::Result<QUrl> gone = resolver.resolve(missing).result();
+    const lmp::core::Result<lmp::core::TrackSource> gone = resolver.resolve(missing).result();
     QVERIFY(!gone.isOk());
     QCOMPARE(gone.failure().kind, lmp::core::FailureKind::NotFound);
 
-    const lmp::core::Result<QUrl> empty = resolver.resolve(Track()).result();
+    const lmp::core::Result<lmp::core::TrackSource> empty = resolver.resolve(Track()).result();
     QVERIFY(!empty.isOk());
     QCOMPARE(empty.failure().kind, lmp::core::FailureKind::NotFound);
 }

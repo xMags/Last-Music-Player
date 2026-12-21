@@ -191,6 +191,15 @@ Resolve a pasted link into a playable track.
 **Body:** `{ "url": "<pasted link>" }`
 **Response:** `{ "results": [ Track, … ] }` (typically one).
 
+When a song starts, the app also calls this with its `sourceUrl` and reads
+`result` instead: `{ "result": { "streamUrl": "…", "audio": { … } } }`. The optional
+`audio` object says what the stream holds, for the quality mark in the player
+bar ("Lossless", "Hi-Res Lossless"):
+`{ "codec": "alac", "bitDepth": 24, "sampleRate": 48000, "bitrate": 1765707 }`.
+`codec` is one of `flac`, `alac`, `pcm`, `aac`, `mp3`, `opus`, `vorbis`; with any other
+the object is ignored. Leave out numbers you don't know. Without `audio` the app
+goes by what the player reports.
+
 ### `POST /v1/import-album`
 Expand an album/playlist link into its tracks.
 **Body:** `{ "url": "<album or playlist link>" }`

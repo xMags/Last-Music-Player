@@ -190,6 +190,20 @@ void AccountPlaybackTest::resolveAnswerParsing()
     QVERIFY(remote::parseResolvedStream("{\"streamUrl\":\"s\"}").streamUrl.isEmpty());
     QVERIFY(remote::parseResolvedStream("{\"result\":{\"streamUrl\":5}}").streamUrl.isEmpty());
     QVERIFY(remote::parseResolvedStream("nope").streamUrl.isEmpty());
+
+    QVERIFY(!parsed.format.has_value());
+    const remote::ResolvedStream alac = remote::parseResolvedStream(
+        "{\"result\":{\"streamUrl\":\"s\",\"audio\":{\"codec\":\"alac\",\"lossless\":true,\"bitDepth\":24,"
+        "\"sampleRate\":48000,\"bitrate\":1765707}}}");
+    QVERIFY(alac.format.has_value());
+    QCOMPARE(alac.format->codec, lmp::platform::AudioCodec::Alac);
+    QCOMPARE(alac.format->bitsPerSample, 24);
+    QCOMPARE(alac.format->sampleRateHz, 48000);
+    QCOMPARE(alac.format->bitrate, 1765707);
+    // A codec the app doesn't know says nothing; an impossible value is left out.
+    QVERIFY(!remote::parseResolvedStream("{\"result\":{\"audio\":{\"codec\":\"ape\",\"bitDepth\":24}}}").format);
+    QVERIFY(!remote::parseResolvedStream("{\"result\":{\"audio\":\"flac\"}}").format);
+    QCOMPARE(remote::parseResolvedStream("{\"result\":{\"audio\":{\"codec\":\"flac\",\"bitDepth\":-3}}}").format->bitsPerSample, 0);
 }
 
 void AccountPlaybackTest::freshSavedStreamIsPlayedAsIs()
@@ -197,9 +211,9 @@ void AccountPlaybackTest::freshSavedStreamIsPlayedAsIs()
     ResolverFixture fixture;
     Track track = remoteSong();
     track.filePath = freshStream();
-    const Result<QUrl> resolved = resultOf(fixture.resolver.resolve(track));
+    const Result<lmp::core::TrackSource> resolved = resultOf(fixture.resolver.resolve(track));
     QVERIFY(resolved.isOk());
-    QCOMPARE(resolved.value(), QUrl(freshStream()));
+    QCOMPARE(resolved.value().url, QUrl(freshStream()));
     QVERIFY(fixture.session.transport.requests.isEmpty());
 }
 
@@ -209,9 +223,9 @@ void AccountPlaybackTest::songIsResolvedThroughTheService()
     QVERIFY(fixture.signIn());
     fixture.session.transport.script(QStringLiteral("/v1/music/resolve"),
                                      FakeHttpTransport::ok(resolveAnswer(freshStream(QStringLiteral("b")))));
-    const Result<QUrl> resolved = resultOf(fixture.resolver.resolve(remoteSong()));
+    const Result<lmp::core::TrackSource> resolved = resultOf(fixture.resolver.resolve(remoteSong()));
     QVERIFY(resolved.isOk());
-    QCOMPARE(resolved.value(), QUrl(freshStream(QStringLiteral("b"))));
+    QCOMPARE(resolved.value().url, QUrl(freshStream(QStringLiteral("b"))));
     const QJsonObject body = QJsonDocument::fromJson(fixture.session.transport.requests.last().body).object();
     QCOMPARE(body.value(QLatin1StringView("url")).toString(), QStringLiteral("https://music.example.test/t/Remote"));
     QVERIFY(!body.contains(QLatin1StringView("quality")));
@@ -278,9 +292,9 @@ void AccountPlaybackTest::refreshAlwaysAsksTheService()
     track.filePath = freshStream();
     fixture.session.transport.script(QStringLiteral("/v1/music/resolve"),
                                      FakeHttpTransport::ok(resolveAnswer(freshStream(QStringLiteral("c")))));
-    const Result<QUrl> refreshed = resultOf(fixture.resolver.refresh(track));
+    const Result<lmp::core::TrackSource> refreshed = resultOf(fixture.resolver.refresh(track));
     QVERIFY(refreshed.isOk());
-    QCOMPARE(refreshed.value(), QUrl(freshStream(QStringLiteral("c"))));
+    QCOMPARE(refreshed.value().url, QUrl(freshStream(QStringLiteral("c"))));
     QCOMPARE(fixture.resolveCalls(), 1);
 }
 

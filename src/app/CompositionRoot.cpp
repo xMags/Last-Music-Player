@@ -194,7 +194,12 @@ CompositionRoot::CompositionRoot()
                            track.sourceTag = item.provider;
                            track.title = item.title;
                            track.artist = item.artist;
-                           return m_resolver.refresh(track);
+                           return m_resolver.refresh(track).then([](const core::Result<core::TrackSource>& source) -> core::Result<QUrl> {
+                               if (!source) {
+                                   return source.failure();
+                               }
+                               return source.value().url;
+                           });
                        },
                    .scopePrefix =
                        [this]() {

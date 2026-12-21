@@ -53,11 +53,11 @@ public:
     // Every dependency must outlive this object.
     explicit AccountTrackSourceResolver(Dependencies dependencies);
 
-    [[nodiscard]] QFuture<Result<QUrl>> resolve(const Track& track) override;
-    [[nodiscard]] QFuture<Result<QUrl>> refresh(const Track& track) override;
+    [[nodiscard]] QFuture<Result<TrackSource>> resolve(const Track& track) override;
+    [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override;
 
 private:
-    [[nodiscard]] QFuture<Result<QUrl>> resolveRemotely(const Track& track);
+    [[nodiscard]] QFuture<Result<TrackSource>> resolveRemotely(const Track& track);
 
     Dependencies m_deps;
 };
