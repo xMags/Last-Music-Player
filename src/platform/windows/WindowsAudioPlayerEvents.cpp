@@ -12,6 +12,10 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <string_view>
+
+#include <cwctype>
+#include <string>
 
 #include <windows.h>
 #include <audioclient.h>
@@ -25,12 +29,23 @@ namespace wf = winrt::Windows::Foundation;
 namespace wmc = winrt::Windows::Media::Core;
 namespace wmp = winrt::Windows::Media::Playback;
 
+// The media source behind the player's current source: the playback item's
+// source (see openSource), or a bare source.
+[[nodiscard]] wmc::MediaSource sourceOf(const wmp::MediaPlayer& player)
+{
+    const wf::IInspectable current = player.Source();
+    if (const wmp::MediaPlaybackItem item = current.try_as<wmp::MediaPlaybackItem>()) {
+        return item.Source();
+    }
+    return current.try_as<wmc::MediaSource>();
+}
+
 // The load id stored on the player's current source, or 0 when it has none.
 // Called on the player's event threads; the player is free-threaded.
 [[nodiscard]] quint64 loadIdOf(const wmp::MediaPlayer& player) noexcept
 {
     try {
-        const wmc::MediaSource source = player.Source().try_as<wmc::MediaSource>();
+        const wmc::MediaSource source = sourceOf(player);
         if (!source) {
             return 0;
         }
@@ -57,6 +72,38 @@ namespace wmp = winrt::Windows::Media::Playback;
     default:
         return false;
     }
+}
+
+// The codec a track's encoding subtype names. Formats with a registered name
+// report it ("AAC", "MP3", "FLAC"); others report their format GUID, as FLAC
+// and ALAC in MP4 do: the fLaC and alac four-character codes, and the
+// WAVE_FORMAT_FLAC and WAVE_FORMAT_ALAC tags.
+[[nodiscard]] AudioCodec codecFromSubtype(std::wstring_view subtype) noexcept
+{
+    std::wstring upper(subtype);
+    for (wchar_t& c : upper) {
+        c = static_cast<wchar_t>(std::towupper(c));
+    }
+    const auto is = [&upper](std::wstring_view name) { return upper == name; };
+    if (is(L"AAC") || is(L"AACADTS") || is(L"HEAAC")) return AudioCodec::Aac;
+    if (is(L"MP3") || is(L"MPEG")) return AudioCodec::Mp3;
+    if (is(L"FLAC") || is(L"{664C6143-767A-494D-B478-F29D25DC9037}")
+        || is(L"{0000F1AC-0000-0010-8000-00AA00389B71}")) {
+        return AudioCodec::Flac;
+    }
+    if (is(L"ALAC") || is(L"{63616C61-767A-494D-B478-F29D25DC9037}")
+        || is(L"{00006C61-0000-0010-8000-00AA00389B71}")) {
+        return AudioCodec::Alac;
+    }
+    if (is(L"PCM") || is(L"FLOAT")) return AudioCodec::Pcm;
+    if (is(L"OPUS")) return AudioCodec::Opus;
+    if (is(L"VORBIS")) return AudioCodec::Vorbis;
+    return upper.empty() ? AudioCodec::Unknown : AudioCodec::Other;
+}
+
+[[nodiscard]] int clampedInt(quint32 value) noexcept
+{
+    return value > 0x7fffffffU ? 0x7fffffff : static_cast<int>(value);
 }
 
 [[nodiscard]] IAudioPlayer::ErrorKind classifyFailure(wmp::MediaPlayerError error,
@@ -128,6 +175,34 @@ double positionOf(const wmp::MediaPlaybackSession& session) noexcept
 
 // The address the player is given: local files as file addresses, remote
 // sources as they are. Anything else is refused.
+std::optional<AudioFormat> formatOf(const wmp::MediaPlayer& player, quint64 loadId) noexcept
+{
+    try {
+        const wmp::MediaPlaybackItem item = player.Source().try_as<wmp::MediaPlaybackItem>();
+        if (!item || loadIdOf(player) != loadId) {
+            return std::nullopt;
+        }
+        const wmp::MediaPlaybackAudioTrackList tracks = item.AudioTracks();
+        if (tracks.Size() == 0) {
+            return std::nullopt;
+        }
+        const std::int32_t selected = tracks.SelectedIndex();
+        const std::uint32_t index =
+            selected >= 0 && static_cast<std::uint32_t>(selected) < tracks.Size() ? static_cast<std::uint32_t>(selected) : 0U;
+        const winrt::Windows::Media::MediaProperties::AudioEncodingProperties properties =
+            tracks.GetAt(index).GetEncodingProperties();
+        AudioFormat format;
+        format.codec = codecFromSubtype(properties.Subtype());
+        format.bitsPerSample = clampedInt(properties.BitsPerSample());
+        format.sampleRateHz = clampedInt(properties.SampleRate());
+        format.channels = clampedInt(properties.ChannelCount());
+        format.bitrate = clampedInt(properties.Bitrate());
+        return format;
+    } catch (...) {
+        return std::nullopt;
+    }
+}
+
 std::optional<QString> playerAddress(const QUrl& source)
 {
     if (!source.isValid()) {

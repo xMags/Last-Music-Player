@@ -56,6 +56,7 @@ private slots:
     void repeatOneReplaysOnAutomaticAdvanceOnly();
     void restoreShowsTheSongAndFirstPlayOpensItAtItsPoint();
     void restoreIsIgnoredWhileASongIsCurrent();
+    void audioFormatFollowsTheOpenSong();
 };
 
 void PlayerControllerTest::playInContextStartsTheChosenSong()
@@ -518,6 +519,41 @@ void PlayerControllerTest::previousIntoAChangedContextKeepsTheShuffleOrder()
         upcoming.append(entry.track.title);
     }
     QCOMPARE(upcoming, QStringList({QStringLiteral("r"), QStringLiteral("p"), QStringLiteral("s"), QStringLiteral("q")}));
+}
+
+void PlayerControllerTest::audioFormatFollowsTheOpenSong()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    QSignalSpy changes(player.get(), &PlayerController::audioFormatChanged);
+
+    lmp::platform::AudioFormat flac;
+    flac.codec = lmp::platform::AudioCodec::Flac;
+    flac.bitsPerSample = 24;
+    flac.sampleRateHz = 96000;
+
+    player->playInContext(fixture.song(QStringLiteral("a")), fixture.songs({"a", "b"}));
+    settle();
+    QVERIFY(!player->audioFormat().has_value());
+    const quint64 first = fixture.audio.currentLoadId();
+    fixture.audio.format(flac);
+    fixture.audio.start();
+    QCOMPARE(player->audioFormat(), std::optional(flac));
+    QCOMPARE(changes.count(), 1);
+
+    // The next song forgets it at once, and a late report for the old one is ignored.
+    player->next();
+    settle();
+    QVERIFY(!player->audioFormat().has_value());
+    QCOMPARE(changes.count(), 2);
+    fixture.audio.formatFor(first, flac);
+    QVERIFY(!player->audioFormat().has_value());
+
+    fixture.audio.format(flac);
+    QVERIFY(player->audioFormat().has_value());
+    player->reset();
+    QVERIFY(!player->audioFormat().has_value());
 }
 
 QTEST_GUILESS_MAIN(PlayerControllerTest)

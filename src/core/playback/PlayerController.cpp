@@ -41,6 +41,7 @@ void PlayerController::connectAudio()
     connect(m_audio, &platform::IAudioPlayer::stateChanged, this, &PlayerController::onAudioState);
     connect(m_audio, &platform::IAudioPlayer::positionChanged, this, &PlayerController::onAudioPosition);
     connect(m_audio, &platform::IAudioPlayer::durationChanged, this, &PlayerController::onAudioDuration);
+    connect(m_audio, &platform::IAudioPlayer::formatChanged, this, &PlayerController::onAudioFormat);
     connect(m_audio, &platform::IAudioPlayer::errorOccurred, this, &PlayerController::onAudioError);
 }
 
@@ -60,6 +61,7 @@ void PlayerController::setSink(IPlaybackSink* sink, SinkHandover handover)
     const bool hadSource = m_audioLoadId != 0 || m_state == State::Loading;
     m_loads.invalidate();
     disconnectAudio();
+    setAudioFormat(std::nullopt);
     if (m_audioLoadId != 0) {
         m_audioLoadId = 0;
         m_audio->stop();
@@ -381,6 +383,7 @@ void PlayerController::reset()
         emit currentTrackChanged();
     }
     setDuration(0.0);
+    setAudioFormat(std::nullopt);
     setPosition(0.0);
     setState(State::Idle);
 }
@@ -485,6 +488,15 @@ void PlayerController::setPosition(double seconds)
     }
     m_position = seconds;
     emit positionChanged();
+}
+
+void PlayerController::setAudioFormat(const std::optional<platform::AudioFormat>& format)
+{
+    if (m_audioFormat == format) {
+        return;
+    }
+    m_audioFormat = format;
+    emit audioFormatChanged();
 }
 
 void PlayerController::setDuration(double seconds)

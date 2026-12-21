@@ -7,6 +7,7 @@
 #include "core/library/TrackActions.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/net/RemoteUrlPolicy.h"
+#include "core/playback/AudioQuality.h"
 #include "core/playback/PlayerController.h"
 #include "core/playback/QueueTrackIdentity.h"
 #include "ui/player/CoverSource.h"
@@ -15,6 +16,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace lmp::ui {
 
@@ -43,12 +45,14 @@ PlayerBarViewModel::PlayerBarViewModel(core::PlayerController& player, core::con
     connect(&m_player, &core::PlayerController::durationChanged, this, &PlayerBarViewModel::positionChanged);
     connect(&m_player, &core::PlayerController::volumeChanged, this, &PlayerBarViewModel::volumeChanged);
     connect(&m_player, &core::PlayerController::mutedChanged, this, &PlayerBarViewModel::volumeChanged);
+    connect(&m_player, &core::PlayerController::audioFormatChanged, this, &PlayerBarViewModel::qualityChanged);
     if (m_connect != nullptr) {
         connect(m_connect, &core::connect::ConnectSync::remoteChanged, this, [this]() {
             onTrackChanged();
             emit stateChanged();
             emit positionChanged();
             emit volumeChanged();
+            emit qualityChanged();
         });
         connect(m_connect, &core::connect::ConnectSync::remotePositionChanged, this,
                 &PlayerBarViewModel::positionChanged);
@@ -104,6 +108,28 @@ const core::Track* PlayerBarViewModel::shownTrack() const
     }
     const std::optional<core::Track>& track = m_player.currentTrack();
     return track ? &*track : nullptr;
+}
+
+QString PlayerBarViewModel::quality() const
+{
+    const std::optional<platform::AudioFormat>& format = m_player.audioFormat();
+    if (remote() || !format) {
+        return {};
+    }
+    switch (core::audioQualityOf(*format)) {
+    case core::AudioQuality::Lossless: return tr("Lossless");
+    case core::AudioQuality::HiResLossless: return tr("Hi-Res Lossless");
+    case core::AudioQuality::Standard: break;
+    }
+    return {};
+}
+
+QString PlayerBarViewModel::qualityDetail() const
+{
+    if (quality().isEmpty()) {
+        return {};
+    }
+    return core::audioFormatSummary(*m_player.audioFormat());
 }
 
 bool PlayerBarViewModel::remote() const

@@ -74,6 +74,12 @@ public:
     }
     [[nodiscard]] double positionSeconds() const noexcept { return m_position; }
     [[nodiscard]] double durationSeconds() const noexcept { return m_duration; }
+    // What this PC's player reports the current song decodes to; nothing
+    // until it is open, and nothing on a sink that cannot tell (Cast).
+    [[nodiscard]] const std::optional<platform::AudioFormat>& audioFormat() const noexcept
+    {
+        return m_audioFormat;
+    }
     [[nodiscard]] double volume() const noexcept { return m_volume; } // kept while muted
     [[nodiscard]] bool muted() const noexcept { return m_muted; }
     [[nodiscard]] Shuffle shuffle() const noexcept;
@@ -175,6 +181,7 @@ signals:
     void stateChanged();
     void positionChanged();
     void durationChanged();
+    void audioFormatChanged();
     void volumeChanged();
     void mutedChanged();
     void shuffleChanged();
@@ -216,6 +223,7 @@ private:
     void onAudioState(quint64 loadId, platform::IAudioPlayer::State state);
     void onAudioPosition(quint64 loadId, double seconds);
     void onAudioDuration(quint64 loadId, double seconds);
+    void onAudioFormat(quint64 loadId, const platform::AudioFormat& format);
     void onAudioError(quint64 loadId);
     // Remote streams (PlayerControllerRecovery.cpp).
     void noticeResolveFailure(const Failure& failure);
@@ -227,6 +235,7 @@ private:
     void setState(State state);
     void setPosition(double seconds);
     void setDuration(double seconds);
+    void setAudioFormat(const std::optional<platform::AudioFormat>& format);
     void setStoppedAfterBrokenTracks(bool stopped);
 
     void connectAudio();
@@ -254,6 +263,8 @@ private:
     State m_state = State::Idle;
     double m_position = 0.0;
     double m_duration = 0.0;
+    // Kept through a stream recovery, which reopens the same song.
+    std::optional<platform::AudioFormat> m_audioFormat;
     double m_volume = PlaybackPreferences::LaunchVolumeAfterSilence;
     bool m_muted = false;
     bool m_wantsPlay = false;

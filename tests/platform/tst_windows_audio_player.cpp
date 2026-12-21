@@ -156,6 +156,7 @@ private slots:
     void unsupportedAddressFails();
     void filesWithAnyNameOpen_data();
     void filesWithAnyNameOpen();
+    void reportsTheFormatBeforeReady();
 
 private:
     QTemporaryDir m_folder;
@@ -330,6 +331,33 @@ void WindowsAudioPlayerTest::filesWithAnyNameOpen()
     }
     QVERIFY2(!log.error(id), qPrintable(name));
     QCOMPARE(log.states(id), (QList<State>{State::Loading, State::Paused}));
+}
+
+void WindowsAudioPlayerTest::reportsTheFormatBeforeReady()
+{
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    QList<lmp::platform::AudioFormat> formats;
+    qsizetype formatAt = -1;
+    connect(&player, &IAudioPlayer::formatChanged, this,
+            [&formats, &formatAt, &log](quint64, const lmp::platform::AudioFormat& format) {
+                formats.append(format);
+                formatAt = log.events.size();
+            });
+
+    const quint64 id = player.open(m_silence, false, 0.0);
+    QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Paused) || log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QCOMPARE(formats.size(), 1);
+    QCOMPARE(formats.first().codec, lmp::platform::AudioCodec::Pcm);
+    QCOMPARE(formats.first().bitsPerSample, 16);
+    QCOMPARE(formats.first().sampleRateHz, 44100);
+    QCOMPARE(formats.first().channels, 1);
+    // Before the Paused that means "ready".
+    QCOMPARE(log.states(id, formatAt), QList<State>{State::Paused});
 }
 
 QTEST_GUILESS_MAIN(WindowsAudioPlayerTest)

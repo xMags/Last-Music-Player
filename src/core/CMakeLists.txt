@@ -292,6 +292,8 @@ qt_add_library(lmp_core STATIC
     playback/MediaControlsThrottle.cpp
     playback/MediaControlsThrottle.h
     playback/PlaybackBackHistory.cpp
+    playback/AudioQuality.cpp
+    playback/AudioQuality.h
     playback/PlaybackBackHistory.h
     playback/PlaybackClock.cpp
     playback/PlaybackClock.h
@@ -377,6 +379,7 @@ qt_add_library(lmp_core STATIC
     text/StrictUtf8.cpp
     text/StrictUtf8.h
     ../platform/IAudioOutputs.h
+    ../platform/AudioFormat.h
     ../platform/IAudioPlayer.h
     ../platform/ICredentialStore.h
     ../platform/IExternalLinks.h

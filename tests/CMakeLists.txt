@@ -222,6 +222,10 @@ lmp_add_test(tst_detail_sort_policy
     SOURCES core/tst_detail_sort_policy.cpp
     LIBS lmp_core)
 
+lmp_add_test(tst_audio_quality
+    SOURCES core/tst_audio_quality.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_browse_grouping_policy
     SOURCES core/tst_browse_grouping_policy.cpp
     LIBS lmp_core)

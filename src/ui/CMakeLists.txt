@@ -134,6 +134,7 @@ set(LMP_UI_QML_FILES
     qml/player/IdleArt.qml
     qml/player/PlayerBar.qml
     qml/player/PlayerTrackBlock.qml
+    qml/player/QualityBadge.qml
     qml/player/PlayerTransport.qml
     qml/player/QueueArtGlow.qml
     qml/player/QueueIdlePanel.qml

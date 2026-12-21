@@ -89,6 +89,7 @@ void PlayerController::handleRecovered(RequestScope::Token token, const Result<Q
 void PlayerController::pauseOnFailedStream()
 {
     m_audioLoadId = 0;
+    setAudioFormat(std::nullopt);
     m_wantsPlay = false;
     observeHistory(false);
     // Nothing is open now, so play loads the song again where it stood.

@@ -48,6 +48,7 @@ private slots:
     void anotherDevicesSongIsShownAndControlled();
     void theHeartReadsAndWritesTheLibrary();
     void anotherDevicesSongShowsItsLikeAndDownloadHere();
+    void qualityLabelsLosslessAudioOnly();
 
 private:
     void playSongs(const QStringList& names);
@@ -394,6 +395,45 @@ void PlayerBarViewModelTest::anotherDevicesSongShowsItsLikeAndDownloadHere()
     bar.toggleLike();
     QVERIFY(!bar.liked());
     QVERIFY(!m_fixture->tracks.isLiked(lmp::core::catalogSourceKey(arriving)));
+}
+
+void PlayerBarViewModelTest::qualityLabelsLosslessAudioOnly()
+{
+    using lmp::platform::AudioCodec;
+    using lmp::platform::AudioFormat;
+    const auto make = [](AudioCodec codec, int bits, int rate, int bitrate) {
+        AudioFormat value;
+        value.codec = codec;
+        value.bitsPerSample = bits;
+        value.sampleRateHz = rate;
+        value.bitrate = bitrate;
+        return value;
+    };
+    QSignalSpy changes(m_bar.get(), &PlayerBarViewModel::qualityChanged);
+
+    const QList<Track> songs = m_fixture->songs({QStringLiteral("One"), QStringLiteral("Two"), QStringLiteral("Three")});
+    m_player->playInContext(songs.first(), songs);
+    settle();
+    QCOMPARE(m_bar->quality(), QString());
+    m_fixture->audio.format(make(AudioCodec::Flac, 24, 96000, 0));
+    m_fixture->audio.start();
+    QCOMPARE(m_bar->quality(), QStringLiteral("Hi-Res Lossless"));
+    QCOMPARE(m_bar->qualityDetail(), QStringLiteral("24-bit · 96 kHz · FLAC"));
+    QVERIFY(changes.count() >= 1);
+
+    m_player->next();
+    settle();
+    QCOMPARE(m_bar->quality(), QString());
+    m_fixture->audio.format(make(AudioCodec::Flac, 16, 44100, 0));
+    QCOMPARE(m_bar->quality(), QStringLiteral("Lossless"));
+    QCOMPARE(m_bar->qualityDetail(), QStringLiteral("16-bit · 44.1 kHz · FLAC"));
+
+    // Compressed audio gets no label and no detail.
+    m_player->next();
+    settle();
+    m_fixture->audio.format(make(AudioCodec::Aac, 16, 44100, 320000));
+    QCOMPARE(m_bar->quality(), QString());
+    QCOMPARE(m_bar->qualityDetail(), QString());
 }
 
 QTEST_GUILESS_MAIN(PlayerBarViewModelTest)
