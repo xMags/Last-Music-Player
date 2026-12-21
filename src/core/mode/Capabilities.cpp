@@ -60,7 +60,8 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     Capabilities result;
     result.searchOnline = provider || accountSearch;
     result.browseCatalogue = catalogue;
-    result.chooseRegion = catalogue;
+    // A chosen server's catalogue is its own library, with no regions to pick.
+    result.chooseRegion = catalogue && !inputs.accountServerFeatures;
     result.showCatalogueHome = catalogue;
     result.showOnlineMixes = provider || accountSearch;
     result.showLyrics = provider || (account && offers(core::account::features::Lyrics));
