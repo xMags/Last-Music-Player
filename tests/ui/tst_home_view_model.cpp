@@ -5,9 +5,15 @@
 
 #include <memory>
 
+#include "../core/CatalogFixtures.h"
+#include "../core/FakePlaybackClock.h"
 #include "../core/FakeTagReader.h"
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
+#include "core/account/MusicSyncService.h"
+#include "core/catalog/CatalogClient.h"
+#include "core/catalog/CatalogService.h"
+#include "core/db/AccountOutboxRepository.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/LibraryQueries.h"
@@ -49,6 +55,7 @@ private slots:
     void mixesAreRemadeOnlyOnANewDay();
     void accountMixesAreDerivedOncePerChange();
     void cardsPlayAndOpen();
+    void aSingleOnHomePlaysItsSong();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& genre);
@@ -399,6 +406,79 @@ void HomeViewModelTest::catalogRetriesBackOffToFiveMinutes()
     QCOMPARE(lmp::ui::nextCatalogRetryDelay(milliseconds(30'000)), milliseconds(60'000));
     QCOMPARE(lmp::ui::nextCatalogRetryDelay(milliseconds(240'000)), milliseconds(300'000));
     QCOMPARE(lmp::ui::nextCatalogRetryDelay(milliseconds(300'000)), milliseconds(300'000));
+}
+
+void HomeViewModelTest::aSingleOnHomePlaysItsSong()
+{
+    using lmp::test::FakeHttpTransport;
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Account));
+    lmp::core::db::AccountOutboxRepository outbox(m_modes->library.database());
+    FakePlaybackClock clock;
+    lmp::core::account::MusicSyncService sync({.transport = m_modes->session.client,
+                                               .session = m_modes->session.service,
+                                               .mode = m_modes->modes,
+                                               .accounts = m_modes->accounts,
+                                               .outbox = outbox,
+                                               .settings = m_modes->session.settings,
+                                               .gate = m_modes->session.gate,
+                                               .clock = clock,
+                                               .nowUtc = [] { return QStringLiteral("2026-11-25T10:00:00Z"); }});
+    lmp::core::catalog::CatalogClient client(m_modes->session.client);
+    lmp::core::catalog::CatalogService catalog({client, m_modes->session.service, m_modes->accounts,
+                                                m_modes->session.settings, clock, lmp::test::testTags()});
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .catalog = &catalog,
+                        .mode = &m_modes->modes,
+                        .sync = &sync,
+                        .session = &m_modes->session.service});
+    const auto release = [](const QString& id, lmp::core::catalog::ReleaseKind kind) {
+        lmp::core::catalog::CatalogItem item;
+        item.catalogId = id;
+        item.type = lmp::core::catalog::ResourceType::Album;
+        item.title = QStringLiteral("Release ") + id;
+        item.releaseKind = kind;
+        return item;
+    };
+    const QString shelf = QStringLiteral("catalog:recently-added");
+    home.catalogShelf(shelf)->setItems({release(QStringLiteral("one"), lmp::core::catalog::ReleaseKind::Single),
+                                        release(QStringLiteral("two"), lmp::core::catalog::ReleaseKind::Single),
+                                        release(QStringLiteral("album"), lmp::core::catalog::ReleaseKind::None)});
+    const auto answer = [](const QString& id, int songs) {
+        QStringList tracks;
+        for (int n = 1; n <= songs; ++n) {
+            tracks.append(QStringLiteral(R"({"resourceType":"song","id":"%1-%2","catalogId":"%1-%2","title":"Song %2",)"
+                                         R"("artistName":"A","sourceUrl":"https://music.example.test/%1-%2"})")
+                              .arg(id)
+                              .arg(n));
+        }
+        return FakeHttpTransport::ok(QStringLiteral(R"({"album":{"resourceType":"album","catalogId":"%1","title":"T"},"tracks":[%2]})")
+                                         .arg(id, tracks.join(QLatin1Char(',')))
+                                         .toUtf8());
+    };
+    m_modes->session.transport.script(QStringLiteral("/v1/music/catalog/albums/one"), answer(QStringLiteral("one"), 1));
+    m_modes->session.transport.script(QStringLiteral("/v1/music/catalog/albums/two"), answer(QStringLiteral("two"), 2));
+    const qsizetype depth = m_navigator->depth();
+
+    // The single's one song plays, and Home stays.
+    home.playCatalogCard(shelf, 0);
+    QTRY_VERIFY(m_controller->currentTrack().has_value());
+    QCOMPARE(m_controller->currentTrack()->title, QStringLiteral("Song 1"));
+    QCOMPARE(m_navigator->depth(), depth);
+
+    // A single of two songs opens its page, as an album does.
+    home.playCatalogCard(shelf, 1);
+    QTRY_COMPARE(m_navigator->depth(), depth + 1);
+    home.playCatalogCard(shelf, 2);
+    QCOMPARE(m_navigator->depth(), depth + 2);
 }
 
 QTEST_MAIN(HomeViewModelTest)

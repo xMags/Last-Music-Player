@@ -54,6 +54,9 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
 {
     if (parts.catalog != nullptr && m_mode != nullptr && m_sync != nullptr && m_session != nullptr) {
         m_feed = new HomeCatalogFeed(*parts.catalog, this);
+        m_singleSongs = new SingleSongLookup({.catalog = *parts.catalog}, this);
+        // Gone elsewhere: a single still being looked up must not play or open now.
+        connect(&m_navigator, &Navigator::currentChanged, m_singleSongs, &SingleSongLookup::forget);
         connect(m_feed, &HomeCatalogFeed::changed, this, [this]() {
             readSections();
             emit catalogChanged();
@@ -308,11 +311,29 @@ void HomeViewModel::playCatalogCard(const QString& key, int row)
     if (item == nullptr) {
         return;
     }
+    // A new click replaces a single still being looked up.
     if (item->track) {
+        m_singleSongs->forget();
         m_actions.play(*item->track, shelf->tracks());
         return;
     }
-    if (const std::optional<Route> route = catalog_routes::routeForItem(*item)) {
+    if (SingleSongLookup::isCandidate(*item, false)) {
+        const core::catalog::CatalogItem release = *item;
+        (void)m_singleSongs->lookUp(release, [this, release](const std::optional<core::Track>& song) {
+            if (song) {
+                m_actions.play(*song, {*song});
+                return;
+            }
+            openCatalogItem(release);
+        });
+        return;
+    }
+    openCatalogItem(*item);
+}
+
+void HomeViewModel::openCatalogItem(const core::catalog::CatalogItem& item)
+{
+    if (const std::optional<Route> route = catalog_routes::routeForItem(item)) {
         m_navigator.push(*route);
     }
 }
