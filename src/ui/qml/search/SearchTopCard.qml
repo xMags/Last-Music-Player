@@ -6,7 +6,8 @@ import LastMusicPlayer
 // tinted by its cover, the cover (round for an artist) with the title and one
 // line saying what it is under it ("Playlist", "Album · Pritam", "Song ·
 // Atif Aslam"), all centred. A song's Like sits in the panel's top-right
-// corner so the title stays centred. A song plays; anything else opens.
+// corner so the title stays centred. A song plays; anything else opens. The
+// cover answers the pointer anywhere on the panel (CardFrame).
 T.AbstractButton {
     id: card
 
@@ -25,7 +26,11 @@ T.AbstractButton {
     Accessible.name: App.search.topKind === "song" ? qsTr("Play %1").arg(App.search.topTitle)
                                                    : qsTr("Open %1").arg(App.search.topTitle)
 
-    HoverHandler { cursorShape: Qt.PointingHandCursor }
+    HoverHandler {
+        id: pointer
+
+        cursorShape: Qt.PointingHandCursor
+    }
 
     background: Rectangle {
         radius: 12
@@ -78,20 +83,22 @@ T.AbstractButton {
                 width: card.coverSize
                 height: card.coverSize + 8
 
-                BoxShadow {
-                    width: card.coverSize
-                    height: card.coverSize
-                    radius: App.search.topKind === "artist" ? width / 2 : Theme.radiusXl
-                    layers: card.hovered ? Theme.shadowCardHover : Theme.shadowCard
-                }
+                CardFrame {
+                    id: cover
 
-                ArtTile {
                     width: card.coverSize
                     height: card.coverSize
+                    hovered: card.hovered
+                    pointerAt: cover.mapFromItem(card, pointer.point.position)
                     radius: App.search.topKind === "artist" ? width / 2 : Theme.radiusXl
-                    big: true
-                    source: App.search.topArtworkUrl
-                    artworkId: App.search.topArtworkId
+
+                    ArtTile {
+                        anchors.fill: parent
+                        radius: cover.radius
+                        big: true
+                        source: App.search.topArtworkUrl
+                        artworkId: App.search.topArtworkId
+                    }
                 }
             }
 

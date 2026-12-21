@@ -1,13 +1,12 @@
 import QtQuick
-import QtQuick.Shapes
 import QtQuick.Templates as T
 import LastMusicPlayer
 
 // A generated mix on Home (.playlist-card.home-mix-card, styles.css 792-870):
 // a 184px square of the mix's diagonal gradient with a light sheen at the
 // top, the badge in the top-left, its line at the bottom and a large faint
-// sparkle in the top-right corner; the "..." button shows on hover. A click
-// plays the mix; an empty mix is faded and does nothing.
+// sparkle in the top-right corner. It answers the pointer as every card does
+// (CardFrame). A click plays the mix; an empty mix is faded and does nothing.
 T.AbstractButton {
     id: card
 
@@ -30,7 +29,11 @@ T.AbstractButton {
 
     Keys.onMenuPressed: card.menuRequested(Qt.point(width / 2, height / 2))
 
-    HoverHandler { cursorShape: card.empty ? Qt.ArrowCursor : Qt.PointingHandCursor }
+    HoverHandler {
+        id: pointer
+
+        cursorShape: card.empty ? Qt.ArrowCursor : Qt.PointingHandCursor
+    }
 
     TapHandler {
         acceptedButtons: Qt.RightButton
@@ -38,47 +41,29 @@ T.AbstractButton {
     }
 
     background: Item {
-        BoxShadow {
+        CardFrame {
             anchors.fill: parent
-            layers: Theme.shadowCard
-            radius: Theme.radiusXl
-        }
+            enabled: !card.empty
+            hovered: card.hovered && !card.empty
+            pointerAt: pointer.point.position
+            // The sparkle runs past the top right corner.
+            overflows: true
 
-        Shape {
-            anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
+            DiagonalGradient {
+                anchors.fill: parent
+                radius: Theme.radiusXl
+                startColor: card.colorStart
+                endColor: card.colorEnd
+            }
 
-            ShapePath {
-                strokeColor: "transparent"
-                fillGradient: LinearGradient {
-                    x1: 0
-                    y1: 0
-                    x2: card.width
-                    y2: card.height
-                    GradientStop { position: 0; color: card.colorStart }
-                    GradientStop { position: 1; color: card.colorEnd }
-                }
-                PathRectangle {
-                    width: card.width
-                    height: card.height
-                    radius: Theme.radiusXl
+            Rectangle {
+                anchors.fill: parent
+                radius: Theme.radiusXl
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.10) }
+                    GradientStop { position: 0.4; color: "transparent" }
                 }
             }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radiusXl
-            gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.10) }
-                GradientStop { position: 0.4; color: "transparent" }
-            }
-        }
-
-        // The sparkle runs past the top right corner: cut to the card's corners.
-        RoundedClip {
-            anchors.fill: parent
-            radius: Theme.radiusXl
 
             Icon {
                 x: parent.width - 90 + 8

@@ -706,6 +706,10 @@ lmp_add_test(tst_backdrop_blur
     SOURCES ui/tst_backdrop_blur.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_card_hover
+    SOURCES ui/tst_card_hover.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_window_chrome_view_model
     SOURCES ui/tst_window_chrome_view_model.cpp
     LIBS lmp_ui)

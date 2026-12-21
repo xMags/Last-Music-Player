@@ -5,7 +5,9 @@ import LastMusicPlayer
 // A shortcut on Home (.home-quick-tile, styles.css 2511-2600): 64px high,
 // the cover (or a system playlist's gradient and icon) at the left, the name
 // beside it, tinted by its cover, with a wash fading it out towards the right.
-// A click plays the collection; right click and the Menu key open its menu.
+// It answers the pointer as every card does (CardFrame), without the shadow,
+// which would show through it. A click plays the collection; right click and
+// the Menu key open its menu.
 T.AbstractButton {
     id: tile
 
@@ -26,7 +28,11 @@ T.AbstractButton {
 
     Keys.onMenuPressed: tile.menuRequested(Qt.point(24, height / 2))
 
-    HoverHandler { cursorShape: Qt.PointingHandCursor }
+    HoverHandler {
+        id: pointer
+
+        cursorShape: Qt.PointingHandCursor
+    }
 
     TapHandler {
         acceptedButtons: Qt.RightButton
@@ -91,9 +97,15 @@ T.AbstractButton {
     contentItem: Item {
         // The cover square runs to the tile's left edge: cut to its corners.
         // The title stays outside, as text in a clipping layer blurs.
-        RoundedClip {
+        CardFrame {
             anchors.fill: parent
+            hovered: tile.hovered
+            pointerAt: pointer.point.position
             radius: 8
+            shadowed: false
+            overflows: true
+            // The cover grows in its place beside the title.
+            zoomOrigin: Item.Left
 
             Item {
                 id: art

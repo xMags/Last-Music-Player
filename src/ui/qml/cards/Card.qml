@@ -6,9 +6,8 @@ import LastMusicPlayer
 
 // A card of a grid or a shelf (.lib-card and .album-card, views.css
 // 265-300 and styles.css 564-624): a square cover with large corners (a
-// circle for an artist), the name and a line under it. On hover the cover's
-// shadow deepens and the picture zooms a touch inside its frame, and the
-// round "..." button shows in its corner. A cover can be replaced by any
+// circle for an artist), the name and a line under it. The cover answers the
+// pointer as every card does (CardFrame). A cover can be replaced by any
 // item (a collage, a gradient tile) through `art`.
 T.AbstractButton {
     id: card
@@ -45,11 +44,6 @@ T.AbstractButton {
             card.menuRequested(Qt.point(width / 2, width / 2), true)
     }
 
-    onHoveredChanged: {
-        if (card.hovered && !card.round)
-            sheen.active = true
-    }
-
     TapHandler {
         acceptedButtons: Qt.RightButton
         enabled: card.hasMenu
@@ -78,70 +72,29 @@ T.AbstractButton {
             width: card.width
             height: card.width
 
-            BoxShadow {
-                anchors.fill: parent
-                radius: card.round ? width / 2 : Theme.radiusXl
-                layers: card.hovered ? Theme.shadowCardHover : Theme.shadowCard
-            }
-
-            // The picture zooms inside a frame cut to the card's corners. The
-            // clip is a layer only while zoomed, so the art (which may carry
-            // a glyph) is drawn directly, and sharp, the rest of the time.
-            RoundedClip {
-                anchors.fill: parent
-                radius: zoom.scale > 1 ? (card.round ? width / 2 : Theme.radiusXl) : 0
-
-                Item {
-                    id: zoom
-
-                    anchors.fill: parent
-                    scale: card.hovered && !Motion.reduced ? 1.045 : 1
-                    transformOrigin: Item.Center
-
-                    Behavior on scale {
-                        enabled: !Motion.reduced
-                        NumberAnimation { duration: Motion.cardZoom; easing: Motion.standard }
-                    }
-
-                    ArtTile {
-                        anchors.fill: parent
-                        visible: card.art === null
-                        radius: card.round ? width / 2 : Theme.radiusXl
-                        big: true
-                        source: card.artworkUrl
-                        artworkId: card.artworkId !== "" ? card.artworkId : card.title
-                    }
-
-                    Loader {
-                        anchors.fill: parent
-                        active: card.art !== null
-                        sourceComponent: card.art
-                    }
-
-                    // The hover light, made on the first hover of a square
-                    // cover and kept.
-                    Loader {
-                        id: sheen
-
-                        anchors.fill: parent
-                        active: false
-                        sourceComponent: CardSheen {
-                            pointerAt: pointer.point.position
-                            shown: card.hovered && !card.round
-                        }
-                        onLoaded: (sheen.item as CardSheen).lit = true
-                    }
-                }
-            }
-
             // No "…" on the cover: on the desktop a card's actions open
             // with a right-click or the Menu key (.card-menu-button is
             // display: none, views.css 2085).
-
-            // A cover is a picture or a gradient: light water on it.
-            PressRipple {
+            CardFrame {
+                anchors.fill: parent
+                hovered: card.hovered
+                pointerAt: pointer.point.position
                 radius: card.round ? width / 2 : Theme.radiusXl
-                surfaceColor: "black"
+
+                ArtTile {
+                    anchors.fill: parent
+                    visible: card.art === null
+                    radius: card.round ? width / 2 : Theme.radiusXl
+                    big: true
+                    source: card.artworkUrl
+                    artworkId: card.artworkId !== "" ? card.artworkId : card.title
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    active: card.art !== null
+                    sourceComponent: card.art
+                }
             }
 
             FocusRing {

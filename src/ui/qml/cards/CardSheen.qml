@@ -10,8 +10,10 @@ Shape {
 
     // The pointer over the cover.
     required property point pointerAt
-    // The card is hovered and has a square cover.
+    // The card is hovered.
     required property bool shown
+    // The cover's corners; half its width on a round one.
+    property real radius: Theme.radiusXl
     // Set by the card once the sheen exists: an item made already shown
     // would start at full opacity instead of fading in.
     property bool lit: false
@@ -45,7 +47,7 @@ Shape {
         PathRectangle {
             width: sheen.width
             height: sheen.height
-            radius: Theme.radiusXl
+            radius: sheen.radius
         }
     }
 }
