@@ -251,6 +251,10 @@ void AccountServerTest::featuresGateTheAccountRows()
     const Capabilities withSearch = accountCapabilities(QStringList{QStringLiteral("search"), QStringLiteral("lyrics")});
     QVERIFY(withSearch.searchOnline && withSearch.showOnlineMixes && withSearch.playRadio && withSearch.showLyrics);
     QVERIFY(!withSearch.browseCatalogue && !withSearch.createShareLinks);
+
+    const Capabilities withCatalog = accountCapabilities(QStringList{QStringLiteral("catalog")});
+    QVERIFY(withCatalog.browseCatalogue && withCatalog.showCatalogueHome && withCatalog.searchOnline);
+    QVERIFY(!withCatalog.chooseRegion);
 }
 
 void AccountServerTest::clientFollowsTheChosenServer()
