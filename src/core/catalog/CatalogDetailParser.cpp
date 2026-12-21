@@ -174,6 +174,8 @@ Result<Detail> parseCatalogDetail(const QByteArray& payload, ResourceType type, 
     }
     Detail detail;
     detail.item = std::move(*item);
+    // The page names the kind of release apart from who made it.
+    detail.item.subtitle = bylineOf(detail.item);
     for (const CatalogItem& entry : catalogItems(root.value(QLatin1StringView("tracks")), tags)) {
         if (entry.track) {
             detail.tracks.append(*entry.track);
@@ -302,6 +304,10 @@ Result<Detail> parseProviderAlbumDetail(const QByteArray& payload, const account
     item.artworkUrl = coverUrl(release.value(QLatin1StringView("artworkUrl")));
     item.sourceUrl = sourceUrl;
     item.releaseDate = values::text(release, "releaseDate");
+    const QString releaseType = values::text(release, "releaseType").toLower();
+    item.releaseKind = releaseType == QLatin1StringView("single") ? ReleaseKind::Single
+        : releaseType == QLatin1StringView("ep")                  ? ReleaseKind::Ep
+                                                                  : ReleaseKind::None;
     item.collectionTarget = account::LibraryArtistIdentity{exactId, sourceUrl, title, provider};
     detail.tracks = parseProviderTracks(root.value(QLatin1StringView("tracks")));
     return detail;

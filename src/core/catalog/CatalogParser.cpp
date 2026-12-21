@@ -304,6 +304,10 @@ std::optional<CatalogItem> parseCatalogItem(const QJsonValue& value, const Sourc
     item.recordLabel = values::text(raw, "recordLabel");
     if (type == ResourceType::Album) {
         item.trackCount = values::nonNegativeInteger(raw.value(QLatin1StringView("trackCount")));
+        const QString releaseType = foldCaseAscii(values::text(raw, "releaseType"));
+        item = withReleaseKind(std::move(item), releaseType == QLatin1StringView("single") ? ReleaseKind::Single
+                                                    : releaseType == QLatin1StringView("ep") ? ReleaseKind::Ep
+                                                                                             : ReleaseKind::None);
     }
     if (type == ResourceType::Song) {
         item.track = catalogSong(raw, item, tags);
@@ -539,12 +543,34 @@ QList<CatalogItem> parseProviderTrackItems(const QJsonValue& value)
     return items;
 }
 
+namespace {
+
+[[nodiscard]] QString releaseLabel(ReleaseKind kind)
+{
+    return kind == ReleaseKind::Single ? QStringLiteral("Single") : QStringLiteral("EP");
+}
+
+} // namespace
+
+QString bylineOf(const CatalogItem& item)
+{
+    if (item.releaseKind == ReleaseKind::None) {
+        return item.subtitle;
+    }
+    const QString label = releaseLabel(item.releaseKind);
+    if (item.subtitle == label) {
+        return {};
+    }
+    const QString prefix = label + QStringLiteral(" · ");
+    return item.subtitle.startsWith(prefix) ? item.subtitle.mid(prefix.size()) : item.subtitle;
+}
+
 CatalogItem withReleaseKind(CatalogItem item, ReleaseKind kind)
 {
     if (kind == ReleaseKind::None) {
         return item;
     }
-    const QString label = kind == ReleaseKind::Single ? QStringLiteral("Single") : QStringLiteral("EP");
+    const QString label = releaseLabel(kind);
     item.releaseKind = kind;
     item.subtitle = item.subtitle.isEmpty() ? label : label + QStringLiteral(" · ") + item.subtitle;
     return item;
@@ -589,17 +615,7 @@ namespace {
     if (values::itemType(raw) != type || !idOk) {
         return std::nullopt;
     }
-    std::optional<CatalogItem> item = parseCatalogItem(raw, tags);
-    if (!item) {
-        return std::nullopt;
-    }
-    const QString releaseType = foldCaseAscii(values::text(raw, "releaseType"));
-    if (type == ResourceType::Album
-        && (releaseType == QLatin1StringView("single") || releaseType == QLatin1StringView("ep"))) {
-        return withReleaseKind(std::move(*item),
-                               releaseType == QLatin1StringView("ep") ? ReleaseKind::Ep : ReleaseKind::Single);
-    }
-    return item;
+    return parseCatalogItem(raw, tags);
 }
 
 [[nodiscard]] std::optional<CatalogItem> searchAlbum(const QJsonValue& value, const SourceTags& tags)
