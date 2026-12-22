@@ -23,14 +23,17 @@ SettingsSection {
         onChangeRequested: value => App.settings.gapless = value
     }
 
-    SettingsSwitchRow {
-        shown: App.capabilities.chooseLowQualityStreams
-        title: qsTr("Data saver")
+    SettingsRow {
+        title: qsTr("Audio Quality")
         iconName: "gauge"
-        description: App.settings.dataSaver ? qsTr("Active · lower-quality audio for songs that are not cached")
-                                            : qsTr("Use less data with lower-quality audio")
-        checked: App.settings.dataSaver
-        onChangeRequested: value => App.settings.dataSaver = value
+        description: !App.capabilities.chooseLowQualityStreams ? qsTr("Source quality")
+            : App.settings.dataSaver ? qsTr("Data Saver") : qsTr("Best available")
+
+        SettingsButton {
+            text: qsTr("Open")
+            Accessible.name: qsTr("Open Audio Quality")
+            onClicked: App.navigator.openAudioQuality()
+        }
     }
 
     SettingsSelectRow {
