@@ -21,6 +21,7 @@ class NavigatorTest : public QObject {
 
 private slots:
     void startsAtHome();
+    void audioQualityReturnsToItsOpener();
     void pushAndBack();
     void replaceKeepsDepth();
     void scrollOffsetIsKeptPerEntry();
@@ -41,6 +42,18 @@ private slots:
     void shareCodesAreTenLettersOrDigits();
     void artistSectionsAreKnownIds();
 };
+
+void NavigatorTest::audioQualityReturnsToItsOpener()
+{
+    Navigator navigator;
+    navigator.openView(static_cast<int>(Route::Kind::Settings));
+    navigator.openAudioQuality();
+    navigator.openAudioQuality();
+    QCOMPARE(navigator.current().kind(), Route::Kind::AudioQuality);
+    QCOMPARE(navigator.currentTitle(), QStringLiteral("Audio Quality"));
+    navigator.back();
+    QCOMPARE(navigator.current().kind(), Route::Kind::Settings);
+}
 
 void NavigatorTest::startsAtHome()
 {

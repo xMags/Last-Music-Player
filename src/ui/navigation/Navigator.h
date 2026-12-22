@@ -63,6 +63,7 @@ public:
     Q_INVOKABLE void back();
     // Opens a main view (the sidebar's items).
     Q_INVOKABLE void openView(int kind);
+    Q_INVOKABLE void openAudioQuality();
     // Forgets the pages behind the current one, for a change of music
     // source: they showed the old source. A main view stays as it is,
     // scrolled where it was (it follows the source itself); any other page

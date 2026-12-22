@@ -78,6 +78,13 @@ void Navigator::openView(int kind)
     push(route);
 }
 
+void Navigator::openAudioQuality()
+{
+    if (current().kind() != Route::Kind::AudioQuality) {
+        push(Route(Route::Kind::AudioQuality));
+    }
+}
+
 void Navigator::startOver()
 {
     const bool keepCurrent = current().isMainView();
@@ -156,6 +163,8 @@ QString Navigator::titleFor(Route::Kind kind)
         return tr("Browse");
     case Route::Kind::Library:
         return tr("Library");
+    case Route::Kind::AudioQuality:
+        return tr("Audio Quality");
     case Route::Kind::Settings:
         return tr("Settings");
     case Route::Kind::Offline:

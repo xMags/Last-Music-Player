@@ -57,6 +57,7 @@ GlassSurface {
         anchors.verticalCenter: parent.verticalCenter
         text: !bar.idle && fits ? App.playerBar.quality : ""
         detail: App.playerBar.qualityDetail
+        onSettingsRequested: App.navigator.openAudioQuality()
     }
 
     // .pb-right: gap 8px, aligned to the end.

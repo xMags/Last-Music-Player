@@ -722,6 +722,10 @@ lmp_add_test(tst_wheel_scroll
     SOURCES ui/tst_wheel_scroll.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_audio_quality_page
+    SOURCES ui/tst_audio_quality_page.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_search_field
     SOURCES ui/tst_search_field.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)

@@ -17,6 +17,8 @@ set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/logo-256.png"
 # magneto-mark.png).
 set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/SignInServiceMark.png"
     PROPERTIES QT_RESOURCE_ALIAS "account/SignInServiceMark.png")
+set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/Lossless.svg"
+    PROPERTIES QT_RESOURCE_ALIAS "player/Lossless.svg")
 # The stripes over a genre tile, from the current app.
 set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/LibraryStripeOverlay.svg"
     PROPERTIES QT_RESOURCE_ALIAS "library/LibraryStripeOverlay.svg")
@@ -162,6 +164,7 @@ set(LMP_UI_QML_FILES
     qml/settings/HistoryImportDialog.qml
     qml/settings/SettingsLibraryCard.qml
     qml/settings/SettingsLanguagesSection.qml
+    qml/settings/AudioQualityPage.qml
     qml/settings/SettingsPage.qml
     qml/settings/SettingsProfileCard.qml
     qml/settings/SettingsRow.qml
@@ -432,6 +435,7 @@ qt_add_qml_module(lmp_ui
         "${CMAKE_SOURCE_DIR}/assets/fonts/ArchivoExpanded-Black.ttf"
         "${CMAKE_SOURCE_DIR}/assets/fonts/JetBrainsMono-Medium.ttf"
         "${CMAKE_SOURCE_DIR}/assets/logo-256.png"
+        "${CMAKE_SOURCE_DIR}/assets/Lossless.svg"
         "${CMAKE_SOURCE_DIR}/assets/LibraryStripeOverlay.svg"
         "${CMAKE_SOURCE_DIR}/assets/SignInServiceMark.png")
 
