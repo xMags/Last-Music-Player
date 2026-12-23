@@ -364,9 +364,9 @@ TextStyles TextStyles::build(const FontFamilies& families)
             {.family = text, .pixelSize = 11, .weight = kMedium, .tabularNumbers = true}),
         // .repeat-one-badge: 8px, 800.
         .repeatBadge = makeTextStyle({.family = text, .pixelSize = 8, .weight = kExtraBold}),
-        // The player bar's quality mark: the label beside the wave.
+        // The player bar's quality label, beside the lossless mark.
         .qualityLabel = makeTextStyle(
-            {.family = text, .pixelSize = 11.5, .weight = kSemiBold, .lineHeight = 14}),
+            {.family = text, .pixelSize = 12, .weight = kSemiBold, .lineHeight = 16}),
         // .np-artist: 13px, 500, line-height 1.35.
         .nowPlayingArtist = makeTextStyle(
             {.family = text, .pixelSize = 13, .weight = kMedium, .lineHeight = 13 * 1.35}),
