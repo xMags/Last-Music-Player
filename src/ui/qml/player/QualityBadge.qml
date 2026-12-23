@@ -1,20 +1,15 @@
 import QtQuick
-import QtQuick.Templates as T
 import LastMusicPlayer
 
-// Keep the last label during the fade out.
+// The playing song's quality in the player bar (see PlayerBar): the lossless
+// mark and "Lossless" or "Hi-Res Lossless" on one line. A click opens a small
+// panel with the format and the way to its settings. It fades in once the
+// player reports the format and keeps its last words while it fades out, so
+// the text never changes under the fade.
 Item {
     id: badge
 
-    signal settingsRequested()
-
-    activeFocusOnTab: shown
-    Keys.onReturnPressed: detailTip.toggle()
-    Keys.onEnterPressed: detailTip.toggle()
-    Keys.onSpacePressed: detailTip.toggle()
-    FocusRing { shown: badge.activeFocus; controlRadius: 4 }
-
-    // What to show; empty hides the mark.
+    // What to show; empty hides the badge.
     property string text: ""
     property string detail: ""
     readonly property bool shown: badge.text !== ""
@@ -22,13 +17,24 @@ Item {
     property string shownText: ""
     property string shownDetail: ""
 
+    readonly property color ink: hover.hovered || popover.visible ? Theme.fg : Theme.fgSecondary
+
+    signal settingsRequested()
+
+    function togglePopover() {
+        if (popover.visible)
+            popover.close()
+        else if (badge.shown && badge.shownDetail !== "")
+            popover.open()
+    }
+
     onTextChanged: {
-        if (badge.text !== "") {
-            badge.shownText = badge.text
-            badge.shownDetail = badge.detail
-        } else {
-            detailTip.close()
+        if (badge.text === "") {
+            popover.close()
+            return
         }
+        badge.shownText = badge.text
+        badge.shownDetail = badge.detail
     }
     onDetailChanged: {
         if (badge.text !== "")
@@ -40,14 +46,24 @@ Item {
     opacity: badge.shown ? 1 : 0
     visible: opacity > 0
 
+    activeFocusOnTab: badge.shown
+    Keys.onReturnPressed: badge.togglePopover()
+    Keys.onEnterPressed: badge.togglePopover()
+    Keys.onSpacePressed: badge.togglePopover()
+
     Accessible.role: Accessible.Button
     Accessible.name: badge.shownText
     Accessible.description: badge.shownDetail
-    Accessible.onPressAction: detailTip.toggle()
+    Accessible.onPressAction: badge.togglePopover()
 
     Behavior on opacity {
         enabled: !Motion.reduced
         NumberAnimation { duration: Motion.chipFade }
+    }
+
+    FocusRing {
+        shown: badge.activeFocus
+        controlRadius: 4
     }
 
     Row {
@@ -55,11 +71,18 @@ Item {
 
         spacing: 6
 
-        Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            name: "wave"
-            size: 16
-            color: Theme.fgSecondary
+        // The mark is shorter than its square icon: the row keeps the mark's
+        // height.
+        Item {
+            width: 24
+            height: 16
+
+            Icon {
+                anchors.centerIn: parent
+                name: "lossless"
+                size: 24
+                color: badge.ink
+            }
         }
 
         AppText {
@@ -68,114 +91,28 @@ Item {
             font: Theme.qualityLabel
             lineHeight: Theme.lineHeightQualityLabel
             lineHeightMode: Text.FixedHeight
-            color: Theme.fgSecondary
+            color: badge.ink
         }
     }
 
     HoverHandler {
+        id: hover
+
         cursorShape: badge.shownDetail !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
     }
 
     TapHandler {
         enabled: badge.shown && badge.shownDetail !== ""
-        onTapped: detailTip.toggle()
+        onTapped: badge.togglePopover()
     }
 
-    T.Popup {
-        id: detailTip
+    QualityPopover {
+        id: popover
 
-        function toggle() {
-            if (visible)
-                close()
-            else if (badge.shown && badge.shownDetail !== "")
-                open()
-        }
-
-        x: (badge.width - width) / 2
-        y: -height - 16
-        width: 354
-        height: 220
-        padding: 0
-        margins: 8
-        focus: true
-        closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
-
-        background: Rectangle {
-            radius: 11
-            color: Theme.dark ? Theme.surface : "#fafafa"
-            border.color: Theme.dark ? Theme.strokeStrong : "#d7d7d7"
-            BoxShadow {
-                anchors.fill: parent
-                z: -1
-                radius: 11
-                layers: Theme.shadowFlyout
-            }
-        }
-
-        contentItem: Item {
-            Image {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 22
-                width: 88
-                height: 67
-                sourceSize: Qt.size(176, 134)
-                source: "qrc:/qt/qml/LastMusicPlayer/player/Lossless.svg"
-            }
-            AppText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 90
-                height: 25
-                verticalAlignment: Text.AlignVCenter
-                text: badge.shownText
-                font.family: Theme.fontText
-                font.pixelSize: 17
-                font.weight: Font.Bold
-                color: Theme.fg
-            }
-            AppText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 115
-                height: 25
-                verticalAlignment: Text.AlignVCenter
-                text: badge.shownDetail.split(" · ").join(" ")
-                font.family: Theme.fontText
-                font.pixelSize: 18
-                color: Theme.fg
-            }
-            T.Button {
-                id: settings
-
-                objectName: "openQuality"
-
-                x: 21
-                y: 162
-                width: parent.width - 42
-                height: 37
-                text: qsTr("Audio Quality Settings")
-                focus: true
-                focusPolicy: Qt.StrongFocus
-                hoverEnabled: true
-                onClicked: {
-                    detailTip.close()
-                    badge.settingsRequested()
-                }
-                HoverHandler { cursorShape: Qt.PointingHandCursor }
-                contentItem: AppText {
-                    text: settings.text
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    color: Theme.fg
-                    font.family: Theme.fontText
-                    font.pixelSize: 18
-                }
-                background: Rectangle {
-                    radius: 6
-                    color: settings.hovered ? SettingsStyle.controlHover
-                        : Theme.dark ? SettingsStyle.control : "#a0ffffff"
-                    border.color: SettingsStyle.controlBorder
-                    FocusRing { shown: settings.visualFocus; controlRadius: 6 }
-                }
-            }
-        }
+        x: Math.round((badge.width - width) / 2)
+        y: -height - 8
+        quality: badge.shownText
+        format: badge.shownDetail
+        onSettingsRequested: badge.settingsRequested()
     }
 }
