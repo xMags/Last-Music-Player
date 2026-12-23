@@ -63,6 +63,8 @@ public:
     Q_INVOKABLE void back();
     // Opens a main view (the sidebar's items).
     Q_INVOKABLE void openView(int kind);
+    // Opens Settings at its Audio Quality card. With Settings already open
+    // the page only scrolls there.
     Q_INVOKABLE void openAudioQuality();
     // Forgets the pages behind the current one, for a change of music
     // source: they showed the old source. A main view stays as it is,
@@ -94,6 +96,8 @@ signals:
     void currentPageChanged();
     // The number of pages in the history changed (canGoBack may differ).
     void historyChanged();
+    // Settings is open and should bring its Audio Quality card into view.
+    void audioQualityRequested();
 
 private:
     struct Entry {

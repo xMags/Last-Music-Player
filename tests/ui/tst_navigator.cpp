@@ -21,7 +21,7 @@ class NavigatorTest : public QObject {
 
 private slots:
     void startsAtHome();
-    void audioQualityReturnsToItsOpener();
+    void audioQualityOpensSettingsOnce();
     void pushAndBack();
     void replaceKeepsDepth();
     void scrollOffsetIsKeptPerEntry();
@@ -43,16 +43,20 @@ private slots:
     void artistSectionsAreKnownIds();
 };
 
-void NavigatorTest::audioQualityReturnsToItsOpener()
+void NavigatorTest::audioQualityOpensSettingsOnce()
 {
     Navigator navigator;
-    navigator.openView(static_cast<int>(Route::Kind::Settings));
+    QSignalSpy requested(&navigator, &Navigator::audioQualityRequested);
     navigator.openAudioQuality();
-    navigator.openAudioQuality();
-    QCOMPARE(navigator.current().kind(), Route::Kind::AudioQuality);
-    QCOMPARE(navigator.currentTitle(), QStringLiteral("Audio Quality"));
-    navigator.back();
     QCOMPARE(navigator.current().kind(), Route::Kind::Settings);
+    QCOMPARE(requested.count(), 1);
+
+    // Settings is already open: it scrolls, and Back still leads Home.
+    navigator.openAudioQuality();
+    QCOMPARE(requested.count(), 2);
+    QCOMPARE(navigator.depth(), 2);
+    navigator.back();
+    QCOMPARE(navigator.current().kind(), Route::Kind::Home);
 }
 
 void NavigatorTest::startsAtHome()

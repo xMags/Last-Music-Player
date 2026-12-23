@@ -131,7 +131,6 @@ Item {
                 sourceComponent: App.navigator.currentKind === Route.Home ? homePage
                     : App.navigator.currentKind === Route.Browse ? browsePage
                     : App.navigator.currentKind === Route.Settings ? settingsPage
-                    : App.navigator.currentKind === Route.AudioQuality ? audioQualityPage
                     : App.navigator.currentKind === Route.Library ? libraryPage
                     : App.navigator.currentKind === Route.Offline ? offlinePage
                     : App.navigator.currentKind === Route.Charts ? chartsPage
@@ -140,19 +139,6 @@ Item {
                     : host.showsCatalogArtist() ? catalogArtistPage
                     : placeholderPage
             }
-        }
-    }
-
-    Component {
-        id: audioQualityPage
-
-        AudioQualityPage {
-            canChoose: App.capabilities.chooseLowQualityStreams
-            dataSaver: App.settings.dataSaver
-            quality: App.playerBar.quality
-            detail: App.playerBar.qualityDetail
-            onSelected: enabled => App.settings.dataSaver = enabled
-            onBack: App.navigator.back()
         }
     }
 
