@@ -44,7 +44,6 @@ public:
         // A collection of the local library: params "kind" (album, artist,
         // genre, playlist, system or mix), "key" and "title".
         Collection,
-        AudioQuality,
     };
     Q_ENUM(Kind)
 

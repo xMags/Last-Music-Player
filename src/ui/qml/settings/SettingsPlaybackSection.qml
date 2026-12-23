@@ -1,8 +1,8 @@
 import QtQuick
 import LastMusicPlayer
 
-// Playback: Autoplay, gapless playback, Data saver where streams have a
-// lower quality, the output device and what closing the window does.
+// Playback: Autoplay, gapless playback, the output device and what closing
+// the window does.
 SettingsSection {
     title: qsTr("Playback")
 
@@ -21,19 +21,6 @@ SettingsSection {
         description: qsTr("Remove silence between consecutive tracks.")
         checked: App.settings.gapless
         onChangeRequested: value => App.settings.gapless = value
-    }
-
-    SettingsRow {
-        title: qsTr("Audio Quality")
-        iconName: "gauge"
-        description: !App.capabilities.chooseLowQualityStreams ? qsTr("Source quality")
-            : App.settings.dataSaver ? qsTr("Data Saver") : qsTr("Best available")
-
-        SettingsButton {
-            text: qsTr("Open")
-            Accessible.name: qsTr("Open Audio Quality")
-            onClicked: App.navigator.openAudioQuality()
-        }
     }
 
     SettingsSelectRow {

@@ -164,9 +164,10 @@ set(LMP_UI_QML_FILES
     qml/settings/HistoryImportDialog.qml
     qml/settings/SettingsLibraryCard.qml
     qml/settings/SettingsLanguagesSection.qml
-    qml/settings/AudioQualityPage.qml
     qml/settings/SettingsPage.qml
     qml/settings/SettingsProfileCard.qml
+    qml/settings/SettingsQualitySection.qml
+    qml/settings/SettingsRadioRow.qml
     qml/settings/SettingsRow.qml
     qml/settings/SettingsSection.qml
     qml/settings/SettingsSelectRow.qml

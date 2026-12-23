@@ -42,6 +42,17 @@ Item {
         }
     }
 
+    Connections {
+        target: App.navigator
+
+        // A search may be hiding the card. The scroll waits until the page,
+        // which may have just been made, has placed its cards.
+        function onAudioQualityRequested() {
+            searchInput.text = ""
+            Qt.callLater(page.scrollTo, qualityCard)
+        }
+    }
+
     SignInDialog {
         id: signIn
     }
@@ -216,6 +227,17 @@ Item {
 
                 SettingsPlaybackSection {
                     width: parent.width
+                }
+
+                SettingsQualitySection {
+                    id: qualityCard
+
+                    width: parent.width
+                    canChoose: App.capabilities.chooseLowQualityStreams
+                    dataSaver: App.settings.dataSaver
+                    quality: App.playerBar.quality
+                    format: App.playerBar.qualityDetail
+                    onDataSaverRequested: value => App.settings.dataSaver = value
                 }
 
                 SettingsEqualizerCard {
