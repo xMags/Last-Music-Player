@@ -27,7 +27,8 @@ Item {
             const item = entry.item
             if (!item || !item.visible || item.width <= 0)
                 continue
-            const point = item.mapToItem(layer, item.width * entry.fractionX, item.height / 2)
+            const fractionX = Direction.mirrored ? 1 - entry.fractionX : entry.fractionX
+            const point = item.mapToItem(layer, item.width * fractionX, item.height / 2)
             if (point.x < 0 || point.y < 0 || point.x > layer.width || point.y > layer.height)
                 continue
             return { item: item, point: point }

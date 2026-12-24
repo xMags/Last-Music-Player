@@ -15,6 +15,9 @@ ApplicationWindow {
     minimumHeight: 560
     visible: false
     title: AppInfo.displayName
+    // Reaches every page, and the popups, which live in this window.
+    LayoutMirroring.enabled: Direction.mirrored
+    LayoutMirroring.childrenInherit: true
     // See-through only once the system backdrop is confirmed on.
     color: App.windowChrome.backdropActive ? "transparent" : Theme.surface
 

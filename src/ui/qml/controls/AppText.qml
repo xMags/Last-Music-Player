@@ -14,6 +14,10 @@ Text {
     // logical dots per inch).
     readonly property real requestedPixelSize: appText.font.pixelSize > 0 ? appText.font.pixelSize : appText.font.pointSize * 4 / 3
 
+    // Text aligns by its own first letter; read from right to left, all of it
+    // starts at the right edge, Latin names too.
+    horizontalAlignment: Direction.mirrored ? Text.AlignLeft : undefined
+
     renderType: appText.requestedPixelSize < 20 ? Text.NativeRendering : Text.CurveRendering
 
     // Qt lists only Regular and Bold for Segoe UI Variable and draws any
