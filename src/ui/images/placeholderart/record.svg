@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200">
+      <stop offset="0" stop-color="{start}"/>
+      <stop offset="1" stop-color="{end}"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="40" cy="10" r="170">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paint1" gradientUnits="userSpaceOnUse" x1="60" y1="60" x2="200" y2="210">
+      <stop offset="0" stop-color="{deep}"/>
+      <stop offset="0.5" stop-color="{night}"/>
+      <stop offset="1" stop-color="{deep}"/>
+    </linearGradient>
+    <linearGradient id="paint2" gradientUnits="userSpaceOnUse" x1="100" y1="100" x2="160" y2="165">
+      <stop offset="0" stop-color="{pale}"/>
+      <stop offset="1" stop-color="{light}"/>
+    </linearGradient>
+    <linearGradient id="paint3" gradientUnits="userSpaceOnUse" x1="70" y1="50" x2="130" y2="130">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#base)"/>
+  <rect width="200" height="200" fill="url(#glow)"/>
+  <circle cx="126" cy="130" r="98" fill="url(#paint1)"/>
+  <circle cx="126" cy="130" r="44" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.2"/>
+  <circle cx="126" cy="130" r="53" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.2"/>
+  <circle cx="126" cy="130" r="62" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.2"/>
+  <circle cx="126" cy="130" r="71" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.2"/>
+  <circle cx="126" cy="130" r="80" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.2"/>
+  <circle cx="126" cy="130" r="89" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.2"/>
+  <path d="M126 130L42 78A98 98 0 0 1 92 38Z" fill="url(#paint3)"/>
+  <path d="M126 130L210 182A98 98 0 0 1 168 218Z" fill="#fff" fill-opacity=".07"/>
+  <circle cx="126" cy="130" r="33" fill="url(#paint2)"/>
+  <circle cx="126" cy="130" r="5" fill="{night}"/>
+</svg>

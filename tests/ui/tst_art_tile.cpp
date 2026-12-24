@@ -16,7 +16,11 @@
 #include <memory>
 #include <vector>
 
+#include "ui/images/PlaceholderArtImageProvider.h"
+
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
+
+using lmp::ui::PlaceholderArtImageProvider;
 
 namespace {
 
@@ -94,12 +98,13 @@ ArtTile {
 }
 )";
 
-// The missing-picture tile's glyph, once the tile's loader has made it;
-// null while the loader is inactive.
-[[nodiscard]] QQuickItem* missingGlyph(QObject* missingTile)
+// Where the missing-picture tile's drawing comes from; empty while the tile
+// is not there or shows no drawing.
+[[nodiscard]] QString drawingSource(QObject* missingTile)
 {
     auto* item = missingTile->property("item").value<QQuickItem*>();
-    return item != nullptr ? item->findChild<QQuickItem*>(QStringLiteral("coverMissingGlyph")) : nullptr;
+    auto* drawing = item != nullptr ? item->findChild<QQuickItem*>(QStringLiteral("placeholderDrawing")) : nullptr;
+    return drawing != nullptr ? drawing->property("source").toUrl().toString() : QString();
 }
 
 // Whether any text is drawn under `item`.
@@ -174,11 +179,12 @@ private slots:
     }
 
     // Loading shows the skeleton block, a loaded picture neither placeholder,
-    // and no picture (none given, or one that fails) the gradient tile with
-    // its glyph and no text.
+    // and no picture (none given, or one that fails) a drawing without text.
     void placeholdersFollowThePicture()
     {
         QQmlEngine engine;
+        engine.addImageProvider(QString(PlaceholderArtImageProvider::ProviderId),
+                                new PlaceholderArtImageProvider()); // the engine owns it
         auto* provider = new GatedProvider(); // the engine owns it
         engine.addImageProvider(QStringLiteral("gated"), provider);
         QQuickWindow window; // never shown
@@ -196,24 +202,22 @@ private slots:
         QVERIFY(missing);
         const auto missingShown = [missing]() { return missing->property("active").toBool(); };
 
-        // No picture at all: the gradient with the note, no text.
+        // No picture at all: the skeleton until the drawing is there, no text.
         QVERIFY(missingShown());
-        QVERIFY(!skeleton->isVisible());
-        QQuickItem* glyph = missingGlyph(missing);
-        QVERIFY(glyph);
-        QVERIFY(glyph->isVisible());
-        QVERIFY(glyph->property("source").toUrl().toString().startsWith(QStringLiteral("image://icon/music-note/")));
+        QTRY_VERIFY(!skeleton->isVisible());
+        const QString cover = drawingSource(missing);
+        QCOMPARE(cover, PlaceholderArtImageProvider::sourceFor(QString(), false));
         QVERIFY(!drawsText(missing->property("item").value<QQuickItem*>()));
 
         // A round tile shows the person.
         tile->setProperty("radius", 50);
-        QVERIFY(missingGlyph(missing)->property("source").toUrl().toString().startsWith(
-            QStringLiteral("image://icon/person/")));
+        QCOMPARE(drawingSource(missing), PlaceholderArtImageProvider::sourceFor(QString(), true));
         tile->setProperty("radius", 8);
 
         // A bare tile shows only the gradient.
         tile->setProperty("bare", true);
-        QVERIFY(!missingGlyph(missing)->isVisible());
+        QVERIFY(drawingSource(missing).isEmpty());
+        QVERIFY(!skeleton->isVisible());
         tile->setProperty("bare", false);
 
         // On its way.
@@ -230,9 +234,9 @@ private slots:
         // A picture that cannot load.
         tile->setProperty("source", QUrl(QStringLiteral("image://gated/missing")));
         QTRY_VERIFY(missingShown());
-        QVERIFY(!skeleton->isVisible());
+        QTRY_VERIFY(!skeleton->isVisible());
         QVERIFY(!tile->property("loaded").toBool());
-        QTRY_VERIFY(missingGlyph(missing) != nullptr && missingGlyph(missing)->isVisible());
+        QCOMPARE(drawingSource(missing), cover);
     }
 
     // Another picture fades in over the old one; no picture (the owner clears
@@ -277,11 +281,13 @@ private slots:
     }
 
     // While the owner is still loading, a tile with no picture yet shows the
-    // skeleton, not the gradient tile; once loading ends with no picture, the
-    // gradient tile shows.
+    // skeleton, not the drawing; once loading ends with no picture, the
+    // drawing shows.
     void aPendingTileWithoutAPictureShowsTheSkeleton()
     {
         QQmlEngine engine;
+        engine.addImageProvider(QString(PlaceholderArtImageProvider::ProviderId),
+                                new PlaceholderArtImageProvider()); // the engine owns it
         QQuickWindow window; // never shown
         QQmlComponent component(&engine);
         component.setData(TileQml, QUrl());
@@ -303,7 +309,7 @@ private slots:
 
         tile->setProperty("pending", false);
         QTRY_VERIFY(missing->property("active").toBool());
-        QVERIFY(!skeleton->isVisible());
+        QTRY_VERIFY(!skeleton->isVisible());
     }
 };
 

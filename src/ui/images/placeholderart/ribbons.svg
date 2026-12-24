@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200">
+      <stop offset="0" stop-color="{start}"/>
+      <stop offset="1" stop-color="{end}"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="40" cy="10" r="170">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paint1" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="200" y2="60">
+      <stop offset="0" stop-color="{night}" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="{deep}" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="paint2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0">
+      <stop offset="0" stop-color="{light}" stop-opacity="0.2"/>
+      <stop offset="0.55" stop-color="{pale}"/>
+      <stop offset="1" stop-color="{light}" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#base)"/>
+  <rect width="200" height="200" fill="url(#glow)"/>
+  <path d="M-10 142C40 62 84 204 130 124S186 58 212 86V210H-10Z" fill="url(#paint1)"/>
+  <path d="M-10 118C40 38 84 190 130 104S186 38 212 62" fill="none" stroke="url(#paint2)" stroke-width="4.40" stroke-opacity="1.00" stroke-linecap="round"/>
+  <path d="M-10 127C40 51 84 187 130 111S186 50 212 71" fill="none" stroke="url(#paint2)" stroke-width="3.98" stroke-opacity="0.88" stroke-linecap="round"/>
+  <path d="M-10 136C40 64 84 184 130 118S186 62 212 80" fill="none" stroke="url(#paint2)" stroke-width="3.56" stroke-opacity="0.76" stroke-linecap="round"/>
+  <path d="M-10 145C40 77 84 181 130 125S186 74 212 89" fill="none" stroke="url(#paint2)" stroke-width="3.14" stroke-opacity="0.64" stroke-linecap="round"/>
+  <path d="M-10 154C40 90 84 178 130 132S186 86 212 98" fill="none" stroke="url(#paint2)" stroke-width="2.72" stroke-opacity="0.52" stroke-linecap="round"/>
+  <path d="M-10 163C40 103 84 175 130 139S186 98 212 107" fill="none" stroke="url(#paint2)" stroke-width="2.30" stroke-opacity="0.40" stroke-linecap="round"/>
+  <path d="M-10 172C40 116 84 172 130 146S186 110 212 116" fill="none" stroke="url(#paint2)" stroke-width="1.88" stroke-opacity="0.28" stroke-linecap="round"/>
+  <path d="M-10 181C40 129 84 169 130 153S186 122 212 125" fill="none" stroke="url(#paint2)" stroke-width="1.46" stroke-opacity="0.16" stroke-linecap="round"/>
+</svg>

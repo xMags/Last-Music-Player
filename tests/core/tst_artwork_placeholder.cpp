@@ -16,6 +16,7 @@ private slots:
     void gradientIndexMatchesHandValues();
     void gradientIndexWrapsAtThirtyTwoBits();
     void gradientIndexHandlesEdgeCases();
+    void drawingIndexMatchesHandValues();
     void initialsTakeTheFirstLetterOfTwoWords();
     void initialsOfBlankNameIsL();
     void initialsAreCutBeforeUpperCasing();
@@ -45,6 +46,19 @@ void ArtworkPlaceholderTest::gradientIndexHandlesEdgeCases()
 {
     QCOMPARE(ArtworkPlaceholder::gradientIndexForId(QString(), 9), 0);
     QCOMPARE(ArtworkPlaceholder::gradientIndexForId(QStringLiteral("a"), 0), 0);
+}
+
+void ArtworkPlaceholderTest::drawingIndexMatchesHandValues()
+{
+    // "a": 97 / 9 = 10; 10 % 6 = 4 and 10 % 4 = 2.
+    QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QStringLiteral("a"), 9, 6), 4);
+    QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QStringLiteral("a"), 9, 4), 2);
+    // "ab": 3105 / 9 = 345; 345 % 6 = 3 and 345 % 4 = 1.
+    QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QStringLiteral("ab"), 9, 6), 3);
+    QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QStringLiteral("ab"), 9, 4), 1);
+    QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QString(), 9, 6), 0);
+    QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QStringLiteral("a"), 0, 6), 0);
+    QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QStringLiteral("a"), 9, 0), 0);
 }
 
 void ArtworkPlaceholderTest::initialsTakeTheFirstLetterOfTwoWords()

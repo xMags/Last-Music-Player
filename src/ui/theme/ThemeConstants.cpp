@@ -3,6 +3,7 @@
 #include <QVariant>
 
 #include "core/model/ArtworkPlaceholder.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/theme/ShadowLayer.h"
 #include "ui/theme/ThemePalette.h"
 
@@ -77,16 +78,6 @@ QVariantList ThemeConstants::shadowDialog()
 QVariantList ThemeConstants::shadowToast()
 {
     return shadowLayers({{0, 14, 34, 0, rgba(0, 0, 0, 0.22f)}});
-}
-
-QColor ThemeConstants::artGlyph()
-{
-    return rgba(255, 255, 255, 0.88f);
-}
-
-QColor ThemeConstants::artGlyphShadow()
-{
-    return rgba(0, 0, 0, 0.18f);
 }
 
 QColor ThemeConstants::artSheenTop()
@@ -176,6 +167,11 @@ QColor ThemeConstants::artworkGradientEnd(const QString& id) const
     const int index = core::ArtworkPlaceholder::gradientIndexForId(
         id, static_cast<int>(kArtworkGradientCount));
     return artworkGradients().at(static_cast<std::size_t>(index)).second;
+}
+
+QUrl ThemeConstants::placeholderArt(const QString& id, bool person) const
+{
+    return QUrl(PlaceholderArtImageProvider::sourceFor(id, person));
 }
 
 QVariantList ThemeConstants::artworkGradientList()

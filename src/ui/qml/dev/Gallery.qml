@@ -17,6 +17,7 @@ Rectangle {
     Flickable {
         id: page
 
+        objectName: "pageScroller"
         anchors.fill: parent
         contentWidth: width
         contentHeight: column.implicitHeight + 2 * 32

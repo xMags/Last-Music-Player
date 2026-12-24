@@ -39,7 +39,6 @@ ColumnLayout {
             radius: Theme.radius2xl
             shadow: true
             shadowLayers: Theme.shadowCard
-            big: true
             source: App.playerBar.artworkUrl
             artworkId: App.playerBar.artworkId
         }

@@ -1030,7 +1030,6 @@ Rectangle {
                     radius: width / 2
                     scale: card.picked ? 0.9 : 1
                     opacity: card.artist.pending === true ? 0.78 : 1
-                    big: true
                     source: card.artist.artworkUrl
                     artworkId: "artist:" + card.artist.title
 

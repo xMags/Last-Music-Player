@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200">
+      <stop offset="0" stop-color="{start}"/>
+      <stop offset="1" stop-color="{end}"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="40" cy="10" r="170">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paint1" gradientUnits="userSpaceOnUse" x1="70" y1="44" x2="128" y2="130">
+      <stop offset="0" stop-color="{skin}"/>
+      <stop offset="1" stop-color="{skinShade}"/>
+    </linearGradient>
+    <linearGradient id="paint2" gradientUnits="userSpaceOnUse" x1="96" y1="80" x2="138" y2="92">
+      <stop offset="0" stop-color="{end}" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="{deep}" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="paint3" gradientUnits="userSpaceOnUse" x1="40" y1="140" x2="160" y2="204">
+      <stop offset="0" stop-color="{deep}"/>
+      <stop offset="1" stop-color="{night}"/>
+    </linearGradient>
+    <linearGradient id="paint4" gradientUnits="userSpaceOnUse" x1="70" y1="26" x2="136" y2="84">
+      <stop offset="0" stop-color="{deep}"/>
+      <stop offset="0.6" stop-color="{night}"/>
+    </linearGradient>
+    <linearGradient id="paint5" gradientUnits="userSpaceOnUse" x1="0" y1="118" x2="0" y2="156">
+      <stop offset="0" stop-color="{deep}" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="{skinShade}" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#base)"/>
+  <rect width="200" height="200" fill="url(#glow)"/>
+  <path d="M10 204C13 170 38 160 68 151C80 147 85 143 85 132V112H115V132C115 143 120 147 132 151C162 160 187 170 190 204Z" fill="url(#paint3)"/>
+  <path d="M85 108H115V132C115 146 122 149 128 151C122 168 110 173 100 173S78 168 72 151C78 149 85 146 85 132Z" fill="{skinShade}"/>
+  <path d="M85 118C92 131 108 131 115 118V134C118 148 122 149 128 151C120 158 98 148 85 134Z" fill="url(#paint5)"/>
+  <path d="M72 150C80 168 90 175 100 175S120 168 128 150C124 149 120 147 118 144C114 155 108 160 100 160S86 155 82 144C80 147 76 149 72 150Z" fill="{night}"/>
+  <path d="M11 200C15 172 40 163 69 153" fill="none" stroke="{skinShade}" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M68 80C61 78 60 87 63 94C65 99 69 101 71 99Z" fill="{skinShade}"/>
+  <path d="M132 80C139 78 140 87 137 94C135 99 131 101 129 99Z" fill="{end}"/>
+  <path d="M100 42C122 42 134 58 133 82C132 101 124 116 114 125C108 130 92 130 86 125C76 116 68 101 67 82C66 58 78 42 100 42Z" fill="url(#paint1)"/>
+  <path d="M106 42C104 56 104 66 102 75C104 83 110 91 109 97C108 101 103 100 103 103C106 106 106 109 103 111C106 116 104 124 100 129C106 129 110 128 114 125C124 116 132 101 133 82C134 60 124 44 106 42Z" fill="url(#paint2)"/>
+  <path d="M65 86C54 48 74 26 104 27C134 28 146 52 135 86C133 75 131 68 125 61C112 65 92 63 80 56C71 64 67 74 65 86Z" fill="url(#paint4)"/>
+</svg>
