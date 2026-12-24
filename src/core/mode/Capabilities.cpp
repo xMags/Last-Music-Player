@@ -27,6 +27,7 @@ bool isSourceModeAvailable(SourceMode mode, const ModeConditions& conditions)
         return conditions.accountServiceAvailable && hasSignedInSession(conditions.sessionState);
     case SourceMode::ApiKey:
         return conditions.providerConfigured;
+    case SourceMode::Melometa:
     case SourceMode::LocalOnly:
         break;
     }

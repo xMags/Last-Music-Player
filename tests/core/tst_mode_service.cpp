@@ -130,6 +130,7 @@ void ModeServiceTest::storedValueIsRead_data()
     QTest::newRow("LocalOnly") << QStringLiteral("LocalOnly") << SourceMode::LocalOnly;
     QTest::newRow("ApiKey") << QStringLiteral("ApiKey") << SourceMode::ApiKey;
     QTest::newRow("Account") << QStringLiteral("Account") << SourceMode::Account;
+    QTest::newRow("Melometa") << QStringLiteral("Melometa") << SourceMode::Melometa;
     QTest::newRow("lower case api key") << QStringLiteral("apikey") << SourceMode::LocalOnly;
     QTest::newRow("upper case account") << QStringLiteral("ACCOUNT") << SourceMode::LocalOnly;
     QTest::newRow("leading space") << QStringLiteral(" ApiKey") << SourceMode::LocalOnly;
@@ -168,6 +169,7 @@ void ModeServiceTest::startSetsTheDatabaseContext_data()
     QTest::addColumn<QString>("context");
     QTest::newRow("LocalOnly") << QStringLiteral("LocalOnly") << QStringLiteral("LocalOnly");
     QTest::newRow("ApiKey") << QStringLiteral("ApiKey") << QStringLiteral("ApiKey");
+    QTest::newRow("Melometa") << QStringLiteral("Melometa") << QStringLiteral("LocalOnly");
     // The account context waits for the session to name its owner.
     QTest::newRow("Account") << QStringLiteral("Account") << QStringLiteral("LocalOnly");
 }

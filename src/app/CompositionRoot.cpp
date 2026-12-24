@@ -321,7 +321,8 @@ CompositionRoot::CompositionRoot()
                 .signOut = m_signOut,
                 .serverChoice = m_accountServerChoice,
                 .links = m_externalLinks,
-                .library = m_databaseOpen ? &m_library : nullptr})
+                .library = m_databaseOpen ? &m_library : nullptr,
+                .offersMelometa = QCoreApplication::arguments().contains(QStringLiteral("--melometa"))})
     , m_firstRun(m_settings, m_mode, m_navigator)
     , m_profile({.settings = m_settings,
                  .mode = m_mode,
@@ -470,7 +471,7 @@ CompositionRoot::CompositionRoot()
                        return words;
                    });
                },
-               [this]() { return m_mode.mode() != core::mode::SourceMode::LocalOnly; })
+               [this]() { return !core::mode::keepsLibraryOnThisPc(m_mode.mode()); })
     , m_offlineArtistPhotos(m_catalog, m_paths.pictureCacheFolder() + QStringLiteral("/artist-photos.json"))
     , m_offline({.downloads = m_downloads,
                  .actions = m_trackActions,
@@ -785,10 +786,10 @@ CompositionRoot::CompositionRoot()
     m_downloadArtwork.setExtraPictures(m_offline.artistPhotoUrls());
     m_resolver.setDownloadLookup([this](const core::Track& track) {
         const core::track_keys::RemoteScopeKeyParts scope = m_remote.scopeKeyParts();
-        if (scope.mode != core::mode::SourceMode::LocalOnly || !track.isRemote()) {
+        if (!core::mode::keepsLibraryOnThisPc(scope.mode) || !track.isRemote()) {
             return m_downloads.readyPath(core::track_keys::downloadStableKey(scope, track));
         }
-        // A remote song has no download key of its own in LocalOnly mode,
+        // A remote song has no download key of its own in these modes,
         // but what was downloaded through the account or the provider is a
         // file on this PC and plays.
         for (const core::track_keys::RemoteScopeKeyParts& offline : m_remote.localOnlyDownloadScopes()) {
@@ -1030,12 +1031,12 @@ CompositionRoot::CompositionRoot()
                      [this]() { refreshLibraryViewsSoon(); });
     // Library lists the downloads while the source is this PC, so Offline
     // leaves the sidebar then.
-    m_sidebar.setShowsOffline(m_mode.mode() != core::mode::SourceMode::LocalOnly);
+    m_sidebar.setShowsOffline(!core::mode::keepsLibraryOnThisPc(m_mode.mode()));
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_mode,
                      [this, shown = m_mode.mode()]() mutable {
                          if (m_mode.mode() != shown) {
                              shown = m_mode.mode();
-                             const bool thisPc = shown == core::mode::SourceMode::LocalOnly;
+                             const bool thisPc = core::mode::keepsLibraryOnThisPc(shown);
                              m_sidebar.setShowsOffline(!thisPc);
                              // Likes made in the other mode reach the
                              // downloads' rows.

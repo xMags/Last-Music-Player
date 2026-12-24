@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// The three music sources, side by side and 12px apart: each a card padded
+// The music sources, side by side and 12px apart: each a card padded
 // 18px with 12px corners and a 1px border, its icon with IN USE across from
 // it on the source in use, the name (15px semibold), a line about the
 // source and its status beside a dot that is green when the source is
@@ -76,7 +76,7 @@ RowLayout {
                     x: 18
                     y: 18
                     width: parent.width - 2 * 18
-                    // The full card, so the status lines of all three line
+                    // The full card, so the status lines of all of them line
                     // up at the bottom.
                     height: Math.max(implicitHeight, parent.height - 2 * 18)
                     spacing: 10

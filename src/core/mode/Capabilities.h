@@ -20,9 +20,9 @@ struct ModeConditions {
     bool providerConfigured = false;
 };
 
-// Whether a mode can serve requests now. LocalOnly always; ApiKey with a
-// configured provider; Account with an account service and a session that is
-// validated or offline.
+// Whether a mode can serve requests now. LocalOnly and Melometa
+// always; ApiKey with a configured provider; Account with an account service
+// and a session that is validated or offline.
 [[nodiscard]] bool isSourceModeAvailable(SourceMode mode, const ModeConditions& conditions);
 
 // Whether a mode may be entered. ApiKey always: its address and key are

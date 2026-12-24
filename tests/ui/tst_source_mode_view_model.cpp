@@ -33,6 +33,7 @@ private slots:
     void init();
     void cleanup();
     void cardsShowTheStartState();
+    void melometaIsHiddenUntilOffered();
     void apiKeyWithoutProviderShowsTheForm();
     void accountWithoutSessionAsksForSignIn();
     void connectReportsEachOutcome();
@@ -118,6 +119,22 @@ void SourceModeViewModelTest::cardsShowTheStartState()
 
     QVERIFY(!m_model->apiKeyShown());
     QVERIFY(!m_model->accountShown());
+}
+
+void SourceModeViewModelTest::melometaIsHiddenUntilOffered()
+{
+    QVERIFY(m_model->libraryOnThisPc());
+    m_model->choose(QStringLiteral("Melometa"));
+
+    // In use, its card always shows, first.
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Melometa);
+    QCOMPARE(m_model->cards().size(), 4);
+    QCOMPARE(card(0).value(QStringLiteral("mode")).toString(), QStringLiteral("Melometa"));
+    QVERIFY(card(0).value(QStringLiteral("selected")).toBool());
+    QVERIFY(m_model->libraryOnThisPc());
+
+    m_model->choose(QStringLiteral("LocalOnly"));
+    QCOMPARE(m_model->cards().size(), 3);
 }
 
 void SourceModeViewModelTest::apiKeyWithoutProviderShowsTheForm()

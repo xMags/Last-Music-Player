@@ -146,7 +146,7 @@ QString downloadStableKey(const RemoteScopeKeyParts& scope, const Track& track)
     if (foldCaseAscii(track.sourceKind) != QLatin1StringView("remote")) {
         return trackKey;
     }
-    if (scope.mode == mode::SourceMode::LocalOnly) {
+    if (mode::keepsLibraryOnThisPc(scope.mode)) {
         return {};
     }
     const QString durable = durableScopeKey(scope);

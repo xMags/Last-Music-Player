@@ -135,6 +135,7 @@ private slots:
     void lowQualityOnlyOnMeteredConnections();
     void providerPagesFollowItsCapabilities();
     void providerCapabilitiesOnlyCountInApiKeyMode();
+    void melometaOffersNothingYet();
 };
 
 void CapabilitiesTest::matrixWithEveryConditionMet_data()
@@ -167,6 +168,7 @@ void CapabilitiesTest::modeAvailability_data()
     QTest::addColumn<bool>("selectable");
     using State = AccountSessionState;
     QTest::newRow("local always") << SourceMode::LocalOnly << false << State::SignedOut << false << true << true;
+    QTest::newRow("melometa always") << SourceMode::Melometa << false << State::SignedOut << false << true << true;
     QTest::newRow("api key configured") << SourceMode::ApiKey << false << State::SignedOut << true << true << true;
     QTest::newRow("api key unconfigured") << SourceMode::ApiKey << true << State::Validated << false << false << true;
     QTest::newRow("account validated") << SourceMode::Account << true << State::Validated << false << true << true;
@@ -286,6 +288,13 @@ void CapabilitiesTest::providerPagesFollowItsCapabilities()
 void CapabilitiesTest::providerCapabilitiesOnlyCountInApiKeyMode()
 {
     expectOnly(readyInputs(SourceMode::LocalOnly), {});
+}
+
+// Its rows turn on one by one as search, pages and Home are built. Another
+// source being ready must never lend it a feature.
+void CapabilitiesTest::melometaOffersNothingYet()
+{
+    expectOnly(readyInputs(SourceMode::Melometa), {});
 }
 
 QTEST_GUILESS_MAIN(CapabilitiesTest)

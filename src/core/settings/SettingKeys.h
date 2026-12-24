@@ -67,7 +67,7 @@ inline constexpr QLatin1StringView WindowWidth{"WindowWidth"};
 inline constexpr QLatin1StringView WindowHeight{"WindowHeight"};
 inline constexpr QLatin1StringView WindowX{"WindowX"};
 inline constexpr QLatin1StringView WindowY{"WindowY"};
-// string "LocalOnly", "ApiKey" or "Account". On first run: "ApiKey" when a
+// string "LocalOnly", "ApiKey", "Account" or "Melometa". On first run: "ApiKey" when a
 // server address and key exist, otherwise "LocalOnly".
 inline constexpr QLatin1StringView RemoteAccessMode{"RemoteAccessMode"};
 // string, default "" (normalised to http://127.0.0.1:4527).

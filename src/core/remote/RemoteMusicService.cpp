@@ -70,6 +70,8 @@ QString RemoteMusicService::scopeKey() const
         return QStringLiteral("account:") + QString::number(scope.generation);
     case mode::SourceMode::ApiKey:
         return QStringLiteral("provider:") + QString::number(scope.generation);
+    case mode::SourceMode::Melometa:
+        return QStringLiteral("melometa:") + QString::number(scope.generation);
     case mode::SourceMode::LocalOnly:
         break;
     }
@@ -109,6 +111,7 @@ QFuture<Result<QByteArray>> RemoteMusicService::route(bool allowed, const Accoun
             }
             return answer;
         });
+    case mode::SourceMode::Melometa:
     case mode::SourceMode::LocalOnly:
         break;
     }
