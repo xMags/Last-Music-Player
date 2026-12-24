@@ -41,7 +41,7 @@ Item {
         T.ScrollBar.vertical: AppScrollBar {
             // Just outside the rows, in the panel's padding.
             parent: root
-            x: root.width
+            x: Direction.place(root.width, width, root.width)
             height: root.height
             visible: root.showScrollBar && size < 1
         }
@@ -88,7 +88,7 @@ Item {
 
             SequentialAnimation {
                 PropertyAction { property: "opacity"; value: 0 }
-                PropertyAction { property: "x"; value: Motion.listEnterShift }
+                PropertyAction { property: "x"; value: Direction.mirrored ? -Motion.listEnterShift : Motion.listEnterShift }
                 PauseAnimation { duration: Motion.listEnterDelay + (entering.ViewTransition.index - entering.ViewTransition.targetIndexes[0]) * Motion.listEnterStagger }
                 ParallelAnimation {
                     NumberAnimation { property: "opacity"; to: 1; duration: Motion.listGlide; easing: Motion.water }
@@ -102,7 +102,7 @@ Item {
 
             NumberAnimation { property: "opacity"; to: 0; duration: Motion.listLeave; easing: Motion.easeIn }
             NumberAnimation { property: "scale"; to: Motion.listLeaveScale; duration: Motion.listLeave; easing: Motion.easeIn }
-            NumberAnimation { property: "x"; to: -Motion.listLeaveShift; duration: Motion.listLeave; easing: Motion.easeIn }
+            NumberAnimation { property: "x"; to: Direction.mirrored ? Motion.listLeaveShift : -Motion.listLeaveShift; duration: Motion.listLeave; easing: Motion.easeIn }
         }
 
         move: Transition {
@@ -129,13 +129,13 @@ Item {
             carried: row.lifted ? drag.liftOffset : 0
             dropEdge: drag.dragging && !row.lifted && row.index === drag.targetRow ? (drag.targetRow < drag.liftedRow ? -1 : 1) : 0
             swiping: drag.swipedRow === row.index
-            swipe: row.swiping ? drag.swipeOffset : 0
+            swipe: !row.swiping ? 0 : Direction.mirrored ? -drag.swipeOffset : drag.swipeOffset
             swipeArmed: row.swiping && drag.swipeArmed
             titleColor: root.titleColor
             subColor: root.subColor
             hoverColor: root.hoverColor
-            onPressedAt: at => drag.press(row.index, row.rowKey, row.y, row.mapToItem(list.contentItem, at), row.mapToItem(list, at).y)
-            onMovedTo: at => drag.move(row.mapToItem(list.contentItem, at), row.mapToItem(list, at).y)
+            onPressedAt: at => drag.press(row.index, row.rowKey, row.y, root.dragPoint(row.mapToItem(list.contentItem, at)), row.mapToItem(list, at).y)
+            onMovedTo: at => drag.move(root.dragPoint(row.mapToItem(list.contentItem, at)), row.mapToItem(list, at).y)
             onReleased: drag.release()
             onCanceled: drag.cancel()
             onActivated: App.queueRail.playRow(row.index, row.rowKey)
@@ -180,6 +180,11 @@ Item {
     // Where "Add to playlist" from a row's menu opens its playlist menu.
     TrackMenus {
         id: songMenus
+    }
+
+    // A swipe goes towards the row's start edge; the gesture knows it as left.
+    function dragPoint(at: point): point {
+        return Qt.point(Direction.place(at.x, 0, list.width), at.y)
     }
 
     function openMenu(row: QueueRow, at: point, fromKeyboard: bool) {

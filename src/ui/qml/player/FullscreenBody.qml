@@ -63,7 +63,7 @@ Item {
             Layout.fillWidth: true
             Layout.topMargin: 4
             visible: text !== ""
-            text: App.fullscreen.albumLine
+            text: Direction.parts(App.fullscreen.albumLine)
             font: Theme.fullscreenMeta
             color: Theme.fullscreenMetaText
             horizontalAlignment: Text.AlignHCenter
@@ -75,6 +75,9 @@ Item {
             Layout.fillWidth: true
             Layout.topMargin: 18
             spacing: 12
+            // Playback runs from left to right in every language.
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
 
             AppText {
                 id: elapsed
@@ -139,6 +142,8 @@ Item {
             Row {
                 id: transport
 
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
                 anchors.centerIn: parent
                 spacing: 16
 

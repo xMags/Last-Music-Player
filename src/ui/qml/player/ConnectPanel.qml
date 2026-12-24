@@ -36,7 +36,7 @@ Item {
     RowLayout {
         id: head
 
-        x: 20
+        x: Direction.place(20, width, panel.width)
         y: 18
         width: parent.width - 20 - 16
 
@@ -195,7 +195,8 @@ Item {
                 AppText {
                     id: sectionLabel
 
-                    x: 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
                     y: 12 + 1 + 12
                     text: qsTr("Cast").toUpperCase()
                     font: Theme.connectSection
@@ -374,7 +375,8 @@ Item {
 
             contentItem: Item {
                 AppText {
-                    x: 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 32 - 16
                     text: helpRow.title
@@ -384,7 +386,8 @@ Item {
                 }
 
                 Icon {
-                    x: parent.width - 16 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevron"
                     size: 16

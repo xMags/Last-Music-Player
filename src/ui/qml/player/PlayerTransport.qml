@@ -12,6 +12,10 @@ ColumnLayout {
     required property bool idle
 
     spacing: 4
+    // Playback runs from left to right in every language: the buttons, the
+    // seek bar and its times stay as they are.
+    LayoutMirroring.enabled: false
+    LayoutMirroring.childrenInherit: true
 
     RowLayout {
         Layout.alignment: Qt.AlignHCenter
