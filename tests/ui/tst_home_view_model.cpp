@@ -257,6 +257,8 @@ void HomeViewModelTest::heroIsTheLastPlay()
     QVERIFY(m_home->hasHero());
     QCOMPARE(m_home->heroTitle(), QStringLiteral("New"));
     QCOMPARE(m_home->heroArtist(), QStringLiteral("B"));
+    // A song from this PC has no related songs to ask for.
+    QVERIFY(!m_home->heroHasRadio());
     // Listen Again holds the rest, not the hero again.
     QCOMPARE(m_home->listenAgain()->count(), 1);
     QCOMPARE(m_home->listenAgain()->trackAt(0).title, QStringLiteral("Old"));

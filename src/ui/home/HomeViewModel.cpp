@@ -167,6 +167,11 @@ QString HomeViewModel::heroArtworkId() const
     return m_hero ? CoverSource::placeholderIdFor(*m_hero) : QString();
 }
 
+bool HomeViewModel::heroHasRadio() const
+{
+    return m_hero && m_actions.canStartMix(*m_hero);
+}
+
 void HomeViewModel::refresh()
 {
     core::PerfScope perf("home refreshed");
