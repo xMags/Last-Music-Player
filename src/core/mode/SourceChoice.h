@@ -26,7 +26,7 @@ struct SourceChoiceInputs {
 // library is empty and no account session is stored. Anyone upgrading from
 // an earlier version has a stored mode and never sees it. A page that was
 // shown but left without a choice (SourceChoiceSeen stored false) shows
-// again while the source is still LocalOnly. Once SourceChoiceSeen is true it
+// again while the source is still one that keeps the library on this PC. Once SourceChoiceSeen is true it
 // never shows.
 [[nodiscard]] bool shouldOfferSourceChoice(const SourceChoiceInputs& inputs);
 

@@ -54,6 +54,9 @@ class SourceModeViewModel : public QObject {
     // "SET UP"), status and statusReady (the status dot is green).
     Q_PROPERTY(QVariantList cards READ cards NOTIFY changed FINAL)
 
+    // Melometa has a card, so the services behind it are named.
+    Q_PROPERTY(bool melometaShown READ melometaShown NOTIFY changed FINAL)
+
     // The API key form, shown in API key mode.
     Q_PROPERTY(bool apiKeyShown READ apiKeyShown NOTIFY changed FINAL)
     // The saved address as typed, or the default local provider address.
@@ -111,6 +114,7 @@ public:
 
     [[nodiscard]] QString mode() const;
     [[nodiscard]] bool libraryOnThisPc() const;
+    [[nodiscard]] bool melometaShown() const;
     [[nodiscard]] QVariantList cards() const;
     [[nodiscard]] bool apiKeyShown() const;
     [[nodiscard]] QString providerBaseUrl() const;

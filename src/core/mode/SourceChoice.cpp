@@ -7,10 +7,10 @@ bool shouldOfferSourceChoice(const SourceChoiceInputs& inputs)
     if (inputs.choiceSeen) {
         return false;
     }
-    if (inputs.mode != SourceMode::LocalOnly) {
+    if (!keepsLibraryOnThisPc(inputs.mode)) {
         return false;
     }
-    // Shown before and left open: the mode was stored by that launch.
+    // Shown before and left open: that launch stored the mode.
     if (inputs.choiceSeenStored) {
         return true;
     }

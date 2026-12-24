@@ -67,6 +67,12 @@ namespace {
         .toLatin1();
 }
 
+// Melometa is shown to nobody else until its lists can be downloaded.
+[[nodiscard]] bool melometaOffered()
+{
+    return QCoreApplication::arguments().contains(QStringLiteral("--melometa"));
+}
+
 // The system material the stored WindowBackdrop choice asks for.
 lmp::platform::WindowBackdrop windowBackdropFor(const QString& stored)
 {
@@ -339,8 +345,11 @@ CompositionRoot::CompositionRoot()
                 .serverChoice = m_accountServerChoice,
                 .links = m_externalLinks,
                 .library = m_databaseOpen ? &m_library : nullptr,
-                .offersMelometa = QCoreApplication::arguments().contains(QStringLiteral("--melometa"))})
-    , m_firstRun(m_settings, m_mode, m_navigator)
+                .offersMelometa = melometaOffered()})
+    , m_firstRun({.settings = m_settings,
+                  .mode = m_mode,
+                  .navigator = m_navigator,
+                  .offersMelometa = melometaOffered()})
     , m_profile({.settings = m_settings,
                  .mode = m_mode,
                  .session = m_session,

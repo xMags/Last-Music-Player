@@ -30,8 +30,11 @@ private slots:
     void upgradingUserNeverSeesIt();
     void continueKeepsOfflineAndRecordsIt();
     void choosingApiKeyEndsItInSettings();
+    void melometaIsPickedBeforehandWhereOffered();
+    void anUpgradingUserKeepsTheirSource();
 
 private:
+    void makeModel(bool offersMelometa);
     [[nodiscard]] QString seenValue() const;
 
     std::unique_ptr<lmp::test::ModeServiceFixture> m_fixture;
@@ -44,7 +47,15 @@ void FirstRunViewModelTest::init()
     m_fixture = std::make_unique<lmp::test::ModeServiceFixture>();
     (void)m_fixture->modes.start();
     m_navigator = std::make_unique<lmp::ui::Navigator>();
-    m_model = std::make_unique<FirstRunViewModel>(m_fixture->session.settings, m_fixture->modes, *m_navigator);
+    makeModel(false);
+}
+
+void FirstRunViewModelTest::makeModel(bool offersMelometa)
+{
+    m_model = std::make_unique<FirstRunViewModel>(FirstRunViewModel::Parts{.settings = m_fixture->session.settings,
+                                                                           .mode = m_fixture->modes,
+                                                                           .navigator = *m_navigator,
+                                                                           .offersMelometa = offersMelometa});
 }
 
 void FirstRunViewModelTest::cleanup()
@@ -97,6 +108,32 @@ void FirstRunViewModelTest::choosingApiKeyEndsItInSettings()
     QVERIFY(!m_model->shown());
     QCOMPARE(seenValue(), QStringLiteral("true"));
     QCOMPARE(m_navigator->current().kind(), Route::Kind::Settings);
+}
+
+void FirstRunViewModelTest::melometaIsPickedBeforehandWhereOffered()
+{
+    makeModel(true);
+    m_model->decide(SourceChoiceInputs{});
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Melometa);
+    QVERIFY(m_model->shown());
+
+    // Trying the other cards that need nothing leaves the page open.
+    QVERIFY(m_fixture->modes.setMode(SourceMode::LocalOnly));
+    QVERIFY(m_fixture->modes.setMode(SourceMode::Melometa));
+    QVERIFY(m_model->shown());
+    QCOMPARE(seenValue(), QStringLiteral("false"));
+
+    m_model->finish();
+    QCOMPARE(seenValue(), QStringLiteral("true"));
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Melometa);
+}
+
+void FirstRunViewModelTest::anUpgradingUserKeepsTheirSource()
+{
+    makeModel(true);
+    m_model->decide(SourceChoiceInputs{.modeStoredBefore = true});
+    QVERIFY(!m_model->shown());
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
 }
 
 QTEST_MAIN(FirstRunViewModelTest)

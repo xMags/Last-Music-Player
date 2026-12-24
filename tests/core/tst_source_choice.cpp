@@ -64,6 +64,10 @@ void SourceChoiceTest::decides_data()
     leftOpenThenConnected.mode = SourceMode::Account;
     QTest::newRow("left open, now in Account mode") << leftOpenThenConnected << false;
 
+    SourceChoiceInputs leftOpenWithMelometa = leftOpen;
+    leftOpenWithMelometa.mode = SourceMode::Melometa;
+    QTest::newRow("left open with Melometa picked") << leftOpenWithMelometa << true;
+
     SourceChoiceInputs seenTrueOnly = firstRun();
     seenTrueOnly.choiceSeen = true;
     QTest::newRow("seen without stored flag") << seenTrueOnly << false;
