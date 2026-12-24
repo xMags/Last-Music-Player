@@ -5,6 +5,7 @@
 
 #include <algorithm>
 
+#include "core/language/AppLanguage.h"
 #include "ui/theme/FontLoader.h"
 
 namespace lmp::ui {
@@ -39,6 +40,11 @@ qreal systemTextScale()
     return points > 0 ? std::clamp(points / 9.0, 1.0, 2.25) : 1.0;
 }
 
+qreal letterSpacing(qreal pixels)
+{
+    return core::language::currentLanguage().joinsLetters ? 0 : pixels;
+}
+
 TextStyle makeTextStyle(const TextStyleSpec& unscaled)
 {
     TextStyleSpec spec = unscaled;
@@ -64,7 +70,7 @@ TextStyle makeTextStyle(const TextStyleSpec& unscaled)
     // axis where the engine applies it; fonts without the axis ignore it.
     font.setVariableAxis(QFont::Tag("wght"), static_cast<float>(spec.weight));
     if (spec.letterSpacingEm != 0) {
-        font.setLetterSpacing(QFont::AbsoluteSpacing, spec.letterSpacingEm * spec.pixelSize);
+        font.setLetterSpacing(QFont::AbsoluteSpacing, letterSpacing(spec.letterSpacingEm * spec.pixelSize));
     }
     if (spec.uppercase) {
         font.setCapitalization(QFont::AllUppercase);
@@ -77,13 +83,18 @@ TextStyle makeTextStyle(const TextStyleSpec& unscaled)
 
 FontFamilies FontFamilies::resolve()
 {
+    // Segoe UI Variable has no Arabic, and Hindi falls out of line beside it;
+    // the classic face has its own Arabic and keeps Hindi on the line.
+    const QStringList textFaces = core::language::currentLanguage().joinsLetters
+        ? QStringList{QStringLiteral("Segoe UI")}
+        : QStringList{QStringLiteral("Segoe UI Variable Text"), QStringLiteral("Segoe UI")};
     return FontFamilies{
         // Segoe UI Variable Text, the system's own text face on Windows 11:
         // fuller strokes than the classic Segoe UI at 12 to 14 px, which reads
         // thin in grayscale. Its weights come from the wght axis (set here
         // and kept in step by AppText); Qt lists only its Regular and Bold.
         // Windows 10 has only the classic face.
-        .text = FontLoader::firstAvailableFamily({QStringLiteral("Segoe UI Variable Text"), QStringLiteral("Segoe UI")}),
+        .text = FontLoader::firstAvailableFamily(textFaces),
         // The classic Segoe UI: a face of its own for each weight (Light to
         // Black), for large text drawn from its outlines.
         .display = FontLoader::firstAvailableFamily({QStringLiteral("Segoe UI")}),

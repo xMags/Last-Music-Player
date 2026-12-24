@@ -49,6 +49,10 @@ struct TextStyleSpec {
 // 1 to 2.25. Every text style is made at this size.
 [[nodiscard]] qreal systemTextScale();
 
+// Extra space between letters in the app's language: none where letters join
+// (Arabic) or form clusters (Hindi), which it would tear apart.
+[[nodiscard]] qreal letterSpacing(qreal pixels);
+
 [[nodiscard]] TextStyle makeTextStyle(const TextStyleSpec& spec);
 
 // Every named text style of the design.
