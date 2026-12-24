@@ -121,10 +121,16 @@ void AccessibleControlsTest::aChosenRowSaysSo()
 void AccessibleControlsTest::fieldsAreNamedAfterTheirLabels()
 {
     m_window.resize(800, 600);
-    QQuickItem* host = create("Item { TextPromptDialog { objectName: 'dialog'; fieldLabel: 'Address'; secretLabel: 'Key';"
+    QQuickItem* host = create("Item { TextPromptDialog { objectName: 'dialog'; fieldLabel: 'Name';"
                               " Component.onCompleted: open() } }");
     QVERIFY(host != nullptr);
-    QTRY_COMPARE(fieldNames(m_window.contentItem()), (QStringList{QStringLiteral("Address"), QStringLiteral("Key")}));
+    QTRY_COMPARE(fieldNames(m_window.contentItem()), QStringList{QStringLiteral("Name")});
+
+    QQuickItem* key = create("AddonField { label: 'Key'; hint: 'Where to find it'; secret: true }");
+    QVERIFY(key != nullptr);
+    QCOMPARE(fieldNames(key), QStringList{QStringLiteral("Key. Where to find it")});
+    key->setProperty("error", QStringLiteral("Not this one"));
+    QCOMPARE(fieldNames(key), QStringList{QStringLiteral("Key. Not this one")});
 
     QQuickItem* search = create("SearchField { placeholderText: 'Search songs' }");
     QVERIFY(search != nullptr);

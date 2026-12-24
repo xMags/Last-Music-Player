@@ -67,6 +67,7 @@
 #include "core/addon/AddonClient.h"
 #include "core/addon/AddonHomeRows.h"
 #include "core/addon/AddonList.h"
+#include "core/addon/AddonStatusCheck.h"
 #include "core/addon/AddonTrackSourceResolver.h"
 #include "core/playback/PlaybackSourceRouter.h"
 #include "core/playback/PlayerController.h"
@@ -294,6 +295,7 @@ private:
     // Addons mode: the user's playback addons.
     core::addon::AddonClient m_addonClient;
     core::addon::AddonList m_addonList;
+    core::addon::AddonStatusCheck m_addonStatus;
     core::addon::AddonTrackSourceResolver m_addonResolver;
     core::PlaybackSourceRouter m_resolver;
     // Offline downloads: their state file, transfers and the rules.

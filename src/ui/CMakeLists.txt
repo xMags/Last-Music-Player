@@ -23,6 +23,8 @@ set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/LibraryStripeOverlay.svg
 
 # The Settings page's look and search, shared by all its parts.
 set_source_files_properties(qml/settings/SettingsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+# The Addons page's own colours.
+set_source_files_properties(qml/addons/AddonsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # Every QML file of the module. File names are unique: each is a type name.
 set(LMP_UI_QML_FILES
@@ -164,9 +166,19 @@ set(LMP_UI_QML_FILES
     qml/search/CategoryTile.qml
     qml/search/SearchSectionHead.qml
     qml/search/SearchTopCard.qml
+    qml/addons/AddAddonCard.qml
     qml/addons/AddAddonDialog.qml
+    qml/addons/AddonButton.qml
     qml/addons/AddonCard.qml
+    qml/addons/AddonConnection.qml
+    qml/addons/AddonField.qml
+    qml/addons/AddonStatusLine.qml
     qml/addons/AddonsPage.qml
+    qml/addons/AddonsPausedBanner.qml
+    qml/addons/AddonsStyle.qml
+    qml/addons/CoverWall.qml
+    qml/addons/DashedFrame.qml
+    qml/addons/MelometaCard.qml
     qml/settings/AccountBlock.qml
     qml/settings/ApiKeyForm.qml
     qml/settings/SettingsAboutCard.qml
@@ -369,6 +381,8 @@ qt_add_qml_module(lmp_ui
         downloads/OfflineViewModel.cpp
         cast/CastViewModel.cpp
         cast/CastViewModel.h
+        addons/AddAddonViewModel.cpp
+        addons/AddAddonViewModel.h
         addons/AddonsViewModel.cpp
         addons/AddonsViewModel.h
         addons/PlaybackAddonModel.cpp

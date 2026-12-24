@@ -493,6 +493,21 @@ const std::vector<IconEntry>& lineIcons()
             {"M15 12h-5 M15 8h-5 M19 17V5a2 2 0 0 0-2-2H4 M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        {"plug",
+         {
+            {"M9 3V8 M15 3V8 M6 8H18V11A6 6 0 0 1 6 11Z M12 17V21",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"lyrics",
+         {
+            {"M4 6H20 M4 11H14 M4 16H18 M4 21H11",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"picture",
+         {
+            {"M4 5H20V19H4Z M4 16L9 11L13 15L16 12L20 16 M15.5 9H15.51",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"window-close",
          {
             {"M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3Z M15 9 l-6 6 M9 9 l6 6",

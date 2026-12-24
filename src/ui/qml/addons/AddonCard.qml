@@ -1,105 +1,192 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// One addon: its mark, name and what it does, or why it is paused, and its
-// switch, with Move up and Remove for one the user added. Paused, the card is
-// greyed out; it can still be moved and removed.
+// A playback addon: its drawn picture, name, address and how it is, its
+// switch, what it does, and a menu for the rest. Paused, the card is grey
+// and its switch rests; the menu still works.
 Rectangle {
     id: card
 
     property string title: ""
-    property string description: ""
-    property string iconName: ""
-    // Why the addon does nothing now; empty while it can be used.
-    property string pausedText: ""
+    required property string address
+    required property int status
+    required property bool offersHome
     property bool checked: false
-    property bool removable: false
-    property bool canMoveUp: false
-    readonly property bool paused: pausedText !== ""
+    property bool paused: false
+    // The app asks this one for a song before the others.
+    property bool askedFirst: false
 
-    signal changeRequested(bool value)
-    signal moveUpRequested()
-    signal removeRequested()
+    readonly property bool unreachable: status === PlaybackAddonModel.Unreachable
+    readonly property bool wrongKey: status === PlaybackAddonModel.WrongKey
 
-    implicitHeight: row.implicitHeight + 2 * 18
-    radius: 12
-    color: SettingsStyle.card
+    signal switchRequested(bool value)
+    signal retryRequested()
+    signal keyChangeRequested()
+    signal menuRequested(Item button, bool byKeyboard)
+
+    implicitHeight: layout.implicitHeight + 2 * 19
+    radius: AddonsStyle.cardRadius
+    color: Theme.surface
     border.width: 1
-    border.color: SettingsStyle.quiet
+    border.color: Theme.stroke
+    Accessible.role: Accessible.Grouping
+    Accessible.name: title
 
-    RowLayout {
-        id: row
+    component Ability: Rectangle {
+        property alias text: label.text
 
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: 20
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 16
+        implicitWidth: label.implicitWidth + 2 * 10
+        implicitHeight: 24
+        radius: 12
+        color: Theme.neutral
 
-        Rectangle {
-            Layout.preferredWidth: 48
-            Layout.preferredHeight: 48
-            radius: 12
-            color: card.paused ? SettingsStyle.off : Theme.accentColor
+        AppText {
+            id: label
 
-            Icon {
-                anchors.centerIn: parent
-                name: card.iconName
-                size: 24
-                color: card.paused ? SettingsStyle.card : Theme.accentInk
-            }
+            anchors.centerIn: parent
+            font: Theme.navCount
+            color: Theme.fgSecondary
         }
+    }
 
-        ColumnLayout {
+    BoxShadow {
+        z: -1
+        anchors.fill: parent
+        layers: Theme.shadowCard
+        radius: card.radius
+    }
+
+    ColumnLayout {
+        id: layout
+
+        anchors.fill: parent
+        anchors.margins: 19
+        spacing: 18
+
+        RowLayout {
             Layout.fillWidth: true
-            spacing: 3
+            spacing: 16
 
-            AppText {
-                Layout.fillWidth: true
-                text: card.title
-                font.family: SettingsStyle.family
-                font.pixelSize: 15
-                font.weight: Font.DemiBold
-                color: card.paused ? SettingsStyle.description : SettingsStyle.title
-                elide: Text.ElideRight
+            Item {
+                Layout.preferredWidth: 84
+                Layout.preferredHeight: 84
+
+                AppRectangularShadow {
+                    anchors.fill: parent
+                    visible: !card.paused
+                    offset.y: 6
+                    blur: 16
+                    radius: art.radius
+                    color: Qt.rgba(0, 0, 0, 0.16)
+                }
+
+                ArtTile {
+                    id: art
+
+                    anchors.fill: parent
+                    radius: AddonsStyle.cardRadius
+                    artworkId: card.title
+                    opacity: card.paused ? 0.55 : 1
+                    layer.enabled: card.paused
+                    layer.effect: MultiEffect {
+                        saturation: -1
+                    }
+                }
             }
 
-            AppText {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: card.paused ? card.pausedText : card.description
-                font.family: SettingsStyle.family
-                font.pixelSize: 12
-                color: SettingsStyle.description
-                wrapMode: Text.Wrap
+                Layout.alignment: Qt.AlignTop
+                Layout.topMargin: 4
+                spacing: 0
+
+                AppText {
+                    Layout.fillWidth: true
+                    text: card.title
+                    font.family: Theme.fontDisplay
+                    font.pixelSize: 19
+                    font.weight: Font.Bold
+                    lineHeight: 26
+                    lineHeightMode: Text.FixedHeight
+                    color: card.paused ? AddonsStyle.quietText : Theme.fg
+                    horizontalAlignment: Text.AlignLeft
+                    elide: Text.ElideRight
+                }
+
+                AppText {
+                    Layout.fillWidth: true
+                    text: card.address
+                    font: Theme.viewSubtitle
+                    lineHeight: 20
+                    lineHeightMode: Text.FixedHeight
+                    color: AddonsStyle.quietText
+                    horizontalAlignment: Text.AlignLeft
+                    elide: Text.ElideMiddle
+                }
+
+                AddonStatusLine {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    status: card.status
+                }
+            }
+
+            SettingsSwitch {
+                Layout.alignment: Qt.AlignTop
+                checkable: false
+                enabled: !card.paused
+                checked: card.checked
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: card.title
+                Accessible.checkable: true
+                Accessible.checked: checked
+                onClicked: card.switchRequested(!card.checked)
             }
         }
 
         RowLayout {
-            visible: card.removable
-            spacing: 4
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 8
 
-            IconButton {
-                visible: card.canMoveUp
-                iconName: "arrow-up"
-                Accessible.name: qsTr("Move %1 up").arg(card.title)
-                onClicked: card.moveUpRequested()
+            Flow {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 8
+
+                Ability { text: qsTr("Plays songs") }
+                Ability { visible: card.offersHome; text: qsTr("Home rows") }
+            }
+
+            AppText {
+                visible: card.askedFirst && !card.unreachable && !card.wrongKey
+                text: qsTr("Asked first")
+                font: Theme.stripMeta
+                color: AddonsStyle.quietText
+            }
+
+            LinkButton {
+                visible: card.unreachable || card.wrongKey
+                implicitHeight: 32
+                topPadding: (height - implicitContentHeight) / 2
+                labelFont: Theme.chipLabel
+                text: card.wrongKey ? qsTr("Change key") : qsTr("Try again")
+                Accessible.description: card.title
+                onClicked: card.wrongKey ? card.keyChangeRequested() : card.retryRequested()
             }
 
             IconButton {
-                iconName: "trash"
-                Accessible.name: qsTr("Remove %1").arg(card.title)
-                onClicked: card.removeRequested()
-            }
-        }
+                id: more
 
-        SettingsSwitch {
-            checkable: false
-            enabled: !card.paused
-            checked: card.checked
-            Accessible.name: card.title
-            Accessible.description: card.paused ? card.pausedText : card.description
-            onClicked: card.changeRequested(!card.checked)
+                iconName: "more"
+                iconSize: 20
+                Accessible.name: qsTr("More for %1").arg(card.title)
+                onClicked: card.menuRequested(more, more.visualFocus)
+            }
         }
     }
 }

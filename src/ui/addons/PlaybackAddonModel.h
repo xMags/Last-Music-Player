@@ -3,6 +3,7 @@
 #include "core/addon/AddonList.h"
 #include "ui/models/KeyedListModel.h"
 
+#include <QList>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
@@ -15,18 +16,40 @@ class PlaybackAddonModel : public KeyedListModel {
     QML_UNCREATABLE("Provided by App.addons")
 
 public:
-    enum Role { AddonIdRole = Qt::UserRole + 1, NameRole, AddressRole, EnabledRole };
+    enum Role { AddonIdRole = Qt::UserRole + 1, NameRole, AddressRole, EnabledRole, OffersHomeRole, StatusRole };
+
+    enum class Status {
+        // Switched off, or paused with the others.
+        Off,
+        // Nothing to say yet.
+        Unknown,
+        Checking,
+        Ready,
+        Unreachable,
+        WrongKey,
+    };
+    Q_ENUM(Status)
+
+    struct Card {
+        core::addon::PlaybackAddon addon;
+        Status status = Status::Unknown;
+
+        friend bool operator==(const Card&, const Card&) = default;
+    };
 
     using KeyedListModel::KeyedListModel;
 
-    void show(const QList<core::addon::PlaybackAddon>& addons);
+    void show(const QList<Card>& cards);
 
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
     [[nodiscard]] QVariant data(const QModelIndex& index, int role) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
 
+    // An addon's address as it is shown: without "http://" or "https://".
+    [[nodiscard]] static QString shownAddress(const QString& baseUrl);
+
 private:
-    QList<core::addon::PlaybackAddon> m_addons;
+    QList<Card> m_cards;
 };
 
 } // namespace lmp::ui

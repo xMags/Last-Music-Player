@@ -1,83 +1,164 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The addons that find and play music for the app, in Settings' centred
-// column: Melometa, then the playback addons in the order they are asked.
+// The addons that find and play music for the app: Melometa, then the
+// playback addons in the order they are asked, and the card that adds one.
 Item {
     id: page
 
-    implicitHeight: column.implicitHeight + 32 + 48
+    readonly property PlaybackAddonModel playbackAddons: App.addons.playbackAddons
+    readonly property bool paused: App.addons.paused
+    readonly property int narrowestPair: 656
 
-    Column {
-        id: column
+    implicitHeight: content.implicitHeight + content.anchors.topMargin + 40
 
-        width: Math.min(page.width - 2 * 40, 820)
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 32
-        spacing: 12
+    Component.onCompleted: App.addons.openPage()
+    Component.onDestruction: App.addons.closePage()
 
-        RowLayout {
-            width: parent.width
-            // The cards start 28px below.
-            height: implicitHeight + 16
+    ColumnLayout {
+        id: content
 
-            AppText {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignTop
-                text: qsTr("Addons")
-                font.family: SettingsStyle.family
-                font.pixelSize: 30
-                font.weight: Font.Bold
-                color: SettingsStyle.title
-                elide: Text.ElideRight
-                Accessible.role: Accessible.Heading
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.topMargin: 32
+        anchors.leftMargin: Theme.contentGutter
+        anchors.rightMargin: Theme.contentGutter + Theme.contentScrollLane
+        spacing: 0
+
+        AppText {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 20
+            text: qsTr("Addons")
+            font: Theme.viewTitle
+            lineHeight: 40
+            lineHeightMode: Text.FixedHeight
+            color: Theme.fg
+            horizontalAlignment: Text.AlignLeft
+            elide: Text.ElideRight
+            Accessible.role: Accessible.Heading
+        }
+
+        AddonsPausedBanner {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 18
+            visible: page.paused
+            title: App.addons.pausedTitle
+            text: App.addons.pausedText
+        }
+
+        MelometaCard {
+            Layout.fillWidth: true
+        }
+
+        AppText {
+            Layout.fillWidth: true
+            Layout.topMargin: 34
+            Layout.bottomMargin: 16
+            visible: cards.visible
+            text: qsTr("Playback")
+            font: Theme.sectionTitle
+            lineHeight: Theme.lineHeightSectionTitle
+            lineHeightMode: Text.FixedHeight
+            color: Theme.fg
+            horizontalAlignment: Text.AlignLeft
+            Accessible.role: Accessible.Heading
+        }
+
+        GridLayout {
+            id: cards
+
+            readonly property int count: addonCards.count
+
+            Layout.fillWidth: true
+            visible: count > 0 || !page.paused
+            columns: page.width - content.anchors.leftMargin - content.anchors.rightMargin >= page.narrowestPair ? 2 : 1
+            columnSpacing: 16
+            rowSpacing: 16
+
+            Repeater {
+                id: addonCards
+
+                model: page.playbackAddons
+
+                AddonCard {
+                    id: card
+
+                    required property int index
+                    required property string addonId
+                    required property string name
+                    required property bool switchedOn
+
+                    Layout.row: Math.floor(index / cards.columns)
+                    Layout.column: index % cards.columns
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 1
+                    title: name
+                    paused: page.paused
+                    checked: switchedOn && !paused
+                    askedFirst: index === 0 && cards.count > 1
+                    onSwitchRequested: value => App.addons.setPlaybackAddonOn(addonId, value)
+                    onRetryRequested: App.addons.retryPlaybackAddon(addonId)
+                    onKeyChangeRequested: addDialog.openForKey(addonId)
+                    onMenuRequested: (button, byKeyboard) => cardMenu.openFor(card.addonId, card.name, card.index, button, byKeyboard)
+                }
             }
 
-            SettingsButton {
-                Layout.alignment: Qt.AlignTop
-                text: qsTr("Add a playback addon")
+            AddAddonCard {
+                readonly property bool besideACard: cards.columns === 2 && cards.count % 2 === 1
+
+                Layout.row: Math.floor(cards.count / cards.columns)
+                Layout.column: cards.count % cards.columns
+                Layout.columnSpan: besideACard ? 1 : cards.columns
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                visible: !page.paused
+                first: cards.count === 0
+                wide: !besideACard
                 onClicked: addDialog.open()
             }
         }
+    }
 
-        AddonCard {
-            width: parent.width
-            title: qsTr("Melometa")
-            iconName: "music-note"
-            description: qsTr("Search and browse music from around the world")
-            pausedText: App.addons.pausedText
-            checked: App.addons.melometaOn
-            onChangeRequested: value => App.addons.setMelometaOn(value)
+    ActionMenu {
+        id: cardMenu
+
+        property string addonId: ""
+        property string addonName: ""
+
+        function openFor(id, name, index, button, byKeyboard) {
+            addonId = id
+            addonName = name
+            menuItems.clear()
+            if (cards.count > 1) {
+                menuItems.addItem("up", qsTr("Move up"), "arrow-up", false, false, index > 0)
+                menuItems.addItem("down", qsTr("Move down"), "arrow-down", false, false, index < cards.count - 1)
+            }
+            menuItems.addItem("key", qsTr("Change key"), "key")
+            menuItems.addItem("remove", qsTr("Remove"), "trash", true, true)
+
+            const below = button.mapToItem(parent, button.width - width, button.height + 4)
+            openAt(below.x, below.y)
+            keyboardActive = byKeyboard
         }
 
-        Repeater {
-            model: App.addons.playbackAddons
-
-            AddonCard {
-                required property int index
-                required property string addonId
-                required property string name
-                required property string address
-                required property bool switchedOn
-
-                width: column.width
-                title: name
-                iconName: "play"
-                description: qsTr("Plays songs · %1").arg(address)
-                pausedText: App.addons.pausedText
-                checked: switchedOn && !paused
-                removable: true
-                canMoveUp: index > 0
-                onChangeRequested: value => App.addons.setPlaybackAddonOn(addonId, value)
-                onMoveUpRequested: App.addons.movePlaybackAddonUp(addonId)
-                onRemoveRequested: {
-                    removeDialog.addonId = addonId
-                    removeDialog.addonName = name
-                    removeDialog.open()
-                }
-            }
+        items: MenuItemListModel {
+            id: menuItems
+        }
+        onTriggered: itemId => {
+            if (itemId === "up")
+                App.addons.movePlaybackAddonUp(addonId)
+            else if (itemId === "down")
+                App.addons.movePlaybackAddonDown(addonId)
+            else if (itemId === "key")
+                addDialog.openForKey(addonId)
+            else
+                removeDialog.openFor(addonId, addonName)
         }
     }
 
@@ -90,6 +171,12 @@ Item {
 
         property string addonId: ""
         property string addonName: ""
+
+        function openFor(id, name) {
+            addonId = id
+            addonName = name
+            open()
+        }
 
         title: qsTr("Remove %1?").arg(addonName)
         description: qsTr("Songs stop playing through it, and its key is deleted from this PC. You can add it again.")

@@ -12,6 +12,8 @@
 #include "core/mode/SourceMode.h"
 #include "core/net/UserMessages.h"
 #include "core/account/AccountServerChoice.h"
+#include "core/addon/AddonStatusCheck.h"
+#include "core/melometa/DailyLists.h"
 #include "ui/addons/AddonsViewModel.h"
 #include "ui/settings/SourceModeViewModel.h"
 
@@ -162,10 +164,12 @@ void SourceModeViewModelTest::theCardInUseTurnsOffWhereAddonsAreOffered()
 void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
 {
     start(true);
-    lmp::ui::AddonsViewModel addons(m_fixture->modes, m_fixture->addons);
+    lmp::core::addon::AddonStatusCheck status({m_fixture->addons, m_fixture->addonClient});
+    lmp::core::melometa::DailyListsStore dailyLists{QString()};
+    lmp::ui::AddonsViewModel addons({m_fixture->modes, m_fixture->addons, status, dailyLists});
     QVERIFY(addons.paused());
     QVERIFY(!addons.melometaOn());
-    QCOMPARE(addons.pausedText(), QStringLiteral("Paused while Offline is in use"));
+    QCOMPARE(addons.pausedTitle(), QStringLiteral("Paused while Offline is in use"));
     addons.setMelometaOn(false);
 
     // The switch did nothing while paused.
@@ -178,9 +182,10 @@ void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
 
     QVERIFY(signIn(QStringLiteral("owner-a")));
     QVERIFY(!addons.melometaOn());
-    QCOMPARE(addons.pausedText(), QStringLiteral("Paused while your account is in use"));
+    QCOMPARE(addons.pausedTitle(), QStringLiteral("Paused while you're signed in"));
     m_model->signOut();
     QTRY_VERIFY(addons.melometaOn());
+    QCOMPARE(addons.pausedTitle(), QString());
     QCOMPARE(addons.pausedText(), QString());
 }
 
