@@ -159,7 +159,9 @@ void ListsDownload::fetchMissing()
     }
     for (const Wanted& wanted : wantedFiles()) {
         const bool here = m_installed.value(wanted.path) == wanted.file.sha256;
-        if (!here && !m_active.contains(wanted.path) && !m_failed.contains(wanted.path)) {
+        // The song list comes last: checking it would keep Home waiting.
+        const bool mustWait = wanted.path == m_deps.paths.songList && !m_active.isEmpty();
+        if (!here && !mustWait && !m_active.contains(wanted.path) && !m_failed.contains(wanted.path)) {
             fetch(wanted);
         }
     }
@@ -232,6 +234,7 @@ void ListsDownload::onFileFailed(const Wanted& wanted, const Failure& failure)
         retryLater();
     }
     m_failed.insert(wanted.path);
+    fetchMissing();
     announceHomeLists();
     finishWaiting();
 }
