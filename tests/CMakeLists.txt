@@ -362,6 +362,10 @@ lmp_add_test(tst_provider_client
     SOURCES core/tst_provider_client.cpp core/FakeHttpTransport.h
     LIBS lmp_core)
 
+lmp_add_test(tst_paced_transport
+    SOURCES core/tst_paced_transport.cpp core/FakeHttpTransport.h core/FakePlaybackClock.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_capabilities
     SOURCES core/tst_capabilities.cpp
     LIBS lmp_core)
