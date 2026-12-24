@@ -136,6 +136,9 @@ inline constexpr QLatin1StringView AccountArtistsView{"AccountArtistsView"};
 inline constexpr QLatin1StringView SourceChoiceSeen{"SourceChoiceSeen"};
 // bool, default false. The one-time move of the old home history into the database.
 inline constexpr QLatin1StringView LegacyHomeHistoryMigrated{"LegacyHomeHistoryMigrated"};
+// string, default "" (as Windows). The language of the app's own texts, a code
+// of language::appLanguages. Added by this version.
+inline constexpr QLatin1StringView AppLanguage{"AppLanguage"};
 // string (JSON), default "". The account server the user chose by address
 // (account::serializeAccountServer); empty for the service built into the app.
 inline constexpr QLatin1StringView AccountServer{"AccountServer"};

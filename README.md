@@ -121,6 +121,18 @@ cmake/private-config.local.cmake
 
 The account service addresses must be origins only (`https://host`, no path). Sign-in uses the system browser with PKCE and a one-time local callback; the session is kept in Windows Credential Manager.
 
+### Translations
+
+The app speaks English, Spanish, Hindi, Arabic and Brazilian Portuguese. English is written in the code, the others are the `.ts` files in `translations/`, which the build turns into resources with the Qt kit's `lrelease` (part of a stock kit, and of the `qttools` module above). After adding or changing a text in the code, collect it into the files, fill in its translations and build. Existing translations are changed in the `.ts` files, with Qt Linguist or a text editor:
+
+```powershell
+.\tools\update-translations.ps1                             # lists the texts without a translation
+.\tools\update-translations.ps1 -MissingTo new-texts.json   # writes them to a file to fill in
+.\tools\update-translations.ps1 -Import new-texts.json      # reads the translations back
+```
+
+A text without a translation shows in English; the tests list those, and fail when a translation lost a placeholder such as `%1`.
+
 ### Packaging
 
 ```powershell
@@ -147,6 +159,7 @@ src/platform/    Small interfaces to the operating system, with the Windows impl
                  src/platform/windows/ (audio, media controls, tray, credentials, DNS-SD).
 src/ui/          View models for each screen (C++) and the QML in src/ui/qml/.
 src/app/         Start-up: builds every service and connects them (CompositionRoot).
+translations/    The app's texts in each language.
 tests/           Tests for core, platform and ui, with shared fakes.
 tools/           Build, run, test, package and check scripts.
 installer/       Inno Setup script.
