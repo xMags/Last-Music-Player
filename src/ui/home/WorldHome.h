@@ -25,8 +25,8 @@ class HomeCountry;
 namespace lmp::ui {
 
 // The part of Home that Melometa's daily lists fill: new releases, popular
-// artists and top songs, of the world or of one country, and the genres. Empty until the lists are
-// read, and while there are none.
+// artists and top songs, of the world or of one country, and the genres.
+// Empty until the lists are read, and while there are none.
 //
 // GUI thread only.
 class WorldHome final : public QObject {
@@ -40,7 +40,8 @@ public:
     WorldHome(core::melometa::DailyListsStore& lists, core::melometa::HomeCountry& country,
               core::TrackActions& actions, QObject* parent = nullptr);
 
-    // Reads the lists when they are new; changed() follows.
+    // Reads the lists when they are new, and finds out which country's to
+    // show; changed() follows.
     void load();
     // Forgets everything (another music source).
     void reset();
@@ -57,11 +58,15 @@ signals:
     void changed();
 
 private:
+    void readLists();
     void show(const core::melometa::DailyLists& lists);
 
     core::melometa::DailyListsStore& m_lists;
+    core::melometa::HomeCountry& m_wantedCountry;
     core::TrackActions& m_actions;
     std::uint64_t m_request = 0;
+    // Between load() and reset(): Home is Melometa's.
+    bool m_active = false;
     QString m_newReleasesTitle;
     QString m_popularArtistsTitle;
     QString m_topSongsTitle;

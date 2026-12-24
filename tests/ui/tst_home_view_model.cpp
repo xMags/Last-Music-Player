@@ -497,8 +497,8 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     QVERIFY(countryFile.open(QIODevice::WriteOnly));
     countryFile.write(lmp::test::countryListsJson());
     countryFile.close();
-    // A PC set to a country without lists shows the world's.
-    lmp::core::melometa::HomeCountry country(m_player->settings, QStringLiteral("AQ"));
+    lmp::test::FakeHttpTransport network;
+    lmp::core::melometa::HomeCountry country(m_player->settings, network);
     lmp::core::melometa::DailyListsStore lists(path, [&country] { return country.wanted(); });
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Melometa));
     HomeViewModel home({.library = *m_queries,
@@ -522,21 +522,26 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     QCOMPARE(home.worldSongs()->count(), 5);
 
     // Another country, remembered; its missing section goes.
-    QCOMPARE(home.worldCountry()->label(), QStringLiteral("Worldwide"));
-    QCOMPARE(home.worldCountry()->choices().size(), 3);
+    QCOMPARE(home.worldCountry()->label(), QStringLiteral("Automatic (Worldwide)"));
+    QCOMPARE(home.worldCountry()->choices().size(), 4);
     home.worldCountry()->setSearch(QStringLiteral("ind"));
     QCOMPARE(home.worldCountry()->choices().size(), 1);
     home.worldCountry()->choose(QStringLiteral("in"));
     QTRY_COMPARE(home.worldSongs()->count(), 1);
-    QCOMPARE(home.worldCountry()->label(), QStringLiteral("Music from: India"));
+    QCOMPARE(home.worldCountry()->label(), QStringLiteral("India"));
     QCOMPARE(home.sections()->count(), 3);
     QCOMPARE(country.wanted(), QStringLiteral("in"));
 
-    // The whole world is a choice too, not a return to the PC's country.
-    home.worldCountry()->choose(QString());
+    home.worldCountry()->choose(lmp::core::melometa::HomeCountry::Worldwide);
     QTRY_COMPARE(home.worldSongs()->count(), 5);
-    QCOMPARE(country.wanted(), QString());
-    QCOMPARE(lmp::core::melometa::HomeCountry(m_player->settings, QStringLiteral("IN")).wanted(), QString());
+    QCOMPARE(home.worldCountry()->label(), QStringLiteral("Worldwide"));
+
+    // Automatic follows the connection's country once it is known.
+    home.worldCountry()->choose(lmp::core::melometa::HomeCountry::Automatic);
+    QVERIFY(network.answer(QStringLiteral("/cdn-cgi/trace"),
+                           lmp::core::net::HttpResponse{.status = 200, .headers = {}, .body = "loc=IN\n"}));
+    QTRY_COMPARE(home.worldSongs()->count(), 1);
+    QCOMPARE(home.worldCountry()->label(), QStringLiteral("Automatic (India)"));
 
     home.openGenre(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("genre-hip-hop"));

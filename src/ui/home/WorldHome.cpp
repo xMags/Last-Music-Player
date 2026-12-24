@@ -1,6 +1,7 @@
 #include "ui/home/WorldHome.h"
 
 #include "core/library/TrackActions.h"
+#include "core/melometa/HomeCountry.h"
 #include "ui/search/CategoryColors.h"
 
 #include <algorithm>
@@ -29,6 +30,7 @@ WorldHome::WorldHome(core::melometa::DailyListsStore& lists, core::melometa::Hom
                      core::TrackActions& actions, QObject* parent)
     : QObject(parent)
     , m_lists(lists)
+    , m_wantedCountry(country)
     , m_actions(actions)
     , m_newReleases(this)
     , m_popularArtists(this)
@@ -36,10 +38,21 @@ WorldHome::WorldHome(core::melometa::DailyListsStore& lists, core::melometa::Hom
     , m_genres(this)
     , m_country(country, this)
 {
-    connect(&m_country, &WorldCountryPicker::chosen, this, &WorldHome::load);
+    connect(&m_wantedCountry, &core::melometa::HomeCountry::changed, this, [this]() {
+        if (m_active) {
+            load();
+        }
+    });
 }
 
 void WorldHome::load()
+{
+    m_active = true;
+    readLists();
+    m_wantedCountry.locate();
+}
+
+void WorldHome::readLists()
 {
     const std::uint64_t request = ++m_request;
     m_lists.load().then(this, [this, request](const core::Result<DailyLists>& lists) {
@@ -51,6 +64,7 @@ void WorldHome::load()
 
 void WorldHome::reset()
 {
+    m_active = false;
     ++m_request;
     show({});
 }
