@@ -183,6 +183,7 @@ Column {
                     }
 
                     HeroButton {
+                        visible: App.home.heroHasRadio
                         kind: HeroButton.Radio
                         iconName: "radio"
                         text: qsTr("Radio")
