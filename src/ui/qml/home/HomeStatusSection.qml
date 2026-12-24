@@ -23,6 +23,7 @@ Column {
             spacing: 14
 
             Skeleton {
+                anchors.left: parent.left
                 width: 180
                 height: 20
                 strong: true
@@ -38,6 +39,7 @@ Column {
     // homeNotice: a quiet card with an alert, the message and a "Try again"
     // pill (styles.css 2925-2953).
     Rectangle {
+        anchors.left: parent.left
         visible: !App.home.catalogSkeleton && App.home.catalogError !== ""
         width: Math.min(640, status.width)
         implicitHeight: noticeRow.implicitHeight + 2 * 14
@@ -78,6 +80,7 @@ Column {
     // .home-refresh-status: cached charts, 11px tertiary, with an inline
     // Refresh.
     Row {
+        anchors.left: parent.left
         visible: !App.home.catalogSkeleton && App.home.catalogError === "" && App.home.catalogCached
         topPadding: 7
         spacing: 0

@@ -17,6 +17,7 @@ Item {
     AppText {
         id: tierText
 
+        anchors.left: parent.left
         y: 20
         text: label.text
         font: Theme.homeLabel
@@ -24,9 +25,9 @@ Item {
     }
 
     Rectangle {
-        x: tierText.width + 14
+        anchors.right: parent.right
         anchors.verticalCenter: tierText.verticalCenter
-        width: label.width - x
+        width: label.width - tierText.width - 14
         height: 1
         color: Theme.stroke
     }
