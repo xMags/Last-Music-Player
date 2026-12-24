@@ -27,7 +27,7 @@ GlassSurface {
     Row {
         id: brand
 
-        x: sidebar.collapsed ? (sidebar.width - width) / 2 : 16
+        x: sidebar.collapsed ? (sidebar.width - width) / 2 : Direction.place(16, width, sidebar.width)
         height: 56
         spacing: 10
 
@@ -106,7 +106,8 @@ GlassSurface {
                 visible: !sidebar.collapsed
 
                 AppText {
-                    x: 4
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
                     y: 32 - 2
                     text: qsTr("Playlists")
                     font: Theme.sidebarSectionLabel
@@ -121,7 +122,8 @@ GlassSurface {
                 T.AbstractButton {
                     id: addPlaylist
 
-                    x: parent.width - width - 4
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
                     y: 32 - 2 + (16 - height) / 2
                     implicitWidth: 14 + 2 * 2
                     implicitHeight: 14 + 2 * 2

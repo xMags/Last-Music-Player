@@ -39,7 +39,7 @@ T.AbstractButton {
             // Placed, not anchored: an anchor set to undefined leaves the row
             // where the centring put it, so rows laid out while the sidebar
             // was collapsed kept an offset.
-            x: control.collapsed ? (parent.width - width) / 2 : 0
+            x: control.collapsed ? (parent.width - width) / 2 : Direction.place(0, width, parent.width)
             anchors.verticalCenter: parent.verticalCenter
             spacing: control.collapsed ? 0 : control.gap
 

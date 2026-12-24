@@ -37,6 +37,7 @@ T.AbstractButton {
         Row {
             anchors.verticalCenter: parent.verticalCenter
             anchors.horizontalCenter: control.collapsed ? parent.horizontalCenter : undefined
+            anchors.left: Direction.mirrored && !control.collapsed ? parent.left : undefined
             spacing: 12
 
             Rectangle {
@@ -98,6 +99,7 @@ T.AbstractButton {
                 }
 
                 AppText {
+                    anchors.left: parent.left
                     topPadding: 2
                     visible: control.plan !== ""
                     text: control.plan
@@ -113,7 +115,7 @@ T.AbstractButton {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: !control.collapsed
-            text: "›"
+            text: Direction.arrowed("›")
             font: Theme.profileDots
             color: Theme.fgTertiary
         }

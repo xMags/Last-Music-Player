@@ -13,7 +13,8 @@ Item {
     AppText {
         id: heading
 
-        x: 32
+        anchors.left: parent.left
+        anchors.leftMargin: 32
         y: 32
         text: page.title
         font: Theme.sectionTitle

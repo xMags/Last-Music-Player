@@ -102,6 +102,11 @@ Item {
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
+        // The light falls from the side the page starts on.
+        transform: Scale {
+            origin.x: panel.width / 2
+            xScale: Direction.mirrored ? -1 : 1
+        }
 
         // linear-gradient(135deg, panel-grad-1, panel-grad-2): the gradient
         // line runs corner to corner through the centre, (w + h) / sqrt(2) long.
