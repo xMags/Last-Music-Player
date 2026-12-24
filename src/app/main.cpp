@@ -1,4 +1,7 @@
+#include <QByteArray>
 #include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDir>
 #include <QFont>
 #include <QGuiApplication>
 #include <QObject>
@@ -26,10 +29,13 @@ int main(int argc, char* argv[])
     // Claimed before any service exists: a second copy must not open the
     // database (which resets its account context), the download list or the
     // settings of the copy that is already running. Held until exit.
-    // A developer run on another data folder shares nothing with that copy.
+    // Developer runs share nothing with that copy, nor with each other when
+    // their data folders differ.
     QString instanceName = lmp::core::AppIdentity::singleInstanceMutexName();
     if (lmp::core::AppPaths::developerDataRoot()) {
-        instanceName += QStringLiteral(".Developer");
+        const QString dataFolder = QDir(lmp::core::AppPaths::forCurrentUser().root()).absolutePath().toLower();
+        const QByteArray folderId = QCryptographicHash::hash(dataFolder.toUtf8(), QCryptographicHash::Sha256).toHex();
+        instanceName += QStringLiteral(".Developer.") + QString::fromLatin1(folderId);
     }
     lmp::platform::windows::WindowsSingleInstance singleInstance(instanceName,
                                                                  lmp::core::AppIdentity::displayName());
