@@ -1,0 +1,61 @@
+#pragma once
+
+#include "core/melometa/MelometaClient.h"
+#include "core/melometa/MelometaPages.h"
+#include "core/melometa/MelometaSearch.h"
+#include "core/melometa/PacedTransport.h"
+#include "core/melometa/SongListStore.h"
+#include "core/melometa/StoredAnswers.h"
+#include "core/net/IHttpTransport.h"
+
+#include <QByteArray>
+#include <QString>
+#include <QStringList>
+
+namespace lmp::core {
+class PlaybackClock;
+}
+
+namespace lmp::core::melometa {
+
+// Everything the Melometa music source is made of, put together: the song
+// list on this PC, and a queue and stored answers for each free service.
+//
+// GUI thread only. The transport and the clock outlive it.
+class MelometaSource {
+public:
+    struct Dependencies {
+        net::IHttpTransport& transport;
+        PlaybackClock& clock;
+        // Names the app to the services.
+        QByteArray userAgent;
+        QString songListFile;
+        QString answersFolder;
+        // Wikipedia languages, best first.
+        QStringList languages;
+    };
+
+    explicit MelometaSource(const Dependencies& dependencies);
+
+    [[nodiscard]] SongListStore& songList() { return m_list; }
+    [[nodiscard]] MelometaSearch& search() { return m_search; }
+    [[nodiscard]] MelometaPages& pages() { return m_pages; }
+
+private:
+    PacedTransport m_musicBrainz;
+    PacedTransport m_listenBrainz;
+    PacedTransport m_wikimedia;
+    StoredAnswers m_storedMusicBrainz;
+    StoredAnswers m_storedListenBrainz;
+    StoredAnswers m_storedWikimedia;
+    MelometaClient m_client;
+    SongListStore m_list;
+    MelometaSearch m_search;
+    MelometaPages m_pages;
+};
+
+// The Wikipedia languages for a system language ("pt_BR"): its own, then
+// English.
+[[nodiscard]] QStringList wikipediaLanguages(const QString& localeName);
+
+} // namespace lmp::core::melometa
