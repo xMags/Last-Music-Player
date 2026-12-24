@@ -6,11 +6,13 @@
 #include "ui/home/CountryCardModel.h"
 #include "ui/tracks/TrackListModel.h"
 
+#include <QFuture>
 #include <QObject>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
 #include <cstdint>
+#include <functional>
 
 namespace lmp::core {
 class PlayerController;
@@ -53,6 +55,9 @@ public:
         core::PlayerController& player;
         TrackMenuController& trackMenu;
         Navigator& navigator;
+        // Brings a country's lists to this PC (ListsDownload::fetchCountry);
+        // may be empty.
+        std::function<QFuture<void>(const QString& code)> fetchCountry = {};
     };
 
     // Everything in `parts` outlives this.
@@ -64,6 +69,9 @@ public:
     [[nodiscard]] TrackListModel* topSongs() { return &m_topSongs; }
     [[nodiscard]] CatalogCardModel* newReleases() { return &m_newReleases; }
     [[nodiscard]] QString error() const { return m_error; }
+
+    // The lists were replaced: the open page reads them again.
+    void refresh();
 
     Q_INVOKABLE void openCountry(int row);
     // An artist or a release of the open country.
@@ -81,10 +89,14 @@ signals:
 
 private:
     using Lists = core::Result<core::melometa::DailyLists>;
+    // What a country without lists on this PC means.
+    enum class Missing { IsAnError, IsToCome };
 
     void followNavigator();
     void readCountries();
     void readCountry(const QString& code);
+    // Shows the country as it is on this PC.
+    void showStoredCountry(const QString& country, Missing missing);
     void showCountries(const core::melometa::DailyLists& lists);
     // An empty one clears the page.
     void showCountry(const core::melometa::DailyLists& lists);
@@ -97,6 +109,7 @@ private:
     core::PlayerController& m_player;
     TrackMenuController& m_trackMenu;
     Navigator& m_navigator;
+    const std::function<QFuture<void>(const QString& code)> m_fetchCountry;
     // Answers for a page since left are dropped.
     std::uint64_t m_request = 0;
     QString m_code;

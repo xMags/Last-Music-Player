@@ -1,4 +1,5 @@
 #include <QObject>
+#include <QPromise>
 #include <QSignalSpy>
 #include <QString>
 #include <QTest>
@@ -68,6 +69,7 @@ private slots:
     void melometaShowsTheWorldsMusic();
     void everyCountryHasAPage();
     void playbackAddonsBringTheirRows();
+    void aCountrysPageWaitsForItsLists();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& genre);
@@ -538,6 +540,40 @@ void HomeViewModelTest::everyCountryHasAPage()
     QTRY_COMPARE(world.topSongs()->count(), 5);
     QCOMPARE(world.countryName(), QStringLiteral("Worldwide"));
     QVERIFY(world.error().isEmpty());
+}
+
+void HomeViewModelTest::aCountrysPageWaitsForItsLists()
+{
+    const QTemporaryDir folder;
+    const auto write = [&folder](const QString& name, const QByteArray& content) {
+        QFile file(folder.filePath(name));
+        return file.open(QIODevice::WriteOnly) && file.write(content) == content.size();
+    };
+    QVERIFY(write(QStringLiteral("daily.json"), lmp::test::dailyListsJson()));
+    lmp::core::melometa::DailyListsStore lists(folder.filePath(QStringLiteral("daily.json")));
+    QPromise<void> fetched;
+    fetched.start();
+    lmp::ui::WorldPagesViewModel world({.lists = lists,
+                                        .actions = *m_actions,
+                                        .player = *m_controller,
+                                        .trackMenu = *m_menu,
+                                        .navigator = *m_navigator,
+                                        .fetchCountry = [&fetched](const QString&) { return fetched.future(); }});
+
+    // No complaint while they are on their way.
+    m_navigator->push(lmp::ui::catalog_routes::routeForCountry(QStringLiteral("in")));
+    QTest::qWait(100);
+    QVERIFY(world.error().isEmpty());
+    QCOMPARE(world.topSongs()->count(), 0);
+
+    QVERIFY(write(QStringLiteral("daily-in.json"), lmp::test::countryListsJson()));
+    fetched.finish();
+    QTRY_COMPARE(world.topSongs()->count(), 1);
+    QVERIFY(world.error().isEmpty());
+
+    // They came to nothing.
+    m_navigator->push(lmp::ui::catalog_routes::routeForCountry(QStringLiteral("br")));
+    QTRY_VERIFY(!world.error().isEmpty());
 }
 
 void HomeViewModelTest::melometaShowsTheWorldsMusic()
