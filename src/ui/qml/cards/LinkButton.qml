@@ -23,7 +23,7 @@ T.AbstractButton {
     contentItem: AppText {
         id: label
 
-        text: link.text
+        text: Direction.arrowed(link.text)
         font: link.labelFont
         color: link.labelColor
     }

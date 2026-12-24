@@ -108,7 +108,8 @@ Column {
                     const page = width * 0.85
                     const first = originX - leftMargin
                     const last = originX + contentWidth + rightMargin - width
-                    const target = Math.max(first, Math.min(contentX + direction * page, last))
+                    const step = Direction.mirrored ? -direction * page : direction * page
+                    const target = Math.max(first, Math.min(contentX + step, last))
                     glide.enabled = !Motion.reduced
                     contentX = target
                     glide.enabled = false
@@ -117,21 +118,21 @@ Column {
         }
 
         ShelfArrow {
-            Accessible.name: qsTr("Scroll left")
-            x: -10
+            Accessible.name: Direction.mirrored ? qsTr("Scroll right") : qsTr("Scroll left")
+            x: Direction.place(-10, width, viewport.width)
             y: shelf.cardWidth / 2 - height / 2
             iconName: "chevron"
             pointsBack: true
-            shown: hover.hovered && !row.atXBeginning
+            shown: hover.hovered && !(Direction.mirrored ? row.atXEnd : row.atXBeginning)
             onClicked: row.scrollPage(-1)
         }
 
         ShelfArrow {
-            Accessible.name: qsTr("Scroll right")
-            x: viewport.width - width + 10
+            Accessible.name: Direction.mirrored ? qsTr("Scroll left") : qsTr("Scroll right")
+            x: Direction.place(viewport.width - width + 10, width, viewport.width)
             y: shelf.cardWidth / 2 - height / 2
             iconName: "chevron"
-            shown: hover.hovered && !row.atXEnd
+            shown: hover.hovered && !(Direction.mirrored ? row.atXBeginning : row.atXEnd)
             onClicked: row.scrollPage(1)
         }
     }

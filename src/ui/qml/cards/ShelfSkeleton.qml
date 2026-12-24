@@ -39,6 +39,7 @@ Item {
                 // Title 14 px under the cover, the subtitle 9 px under it.
                 Skeleton {
                     visible: root.cardHeight > root.cardWidth
+                    anchors.left: parent.left
                     y: root.cardWidth + 14
                     width: root.cardWidth * 0.76
                     height: 12
@@ -48,6 +49,7 @@ Item {
 
                 Skeleton {
                     visible: root.cardHeight > root.cardWidth
+                    anchors.left: parent.left
                     y: root.cardWidth + 14 + 12 + 9
                     width: root.cardWidth * 0.52
                     height: 10
