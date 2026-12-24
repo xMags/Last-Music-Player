@@ -46,6 +46,7 @@ MelometaSource::MelometaSource(const Dependencies& dependencies)
     , m_dailyLists(dependencies.dailyListsFile, dependencies.homeCountry)
     , m_search(m_list, m_client)
     , m_pages(m_list, m_client, dependencies.languages)
+    , m_similarSongs(m_list, m_client)
 {
 }
 

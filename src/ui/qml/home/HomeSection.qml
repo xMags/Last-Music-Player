@@ -69,7 +69,9 @@ Column {
             : section.kind === "catalog" ? catalogSection
             : section.kind === "charts" ? chartsSection
             : section.kind === "songList" ? worldSongsSection
+            : section.kind === "countries" ? worldCountriesSection
             : section.kind === "genres" ? worldGenresSection
+            : section.kind === "decades" ? worldDecadesSection
             : section.kind === "status" ? statusSection
             : section.kind === "welcome" ? welcomeSection
             : songsSection
@@ -151,38 +153,21 @@ Column {
         id: catalogSection
 
         Column {
-            Shelf {
+            CatalogShelf {
                 width: section.width
                 title: section.title
                 linkText: section.link ? qsTr("See all ›") : ""
-                model: App.home.catalogShelf(section.key)
+                cards: App.home.catalogShelf(section.key)
                 cardsBuilt: section.cardsBuilt
-                skeletonRound: App.home.catalogShelf(section.key)?.leadsWithRound ?? false
-                // Every Home card below the hero is 184px (views.css 2779-2786).
-                cardWidth: 184
                 onLinkClicked: App.home.seeAll(section.key)
-
-                delegate: Card {
-                    id: catalogCard
-
-                    required property int index
-                    required title
-                    required subtitle
-                    required artworkUrl
-                    required artworkId
-                    required round
-
-                    width: 184
-                    hasMenu: true
-                    onClicked: App.home.playCatalogCard(section.key, catalogCard.index)
-                    // The card's menu (openCatalogItemMenu); a song's is the song menu.
-                    onMenuRequested: (at, fromKeyboard) => {
-                        if (!App.catalogItemMenu.prepare(App.home.catalogShelf(section.key), catalogCard.index))
-                            return
-                        const place = catalogCard.mapToItem(section.page, at.x, at.y)
-                        section.itemMenu.openAt(place.x, place.y)
-                        section.itemMenu.keyboardActive = fromKeyboard
-                    }
+                onCardClicked: index => App.home.playCatalogCard(section.key, index)
+                // The card's menu (openCatalogItemMenu); a song's is the song menu.
+                onCardMenuRequested: (index, card, at, fromKeyboard) => {
+                    if (!App.catalogItemMenu.prepare(App.home.catalogShelf(section.key), index))
+                        return
+                    const place = card.mapToItem(section.page, at.x, at.y)
+                    section.itemMenu.openAt(place.x, place.y)
+                    section.itemMenu.keyboardActive = fromKeyboard
                 }
             }
 
@@ -195,18 +180,84 @@ Column {
 
         WorldTopSongs {
             width: section.width
-            sectionKey: section.key
+            bottomPadding: 32
             title: section.title
-            menus: section.menus
+            songs: App.home.worldSongs
+            onAllRequested: App.home.seeAll(section.key)
+            onSongClicked: index => App.home.playSong(section.key, index)
+            onLikeRequested: index => App.home.likeSong(section.key, index)
+            onSongMenuRequested: (index, row, at, fromKeyboard) => {
+                App.home.prepareSongMenu(section.key, index)
+                section.menus.open(row, at.x, at.y, fromKeyboard)
+            }
+        }
+    }
+
+    Component {
+        id: worldCountriesSection
+
+        TileSection {
+            id: countries
+
+            width: section.width
+            bottomPadding: 32
+            title: section.title
+            linkText: qsTr("See all ›")
+            model: App.home.worldCountries
+            onLinkClicked: App.home.seeAll(section.key)
+
+            delegate: CountryCard {
+                id: country
+
+                required property int index
+
+                width: countries.tileWidth
+                onClicked: App.home.openCountry(country.index)
+            }
         }
     }
 
     Component {
         id: worldGenresSection
 
-        WorldGenres {
+        TileSection {
+            id: genres
+
             width: section.width
+            bottomPadding: 32
             title: section.title
+            model: App.home.worldGenres
+
+            delegate: CategoryTile {
+                id: genre
+
+                required property int index
+
+                width: genres.tileWidth
+                onClicked: App.home.openGenre(genre.index)
+            }
+        }
+    }
+
+    Component {
+        id: worldDecadesSection
+
+        TileSection {
+            id: decades
+
+            width: section.width
+            bottomPadding: 32
+            title: section.title
+            model: App.home.worldDecades
+
+            delegate: DecadeTile {
+                id: decade
+
+                required property int index
+
+                width: decades.tileWidth
+                onClicked: App.home.openDecade(decade.index)
+            }
         }
     }
 

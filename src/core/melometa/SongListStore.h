@@ -6,6 +6,7 @@
 #include <QFuture>
 #include <QList>
 #include <QString>
+#include <QStringList>
 #include <QThreadPool>
 
 #include <optional>
@@ -41,6 +42,9 @@ public:
     [[nodiscard]] QFuture<ListFindings> find(const QString& query);
     // The artist's most listened-to songs, best known first.
     [[nodiscard]] QFuture<QList<ListedSong>> songsBy(const QString& artistId, std::size_t limit);
+    // The most listened-to song of each of these artists, in their order;
+    // artists without one are left out.
+    [[nodiscard]] QFuture<QList<ListedSong>> bestSongs(const QStringList& artistIds);
     // Reads the file ahead of the first search.
     void warmUp();
     // Frees the list; the next use reads it again.

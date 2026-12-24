@@ -1,0 +1,110 @@
+#pragma once
+
+#include "core/async/Result.h"
+#include "core/melometa/DailyLists.h"
+#include "ui/catalog/CatalogCardModel.h"
+#include "ui/home/CountryCardModel.h"
+#include "ui/tracks/TrackListModel.h"
+
+#include <QObject>
+#include <QString>
+#include <QtQml/qqmlregistration.h>
+
+#include <cstdint>
+
+namespace lmp::core {
+class PlayerController;
+class TrackActions;
+} // namespace lmp::core
+
+namespace lmp::ui {
+
+class Navigator;
+class TrackMenuController;
+
+// Melometa's pages behind Home's countries (App.world): "Around the world"
+// with every country, and one country's artists, songs and new releases.
+// Follows the navigator; a page returned to shows what it held at once.
+//
+// GUI thread only.
+class WorldPagesViewModel final : public QObject {
+    Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Provided by App.world")
+
+    // The whole world, then the countries by name.
+    Q_PROPERTY(lmp::ui::CountryCardModel* countries READ countries CONSTANT FINAL)
+    // The open country.
+    Q_PROPERTY(QString countryName READ countryName NOTIFY changed FINAL)
+    Q_PROPERTY(lmp::ui::CatalogCardModel* popularArtists READ popularArtists CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::TrackListModel* topSongs READ topSongs CONSTANT FINAL)
+    // Empty for a country without any.
+    Q_PROPERTY(lmp::ui::CatalogCardModel* newReleases READ newReleases CONSTANT FINAL)
+    // Why the page has nothing to show; empty otherwise.
+    Q_PROPERTY(QString error READ error NOTIFY changed FINAL)
+
+public:
+    static constexpr int CardLimit = 20;
+    static constexpr int TopSongLimit = 5;
+
+    struct Parts {
+        core::melometa::DailyListsStore& lists;
+        core::TrackActions& actions;
+        core::PlayerController& player;
+        TrackMenuController& trackMenu;
+        Navigator& navigator;
+    };
+
+    // Everything in `parts` outlives this.
+    explicit WorldPagesViewModel(const Parts& parts, QObject* parent = nullptr);
+
+    [[nodiscard]] CountryCardModel* countries() { return &m_countries; }
+    [[nodiscard]] QString countryName() const;
+    [[nodiscard]] CatalogCardModel* popularArtists() { return &m_popularArtists; }
+    [[nodiscard]] TrackListModel* topSongs() { return &m_topSongs; }
+    [[nodiscard]] CatalogCardModel* newReleases() { return &m_newReleases; }
+    [[nodiscard]] QString error() const { return m_error; }
+
+    Q_INVOKABLE void openCountry(int row);
+    // An artist or a release of the open country.
+    Q_INVOKABLE void openCard(lmp::ui::CatalogCardModel* cards, int row);
+    Q_INVOKABLE void playSong(int row);
+    Q_INVOKABLE void likeSong(int row);
+    Q_INVOKABLE void prepareSongMenu(int row);
+    // One of the open country's lists in full.
+    Q_INVOKABLE void seeAllArtists();
+    Q_INVOKABLE void seeAllSongs();
+    Q_INVOKABLE void seeAllReleases();
+
+signals:
+    void changed();
+
+private:
+    using Lists = core::Result<core::melometa::DailyLists>;
+
+    void followNavigator();
+    void readCountries();
+    void readCountry(const QString& code);
+    void showCountries(const core::melometa::DailyLists& lists);
+    // An empty one clears the page.
+    void showCountry(const core::melometa::DailyLists& lists);
+    void setError(const QString& error);
+    void followPlayer();
+    void seeAll(const QString& shelf);
+
+    core::melometa::DailyListsStore& m_lists;
+    core::TrackActions& m_actions;
+    core::PlayerController& m_player;
+    TrackMenuController& m_trackMenu;
+    Navigator& m_navigator;
+    // Answers for a page since left are dropped.
+    std::uint64_t m_request = 0;
+    QString m_code;
+    QString m_error;
+    CountryCardModel m_countries;
+    CatalogCardModel m_popularArtists;
+    TrackListModel m_topSongs;
+    CatalogCardModel m_newReleases;
+};
+
+} // namespace lmp::ui

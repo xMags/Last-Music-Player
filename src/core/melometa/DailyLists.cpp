@@ -15,6 +15,7 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QRegularExpression>
+#include <QSet>
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <utility>
@@ -28,7 +29,8 @@ namespace values = catalog::catalog_values;
 constexpr int kFormat = 1;
 // More than Home or a "See all" page has use for.
 constexpr qsizetype kLongestList = 200;
-constexpr qsizetype kMostGenres = 24;
+constexpr qsizetype kMostGroups = 24;
+constexpr qsizetype kLeadingArtists = 3;
 
 [[nodiscard]] QString idIn(const QJsonObject& object, const char* key)
 {
@@ -112,49 +114,68 @@ using ReadItem = std::optional<catalog::CatalogItem> (*)(const QJsonObject&);
     return shelf;
 }
 
-[[nodiscard]] QList<catalog::Shelf> genresOf(const QJsonValue& entries)
+// Song lists with names of their own: the genres and the decades.
+[[nodiscard]] QList<catalog::Shelf> songGroupsOf(const QString& idPrefix, const QJsonValue& entries)
 {
-    QList<catalog::Shelf> genres;
+    QList<catalog::Shelf> groups;
     for (const QJsonValue& entry : entries.toArray()) {
         const QJsonObject object = entry.toObject();
         const QString id = values::text(object, "id");
         const QString name = values::text(object, "name");
-        if (id.isEmpty() || name.isEmpty() || genres.size() >= kMostGenres) {
+        if (id.isEmpty() || name.isEmpty() || groups.size() >= kMostGroups) {
             continue;
         }
-        catalog::Shelf genre = shelfOf(QStringLiteral("genre-") + id, name, catalog::ResourceType::Song,
+        catalog::Shelf group = shelfOf(idPrefix + id, name, catalog::ResourceType::Song,
                                        object.value(QLatin1StringView("songs")), songIn);
-        if (!genre.items.isEmpty()) {
-            genres.append(std::move(genre));
+        if (!group.items.isEmpty()) {
+            groups.append(std::move(group));
         }
     }
-    return genres;
+    return groups;
 }
 
-[[nodiscard]] QStringList countriesOf(const QJsonValue& entries)
+[[nodiscard]] QList<DailyLists::Country> countriesOf(const QJsonValue& entries)
 {
-    QStringList countries;
+    QList<DailyLists::Country> countries;
+    QSet<QString> known;
     for (const QJsonValue& entry : entries.toArray()) {
-        const QString code = entry.toString();
-        if (isCountryCode(code) && !countries.contains(code)) {
-            countries.append(code);
+        const QJsonObject object = entry.toObject();
+        const QString code = values::text(object, "code");
+        // Only real codes: they become file names.
+        if (!isCountryCode(code) || known.contains(code)) {
+            continue;
         }
+        known.insert(code);
+        const catalog::Shelf artists = shelfOf(code, {}, catalog::ResourceType::Artist,
+                                               object.value(QLatin1StringView("artists")), artistIn);
+        countries.append({.code = code, .artists = artists.items.mid(0, kLeadingArtists)});
     }
     return countries;
 }
 
 } // namespace
 
+QStringList DailyLists::countryCodes() const
+{
+    QStringList codes;
+    for (const Country& each : countries) {
+        codes.append(each.code);
+    }
+    return codes;
+}
+
 std::optional<catalog::Shelf> DailyLists::shelf(const QString& id) const
 {
-    for (const catalog::Shelf* own : {&newReleases, &popularArtists, &topSongs}) {
+    for (const catalog::Shelf* own : {&newReleases, &popularArtists, &topSongs, &popularAlbums}) {
         if (own->id == id) {
             return *own;
         }
     }
-    for (const catalog::Shelf& genre : genres) {
-        if (genre.id == id) {
-            return genre;
+    for (const QList<catalog::Shelf>* groups : {&genres, &decades}) {
+        for (const catalog::Shelf& group : *groups) {
+            if (group.id == id) {
+                return group;
+            }
         }
     }
     return std::nullopt;
@@ -174,7 +195,11 @@ Result<DailyLists> parseDailyLists(const QByteArray& payload)
                 catalog::ResourceType::Artist, root.value(QLatin1StringView("artists")), artistIn);
     lists.topSongs = shelfOf(DailyLists::TopSongs, QCoreApplication::translate("Melometa", "Top songs worldwide"),
                              catalog::ResourceType::Song, root.value(QLatin1StringView("topSongs")), songIn);
-    lists.genres = genresOf(root.value(QLatin1StringView("genres")));
+    lists.popularAlbums =
+        shelfOf(DailyLists::PopularAlbums, QCoreApplication::translate("Melometa", "Popular albums"),
+                catalog::ResourceType::Album, root.value(QLatin1StringView("albums")), releaseIn);
+    lists.genres = songGroupsOf(QStringLiteral("genre-"), root.value(QLatin1StringView("genres")));
+    lists.decades = songGroupsOf(QStringLiteral("decade-"), root.value(QLatin1StringView("decades")));
     lists.countries = countriesOf(root.value(QLatin1StringView("countries")));
     if (lists.newReleases.items.isEmpty() && lists.popularArtists.items.isEmpty() && lists.topSongs.items.isEmpty()
         && lists.genres.isEmpty()) {
@@ -198,14 +223,18 @@ DailyListsStore::~DailyListsStore()
 
 QFuture<Result<DailyLists>> DailyListsStore::load()
 {
-    const QString country = m_wantedCountry ? m_wantedCountry() : QString();
+    return load(m_wantedCountry ? m_wantedCountry() : QString());
+}
+
+QFuture<Result<DailyLists>> DailyListsStore::load(const QString& country)
+{
     return QtConcurrent::run(&m_worker, [this, country]() { return listsFor(country); });
 }
 
 Result<DailyLists> DailyListsStore::listsFor(const QString& country)
 {
     Result<DailyLists> world = read(m_world);
-    if (!world || !world.value().countries.contains(country)) {
+    if (!world || !world.value().countryCodes().contains(country)) {
         return world;
     }
     if (const QString path = countryPath(country); m_country.path != path) {

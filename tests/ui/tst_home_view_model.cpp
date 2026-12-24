@@ -26,6 +26,11 @@
 #include "core/library/UserDataOperationGate.h"
 #include "core/melometa/DailyLists.h"
 #include "core/melometa/HomeCountry.h"
+#include "core/melometa/MelometaClient.h"
+#include "core/melometa/SimilarSongs.h"
+#include "core/melometa/SongListStore.h"
+#include "ui/catalog/CatalogRoutes.h"
+#include "ui/home/WorldPagesViewModel.h"
 #include "core/model/CatalogSourceKey.h"
 #include "ui/home/HomeCatalogFeed.h"
 #include "ui/home/HomeViewModel.h"
@@ -60,6 +65,7 @@ private slots:
     void cardsPlayAndOpen();
     void aSingleOnHomePlaysItsSong();
     void melometaShowsTheWorldsMusic();
+    void everyCountryHasAPage();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& genre);
@@ -485,6 +491,51 @@ void HomeViewModelTest::aSingleOnHomePlaysItsSong()
     QCOMPARE(m_navigator->depth(), depth + 2);
 }
 
+void HomeViewModelTest::everyCountryHasAPage()
+{
+    const QTemporaryDir folder;
+    const auto write = [&folder](const QString& name, const QByteArray& content) {
+        QFile file(folder.filePath(name));
+        return file.open(QIODevice::WriteOnly) && file.write(content) == content.size();
+    };
+    QVERIFY(write(QStringLiteral("daily.json"), lmp::test::dailyListsJson()));
+    QVERIFY(write(QStringLiteral("daily-in.json"), lmp::test::countryListsJson()));
+    lmp::core::melometa::DailyListsStore lists(folder.filePath(QStringLiteral("daily.json")));
+    lmp::ui::WorldPagesViewModel world({.lists = lists,
+                                        .actions = *m_actions,
+                                        .player = *m_controller,
+                                        .trackMenu = *m_menu,
+                                        .navigator = *m_navigator});
+
+    // The whole world, then the countries by name.
+    m_navigator->push(Route(Route::Kind::AroundTheWorld));
+    QTRY_COMPARE(world.countries()->count(), 3);
+    QCOMPARE(world.countries()->codeAt(0), QString(lmp::core::melometa::HomeCountry::Worldwide));
+    QCOMPARE(world.countries()->codeAt(1), QStringLiteral("br"));
+    QCOMPARE(world.countries()->codeAt(2), QStringLiteral("in"));
+
+    world.openCountry(2);
+    QCOMPARE(world.countryName(), QStringLiteral("India"));
+    QTRY_COMPARE(world.topSongs()->count(), 1);
+    QCOMPARE(world.popularArtists()->count(), 1);
+    QCOMPARE(world.newReleases()->count(), 0);
+    QVERIFY(world.error().isEmpty());
+
+    // Its lists in full are its own, not Home's.
+    world.seeAllSongs();
+    QCOMPARE(m_navigator->current().param(QStringLiteral("country")), QStringLiteral("in"));
+
+    // Named, but its file has not come: never the world's under its name.
+    m_navigator->push(lmp::ui::catalog_routes::routeForCountry(QStringLiteral("br")));
+    QCOMPARE(world.topSongs()->count(), 0);
+    QTRY_VERIFY(!world.error().isEmpty());
+
+    m_navigator->push(lmp::ui::catalog_routes::routeForCountry(lmp::core::melometa::HomeCountry::Worldwide));
+    QTRY_COMPARE(world.topSongs()->count(), 5);
+    QCOMPARE(world.countryName(), QStringLiteral("Worldwide"));
+    QVERIFY(world.error().isEmpty());
+}
+
 void HomeViewModelTest::melometaShowsTheWorldsMusic()
 {
     const QTemporaryDir folder;
@@ -500,6 +551,9 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     lmp::test::FakeHttpTransport network;
     lmp::core::melometa::HomeCountry country(m_player->settings, network);
     lmp::core::melometa::DailyListsStore lists(path, [&country] { return country.wanted(); });
+    lmp::core::melometa::SongListStore songList(folder.filePath(QStringLiteral("songs.bin")));
+    lmp::core::melometa::MelometaClient client({.musicBrainz = network, .listenBrainz = network, .wikimedia = network});
+    lmp::core::melometa::SimilarSongs similar(songList, client);
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
     HomeViewModel home({.library = *m_queries,
                         .actions = *m_actions,
@@ -512,11 +566,12 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
                         .now = [this] { return m_now; },
                         .mode = &m_modes->modes,
                         .dailyLists = &lists,
-                        .homeCountry = &country});
+                        .homeCountry = &country,
+                        .similarSongs = &similar});
 
     // An empty library no longer means an empty Home.
     home.refresh();
-    QTRY_COMPARE(home.sections()->count(), 4);
+    QTRY_COMPARE(home.sections()->count(), 7);
     QVERIFY(!home.empty());
     QCOMPARE(home.catalogShelf(QStringLiteral("popular-artists"))->count(), 1);
     QCOMPARE(home.worldSongs()->count(), 5);
@@ -529,7 +584,7 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     home.worldCountry()->choose(QStringLiteral("in"));
     QTRY_COMPARE(home.worldSongs()->count(), 1);
     QCOMPARE(home.worldCountry()->label(), QStringLiteral("India"));
-    QCOMPARE(home.sections()->count(), 3);
+    QCOMPARE(home.sections()->count(), 6);
     QCOMPARE(country.wanted(), QStringLiteral("in"));
 
     home.worldCountry()->choose(lmp::core::melometa::HomeCountry::Worldwide);
@@ -545,6 +600,9 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
 
     home.openGenre(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("genre-hip-hop"));
+    home.openDecade(0);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("decade-1980s"));
+    QCOMPARE(home.catalogShelf(QStringLiteral("popular-albums"))->count(), 1);
 
     // Another source has none of it.
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::LocalOnly));

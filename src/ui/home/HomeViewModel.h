@@ -3,6 +3,7 @@
 #include <QDateTime>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QTimer>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
@@ -13,6 +14,7 @@
 #include "core/model/Track.h"
 #include "ui/catalog/CatalogCardModel.h"
 #include "ui/catalog/SingleSongLookup.h"
+#include "ui/home/CountryCardModel.h"
 #include "ui/home/HomeCatalogFeed.h"
 #include "ui/home/HomeListModels.h"
 #include "ui/home/WorldCountryPicker.h"
@@ -48,6 +50,7 @@ class MusicSyncService;
 namespace lmp::core::melometa {
 class DailyListsStore;
 class HomeCountry;
+class SimilarSongs;
 }
 
 namespace lmp::ui {
@@ -86,10 +89,12 @@ class HomeViewModel : public QObject {
     Q_PROPERTY(lmp::ui::TrackListModel* mostPlayed READ mostPlayed CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* liked READ liked CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* recentlyAdded READ recentlyAdded CONSTANT FINAL)
-    // Melometa's "songList" section and its genre tiles; null without them.
+    // Melometa's "songList" section and its tiles; null without them.
     Q_PROPERTY(lmp::ui::TrackListModel* worldSongs READ worldSongs CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::WorldCountryPicker* worldCountry READ worldCountry CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* worldGenres READ worldGenres CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::CollectionCardModel* worldDecades READ worldDecades CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::CountryCardModel* worldCountries READ worldCountries CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::HomeSectionListModel* sections READ sections CONSTANT FINAL)
     // The menu of a mix card or a shortcut tile (Home's own items).
     Q_PROPERTY(lmp::ui::MenuItemListModel* cardMenu READ cardMenu CONSTANT FINAL)
@@ -122,9 +127,10 @@ public:
         core::mode::ModeService* mode = nullptr;
         core::account::MusicSyncService* sync = nullptr;
         core::account::AccountSessionService* session = nullptr;
-        // Melometa's lists of the day, shown while it is the mode.
+        // Melometa's part, shown while it finds music; all or none.
         core::melometa::DailyListsStore* dailyLists = nullptr;
         core::melometa::HomeCountry* homeCountry = nullptr;
+        core::melometa::SimilarSongs* similarSongs = nullptr;
         // A card menu's Share (a list link) and Download; either may be
         // missing, and its item is left out then.
         ShareController* share = nullptr;
@@ -137,6 +143,8 @@ public:
     static constexpr int QuickTileColumns = 3;
     // Most Played shows from this many songs.
     static constexpr int MostPlayedMinimum = 3;
+    // The newest liked songs that say which artists the listener loves.
+    static constexpr int LikedSongsWeighed = 200;
 
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit HomeViewModel(Parts parts, QObject* parent = nullptr);
@@ -157,6 +165,8 @@ public:
     [[nodiscard]] TrackListModel* worldSongs();
     [[nodiscard]] WorldCountryPicker* worldCountry();
     [[nodiscard]] CollectionCardModel* worldGenres();
+    [[nodiscard]] CollectionCardModel* worldDecades();
+    [[nodiscard]] CountryCardModel* worldCountries();
     [[nodiscard]] HomeSectionListModel* sections() { return &m_sections; }
     [[nodiscard]] MenuItemListModel* cardMenu() { return &m_cardMenu; }
     [[nodiscard]] bool empty() const { return m_empty && !(worldHome() && m_sections.count() > 0); }
@@ -181,6 +191,8 @@ public:
     Q_INVOKABLE void prepareSongMenu(const QString& shelf, int row);
     Q_INVOKABLE void likeSong(const QString& shelf, int row);
     Q_INVOKABLE void openGenre(int row);
+    Q_INVOKABLE void openDecade(int row);
+    Q_INVOKABLE void openCountry(int row);
     // A section's "See all".
     Q_INVOKABLE void seeAll(const QString& shelf);
     Q_INVOKABLE void playMix(int row);
@@ -229,6 +241,7 @@ private:
     void readAccountSections();
     [[nodiscard]] bool accountHome() const;
     [[nodiscard]] bool worldHome() const;
+    [[nodiscard]] QStringList favouriteArtists();
     void followPlayer();
     [[nodiscard]] QList<core::Track> tracksOf(const QString& kind, const QString& key);
     void openCollection(const QString& kind, const QString& key, const QString& title);

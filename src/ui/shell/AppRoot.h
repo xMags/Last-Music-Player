@@ -14,6 +14,7 @@
 #include "ui/player/PlayerBarViewModel.h"
 #include "ui/player/QueueRailViewModel.h"
 #include "ui/home/HomeViewModel.h"
+#include "ui/home/WorldPagesViewModel.h"
 #include "ui/search/SearchViewModel.h"
 #include "ui/library/CollectionEditor.h"
 #include "ui/library/CollectionViewModel.h"
@@ -107,6 +108,8 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::CollectionEditor* collections READ collections CONSTANT FINAL)
     // Home in its offline form.
     Q_PROPERTY(lmp::ui::HomeViewModel* home READ home CONSTANT FINAL)
+    // Melometa's countries.
+    Q_PROPERTY(lmp::ui::WorldPagesViewModel* world READ world CONSTANT FINAL)
     // Browse and search.
     Q_PROPERTY(lmp::ui::SearchViewModel* search READ search CONSTANT FINAL)
     // The Settings Data card.
@@ -154,6 +157,7 @@ public:
         SettingsViewModel* settings = nullptr;
         SettingsAboutViewModel* settingsAbout = nullptr;
         AddonsViewModel* addons = nullptr;
+        WorldPagesViewModel* world = nullptr;
         SourceModeViewModel* source = nullptr;
         FirstRunViewModel* firstRun = nullptr;
         ProfileViewModel* profile = nullptr;
@@ -207,6 +211,7 @@ public:
     [[nodiscard]] ToastQueue* toasts() const { return m_parts.toasts; }
     [[nodiscard]] SettingsViewModel* settings() const { return m_parts.settings; }
     [[nodiscard]] AddonsViewModel* addons() const { return m_parts.addons; }
+    [[nodiscard]] WorldPagesViewModel* world() const { return m_parts.world; }
     [[nodiscard]] SettingsAboutViewModel* settingsAbout() const { return m_parts.settingsAbout; }
     [[nodiscard]] SourceModeViewModel* source() const { return m_parts.source; }
     [[nodiscard]] FirstRunViewModel* firstRun() const { return m_parts.firstRun; }

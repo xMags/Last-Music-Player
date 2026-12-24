@@ -32,8 +32,8 @@ inline QByteArray countryListsJson()
         .toJson();
 }
 
-// One new release, one artist, six top songs and one genre of two songs;
-// Brazil and India have lists of their own.
+// One new release, one artist, six top songs, one album, one genre of two
+// songs and one decade; India and Brazil have lists of their own.
 inline QByteArray dailyListsJson()
 {
     QJsonArray topSongs;
@@ -50,13 +50,25 @@ inline QByteArray dailyListsJson()
     const QJsonObject genre{{QStringLiteral("id"), QStringLiteral("hip-hop")},
                             {QStringLiteral("name"), QStringLiteral("Hip-hop")},
                             {QStringLiteral("songs"), QJsonArray{dailySong(20), dailySong(21)}}};
+    const QJsonObject album{{QStringLiteral("id"), musicBrainzTestId(810)},
+                            {QStringLiteral("title"), QStringLiteral("Old Album")},
+                            {QStringLiteral("artist"), QStringLiteral("Mira Sol")}};
+    const QJsonObject decade{{QStringLiteral("id"), QStringLiteral("1980s")},
+                             {QStringLiteral("name"), QStringLiteral("80s")},
+                             {QStringLiteral("songs"), QJsonArray{dailySong(30)}}};
+    const auto country = [&artist](const QString& code) {
+        return QJsonObject{{QStringLiteral("code"), code}, {QStringLiteral("artists"), QJsonArray{artist}}};
+    };
     return QJsonDocument(QJsonObject{{QStringLiteral("format"), 1},
                                      {QStringLiteral("newReleases"), QJsonArray{release}},
                                      {QStringLiteral("artists"), QJsonArray{artist}},
                                      {QStringLiteral("topSongs"), topSongs},
                                      {QStringLiteral("genres"), QJsonArray{genre}},
-                                     {QStringLiteral("countries"), QJsonArray{QStringLiteral("in"), QStringLiteral("br"),
-                                                                              QStringLiteral("../x")}}})
+                                     {QStringLiteral("albums"), QJsonArray{album}},
+                                     {QStringLiteral("decades"), QJsonArray{decade}},
+                                     {QStringLiteral("countries"),
+                                      QJsonArray{country(QStringLiteral("in")), country(QStringLiteral("br")),
+                                                 country(QStringLiteral("../x"))}}})
         .toJson();
 }
 

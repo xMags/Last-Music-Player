@@ -9,7 +9,9 @@
 #include "core/library/SavedAlbums.h"
 #include "core/library/TrackActions.h"
 #include "core/melometa/DailyLists.h"
+#include "core/melometa/HomeCountry.h"
 #include "core/melometa/MelometaPages.h"
+#include "core/melometa/SimilarSongs.h"
 #include "core/net/UserMessages.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/share/ShareController.h"
@@ -57,6 +59,22 @@ namespace {
     return songs;
 }
 
+// What one of Melometa's lists is of: a genre, a decade or a place.
+[[nodiscard]] QString dailyListEyebrow(const QString& id, const QString& country)
+{
+    if (id.startsWith(QLatin1StringView("genre-"))) {
+        return CatalogPageViewModel::tr("GENRE");
+    }
+    if (id.startsWith(QLatin1StringView("decade-"))) {
+        return CatalogPageViewModel::tr("DECADE");
+    }
+    // The albums are the whole world's, whichever country the rest is of.
+    if (country.isEmpty() || id == core::melometa::DailyLists::PopularAlbums) {
+        return CatalogPageViewModel::tr("AROUND THE WORLD");
+    }
+    return catalog::regionDisplayName(country).toUpper();
+}
+
 } // namespace
 
 CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
@@ -72,6 +90,7 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     , m_melometa(parts.melometa)
     , m_savedAlbums(parts.savedAlbums)
     , m_dailyLists(parts.dailyLists)
+    , m_similarSongs(parts.similarSongs)
     , m_melometaOn(std::move(parts.melometaOn))
     , m_download(std::move(parts.download))
     , m_singleSongs({.catalog = parts.catalog,
@@ -417,7 +436,7 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     m_shelfKey = route.param(QStringLiteral("key"));
     emit changed();
     if (m_dailyLists != nullptr && m_melometaOn && m_melometaOn()) {
-        loadDailyList(m_shelfKey);
+        loadDailyList(route);
         return;
     }
     m_catalog.discovery().then(this, [this, current](const core::Result<catalog::Discovery>& result) {
@@ -502,10 +521,24 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     });
 }
 
-void CatalogPageViewModel::loadDailyList(const QString& id)
+void CatalogPageViewModel::loadDailyList(const Route& route)
 {
+    using core::melometa::DailyLists;
+    const QString id = route.param(QStringLiteral("key"));
+    if (id == core::melometa::SimilarSongs::ShelfId) {
+        if (m_similarSongs == nullptr || m_similarSongs->shelf().items.isEmpty()) {
+            fail(tr("This list is not available right now."));
+            return;
+        }
+        showDailyList(m_similarSongs->shelf(), tr("FOR YOU"));
+        return;
+    }
+
     const std::uint64_t request = m_request;
-    m_dailyLists->load().then(this, [this, request, id](const core::Result<core::melometa::DailyLists>& lists) {
+    const QString country = route.param(QStringLiteral("country"));
+    const QString code = country == core::melometa::HomeCountry::Worldwide ? QString() : country;
+    QFuture<core::Result<DailyLists>> loaded = country.isEmpty() ? m_dailyLists->load() : m_dailyLists->load(code);
+    loaded.then(this, [this, request, id](const core::Result<DailyLists>& lists) {
         if (request != m_request) {
             return;
         }
@@ -514,22 +547,25 @@ void CatalogPageViewModel::loadDailyList(const QString& id)
             fail(tr("This list is not available right now."));
             return;
         }
-        m_loading = false;
-        m_title = shelf->title;
-        const QString& country = lists.value().country;
-        const QString place = country.isEmpty() ? tr("AROUND THE WORLD") : catalog::regionDisplayName(country).toUpper();
-        m_eyebrow = id.startsWith(QLatin1StringView("genre-")) ? tr("GENRE") : place;
-        m_shelfType = shelf->type;
-        m_showsCards = shelf->type != catalog::ResourceType::Song;
-        QList<catalog::CatalogItem> items = shelf->items;
-        const std::function<bool(const core::Track&)> liked = m_actions.likedLookup();
-        for (catalog::CatalogItem& item : items) {
-            if (item.track) {
-                item.track->liked = liked(*item.track);
-            }
-        }
-        startPager(std::move(items), std::nullopt, false);
+        showDailyList(*shelf, dailyListEyebrow(id, lists.value().country));
     });
+}
+
+void CatalogPageViewModel::showDailyList(const catalog::Shelf& shelf, const QString& eyebrow)
+{
+    m_loading = false;
+    m_title = shelf.title;
+    m_eyebrow = eyebrow;
+    m_shelfType = shelf.type;
+    m_showsCards = shelf.type != catalog::ResourceType::Song;
+    QList<catalog::CatalogItem> items = shelf.items;
+    const std::function<bool(const core::Track&)> liked = m_actions.likedLookup();
+    for (catalog::CatalogItem& item : items) {
+        if (item.track) {
+            item.track->liked = liked(*item.track);
+        }
+    }
+    startPager(std::move(items), std::nullopt, false);
 }
 
 void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QString& kind)

@@ -55,7 +55,10 @@ void DailyListsTest::readsEveryList()
     QCOMPARE(found.genres.size(), 1);
     QCOMPARE(found.genres.first().title, QStringLiteral("Hip-hop"));
     // Only real codes: they become file names.
-    QCOMPARE(found.countries, (QStringList{QStringLiteral("in"), QStringLiteral("br")}));
+    QCOMPARE(found.countryCodes(), (QStringList{QStringLiteral("in"), QStringLiteral("br")}));
+    QCOMPARE(found.countries.first().artists.first().title, QStringLiteral("Mira Sol"));
+    QCOMPARE(found.popularAlbums.items.first().title, QStringLiteral("Old Album"));
+    QCOMPARE(found.decades.first().title, QStringLiteral("80s"));
 }
 
 void DailyListsTest::leavesOutUnusableEntries()
@@ -90,6 +93,8 @@ void DailyListsTest::findsAShelfByItsId()
     const DailyLists lists = parseDailyLists(lmp::test::dailyListsJson()).value();
     QCOMPARE(lists.shelf(DailyLists::TopSongs)->items.size(), 6);
     QCOMPARE(lists.shelf(QStringLiteral("genre-hip-hop"))->title, QStringLiteral("Hip-hop"));
+    QCOMPARE(lists.shelf(QStringLiteral("decade-1980s"))->items.size(), 1);
+    QCOMPARE(lists.shelf(DailyLists::PopularAlbums)->items.size(), 1);
     QVERIFY(!lists.shelf(QStringLiteral("genre-polka")));
 }
 
@@ -131,6 +136,11 @@ void DailyListsTest::aCountrysListsReplaceTheWorlds()
     // Nothing new from there: not the world's instead.
     QVERIFY(india.newReleases.items.isEmpty());
     QCOMPARE(india.genres.size(), 1);
+
+    // Another country's page beside Home's own.
+    QCOMPARE(store.load(QString()).result().value().topSongs.items.size(), 6);
+    wanted.clear();
+    QCOMPARE(store.load(QStringLiteral("in")).result().value().country, QStringLiteral("in"));
 
     // Named, but its file has not come; and a country without lists.
     for (const QString& missing : {QStringLiteral("br"), QStringLiteral("aq"), QString()}) {

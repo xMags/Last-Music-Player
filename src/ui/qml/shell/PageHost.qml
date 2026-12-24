@@ -135,6 +135,8 @@ Item {
                     : App.navigator.currentKind === Route.Library ? libraryPage
                     : App.navigator.currentKind === Route.Offline ? offlinePage
                     : App.navigator.currentKind === Route.Charts ? chartsPage
+                    : App.navigator.currentKind === Route.AroundTheWorld ? aroundTheWorldPage
+                    : App.navigator.currentKind === Route.Country ? countryPage
                     : App.navigator.currentKind === Route.Collection ? (host.showsArtist() ? artistPage : collectionPage)
                     : host.showsCatalog() ? catalogPage
                     : host.showsCatalogArtist() ? catalogArtistPage
@@ -171,6 +173,18 @@ Item {
         id: chartsPage
 
         ChartsPage {}
+    }
+
+    Component {
+        id: aroundTheWorldPage
+
+        AroundTheWorldPage {}
+    }
+
+    Component {
+        id: countryPage
+
+        CountryPage {}
     }
 
     Component {

@@ -48,6 +48,21 @@ QFuture<QList<ListedSong>> SongListStore::songsBy(const QString& artistId, std::
     });
 }
 
+QFuture<QList<ListedSong>> SongListStore::bestSongs(const QStringList& artistIds)
+{
+    return QtConcurrent::run(&m_worker, [this, artistIds]() {
+        QList<ListedSong> best;
+        const SongList* songs = list();
+        if (songs == nullptr) {
+            return best;
+        }
+        for (const QString& artistId : artistIds) {
+            best.append(songs->songsBy(artistId, 1));
+        }
+        return best;
+    });
+}
+
 void SongListStore::warmUp()
 {
     m_worker.start([this]() { (void)list(); });

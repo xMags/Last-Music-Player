@@ -108,6 +108,7 @@
 #include "ui/player/QueueRailViewModel.h"
 #include "ui/settings/FirstRunViewModel.h"
 #include "ui/home/HomeViewModel.h"
+#include "ui/home/WorldPagesViewModel.h"
 #include "platform/windows/WindowsWindowPlacement.h"
 #include "ui/search/SearchSource.h"
 #include "ui/search/SearchViewModel.h"
@@ -387,6 +388,7 @@ private:
     ui::CollectionEditor m_collectionEditor;
     ui::CatalogItemMenu m_catalogItemMenu;
     ui::HomeViewModel m_home;
+    ui::WorldPagesViewModel m_worldPages;
     // Browse and search (the local library; remote sources join in P08 and P09).
     ui::LocalSearchSource m_localSearch;
     ui::SearchViewModel m_search;

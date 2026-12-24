@@ -2,9 +2,9 @@
 
 #include "core/library/TrackActions.h"
 #include "core/melometa/HomeCountry.h"
+#include "ui/home/WorldSongs.h"
 #include "ui/search/CategoryColors.h"
 
-#include <algorithm>
 #include <utility>
 
 namespace lmp::ui {
@@ -13,43 +13,50 @@ namespace {
 
 using core::melometa::DailyLists;
 
-[[nodiscard]] QList<core::Track> songsOf(const core::catalog::Shelf& shelf, qsizetype limit)
+// Shelves with names of their own as tiles that open them.
+[[nodiscard]] QList<CollectionCardModel::Card> tilesOf(const QList<core::catalog::Shelf>& shelves, const QString& kind)
 {
-    QList<core::Track> songs;
-    for (const core::catalog::CatalogItem& item : shelf.items.first(std::min(limit, shelf.items.size()))) {
-        if (item.track) {
-            songs.append(*item.track);
-        }
+    QList<CollectionCardModel::Card> tiles;
+    for (const core::catalog::Shelf& shelf : shelves) {
+        const QColor color = categoryColor(tiles.size());
+        tiles.append({.kind = kind, .key = shelf.id, .title = shelf.title, .gradientStart = color, .gradientEnd = color});
     }
-    return songs;
+    return tiles;
 }
 
 } // namespace
 
-WorldHome::WorldHome(core::melometa::DailyListsStore& lists, core::melometa::HomeCountry& country,
-                     core::TrackActions& actions, QObject* parent)
+WorldHome::WorldHome(const Parts& parts, QObject* parent)
     : QObject(parent)
-    , m_lists(lists)
-    , m_wantedCountry(country)
-    , m_actions(actions)
+    , m_lists(parts.lists)
+    , m_wantedCountry(parts.country)
+    , m_similarSongs(parts.similarSongs)
+    , m_actions(parts.actions)
     , m_newReleases(this)
     , m_popularArtists(this)
     , m_topSongs(this)
+    , m_becauseYouLike(this)
+    , m_popularAlbums(this)
+    , m_countries(this)
     , m_genres(this)
-    , m_country(country, this)
+    , m_decades(this)
+    , m_country(parts.country, this)
 {
     connect(&m_wantedCountry, &core::melometa::HomeCountry::changed, this, [this]() {
         if (m_active) {
-            load();
+            readLists();
+            m_wantedCountry.locate();
         }
     });
+    connect(&m_similarSongs, &core::melometa::SimilarSongs::changed, this, &WorldHome::showSimilarSongs);
 }
 
-void WorldHome::load()
+void WorldHome::load(const QStringList& favouriteArtists)
 {
     m_active = true;
     readLists();
     m_wantedCountry.locate();
+    m_similarSongs.find(favouriteArtists);
 }
 
 void WorldHome::readLists()
@@ -66,6 +73,7 @@ void WorldHome::reset()
 {
     m_active = false;
     ++m_request;
+    m_similarSongs.clear();
     show({});
 }
 
@@ -78,49 +86,59 @@ void WorldHome::show(const DailyLists& lists)
     m_popularArtists.setItems(lists.popularArtists.items.mid(0, CardLimit));
     m_topSongs.setTracks(m_actions.withLikes(songsOf(lists.topSongs, TopSongLimit)));
 
-    QList<CollectionCardModel::Card> tiles;
-    for (const core::catalog::Shelf& genre : lists.genres) {
-        const QColor color = categoryColor(tiles.size());
-        tiles.append({.kind = QStringLiteral("genre"),
-                      .key = genre.id,
-                      .title = genre.title,
-                      .gradientStart = color,
-                      .gradientEnd = color});
+    m_popularAlbumsTitle = lists.popularAlbums.title;
+    m_popularAlbums.setItems(lists.popularAlbums.items.mid(0, CardLimit));
+
+    QList<CountryCardModel::Card> countries;
+    for (const DailyLists::Country& country : lists.countries.mid(0, CountryLimit)) {
+        countries.append(CountryCardModel::cardOf(country));
     }
-    m_genres.setCards(std::move(tiles));
-    m_country.show(lists.country, lists.countries);
+    m_countries.setCards(std::move(countries));
+    m_genres.setCards(tilesOf(lists.genres, QStringLiteral("genre")));
+    m_decades.setCards(tilesOf(lists.decades, QStringLiteral("decade")));
+    m_country.show(lists.country, lists.countryCodes());
+    emit changed();
+}
+
+void WorldHome::showSimilarSongs()
+{
+    m_becauseYouLike.setItems(m_similarSongs.shelf().items.mid(0, CardLimit));
     emit changed();
 }
 
 QList<HomeSectionListModel::Section> WorldHome::sections() const
 {
-    const QString catalogue = QStringLiteral("catalogue");
     QList<HomeSectionListModel::Section> sections;
-    if (m_newReleases.count() > 0) {
-        sections.append({.key = DailyLists::NewReleases, .title = m_newReleasesTitle, .tier = {},
-                         .capability = catalogue, .kind = QStringLiteral("catalog"), .link = true});
-    }
-    if (m_popularArtists.count() > 0) {
-        sections.append({.key = DailyLists::PopularArtists, .title = m_popularArtistsTitle, .tier = {},
-                         .capability = catalogue, .kind = QStringLiteral("catalog"), .link = true});
-    }
-    if (m_topSongs.count() > 0) {
-        sections.append({.key = DailyLists::TopSongs, .title = m_topSongsTitle, .tier = {},
-                         .capability = catalogue, .kind = QStringLiteral("songList"), .link = true});
-    }
-    if (m_genres.count() > 0) {
-        sections.append({.key = QStringLiteral("genres"), .title = tr("Genres"), .tier = {},
-                         .capability = catalogue, .kind = QStringLiteral("genres")});
-    }
+    const auto add = [&sections](int count, const QString& key, const QString& title, const QString& kind, bool link) {
+        if (count > 0) {
+            sections.append({.key = key, .title = title, .tier = {}, .capability = QStringLiteral("catalogue"),
+                             .kind = kind, .link = link});
+        }
+    };
+    const QString cards = QStringLiteral("catalog");
+    add(m_becauseYouLike.count(), core::melometa::SimilarSongs::ShelfId, m_similarSongs.shelf().title, cards, true);
+    add(m_newReleases.count(), DailyLists::NewReleases, m_newReleasesTitle, cards, true);
+    add(m_popularArtists.count(), DailyLists::PopularArtists, m_popularArtistsTitle, cards, true);
+    add(m_countries.count(), Countries, tr("Around the world"), QStringLiteral("countries"), true);
+    add(m_topSongs.count(), DailyLists::TopSongs, m_topSongsTitle, QStringLiteral("songList"), true);
+    add(m_popularAlbums.count(), DailyLists::PopularAlbums, m_popularAlbumsTitle, cards, true);
+    add(m_genres.count(), QStringLiteral("genres"), tr("Genres"), QStringLiteral("genres"), false);
+    add(m_decades.count(), QStringLiteral("decades"), tr("Decades"), QStringLiteral("decades"), false);
     return sections;
 }
 
 CatalogCardModel* WorldHome::cards(const QString& key)
 {
+    if (key == core::melometa::SimilarSongs::ShelfId) {
+        return &m_becauseYouLike;
+    }
     if (key == DailyLists::NewReleases) {
         return &m_newReleases;
     }
-    return key == DailyLists::PopularArtists ? &m_popularArtists : nullptr;
+    if (key == DailyLists::PopularArtists) {
+        return &m_popularArtists;
+    }
+    return key == DailyLists::PopularAlbums ? &m_popularAlbums : nullptr;
 }
 
 } // namespace lmp::ui

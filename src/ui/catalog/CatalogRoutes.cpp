@@ -115,4 +115,14 @@ Route routeForShelf(const QString& key)
     return Route(Route::Kind::Shelf, {{QStringLiteral("key"), key}});
 }
 
+Route routeForCountryShelf(const QString& key, const QString& country)
+{
+    return Route(Route::Kind::Shelf, {{QStringLiteral("key"), key}, {QStringLiteral("country"), country}});
+}
+
+Route routeForCountry(const QString& country)
+{
+    return Route(Route::Kind::Country, {{QStringLiteral("code"), country}});
+}
+
 } // namespace lmp::ui::catalog_routes
