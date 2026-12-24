@@ -1786,10 +1786,6 @@
         <translation>Yemen</translation>
     </message>
     <message>
-        <source>Mayotte</source>
-        <translation>Mayotte</translation>
-    </message>
-    <message>
         <source>South Africa</source>
         <translation>Sudáfrica</translation>
     </message>

@@ -1798,10 +1798,6 @@
         <translation>اليمن</translation>
     </message>
     <message>
-        <source>Mayotte</source>
-        <translation>مايوت</translation>
-    </message>
-    <message>
         <source>South Africa</source>
         <translation>جنوب أفريقيا</translation>
     </message>

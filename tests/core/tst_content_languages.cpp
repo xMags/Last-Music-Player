@@ -242,9 +242,9 @@ void ContentLanguagesTest::detectionRunsByItselfOnlyOnAutomatic()
 
 void ContentLanguagesTest::detectErrorsReadAsShortMessages()
 {
-    QCOMPARE(catalog::inferErrorMessage(429), QString::fromUtf8(catalog::language_text::DetectRateLimited));
-    QCOMPARE(catalog::inferErrorMessage(503), QString::fromUtf8(catalog::language_text::DetectUnavailable));
-    QCOMPARE(catalog::inferErrorMessage(0), QString::fromUtf8(catalog::language_text::DetectUnavailable));
+    QCOMPARE(catalog::inferErrorMessage(429), QStringLiteral("Try again in a few minutes."));
+    QCOMPARE(catalog::inferErrorMessage(503), QStringLiteral("Couldn't detect your languages right now."));
+    QCOMPARE(catalog::inferErrorMessage(0), QStringLiteral("Couldn't detect your languages right now."));
 }
 
 void ContentLanguagesTest::automaticAndOffSaveAtOnce()
@@ -407,14 +407,14 @@ void ContentLanguagesTest::autoDetectIsNotRetriedAfterAFailure()
     Harness h(setting(LanguageMode::Auto, {}));
     (void)h.controller->autoDetectIfNeeded();
     Harness::answer(h.infers.at(0), failure(503));
-    QCOMPARE(h.controller->detectError(), QString::fromUtf8(catalog::language_text::DetectUnavailable));
+    QCOMPARE(h.controller->detectError(), QStringLiteral("Couldn't detect your languages right now."));
     QVERIFY(!h.controller->autoDetectIfNeeded());
     QCOMPARE(h.infers.size(), std::size_t{1});
     // Detect again still works, and clears the error while it runs.
     h.controller->detect();
     QVERIFY(h.controller->detectError().isEmpty());
     Harness::answer(h.infers.at(1), failure(429));
-    QCOMPARE(h.controller->detectError(), QString::fromUtf8(catalog::language_text::DetectRateLimited));
+    QCOMPARE(h.controller->detectError(), QStringLiteral("Try again in a few minutes."));
 }
 
 void ContentLanguagesTest::autoDetectDoesNotRunOtherwise()

@@ -48,23 +48,6 @@ struct LanguageSetting {
 // Rapid chip taps are saved once they settle, not one PUT per tap.
 inline constexpr int LanguageSaveDelayMs = 400;
 
-namespace language_text {
-inline constexpr const char* Help = "Autoplay, Home and similar artists keep to these. Search, charts, your library "
-                                    "and playlists still show everything.";
-inline constexpr const char* DetectedLead = "Detected from your listening:";
-inline constexpr const char* NotEnoughListening =
-    "Not enough listening yet. Keep playing and it will learn your languages.";
-inline constexpr const char* RegionLead =
-    "Not enough listening yet. Until then, recommendations keep to your region's languages:";
-inline constexpr const char* Off = "Recommendations include every language.";
-inline constexpr const char* KeepOne = "Keep at least one language";
-inline constexpr const char* UpToTen = "Up to 10 languages";
-inline constexpr const char* PickSome = "Pick at least one language";
-inline constexpr const char* DetectUnavailable = "Couldn't detect your languages right now.";
-inline constexpr const char* DetectRateLimited = "Try again in a few minutes.";
-inline constexpr const char* SaveFailed = "Could not save your languages.";
-} // namespace language_text
-
 // The setting from service data, which is not trusted: an absent or
 // malformed value is the service default, automatic with nothing detected.
 // Codes are 2 or 3 lower-case letters, once each, at most ten.
@@ -115,7 +98,7 @@ struct LanguageRegion {
 // "2 weeks ago", or empty for a missing or unreadable time.
 [[nodiscard]] QString detectedAgo(const QString& inferredAt, std::int64_t nowMsSinceEpoch);
 
-// The country's English name for a region code, for when the region list
+// The country's name for a region code, for when the region list
 // has not loaded; the upper-case code when it has no name.
 [[nodiscard]] QString regionDisplayName(const QString& region);
 

@@ -1,10 +1,12 @@
 #include "core/catalog/ContentLanguages.h"
 
+#include "core/catalog/CountryNames.h"
+
 #include <QDateTime>
 #include <QHash>
 #include <QJsonArray>
 #include <QLatin1StringView>
-#include <QLocale>
+#include <QCoreApplication>
 #include <QSet>
 
 #include <algorithm>
@@ -58,6 +60,10 @@ const QHash<QString, LanguageArea>& areaOfLanguage()
     return table;
 }
 
+struct LanguageTexts {
+    Q_DECLARE_TR_FUNCTIONS(ContentLanguages)
+};
+
 [[nodiscard]] QString areaId(LanguageArea area)
 {
     switch (area) {
@@ -79,17 +85,17 @@ const QHash<QString, LanguageArea>& areaOfLanguage()
 {
     switch (area) {
     case LanguageArea::Indian:
-        return QStringLiteral("Indian");
+        return LanguageTexts::tr("Indian");
     case LanguageArea::Europe:
-        return QStringLiteral("Europe & the Americas");
+        return LanguageTexts::tr("Europe & the Americas");
     case LanguageArea::Asia:
-        return QStringLiteral("Asia & Pacific");
+        return LanguageTexts::tr("Asia & Pacific");
     case LanguageArea::MiddleEastAfrica:
-        return QStringLiteral("Middle East & Africa");
+        return LanguageTexts::tr("Middle East & Africa");
     case LanguageArea::Other:
         break;
     }
-    return QStringLiteral("More");
+    return LanguageTexts::tr("More");
 }
 
 // Lower case without accents, so "espanol" finds Español.
@@ -222,7 +228,7 @@ QList<LanguageGroup> groupLanguageCatalog(const QList<LanguageInfo>& catalog, co
     };
     QList<LanguageGroup> groups;
     if (region && !suggestedInfo.isEmpty()) {
-        groups.append({QStringLiteral("suggested"), QStringLiteral("Suggested for ") + region->name, suggestedInfo});
+        groups.append({QStringLiteral("suggested"), LanguageTexts::tr("Suggested for %1").arg(region->name), suggestedInfo});
     }
     for (const LanguageArea area : areas) {
         QList<LanguageInfo> languages = inArea(area);
@@ -273,25 +279,22 @@ QString detectedAgo(const QString& inferredAt, std::int64_t nowMsSinceEpoch)
     }
     const std::int64_t days = std::max<std::int64_t>(0, (nowMsSinceEpoch - time.toMSecsSinceEpoch()) / 86'400'000);
     if (days == 0) {
-        return QStringLiteral("today");
+        return LanguageTexts::tr("today");
     }
     if (days == 1) {
-        return QStringLiteral("yesterday");
+        return LanguageTexts::tr("yesterday");
     }
     if (days < 14) {
-        return QStringLiteral("%1 days ago").arg(days);
+        return LanguageTexts::tr("%n day(s) ago", nullptr, static_cast<int>(days));
     }
-    return QStringLiteral("%1 weeks ago").arg(days / 7);
+    return LanguageTexts::tr("%n week(s) ago", nullptr, static_cast<int>(days / 7));
 }
 
 QString regionDisplayName(const QString& region)
 {
     const QString code = region.trimmed().toUpper();
-    const QLocale::Territory territory = QLocale::codeToTerritory(code);
-    if (code.size() != 2 || territory == QLocale::AnyTerritory) {
-        return code;
-    }
-    return QLocale::territoryToString(territory);
+    const QString name = countryName(code);
+    return name.isEmpty() ? code : name;
 }
 
 bool opensEditorOnChoose(const LanguageSetting& value)
@@ -353,7 +356,8 @@ bool needsAutoDetect(const std::optional<LanguageSetting>& value)
 
 QString inferErrorMessage(int httpStatus)
 {
-    return QString::fromUtf8(httpStatus == 429 ? language_text::DetectRateLimited : language_text::DetectUnavailable);
+    return httpStatus == 429 ? LanguageTexts::tr("Try again in a few minutes.")
+                             : LanguageTexts::tr("Couldn't detect your languages right now.");
 }
 
 } // namespace lmp::core::catalog

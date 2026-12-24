@@ -1786,10 +1786,6 @@
         <translation>यमन</translation>
     </message>
     <message>
-        <source>Mayotte</source>
-        <translation>मायोते</translation>
-    </message>
-    <message>
         <source>South Africa</source>
         <translation>दक्षिण अफ़्रीका</translation>
     </message>

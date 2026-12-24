@@ -1786,10 +1786,6 @@
         <translation>Iêmen</translation>
     </message>
     <message>
-        <source>Mayotte</source>
-        <translation>Mayotte</translation>
-    </message>
-    <message>
         <source>South Africa</source>
         <translation>África do Sul</translation>
     </message>
