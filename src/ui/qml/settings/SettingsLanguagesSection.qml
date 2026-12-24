@@ -197,7 +197,7 @@ SettingsSection {
                 SettingsButton {
                     id: edit
 
-                    x: summary.width - width
+                    x: Direction.place(summary.width - width, width, summary.width)
                     y: editSlot.y + (editSlot.height - height) / 2
                     small: true
                     implicitWidth: Math.max(64, implicitContentWidth + leftPadding + rightPadding)
@@ -298,6 +298,8 @@ SettingsSection {
                     spacing: 16
 
                     AppText {
+                        id: countLabel
+
                         text: section.model.countText
                         font: Theme.settingsRowDescription
                         lineHeight: Theme.lineHeightSettingsRowDescription
@@ -306,7 +308,7 @@ SettingsSection {
                     }
 
                     AppText {
-                        width: Math.max(implicitWidth, parent.width - x)
+                        width: Math.max(implicitWidth, parent.width - (Direction.mirrored ? countLabel.width + 16 : x))
                         horizontalAlignment: Text.AlignRight
                         text: qsTr("Changes save as you tick")
                         font: Theme.settingsRowDescription
@@ -427,7 +429,8 @@ SettingsSection {
         Icon {
             id: glyph
 
-            x: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             name: "browse"
             size: 14
@@ -444,6 +447,7 @@ SettingsSection {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             padding: 0
+            horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
             verticalAlignment: TextInput.AlignVCenter
             font: Theme.settingsLanguageText
             color: Theme.fg

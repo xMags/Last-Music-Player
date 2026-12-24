@@ -46,7 +46,7 @@ T.AbstractButton {
 
         // 4px inside the border.
         Rectangle {
-            x: control.checked ? 25 : 5
+            x: control.checked !== Direction.mirrored ? 25 : 5
             y: 5
             width: 14
             height: 14

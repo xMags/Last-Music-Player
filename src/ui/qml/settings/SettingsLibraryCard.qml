@@ -132,6 +132,7 @@ SettingsSection {
             color: SettingsStyle.controlBorder
 
             Rectangle {
+                anchors.left: parent.left
                 width: parent.width * Math.max(0, App.librarySettings.scanProgress)
                 height: parent.height
                 radius: parent.radius

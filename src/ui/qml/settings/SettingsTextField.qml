@@ -11,6 +11,7 @@ T.TextField {
     implicitHeight: 36
     leftPadding: 12
     rightPadding: 12
+    horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
     verticalAlignment: TextInput.AlignVCenter
     font.family: SettingsStyle.family
     font.pixelSize: 13

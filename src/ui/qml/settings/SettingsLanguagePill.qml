@@ -24,7 +24,8 @@ Rectangle {
     Row {
         id: content
 
-        x: 12
+        anchors.left: parent.left
+        anchors.leftMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
 
@@ -63,7 +64,7 @@ Rectangle {
             }
 
             Rectangle {
-                x: 2
+                anchors.right: parent.right
                 width: 22
                 height: 22
                 radius: 11

@@ -128,6 +128,7 @@ Item {
                         selectedTextColor: SettingsStyle.title
                         selectByMouse: true
                         clip: true
+                        horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
                         Accessible.role: Accessible.EditableText
                         Accessible.name: qsTr("Search settings")
                         onTextChanged: SettingsStyle.query = text
