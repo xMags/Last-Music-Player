@@ -63,6 +63,7 @@ class TrackListModelTest : public QObject {
 
 private slots:
     void shortListShowsDisplayText();
+    void unknownLengthShowsNothing();
     void longListLoadsInPages();
     void fetchAllLoadsEverything();
     void shrunkenSourceStopsAsking();
@@ -85,6 +86,16 @@ void TrackListModelTest::shortListShowsDisplayText()
     QCOMPARE(model.data(first, TrackListModel::SourceKeyRole).toString(), QStringLiteral("local|c:/music/1.mp3"));
     QVERIFY(!model.canFetchMore({}));
     QCOMPARE(model.trackAt(1).title, song(2).title);
+}
+
+void TrackListModelTest::unknownLengthShowsNothing()
+{
+    Track unknown = song(1);
+    unknown.durationText = QStringLiteral("0:00");
+    TrackListModel model;
+    model.setTracks({unknown, song(2)});
+    QCOMPARE(model.data(model.index(0), TrackListModel::DurationTextRole).toString(), QString());
+    QCOMPARE(model.data(model.index(1), TrackListModel::DurationTextRole).toString(), QStringLiteral("3:00"));
 }
 
 void TrackListModelTest::longListLoadsInPages()

@@ -2,9 +2,9 @@
 
 #include "core/db/TrackRepository.h"
 #include "core/downloads/DownloadManager.h"
-#include "core/library/LibraryScanner.h"
 #include "core/mode/SourceMode.h"
 #include "core/model/CatalogSourceKey.h"
+#include "core/model/SongLength.h"
 #include "platform/ITagReader.h"
 
 #include <QCryptographicHash>
@@ -117,7 +117,7 @@ Track DownloadLibraryIndex::trackFor(const DownloadItem& item, double durationSe
     track.artworkUrl = item.artworkUrl;
     track.offline = true;
     track.durationSeconds = durationSeconds;
-    track.durationText = LibraryScanner::formatDuration(durationSeconds);
+    track.durationText = songLengthText(durationSeconds);
     if (item.finishedAtUnix > 0) {
         const QDateTime finished = QDateTime::fromSecsSinceEpoch(item.finishedAtUnix);
         track.dateAddedSortKey = static_cast<double>(item.finishedAtUnix);

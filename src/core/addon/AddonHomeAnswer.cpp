@@ -1,7 +1,7 @@
 #include "core/addon/AddonHomeAnswer.h"
 
 #include "core/addon/AddonSongIdentity.h"
-#include "core/library/LibraryScanner.h"
+#include "core/model/SongLength.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -85,9 +85,7 @@ constexpr int kHttpPort = 80;
     }
     song.album = textOf(object.value(QLatin1StringView("album")), kMaxTextLength);
     song.durationSeconds = secondsOf(object);
-    if (song.durationSeconds > 0) {
-        song.durationText = LibraryScanner::formatDuration(song.durationSeconds);
-    }
+    song.durationText = songLengthText(song.durationSeconds);
     song.artworkUrl = artworkUrlOf(object, QUrl(host.baseUrl));
     song.sourceKind = QStringLiteral("remote");
     song.origin = AddonOrigin;

@@ -129,9 +129,6 @@ void LibraryScannerTest::extensionsReadLikeEarlierVersions()
              (QStringList{QStringLiteral(".mp3"), QStringLiteral(".wav"), QStringLiteral(".ogg")}));
     QCOMPARE(LibraryScanner::scanExtensions(QStringLiteral(" , ")),
              (QStringList{QStringLiteral(".mp3"), QStringLiteral(".flac")}));
-    QCOMPARE(LibraryScanner::formatDuration(0), QStringLiteral("0:00"));
-    QCOMPARE(LibraryScanner::formatDuration(125.9), QStringLiteral("2:05"));
-    QCOMPARE(LibraryScanner::formatDuration(3725), QStringLiteral("62:05"));
 }
 
 void LibraryScannerTest::tagsFallBackLikeEarlierVersions()

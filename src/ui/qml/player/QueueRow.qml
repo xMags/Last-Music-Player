@@ -216,6 +216,8 @@ Item {
         }
 
         AppText {
+            // Keeps its place while the length is not known.
+            Layout.minimumWidth: 22
             text: row.durationText
             font: Theme.queueDuration
             color: row.subColor

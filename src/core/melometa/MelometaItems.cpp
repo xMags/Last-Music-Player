@@ -1,8 +1,8 @@
 #include "core/melometa/MelometaItems.h"
 
 #include "core/catalog/CatalogParser.h"
-#include "core/library/LibraryScanner.h"
 #include "core/melometa/MelometaIds.h"
+#include "core/model/SongLength.h"
 
 #include <utility>
 
@@ -29,7 +29,7 @@ Track trackOf(const ListedSong& song, qint64 durationMs)
     track.albumCatalogId = song.albumReleaseId;
     if (durationMs > 0) {
         track.durationSeconds = static_cast<double>(durationMs) / 1000.0;
-        track.durationText = LibraryScanner::formatDuration(track.durationSeconds);
+        track.durationText = songLengthText(track.durationSeconds);
     }
     return track;
 }

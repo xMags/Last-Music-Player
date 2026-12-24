@@ -16,6 +16,7 @@
 #include "core/db/TrackRepository.h"
 #include "core/library/ArtworkCache.h"
 #include "core/model/CatalogSourceKey.h"
+#include "core/model/SongLength.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
 #include "core/text/CaseFold.h"
@@ -87,12 +88,6 @@ QStringList LibraryScanner::enumerateFiles(const QString& folder, const QStringL
     return files;
 }
 
-QString LibraryScanner::formatDuration(double seconds)
-{
-    const int whole = static_cast<int>(seconds);
-    return QStringLiteral("%1:%2").arg(whole / 60).arg(whole % 60, 2, 10, QLatin1Char('0'));
-}
-
 Track LibraryScanner::trackFromTags(const QString& filePath, const platform::TrackTags& tags,
                                     const QString& artworkUrl)
 {
@@ -103,7 +98,7 @@ Track LibraryScanner::trackFromTags(const QString& filePath, const platform::Tra
     track.genre = tags.genre.isEmpty() ? QStringLiteral("Unknown Genre") : tags.genre;
     track.filePath = filePath;
     track.durationSeconds = tags.durationSeconds;
-    track.durationText = formatDuration(tags.durationSeconds);
+    track.durationText = songLengthText(tags.durationSeconds);
     track.sourceKind = QStringLiteral("local");
     track.sourceLabel = QStringLiteral("Local");
     track.artworkUrl = artworkUrl;
