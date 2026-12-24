@@ -81,6 +81,10 @@ public:
     [[nodiscard]] PageSource artistPageSource(const Track& track) const;
     [[nodiscard]] PageSource albumPageSource(const Track& track) const;
 
+    // Whether Go to artist and Go to album lead anywhere. A song from an
+    // addon's Home row names its artist and album in words only.
+    [[nodiscard]] bool canOpenPages(const Track& track) const;
+
     // Plays the song with `context` as the list around it (the song alone
     // when the context is empty).
     bool play(const Track& track, const QList<Track>& context = {});

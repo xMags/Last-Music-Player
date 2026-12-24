@@ -2,6 +2,7 @@
 
 #include "core/text/StrictUtf8.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/db/FoundDetailsRepository.h"
 #include "core/db/SqlTransaction.h"
 #include "core/db/TrackRows.h"
@@ -157,6 +158,13 @@ QString durableOrEmpty(const QString& sourceKind, const QString& url)
         return {};
     }
     return url;
+}
+
+// The cover a row may keep. An addon's was checked when it arrived: it may be
+// on the home network, or a signed link the addon keeps working.
+QString artworkUrlToStore(const QString& sourceKind, const Track& track)
+{
+    return addon::isAddonSong(track) ? track.artworkUrl : durableOrEmpty(sourceKind, track.artworkUrl);
 }
 
 } // namespace
@@ -336,7 +344,7 @@ Result<qint64> TrackRepository::upsertTrack(const Track& track,
     statement.bindText(8, track.album);
     statement.bindText(9, track.genre);
     statement.bindDouble(10, track.durationSeconds);
-    statement.bindText(11, durableOrEmpty(sourceKind, track.artworkUrl));
+    statement.bindText(11, artworkUrlToStore(sourceKind, track));
     statement.bindDouble(12, track.dateAddedSortKey);
     statement.bindText(13, track.dateAdded);
     statement.bindText(14, track.durationText);

@@ -29,6 +29,8 @@ class AddonList;
 // it. What played a song is remembered until the app closes, so playing it
 // again skips the search. The song is kept in the library's songs, as other
 // remote songs are, so its plays are counted; the stream address is not.
+// A song from an addon's own Home row plays from that addon without a search,
+// and is searched for like any other when that fails.
 //
 // Failures: NotAvailable without an addon; NotFound when none has the song;
 // Cancelled when the source changed meanwhile; else the last addon's.
@@ -69,7 +71,7 @@ private:
     void askNextAddon(const std::shared_ptr<Search>& search);
     void tryNextSong(const std::shared_ptr<Search>& search);
     void finish(Search& search, const QString& songId);
-    void startWithRemembered(Search& search) const;
+    void startWithKnownSong(Search& search) const;
 
     Dependencies m_deps;
     // By the song's catalogSourceKey.

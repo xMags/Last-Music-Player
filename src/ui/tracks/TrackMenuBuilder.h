@@ -12,8 +12,9 @@ namespace lmp::ui {
 // Play now, Play next, Add to queue; Add to playlist, the heart; Remove from
 // playlist on a playlist's own page, with the current app's Move up and Move
 // down where the page shows the playlist's own order; Go to artist, Go to album (not for a
-// single). Start mix, for a remote song where mixes play, and Share, where
-// links can be made, sit before Go to artist. Items the mode cannot do for
+// single), for a song whose artist and album have pages. Start mix, for a
+// remote song where mixes play, and Share, where links can be made, sit
+// before Go to artist. Items the mode cannot do for
 // this song are left out, not shown disabled. Download joins when it exists.
 //
 // "Add to playlist" opens a second menu: New playlist, then the playlists.
@@ -34,6 +35,8 @@ public:
         // downloadMenuItem: the song's download, "" when songs cannot be
         // kept here; "offer", "done", "pending" or "failed".
         QString download;
+        // The song's artist and album have pages.
+        bool pages = true;
     };
 
     // Item ids.
