@@ -14,6 +14,8 @@
 #include "core/db/GroupQueries.h"
 #include "core/db/TrackRepository.h"
 #include "core/library/UserDataOperationGate.h"
+#include "core/melometa/MelometaIds.h"
+#include "core/melometa/MelometaItems.h"
 #include "core/mode/Capabilities.h"
 #include "core/mode/ModeService.h"
 #include "core/mode/SourceMode.h"
@@ -22,6 +24,17 @@
 #include "core/playback/PlayerController.h"
 
 namespace lmp::core {
+
+namespace {
+
+// Whether Melometa found the song and named the page's `id`, so that the page
+// can be asked for.
+[[nodiscard]] bool melometaKnows(const Track& track, const QString& id)
+{
+    return track.isRemote() && track.sourceTag == melometa::MelometaTag && melometa::isMusicBrainzId(id.trimmed());
+}
+
+} // namespace
 
 TrackActions::TrackActions(const Dependencies& dependencies, QObject* parent)
     : QObject(parent)
@@ -97,7 +110,13 @@ TrackActions::PageSource TrackActions::artistPageSource(const Track& track) cons
         return PageSource::Catalogue;
     }
     const mode::Capabilities capabilities = m_mode.capabilities();
-    return track.isRemote() && !capabilities.browseCatalogue && capabilities.openOnlineArtistPages
+    if (capabilities.discoverMusic) {
+        const QString& primary = track.primaryArtistCatalogId;
+        return melometaKnows(track, primary.isEmpty() ? track.artistCatalogId : primary) ? PageSource::Provider
+                                                                                         : PageSource::Library;
+    }
+    return track.isRemote() && !addon::isAddonSong(track) && !capabilities.browseCatalogue
+            && capabilities.openOnlineArtistPages
         ? PageSource::Provider
         : PageSource::Library;
 }
@@ -108,15 +127,31 @@ TrackActions::PageSource TrackActions::albumPageSource(const Track& track) const
         return PageSource::Catalogue;
     }
     const mode::Capabilities capabilities = m_mode.capabilities();
-    return track.isRemote() && !capabilities.browseCatalogue && capabilities.openOnlineAlbumPages
-            && !track.album.trimmed().isEmpty()
+    if (capabilities.discoverMusic) {
+        return melometaKnows(track, track.albumCatalogId) ? PageSource::Provider : PageSource::Library;
+    }
+    return track.isRemote() && !addon::isAddonSong(track) && !capabilities.browseCatalogue
+            && capabilities.openOnlineAlbumPages && !track.album.trimmed().isEmpty()
         ? PageSource::Provider
         : PageSource::Library;
 }
 
-bool TrackActions::canOpenPages(const Track& track) const
+bool TrackActions::canOpenArtist(const Track& track) const
 {
-    return !addon::isAddonSong(track);
+    return artistPageSource(track) != PageSource::Library || libraryHasPageOf(track);
+}
+
+bool TrackActions::canOpenAlbum(const Track& track) const
+{
+    return albumPageSource(track) != PageSource::Library || libraryHasPageOf(track);
+}
+
+bool TrackActions::libraryHasPageOf(const Track& track) const
+{
+    if (addon::isAddonSong(track)) {
+        return m_mode.mode() == mode::SourceMode::Addons && track.rowId > 0;
+    }
+    return !m_mode.capabilities().discoverMusic || !track.isRemote() || track.rowId > 0;
 }
 
 bool TrackActions::canKeep(const Track& track) const

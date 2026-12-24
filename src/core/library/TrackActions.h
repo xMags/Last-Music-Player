@@ -76,14 +76,16 @@ public:
     [[nodiscard]] bool canShare(const Track& track) const;
     // Where Go to artist and Go to album lead: an online page (the
     // catalogue for an account song; the provider's pages for a remote song
-    // in API key mode when it offers them) or the library's own page.
+    // in API key mode when it offers them, and Melometa's for a song it
+    // named the page of) or the library's own page.
     enum class PageSource { Library, Catalogue, Provider };
     [[nodiscard]] PageSource artistPageSource(const Track& track) const;
     [[nodiscard]] PageSource albumPageSource(const Track& track) const;
-
-    // Whether Go to artist and Go to album lead anywhere. A song from an
-    // addon's Home row names its artist and album in words only.
-    [[nodiscard]] bool canOpenPages(const Track& track) const;
+    // Whether there is a page to go to: a song Melometa found that is not in
+    // the library has only the pages Melometa names, and one from an addon's
+    // Home row none, as it names its artist and album in words only.
+    [[nodiscard]] bool canOpenArtist(const Track& track) const;
+    [[nodiscard]] bool canOpenAlbum(const Track& track) const;
 
     // Plays the song with `context` as the list around it (the song alone
     // when the context is empty).
@@ -158,6 +160,7 @@ signals:
     void shareRefused(const QString& reason);
 
 private:
+    [[nodiscard]] bool libraryHasPageOf(const Track& track) const;
     // The song's library row, written first when it has none.
     [[nodiscard]] Result<qint64> persist(const Track& track);
     // The rows of songs read from the library (rowId set); empty when any lacks one.

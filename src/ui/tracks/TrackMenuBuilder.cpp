@@ -80,15 +80,17 @@ QList<MenuItemListModel::Item> TrackMenuBuilder::songMenu(const core::Track& tra
                       .iconName = QStringLiteral("share"),
                       .separatorBefore = !abilities.mix});
     }
-    if (!abilities.pages) {
-        return items;
+    if (abilities.artist) {
+        items.append({.id = QString(Artist),
+                      .label = text("Go to artist"),
+                      .iconName = QStringLiteral("person"),
+                      .separatorBefore = true});
     }
-    items.append({.id = QString(Artist),
-                  .label = text("Go to artist"),
-                  .iconName = QStringLiteral("person"),
-                  .separatorBefore = true});
-    if (!core::looksLikeSingle(track)) {
-        items.append({.id = QString(Album), .label = text("Go to album"), .iconName = QStringLiteral("album")});
+    if (abilities.album && !core::looksLikeSingle(track)) {
+        items.append({.id = QString(Album),
+                      .label = text("Go to album"),
+                      .iconName = QStringLiteral("album"),
+                      .separatorBefore = !abilities.artist});
     }
     return items;
 }

@@ -1,11 +1,15 @@
 #include <QCoreApplication>
 #include <QObject>
+#include <QPromise>
 #include <QSignalSpy>
 #include <QFile>
 #include <QString>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
+
+#include <memory>
+#include <optional>
 
 #include "../core/CatalogFixtures.h"
 #include "../core/DailyListsFixture.h"
@@ -106,6 +110,9 @@ struct PageFixture {
                 .providerAlbum =
                     [this](const lmp::core::account::LibraryArtistIdentity& identity, const QString&) {
                         ++releaseLoads;
+                        if (heldRelease) {
+                            return heldRelease->future();
+                        }
                         return QtFuture::makeReadyValueFuture(
                             lmp::core::Result<lmp::core::catalog::Detail>(releasePage(identity.catalogId, 1)));
                     },
@@ -117,6 +124,8 @@ struct PageFixture {
     }
 
     int releaseLoads = 0;
+    // While set, releases are answered only when the test finishes it.
+    std::optional<QPromise<lmp::core::Result<lmp::core::catalog::Detail>>> heldRelease;
 
     lmp::test::ModeServiceFixture modes;
     lmp::core::db::AccountOutboxRepository outbox;
@@ -157,7 +166,41 @@ private slots:
     void melometaSavesAlbumsOnThisPc();
     void melometasDailyListsOpenInFull();
     void anAddonsRowOpensInFull();
+    void aSongsAlbumOpensInMelometaAndCanBeTriedAgain();
 };
+
+void CatalogPageViewModelTest::aSongsAlbumOpensInMelometaAndCanBeTriedAgain()
+{
+    PageFixture fixture;
+    (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    lmp::core::Track song;
+    song.sourceKind = QStringLiteral("remote");
+    song.sourceTag = QStringLiteral("melometa");
+    song.album = QStringLiteral("Daylight");
+    song.albumCatalogId = QStringLiteral("one");
+
+    // A slow service: the page is loading, under the name already known.
+    fixture.heldRelease.emplace();
+    fixture.heldRelease->start();
+    fixture.page.openProviderAlbumOf(song);
+    QTest::qWait(50);
+    QVERIFY(fixture.page.loading());
+    QCOMPARE(fixture.page.error(), QString());
+    QCOMPARE(fixture.page.title(), QStringLiteral("Daylight"));
+
+    fixture.heldRelease->addResult(lmp::core::Failure::of(lmp::core::FailureKind::Timeout));
+    fixture.heldRelease->finish();
+    QTRY_VERIFY(!fixture.page.loading());
+    QVERIFY(!fixture.page.error().isEmpty());
+
+    fixture.heldRelease.reset();
+    fixture.page.retry();
+    QTRY_VERIFY(!fixture.page.loading());
+    QCOMPARE(fixture.page.error(), QString());
+    QCOMPARE(fixture.page.tracks()->count(), 1);
+    QCOMPARE(fixture.releaseLoads, 2);
+}
 
 void CatalogPageViewModelTest::aSingleSaysSoAboveItsTitle()
 {
