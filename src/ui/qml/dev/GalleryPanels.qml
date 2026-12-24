@@ -9,6 +9,7 @@ GallerySection {
     title: qsTr("Content panel")
 
     Row {
+        anchors.left: parent.left
         spacing: 20
 
         ContentPanel {

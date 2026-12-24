@@ -20,6 +20,7 @@ Column {
         title: qsTr("Song lists")
 
         SegmentedControl {
+            anchors.left: parent.left
             compact: true
             choices: [qsTr("List"), qsTr("Grid")]
             currentIndex: root.gridForm ? 1 : 0
@@ -61,6 +62,7 @@ Column {
         }
 
         Row {
+            anchors.left: parent.left
             spacing: 20
 
             Card {

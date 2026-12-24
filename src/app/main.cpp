@@ -90,6 +90,13 @@ int runApp(int argc, char* argv[], LaunchCommand& command)
 
     // Before the root: its view models make the first texts.
     useChosenLanguage();
+#ifndef NDEBUG
+    // For reviewing the mirrored layout with English texts.
+    if (QCoreApplication::arguments().contains(QStringLiteral("--right-to-left"))) {
+        QGuiApplication::setLayoutDirection(Qt::RightToLeft);
+    }
+#endif
+
     lmp::app::CompositionRoot root;
 
     // Text drawn by Windows' own rasteriser (DirectWrite), hinted to the

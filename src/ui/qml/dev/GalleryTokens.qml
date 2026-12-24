@@ -30,6 +30,7 @@ Column {
                 required property string name
                 required property color value
 
+                width: 190
                 spacing: 10
 
                 Rectangle {
@@ -79,6 +80,7 @@ Column {
                 required property string name
                 required property font value
 
+                width: ListView.view.width
                 spacing: 24
 
                 AppText {

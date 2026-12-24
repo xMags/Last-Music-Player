@@ -46,6 +46,7 @@ Column {
 
         // The overlay button sits on artwork, so show it on a cover.
         ArtTile {
+            anchors.left: parent.left
             width: 120
             height: 120
             artworkId: "gallery-overlay"
@@ -66,6 +67,7 @@ Column {
         title: qsTr("Inputs")
 
         RowLayout {
+            anchors.left: parent.left
             spacing: 24
 
             AppSwitch {}
@@ -88,6 +90,7 @@ Column {
         }
 
         RowLayout {
+            anchors.left: parent.left
             spacing: 24
 
             SegmentedControl {
@@ -109,6 +112,7 @@ Column {
         }
 
         SearchField {
+            anchors.left: parent.left
             width: Math.min(parent.width, implicitWidth)
             placeholderText: qsTr("Search songs, artists, albums")
             shortcutHint: qsTr("Ctrl + K")

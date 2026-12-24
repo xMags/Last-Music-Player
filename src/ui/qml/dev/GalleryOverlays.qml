@@ -11,6 +11,7 @@ GallerySection {
     title: qsTr("Menus, dialog and toasts")
 
     Row {
+        anchors.left: parent.left
         spacing: 12
 
         AppButton {
@@ -18,7 +19,11 @@ GallerySection {
 
             text: qsTr("Open menu")
             iconName: "more"
-            onClicked: menu.openAt(menuButton.x, menuButton.y + menuButton.height + 6)
+            onClicked: {
+                const place = menuButton.mapToItem(menu.parent, Direction.place(0, 0, menuButton.width),
+                                                   menuButton.height + 6)
+                menu.openAt(place.x, place.y)
+            }
         }
 
         AppButton {
@@ -34,6 +39,7 @@ GallerySection {
     }
 
     AppText {
+        anchors.left: parent.left
         text: root.model.lastAction === "" ? qsTr("Nothing picked yet") : qsTr("Last: %1").arg(root.model.lastAction)
         font: Theme.body
         color: Theme.fgSecondary
