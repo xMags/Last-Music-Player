@@ -38,6 +38,7 @@ FullscreenPlayerViewModel::FullscreenPlayerViewModel(core::PlayerController& pla
         }
         emit trackChanged();
     });
+    connect(&m_player, &core::PlayerController::trackDetailsChanged, this, &FullscreenPlayerViewModel::trackChanged);
 }
 
 bool FullscreenPlayerViewModel::panelFits() const

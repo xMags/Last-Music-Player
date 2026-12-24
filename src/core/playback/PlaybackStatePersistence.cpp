@@ -34,6 +34,7 @@ PlaybackStatePersistence::PlaybackStatePersistence(PlaybackStatePersistenceServi
 
     PlayerController& player = m_services.player;
     connect(&player, &PlayerController::currentTrackChanged, this, &PlaybackStatePersistence::scheduleSave);
+    connect(&player, &PlayerController::trackDetailsChanged, this, &PlaybackStatePersistence::scheduleSave);
     connect(&player, &PlayerController::queueChanged, this, &PlaybackStatePersistence::scheduleSave);
     connect(&player, &PlayerController::stateChanged, this, &PlaybackStatePersistence::onPlayerStateChanged);
     connect(&player, &PlayerController::positionChanged, this, &PlaybackStatePersistence::onPositionChanged);

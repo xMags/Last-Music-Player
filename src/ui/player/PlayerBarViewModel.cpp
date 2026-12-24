@@ -38,6 +38,7 @@ PlayerBarViewModel::PlayerBarViewModel(core::PlayerController& player, core::con
         connect(m_actions, &core::TrackActions::likedChanged, this, &PlayerBarViewModel::refreshLiked);
     }
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &PlayerBarViewModel::onTrackChanged);
+    connect(&m_player, &core::PlayerController::trackDetailsChanged, this, &PlayerBarViewModel::onTrackChanged);
     connect(&m_player, &core::PlayerController::stateChanged, this, &PlayerBarViewModel::stateChanged);
     connect(&m_player, &core::PlayerController::shuffleChanged, this, &PlayerBarViewModel::stateChanged);
     connect(&m_player, &core::PlayerController::repeatModeChanged, this, &PlayerBarViewModel::stateChanged);

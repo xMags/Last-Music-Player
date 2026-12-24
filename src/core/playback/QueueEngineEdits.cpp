@@ -130,6 +130,14 @@ QueueEngine QueueEngine::withoutTracks(const std::function<bool(const Track&)>& 
     return fromState(std::move(next));
 }
 
+QueueEngine QueueEngine::withUpdatedTracks(const std::function<void(Track&)>& update) const
+{
+    QueueState next = m_state;
+    std::for_each(next.contextQueue.begin(), next.contextQueue.end(), update);
+    std::for_each(next.userQueue.begin(), next.userQueue.end(), update);
+    return fromState(std::move(next));
+}
+
 QList<Track> QueueEngine::mergeRemoteUpcoming(const QList<Track>& visible, const QList<Track>& desired,
                                               const QSet<QString>& seenIdentities)
 {

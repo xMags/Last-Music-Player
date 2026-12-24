@@ -1,3 +1,4 @@
+#include <QFile>
 #include <QObject>
 #include <QSignalSpy>
 #include <QString>
@@ -9,18 +10,23 @@
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
 #include "core/db/CollectionRepository.h"
+#include "core/db/FoundDetailsRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/LibraryQueries.h"
 #include "core/library/ArtworkCache.h"
 #include "core/library/LibraryScanner.h"
 #include "core/library/CollectionActions.h"
 #include "core/library/HomeMixService.h"
+#include "core/library/MissingDetailsFinder.h"
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
 #include "core/model/CatalogSourceKey.h"
 #include "ui/library/LibraryViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
+#include "ui/player/PlayerBarViewModel.h"
+#include "ui/player/QueueRailViewModel.h"
+#include "ui/toasts/ToastQueue.h"
 #include "ui/tracks/TrackMenuController.h"
 
 using lmp::core::Track;
@@ -47,6 +53,7 @@ private slots:
     void likingUpdatesFavourites();
     void historyFollowsPlaysAndSorts();
     void songMenuGoesToAlbum();
+    void aFoundCoverReachesTheLibraryAndThePlayer();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& album, const QString& genre,
@@ -379,6 +386,59 @@ void LibraryViewModelTest::songMenuGoesToAlbum()
     QCOMPARE(m_navigator->current().kind(), Route::Kind::Collection);
     QCOMPARE(m_navigator->current().param(QStringLiteral("kind")), QStringLiteral("album"));
     QCOMPARE(m_navigator->current().param(QStringLiteral("title")), QStringLiteral("Late Hours"));
+}
+
+void LibraryViewModelTest::aFoundCoverReachesTheLibraryAndThePlayer()
+{
+    // Offline: a found cover is a file on this PC.
+    QCOMPARE(m_modes->modes.mode(), lmp::core::mode::SourceMode::LocalOnly);
+    for (const QString& title : {QStringLiteral("One"), QStringLiteral("Two")}) {
+        addSong(title, QStringLiteral("Mira Sol"), QStringLiteral("Daylight"), QStringLiteral("Pop"));
+    }
+    lmp::ui::PlayerBarViewModel bar(*m_controller);
+    lmp::ui::ToastQueue toasts;
+    lmp::ui::QueueRailViewModel rail(*m_controller, *m_queries, toasts);
+    m_controller->playInContext(storedSong(QStringLiteral("One")),
+                                {storedSong(QStringLiteral("One")), storedSong(QStringLiteral("Two"))});
+    settle();
+    m_player->audio.start(200.0);
+    const qsizetype opened = m_player->audio.opens.size();
+    QSignalSpy newSong(&bar, &lmp::ui::PlayerBarViewModel::songChanged);
+
+    lmp::core::db::FoundDetailsRepository details(m_player->library.database());
+    const QByteArray picture = QByteArray::fromHex("ffd8ffe000104a464946") + QByteArray(64, 'x');
+    lmp::core::MissingDetailsFinder finder({
+        .details = details,
+        .covers = *m_artwork,
+        .gate = *m_gate,
+        .findAlbum =
+            [](const lmp::core::AlbumLookup&) {
+                return QtFuture::makeReadyValueFuture(lmp::core::Result<lmp::core::FoundAlbum>(
+                    lmp::core::FoundAlbum{.title = QStringLiteral("Daylight"), .coverUrl = QStringLiteral("https://covers.example/1")}));
+            },
+        .fetchPicture =
+            [picture](const QString&) { return QtFuture::makeReadyValueFuture(lmp::core::Result<QByteArray>(picture)); },
+        .allowed = []() { return true; },
+    });
+    // As the app wires it.
+    connect(&finder, &lmp::core::MissingDetailsFinder::changed, this, [this, &details]() {
+        m_model->refresh();
+        m_controller->updateTrackDetails([&details](Track& track) { details.fillIn(track); });
+    });
+    QSignalSpy changed(&finder, &lmp::core::MissingDetailsFinder::changed);
+    finder.update();
+    QTRY_COMPARE_WITH_TIMEOUT(changed.count(), 1, 8000);
+
+    const QUrl cover = bar.artworkUrl();
+    QVERIFY(cover.isLocalFile());
+    QVERIFY(QFile::exists(cover.toLocalFile()));
+    QCOMPARE(rail.queue()->index(0).data(lmp::ui::QueueListModel::ArtworkUrlRole).toUrl(), cover);
+    QCOMPARE(m_model->songs()->index(0).data(lmp::ui::TrackListModel::ArtworkUrlRole).toUrl(), cover);
+    QCOMPARE(m_model->albums()->count(), 1);
+    QCOMPARE(m_model->albums()->cardAt(0).artworkUrl, cover);
+    // The song that plays went on as it was.
+    QCOMPARE(m_player->audio.opens.size(), opened);
+    QCOMPARE(newSong.count(), 0);
 }
 
 QTEST_MAIN(LibraryViewModelTest)

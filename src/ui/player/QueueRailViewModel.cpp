@@ -53,6 +53,11 @@ QueueRailViewModel::QueueRailViewModel(core::PlayerController& player, core::db:
         }
         emit trackChanged();
     });
+    connect(&m_player, &core::PlayerController::trackDetailsChanged, this, [this]() {
+        if (!m_player.currentTrack()) {
+            refreshRecent();
+        }
+    });
     connect(&m_player, &core::PlayerController::autoplayChanged, this,
             &QueueRailViewModel::autoplayStatusChanged);
     connect(&m_player, &core::PlayerController::repeatModeChanged, this,

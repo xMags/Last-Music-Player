@@ -33,6 +33,16 @@ void PlaybackBackHistory::forget(const std::function<bool(const Track&)>& drop)
     }
 }
 
+void PlaybackBackHistory::update(const std::function<void(Track&)>& update)
+{
+    for (Entry& entry : m_entries) {
+        update(entry.track);
+        if (entry.replayTrack) {
+            update(*entry.replayTrack);
+        }
+    }
+}
+
 std::optional<PlaybackBackHistory::Restored> PlaybackBackHistory::restorePrevious(const QueueEngine& queue)
 {
     if (m_entries.isEmpty()) {

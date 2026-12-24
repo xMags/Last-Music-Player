@@ -1193,8 +1193,10 @@ CompositionRoot::CompositionRoot()
     QObject::connect(&m_scanner, &core::LibraryScanner::finished, &m_missingDetails, findMissingDetails);
     QObject::connect(&m_librarySettings, &ui::LibrarySettingsViewModel::findsMissingDetailsChanged, &m_missingDetails,
                      findMissingDetails);
-    QObject::connect(&m_missingDetails, &core::MissingDetailsFinder::changed, &m_missingDetails,
-                     [this]() { refreshLibraryViewsSoon(); });
+    QObject::connect(&m_missingDetails, &core::MissingDetailsFinder::changed, &m_missingDetails, [this]() {
+        refreshLibraryViewsSoon();
+        m_player.updateTrackDetails([this](core::Track& track) { m_foundDetails.fillIn(track); });
+    });
     findMissingDetails();
     // The window's frame is kept for the next run.
     QObject::connect(qApp, &QCoreApplication::aboutToQuit, &m_placementKeeper,

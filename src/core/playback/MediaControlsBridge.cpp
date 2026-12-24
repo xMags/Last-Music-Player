@@ -33,6 +33,7 @@ MediaControlsBridge::MediaControlsBridge(Services services, QObject* parent)
         }
     });
     connect(&m_player, &PlayerController::currentTrackChanged, this, &MediaControlsBridge::onTrackChanged);
+    connect(&m_player, &PlayerController::trackDetailsChanged, this, &MediaControlsBridge::onTrackChanged);
     connect(&m_player, &PlayerController::stateChanged, this, &MediaControlsBridge::onStateChanged);
     connect(&m_player, &PlayerController::positionChanged, this, [this]() { report(false); });
     connect(&m_player, &PlayerController::durationChanged, this, [this]() { report(false); });
