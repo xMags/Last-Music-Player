@@ -34,6 +34,7 @@ public:
     // The key of the collection with this id; empty when there is none.
     [[nodiscard]] QString playlistKey(qint64 playlistId);
     [[nodiscard]] QString albumKey(qint64 albumId);
+    [[nodiscard]] bool hasAlbumCollection(const QString& albumKey);
 
     // Inserts or updates the collection with this key and returns its id.
     // Artwork that is not safe to keep is stored empty unless the album's
@@ -47,7 +48,8 @@ public:
     [[nodiscard]] Result<void> replacePlaylistTracks(qint64 playlistId, const QList<qint64>& trackIds);
 
     // Deletes the collection and its links. For an imported (not manual)
-    // album, its remote songs that no other album or playlist holds go too.
+    // album, its remote songs go too, but not the liked ones and those another
+    // album or playlist holds.
     [[nodiscard]] Result<void> deleteAlbumCollection(const QString& albumKey);
 
     // Stores `trackIds` as the playlist's whole order, then succeeds only if
