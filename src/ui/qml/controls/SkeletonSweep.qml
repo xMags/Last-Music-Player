@@ -28,6 +28,11 @@ Item {
     readonly property real overhang: root.height * 0.27
 
     clip: true
+    // The light passes along the reading direction.
+    transform: Scale {
+        origin.x: root.width / 2
+        xScale: Direction.mirrored ? -1 : 1
+    }
 
     AmbientPhase {
         id: clock

@@ -39,8 +39,8 @@ Column {
         // min-height 34px; padding 0 12px 0 10px; gap 12px.
         implicitWidth: 10 + 16 + 12 + label.implicitWidth + 12
         implicitHeight: 34
-        leftPadding: 10
-        rightPadding: 12
+        leftPadding: Direction.mirrored ? 12 : 10
+        rightPadding: Direction.mirrored ? 10 : 12
         enabled: row.itemEnabled
         hoverEnabled: true
         focusPolicy: Qt.NoFocus

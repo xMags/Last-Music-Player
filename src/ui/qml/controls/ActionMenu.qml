@@ -19,38 +19,46 @@ T.Popup {
     // parent's coordinates (NaN otherwise). The menu's height is known only
     // after it lays out, and changes when its items change while it is open.
     property real aboveTop: NaN
+    // Where the menu's start edge stands: its left one, or its right one when
+    // the app reads from right to left (x then follows the width).
+    property real startX: 0
 
     signal triggered(string itemId)
 
-    // Opens with the top-left corner at (x, y) in the menu's parent.
+    // Opens with the top corner of its start edge at (x, y) in the menu's parent.
     function openAt(px, py) {
         aboveTop = NaN
         keyboardActive = false
-        x = px
+        startAt(px)
         y = py
         open()
     }
 
     // Opens over `item`, as the keyboard's menu key does.
     function openBelow(item) {
-        const point = item.mapToItem(parent, 12, 12)
+        const point = item.mapToItem(parent, Direction.place(12, 0, item.width), 12)
         aboveTop = NaN
-        x = point.x
+        startAt(point.x)
         y = point.y
         keyboardActive = true
         open()
     }
 
-    // Opens with its bottom 8px above `item`'s top, left edges aligned (a
+    // Opens with its bottom 8px above `item`'s top, start edges aligned (a
     // bar's button near the bottom of the window). It stays there as its height
     // changes (see aboveTop).
     function openAbove(item) {
-        const point = item.mapToItem(parent, 0, 0)
+        const point = item.mapToItem(parent, Direction.place(0, 0, item.width), 0)
         keyboardActive = false
         aboveTop = point.y
-        x = point.x
+        startAt(point.x)
         y = point.y - height - 8
         open()
+    }
+
+    function startAt(px) {
+        startX = px
+        x = Direction.mirrored ? px - width : px
     }
 
     function pick(row) {
@@ -63,12 +71,16 @@ T.Popup {
     padding: 4
     focus: true
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
-    transformOrigin: T.Popup.TopLeft
+    transformOrigin: Direction.mirrored ? T.Popup.TopRight : T.Popup.TopLeft
     // width: max-content, between 212px and 300px.
     implicitWidth: Math.min(300, Math.max(212, column.implicitWidth + leftPadding + rightPadding))
     implicitHeight: column.implicitHeight + topPadding + bottomPadding
 
     onOpened: currentIndex = items.firstEnabled()
+    onWidthChanged: {
+        if (Direction.mirrored)
+            startAt(startX)
+    }
     onHeightChanged: {
         if (!isNaN(aboveTop))
             y = aboveTop - height - 8

@@ -20,6 +20,7 @@ T.TextField {
     placeholderTextColor: Theme.fgTertiary
     selectionColor: Theme.accentSoft2
     selectedTextColor: Theme.fg
+    horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
     verticalAlignment: TextInput.AlignVCenter
     opacity: enabled ? 1 : 0.6
 

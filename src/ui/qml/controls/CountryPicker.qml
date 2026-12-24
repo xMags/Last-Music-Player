@@ -40,8 +40,10 @@ T.Button {
     // min-width: 180px; padding: 0 11px 0 12px.
     implicitWidth: bare ? implicitContentWidth + leftPadding + rightPadding
                         : Math.max(180, implicitContentWidth + leftPadding + rightPadding)
-    leftPadding: bare ? 6 : 12
-    rightPadding: bare ? 14 : 11
+    readonly property real startPadding: bare ? 6 : 12
+    readonly property real endPadding: bare ? 14 : 11
+    leftPadding: Direction.mirrored ? endPadding : startPadding
+    rightPadding: Direction.mirrored ? startPadding : endPadding
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     font: Theme.settingsComboLabel
@@ -119,7 +121,7 @@ T.Button {
         }
         onImplicitHeightChanged: if (visible) place()
 
-        // Under the button, its right edge on the button's, kept 12px inside
+        // Under the button, its end edge on the button's, kept 12px inside
         // the window; above it when it would not fit below. A narrow window
         // centres it as a dialog.
         function place() {
@@ -132,8 +134,9 @@ T.Button {
                 return
             }
             const box = control.mapToItem(overlay, 0, 0, control.width, control.height)
+            const underButton = Direction.mirrored ? box.x : box.x + box.width - width
             x = Math.round(Math.max(control.flyoutEdge,
-                                    Math.min(box.x + box.width - width, overlay.width - width - control.flyoutEdge)))
+                                    Math.min(underButton, overlay.width - width - control.flyoutEdge)))
             const below = box.y + box.height + control.flyoutGap
             y = Math.round(below + implicitHeight <= overlay.height - control.flyoutEdge
                            ? below
@@ -202,7 +205,8 @@ T.Button {
                 Icon {
                     id: searchIcon
 
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     name: "browse"
                     size: 14
@@ -221,6 +225,7 @@ T.Button {
                     anchors.bottomMargin: 2
                     enabled: control.ready
                     padding: 0
+                    horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
                     verticalAlignment: TextInput.AlignVCenter
                     font: Theme.body
                     color: Theme.fg
@@ -330,6 +335,7 @@ T.Button {
 
                         // The selected row's 3px by 16px accent mark.
                         Rectangle {
+                            anchors.left: parent.left
                             visible: option.modelData.selected
                             width: 3
                             height: 16

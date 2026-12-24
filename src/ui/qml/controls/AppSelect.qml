@@ -14,8 +14,8 @@ T.ComboBox {
     implicitWidth: Math.max(160, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: 32
     // padding: 0 10px 0 12px; gap 8px before the chevron.
-    leftPadding: 12
-    rightPadding: 10 + 16 + 8
+    leftPadding: Direction.mirrored ? 10 + 16 + 8 : 12
+    rightPadding: Direction.mirrored ? 12 : 10 + 16 + 8
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : Theme.disabledOpacity
@@ -35,7 +35,7 @@ T.ComboBox {
     }
 
     indicator: Icon {
-        x: control.width - control.rightPadding + 8
+        x: Direction.place(control.width - 10 - width, width, control.width)
         anchors.verticalCenter: parent.verticalCenter
         name: "chevron"
         size: 16
@@ -117,6 +117,7 @@ T.ComboBox {
         // separate native window by default, and a click on an option there
         // closed the list without choosing it.
         popupType: T.Popup.Item
+        x: Direction.place(0, width, control.width)
         y: control.height + 6
         width: Math.max(control.width, 168)
         implicitHeight: implicitContentHeight + topPadding + bottomPadding
