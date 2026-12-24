@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import LastMusicPlayer
 
@@ -51,9 +53,53 @@ Column {
                 width: 240
                 height: 240
                 artworkId: "Full size"
-                big: true
                 radius: Theme.radius2xl
                 shadow: true
+            }
+        }
+    }
+
+    GallerySection {
+        width: root.width
+        title: qsTr("Missing artwork")
+
+        Repeater {
+            model: [220, 160, 36]
+
+            Flow {
+                id: sizeRow
+
+                required property int modelData
+
+                width: root.width
+                spacing: 20
+
+                // Ids that between them reach every drawing.
+                Repeater {
+                    model: ["Velvet Sky", "Summer Haze", "Deep Water", "Lanterns", "First Snow", "Golden Hour"]
+
+                    ArtTile {
+                        required property string modelData
+
+                        width: sizeRow.modelData
+                        height: sizeRow.modelData
+                        artworkId: modelData
+                        radius: Theme.radiusMd
+                    }
+                }
+
+                Repeater {
+                    model: ["Ines Duarte", "Kojo Mensah", "Jon Berg", "Theo Vance"]
+
+                    ArtTile {
+                        required property string modelData
+
+                        width: sizeRow.modelData
+                        height: sizeRow.modelData
+                        artworkId: modelData
+                        radius: width / 2
+                    }
+                }
             }
         }
     }

@@ -1,15 +1,13 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
-import QtQuick.Shapes
 import LastMusicPlayer
 
 // A cover: the picture at `source` with rounded corners. While the picture is
 // on its way, or its owner is still loading what it belongs to (`pending`), a
-// plain skeleton block holds its place; a gradient tile (chosen from
-// `artworkId`) with a glyph in the middle (a music note, or a person on a
-// round tile) shows only when there is no picture or it cannot load.
+// plain skeleton block holds its place; a drawing chosen from `artworkId` (a
+// cover design, or a person on a round tile) shows only when there is no
+// picture or it cannot load.
 //
 // When `source` changes to another picture, the old one stays until the new
 // one has loaded and fades in over it (a song's cover giving way to the
@@ -20,11 +18,9 @@ Item {
     id: root
 
     property url source
-    // Picks the placeholder gradient; the same id always gets the same one.
+    // Picks the placeholder drawing; the same id always gets the same one.
     property string artworkId
-    // Large tiles (the full-size cover) draw a bigger glyph.
-    property bool big: false
-    // Only the gradient when there is no picture, no glyph: for tiles that
+    // Only the gradient when there is no picture, no drawing: for tiles that
     // are a colour wash or sit inside a drawn cover.
     property bool bare: false
     property real radius: Theme.radiusMd
@@ -41,6 +37,8 @@ Item {
         || current.status === Image.Error
     // The picture fully drawn over everything under it.
     readonly property bool covered: root.loaded && current.opacity >= 1
+    // The drawing that stands in for a missing picture has loaded.
+    readonly property bool placeholderReady: (missing.item as ArtPlaceholder)?.ready ?? false
     readonly property bool round: root.radius >= Math.min(root.width, root.height) / 2 - 0.5
     // Pictures are decoded at the tile's size in pixels. A zero size means
     // "full resolution" to an image, so the size is only known while the tile
@@ -54,27 +52,6 @@ Item {
         when: root.sized
         value: Qt.size(Math.ceil(root.width * Screen.devicePixelRatio), Math.ceil(root.height * Screen.devicePixelRatio))
         restoreMode: Binding.RestoreNone
-    }
-
-    // One picture filling the tile like Image.PreserveAspectCrop, with the
-    // tile's rounded corners (shaders/roundedcover.frag).
-    component CoverPicture: ShaderEffect {
-        required property Image picture
-
-        readonly property real itemAspect: width > 0 && height > 0 ? width / height : 1
-        readonly property real pictureAspect: picture.implicitWidth > 0 && picture.implicitHeight > 0
-            ? picture.implicitWidth / picture.implicitHeight : itemAspect
-
-        property Image source: picture
-        property size itemSize: Qt.size(width, height)
-        property real cornerRadius: Math.min(root.radius, width / 2, height / 2)
-        property size cropScale: pictureAspect > itemAspect ? Qt.size(itemAspect / pictureAspect, 1)
-                                                            : Qt.size(1, pictureAspect / itemAspect)
-
-        anchors.fill: parent
-        visible: picture.status === Image.Ready && picture.opacity > 0
-        opacity: picture.opacity
-        fragmentShader: "qrc:/qt/qml/LastMusicPlayer/shaders/roundedcover.frag.qsb"
     }
 
     implicitWidth: 160
@@ -127,14 +104,14 @@ Item {
     // The picture is on its way: one tinted block, no layer or effect, so a
     // shelf of loading covers costs next to nothing to build, with the line
     // glyph (a person on a round tile) made only while it shows. No sweep of
-    // its own: bands belong to groups. Hidden once the picture covers it, so
-    // it cannot show through the picture's soft edge.
+    // its own: bands belong to groups. Hidden once the picture or its
+    // placeholder covers it, so it cannot show through their soft edge.
     Rectangle {
         id: skeleton
 
         objectName: "coverSkeleton"
         anchors.fill: parent
-        visible: !root.pictureMissing && !root.covered
+        visible: !root.placeholderReady && !root.covered
         radius: root.radius
         color: Theme.skeleton
 
@@ -155,103 +132,20 @@ Item {
         }
     }
 
-    // The gradient tile, for a cover with no picture: made only then, and let
-    // go as soon as a picture is on its way, which frees its layers.
+    // Made only for a cover with no picture, and let go as soon as one is on
+    // its way.
     Loader {
+        id: missing
+
         objectName: "coverMissingTile"
         anchors.fill: parent
-        active: root.pictureMissing
-        sourceComponent: Item {
-            Item {
-                id: content
-
-                anchors.fill: parent
-                layer.enabled: true
-                // The mask's anti-aliased edge decides coverage: half coverage
-                // is the edge, spread over the full soft band. With the defaults
-                // every partly covered pixel counted as inside, so the corners
-                // stair-stepped.
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: mask
-                    maskThresholdMin: 0.5
-                    maskSpreadAtMin: 1.0
-                }
-
-                // linear-gradient(135deg, a, b): corner to corner on a square.
-                Shape {
-                    anchors.fill: parent
-                    preferredRendererType: Shape.CurveRenderer
-
-                    ShapePath {
-                        strokeColor: "transparent"
-                        fillGradient: LinearGradient {
-                            x1: root.width / 2 - (root.width + root.height) / 4
-                            y1: root.height / 2 - (root.width + root.height) / 4
-                            x2: root.width / 2 + (root.width + root.height) / 4
-                            y2: root.height / 2 + (root.width + root.height) / 4
-                            GradientStop { position: 0; color: Theme.artworkGradientStart(root.artworkId) }
-                            GradientStop { position: 1; color: Theme.artworkGradientEnd(root.artworkId) }
-                        }
-                        PathRectangle { width: root.width; height: root.height }
-                    }
-                }
-
-                // The glyph: 22 px (48 px on big tiles, never over 45% of the
-                // tile) in Theme.artGlyph with a soft shadow. Drawn by the
-                // icon provider, so every glyph of a size and colour shares
-                // one texture.
-                Image {
-                    id: missingGlyph
-
-                    readonly property int glyphSize: Math.min(root.big ? 48 : 22,
-                                                              Math.round(Math.min(root.width, root.height) * 0.45))
-                    readonly property int pixels: Math.ceil(missingGlyph.glyphSize * Math.max(1, Screen.devicePixelRatio))
-                    readonly property color tone: Theme.artGlyph
-
-                    objectName: "coverMissingGlyph"
-                    anchors.centerIn: parent
-                    visible: !root.bare && missingGlyph.glyphSize > 0
-                    width: missingGlyph.glyphSize
-                    height: missingGlyph.glyphSize
-                    opacity: missingGlyph.tone.a
-                    asynchronous: true
-                    sourceSize: Qt.size(missingGlyph.pixels, missingGlyph.pixels)
-                    source: missingGlyph.visible
-                        ? "image://icon/" + (root.round ? "person" : "music-note") + "/"
-                          + Qt.rgba(missingGlyph.tone.r, missingGlyph.tone.g, missingGlyph.tone.b, 1).toString().slice(1)
-                        : ""
-                    layer.enabled: missingGlyph.visible
-                    layer.effect: MultiEffect {
-                        shadowEnabled: true
-                        shadowColor: Theme.artGlyphShadow
-                        shadowVerticalOffset: 2
-                        shadowHorizontalOffset: 0
-                        // drop-shadow blur 6px
-                        blurMax: 6
-                        shadowBlur: 1
-                    }
-                }
-
-                // The sheen: lighter at the top, a touch darker at the bottom.
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: Theme.artSheenTop }
-                        GradientStop { position: 0.35; color: "transparent" }
-                        GradientStop { position: 1; color: Theme.artSheenBottom }
-                    }
-                }
-            }
-
-            Rectangle {
-                id: mask
-
-                anchors.fill: parent
-                radius: root.radius
-                visible: false
-                layer.enabled: true
-            }
+        active: root.pictureMissing && root.decodeSize.width > 0
+        sourceComponent: ArtPlaceholder {
+            artworkId: root.artworkId
+            person: root.round
+            plain: root.bare
+            radius: root.radius
+            pixelSide: Math.max(root.decodeSize.width, root.decodeSize.height)
         }
     }
 
@@ -288,11 +182,17 @@ Item {
         anchors.fill: parent
         active: previous.source.toString() !== ""
 
-        sourceComponent: Component {
-            CoverPicture { picture: previous }
+        sourceComponent: CoverPicture {
+            picture: previous
+            radius: root.radius
         }
     }
-    CoverPicture { picture: current }
+
+    CoverPicture {
+        anchors.fill: parent
+        picture: current
+        radius: root.radius
+    }
 
     NumberAnimation {
         id: fadeIn

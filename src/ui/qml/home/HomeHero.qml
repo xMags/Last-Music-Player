@@ -128,7 +128,6 @@ Column {
                 ArtTile {
                     anchors.fill: parent
                     radius: 10
-                    big: true
                     shadow: true
                     shadowLayers: Theme.shadowHeroArt
                     source: App.home.heroArtworkUrl

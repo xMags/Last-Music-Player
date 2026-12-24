@@ -52,7 +52,9 @@ set(LMP_UI_QML_FILES
     qml/controls/AppText.qml
     qml/controls/AppSlider.qml
     qml/controls/AppSwitch.qml
+    qml/controls/ArtPlaceholder.qml
     qml/controls/ArtTile.qml
+    qml/controls/CoverPicture.qml
     qml/controls/CoverWash.qml
     qml/controls/BackdropBlur.qml
     qml/controls/BackLink.qml
@@ -321,6 +323,8 @@ qt_add_qml_module(lmp_ui
         images/CoverWash.h
         images/ChartArtImageProvider.cpp
         images/ChartArtImageProvider.h
+        images/PlaceholderArtImageProvider.cpp
+        images/PlaceholderArtImageProvider.h
         images/ArtworkImageProvider.h
         player/PlaybackNoticeToasts.cpp
         player/PlaybackNoticeToasts.h
@@ -515,6 +519,23 @@ qt_add_resources(lmp_ui "chartart"
         catalog/chartart/genre-vinyl.svg
         catalog/chartart/genre-violin.svg
         catalog/chartart/region.svg)
+
+# Drawings for missing pictures (PlaceholderArtImageProvider), with their
+# colours as placeholders.
+qt_add_resources(lmp_ui "placeholderart"
+    PREFIX "/placeholderart"
+    BASE images/placeholderart
+    FILES
+        images/placeholderart/bars.svg
+        images/placeholderart/hills.svg
+        images/placeholderart/orbits.svg
+        images/placeholderart/person-beanie.svg
+        images/placeholderart/person-curls.svg
+        images/placeholderart/person-headphones.svg
+        images/placeholderart/person-short.svg
+        images/placeholderart/record.svg
+        images/placeholderart/ribbons.svg
+        images/placeholderart/ripples.svg)
 
 lmp_enable_warnings(lmp_ui)
 

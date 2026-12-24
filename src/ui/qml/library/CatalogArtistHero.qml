@@ -45,7 +45,6 @@ Column {
             ArtTile {
                 anchors.fill: parent
                 radius: width / 2
-                big: true
                 source: hero.model.artworkUrl
                 artworkId: hero.model.artworkId
                 pending: hero.model.loading

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200">
+      <stop offset="0" stop-color="{start}"/>
+      <stop offset="1" stop-color="{end}"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="40" cy="10" r="170">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paint0" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="170" y2="200">
+      <stop offset="0" stop-color="{pale}" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="{deep}" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="paint1" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="170" y2="200">
+      <stop offset="0" stop-color="{pale}" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="{deep}" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="paint2" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="170" y2="200">
+      <stop offset="0" stop-color="{pale}" stop-opacity="0.59"/>
+      <stop offset="1" stop-color="{deep}" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="paint3" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="170" y2="200">
+      <stop offset="0" stop-color="{pale}" stop-opacity="0.45999999999999996"/>
+      <stop offset="1" stop-color="{deep}" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="paint4" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="170" y2="200">
+      <stop offset="0" stop-color="{pale}" stop-opacity="0.32999999999999996"/>
+      <stop offset="1" stop-color="{deep}" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#base)"/>
+  <rect width="200" height="200" fill="url(#glow)"/>
+  <circle cx="62" cy="142" r="34" fill="none" stroke="url(#paint0)" stroke-width="13"/>
+  <circle cx="62" cy="142" r="60" fill="none" stroke="url(#paint1)" stroke-width="13"/>
+  <circle cx="62" cy="142" r="86" fill="none" stroke="url(#paint2)" stroke-width="13"/>
+  <circle cx="62" cy="142" r="112" fill="none" stroke="url(#paint3)" stroke-width="13"/>
+  <circle cx="62" cy="142" r="138" fill="none" stroke="url(#paint4)" stroke-width="13"/>
+  <circle cx="62" cy="142" r="14" fill="{pale}"/>
+</svg>

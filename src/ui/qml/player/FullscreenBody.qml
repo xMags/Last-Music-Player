@@ -30,7 +30,6 @@ Item {
             Layout.preferredWidth: body.artSize
             Layout.preferredHeight: body.artSize
             Layout.bottomMargin: 22
-            big: true
             radius: Theme.fullscreenArtRadius
             shadow: true
             shadowLayers: Theme.shadowFullscreenArt

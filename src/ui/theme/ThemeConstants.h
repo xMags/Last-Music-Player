@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QObject>
 #include <QString>
+#include <QUrl>
 #include <QVariantList>
 
 #include "ui/theme/ThemeFullscreen.h"
@@ -56,10 +57,7 @@ class ThemeConstants : public ThemeFullscreen {
     Q_PROPERTY(QVariantList shadowDialog READ shadowDialog CONSTANT FINAL)
     Q_PROPERTY(QVariantList shadowToast READ shadowToast CONSTANT FINAL)
 
-    // Cover placeholders: the glyph, its soft shadow, and the light-to-dark
-    // sheen laid over the gradient.
-    Q_PROPERTY(QColor artGlyph READ artGlyph CONSTANT FINAL)
-    Q_PROPERTY(QColor artGlyphShadow READ artGlyphShadow CONSTANT FINAL)
+    // Plain cover placeholders: the light-to-dark sheen laid over the gradient.
     Q_PROPERTY(QColor artSheenTop READ artSheenTop CONSTANT FINAL)
     Q_PROPERTY(QColor artSheenBottom READ artSheenBottom CONSTANT FINAL)
     // The close caption button under the pointer, and its glyph.
@@ -112,6 +110,8 @@ public:
     // The two colours of the placeholder gradient for an item id.
     Q_INVOKABLE QColor artworkGradientStart(const QString& id) const;
     Q_INVOKABLE QColor artworkGradientEnd(const QString& id) const;
+    // The drawing for an item without a picture: a person or a cover design.
+    Q_INVOKABLE QUrl placeholderArt(const QString& id, bool person) const;
 
     [[nodiscard]] static QColor rippleFill();
     [[nodiscard]] static QColor rippleFillOnDark();
@@ -120,8 +120,6 @@ public:
     [[nodiscard]] static QColor overlayButtonHover();
     [[nodiscard]] static QColor onOverlay();
     [[nodiscard]] static QVariantList shadowPlayButton();
-    [[nodiscard]] static QColor artGlyph();
-    [[nodiscard]] static QColor artGlyphShadow();
     [[nodiscard]] static QColor artSheenTop();
     [[nodiscard]] static QColor artSheenBottom();
     [[nodiscard]] static QColor swatchRing();

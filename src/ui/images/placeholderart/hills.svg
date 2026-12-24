@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200">
+      <stop offset="0" stop-color="{start}"/>
+      <stop offset="1" stop-color="{end}"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="40" cy="10" r="170">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paint1" gradientUnits="userSpaceOnUse" x1="100" y1="42" x2="100" y2="126">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="{light}"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#base)"/>
+  <rect width="200" height="200" fill="url(#glow)"/>
+  <circle cx="122" cy="84" r="56" fill="#fff" fill-opacity=".10"/>
+  <circle cx="122" cy="84" r="40" fill="url(#paint1)"/>
+  <path d="M0 128C34 104 62 112 92 124C126 137 158 100 200 112V200H0Z" fill="{light}" fill-opacity="0.55"/>
+  <path d="M0 148C44 122 76 152 112 146C146 140 170 128 200 138V200H0Z" fill="{end}" fill-opacity="0.95"/>
+  <path d="M0 164C36 158 72 142 116 164C150 180 176 164 200 160V200H0Z" fill="{deep}" fill-opacity="0.92"/>
+  <path d="M0 186C50 168 96 190 134 184C160 180 182 184 200 180V200H0Z" fill="{night}" fill-opacity="1"/>
+</svg>

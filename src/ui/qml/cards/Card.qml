@@ -85,7 +85,6 @@ T.AbstractButton {
                     anchors.fill: parent
                     visible: card.art === null
                     radius: card.round ? width / 2 : Theme.radiusXl
-                    big: true
                     source: card.artworkUrl
                     artworkId: card.artworkId !== "" ? card.artworkId : card.title
                 }

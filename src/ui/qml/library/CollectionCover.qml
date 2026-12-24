@@ -7,8 +7,8 @@ import LastMusicPlayer
 
 // A collection's cover (playlist-art.ts): a system playlist's gradient with
 // its icon, a genre's drawn tile, a 2x2 collage of song covers, or one
-// cover with the glyph placeholder behind it. `plain` draws only the
-// colours (the header's tint): no icon and no glyph.
+// cover with its placeholder behind it. `plain` draws only the colours
+// (the header's tint): no icon and no drawing.
 Item {
     id: cover
 
@@ -89,7 +89,6 @@ Item {
         anchors.fill: parent
         visible: cover.coverStyle === "image"
         radius: cover.radius
-        big: true
         source: cover.source
         pending: cover.pending
         artworkId: cover.artworkId

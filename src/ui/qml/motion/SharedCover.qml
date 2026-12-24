@@ -61,7 +61,6 @@ Item {
 
         visible: false
         transformOrigin: Item.TopLeft
-        big: true
     }
 
     ParallelAnimation {

@@ -95,7 +95,6 @@ T.AbstractButton {
                     ArtTile {
                         anchors.fill: parent
                         radius: cover.radius
-                        big: true
                         source: App.search.topArtworkUrl
                         artworkId: App.search.topArtworkId
                     }
