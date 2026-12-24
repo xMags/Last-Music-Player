@@ -3,6 +3,7 @@
 #include "core/async/Result.h"
 #include "core/db/Database.h"
 #include "core/library/AlbumLookup.h"
+#include "core/model/Track.h"
 
 #include <QDateTime>
 #include <QList>
@@ -33,6 +34,10 @@ public:
     // was found.
     [[nodiscard]] Result<void> save(const AlbumLookup& lookup, const QString& albumTitle, const QString& coverAddress,
                                     const QDateTime& when);
+
+    // Gives a music file's song read earlier the cover and album name the
+    // library shows for it now, where the song lacks them.
+    void fillIn(Track& track);
 
 private:
     SqliteConnection& m_connection;

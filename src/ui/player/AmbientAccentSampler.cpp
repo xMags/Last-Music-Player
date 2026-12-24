@@ -34,6 +34,7 @@ AmbientAccentSampler::AmbientAccentSampler(core::PlayerController& player, QObje
 {
     m_pool.setMaxThreadCount(1);
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &AmbientAccentSampler::refresh);
+    connect(&m_player, &core::PlayerController::trackDetailsChanged, this, &AmbientAccentSampler::refresh);
     refresh();
 }
 

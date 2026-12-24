@@ -40,6 +40,8 @@ public:
     // Forgets every step back to a song `drop` picks, and the user queue
     // song a step would put back when `drop` picks that one.
     void forget(const std::function<bool(const Track&)>& drop);
+    // Passes every song through `update`, as QueueEngine::withUpdatedTracks.
+    void update(const std::function<void(Track&)>& update);
     void clear() noexcept { m_entries.clear(); }
     [[nodiscard]] qsizetype size() const noexcept { return m_entries.size(); }
 

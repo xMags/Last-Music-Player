@@ -8,6 +8,7 @@
 #include "TempLibrary.h"
 #include "core/db/FoundDetailsRepository.h"
 #include "core/db/TrackRepository.h"
+#include "core/model/CatalogSourceKey.h"
 #include "core/model/Track.h"
 
 using lmp::core::AlbumLookup;
@@ -49,6 +50,7 @@ private slots:
     void aNewScanKeepsWhatWasFound();
     void aFileTaggedAnewLosesWhatWasFoundForItsOldTags();
     void aFilesOwnCoverStays();
+    void aSongReadEarlierGetsWhatWasFound();
 
 private:
     void scan(const QList<Track>& files);
@@ -190,6 +192,24 @@ void FoundDetailsTest::aFilesOwnCoverStays()
 
     QCOMPARE(shown("ArtworkUrl", QStringLiteral("Sunrise")), own);
     QCOMPARE(shown("ArtworkUrl", QStringLiteral("Noon")), kCover);
+}
+
+void FoundDetailsTest::aSongReadEarlierGetsWhatWasFound()
+{
+    Track queued = fileOf(QStringLiteral("Loose"), kNoAlbum);
+    Track own = fileOf(QStringLiteral("Whole"), QStringLiteral("Dusk"), QStringLiteral("file:///own.jpg"));
+    QVERIFY(m_tracks->upsertLocalTrack(queued, lmp::core::catalogSourceKey(queued)));
+    QVERIFY(m_tracks->upsertLocalTrack(own, lmp::core::catalogSourceKey(own)));
+    QVERIFY(m_details->save({.artist = QStringLiteral("Mira Sol"), .album = {}, .title = QStringLiteral("Loose")},
+                            QStringLiteral("Daylight"), kCover, m_now));
+
+    m_details->fillIn(queued);
+    m_details->fillIn(own);
+
+    QCOMPARE(queued.artworkUrl, kCover);
+    QCOMPARE(queued.album, QStringLiteral("Daylight"));
+    QCOMPARE(own.artworkUrl, QStringLiteral("file:///own.jpg"));
+    QCOMPARE(own.album, QStringLiteral("Dusk"));
 }
 
 QTEST_GUILESS_MAIN(FoundDetailsTest)

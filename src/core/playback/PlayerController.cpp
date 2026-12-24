@@ -369,6 +369,16 @@ PlayerController::Removal PlayerController::removeTracks(const std::function<boo
     return removal;
 }
 
+void PlayerController::updateTrackDetails(const std::function<void(Track&)>& update)
+{
+    if (m_current) {
+        update(*m_current);
+    }
+    m_backHistory.update(update);
+    applyQueue(m_queue.withUpdatedTracks(update));
+    emit trackDetailsChanged();
+}
+
 void PlayerController::reset()
 {
     // A load still on its way must not bring a song back.

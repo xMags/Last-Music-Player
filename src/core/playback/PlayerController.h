@@ -152,6 +152,10 @@ public:
     // songs too) and the way back. When the current song is one of them
     // nothing is left to resume, so everything is reset as by reset().
     Removal removeTracks(const std::function<bool(const Track&)>& drop);
+    // Passes the current song and every queued one through `update`, which may
+    // fill in what a song shows (its cover, its album) but not make it
+    // another song. Playback goes on untouched.
+    void updateTrackDetails(const std::function<void(Track&)>& update);
     // Forgets everything ("Delete all data"): stops the song, empties the
     // queue and the way back, and shows no song. Shuffle, repeat and the
     // volume stay as they are.
@@ -188,6 +192,7 @@ public:
 
 signals:
     void currentTrackChanged();
+    void trackDetailsChanged(); // updateTrackDetails() ran; the songs are the same
     void stateChanged();
     void positionChanged();
     void durationChanged();

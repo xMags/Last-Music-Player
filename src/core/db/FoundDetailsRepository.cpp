@@ -1,8 +1,10 @@
 #include "core/db/FoundDetailsRepository.h"
 
 #include "core/db/SqlTransaction.h"
+#include "core/model/CatalogSourceKey.h"
 
 #include <QByteArray>
+#include <QLatin1StringView>
 
 namespace lmp::core::db {
 
@@ -107,6 +109,30 @@ Result<void> FoundDetailsRepository::save(const AlbumLookup& lookup, const QStri
         return tx::rollbackWith(m_connection, committed.failure());
     }
     return Result<void>::success();
+}
+
+void FoundDetailsRepository::fillIn(Track& track)
+{
+    const bool lacksCover = track.artworkUrl.isEmpty();
+    const bool lacksAlbum = track.album.isEmpty() || track.album == QLatin1StringView("Unknown Album");
+    if (track.isRemote() || (!lacksCover && !lacksAlbum)) {
+        return;
+    }
+    Result<SqliteStatement> prepared = m_connection.prepare("SELECT ArtworkUrl, Album FROM Tracks WHERE SourceKey=?1;");
+    if (!prepared) {
+        return;
+    }
+    SqliteStatement& statement = prepared.value();
+    statement.bindText(1, catalogSourceKey(track));
+    if (!statement.step().valueOr(false)) {
+        return;
+    }
+    if (lacksCover) {
+        track.artworkUrl = statement.columnText(0);
+    }
+    if (const QString album = statement.columnText(1); lacksAlbum && !album.isEmpty()) {
+        track.album = album;
+    }
 }
 
 Result<void> fillInFoundDetails(SqliteConnection& connection)

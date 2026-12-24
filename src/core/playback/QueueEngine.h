@@ -96,6 +96,10 @@ public:
     // their order, a shuffled context its play order.
     [[nodiscard]] QueueEngine withoutTracks(const std::function<bool(const Track&)>& drop) const;
 
+    // The same queue with every song passed through `update`, which may change
+    // what a song shows (its cover, its album) but not which song it is.
+    [[nodiscard]] QueueEngine withUpdatedTracks(const std::function<void(Track&)>& update) const;
+
     // Up Next after another device's "set upcoming", for a queue that device
     // saw only part of. `seenIdentities` (queueTrackIdentity) are the songs of
     // the last report, all it can know; `desired` replaces those, and the
