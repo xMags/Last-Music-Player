@@ -20,7 +20,7 @@ T.AbstractButton {
         Row {
             id: row
 
-            x: 18 - control.leftPadding
+            x: Direction.place(18, width, control.width) - control.leftPadding
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 

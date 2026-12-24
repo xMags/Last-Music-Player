@@ -17,8 +17,8 @@ T.Button {
 
     implicitHeight: 40
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
-    leftPadding: 14
-    rightPadding: 18
+    leftPadding: Direction.mirrored ? 18 : 14
+    rightPadding: Direction.mirrored ? 14 : 18
     spacing: 8
     enabled: !busy
     opacity: enabled ? 1 : 0.6

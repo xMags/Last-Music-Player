@@ -194,7 +194,7 @@ Item {
 
             AppScrollBar.vertical: AppScrollBar {
                 parent: root
-                x: root.width - width
+                x: Direction.place(root.width - width, width, root.width)
                 height: root.height
                 laneTopMargin: root.scrollLaneTopMargin
                 onPressedChanged: {
@@ -266,7 +266,7 @@ Item {
                     // padding: 12px 20px; the rows' columns: 40px 1fr 200px
                     // 60px 40px, 16px apart (the last one has no heading).
                     Row {
-                        x: 20
+                        x: Direction.place(20, width, parent.width)
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 16
 
@@ -489,6 +489,7 @@ Item {
                 height: cards.cellHeight
 
                 TrackTile {
+                    anchors.left: parent.left
                     width: cards.cardWidth
                     title: cell.title
                     artist: cell.artist

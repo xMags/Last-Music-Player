@@ -66,7 +66,7 @@ Item {
                         moreItems.addItem("delete", qsTr("Delete album"), "trash", true)
                     }
                     const place = mapToItem(page, at.x, at.y)
-                    moreMenu.openAt(place.x - 20, place.y + 4)
+                    moreMenu.openAt(Direction.mirrored ? place.x + 20 : place.x - 20, place.y + 4)
                 }
             }
 

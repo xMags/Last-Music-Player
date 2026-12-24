@@ -24,7 +24,7 @@ Item {
     Column {
         id: content
 
-        x: page.gutter
+        x: Direction.place(page.gutter, width, page.width)
         width: page.width - (page.gutter + page.rightGutter)
         bottomPadding: 40
         spacing: 0
@@ -146,6 +146,7 @@ Item {
             Row {
                 id: albumsFailed
 
+                anchors.left: parent.left
                 visible: page.catalogue && page.model.releasesState === "failed"
                 topPadding: 12
                 spacing: 12

@@ -78,6 +78,7 @@ Item {
                 AppText {
                     id: titleText
 
+                    anchors.left: parent.left
                     anchors.bottom: parent.bottom
                     text: qsTr("Library")
                     font: Theme.viewTitle
@@ -125,6 +126,7 @@ Item {
             Item { width: 1; height: 22 }
 
             SegmentedControl {
+                anchors.left: parent.left
                 compact: true
                 choices: page.tabs.map(tab => tab.label)
                 currentIndex: page.tabs.findIndex(tab => tab.value === App.library.tab)
@@ -265,7 +267,7 @@ Item {
             CardGrid {
                 id: grid
 
-                x: page.gutter
+                x: Direction.place(page.gutter, width, parent.width)
                 width: parent.width - (page.gutter + page.rightGutter)
                 height: parent.height
                 bottomMargin: 32
@@ -283,6 +285,7 @@ Item {
                     topPadding: 8
 
                     AppText {
+                        anchors.left: parent.left
                         visible: App.accountArtists.status !== ""
                         text: App.accountArtists.status
                         color: Theme.fgSecondary
@@ -290,6 +293,7 @@ Item {
                     }
 
                     AppButton {
+                        anchors.left: parent.left
                         visible: App.accountArtists.hasMore
                         enabled: !App.accountArtists.loading
                         text: App.accountArtists.loading ? qsTr("Loading more artists...") : qsTr("Load more")
@@ -308,6 +312,7 @@ Item {
                     // .lib-playlist-filter: "Your playlists" or "Auto mixes",
                     // 4px apart; padding-bottom 20px and margin-bottom 16px.
                     Row {
+                        anchors.left: parent.left
                         visible: App.library.tab === "playlists"
                         spacing: 4
                         bottomPadding: 20 + 16
@@ -416,6 +421,7 @@ Item {
                     height: grid.cellHeight
 
                     CollectionCard {
+                        anchors.left: parent.left
                         width: grid.cardWidth
                         kind: cell.kind
                         title: cell.title
@@ -435,7 +441,7 @@ Item {
                         // round cover's edge at the lower right.
                         Rectangle {
                             visible: cardTab.serverArtists && cell.followed
-                            x: parent.width - parent.width * 0.146 - 15
+                            x: Direction.place(parent.width - parent.width * 0.146 - 15, width, parent.width)
                             y: parent.width - parent.width * 0.146 - 15
                             z: 2
                             width: 30
@@ -497,7 +503,7 @@ Item {
 
         Column {
             Loader {
-                x: page.gutter
+                x: Direction.place(page.gutter, width, parent.width)
                 width: parent.width - (page.gutter + page.rightGutter)
                 sourceComponent: heading
             }
