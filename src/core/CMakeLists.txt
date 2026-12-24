@@ -67,6 +67,8 @@ qt_add_library(lmp_core STATIC
     addon/AddonSongIdentity.h
     addon/AddonSongMatch.cpp
     addon/AddonSongMatch.h
+    addon/AddonStatusCheck.cpp
+    addon/AddonStatusCheck.h
     addon/AddonTrackSourceResolver.cpp
     addon/AddonTrackSourceResolver.h
     account/WelcomeModel.cpp
