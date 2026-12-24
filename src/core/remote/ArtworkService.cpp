@@ -97,6 +97,11 @@ template <typename T>
     return coverLink.isEmpty() ? net::normalizeArtworkUrlForDisplay(artworkUrl) : coverLink;
 }
 
+[[nodiscard]] Failure notOnThisPc()
+{
+    return Failure::of(FailureKind::NotFound, QStringLiteral("picture is not on this PC"));
+}
+
 } // namespace
 
 ArtworkService::ArtworkService(const Dependencies& dependencies, QObject* parent)
@@ -262,7 +267,7 @@ void ArtworkService::onProbe(const QString& key, quint64 id, const std::optional
     }
     if (found->diskOnly) {
         Request request = m_requests.take(key);
-        settle(request.waiters, Failure::of(FailureKind::NotFound, QStringLiteral("picture is not on this PC")));
+        settle(request.waiters, notOnThisPc());
         return;
     }
     // Not on disk: to the network, at the priority it holds now.
@@ -282,9 +287,9 @@ QFuture<Result<QByteArray>> ArtworkService::fetch(const QString& artworkUrl, con
     const QString accountKept = accountKeptScope();
     // A cover link loads from the account service only; elsewhere it can
     // only be one of those kept covers.
-    const bool diskOnly = !coverLink.isEmpty() && !accountMode && !accountKept.isEmpty();
+    const bool keptOnly = !coverLink.isEmpty() && !accountMode && !accountKept.isEmpty();
     const bool hasArtwork =
-        coverLink.isEmpty() ? !normalized.isEmpty() && net::isHttpUrl(normalized) : accountMode || diskOnly;
+        coverLink.isEmpty() ? !normalized.isEmpty() && net::isHttpUrl(normalized) : accountMode || keptOnly;
     const bool canResolve = normalized.isEmpty() && net::isHttpUrl(sourceUrl) && accountMode;
     if (!hasArtwork && !canResolve) {
         return ready(Result<QByteArray>(Failure::of(FailureKind::NotFound, QStringLiteral("no picture address"))));
@@ -322,8 +327,9 @@ QFuture<Result<QByteArray>> ArtworkService::fetch(const QString& artworkUrl, con
     request.priority = priority;
     request.waiters.push_back(std::move(promise));
     // The disk first: a picture shown before needs no network.
-    request.diskOnly = diskOnly;
-    if (!diskOnly) {
+    // Offline sends nothing, so there it has to be there.
+    request.diskOnly = keptOnly || m_deps.mode.mode() == mode::SourceMode::LocalOnly;
+    if (!keptOnly) {
         request.diskKey = ArtworkDiskCache::fileKey(diskScope(), key);
     }
     if (const QString kept = ArtworkDiskCache::fileKey(accountKept, key); !kept.isEmpty()) {
@@ -338,6 +344,10 @@ QFuture<Result<QByteArray>> ArtworkService::fetch(const QString& artworkUrl, con
         const quint64 id = request.id;
         m_requests.insert(key, std::move(request));
         probeDisk(key, id, firstProbe);
+        return future;
+    }
+    if (request.diskOnly) {
+        settle(request.waiters, notOnThisPc());
         return future;
     }
     m_requests.insert(key, std::move(request));

@@ -132,6 +132,7 @@ void ArtworkImageProviderTest::responseDeliversTheDecodedPicture()
 {
     lmp::test::ModeServiceFixture modes;
     (void)modes.modes.start();
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     FakePlaybackClock clock;
     ArtworkService service({.client = modes.session.client,
                             .session = modes.session.service,
@@ -156,6 +157,7 @@ void ArtworkImageProviderTest::responseReportsAFailure()
 {
     lmp::test::ModeServiceFixture modes;
     (void)modes.modes.start();
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     FakePlaybackClock clock;
     ArtworkService service({.client = modes.session.client,
                             .session = modes.session.service,
@@ -178,6 +180,7 @@ void ArtworkImageProviderTest::aCancelledResponseFinishesOnceWithoutAPicture()
 {
     lmp::test::ModeServiceFixture modes;
     (void)modes.modes.start();
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     FakePlaybackClock clock;
     ArtworkService service({.client = modes.session.client,
                             .session = modes.session.service,
