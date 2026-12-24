@@ -10,6 +10,7 @@
 #include "core/model/TrackKeys.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
+#include "core/text/StoredTexts.h"
 #include "platform/IFolderPicker.h"
 #include "ui/downloads/OfflineArtistPhotos.h"
 #include "ui/library/SystemPlaylists.h"
@@ -48,7 +49,7 @@ namespace {
 
 [[nodiscard]] QString songCount(int count)
 {
-    return count == 1 ? QObject::tr("1 song") : QObject::tr("%1 songs").arg(count);
+    return QObject::tr("%n song(s)", nullptr, count);
 }
 
 // The file a download is, as a song of this PC. A download of an account
@@ -202,7 +203,8 @@ QString OfflineViewModel::groupBackLabel() const
 QString OfflineViewModel::groupByline() const
 {
     const core::offline::OfflineGroup* group = openedGroup();
-    return group != nullptr && group->kind == core::offline::GroupKind::Album ? group->subtitle : QString();
+    return group != nullptr && group->kind == core::offline::GroupKind::Album ? core::text::shownText(group->subtitle)
+                                                                              : QString();
 }
 
 QString OfflineViewModel::groupInfo() const
@@ -420,7 +422,7 @@ void OfflineViewModel::reload()
                 break;
             case DownloadItemState::Failed:
                 mark.state = QStringLiteral("failed");
-                mark.error = item.error;
+                mark.error = core::text::shownText(item.error);
                 break;
             default:
                 mark.state = QStringLiteral("queued");
@@ -497,7 +499,7 @@ void OfflineViewModel::reload()
                     }
                 }
                 const QString line = core::displayTitle(item.title)
-                    + (item.artist.isEmpty() ? QString() : QStringLiteral(" · ") + item.artist);
+                    + (item.artist.isEmpty() ? QString() : QStringLiteral(" · ") + core::text::shownText(item.artist));
                 if (downloading && now.isEmpty()) {
                     now = line;
                 } else if (!downloading && next.isEmpty()) {
@@ -515,12 +517,12 @@ void OfflineViewModel::reload()
                          .fields = {{QStringLiteral("jobId"), summary.job.id},
                                     {QStringLiteral("itemId"), item.id},
                                     {QStringLiteral("title"), core::displayTitle(item.title)},
-                                    {QStringLiteral("artist"), item.artist},
+                                    {QStringLiteral("artist"), core::text::shownText(item.artist)},
                                     {QStringLiteral("artworkUrl"), item.artworkUrl},
                                     {QStringLiteral("state"), state},
                                     {QStringLiteral("percent"), std::max(0, percent)},
                                     {QStringLiteral("received"), core::downloadSizeText(item.bytesDownloaded)},
-                                    {QStringLiteral("error"), item.error}}});
+                                    {QStringLiteral("error"), core::text::shownText(item.error)}}});
         }
     }
     std::stable_sort(rows.begin(), rows.end(), [](const Row& left, const Row& right) { return left.order < right.order; });
@@ -532,8 +534,7 @@ void OfflineViewModel::reload()
     m_pendingFailed = failed;
     m_pendingSpeed = waiting > 0 && !allPaused ? speedText(speed) : QString();
     m_pendingTitle = waiting > 0 ? (allPaused ? tr("Paused: %1 left").arg(songCount(waiting)) : tr("Downloading %1").arg(songCount(waiting)))
-        : failed == 1             ? tr("1 download failed")
-                                  : tr("%1 downloads failed").arg(failed);
+                                 : tr("%n download(s) failed", nullptr, failed);
     QStringList detail;
     const QString current = now.isEmpty() ? next : now;
     if (waiting > 0 && !allPaused && !current.isEmpty()) {
@@ -760,7 +761,7 @@ void OfflineViewModel::showTab()
         CollectionCardModel::Card card{.kind = QStringLiteral("playlist"),
                                        .key = group.key,
                                        .title = group.name,
-                                       .subtitle = group.subtitle,
+                                       .subtitle = core::text::shownText(group.subtitle),
                                        .artworkUrl = artwork};
         switch (group.kind) {
         case core::offline::GroupKind::Playlist:
@@ -1073,8 +1074,7 @@ bool OfflineViewModel::downloadTracks(const QString& title, const QString& subti
                                            : tr("These songs are already downloaded or on their way."));
         return false;
     }
-    m_toasts.show(requests.size() == 1 ? tr("Downloading 1 song")
-                                       : tr("Downloading %1 songs").arg(requests.size()));
+    m_toasts.show(tr("Downloading %n song(s)", nullptr, static_cast<int>(requests.size())));
     return true;
 }
 

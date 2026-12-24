@@ -3,6 +3,7 @@
 #include "core/db/LibraryGroupingSql.h"
 #include "core/net/ProviderUrlCredential.h"
 
+#include <QCoreApplication>
 #include <QLatin1StringView>
 
 #include <utility>
@@ -90,7 +91,7 @@ QString mixLabelFor(int remoteCount, int count)
 
 QString songCountText(int count)
 {
-    return QString::number(count) + (count == 1 ? QStringLiteral(" song") : QStringLiteral(" songs"));
+    return QCoreApplication::translate("LibraryGroups", "%n song(s)", nullptr, count);
 }
 
 std::string trackOrderClause(const QString& filter, const QString& sort)

@@ -340,7 +340,7 @@ QString WelcomeViewModel::hint() const
         if (count >= account::MaxContentLanguages) {
             return tr("%1 chosen, the most you can pick").arg(count);
         }
-        return count == 1 ? tr("1 language chosen") : tr("%1 languages chosen").arg(count);
+        return tr("%n language(s) chosen", nullptr, static_cast<int>(count));
     }
     const int count = static_cast<int>(m_picked.size());
     const int still = missing();
@@ -350,7 +350,7 @@ QString WelcomeViewModel::hint() const
     if (count == 0) {
         return tr("No artists picked");
     }
-    return count == 1 ? tr("1 artist picked") : tr("%1 artists picked").arg(count);
+    return tr("%n artist(s) picked", nullptr, count);
 }
 
 QString WelcomeViewModel::nextLabel() const

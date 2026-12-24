@@ -18,7 +18,7 @@ namespace {
 
 QString songsText(int count)
 {
-    return count == 1 ? LocalArtistViewModel::tr("1 song") : LocalArtistViewModel::tr("%1 songs").arg(count);
+    return LocalArtistViewModel::tr("%n song(s)", nullptr, count);
 }
 
 } // namespace
@@ -159,7 +159,7 @@ void LocalArtistViewModel::setShowingAll(bool all)
 QString LocalArtistViewModel::info() const
 {
     const int albumCount = m_albums.count();
-    const QString albums = albumCount == 1 ? tr("1 album") : tr("%1 albums").arg(albumCount);
+    const QString albums = tr("%n album(s)", nullptr, albumCount);
     return albumCount == 0 ? songsText(static_cast<int>(m_songs.size()))
                            : songsText(static_cast<int>(m_songs.size())) + QStringLiteral(" · ") + albums;
 }

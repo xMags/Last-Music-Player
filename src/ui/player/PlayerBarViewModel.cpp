@@ -10,6 +10,7 @@
 #include "core/playback/AudioQuality.h"
 #include "core/playback/PlayerController.h"
 #include "core/playback/QueueTrackIdentity.h"
+#include "core/text/StoredTexts.h"
 #include "ui/player/CoverSource.h"
 
 #include <QtGlobal>
@@ -158,7 +159,7 @@ QString PlayerBarViewModel::title() const
 QString PlayerBarViewModel::artist() const
 {
     const core::Track* track = shownTrack();
-    return track ? track->artist : QString();
+    return track ? core::text::shownText(track->artist) : QString();
 }
 
 QString PlayerBarViewModel::displayTitle() const

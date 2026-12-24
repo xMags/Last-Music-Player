@@ -206,7 +206,7 @@ bool CollectionEditor::submitPrompt(const QString& value)
             emit promptSettled(QString());
             const int count = outcome.value().songCount;
             m_toasts.show(tr("Imported \"%1\" with %2")
-                              .arg(outcome.value().title, count == 1 ? tr("1 song") : tr("%1 songs").arg(count)));
+                              .arg(outcome.value().title, tr("%n song(s)", nullptr, count)));
             m_navigator.push(Route(Route::Kind::Collection, {{QStringLiteral("kind"), outcome.value().kind},
                                                              {QStringLiteral("key"), outcome.value().key},
                                                              {QStringLiteral("title"), outcome.value().title}}));

@@ -59,9 +59,7 @@ QString DataPrivacyViewModel::historySubtitleFor(int count)
     if (count >= HistoryLimit) {
         return tr("All %1+ synced songs. Listen Again and Most Played start over.").arg(HistoryLimit);
     }
-    return tr("%1 synced %2. Listen Again and Most Played start over.")
-        .arg(count)
-        .arg(count == 1 ? tr("song") : tr("songs"));
+    return tr("%n synced song(s). Listen Again and Most Played start over.", nullptr, count);
 }
 
 void DataPrivacyViewModel::clearHistory()

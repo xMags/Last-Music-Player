@@ -23,6 +23,7 @@
 #include "core/model/DisplayTitle.h"
 #include "core/playback/PlayerController.h"
 #include "core/settings/SettingsStore.h"
+#include "core/text/StoredTexts.h"
 #include "core/catalog/CatalogService.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/navigation/Navigator.h"
@@ -36,7 +37,7 @@ namespace {
 
 QString songCount(qsizetype count)
 {
-    return count == 1 ? SearchViewModel::tr("1 song") : SearchViewModel::tr("%1 songs").arg(count);
+    return SearchViewModel::tr("%n song(s)", nullptr, static_cast<int>(count));
 }
 
 } // namespace
@@ -324,14 +325,14 @@ void SearchViewModel::apply(quint64 generation, const QString& query, SearchHits
             case core::BrowseResultKind::Album:
                 albums.append({.kind = QStringLiteral("album"),
                                .key = entity.title,
-                               .title = entity.title,
-                               .subtitle = entity.subtitle,
+                               .title = core::text::shownText(entity.title),
+                               .subtitle = core::text::shownText(entity.subtitle),
                                .artworkUrl = coverOf(entity)});
                 break;
             case core::BrowseResultKind::Artist:
                 artists.append({.kind = QStringLiteral("artist"),
                                 .key = entity.title,
-                                .title = entity.title,
+                                .title = core::text::shownText(entity.title),
                                 .subtitle = songCount(entity.memberIndices.size()),
                                 .artworkUrl = coverOf(entity)});
                 break;
@@ -382,7 +383,7 @@ void SearchViewModel::apply(quint64 generation, const QString& query, SearchHits
         m_topSong = song;
         m_topTitle = core::displayTitle(song.title);
         m_topPill = tr("Song");
-        m_topDetail = song.artist;
+        m_topDetail = core::text::shownText(song.artist);
         m_topArtworkUrl = CoverSource::forLibraryTrack(song).displayUrl();
         m_topArtworkId = CoverSource::placeholderIdFor(song);
     }
@@ -452,7 +453,7 @@ void SearchViewModel::showFound(const QString& query, const core::catalog::Searc
         m_topSong = song;
         m_topTitle = core::displayTitle(song.title);
         m_topPill = tr("Song");
-        m_topDetail = song.artist;
+        m_topDetail = core::text::shownText(song.artist);
         m_topArtworkUrl = CoverSource::forTrack(song).displayUrl();
         m_topArtworkId = CoverSource::placeholderIdFor(song);
     } else if (found.topItem) {

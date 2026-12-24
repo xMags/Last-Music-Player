@@ -46,7 +46,7 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: head.linkText === "" && head.count >= 0
-            text: head.count === 1 ? qsTr("1 result") : qsTr("%1 results").arg(head.count)
+            text: qsTr("%n result(s)", "", head.count)
             font: Theme.cardSubtitle
             color: Theme.fgTertiary
         }

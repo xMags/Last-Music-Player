@@ -100,9 +100,9 @@ void AccountArtistsViewModel::loadMore()
 QString AccountArtistsViewModel::captionFor(const core::account::LibraryArtist& artist)
 {
     // libraryArtistMeta: "12 songs · 3 albums", albums only when there are some.
-    QStringList parts{artist.trackCount == 1 ? tr("1 song") : tr("%1 songs").arg(artist.trackCount)};
+    QStringList parts{tr("%n song(s)", nullptr, static_cast<int>(artist.trackCount))};
     if (artist.albumCount > 0) {
-        parts.append(artist.albumCount == 1 ? tr("1 album") : tr("%1 albums").arg(artist.albumCount));
+        parts.append(tr("%n album(s)", nullptr, static_cast<int>(artist.albumCount)));
     }
     if (artist.resolving) {
         parts.append(tr("Resolving"));
@@ -131,7 +131,7 @@ QString AccountArtistsViewModel::countText() const
         return {};
     }
     const qint64 count = m_totalCount.value_or(m_cards.count());
-    return count == 1 ? tr("1 artist") : tr("%1 artists").arg(count);
+    return tr("%n artist(s)", nullptr, static_cast<int>(count));
 }
 
 void AccountArtistsViewModel::toggleFollow(int row)

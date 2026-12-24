@@ -83,7 +83,7 @@ Item {
                     text: App.home.salutation
                     font: Theme.homeLabel
                     color: Theme.fgSecondary
-                    Accessible.name: App.home.salutation + ", " + App.profile.name
+                    Accessible.name: qsTr("%1, %2").arg(App.home.salutation).arg(App.profile.name)
                 }
             }
 

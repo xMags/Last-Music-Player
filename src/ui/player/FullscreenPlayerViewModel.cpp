@@ -6,6 +6,7 @@
 #include "core/playback/PlayerController.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
+#include "core/text/StoredTexts.h"
 #include "ui/shell/ShellLayoutViewModel.h"
 #include "ui/toasts/ToastQueue.h"
 
@@ -53,7 +54,7 @@ QString FullscreenPlayerViewModel::albumLine() const
         return {};
     }
     QStringList parts;
-    const QString album = track->album.trimmed();
+    const QString album = core::text::shownText(track->album.trimmed());
     if (!album.isEmpty()) {
         parts.append(album);
     }

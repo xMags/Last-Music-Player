@@ -421,8 +421,7 @@ HomeModel deriveHomeModel(const HomeLibrary& library)
         mix.genre = assignedGenres.value(id);
         const QStringList artists = rankedValues(mix.tracks, false);
         if (id.startsWith(QLatin1StringView("daily")) && !artists.isEmpty()) {
-            mix.description = artists.mid(0, 2).join(QStringLiteral(", "))
-                + (artists.size() > 2 ? QStringLiteral(" & more") : QString());
+            mix.description = HomeMixBuilder::leadingArtists(artists);
         }
         model.mixes.append(std::move(mix));
     }
@@ -487,8 +486,7 @@ QList<StarterMixPlan> planStarterMixes(const QStringList& followed)
             }
         }
         plan.mix = HomeMixBuilder::blank(QStringLiteral("daily%1").arg(index + 1));
-        plan.mix.description =
-            plan.artists.mid(0, 2).join(QStringLiteral(", ")) + (plan.artists.size() > 2 ? QStringLiteral(" & more") : QString());
+        plan.mix.description = HomeMixBuilder::leadingArtists(plan.artists);
         plan.mix.genre = kFromFollowed;
         plans.append(std::move(plan));
     }

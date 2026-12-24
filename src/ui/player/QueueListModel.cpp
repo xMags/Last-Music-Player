@@ -7,6 +7,7 @@
 #include <QHash>
 
 #include "core/playback/QueueTrackIdentity.h"
+#include "core/text/StoredTexts.h"
 #include "ui/player/CoverSource.h"
 #include "ui/player/QueueListDiff.h"
 
@@ -102,9 +103,9 @@ QList<QueueListModel::Row> QueueListModel::rowsOf(const QList<core::QueueEntry>&
         const core::QueueEntry& entry = entries.at(index);
         const core::Track& track = entry.track;
         const bool queued = entry.kind == core::QueueEntryKind::User;
-        QString artistLine = track.artist;
+        QString artistLine = core::text::shownText(track.artist);
         if (queued) {
-            artistLine = track.artist.isEmpty() ? tr("Queued") : tr("%1 · Queued").arg(track.artist);
+            artistLine = track.artist.isEmpty() ? tr("Queued") : tr("%1 · Queued").arg(artistLine);
         }
         rows.append(Row{
             .key = keys.at(index),

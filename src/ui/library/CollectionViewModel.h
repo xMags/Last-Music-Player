@@ -13,6 +13,7 @@
 
 #include "core/db/LibraryQueryTypes.h"
 #include "core/library/DetailSortPolicy.h"
+#include "core/text/StoredTexts.h"
 #include "ui/tracks/TrackListModel.h"
 
 namespace lmp::core {
@@ -118,8 +119,8 @@ public:
     [[nodiscard]] QString title() const { return m_title; }
     [[nodiscard]] QString eyebrow() const;
     [[nodiscard]] QString backLabel() const;
-    [[nodiscard]] QString description() const { return m_description; }
-    [[nodiscard]] QString byline() const { return m_byline; }
+    [[nodiscard]] QString description() const { return core::text::shownText(m_description); }
+    [[nodiscard]] QString byline() const { return core::text::shownText(m_byline); }
     [[nodiscard]] QString info() const;
     [[nodiscard]] QString coverStyle() const { return m_coverStyle; }
     [[nodiscard]] QUrl artworkUrl() const { return m_artworkUrl; }

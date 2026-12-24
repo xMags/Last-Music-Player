@@ -4,6 +4,7 @@
 #include "core/catalog/CatalogValues.h"
 #include "core/net/RemoteUrlPolicy.h"
 
+#include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -16,6 +17,10 @@ namespace lmp::core::catalog {
 namespace values = catalog_values;
 
 namespace {
+
+struct CatalogTexts {
+    Q_DECLARE_TR_FUNCTIONS(Catalog)
+};
 
 constexpr qsizetype MaxIdentifierCharacters = 256;
 constexpr qsizetype MaxNameCharacters = 256;
@@ -190,9 +195,11 @@ Result<Detail> parseCatalogDetail(const QByteArray& payload, ResourceType type, 
         const char* key;
     };
     static constexpr SectionSource kSections[] = {
-        {"latest-release", "Latest Release", "latestRelease"}, {"top-songs", "Top Songs", "topSongs"},
-        {"albums", "Albums", "albums"},                        {"singles", "Singles & EPs", "singles"},
-        {"similar-artists", "Similar Artists", "similarArtists"},
+        {"latest-release", QT_TRANSLATE_NOOP("Catalog", "Latest Release"), "latestRelease"},
+        {"top-songs", QT_TRANSLATE_NOOP("Catalog", "Top Songs"), "topSongs"},
+        {"albums", QT_TRANSLATE_NOOP("Catalog", "Albums"), "albums"},
+        {"singles", QT_TRANSLATE_NOOP("Catalog", "Singles & EPs"), "singles"},
+        {"similar-artists", QT_TRANSLATE_NOOP("Catalog", "Similar Artists"), "similarArtists"},
     };
     for (const SectionSource& source : kSections) {
         QList<CatalogItem> items = catalogItems(root.value(QLatin1StringView(source.key)), tags);
@@ -203,7 +210,7 @@ Result<Detail> parseCatalogDetail(const QByteArray& payload, ResourceType type, 
             continue;
         }
         const ResourceType sectionType = items.first().type;
-        addSection(detail.sections, QString::fromLatin1(source.id), QString::fromLatin1(source.title), sectionType,
+        addSection(detail.sections, QString::fromLatin1(source.id), CatalogTexts::tr(source.title), sectionType,
                    std::move(items));
     }
     return detail;
@@ -233,13 +240,13 @@ Result<Detail> parseProviderArtistDetail(const QByteArray& payload, const accoun
     item.genreNames = values::strings(artist.value(QLatin1StringView("genreNames")));
 
     const QJsonValue releases = root.value(QLatin1StringView("releases"));
-    addSection(detail.sections, QStringLiteral("top-songs"), QStringLiteral("Top Songs"), ResourceType::Song,
+    addSection(detail.sections, QStringLiteral("top-songs"), CatalogTexts::tr("Top Songs"), ResourceType::Song,
                parseProviderTrackItems(root.value(QLatin1StringView("topSongs"))));
-    addSection(detail.sections, QStringLiteral("albums"), QStringLiteral("Albums"), ResourceType::Album,
+    addSection(detail.sections, QStringLiteral("albums"), CatalogTexts::tr("Albums"), ResourceType::Album,
                releaseItems(releases, false));
-    addSection(detail.sections, QStringLiteral("singles"), QStringLiteral("Singles & EPs"), ResourceType::Album,
+    addSection(detail.sections, QStringLiteral("singles"), CatalogTexts::tr("Singles & EPs"), ResourceType::Album,
                releaseItems(releases, true));
-    addSection(detail.sections, QStringLiteral("similar-artists"), QStringLiteral("Similar Artists"),
+    addSection(detail.sections, QStringLiteral("similar-artists"), CatalogTexts::tr("Similar Artists"),
                ResourceType::Artist, artistItems(root.value(QLatin1StringView("relatedArtists"))));
     return detail;
 }

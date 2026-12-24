@@ -284,8 +284,7 @@ Item {
         const count = App.offline.downloadedCount
         page.removeAllConfirming = true
         removeItems.clear()
-        removeItems.addItem("confirm", count === 1 ? qsTr("Remove 1 song from this PC")
-                                                   : qsTr("Remove all %1 songs from this PC").arg(count), "trash", true)
+        removeItems.addItem("confirm", qsTr("Remove all %n song(s) from this PC", "", count), "trash", true)
         removeMenu.openAt(page.removeAllAt.x, page.removeAllAt.y)
     }
 

@@ -2,11 +2,13 @@
 
 #include "core/account/AccountLibrarySync.h"
 #include "core/account/AccountMusicContract.h"
+#include "core/catalog/CatalogPresentation.h"
 #include "core/catalog/CatalogValues.h"
 #include "core/catalog/MusicGenres.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/text/CaseFold.h"
 
+#include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -32,6 +34,10 @@ bool isValidShelfId(QStringView id)
 }
 
 namespace {
+
+struct CatalogTexts {
+    Q_DECLARE_TR_FUNCTIONS(Catalog)
+};
 
 // A catalogue id for a song or album of the catalogue's own: digits only.
 [[nodiscard]] bool isCatalogNumericId(const QString& id)
@@ -146,9 +152,9 @@ namespace {
     }
     const QString artist = values::text(raw, "artistName");
     const QString releaseType = foldCaseAscii(values::text(raw, "releaseType"));
-    const QString kind = releaseType == QLatin1StringView("single") ? QStringLiteral("Single")
-        : releaseType == QLatin1StringView("ep")                    ? QStringLiteral("EP")
-                                                                    : QStringLiteral("Album");
+    const QString kind = releaseType == QLatin1StringView("single") ? CatalogTexts::tr("Single")
+        : releaseType == QLatin1StringView("ep")                    ? CatalogTexts::tr("EP")
+                                                                    : CatalogTexts::tr("Album");
     CatalogItem item;
     item.catalogId = catalogId;
     item.type = ResourceType::Album;
@@ -358,7 +364,7 @@ std::optional<Shelf> parseNewReleasesShelf(const QJsonValue& value, const Source
         return std::nullopt;
     }
     shelf.id = values::textOr(raw, "id", QStringLiteral("new-releases"));
-    shelf.title = values::textOr(raw, "title", QStringLiteral("New releases"));
+    shelf.title = values::textOr(raw, "title", CatalogTexts::tr("New releases"));
     shelf.type = ResourceType::Album;
     return shelf;
 }
@@ -376,7 +382,7 @@ std::optional<Shelf> parseNewReleaseSongsShelf(const QJsonValue& value, const So
         return std::nullopt;
     }
     shelf.id = values::textOr(raw, "id", QStringLiteral("new-release-songs"));
-    shelf.title = values::textOr(raw, "title", QStringLiteral("New releases"));
+    shelf.title = values::textOr(raw, "title", CatalogTexts::tr("New releases"));
     shelf.type = ResourceType::Song;
     return shelf;
 }
@@ -420,7 +426,7 @@ std::optional<Shelf> parseHitsShelf(const QJsonValue& value, const SourceTags& t
         return std::nullopt;
     }
     shelf.id = values::textOr(raw, "id", QStringLiteral("biggest-hits"));
-    shelf.title = values::textOr(raw, "title", QStringLiteral("Biggest hits"));
+    shelf.title = values::textOr(raw, "title", CatalogTexts::tr("Biggest hits"));
     shelf.type = ResourceType::Playlist;
     return shelf;
 }
@@ -439,7 +445,7 @@ std::optional<Shelf> parsePopularArtistsShelf(const QJsonValue& value, const Sou
         return std::nullopt;
     }
     shelf.id = values::textOr(raw, "id", QStringLiteral("popular-artists"));
-    shelf.title = values::textOr(raw, "title", QStringLiteral("Popular artists"));
+    shelf.title = values::textOr(raw, "title", CatalogTexts::tr("Popular artists"));
     shelf.type = ResourceType::Artist;
     return shelf;
 }
@@ -547,7 +553,7 @@ namespace {
 
 [[nodiscard]] QString releaseLabel(ReleaseKind kind)
 {
-    return kind == ReleaseKind::Single ? QStringLiteral("Single") : QStringLiteral("EP");
+    return kind == ReleaseKind::Single ? CatalogTexts::tr("Single") : CatalogTexts::tr("EP");
 }
 
 } // namespace
@@ -593,7 +599,7 @@ namespace {
 {
     std::optional<CatalogItem> item = parseProviderArtistItem(value);
     if (item) {
-        item->subtitle = QStringLiteral("Artist");
+        item->subtitle = CatalogTexts::tr("Artist");
     }
     return item;
 }
@@ -833,9 +839,8 @@ Result<Chart> parseChart(const QByteArray& payload, const ChartRef& requested,
         descriptor = known;
     }
     if (requested.kind == ChartKind::Global && !descriptor) {
-        const QString plural = resourceTypePlural(requested.resourceType);
-        const QString title = values::textOr(root, "title", QStringLiteral("Top ") + plural.left(1).toUpper() + plural.mid(1));
-        descriptor = ChartDescriptor{requested, title, title, QStringLiteral("Your music region"), {}, {}};
+        const QString title = values::textOr(root, "title", topListTitle(requested.resourceType));
+        descriptor = ChartDescriptor{requested, title, title, CatalogTexts::tr("Your music region"), {}, {}};
     }
     if (!descriptor || descriptor->ref != requested) {
         return otherChart();
