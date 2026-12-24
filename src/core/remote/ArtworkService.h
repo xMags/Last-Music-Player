@@ -42,7 +42,8 @@ class ArtworkDiskCache;
 // service's artwork relay (which needs the session, so an image element
 // cannot fetch it itself), and a song known only by its source address has
 // its picture looked up through resolve first. In the other modes the
-// address is fetched as it is.
+// address is fetched as it is, except in Offline (LocalOnly): there only
+// pictures already on this PC show.
 //
 // Scheduling: at most MaxActive fetches run at once, of which at most
 // MaxActiveBackfill may be off-screen work, so a picture that comes into view

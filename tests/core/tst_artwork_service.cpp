@@ -96,6 +96,7 @@ private slots:
     void coversWaitForTheStoredSessionCheck();
     void aPictureOnDiskNeedsNoNetwork();
     void melometasCoversShowAgainWithoutAConnection();
+    void offlineAsksNobodyForACover();
     void anAccountsKeptCoversShowInOtherModesFromDiskOnly();
     void keptPicturesSurviveTheMemoryCache();
 };
@@ -311,6 +312,7 @@ void ArtworkServiceTest::outsideAccountModeTheAddressIsFetched()
 {
     ArtworkFixture fixture;
     (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     FakeHttpTransport& transport = fixture.modes.session.transport;
     transport.script(QStringLiteral("/7.jpg"), FakeHttpTransport::ok("direct"));
     const QFuture<Result<QByteArray>> future = fixture.service.fetch(picture(7));
@@ -467,6 +469,7 @@ void ArtworkServiceTest::aPictureOnDiskNeedsNoNetwork()
     {
         ArtworkFixture first(&disk);
         (void)first.modes.modes.start();
+        QVERIFY(first.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
         first.modes.session.transport.script(QStringLiteral("/7.jpg"), FakeHttpTransport::ok("direct"));
         const QFuture<Result<QByteArray>> fetched = first.service.fetch(picture(7));
         QTRY_VERIFY(fetched.isFinished());
@@ -479,6 +482,7 @@ void ArtworkServiceTest::aPictureOnDiskNeedsNoNetwork()
     // The next run: no network asked.
     ArtworkFixture next(&disk);
     (void)next.modes.modes.start();
+    QVERIFY(next.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     const QFuture<Result<QByteArray>> again = next.service.fetch(picture(7));
     QTRY_VERIFY(again.isFinished());
     QCOMPARE(again.result().value(), QByteArray("direct"));
@@ -509,6 +513,22 @@ void ArtworkServiceTest::melometasCoversShowAgainWithoutAConnection()
         QTRY_VERIFY(again.isFinished());
         QCOMPARE(again.result().value(), QByteArray("cover"));
         QVERIFY(next.modes.session.transport.requests.isEmpty());
+    }
+}
+
+void ArtworkServiceTest::offlineAsksNobodyForACover()
+{
+    const QString cover = QStringLiteral("https://coverartarchive.org/release/1/front-500");
+    QTemporaryDir folder;
+    lmp::core::remote::ArtworkDiskCache disk(folder.path());
+    for (lmp::core::remote::ArtworkDiskCache* store : {&disk, static_cast<lmp::core::remote::ArtworkDiskCache*>(nullptr)}) {
+        ArtworkFixture fixture(store);
+        (void)fixture.modes.modes.start();
+        QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::LocalOnly));
+        const QFuture<Result<QByteArray>> missing = fixture.service.fetch(cover);
+        QTRY_VERIFY(missing.isFinished());
+        QCOMPARE(missing.result().failure().kind, FailureKind::NotFound);
+        QVERIFY(fixture.modes.session.transport.requests.isEmpty());
     }
 }
 
@@ -546,6 +566,7 @@ void ArtworkServiceTest::keptPicturesSurviveTheMemoryCache()
     lmp::core::remote::ArtworkDiskCache disk(folder.path());
     ArtworkFixture fixture(&disk);
     (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     fixture.modes.session.transport.script(QStringLiteral("/8.jpg"), FakeHttpTransport::ok("cover"));
     const QFuture<bool> kept = fixture.service.keep(picture(8));
     QTRY_VERIFY(kept.isFinished());
