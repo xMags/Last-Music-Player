@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/addon/AddonContract.h"
+#include "core/addon/AddonHomeAnswer.h"
 #include "core/async/Result.h"
 #include "core/net/HttpMessage.h"
 #include "core/net/IHttpTransport.h"
@@ -30,6 +31,7 @@ struct AddonConnection {
 class AddonClient {
 public:
     static constexpr std::chrono::milliseconds ManifestTimeout{std::chrono::seconds(10)};
+    static constexpr std::chrono::milliseconds HomeTimeout{std::chrono::seconds(10)};
     static constexpr std::chrono::milliseconds SearchTimeout{std::chrono::seconds(15)};
     // An addon may have to fetch the song before it can answer.
     static constexpr std::chrono::milliseconds StreamTimeout{std::chrono::seconds(30)};
@@ -41,6 +43,8 @@ public:
     // Whether the addon takes the key: Unauthorized when it does not.
     [[nodiscard]] QFuture<Result<void>> checkKey(const AddonConnection& connection);
     [[nodiscard]] QFuture<Result<QList<AddonSong>>> findSongs(const AddonConnection& connection, const Track& track);
+    // The addon's rows for Home.
+    [[nodiscard]] QFuture<Result<QList<AddonRow>>> homeRows(const AddonConnection& connection);
     // Asks the addon to get a song ready for later.
     [[nodiscard]] QFuture<Result<void>> prepare(const AddonConnection& connection, const QString& songId);
     // Whether the song streams now; reads none of it.

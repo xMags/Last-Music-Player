@@ -166,6 +166,17 @@ void AddonList::setEnabled(const QString& id, bool enabled)
     [[maybe_unused]] const bool saved = save(addons);
 }
 
+void AddonList::setOffersHome(const QString& id, bool offersHome)
+{
+    const qsizetype index = indexOf(id);
+    if (index < 0 || m_addons.at(index).offersHome == offersHome) {
+        return;
+    }
+    QList<PlaybackAddon> addons = m_addons;
+    addons[index].offersHome = offersHome;
+    [[maybe_unused]] const bool saved = save(addons);
+}
+
 void AddonList::moveUp(const QString& id)
 {
     const qsizetype index = indexOf(id);
