@@ -356,6 +356,7 @@ Item {
                     Item { Layout.fillWidth: true }
 
                     AppSelect {
+                        Accessible.name: qsTr("Sort by")
                         model: App.search.songSorts
                         currentIndex: App.search.songSort
                         onActivated: index => App.search.songSort = index

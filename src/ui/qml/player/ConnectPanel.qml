@@ -134,6 +134,7 @@ Item {
                         implicitWidth: stopLabel.implicitWidth + 24
                         implicitHeight: stopLabel.implicitHeight + 12
                         hoverEnabled: true
+                        Accessible.name: stopLabel.text
                         onClicked: App.cast.choose("stop")
 
                         HoverHandler { cursorShape: Qt.PointingHandCursor }

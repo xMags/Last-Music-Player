@@ -181,6 +181,7 @@ Item {
                 }
 
                 AppSelect {
+                    Accessible.name: qsTr("Sort by")
                     model: App.library.tab === "songs" ? App.library.songsSorts : App.library.historySorts
                     currentIndex: App.library.tab === "songs" ? App.library.songsSort : App.library.historySort
                     onActivated: index => {

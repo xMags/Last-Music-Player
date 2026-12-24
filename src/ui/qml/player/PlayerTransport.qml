@@ -42,6 +42,7 @@ ColumnLayout {
 
         PlayButton {
             playing: App.playerBar.playing
+            Accessible.name: App.playerBar.playing ? qsTr("Pause") : qsTr("Play")
             ToolTip.visible: hovered
             ToolTip.text: App.playerBar.playing ? qsTr("Pause") : qsTr("Play")
             ToolTip.delay: 500
@@ -108,6 +109,8 @@ ColumnLayout {
             enabled: App.playerBar.totalSeconds > 0
             opacity: 1
             playerStyle: true
+            Accessible.name: qsTr("Seek")
+            valueText: App.playerBar.seekText
             sourceValue: App.playerBar.progress
             bubbleText: App.playerBar.seekLabelAt(seek.hoverRatio)
             // The song follows the drag; the bar ignores playback while held.

@@ -672,6 +672,7 @@ Rectangle {
                     implicitWidth: Math.max(164, nextRow.implicitWidth + 24 + 18)
                     hoverEnabled: true
                     enabled: App.welcome.canContinue
+                    Accessible.name: App.welcome.nextLabel
                     onClicked: App.welcome.next()
 
                     HoverHandler { cursorShape: next.enabled ? Qt.PointingHandCursor : Qt.ForbiddenCursor }
@@ -812,6 +813,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             font: search.wide ? Theme.welcomeSearchWide : Theme.welcomeSearch
             color: Theme.fg
+            Accessible.name: search.placeholder
             placeholderText: search.placeholder
             placeholderTextColor: Theme.fgTertiary
             selectionColor: Theme.accentSoft2
@@ -900,6 +902,9 @@ Rectangle {
         focusPolicy: Qt.StrongFocus
         Accessible.name: language.name
         Accessible.checkable: true
+        // The button writes its own `checkable` here; it is one all the same.
+        Accessible.onCheckableChanged: Accessible.checkable = true
+        checked: chosen
         Accessible.checked: chosen
         scale: down && !Motion.reduced ? 0.97 : 1
         onClicked: App.welcome.toggleLanguage(chip.language.code)
@@ -982,6 +987,9 @@ Rectangle {
         focusPolicy: Qt.StrongFocus
         Accessible.name: artist.title
         Accessible.checkable: true
+        // The button writes its own `checkable` here; it is one all the same.
+        Accessible.onCheckableChanged: Accessible.checkable = true
+        checked: picked
         Accessible.checked: picked
         onClicked: App.welcome.toggleArtist(card.artist.key)
 

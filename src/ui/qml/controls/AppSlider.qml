@@ -16,12 +16,16 @@ import LastMusicPlayer
 //
 // The full-screen seek bar recolours the fill and track and uses its own
 // thicknesses (at rest, and while pointed at, held or focused).
+//
+// `valueText` is the value in words for a screen reader ("1:05 of 3:41"): the
+// number alone says little. Name the slider where it is used.
 T.Slider {
     id: control
 
     property real sourceValue: 0
     property bool playerStyle: false
     property string bubbleText: ""
+    property string valueText: ""
     property color fillColor: Theme.accentColor
     property color trackColor: Theme.sliderTrack
     property real trackThickness: 4
@@ -30,6 +34,8 @@ T.Slider {
     readonly property bool engaged: hovered || pressed || visualFocus
 
     signal committed(real value)
+
+    Accessible.description: valueText
 
     implicitWidth: 200
     implicitHeight: 16

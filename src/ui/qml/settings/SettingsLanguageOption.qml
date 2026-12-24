@@ -21,6 +21,8 @@ T.AbstractButton {
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.CheckBox
     Accessible.checkable: true
+    // The button writes its own `checkable` here; it is one all the same.
+    Accessible.onCheckableChanged: Accessible.checkable = true
     Accessible.checked: checked
     Accessible.name: option.language.name
     onClicked: {

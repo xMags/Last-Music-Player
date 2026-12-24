@@ -154,6 +154,7 @@ T.Popup {
                 id: field
 
                 Layout.fillWidth: true
+                Accessible.name: dialog.fieldLabel
                 placeholderText: dialog.placeholderText
                 maximumLength: dialog.maximumLength
                 enabled: !dialog.busy
@@ -180,6 +181,10 @@ T.Popup {
 
                 Layout.fillWidth: true
                 visible: dialog.secretLabel !== ""
+                // A password field keeps its name from screen readers, but not
+                // its description, where the field writes its placeholder.
+                Accessible.description: dialog.secretLabel
+                Accessible.onDescriptionChanged: Accessible.description = dialog.secretLabel
                 echoMode: TextInput.Password
                 enabled: !dialog.busy
                 onAccepted: dialog.submit()

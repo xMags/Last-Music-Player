@@ -116,9 +116,11 @@ void PlayerBarViewModelTest::theLengthShowsOnceItIsKnown()
     QCOMPARE(m_bar->totalText(), QString());
     // The position is known all the same: the song is at its start.
     QCOMPARE(m_bar->elapsedText(), QStringLiteral("0:00"));
+    QCOMPARE(m_bar->seekText(), QStringLiteral("0:00"));
 
     m_fixture->audio.start(200.0);
     QCOMPARE(m_bar->totalText(), QStringLiteral("3:20"));
+    QCOMPARE(m_bar->seekText(), QStringLiteral("0:00 of 3:20"));
 }
 
 void PlayerBarViewModelTest::showsTheSongThatPlays()

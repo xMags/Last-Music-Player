@@ -98,6 +98,8 @@ Item {
                 playerStyle: true
                 trackThickness: 5
                 engagedTrackThickness: 7
+                Accessible.name: qsTr("Seek")
+                valueText: App.playerBar.seekText
                 sourceValue: App.playerBar.progress
                 onMoved: App.playerBar.seekToRatio(seek.value)
             }
@@ -162,6 +164,7 @@ Item {
 
                     anchors.verticalCenter: parent.verticalCenter
                     playing: App.playerBar.playing
+                    Accessible.name: App.playerBar.playing ? qsTr("Pause") : qsTr("Play")
                     onClicked: App.playerBar.togglePlay()
                 }
 
@@ -175,7 +178,8 @@ Item {
                 }
 
                 FullscreenButton {
-                    Accessible.name: qsTr("Repeat")
+                    Accessible.name: App.playerBar.repeatMode === 2 ? qsTr("Repeat one")
+                        : App.playerBar.repeatMode === 1 ? qsTr("Repeat all") : qsTr("Repeat off")
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "repeat"
                     active: App.playerBar.repeatMode !== 0

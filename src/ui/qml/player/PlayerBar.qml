@@ -153,6 +153,8 @@ GlassSurface {
 
             Layout.preferredWidth: 110
             playerStyle: true
+            Accessible.name: qsTr("Volume")
+            valueText: App.playerBar.volumeLabelAt(volume.value)
             sourceValue: App.playerBar.volumeRatio
             bubbleText: App.playerBar.volumeLabelAt(volume.hoverRatio)
             onMoved: App.playerBar.setVolumeRatio(volume.value)
