@@ -12,6 +12,7 @@
 #include "core/mode/SourceMode.h"
 #include "core/net/UserMessages.h"
 #include "core/account/AccountServerChoice.h"
+#include "ui/addons/AddonsViewModel.h"
 #include "ui/settings/SourceModeViewModel.h"
 
 using lmp::core::FailureKind;
@@ -33,7 +34,8 @@ private slots:
     void init();
     void cleanup();
     void cardsShowTheStartState();
-    void melometaIsHiddenUntilOffered();
+    void theCardInUseTurnsOffWhereAddonsAreOffered();
+    void addonsPauseForEveryOtherSource();
     void apiKeyWithoutProviderShowsTheForm();
     void accountWithoutSessionAsksForSignIn();
     void connectReportsEachOutcome();
@@ -47,6 +49,7 @@ private slots:
 
 private:
     [[nodiscard]] QVariantMap card(int index) const { return m_model->cards().at(index).toMap(); }
+    void start(bool addonsOffered);
     [[nodiscard]] bool signIn(const QString& owner);
 
     std::unique_ptr<lmp::test::ModeServiceFixture> m_fixture;
@@ -57,7 +60,13 @@ private:
 
 void SourceModeViewModelTest::init()
 {
-    m_fixture = std::make_unique<lmp::test::ModeServiceFixture>();
+    start(false);
+}
+
+void SourceModeViewModelTest::start(bool addonsOffered)
+{
+    cleanup();
+    m_fixture = std::make_unique<lmp::test::ModeServiceFixture>(addonsOffered);
     (void)m_fixture->modes.start();
     m_signOut = std::make_unique<lmp::core::account::LocalAccountSignOut>(m_fixture->session.service);
     m_serverChoice = std::make_unique<lmp::core::account::AccountServerChoice>(
@@ -121,20 +130,58 @@ void SourceModeViewModelTest::cardsShowTheStartState()
     QVERIFY(!m_model->accountShown());
 }
 
-void SourceModeViewModelTest::melometaIsHiddenUntilOffered()
+void SourceModeViewModelTest::theCardInUseTurnsOffWhereAddonsAreOffered()
 {
-    QVERIFY(m_model->libraryOnThisPc());
-    m_model->choose(QStringLiteral("Melometa"));
-
-    // In use, its card always shows, first.
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::Melometa);
-    QCOMPARE(m_model->cards().size(), 4);
-    QCOMPARE(card(0).value(QStringLiteral("mode")).toString(), QStringLiteral("Melometa"));
-    QVERIFY(card(0).value(QStringLiteral("selected")).toBool());
-    QVERIFY(m_model->libraryOnThisPc());
-
+    // Without addons there is nothing to turn it off for.
+    QVERIFY(!card(0).value(QStringLiteral("canTurnOff")).toBool());
     m_model->choose(QStringLiteral("LocalOnly"));
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
+
+    start(true);
+    QVERIFY(card(0).value(QStringLiteral("canTurnOff")).toBool());
+    m_model->choose(QStringLiteral("LocalOnly"));
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
     QCOMPARE(m_model->cards().size(), 3);
+    for (int index = 0; index < 3; ++index) {
+        QVERIFY(!card(index).value(QStringLiteral("selected")).toBool());
+    }
+    QVERIFY(m_model->libraryOnThisPc());
+
+    // An API key card opened and left empty turns off again.
+    m_model->choose(QStringLiteral("ApiKey"));
+    QVERIFY(card(2).value(QStringLiteral("canTurnOff")).toBool());
+    m_model->choose(QStringLiteral("ApiKey"));
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
+
+    // A connected account ends with signing out, not with its card.
+    QVERIFY(signIn(QStringLiteral("owner-a")));
+    m_model->choose(QStringLiteral("Account"));
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Account);
+}
+
+void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
+{
+    start(true);
+    lmp::ui::AddonsViewModel addons(m_fixture->modes);
+    QVERIFY(addons.paused());
+    QVERIFY(!addons.melometaOn());
+    QCOMPARE(addons.pausedText(), QStringLiteral("Paused while Offline is in use"));
+    addons.setMelometaOn(false);
+
+    // The switch did nothing while paused.
+    m_model->choose(QStringLiteral("LocalOnly"));
+    QVERIFY(!addons.paused());
+    QVERIFY(addons.melometaOn());
+    addons.setMelometaOn(false);
+    QVERIFY(!addons.melometaOn());
+    addons.setMelometaOn(true);
+
+    QVERIFY(signIn(QStringLiteral("owner-a")));
+    QVERIFY(!addons.melometaOn());
+    QCOMPARE(addons.pausedText(), QStringLiteral("Paused while your account is in use"));
+    m_model->signOut();
+    QTRY_VERIFY(addons.melometaOn());
+    QCOMPARE(addons.pausedText(), QString());
 }
 
 void SourceModeViewModelTest::apiKeyWithoutProviderShowsTheForm()

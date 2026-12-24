@@ -291,7 +291,7 @@ bool HomeViewModel::accountHome() const
 
 bool HomeViewModel::worldHome() const
 {
-    return m_world != nullptr && m_mode->mode() == core::mode::SourceMode::Melometa;
+    return m_world != nullptr && m_mode->capabilities().discoverMusic;
 }
 
 TrackListModel* HomeViewModel::worldSongs()

@@ -168,6 +168,8 @@ QString Navigator::titleFor(Route::Kind kind)
         return tr("Settings");
     case Route::Kind::Offline:
         return tr("Offline");
+    case Route::Kind::Addons:
+        return tr("Addons");
     case Route::Kind::CatalogDetail:
     case Route::Kind::SourceAlbum:
         return tr("Album");

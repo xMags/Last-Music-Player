@@ -68,7 +68,7 @@ SettingsSection {
     }
 
     SettingsRow {
-        shown: App.source.melometaShown
+        shown: App.source.addonsOffered
         title: qsTr("Music information in Melometa")
         iconName: "browse"
         description: qsTr("From MusicBrainz, ListenBrainz, the Cover Art Archive and Wikipedia")

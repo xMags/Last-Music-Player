@@ -500,7 +500,7 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     lmp::test::FakeHttpTransport network;
     lmp::core::melometa::HomeCountry country(m_player->settings, network);
     lmp::core::melometa::DailyListsStore lists(path, [&country] { return country.wanted(); });
-    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Melometa));
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
     HomeViewModel home({.library = *m_queries,
                         .actions = *m_actions,
                         .collections = *m_collectionActions,

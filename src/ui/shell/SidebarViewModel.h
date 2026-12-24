@@ -67,6 +67,8 @@ public:
     // this PC, Library lists the downloads and Offline is left out (Settings
     // still opens it).
     void setShowsOffline(bool shows);
+    // Whether Addons is among them.
+    void setShowsAddons(bool shows);
 
     Q_INVOKABLE void openView(int kind);
     Q_INVOKABLE void openPlaylist(int row);
@@ -92,6 +94,8 @@ private:
     Navigator& m_navigator;
     core::db::DatabaseReader& m_reader;
     core::TrackActions& m_actions;
+    bool m_showsOffline = true;
+    bool m_showsAddons = false;
     SidebarNavListModel m_navItems;
     SidebarPlaylistListModel m_playlists;
     int m_activeKind;

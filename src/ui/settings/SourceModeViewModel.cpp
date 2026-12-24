@@ -84,9 +84,6 @@ std::optional<SourceMode> modeFromName(const QString& name)
     if (name == core::mode::AccountModeName) {
         return SourceMode::Account;
     }
-    if (name == core::mode::MelometaModeName) {
-        return SourceMode::Melometa;
-    }
     return std::nullopt;
 }
 
@@ -122,7 +119,6 @@ SourceModeViewModel::SourceModeViewModel(Parts parts, QObject* parent)
     , m_serverChoice(parts.serverChoice)
     , m_links(parts.links)
     , m_library(parts.library)
-    , m_offersMelometa(parts.offersMelometa)
 {
     connect(&m_mode, &core::mode::ModeService::changed, this, &SourceModeViewModel::changed);
     connect(&m_session, &core::account::AccountSessionService::stateChanged, this, &SourceModeViewModel::changed);
@@ -174,15 +170,12 @@ QVariantList SourceModeViewModel::cards() const
     setState(apiKey, current == SourceMode::ApiKey, providerReady, true,
              providerReady ? tr("Provider configured") : tr("No provider configured"), providerReady);
 
-    if (!melometaShown()) {
-        return {offline, account, apiKey};
-    }
-
-    QVariantMap melometa = card(SourceMode::Melometa, tr("Melometa"),
-                                tr("Search and browse music from around the world. No account needed."),
-                                QStringLiteral("browse"));
-    setState(melometa, current == SourceMode::Melometa, true, true, tr("Ready"), true);
-    return {melometa, offline, account, apiKey};
+    // An account and a connected key end where they are managed.
+    offline.insert(QStringLiteral("canTurnOff"), addonsOffered() && current == SourceMode::LocalOnly);
+    account.insert(QStringLiteral("canTurnOff"), false);
+    apiKey.insert(QStringLiteral("canTurnOff"),
+                  addonsOffered() && current == SourceMode::ApiKey && !providerReady);
+    return {offline, account, apiKey};
 }
 
 bool SourceModeViewModel::libraryOnThisPc() const
@@ -190,10 +183,9 @@ bool SourceModeViewModel::libraryOnThisPc() const
     return core::mode::keepsLibraryOnThisPc(m_mode.mode());
 }
 
-bool SourceModeViewModel::melometaShown() const
+bool SourceModeViewModel::addonsOffered() const
 {
-    // Kept while it is in use, so its card is never missing then.
-    return m_offersMelometa || m_mode.mode() == SourceMode::Melometa;
+    return m_mode.addonsOffered();
 }
 
 bool SourceModeViewModel::apiKeyShown() const
@@ -299,7 +291,14 @@ bool SourceModeViewModel::canManageAccount() const
 void SourceModeViewModel::choose(const QString& name)
 {
     const std::optional<SourceMode> wanted = modeFromName(name);
-    if (!wanted || *wanted == m_mode.mode()) {
+    if (!wanted) {
+        return;
+    }
+    if (*wanted == m_mode.mode()) {
+        const bool connected = *wanted != SourceMode::LocalOnly && m_mode.isAvailable(*wanted);
+        if (addonsOffered() && !connected) {
+            m_mode.turnOffSource();
+        }
         return;
     }
     // Its session comes from a browser round trip, so signing in comes

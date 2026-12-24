@@ -20,7 +20,7 @@ struct ModeConditions {
     bool providerConfigured = false;
 };
 
-// Whether a mode can serve requests now. LocalOnly and Melometa
+// Whether a mode can serve requests now. LocalOnly and Addons
 // always; ApiKey with a configured provider; Account with an account service
 // and a session that is validated or offline.
 [[nodiscard]] bool isSourceModeAvailable(SourceMode mode, const ModeConditions& conditions);
@@ -49,6 +49,8 @@ struct CapabilityInputs {
     // in Account mode.
     std::optional<QStringList> accountServerFeatures;
     Connectivity connectivity;
+    // The user keeps the Melometa addon on; only read in Addons mode.
+    bool melometaEnabled = true;
 };
 
 // What the user can do right now. Computed only by compute(); no other code
@@ -58,6 +60,7 @@ struct CapabilityInputs {
 struct Capabilities {
     Q_GADGET
     // Read in QML as App.capabilities.<row>.
+    Q_PROPERTY(bool discoverMusic MEMBER discoverMusic FINAL)
     Q_PROPERTY(bool searchOnline MEMBER searchOnline FINAL)
     Q_PROPERTY(bool browseCatalogue MEMBER browseCatalogue FINAL)
     Q_PROPERTY(bool chooseRegion MEMBER chooseRegion FINAL)
@@ -89,6 +92,8 @@ struct Capabilities {
     Q_PROPERTY(bool controlOtherDevices MEMBER controlOtherDevices FINAL)
 
 public:
+    // Melometa's search, pages and Home lists.
+    bool discoverMusic = false;
     // Search results from the provider or the account service, beside the
     // local ones.
     bool searchOnline = false;

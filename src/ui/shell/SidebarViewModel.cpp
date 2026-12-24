@@ -11,7 +11,7 @@ namespace lmp::ui {
 
 namespace {
 
-QList<SidebarNavListModel::Item> mainViews(bool showsOffline)
+QList<SidebarNavListModel::Item> mainViews(bool showsOffline, bool showsAddons)
 {
     QList<SidebarNavListModel::Item> views{
         {static_cast<int>(Route::Kind::Home), Navigator::tr("Home"), QStringLiteral("home")},
@@ -21,6 +21,9 @@ QList<SidebarNavListModel::Item> mainViews(bool showsOffline)
     if (showsOffline) {
         // The Windows app's Offline page: the songs downloaded on this PC.
         views.append({static_cast<int>(Route::Kind::Offline), Navigator::tr("Offline"), QStringLiteral("download")});
+    }
+    if (showsAddons) {
+        views.append({static_cast<int>(Route::Kind::Addons), Navigator::tr("Addons"), QStringLiteral("addons")});
     }
     views.append({static_cast<int>(Route::Kind::Settings), Navigator::tr("Settings"), QStringLiteral("settings")});
     return views;
@@ -33,7 +36,7 @@ SidebarViewModel::SidebarViewModel(Parts parts, QObject* parent)
     , m_navigator(parts.navigator)
     , m_reader(parts.reader)
     , m_actions(parts.actions)
-    , m_navItems(mainViews(true))
+    , m_navItems(mainViews(m_showsOffline, m_showsAddons))
     , m_activeKind(static_cast<int>(Route::Kind::Home))
 {
     connect(&m_navigator, &Navigator::currentChanged, this, &SidebarViewModel::followNavigator);
@@ -47,7 +50,14 @@ SidebarViewModel::SidebarViewModel(Parts parts, QObject* parent)
 
 void SidebarViewModel::setShowsOffline(bool shows)
 {
-    m_navItems.setItems(mainViews(shows));
+    m_showsOffline = shows;
+    m_navItems.setItems(mainViews(m_showsOffline, m_showsAddons));
+}
+
+void SidebarViewModel::setShowsAddons(bool shows)
+{
+    m_showsAddons = shows;
+    m_navItems.setItems(mainViews(m_showsOffline, m_showsAddons));
 }
 
 void SidebarViewModel::refreshPlaylists()

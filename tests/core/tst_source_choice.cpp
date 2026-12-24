@@ -65,7 +65,7 @@ void SourceChoiceTest::decides_data()
     QTest::newRow("left open, now in Account mode") << leftOpenThenConnected << false;
 
     SourceChoiceInputs leftOpenWithMelometa = leftOpen;
-    leftOpenWithMelometa.mode = SourceMode::Melometa;
+    leftOpenWithMelometa.mode = SourceMode::Addons;
     QTest::newRow("left open with Melometa picked") << leftOpenWithMelometa << true;
 
     SourceChoiceInputs seenTrueOnly = firstRun();

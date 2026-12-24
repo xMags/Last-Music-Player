@@ -30,6 +30,8 @@ struct Row {
 // One entry per row of the capability matrix.
 const std::array kRows{
     Row{"searchOnline", &Capabilities::searchOnline, {false, true, true}},
+    Row{"discoverMusic", &Capabilities::discoverMusic, {false, false, false}},
+    Row{"offerPlaybackSource", &Capabilities::offerPlaybackSource, {false, false, false}},
     Row{"browseCatalogue", &Capabilities::browseCatalogue, {false, false, true}},
     Row{"chooseRegion", &Capabilities::chooseRegion, {false, false, true}},
     Row{"showCatalogueHome", &Capabilities::showCatalogueHome, {false, false, true}},
@@ -168,7 +170,7 @@ void CapabilitiesTest::modeAvailability_data()
     QTest::addColumn<bool>("selectable");
     using State = AccountSessionState;
     QTest::newRow("local always") << SourceMode::LocalOnly << false << State::SignedOut << false << true << true;
-    QTest::newRow("melometa always") << SourceMode::Melometa << false << State::SignedOut << false << true << true;
+    QTest::newRow("addons always") << SourceMode::Addons << false << State::SignedOut << false << true << true;
     QTest::newRow("api key configured") << SourceMode::ApiKey << false << State::SignedOut << true << true << true;
     QTest::newRow("api key unconfigured") << SourceMode::ApiKey << true << State::Validated << false << false << true;
     QTest::newRow("account validated") << SourceMode::Account << true << State::Validated << false << true << true;
@@ -293,10 +295,14 @@ void CapabilitiesTest::providerCapabilitiesOnlyCountInApiKeyMode()
 // Another source being ready must never lend it a feature.
 void CapabilitiesTest::melometaFindsMusicButPlaysNone()
 {
-    expectOnly(readyInputs(SourceMode::Melometa),
-               {QStringLiteral("searchOnline"), QStringLiteral("openOnlineArtistPages"),
-                QStringLiteral("openOnlineAlbumPages"), QStringLiteral("loadArtistPictures"),
-                QStringLiteral("offerPlaybackSource")});
+    expectOnly(readyInputs(SourceMode::Addons),
+               {QStringLiteral("discoverMusic"), QStringLiteral("searchOnline"),
+                QStringLiteral("openOnlineArtistPages"), QStringLiteral("openOnlineAlbumPages"),
+                QStringLiteral("loadArtistPictures"), QStringLiteral("offerPlaybackSource")});
+
+    CapabilityInputs switchedOff = readyInputs(SourceMode::Addons);
+    switchedOff.melometaEnabled = false;
+    expectOnly(switchedOff, {QStringLiteral("offerPlaybackSource")});
 }
 
 QTEST_GUILESS_MAIN(CapabilitiesTest)

@@ -10,7 +10,8 @@ import LastMusicPlayer
 // it on the source in use, the name (15px semibold), a line about the
 // source and its status beside a dot that is green when the source is
 // ready. The source in use has an accent border on a faint accent face.
-// Picking a card asks App.source to switch. The Settings group above names
+// Picking a card asks App.source to switch; where the source in use can be
+// turned off, pointing at it says so and picking it again does. The Settings group above names
 // them; a search shows them when one of them matches.
 RowLayout {
     id: root
@@ -96,7 +97,8 @@ RowLayout {
 
                         AppText {
                             visible: sourceCard.modelData.selected
-                            text: qsTr("IN USE")
+                            text: sourceCard.modelData.canTurnOff && (sourceCard.hovered || sourceCard.visualFocus)
+                                ? qsTr("TURN OFF") : qsTr("IN USE")
                             font.family: SettingsStyle.family
                             font.pixelSize: 11
                             font.weight: Font.DemiBold

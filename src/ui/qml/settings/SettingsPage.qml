@@ -19,7 +19,7 @@ Item {
             App.regionLanguages.refresh()
         }
         // Home knows the countries, and may not have been opened yet.
-        if (App.sourceMode === "Melometa" && !App.home.worldCountry.offered) {
+        if (App.capabilities.discoverMusic && !App.home.worldCountry.offered) {
             App.home.refresh()
         }
     }
@@ -181,7 +181,9 @@ Item {
                 width: groups.width
                 opacity: sourceInView.inView ? 1 : 0
                 title: qsTr("Music source")
-                note: qsTr("One source at a time. Songs on this PC and downloads play in all three.")
+                note: App.source.addonsOffered
+                    ? qsTr("One source at a time, or none to use your addons. Songs on this PC always play.")
+                    : qsTr("One source at a time. Songs on this PC and downloads play in all three.")
 
                 SourceModeCards {
                     width: parent.width

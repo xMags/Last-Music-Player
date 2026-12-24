@@ -18,6 +18,7 @@ using lmp::core::Result;
 using lmp::core::account::AccountOperationContext;
 using lmp::core::account::LegacyKeyMigration;
 using lmp::core::account::SecretStore;
+using lmp::core::mode::ApiKeyDisconnectOutcome;
 using lmp::core::mode::Connectivity;
 using lmp::core::mode::ModeService;
 using lmp::core::mode::RemoteScope;
@@ -51,6 +52,9 @@ private slots:
     void startSetsTheDatabaseContext_data();
     void startSetsTheDatabaseContext();
     void availabilityFollowsTheSources();
+    void addonsTakeOverWhenNothingIsConnected();
+    void leavingOfflineReturnsToWhatIsConnected();
+    void melometaCanBeSwitchedOff();
     void accountIsNotSelectableWithoutSession();
     void enteringAccountUsesTheOwnersLibrary();
     void enteringApiKeyUnconfiguredIsAllowed();
@@ -130,7 +134,7 @@ void ModeServiceTest::storedValueIsRead_data()
     QTest::newRow("LocalOnly") << QStringLiteral("LocalOnly") << SourceMode::LocalOnly;
     QTest::newRow("ApiKey") << QStringLiteral("ApiKey") << SourceMode::ApiKey;
     QTest::newRow("Account") << QStringLiteral("Account") << SourceMode::Account;
-    QTest::newRow("Melometa") << QStringLiteral("Melometa") << SourceMode::Melometa;
+    QTest::newRow("Addons") << QStringLiteral("Addons") << SourceMode::Addons;
     QTest::newRow("lower case api key") << QStringLiteral("apikey") << SourceMode::LocalOnly;
     QTest::newRow("upper case account") << QStringLiteral("ACCOUNT") << SourceMode::LocalOnly;
     QTest::newRow("leading space") << QStringLiteral(" ApiKey") << SourceMode::LocalOnly;
@@ -169,7 +173,7 @@ void ModeServiceTest::startSetsTheDatabaseContext_data()
     QTest::addColumn<QString>("context");
     QTest::newRow("LocalOnly") << QStringLiteral("LocalOnly") << QStringLiteral("LocalOnly");
     QTest::newRow("ApiKey") << QStringLiteral("ApiKey") << QStringLiteral("ApiKey");
-    QTest::newRow("Melometa") << QStringLiteral("Melometa") << QStringLiteral("LocalOnly");
+    QTest::newRow("Addons") << QStringLiteral("Addons") << QStringLiteral("LocalOnly");
     // The account context waits for the session to name its owner.
     QTest::newRow("Account") << QStringLiteral("Account") << QStringLiteral("LocalOnly");
 }
@@ -185,6 +189,59 @@ void ModeServiceTest::startSetsTheDatabaseContext()
     fixture.modes.start();
     QCOMPARE(fixture.contextMode(), context);
     QCOMPARE(fixture.contextAccount(), QString());
+}
+
+void ModeServiceTest::addonsTakeOverWhenNothingIsConnected()
+{
+    ModeServiceFixture fixture(true);
+    fixture.modes.start();
+    // An existing user's Offline is kept.
+    QCOMPARE(fixture.modes.mode(), SourceMode::LocalOnly);
+
+    fixture.storeProvider();
+    fixture.modes.start();
+    QVERIFY(fixture.validate(QStringLiteral("owner-a")));
+    QVERIFY(fixture.modes.setMode(SourceMode::Account));
+
+    // Without the account the key is next, and without that the addons.
+    QVERIFY(fixture.session.service.removeLocalSession());
+    QCOMPARE(fixture.modes.mode(), SourceMode::ApiKey);
+    QCOMPARE(fixture.modes.disconnectApiKey(), ApiKeyDisconnectOutcome::Disconnected);
+    QCOMPARE(fixture.modes.mode(), SourceMode::Addons);
+    QCOMPARE(fixture.contextMode(), QStringLiteral("LocalOnly"));
+}
+
+void ModeServiceTest::leavingOfflineReturnsToWhatIsConnected()
+{
+    ModeServiceFixture fixture(true);
+    fixture.modes.start();
+    fixture.modes.turnOffSource();
+    QCOMPARE(fixture.modes.mode(), SourceMode::Addons);
+
+    QVERIFY(fixture.validate(QStringLiteral("owner-a")));
+    QVERIFY(fixture.modes.setMode(SourceMode::LocalOnly));
+    fixture.modes.turnOffSource();
+    QCOMPARE(fixture.modes.mode(), SourceMode::Account);
+    QCOMPARE(fixture.contextAccount(), QStringLiteral("owner-a"));
+}
+
+void ModeServiceTest::melometaCanBeSwitchedOff()
+{
+    ModeServiceFixture fixture(true);
+    fixture.modes.start();
+    fixture.modes.turnOffSource();
+    QVERIFY(fixture.modes.capabilities().discoverMusic);
+
+    const RemoteScope scope = fixture.modes.captureScope();
+    fixture.modes.setMelometaEnabled(false);
+    QVERIFY(!fixture.modes.isCurrent(scope));
+    QVERIFY(!fixture.modes.capabilities().discoverMusic);
+    QVERIFY(!fixture.modes.capabilities().searchOnline);
+
+    // Still off after another source was in use.
+    QVERIFY(fixture.modes.setMode(SourceMode::LocalOnly));
+    fixture.modes.turnOffSource();
+    QVERIFY(!fixture.modes.capabilities().discoverMusic);
 }
 
 void ModeServiceTest::availabilityFollowsTheSources()

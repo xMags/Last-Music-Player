@@ -15,15 +15,15 @@ enum class SourceMode {
     ApiKey,
     // The signed-in account service.
     Account,
-    // Free public music databases, asked straight from this PC: browsing
-    // without an account, beside the files on this PC.
-    Melometa,
+    // No source of the user's own: addons find the music, beside the files
+    // on this PC.
+    Addons,
 };
 
 inline constexpr QLatin1StringView LocalOnlyModeName{"LocalOnly"};
 inline constexpr QLatin1StringView ApiKeyModeName{"ApiKey"};
 inline constexpr QLatin1StringView AccountModeName{"Account"};
-inline constexpr QLatin1StringView MelometaModeName{"Melometa"};
+inline constexpr QLatin1StringView AddonsModeName{"Addons"};
 
 // The stored name of a mode.
 [[nodiscard]] constexpr QLatin1StringView sourceModeName(SourceMode mode) noexcept
@@ -33,8 +33,8 @@ inline constexpr QLatin1StringView MelometaModeName{"Melometa"};
         return ApiKeyModeName;
     case SourceMode::Account:
         return AccountModeName;
-    case SourceMode::Melometa:
-        return MelometaModeName;
+    case SourceMode::Addons:
+        return AddonsModeName;
     case SourceMode::LocalOnly:
         break;
     }
@@ -45,20 +45,20 @@ inline constexpr QLatin1StringView MelometaModeName{"Melometa"};
 // the downloads of the other sources listed among them.
 [[nodiscard]] constexpr bool keepsLibraryOnThisPc(SourceMode mode) noexcept
 {
-    return mode == SourceMode::LocalOnly || mode == SourceMode::Melometa;
+    return mode == SourceMode::LocalOnly || mode == SourceMode::Addons;
 }
 
-// The name the library database knows a mode's data by. Melometa shares
+// The name the library database knows a mode's data by. Addons shares
 // LocalOnly's: earlier versions accept only the three first names.
 [[nodiscard]] constexpr QLatin1StringView databaseContextName(SourceMode mode) noexcept
 {
     return keepsLibraryOnThisPc(mode) ? LocalOnlyModeName : sourceModeName(mode);
 }
 
-// Reads a stored, non-empty value: exactly "Account", "ApiKey" and
-// "Melometa" (case and spaces count) name those modes; every other text,
-// "LocalOnly" included, means LocalOnly. Versions without Melometa read its
-// name as LocalOnly too. An empty or missing value is not read here: it is
+// Reads a stored, non-empty value: exactly "Account", "ApiKey" and "Addons"
+// (case and spaces count) name those modes; every other text, "LocalOnly"
+// included, means LocalOnly. Versions without addons read their name as
+// LocalOnly too. An empty or missing value is not read here: it is
 // a first run (ModeService).
 [[nodiscard]] inline SourceMode sourceModeFromStored(const QString& stored)
 {
@@ -68,8 +68,8 @@ inline constexpr QLatin1StringView MelometaModeName{"Melometa"};
     if (stored == ApiKeyModeName) {
         return SourceMode::ApiKey;
     }
-    if (stored == MelometaModeName) {
-        return SourceMode::Melometa;
+    if (stored == AddonsModeName) {
+        return SourceMode::Addons;
     }
     return SourceMode::LocalOnly;
 }

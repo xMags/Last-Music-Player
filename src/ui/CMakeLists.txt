@@ -158,6 +158,8 @@ set(LMP_UI_QML_FILES
     qml/search/CategoryTile.qml
     qml/search/SearchSectionHead.qml
     qml/search/SearchTopCard.qml
+    qml/addons/AddonCard.qml
+    qml/addons/AddonsPage.qml
     qml/settings/AccountBlock.qml
     qml/settings/ApiKeyForm.qml
     qml/settings/SettingsAboutCard.qml
@@ -353,6 +355,8 @@ qt_add_qml_module(lmp_ui
         downloads/OfflineViewModel.cpp
         cast/CastViewModel.cpp
         cast/CastViewModel.h
+        addons/AddonsViewModel.cpp
+        addons/AddonsViewModel.h
         settings/AudioOutputViewModel.cpp
         settings/EqualizerViewModel.cpp
         settings/EqualizerViewModel.h

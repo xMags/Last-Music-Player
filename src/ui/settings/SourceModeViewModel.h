@@ -44,18 +44,18 @@ class SourceModeViewModel : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.source")
 
-    // "LocalOnly", "ApiKey", "Account" or "Melometa".
+    // "LocalOnly", "ApiKey", "Account" or "Addons".
     Q_PROPERTY(QString mode READ mode NOTIFY changed FINAL)
-    // The library is this PC's files and the downloads (Offline, Melometa).
+    // The library is this PC's files and the downloads (Offline, Addons).
     Q_PROPERTY(bool libraryOnThisPc READ libraryOnThisPc NOTIFY changed FINAL)
-    // One map per card, in the order Melometa (while it is offered), Offline,
-    // Account, API key: mode, title,
+    // One map per card, in the order Offline, Account, API key: mode, title,
     // description, iconName, selected, enabled, badge ("ACTIVE", "READY" or
-    // "SET UP"), status and statusReady (the status dot is green).
+    // "SET UP"), status, statusReady (the status dot is green) and canTurnOff
+    // (choosing the card in use leaves it for another source).
     Q_PROPERTY(QVariantList cards READ cards NOTIFY changed FINAL)
 
-    // Melometa has a card, so the services behind it are named.
-    Q_PROPERTY(bool melometaShown READ melometaShown NOTIFY changed FINAL)
+    // With no card in use, addons find the music.
+    Q_PROPERTY(bool addonsOffered READ addonsOffered NOTIFY changed FINAL)
 
     // The API key form, shown in API key mode.
     Q_PROPERTY(bool apiKeyShown READ apiKeyShown NOTIFY changed FINAL)
@@ -105,8 +105,6 @@ public:
         platform::IExternalLinks& links;
         // Null when the database did not open.
         core::db::LibraryQueries* library = nullptr;
-        // Whether the Melometa card shows while another source is in use.
-        bool offersMelometa = false;
     };
 
     // Everything in `parts` is owned by the composition root and outlives this.
@@ -114,7 +112,7 @@ public:
 
     [[nodiscard]] QString mode() const;
     [[nodiscard]] bool libraryOnThisPc() const;
-    [[nodiscard]] bool melometaShown() const;
+    [[nodiscard]] bool addonsOffered() const;
     [[nodiscard]] QVariantList cards() const;
     [[nodiscard]] bool apiKeyShown() const;
     [[nodiscard]] QString providerBaseUrl() const;
@@ -203,7 +201,6 @@ private:
     core::account::AccountServerChoice& m_serverChoice;
     platform::IExternalLinks& m_links;
     core::db::LibraryQueries* m_library;
-    bool m_offersMelometa;
 
     bool m_connecting = false;
     bool m_signingOut = false;
