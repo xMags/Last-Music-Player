@@ -7,7 +7,8 @@ import LastMusicPlayer
 // Music folder: the folder with Open and Change (a new folder is scanned at
 // once); the file formats scanned, as pills, with Edit to tick them on and
 // off; and Scan now, which turns into Cancel while a scan runs, with its
-// progress under the row.
+// progress under the row. While Melometa is in use, also whether it looks up
+// covers the files lack.
 SettingsSection {
     id: section
 
@@ -137,5 +138,14 @@ SettingsSection {
                 color: Theme.accentColor
             }
         }
+    }
+
+    SettingsSwitchRow {
+        shown: App.capabilities.discoverMusic
+        title: qsTr("Find missing covers")
+        iconName: "sparkle"
+        description: qsTr("Looks up covers and album names online by artist, album and song. Your music files aren't changed.")
+        checked: App.librarySettings.findsMissingDetails
+        onChangeRequested: value => App.librarySettings.findsMissingDetails = value
     }
 }

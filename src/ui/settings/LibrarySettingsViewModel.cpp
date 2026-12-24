@@ -44,6 +44,9 @@ LibrarySettingsViewModel::LibrarySettingsViewModel(Parts parts, QObject* parent)
         if (key.isEmpty() || key == keys::ScanFormats) {
             emit formatsChanged();
         }
+        if (key.isEmpty() || key == keys::FindMissingDetails) {
+            emit findsMissingDetailsChanged();
+        }
     });
 }
 
@@ -71,6 +74,18 @@ QVariantList LibrarySettingsViewModel::formats() const
         });
     }
     return chips;
+}
+
+bool LibrarySettingsViewModel::findsMissingDetails() const
+{
+    return m_settings.boolean(keys::FindMissingDetails, true);
+}
+
+void LibrarySettingsViewModel::setFindsMissingDetails(bool finds)
+{
+    if (finds != findsMissingDetails()) {
+        m_settings.setBoolean(keys::FindMissingDetails, finds);
+    }
 }
 
 void LibrarySettingsViewModel::changeFolder()

@@ -72,6 +72,14 @@ using Parameter = std::pair<QLatin1StringView, QString>;
     return text.simplified().toLower();
 }
 
+// Words MusicBrainz has to find together, in order.
+[[nodiscard]] QString phrase(const QString& words)
+{
+    QString text = words.left(kLongestQuery);
+    text.replace(QLatin1Char('\\'), QLatin1Char(' ')).replace(QLatin1Char('"'), QLatin1Char(' '));
+    return QLatin1Char('"') + text.simplified() + QLatin1Char('"');
+}
+
 } // namespace
 
 bool isWikipediaLanguage(QStringView language)
@@ -104,6 +112,15 @@ MelometaClient::Answer MelometaClient::searchAlbums(const QString& query)
 {
     return get(m_transports.musicBrainz, withQuery(kMusicBrainz + QLatin1StringView("release-group"),
                                                    {{QLatin1StringView("query"), plainSearch(query)},
+                                                    {QLatin1StringView("limit"), QStringLiteral("12")},
+                                                    {QLatin1StringView("fmt"), QStringLiteral("json")}}));
+}
+
+MelometaClient::Answer MelometaClient::findAlbum(const QString& title, const QString& artist)
+{
+    const QString query = QStringLiteral("releasegroup:") + phrase(title) + QStringLiteral(" AND artist:") + phrase(artist);
+    return get(m_transports.musicBrainz, withQuery(kMusicBrainz + QLatin1StringView("release-group"),
+                                                   {{QLatin1StringView("query"), query},
                                                     {QLatin1StringView("limit"), QStringLiteral("12")},
                                                     {QLatin1StringView("fmt"), QStringLiteral("json")}}));
 }

@@ -36,6 +36,8 @@ public:
     [[nodiscard]] Answer searchSongs(const QString& query);
     [[nodiscard]] Answer searchArtists(const QString& query);
     [[nodiscard]] Answer searchAlbums(const QString& query);
+    // Albums, singles and EPs with this title by this artist.
+    [[nodiscard]] Answer findAlbum(const QString& title, const QString& artist);
 
     // The artist's name, genres and links.
     [[nodiscard]] Answer artist(const QString& artistId);

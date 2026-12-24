@@ -2,6 +2,7 @@
 
 #include "core/text/StrictUtf8.h"
 
+#include "core/db/FoundDetailsRepository.h"
 #include "core/db/SqlTransaction.h"
 #include "core/db/TrackRows.h"
 #include "core/model/CatalogSourceKey.h"
@@ -22,7 +23,7 @@ namespace tx = sql_transaction;
 constexpr QLatin1StringView kRemote{"remote"};
 
 // The tables a wipe empties, children before parents.
-constexpr std::array<const char*, 15> kClearAllSteps{
+constexpr std::array<const char*, 16> kClearAllSteps{
     "UPDATE ActiveAccountContext SET RemoteMode='LocalOnly', AccountId='' WHERE SingletonId=1;",
     "DELETE FROM AccountPlaylistTracks;",
     "DELETE FROM PlaybackEvents;",
@@ -33,6 +34,7 @@ constexpr std::array<const char*, 15> kClearAllSteps{
     "DELETE FROM AccountProfiles;",
     "DELETE FROM FollowedArtists;",
     "DELETE FROM DownloadLikes;",
+    "DELETE FROM FoundDetails;",
     "DELETE FROM AlbumTracks;",
     "DELETE FROM PlaylistTracks;",
     "DELETE FROM Albums;",
@@ -215,6 +217,9 @@ Result<void> TrackRepository::completeLocalScan(const QStringList& activeSourceK
         if (const Result<void> ran = activate.run(); !ran) {
             return tx::rollbackWith(m_connection, ran.failure());
         }
+    }
+    if (const Result<void> filled = fillInFoundDetails(m_connection); !filled) {
+        return tx::rollbackWith(m_connection, filled.failure());
     }
 
     // A failed commit is rolled back like every other one here (earlier

@@ -25,6 +25,7 @@
 #include "core/db/AccountRepository.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/FollowedArtistRepository.h"
+#include "core/db/FoundDetailsRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/Database.h"
 #include "core/db/DatabaseReader.h"
@@ -46,6 +47,7 @@
 #include "core/downloads/HttpDownloadFetcher.h"
 #include "core/library/LibraryScanner.h"
 #include "core/library/LinkImportService.h"
+#include "core/library/MissingDetailsFinder.h"
 #include "core/library/SavedAlbums.h"
 #include "core/lyrics/LyricsService.h"
 #include "core/library/TrackActions.h"
@@ -321,6 +323,9 @@ private:
     // Melometa: music found in free public databases.
     core::melometa::HomeCountry m_homeCountry;
     core::melometa::MelometaSource m_melometa;
+    // Covers and album names for music files that lack them, from Melometa.
+    core::db::FoundDetailsRepository m_foundDetails;
+    core::MissingDetailsFinder m_missingDetails;
     // The account service's catalogue: the cache over its calls.
     core::catalog::CatalogService m_catalog;
     platform::windows::WindowsFolderPicker m_folderPicker;

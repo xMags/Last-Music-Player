@@ -9,9 +9,12 @@
 #include <QUrl>
 
 #include <array>
+#include <cstdint>
 #include <optional>
 #include <utility>
+#include <vector>
 
+#include "core/library/ArtworkPictureCandidate.h"
 #include "core/library/EmbeddedArtwork.h"
 #include "platform/IShellThumbnail.h"
 
@@ -28,9 +31,17 @@ constexpr std::array<QLatin1StringView, 7> kExtensions{
 
 constexpr QLatin1StringView kGeneration{"-v2"};
 
+constexpr QLatin1StringView kFoundOnline{"found-"};
+
 QString fileAddress(const QString& path)
 {
     return QUrl::fromLocalFile(path).toString();
+}
+
+QString shortHash(const QString& text)
+{
+    const QByteArray digest = QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha1).toHex();
+    return QString::fromLatin1(digest.left(16));
 }
 
 } // namespace
@@ -43,8 +54,7 @@ ArtworkCache::ArtworkCache(QString thumbsFolder, platform::IShellThumbnail* shel
 
 QString ArtworkCache::cacheKey(const QString& filePath)
 {
-    const QByteArray digest = QCryptographicHash::hash(filePath.toUtf8(), QCryptographicHash::Sha1).toHex();
-    return QString::fromLatin1(digest.left(16)) + kGeneration;
+    return shortHash(filePath) + kGeneration;
 }
 
 QString ArtworkCache::cachedFile(const QString& key) const
@@ -82,8 +92,21 @@ QString ArtworkCache::ensure(const QString& filePath) const
     if (bytes.isEmpty()) {
         return {};
     }
+    return write(key + extension, bytes);
+}
 
-    const QString target = QDir(m_folder).filePath(key + extension);
+QString ArtworkCache::keepFound(const QString& pictureAddress, const QByteArray& bytes) const
+{
+    const QString mimeType = artwork::sniffImageMimeType(std::vector<std::uint8_t>(bytes.cbegin(), bytes.cend()));
+    if (mimeType.isEmpty() || !QDir().mkpath(m_folder)) {
+        return {};
+    }
+    return write(kFoundOnline + shortHash(pictureAddress) + artworkFileExtension(mimeType), bytes);
+}
+
+QString ArtworkCache::write(const QString& fileName, const QByteArray& bytes) const
+{
+    const QString target = QDir(m_folder).filePath(fileName);
     QSaveFile out(target);
     if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() || !out.commit()) {
         return {};

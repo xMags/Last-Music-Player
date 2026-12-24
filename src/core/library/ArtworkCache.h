@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QByteArray>
 #include <QString>
 
 namespace lmp::platform {
@@ -30,11 +31,18 @@ public:
     // picture or it could not be written.
     [[nodiscard]] QString ensure(const QString& filePath) const;
 
+    // Keeps a cover found online for files with no picture of their own, by the
+    // address it came from: every song of an album shares it. Its file address,
+    // or empty when the bytes are no picture or could not be written.
+    [[nodiscard]] QString keepFound(const QString& pictureAddress, const QByteArray& bytes) const;
+
     // The cache name without extension, for tests.
     [[nodiscard]] static QString cacheKey(const QString& filePath);
 
 private:
     [[nodiscard]] QString cachedFile(const QString& key) const;
+    // The file address of the picture once written; empty when it could not be.
+    [[nodiscard]] QString write(const QString& fileName, const QByteArray& bytes) const;
 
     QString m_folder;
     platform::IShellThumbnail* m_shellThumbnails;

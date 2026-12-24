@@ -39,6 +39,9 @@ class LibrarySettingsViewModel : public QObject {
     Q_PROPERTY(bool canCancel READ canCancel NOTIFY scanChanged FINAL)
     // 0 to 1 while files are read; -1 while the count is not known.
     Q_PROPERTY(qreal scanProgress READ scanProgress NOTIFY scanChanged FINAL)
+    // Look up covers and album names for files that lack them.
+    Q_PROPERTY(bool findsMissingDetails READ findsMissingDetails WRITE setFindsMissingDetails NOTIFY
+                   findsMissingDetailsChanged FINAL)
     // One map per chip, in the earlier order: label, extension, checked.
     Q_PROPERTY(QVariantList formats READ formats NOTIFY formatsChanged FINAL)
 
@@ -63,6 +66,8 @@ public:
     [[nodiscard]] bool canCancel() const { return m_scanning && !m_writing; }
     [[nodiscard]] qreal scanProgress() const { return m_progress; }
     [[nodiscard]] QVariantList formats() const;
+    [[nodiscard]] bool findsMissingDetails() const;
+    void setFindsMissingDetails(bool finds);
 
     // Asks for a folder; a chosen one is saved and scanned at once.
     Q_INVOKABLE void changeFolder();
@@ -80,6 +85,7 @@ signals:
     void folderChanged();
     void scanChanged();
     void formatsChanged();
+    void findsMissingDetailsChanged();
 
 private:
     void startScan(const QString& folder);

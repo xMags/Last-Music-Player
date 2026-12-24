@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/melometa/DailyLists.h"
+#include "core/melometa/MelometaAlbums.h"
 #include "core/melometa/MelometaClient.h"
 #include "core/melometa/MelometaLyrics.h"
 #include "core/melometa/MelometaPages.h"
@@ -51,6 +52,7 @@ public:
     [[nodiscard]] MelometaPages& pages() { return m_pages; }
     [[nodiscard]] SimilarSongs& similarSongs() { return m_similarSongs; }
     [[nodiscard]] MelometaLyrics& lyrics() { return m_lyrics; }
+    [[nodiscard]] MelometaAlbums& albums() { return m_albums; }
 
 private:
     PacedTransport m_musicBrainz;
@@ -68,6 +70,7 @@ private:
     MelometaPages m_pages;
     SimilarSongs m_similarSongs;
     MelometaLyrics m_lyrics;
+    MelometaAlbums m_albums;
 };
 
 // The Wikipedia languages for a system language ("pt_BR"): its own, then
