@@ -16,9 +16,12 @@ namespace {
 
 constexpr QLatin1StringView kMusicBrainz{"https://musicbrainz.org/ws/2/"};
 constexpr QLatin1StringView kListenBrainzLabs{"https://labs.api.listenbrainz.org/"};
+constexpr QLatin1StringView kLrclib{"https://lrclib.net/api/"};
 constexpr std::chrono::seconds kTimeout{12};
 constexpr qint64 kLargestAnswer = 8 * 1024 * 1024;
 constexpr qsizetype kLongestQuery = 200;
+// The longest song the lyrics service takes a length for.
+constexpr qint64 kLongestSongSeconds = 3600;
 
 // ListenBrainz's name for how it works out which artists are alike.
 constexpr QLatin1StringView kSimilarityMethod{
@@ -46,6 +49,11 @@ using Parameter = std::pair<QLatin1StringView, QString>;
     request.redirects = net::RedirectPolicy::Follow;
     request.maxResponseBytes = kLargestAnswer;
     return transport.send(request);
+}
+
+[[nodiscard]] qint64 wholeSeconds(qint64 durationMs)
+{
+    return (durationMs + 500) / 1000;
 }
 
 [[nodiscard]] MelometaClient::Answer refused(const char* why)
@@ -195,6 +203,25 @@ MelometaClient::Answer MelometaClient::photo(const QString& fileName)
                           {QLatin1StringView("iiurlwidth"), QStringLiteral("500")},
                           {QLatin1StringView("iiextmetadatafilter"), QStringLiteral("Artist|LicenseShortName")},
                           {QLatin1StringView("format"), QStringLiteral("json")}}));
+}
+
+MelometaClient::Answer MelometaClient::lyrics(const QString& title, const QString& artist, qint64 durationMs)
+{
+    QString address = withQuery(kLrclib + QLatin1StringView("get"),
+                                {{QLatin1StringView("track_name"), title.left(kLongestQuery)},
+                                 {QLatin1StringView("artist_name"), artist.left(kLongestQuery)}});
+    const qint64 seconds = wholeSeconds(durationMs);
+    if (seconds > 0 && seconds <= kLongestSongSeconds) {
+        address += QLatin1StringView("&duration=") + QString::number(seconds);
+    }
+    return get(m_transports.lrclib, address);
+}
+
+MelometaClient::Answer MelometaClient::searchLyrics(const QString& title, const QString& artist)
+{
+    return get(m_transports.lrclib, withQuery(kLrclib + QLatin1StringView("search"),
+                                              {{QLatin1StringView("track_name"), title.left(kLongestQuery)},
+                                               {QLatin1StringView("artist_name"), artist.left(kLongestQuery)}}));
 }
 
 } // namespace lmp::core::melometa

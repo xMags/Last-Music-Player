@@ -363,7 +363,7 @@ void SearchViewModelTest::melometaSongsFollowTheLibrarys()
     FakeHttpTransport network;
     lmp::core::melometa::SongListStore list(file.fileName());
     lmp::core::melometa::MelometaClient client(
-        {.musicBrainz = network, .listenBrainz = network, .wikimedia = network});
+        {.musicBrainz = network, .listenBrainz = network, .wikimedia = network, .lrclib = network});
     lmp::core::melometa::MelometaSearch melometa(list, client, std::chrono::milliseconds(1));
     SearchViewModel search(SearchViewModel::Parts{
         *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,

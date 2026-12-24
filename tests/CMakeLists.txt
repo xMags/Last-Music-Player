@@ -378,6 +378,10 @@ lmp_add_test(tst_melometa_pages
     SOURCES core/tst_melometa_pages.cpp core/FakeHttpTransport.h core/SongListFixture.h
     LIBS lmp_core)
 
+lmp_add_test(tst_melometa_lyrics
+    SOURCES core/tst_melometa_lyrics.cpp core/FakeHttpTransport.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_similar_songs
     SOURCES core/tst_similar_songs.cpp core/FakeHttpTransport.h core/SongListFixture.h
     LIBS lmp_core)

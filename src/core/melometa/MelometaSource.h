@@ -2,6 +2,7 @@
 
 #include "core/melometa/DailyLists.h"
 #include "core/melometa/MelometaClient.h"
+#include "core/melometa/MelometaLyrics.h"
 #include "core/melometa/MelometaPages.h"
 #include "core/melometa/MelometaSearch.h"
 #include "core/melometa/PacedTransport.h"
@@ -49,20 +50,24 @@ public:
     [[nodiscard]] MelometaSearch& search() { return m_search; }
     [[nodiscard]] MelometaPages& pages() { return m_pages; }
     [[nodiscard]] SimilarSongs& similarSongs() { return m_similarSongs; }
+    [[nodiscard]] MelometaLyrics& lyrics() { return m_lyrics; }
 
 private:
     PacedTransport m_musicBrainz;
     PacedTransport m_listenBrainz;
     PacedTransport m_wikimedia;
+    PacedTransport m_lrclib;
     StoredAnswers m_storedMusicBrainz;
     StoredAnswers m_storedListenBrainz;
     StoredAnswers m_storedWikimedia;
+    StoredAnswers m_storedLrclib;
     MelometaClient m_client;
     SongListStore m_list;
     DailyListsStore m_dailyLists;
     MelometaSearch m_search;
     MelometaPages m_pages;
     SimilarSongs m_similarSongs;
+    MelometaLyrics m_lyrics;
 };
 
 // The Wikipedia languages for a system language ("pt_BR"): its own, then

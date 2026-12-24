@@ -8,6 +8,10 @@ namespace {
 
 // Wikimedia sets no fixed pace; this keeps to a few questions a second.
 constexpr std::chrono::milliseconds kWikimediaInterval{250};
+// LRCLIB asks for 200 to 500 ms between questions.
+constexpr std::chrono::milliseconds kLrclibInterval{400};
+// One search answer can take half a megabyte.
+constexpr qint64 kLrclibBudgetBytes = 24LL * 1024 * 1024;
 
 } // namespace
 
@@ -36,17 +40,24 @@ MelometaSource::MelometaSource(const Dependencies& dependencies)
                    .clock = dependencies.clock,
                    .userAgent = dependencies.userAgent,
                    .interval = kWikimediaInterval})
+    , m_lrclib({.transport = dependencies.transport,
+                .clock = dependencies.clock,
+                .userAgent = dependencies.userAgent,
+                .interval = kLrclibInterval})
     , m_storedMusicBrainz(m_musicBrainz, dependencies.answersFolder + QStringLiteral("/musicbrainz"))
     , m_storedListenBrainz(m_listenBrainz, dependencies.answersFolder + QStringLiteral("/listenbrainz"))
     , m_storedWikimedia(m_wikimedia, dependencies.answersFolder + QStringLiteral("/wikimedia"))
+    , m_storedLrclib(m_lrclib, dependencies.answersFolder + QStringLiteral("/lrclib"), kLrclibBudgetBytes)
     , m_client({.musicBrainz = m_storedMusicBrainz,
                 .listenBrainz = m_storedListenBrainz,
-                .wikimedia = m_storedWikimedia})
+                .wikimedia = m_storedWikimedia,
+                .lrclib = m_storedLrclib})
     , m_list(dependencies.songListFile)
     , m_dailyLists(dependencies.dailyListsFile, dependencies.homeCountry)
     , m_search(m_list, m_client)
     , m_pages(m_list, m_client, dependencies.languages)
     , m_similarSongs(m_list, m_client)
+    , m_lyrics(m_client)
 {
 }
 

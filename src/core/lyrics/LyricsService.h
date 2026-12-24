@@ -19,7 +19,7 @@ struct LyricLine {
     QString text;
 };
 
-// What the service knows about a song's lyrics (GET /v1/music/lyrics).
+// What a source knows about a song's lyrics.
 struct LyricsResult {
     bool found = false;
     bool instrumental = false;
@@ -27,7 +27,14 @@ struct LyricsResult {
     QString plain;
     // Sorted by time.
     QList<LyricLine> synced;
+    // How long the recording is that the times belong to; 0 when the source
+    // doesn't say.
+    qint64 durationMs = 0;
 };
+
+// Whether lines timed for a recording of one length fit one of the other
+// length. An unknown length (0) fits any.
+[[nodiscard]] bool lengthsAgree(qint64 firstMs, qint64 secondMs);
 
 // What a lyrics request names. The song's link goes as its server reference
 // when it has one; only a web link is ever sent, never a path on this PC.
@@ -50,39 +57,42 @@ struct LyricsQuery {
 // result; synced lines are sorted by time.
 [[nodiscard]] LyricsResult parseLyrics(const QByteArray& payload);
 
+// As parseLyrics, but an answer that is no lyrics answer at all is a failure.
+[[nodiscard]] Result<LyricsResult> readLyricsAnswer(const Result<QByteArray>& answer);
+
 // Pure: the line whose time is the greatest not after `positionMs`; -1
 // before the first line or without lines. `lines` is sorted by time.
 [[nodiscard]] int activeLineIndex(const QList<LyricLine>& lines, qint64 positionMs);
 
 // Fetches and keeps lyrics. The last 32 answers are kept, keyed by the
-// remote scope (whose account or key asked) and the song: its web link, else
-// its artist, title and whole seconds. A failed request is not kept, so a
+// remote scope (whose account or key asked), the song (its web link, else its
+// artist and title) and its whole seconds. A failed request is not kept, so a
 // retry asks again. Not thread-safe: used on the GUI thread.
 class LyricsService {
 public:
     static constexpr std::size_t CacheCapacity = 32;
 
     // Sends the request for the current scope; a failure when there is none.
-    using Fetch = std::function<QFuture<Result<QByteArray>>(const LyricsQuery&)>;
+    using Fetch = std::function<QFuture<Result<LyricsResult>>(const LyricsQuery&)>;
     // The current remote scope; empty when nothing remote is available.
     using Scope = std::function<QString()>;
 
     LyricsService(Fetch fetch, Scope scope);
 
-    // Whether there is a scope to ask in (an account or a key).
+    // Whether there is a scope to ask in (an account, a key or an addon).
     [[nodiscard]] bool available() const;
     [[nodiscard]] QFuture<Result<LyricsResult>> lyricsFor(const Track& track);
     void clear();
 
-    // The cache key of a song, without the scope.
+    // Tells songs apart: the web link, else the artist, title and whole seconds.
     [[nodiscard]] static QString songKey(const Track& track);
 
 private:
-    void store(const QString& key, const QByteArray& payload);
+    void store(const QString& key, const LyricsResult& lyrics);
 
     Fetch m_fetch;
     Scope m_scope;
-    QHash<QString, QByteArray> m_cache;
+    QHash<QString, LyricsResult> m_cache;
     std::deque<QString> m_order;
 };
 

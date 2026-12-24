@@ -1,4 +1,3 @@
-#include <QByteArray>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -31,6 +30,9 @@ private slots:
     void onlineSourceWithoutAccountAsksForOne();
     void savedLyricsShowInOfflineMode();
     void withoutSavedLyricsOfflineSourceStillShowsNoLyrics();
+    void timesOfAnotherVersionAreReplaced();
+    void timesAreLeftOutWhenNoVersionFits();
+    void newWordsShowAlsoWhenTheirTimesDoNotFit();
 
 private:
     [[nodiscard]] std::unique_ptr<LyricsViewModel> makeViewModel(std::optional<LyricsResult> saved, bool fetchesOnline,
@@ -42,7 +44,25 @@ private:
     // No account or key: the service has nothing to ask in.
     std::unique_ptr<LyricsService> m_service;
     int m_fetches = 0;
+    // The lengths asked for, by a source that answers with `m_versions`.
+    QList<qint64> m_askedLengths;
+    QList<LyricsResult> m_versions;
+    std::unique_ptr<LyricsService> m_lengthAwareService;
 };
+
+namespace {
+
+[[nodiscard]] LyricsResult timedLyrics(const QString& line, qint64 durationMs)
+{
+    LyricsResult result;
+    result.found = true;
+    result.plain = line;
+    result.synced = {{0, line}};
+    result.durationMs = durationMs;
+    return result;
+}
+
+} // namespace
 
 void LyricsViewModelTest::init()
 {
@@ -53,14 +73,25 @@ void LyricsViewModelTest::init()
     m_service = std::make_unique<LyricsService>(
         [this](const lmp::core::lyrics::LyricsQuery&) {
             ++m_fetches;
-            return QtFuture::makeReadyValueFuture(lmp::core::Result<QByteArray>(
+            return QtFuture::makeReadyValueFuture(lmp::core::Result<LyricsResult>(
                 lmp::core::Failure::of(lmp::core::FailureKind::NotAvailable, QStringLiteral("no scope"))));
         },
         []() { return QString(); });
+    m_askedLengths.clear();
+    m_versions.clear();
+    m_lengthAwareService = std::make_unique<LyricsService>(
+        [this](const lmp::core::lyrics::LyricsQuery& query) {
+            m_askedLengths.append(query.durationMs);
+            const LyricsResult answer =
+                m_versions.size() > 1 ? m_versions.takeFirst() : m_versions.constFirst();
+            return QtFuture::makeReadyValueFuture(lmp::core::Result<LyricsResult>(answer));
+        },
+        []() { return QStringLiteral("melometa"); });
 }
 
 void LyricsViewModelTest::cleanup()
 {
+    m_lengthAwareService.reset();
     m_service.reset();
     m_player.reset();
     m_fixture.reset();
@@ -119,6 +150,61 @@ void LyricsViewModelTest::withoutSavedLyricsOfflineSourceStillShowsNoLyrics()
     const auto lyrics = makeViewModel(std::nullopt, false, false);
     play(QStringLiteral("Quiet"));
     QCOMPARE(lyrics->state(), QStringLiteral("missing"));
+}
+
+void LyricsViewModelTest::timesOfAnotherVersionAreReplaced()
+{
+    m_versions = {timedLyrics(QStringLiteral("Album version"), 200000),
+                  timedLyrics(QStringLiteral("Video version"), 240000)};
+    const LyricsViewModel lyrics(*m_player, *m_lengthAwareService);
+    play(QStringLiteral("Sung"));
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("synced"));
+    QCOMPARE(lyrics.plain(), QStringLiteral("Album version"));
+
+    m_fixture->audio.start(240.0);
+    settle();
+    QTRY_COMPARE(lyrics.plain(), QStringLiteral("Video version"));
+    QCOMPARE(lyrics.state(), QStringLiteral("synced"));
+    QCOMPARE(m_askedLengths.size(), 2);
+    QCOMPARE(m_askedLengths.constLast(), 240000);
+}
+
+void LyricsViewModelTest::timesAreLeftOutWhenNoVersionFits()
+{
+    m_versions = {timedLyrics(QStringLiteral("Album version"), 200000)};
+    const LyricsViewModel lyrics(*m_player, *m_lengthAwareService);
+    play(QStringLiteral("Sung"));
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("synced"));
+
+    m_fixture->audio.start(240.0);
+    settle();
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("plain"));
+    QCOMPARE(lyrics.activeLine(), -1);
+    // Asked once more, then left alone.
+    QTest::qWait(50);
+    QCOMPARE(m_askedLengths.size(), 2);
+
+    // The length turns out to fit after all: the times are back.
+    m_fixture->audio.ready(201.0);
+    settle();
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("synced"));
+}
+
+void LyricsViewModelTest::newWordsShowAlsoWhenTheirTimesDoNotFit()
+{
+    m_versions = {timedLyrics(QStringLiteral("Album version"), 200000),
+                  timedLyrics(QStringLiteral("Third version"), 300000)};
+    const LyricsViewModel lyrics(*m_player, *m_lengthAwareService);
+    play(QStringLiteral("Sung"));
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("synced"));
+
+    // What the screen reads each time it is told of a change.
+    QString shown;
+    connect(&lyrics, &LyricsViewModel::changed, this, [&shown, &lyrics]() { shown = lyrics.plain(); });
+    m_fixture->audio.start(240.0);
+    settle();
+    QTRY_COMPARE(shown, QStringLiteral("Third version"));
+    QCOMPARE(lyrics.state(), QStringLiteral("plain"));
 }
 
 QTEST_GUILESS_MAIN(LyricsViewModelTest)

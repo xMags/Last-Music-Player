@@ -43,7 +43,7 @@ private slots:
 void MelometaClientTest::searchTextIsNeverAFormula()
 {
     FakeHttpTransport network;
-    MelometaClient client({.musicBrainz = network, .listenBrainz = network, .wikimedia = network});
+    MelometaClient client({.musicBrainz = network, .listenBrainz = network, .wikimedia = network, .lrclib = network});
     (void)client.searchArtists(QStringLiteral("AC/DC AND (name:*) & more"));
     QCOMPARE(network.requests.size(), 1);
     const QUrl url = network.requests.constFirst().url;
@@ -55,7 +55,7 @@ void MelometaClientTest::searchTextIsNeverAFormula()
 void MelometaClientTest::badIdsAreNeverSent()
 {
     FakeHttpTransport network;
-    MelometaClient client({.musicBrainz = network, .listenBrainz = network, .wikimedia = network});
+    MelometaClient client({.musicBrainz = network, .listenBrainz = network, .wikimedia = network, .lrclib = network});
     for (const QString& id : {QString(), QStringLiteral("../search"), QStringLiteral("056e4f3e?x=1")}) {
         QVERIFY(!client.artist(id).result());
         QVERIFY(!client.artistReleases(id).result());

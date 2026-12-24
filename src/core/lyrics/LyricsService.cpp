@@ -14,6 +14,9 @@ namespace lmp::core::lyrics {
 
 namespace {
 
+// Players and databases round the length of one recording differently.
+constexpr qint64 kLengthToleranceMs = 3000;
+
 [[nodiscard]] bool isWebLink(const QString& value)
 {
     const QUrl url(value.trimmed());
@@ -91,6 +94,22 @@ LyricsResult parseLyrics(const QByteArray& payload)
     return result;
 }
 
+Result<LyricsResult> readLyricsAnswer(const Result<QByteArray>& answer)
+{
+    if (!answer) {
+        return answer.failure();
+    }
+    if (!QJsonDocument::fromJson(answer.value()).isObject()) {
+        return Failure::of(FailureKind::InvalidResponse, QStringLiteral("Lyrics could not be read."));
+    }
+    return parseLyrics(answer.value());
+}
+
+bool lengthsAgree(qint64 firstMs, qint64 secondMs)
+{
+    return firstMs <= 0 || secondMs <= 0 || std::abs(firstMs - secondMs) <= kLengthToleranceMs;
+}
+
 int activeLineIndex(const QList<LyricLine>& lines, qint64 positionMs)
 {
     if (lines.isEmpty() || positionMs < lines.constFirst().timeMs) {
@@ -129,22 +148,22 @@ QFuture<Result<LyricsResult>> LyricsService::lyricsFor(const Track& track)
         return QtFuture::makeReadyValueFuture(
             Result<LyricsResult>(Failure::of(FailureKind::Unknown, QStringLiteral("Lyrics are not available."))));
     }
-    const QString key = scope + QLatin1Char('|') + songKey(track);
+    const LyricsQuery query = lyricsQueryFor(track);
+    // With the length: the same song is asked for again once its real length is known.
+    const QString key = scope + QLatin1Char('|') + songKey(track) + QLatin1Char('|')
+        + QString::number(query.durationMs / 1000);
     if (const auto cached = m_cache.constFind(key); cached != m_cache.cend()) {
-        return QtFuture::makeReadyValueFuture(Result<LyricsResult>(parseLyrics(*cached)));
+        return QtFuture::makeReadyValueFuture(Result<LyricsResult>(*cached));
     }
-    return m_fetch(lyricsQueryFor(track)).then([this, key](const Result<QByteArray>& answer) -> Result<LyricsResult> {
+    return m_fetch(query).then([this, key](const Result<LyricsResult>& answer) -> Result<LyricsResult> {
         if (!answer) {
             return answer.failure();
-        }
-        if (!QJsonDocument::fromJson(answer.value()).isObject()) {
-            return Failure::of(FailureKind::InvalidResponse, QStringLiteral("Lyrics could not be read."));
         }
         // A scope change while the request ran clears the cache; this answer
         // still belongs to the song asked for, so it is shown but kept only
         // under the scope that asked.
         store(key, answer.value());
-        return parseLyrics(answer.value());
+        return answer;
     });
 }
 
@@ -154,7 +173,7 @@ void LyricsService::clear()
     m_order.clear();
 }
 
-void LyricsService::store(const QString& key, const QByteArray& payload)
+void LyricsService::store(const QString& key, const LyricsResult& lyrics)
 {
     if (!m_cache.contains(key)) {
         m_order.push_back(key);
@@ -163,7 +182,7 @@ void LyricsService::store(const QString& key, const QByteArray& payload)
             m_order.pop_front();
         }
     }
-    m_cache.insert(key, payload);
+    m_cache.insert(key, lyrics);
 }
 
 } // namespace lmp::core::lyrics

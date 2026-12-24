@@ -87,7 +87,7 @@ void SimilarSongsTest::init()
     m_network = std::make_unique<FakeHttpTransport>();
     m_list = std::make_unique<melometa::SongListStore>(file.fileName());
     m_client = std::make_unique<melometa::MelometaClient>(melometa::MelometaClient::Transports{
-        .musicBrainz = *m_network, .listenBrainz = *m_network, .wikimedia = *m_network});
+        .musicBrainz = *m_network, .listenBrainz = *m_network, .wikimedia = *m_network, .lrclib = *m_network});
     m_similar = std::make_unique<melometa::SimilarSongs>(*m_list, *m_client);
 }
 

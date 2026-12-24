@@ -10,6 +10,16 @@ namespace lmp::ui {
 
 namespace lyrics = core::lyrics;
 
+namespace {
+
+[[nodiscard]] qint64 playingLengthMs(const core::PlayerController& player)
+{
+    const double seconds = player.durationSeconds();
+    return std::isfinite(seconds) && seconds > 0 ? std::llround(seconds * 1000.0) : 0;
+}
+
+} // namespace
+
 LyricsViewModel::LyricsViewModel(core::PlayerController& player, lyrics::LyricsService& service, SavedLyrics saved,
                                  FetchesOnline fetchesOnline, QObject* parent)
     : QObject(parent)
@@ -23,6 +33,7 @@ LyricsViewModel::LyricsViewModel(core::PlayerController& player, lyrics::LyricsS
     connect(&m_debounce, &QTimer::timeout, this, &LyricsViewModel::load);
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &LyricsViewModel::onTrackChanged);
     connect(&m_player, &core::PlayerController::positionChanged, this, &LyricsViewModel::followPosition);
+    connect(&m_player, &core::PlayerController::durationChanged, this, &LyricsViewModel::onDurationChanged);
     onTrackChanged();
 }
 
@@ -54,6 +65,7 @@ void LyricsViewModel::onTrackChanged()
         return;
     }
     ++m_request;
+    m_askedLengthMs = 0;
     m_songKey = key;
     m_songTitle = core::displayTitle(track->title);
     m_result = {};
@@ -121,8 +133,7 @@ void LyricsViewModel::show(const lyrics::LyricsResult& result)
     m_result = result;
     m_activeLine = -1;
     if (result.found && !result.synced.isEmpty()) {
-        setState(QStringLiteral("synced"));
-        followPosition();
+        showTimedLyrics();
         return;
     }
     if (result.found && !result.plain.trimmed().isEmpty()) {
@@ -130,6 +141,49 @@ void LyricsViewModel::show(const lyrics::LyricsResult& result)
         return;
     }
     setState(result.instrumental ? QStringLiteral("instrumental") : QStringLiteral("missing"));
+}
+
+void LyricsViewModel::showTimedLyrics()
+{
+    const bool fits = timesFit();
+    setState(fits ? QStringLiteral("synced") : QStringLiteral("plain"));
+    followPosition();
+
+    const qint64 playingMs = playingLengthMs(m_player);
+    if (!fits && playingMs != m_askedLengthMs) {
+        askForLength(playingMs);
+    }
+}
+
+void LyricsViewModel::onDurationChanged()
+{
+    const std::optional<core::Track>& track = m_player.currentTrack();
+    if (m_result.synced.isEmpty() || !track || lyrics::LyricsService::songKey(*track) != m_songKey) {
+        return;
+    }
+    const bool followsAlready = m_state == QLatin1StringView("synced") && timesFit();
+    if (!followsAlready) {
+        showTimedLyrics();
+    }
+}
+
+bool LyricsViewModel::timesFit() const
+{
+    return lyrics::lengthsAgree(m_result.durationMs, playingLengthMs(m_player));
+}
+
+void LyricsViewModel::askForLength(qint64 lengthMs)
+{
+    m_askedLengthMs = lengthMs;
+    core::Track song = *m_player.currentTrack();
+    song.durationSeconds = static_cast<double>(lengthMs) / 1000.0;
+    const std::uint64_t request = ++m_request;
+    m_lyrics.lyricsFor(song).then(this, [this, request](const core::Result<lyrics::LyricsResult>& answer) {
+        // Without a better answer the words stay as they are.
+        if (request == m_request && answer && answer.value().found) {
+            show(answer.value());
+        }
+    });
 }
 
 void LyricsViewModel::showNothingToAsk()
@@ -166,6 +220,7 @@ void LyricsViewModel::retry()
         return;
     }
     m_failedKey.clear();
+    m_askedLengthMs = 0;
     ++m_request;
     m_result = {};
     setState(QStringLiteral("loading"));
