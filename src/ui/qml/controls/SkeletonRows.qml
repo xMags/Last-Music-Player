@@ -54,8 +54,8 @@ Item {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 11 + 7 + 9
 
-                            Skeleton { width: lines.width * 0.72; height: 11; radius: 5.5; strong: true }
-                            Skeleton { y: 18; width: lines.width * 0.48; height: 9; radius: 4.5 }
+                            Skeleton { anchors.left: parent.left; width: lines.width * 0.72; height: 11; radius: 5.5; strong: true }
+                            Skeleton { anchors.left: parent.left; y: 18; width: lines.width * 0.48; height: 9; radius: 4.5 }
                         }
                     }
 
@@ -65,7 +65,7 @@ Item {
                         Layout.preferredWidth: 200
                         Layout.fillHeight: true
 
-                        Skeleton { anchors.verticalCenter: parent.verticalCenter; width: album.width * 0.74; height: 10 }
+                        Skeleton { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; width: album.width * 0.74; height: 10 }
                     }
 
                     Item {

@@ -52,7 +52,7 @@ T.Switch {
             readonly property real restScale: control.hoverShown ? 1 : 0.84
 
             // 1px border plus 3px padding, then the 20px slide when on.
-            x: control.checked ? 24 : 4
+            x: Direction.place(control.checked ? 24 : 4, width, track.width)
             anchors.verticalCenter: parent.verticalCenter
             width: 12
             height: 12

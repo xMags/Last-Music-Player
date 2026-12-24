@@ -44,9 +44,9 @@ Item {
                 }
                 // The title 14 px under the cover, the subtitle 9 px under it.
                 Item { width: 1; height: 14 }
-                Skeleton { width: card.width * 0.76; height: 12; radius: 6; strong: true }
+                Skeleton { anchors.left: parent.left; width: card.width * 0.76; height: 12; radius: 6; strong: true }
                 Item { width: 1; height: 9 }
-                Skeleton { width: card.width * 0.52; height: 10; radius: 5 }
+                Skeleton { anchors.left: parent.left; width: card.width * 0.52; height: 10; radius: 5 }
             }
         }
     }

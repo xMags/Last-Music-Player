@@ -30,7 +30,7 @@ T.Slider {
     property color trackColor: Theme.sliderTrack
     property real trackThickness: 4
     property real engagedTrackThickness: playerStyle ? 6 : 4
-    readonly property real hoverRatio: hover.hovered && width > 0 ? Math.max(0, Math.min(1, hover.point.position.x / width)) : 0
+    readonly property real hoverRatio: hover.hovered && width > 0 ? Math.max(0, Math.min(1, (mirrored ? width - hover.point.position.x : hover.point.position.x) / width)) : 0
     readonly property bool engaged: hovered || pressed || visualFocus
 
     signal committed(real value)
@@ -76,10 +76,11 @@ T.Slider {
             color: control.trackColor
 
             Rectangle {
+                anchors.left: parent.left
                 height: parent.height
                 radius: parent.radius
                 color: control.fillColor
-                width: control.visualPosition * parent.width
+                width: control.position * parent.width
 
                 Behavior on width {
                     enabled: control.playerStyle && !control.pressed && !Motion.reduced

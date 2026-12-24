@@ -103,6 +103,7 @@ FocusScope {
             selectionColor: Theme.accentSoft2
             selectedTextColor: Theme.fg
             clip: true
+            horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
             verticalAlignment: TextInput.AlignVCenter
             Accessible.role: Accessible.EditableText
             Accessible.name: root.placeholderText
