@@ -124,6 +124,7 @@ Item {
         Sidebar {
             id: sidebarSlot
 
+            x: Direction.place(0, width, shell.width)
             width: App.layout.sidebarWidth
             height: shell.bodyHeight
         }
@@ -132,7 +133,7 @@ Item {
         ContentPanel {
             id: contentSlot
 
-            x: sidebarSlot.width
+            x: Direction.place(sidebarSlot.width, width, shell.width)
             y: shell.titleHeight + 8
             width: shell.width - sidebarSlot.width - (shell.railInColumn ? App.layout.railWidth : 0)
             height: shell.bodyHeight - y
@@ -160,7 +161,7 @@ Item {
             // Over the content it keeps its own face.
             solid: overlaid
             parent: overlaid ? overlayRail : page
-            x: overlaid ? 0 : shell.width - width
+            x: overlaid ? 0 : Direction.place(shell.width - width, width, shell.width)
             y: overlaid ? 0 : shell.titleHeight
             width: overlaid ? overlayRail.width : App.layout.railWidth
             height: overlaid ? overlayRail.height : shell.bodyHeight - y
@@ -170,6 +171,7 @@ Item {
 
             // border-left: 1px solid divider, over the content only.
             Rectangle {
+                anchors.left: parent.left
                 visible: rail.overlaid
                 width: 1
                 height: parent.height
@@ -186,7 +188,7 @@ Item {
             id: overlayRail
 
             parent: shell
-            x: shell.width - width
+            x: Direction.place(shell.width - width, width, shell.width)
             y: 0
             width: App.layout.railOverlayWidth
             height: shell.bodyHeight
@@ -195,7 +197,7 @@ Item {
 
             AppRectangularShadow {
                 anchors.fill: parent
-                offset.x: -12
+                offset.x: Direction.mirrored ? 12 : -12
                 blur: 36
                 color: Theme.railShadow
             }
@@ -219,8 +221,8 @@ Item {
     }
 
     TitleStrip {
-        x: App.fullscreen.open ? 0 : sidebarSlot.width
-        width: shell.width - x
+        x: App.fullscreen.open || Direction.mirrored ? 0 : sidebarSlot.width
+        width: shell.width - (App.fullscreen.open ? 0 : sidebarSlot.width)
         visible: App.windowChrome.custom
         overPlayer: App.fullscreen.open
         overWelcome: App.welcome.visible

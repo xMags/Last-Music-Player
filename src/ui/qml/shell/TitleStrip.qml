@@ -32,6 +32,8 @@ Rectangle {
     Row {
         anchors.right: parent.right
         height: parent.height
+        // Read from right to left, the row puts them in place only later.
+        onPositioningComplete: strip.reportButtons()
 
         CaptionButton {
             Accessible.name: qsTr("Minimize")
