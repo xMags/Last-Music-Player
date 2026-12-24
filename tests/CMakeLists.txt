@@ -746,6 +746,10 @@ lmp_add_test(tst_translations
     LIBS lmp_core)
 target_compile_definitions(tst_translations PRIVATE LMP_TRANSLATIONS_FOLDER="${CMAKE_SOURCE_DIR}/translations")
 
+lmp_add_test(tst_app_language_view_model
+    SOURCES ui/tst_app_language_view_model.cpp
+    LIBS lmp_ui)
+
 lmp_add_test(tst_equalizer_view_model
     SOURCES ui/tst_equalizer_view_model.cpp
     LIBS lmp_ui)

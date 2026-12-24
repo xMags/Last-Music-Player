@@ -374,6 +374,7 @@ CompositionRoot::CompositionRoot()
     , m_ambient(m_player)
     , m_themeBinding(m_settings)
     , m_settingsViewModel(m_settings, m_player, m_mode)
+    , m_appLanguage(m_settings)
     , m_settingsAbout({.library = m_databaseOpen ? &m_library : nullptr,
                        .links = m_externalLinks,
                        .dataRoot = m_paths.root()})
@@ -785,6 +786,7 @@ CompositionRoot::CompositionRoot()
           .queueRail = &m_queueRail,
           .toasts = &m_toasts,
           .settings = &m_settingsViewModel,
+          .language = &m_appLanguage,
           .settingsAbout = &m_settingsAbout,
           .addons = &m_addons,
           .world = &m_worldPages,
@@ -1205,6 +1207,9 @@ CompositionRoot::CompositionRoot()
     // The window's frame is kept for the next run.
     QObject::connect(qApp, &QCoreApplication::aboutToQuit, &m_placementKeeper,
                      &WindowPlacementKeeper::save);
+
+    QObject::connect(&m_appLanguage, &ui::AppLanguageViewModel::restartRequested, qApp,
+                     []() { QCoreApplication::exit(RestartExitCode); });
 
     // The last song comes back into the player bar once the state file is
     // read (on the file's worker); the first Play opens it.

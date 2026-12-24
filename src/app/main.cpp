@@ -7,22 +7,65 @@
 #include <QObject>
 #include <QQmlApplicationEngine>
 #include <QImage>
+#include <QLocale>
+#include <QProcess>
 #include <QQuickWindow>
 #include <QString>
+#include <QStringList>
 #include <QTimer>
 #include <QtQml/qqmlextensionplugin.h>
 
 #include "app/CompositionRoot.h"
 #include "core/app/AppIdentity.h"
 #include "core/app/AppPaths.h"
+#include "core/language/AppLanguage.h"
+#include "core/settings/SettingKeys.h"
+#include "core/settings/SettingsStore.h"
 #include "platform/windows/WindowsSingleInstance.h"
 #include "ui/theme/TextStyles.h"
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
 
+namespace {
+
+// How this copy was started, to start the next one the same way.
+struct LaunchCommand {
+    QString program;
+    QStringList arguments;
+};
+
+int runApp(int argc, char* argv[], LaunchCommand& command);
+
+} // namespace
+
 int main(int argc, char* argv[])
 {
+    LaunchCommand command;
+    const int exitCode = runApp(argc, argv, command);
+    if (exitCode != lmp::app::CompositionRoot::RestartExitCode) {
+        return exitCode;
+    }
+    // Everything is saved and the single-instance lock is free again, so the
+    // new copy opens instead of bringing this one to the front.
+    return QProcess::startDetached(command.program, command.arguments) ? 0 : 1;
+}
+
+namespace {
+
+// The language chosen in Settings, or the best of the languages Windows lists.
+void useChosenLanguage()
+{
+    namespace language = lmp::core::language;
+    const lmp::core::SettingsStore settings(lmp::core::AppPaths::forCurrentUser().settingsFile());
+    language::useLanguage(language::languageFor(settings.string(lmp::core::settings::keys::AppLanguage),
+                                                QLocale::system().uiLanguages()));
+    QGuiApplication::setLayoutDirection(language::currentLanguage().direction);
+}
+
+int runApp(int argc, char* argv[], LaunchCommand& command)
+{
     QGuiApplication app(argc, argv);
+    command = {.program = QCoreApplication::applicationFilePath(), .arguments = QCoreApplication::arguments().mid(1)};
     QCoreApplication::setApplicationName(lmp::core::AppIdentity::displayName());
     QCoreApplication::setApplicationVersion(lmp::core::AppIdentity::version());
 
@@ -45,6 +88,8 @@ int main(int argc, char* argv[])
         return 0;
     }
 
+    // Before the root: its view models make the first texts.
+    useChosenLanguage();
     lmp::app::CompositionRoot root;
 
     // Text drawn by Windows' own rasteriser (DirectWrite), hinted to the
@@ -149,3 +194,5 @@ int main(int argc, char* argv[])
 
     return QGuiApplication::exec();
 }
+
+} // namespace
