@@ -95,6 +95,7 @@ private slots:
     void coverLinksLoadFromTheAccountService();
     void coversWaitForTheStoredSessionCheck();
     void aPictureOnDiskNeedsNoNetwork();
+    void melometasCoversShowAgainWithoutAConnection();
     void anAccountsKeptCoversShowInOtherModesFromDiskOnly();
     void keptPicturesSurviveTheMemoryCache();
 };
@@ -482,6 +483,33 @@ void ArtworkServiceTest::aPictureOnDiskNeedsNoNetwork()
     QTRY_VERIFY(again.isFinished());
     QCOMPARE(again.result().value(), QByteArray("direct"));
     QVERIFY(next.modes.session.transport.requests.isEmpty());
+}
+
+void ArtworkServiceTest::melometasCoversShowAgainWithoutAConnection()
+{
+    const QString cover = QStringLiteral("https://coverartarchive.org/release/1/front-500");
+    const QString path = QStringLiteral("/release/1/front-500");
+    QTemporaryDir folder;
+    {
+        lmp::core::remote::ArtworkDiskCache disk(folder.path());
+        ArtworkFixture first(&disk);
+        (void)first.modes.modes.start();
+        QVERIFY(first.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+        first.modes.session.transport.script(path, FakeHttpTransport::ok("cover"));
+        QTRY_VERIFY(first.service.fetch(cover).isFinished());
+        QCOMPARE(first.modes.session.transport.requestCount(path), 1);
+    }
+    // Another run, also in Offline mode: the file on this PC, no request.
+    for (const auto mode : {lmp::core::mode::SourceMode::Addons, lmp::core::mode::SourceMode::LocalOnly}) {
+        lmp::core::remote::ArtworkDiskCache disk(folder.path());
+        ArtworkFixture next(&disk);
+        (void)next.modes.modes.start();
+        QVERIFY(next.modes.modes.setMode(mode));
+        const QFuture<Result<QByteArray>> again = next.service.fetch(cover);
+        QTRY_VERIFY(again.isFinished());
+        QCOMPARE(again.result().value(), QByteArray("cover"));
+        QVERIFY(next.modes.session.transport.requests.isEmpty());
+    }
 }
 
 void ArtworkServiceTest::anAccountsKeptCoversShowInOtherModesFromDiskOnly()
