@@ -48,7 +48,6 @@
 #include "core/settings/SettingKeys.h"
 #include "core/playback/QueueEngine.h"
 #include "platform/windows/WindowsAppIdentity.h"
-#include "platform/windows/WindowsUserRegion.h"
 #include "ui/images/ArtworkImageProvider.h"
 #include "ui/player/CoverSource.h"
 #include "ui/player/EmbeddedCoverImageProvider.h"
@@ -280,7 +279,7 @@ CompositionRoot::CompositionRoot()
                        .mode = m_mode,
                        .followed = m_followedArtists,
                        .gate = m_userDataGate})
-    , m_homeCountry(m_settings, platform::windows::userCountry())
+    , m_homeCountry(m_settings, m_http)
     , m_melometa({.transport = m_http,
                   .clock = m_clock,
                   .userAgent = publicUserAgent(),

@@ -76,9 +76,13 @@ inline constexpr QLatin1StringView ProviderBaseUrl{"ProviderBaseUrl"};
 inline constexpr QLatin1StringView ProviderApiKey{"ProviderApiKey"};
 // string of two lowercase letters, default "in". The catalogue region.
 inline constexpr QLatin1StringView CatalogStorefront{"CatalogStorefront"};
-// string, default "" (the country set in Windows): two lowercase letters, or
-// "world". Whose artists Melometa's Home shows. Added by this version.
+// string, default "" (the country of the internet connection): two lowercase
+// letters, or "world". Whose artists Melometa's Home shows. Added by this
+// version.
 inline constexpr QLatin1StringView MelometaCountry{"MelometaCountry"};
+// string of two lowercase letters, default "" (not known). The country the
+// internet connection was last found in. Added by this version.
+inline constexpr QLatin1StringView MelometaLocation{"MelometaLocation"};
 // string, newline-separated, with backslash and newline escaped. Default "".
 inline constexpr QLatin1StringView RecentSearches{"RecentSearches"};
 // string tag, default "grid".

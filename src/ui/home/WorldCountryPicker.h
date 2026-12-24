@@ -12,7 +12,7 @@ class HomeCountry;
 
 namespace lmp::ui {
 
-// The country button on Melometa's Home (App.home.worldCountry): whose
+// The music region of Melometa in Settings (App.home.worldCountry): whose
 // artists Home shows, and the countries to choose from.
 //
 // GUI thread only.
@@ -25,8 +25,8 @@ class WorldCountryPicker final : public QObject {
     Q_PROPERTY(bool offered READ offered NOTIFY changed FINAL)
     Q_PROPERTY(QString label READ label NOTIFY changed FINAL)
     Q_PROPERTY(QString search READ search WRITE setSearch NOTIFY changed FINAL)
-    // "Worldwide" first, then the countries `search` matches by name: maps
-    // of name, code (empty for the world) and selected.
+    // Automatic, Worldwide and the countries, those `search` matches by name:
+    // maps of name, code (what choose() takes) and selected.
     Q_PROPERTY(QVariantList choices READ choices NOTIFY changed FINAL)
 
 public:
@@ -42,12 +42,11 @@ public:
     // What Home shows now (empty for the world), and what it could show.
     void show(const QString& country, const QStringList& countries);
 
-    Q_INVOKABLE void choose(const QString& country);
+    // As HomeCountry::choose.
+    Q_INVOKABLE void choose(const QString& choice);
 
 signals:
     void changed();
-    // Another country was chosen and stored.
-    void chosen();
 
 private:
     core::melometa::HomeCountry& m_country;

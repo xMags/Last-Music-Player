@@ -171,6 +171,8 @@ set(LMP_UI_QML_FILES
     qml/settings/SettingsPage.qml
     qml/settings/SettingsProfileCard.qml
     qml/settings/SettingsQualitySection.qml
+    qml/settings/SettingsHomeCountrySection.qml
+    qml/settings/SettingsPickerBox.qml
     qml/settings/SettingsRadioRow.qml
     qml/settings/SettingsRow.qml
     qml/settings/SettingsSection.qml

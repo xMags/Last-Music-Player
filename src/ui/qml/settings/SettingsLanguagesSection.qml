@@ -39,17 +39,8 @@ SettingsSection {
 
             implicitHeight: 36
             implicitWidth: Math.max(200, implicitContentWidth + leftPadding + rightPadding)
-            background: Rectangle {
-                implicitHeight: 36
-                radius: 8
-                color: regionPicker.hovered ? SettingsStyle.controlHover : SettingsStyle.control
-                border.width: 1
-                border.color: SettingsStyle.controlBorder
-
-                FocusRing {
-                    shown: regionPicker.visualFocus
-                    controlRadius: 8
-                }
+            background: SettingsPickerBox {
+                picker: regionPicker
             }
         }
     }

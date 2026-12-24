@@ -1,31 +1,63 @@
 #pragma once
 
+#include <QByteArray>
+#include <QLatin1StringView>
+#include <QObject>
 #include <QString>
 
 namespace lmp::core {
 class SettingsStore;
+namespace net {
+class IHttpTransport;
 }
+} // namespace lmp::core
 
 namespace lmp::core::melometa {
 
 // Two lowercase letters, as the country files are named.
 [[nodiscard]] bool isCountryCode(const QString& code);
 
-// The country whose artists Melometa's Home shows: the one the user picked,
-// or the PC's own until they pick. GUI thread only.
-class HomeCountry {
-public:
-    // `settings` outlives this. `ownCountry` is the PC's region ("IN").
-    HomeCountry(SettingsStore& settings, const QString& ownCountry);
+// The country in a location answer, lines of name=value with one "loc=IN":
+// lowercase, or empty when it names none.
+[[nodiscard]] QString countryInLocationAnswer(const QByteArray& answer);
 
-    // Lowercase, or empty for the whole world.
+// The country whose artists Melometa's Home shows: the one the user picked,
+// or, until they pick, the one their internet connection is in. GUI thread
+// only.
+class HomeCountry final : public QObject {
+    Q_OBJECT
+
+public:
+    // The choices beside a country's code.
+    static constexpr QLatin1StringView Automatic{""};
+    static constexpr QLatin1StringView Worldwide{"world"};
+
+    // Both outlive this.
+    HomeCountry(SettingsStore& settings, net::IHttpTransport& transport, QObject* parent = nullptr);
+
+    // Automatic, Worldwide or a country's code.
+    [[nodiscard]] QString choice() const;
+    // Keeps the choice; anything unknown is Automatic.
+    void choose(const QString& choice);
+
+    // The country to show: lowercase, or empty for the whole world, which is
+    // also the answer while the connection's country is not known.
     [[nodiscard]] QString wanted() const;
-    // Keeps the choice; empty for the whole world.
-    void choose(const QString& country);
+
+    // Asks where the connection is, if the choice is Automatic and this run
+    // has not found out yet. The last answer is kept for the next start and
+    // for when nobody answers.
+    void locate();
+
+signals:
+    // choice() or wanted() is another.
+    void changed();
 
 private:
     SettingsStore& m_settings;
-    const QString m_ownCountry;
+    net::IHttpTransport& m_transport;
+    // Asked and not refused, so there is nothing to ask again.
+    bool m_located = false;
 };
 
 } // namespace lmp::core::melometa

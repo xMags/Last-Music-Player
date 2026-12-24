@@ -10,16 +10,19 @@
 namespace lmp::ui {
 
 using core::catalog::regionDisplayName;
+using core::melometa::HomeCountry;
 
 WorldCountryPicker::WorldCountryPicker(core::melometa::HomeCountry& country, QObject* parent)
     : QObject(parent)
     , m_country(country)
 {
+    connect(&m_country, &HomeCountry::changed, this, &WorldCountryPicker::changed);
 }
 
 QString WorldCountryPicker::label() const
 {
-    return m_shown.isEmpty() ? tr("Worldwide") : tr("Music from: %1").arg(regionDisplayName(m_shown));
+    const QString shown = m_shown.isEmpty() ? tr("Worldwide") : regionDisplayName(m_shown);
+    return m_country.choice() == HomeCountry::Automatic ? tr("Automatic (%1)").arg(shown) : shown;
 }
 
 void WorldCountryPicker::setSearch(const QString& search)
@@ -33,15 +36,17 @@ void WorldCountryPicker::setSearch(const QString& search)
 QVariantList WorldCountryPicker::choices() const
 {
     const QString query = m_search.trimmed();
+    const QString current = m_country.choice();
     QVariantList choices;
-    const auto offer = [this, &query, &choices](const QString& name, const QString& code) {
+    const auto offer = [&query, &current, &choices](const QString& name, const QString& code) {
         if (name.contains(query, Qt::CaseInsensitive)) {
             choices.append(QVariantMap{{QStringLiteral("name"), name},
                                        {QStringLiteral("code"), code},
-                                       {QStringLiteral("selected"), code == m_shown}});
+                                       {QStringLiteral("selected"), code == current}});
         }
     };
-    offer(tr("Worldwide"), QString());
+    offer(tr("Automatic"), HomeCountry::Automatic);
+    offer(tr("Worldwide"), HomeCountry::Worldwide);
     for (const QString& country : m_countries) {
         offer(regionDisplayName(country), country);
     }
@@ -58,13 +63,9 @@ void WorldCountryPicker::show(const QString& country, const QStringList& countri
     emit changed();
 }
 
-void WorldCountryPicker::choose(const QString& country)
+void WorldCountryPicker::choose(const QString& choice)
 {
-    if (country == m_shown) {
-        return;
-    }
-    m_country.choose(country);
-    emit chosen();
+    m_country.choose(choice);
 }
 
 } // namespace lmp::ui

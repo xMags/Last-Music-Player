@@ -18,6 +18,10 @@ Item {
         if (App.capabilities.chooseRegion) {
             App.regionLanguages.refresh()
         }
+        // Home knows the countries, and may not have been opened yet.
+        if (App.sourceMode === "Melometa" && !App.home.worldCountry.offered) {
+            App.home.refresh()
+        }
     }
 
     // A search is for this visit to the page.
@@ -277,6 +281,11 @@ Item {
                 SettingsLanguagesSection {
                     width: parent.width
                     shown: App.capabilities.chooseRegion
+                }
+
+                SettingsHomeCountrySection {
+                    width: parent.width
+                    shown: App.home.worldCountry.offered
                 }
             }
 
