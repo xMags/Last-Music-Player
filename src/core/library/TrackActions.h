@@ -67,6 +67,8 @@ public:
     // The song cannot play only because the mode finds music without playing
     // it: asking to play it emits playbackSourceNeeded.
     [[nodiscard]] bool needsPlaybackSource(const Track& track) const;
+    // The mode plays only songs on this PC, and offers to add a source.
+    [[nodiscard]] bool asksForPlaybackSource() const;
     // Whether the song can be liked or put in a playlist here.
     [[nodiscard]] bool canKeep(const Track& track) const;
     // Whether a mix can start from the song: a remote song where mixes play.

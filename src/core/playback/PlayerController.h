@@ -21,6 +21,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 
 namespace lmp::core {
 
@@ -180,6 +181,11 @@ public:
     // history (nothing by default). Must outlive the controller.
     void setAccountPlaybackSink(AccountPlaybackSink* sink);
 
+    // Tells whether the user can be offered a source for remote songs now.
+    // While it says yes, a remote song without a source waits, paused,
+    // instead of being skipped as a broken one. Without it none waits.
+    void setPlaybackSourceOffered(std::function<bool()> offered) { m_sourceOffered = std::move(offered); }
+
 signals:
     void currentTrackChanged();
     void stateChanged();
@@ -195,7 +201,9 @@ signals:
     void stoppedAfterBrokenTracksChanged();
     void trackFailed(const lmp::core::Track& track);      // no source, or the player failed
     void trackUnavailable(const lmp::core::Track& track); // asked for; nothing changed
-    void playbackNotice(lmp::core::PlayerController::PlaybackNotice notice, const lmp::core::Track& track);
+    // `reason` is why the last attempt at the song failed.
+    void playbackNotice(lmp::core::PlayerController::PlaybackNotice notice, const lmp::core::Track& track,
+                        lmp::core::FailureKind reason);
     void playRecorded(const lmp::core::Track& track);     // the play reached the history
     void trackEnded(const lmp::core::Track& track);       // played to its end
     // Replaced before its end (for saving where it stopped).
@@ -221,7 +229,7 @@ private:
     void reopenCurrent(bool play);
     void applyQueue(const QueueEngine& queue);
     void handleResolved(RequestScope::Token token, const Result<TrackSource>& source);
-    void handleTrackFailure();
+    void handleTrackFailure(FailureKind reason);
     void handleEnded();
     void skipBrokenTrack();
     void onAudioState(quint64 loadId, platform::IAudioPlayer::State state);
@@ -231,6 +239,7 @@ private:
     void onAudioError(quint64 loadId);
     // Remote streams (PlayerControllerRecovery.cpp).
     void noticeResolveFailure(const Failure& failure);
+    [[nodiscard]] bool waitsForSource(const Failure& failure) const;
     void recoverStream();
     void handleRecovered(RequestScope::Token token, const Result<TrackSource>& source, double resumeAt);
     void pauseOnFailedStream();
@@ -258,6 +267,7 @@ private:
     PlaybackHistoryRecorder m_history;
     PlaybackBackHistory m_backHistory;
     BrokenTrackGuard m_brokenTracks;
+    std::function<bool()> m_sourceOffered;
     std::unique_ptr<PlaybackTimer> m_brokenSkipTimer;
     RequestScope m_loads;
     QueueEngine m_queue;

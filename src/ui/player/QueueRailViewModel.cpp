@@ -8,6 +8,7 @@
 
 #include "core/connect/ConnectSync.h"
 #include "core/db/LibraryQueries.h"
+#include "core/library/TrackActions.h"
 #include "core/playback/PlayerController.h"
 #include "core/playback/QueueTrackIdentity.h"
 #include "ui/toasts/ToastQueue.h"
@@ -217,6 +218,10 @@ void QueueRailViewModel::playRecent(int row)
         return;
     }
     const QList<core::Track> context = m_recentContext;
+    if (m_actions != nullptr && m_actions->asksForPlaybackSource()) {
+        (void)m_actions->play(context.at(row), context);
+        return;
+    }
     m_player.playInContext(context.at(row), context);
 }
 

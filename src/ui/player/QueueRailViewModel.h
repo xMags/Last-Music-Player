@@ -12,6 +12,7 @@
 
 namespace lmp::core {
 class PlayerController;
+class TrackActions;
 namespace db {
 class LibraryQueries;
 }
@@ -68,6 +69,9 @@ public:
     // does. It outlives the view model; without it the row menu keeps only
     // the queue's own actions.
     void setTrackMenu(TrackMenuController* trackMenu) { m_trackMenu = trackMenu; }
+    // Asks for a playback source when a recent song needs one. It outlives
+    // the view model.
+    void setTrackActions(core::TrackActions* actions) { m_actions = actions; }
     [[nodiscard]] bool hasTrack() const;
     [[nodiscard]] QString autoplayStatus() const;
 
@@ -121,6 +125,7 @@ private:
     QueueListModel m_recent;
     MenuItemListModel m_menu;
     TrackMenuController* m_trackMenu = nullptr;
+    core::TrackActions* m_actions = nullptr;
     // The history, newest first, each song once: what a recent play goes on with.
     QList<core::Track> m_recentContext;
     // The row the menu was prepared for.
