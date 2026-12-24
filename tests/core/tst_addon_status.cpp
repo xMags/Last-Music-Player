@@ -118,7 +118,7 @@ void AddonStatusTest::saysHowEachAddonAnswers()
     QTRY_COMPARE(m_check->status(m_id), AddonStatus::Unreachable);
     QCOMPARE(transport().waitingCount(kMatch), 0);
 
-    transport().script(kMatch, FakeHttpTransport::failed(FailureKind::Unauthorized, 401));
+    transport().script(kMatch, FakeHttpTransport::failed(FailureKind::Forbidden, 403));
     m_check->askAgain(m_id);
     QVERIFY(transport().answer(kManifest, manifest()));
     QTRY_COMPARE(m_check->status(m_id), AddonStatus::WrongKey);

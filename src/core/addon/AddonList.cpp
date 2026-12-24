@@ -165,9 +165,7 @@ QFuture<AddOutcome> AddonList::askAboutKey(const QString& baseUrl, const QString
         if (checked) {
             return store();
         }
-        const FailureKind kind = checked.failure().kind;
-        const bool refused = kind == FailureKind::Unauthorized || kind == FailureKind::Forbidden;
-        return refused ? AddOutcome::WrongKey : AddOutcome::Unreachable;
+        return checked.failure().kind == FailureKind::Unauthorized ? AddOutcome::WrongKey : AddOutcome::Unreachable;
     });
 }
 
