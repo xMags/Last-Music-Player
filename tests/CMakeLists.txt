@@ -370,6 +370,14 @@ lmp_add_test(tst_melometa_client
     SOURCES core/tst_melometa_client.cpp core/FakeHttpTransport.h
     LIBS lmp_core)
 
+lmp_add_test(tst_melometa_search
+    SOURCES core/tst_melometa_search.cpp core/FakeHttpTransport.h core/SongListFixture.h
+    LIBS lmp_core)
+
+lmp_add_test(tst_melometa_pages
+    SOURCES core/tst_melometa_pages.cpp core/FakeHttpTransport.h core/SongListFixture.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_paced_transport
     SOURCES core/tst_paced_transport.cpp core/FakeHttpTransport.h core/FakePlaybackClock.h
     LIBS lmp_core)

@@ -16,6 +16,15 @@ namespace lmp::core::melometa {
 // provider of an artist or album identity).
 inline constexpr QLatin1StringView MelometaTag{"melometa"};
 
+// How far one part of a search or a page is.
+enum class Progress {
+    // Still being asked for.
+    Waiting,
+    Done,
+    // The service did not answer; asking again may work.
+    Failed,
+};
+
 [[nodiscard]] bool isMelometa(const account::LibraryArtistIdentity& identity);
 
 // A song found online or in the list. `durationMs` is 0 when not known.

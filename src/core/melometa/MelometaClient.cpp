@@ -156,7 +156,7 @@ MelometaClient::Answer MelometaClient::releasesOfGroup(const QString& releaseGro
                withQuery(kMusicBrainz + QLatin1StringView("release"),
                          {{QLatin1StringView("release-group"), releaseGroupId},
                           {QLatin1StringView("inc"), QStringLiteral("recordings artist-credits release-groups")},
-                          {QLatin1StringView("limit"), QStringLiteral("5")},
+                          {QLatin1StringView("limit"), QStringLiteral("10")},
                           {QLatin1StringView("fmt"), QStringLiteral("json")}}));
 }
 

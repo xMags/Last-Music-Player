@@ -300,15 +300,16 @@ Result<catalog::Detail> parseReleasesOfGroup(const QByteArray& payload)
         return unreadable("releases");
     }
     std::optional<catalog::Detail> chosen;
-    QString chosenDate;
+    std::pair<bool, QString> chosenOrder;
     for (const QJsonValue& entry : root->value(QLatin1StringView("releases")).toArray()) {
         const QJsonObject release = entry.toObject();
-        // An undated release sorts after every dated one.
-        const QString date = values::textOr(release, "date", QStringLiteral("9999"));
+        // Official ones first, then by date with the undated ones last.
+        const std::pair<bool, QString> order{values::text(release, "status") != QLatin1StringView("Official"),
+                                             values::textOr(release, "date", QStringLiteral("9999"))};
         std::optional<catalog::Detail> detail = releaseDetail(release);
-        if (detail && !detail->tracks.isEmpty() && (!chosen || date < chosenDate)) {
+        if (detail && !detail->tracks.isEmpty() && (!chosen || order < chosenOrder)) {
             chosen = std::move(detail);
-            chosenDate = date;
+            chosenOrder = order;
         }
     }
     if (!chosen) {

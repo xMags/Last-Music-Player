@@ -41,7 +41,7 @@ struct ArtistFacts {
 [[nodiscard]] Result<ArtistFacts> parseArtistFacts(const QByteArray& payload);
 
 // An album page from one release, or from the releases of a release group
-// (the earliest official one that lists its songs).
+// (the earliest one that lists its songs, an official one if there is any).
 [[nodiscard]] Result<catalog::Detail> parseRelease(const QByteArray& payload);
 [[nodiscard]] Result<catalog::Detail> parseReleasesOfGroup(const QByteArray& payload);
 

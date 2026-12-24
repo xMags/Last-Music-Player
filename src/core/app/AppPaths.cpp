@@ -80,6 +80,11 @@ QString AppPaths::pictureCacheFolder() const
     return child(QStringLiteral("picture-cache"));
 }
 
+QString AppPaths::songListFile() const
+{
+    return child(QStringLiteral("melometa-songs.bin"));
+}
+
 QString AppPaths::downloadExtrasFolder() const
 {
     return child(QStringLiteral("download-extras"));

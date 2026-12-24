@@ -99,12 +99,22 @@ qt_add_library(lmp_core STATIC
     melometa/MelometaIds.h
     melometa/MelometaItems.cpp
     melometa/MelometaItems.h
+    melometa/MelometaPages.cpp
+    melometa/MelometaPages.h
     melometa/MelometaParser.cpp
     melometa/MelometaParser.h
+    melometa/MelometaSearch.cpp
+    melometa/MelometaSearch.h
+    melometa/MelometaSource.cpp
+    melometa/MelometaSource.h
     melometa/PacedTransport.cpp
     melometa/PacedTransport.h
     melometa/SongList.cpp
     melometa/SongList.h
+    melometa/SongListStore.cpp
+    melometa/SongListStore.h
+    melometa/StoredAnswers.cpp
+    melometa/StoredAnswers.h
     melometa/WordIndex.cpp
     melometa/WordIndex.h
     catalog/ChartArt.cpp
