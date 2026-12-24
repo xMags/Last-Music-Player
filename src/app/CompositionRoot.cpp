@@ -48,6 +48,7 @@
 #include "core/settings/SettingKeys.h"
 #include "core/playback/QueueEngine.h"
 #include "platform/windows/WindowsAppIdentity.h"
+#include "platform/windows/WindowsUserRegion.h"
 #include "ui/images/ArtworkImageProvider.h"
 #include "ui/player/CoverSource.h"
 #include "ui/player/EmbeddedCoverImageProvider.h"
@@ -279,11 +280,13 @@ CompositionRoot::CompositionRoot()
                        .mode = m_mode,
                        .followed = m_followedArtists,
                        .gate = m_userDataGate})
+    , m_homeCountry(m_settings, platform::windows::userCountry())
     , m_melometa({.transport = m_http,
                   .clock = m_clock,
                   .userAgent = publicUserAgent(),
                   .songListFile = m_paths.songListFile(),
                   .dailyListsFile = m_paths.dailyListsFile(),
+                  .homeCountry = [this]() { return m_homeCountry.wanted(); },
                   .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/melometa"),
                   .languages = core::melometa::wikipediaLanguages(QLocale::system().name())})
     , m_catalog({.client = m_catalogClient,
@@ -620,6 +623,7 @@ CompositionRoot::CompositionRoot()
               .sync = &m_sync,
               .session = &m_session,
               .dailyLists = &m_melometa.dailyLists(),
+              .homeCountry = &m_homeCountry,
               .share = &m_share,
               .download =
                   [this](const QString& title, const QString& subtitle, const QString& artwork,

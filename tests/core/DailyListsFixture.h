@@ -21,7 +21,19 @@ inline QJsonObject dailySong(int number)
             {QStringLiteral("artist"), QStringLiteral("Mira Sol")}};
 }
 
-// One new release, one artist, six top songs and one genre of two songs.
+// India's lists: one artist and one song.
+inline QByteArray countryListsJson()
+{
+    const QJsonObject artist{{QStringLiteral("id"), musicBrainzTestId(901)},
+                             {QStringLiteral("name"), QStringLiteral("Asha Rao")}};
+    return QJsonDocument(QJsonObject{{QStringLiteral("format"), 1},
+                                     {QStringLiteral("artists"), QJsonArray{artist}},
+                                     {QStringLiteral("topSongs"), QJsonArray{dailySong(40)}}})
+        .toJson();
+}
+
+// One new release, one artist, six top songs and one genre of two songs;
+// Brazil and India have lists of their own.
 inline QByteArray dailyListsJson()
 {
     QJsonArray topSongs;
@@ -42,7 +54,9 @@ inline QByteArray dailyListsJson()
                                      {QStringLiteral("newReleases"), QJsonArray{release}},
                                      {QStringLiteral("artists"), QJsonArray{artist}},
                                      {QStringLiteral("topSongs"), topSongs},
-                                     {QStringLiteral("genres"), QJsonArray{genre}}})
+                                     {QStringLiteral("genres"), QJsonArray{genre}},
+                                     {QStringLiteral("countries"), QJsonArray{QStringLiteral("in"), QStringLiteral("br"),
+                                                                              QStringLiteral("../x")}}})
         .toJson();
 }
 

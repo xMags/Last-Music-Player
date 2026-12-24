@@ -25,7 +25,8 @@ using core::melometa::DailyLists;
 
 } // namespace
 
-WorldHome::WorldHome(core::melometa::DailyListsStore& lists, core::TrackActions& actions, QObject* parent)
+WorldHome::WorldHome(core::melometa::DailyListsStore& lists, core::melometa::HomeCountry& country,
+                     core::TrackActions& actions, QObject* parent)
     : QObject(parent)
     , m_lists(lists)
     , m_actions(actions)
@@ -33,7 +34,9 @@ WorldHome::WorldHome(core::melometa::DailyListsStore& lists, core::TrackActions&
     , m_popularArtists(this)
     , m_topSongs(this)
     , m_genres(this)
+    , m_country(country, this)
 {
+    connect(&m_country, &WorldCountryPicker::chosen, this, &WorldHome::load);
 }
 
 void WorldHome::load()
@@ -71,6 +74,7 @@ void WorldHome::show(const DailyLists& lists)
                       .gradientEnd = color});
     }
     m_genres.setCards(std::move(tiles));
+    m_country.show(lists.country, lists.countries);
     emit changed();
 }
 

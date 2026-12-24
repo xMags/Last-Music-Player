@@ -74,8 +74,8 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
         // made on other devices.
         connect(m_sync, &core::account::MusicSyncService::libraryChanged, this, &HomeViewModel::followHistory);
     }
-    if (parts.dailyLists != nullptr && m_mode != nullptr) {
-        m_world = new WorldHome(*parts.dailyLists, m_actions, this);
+    if (parts.dailyLists != nullptr && parts.homeCountry != nullptr && m_mode != nullptr) {
+        m_world = new WorldHome(*parts.dailyLists, *parts.homeCountry, m_actions, this);
         connect(m_world, &WorldHome::changed, this, [this]() {
             followPlayer();
             readSections();
@@ -297,6 +297,11 @@ bool HomeViewModel::worldHome() const
 TrackListModel* HomeViewModel::worldSongs()
 {
     return m_world != nullptr ? m_world->topSongs() : nullptr;
+}
+
+WorldCountryPicker* HomeViewModel::worldCountry()
+{
+    return m_world != nullptr ? m_world->country() : nullptr;
 }
 
 CollectionCardModel* HomeViewModel::worldGenres()

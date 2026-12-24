@@ -15,6 +15,7 @@
 #include "ui/catalog/SingleSongLookup.h"
 #include "ui/home/HomeCatalogFeed.h"
 #include "ui/home/HomeListModels.h"
+#include "ui/home/WorldCountryPicker.h"
 #include "ui/library/CollectionCardModel.h"
 #include "ui/menus/MenuItemListModel.h"
 #include "ui/tracks/TrackListModel.h"
@@ -46,6 +47,7 @@ class MusicSyncService;
 
 namespace lmp::core::melometa {
 class DailyListsStore;
+class HomeCountry;
 }
 
 namespace lmp::ui {
@@ -86,6 +88,7 @@ class HomeViewModel : public QObject {
     Q_PROPERTY(lmp::ui::TrackListModel* recentlyAdded READ recentlyAdded CONSTANT FINAL)
     // Melometa's "songList" section and its genre tiles; null without them.
     Q_PROPERTY(lmp::ui::TrackListModel* worldSongs READ worldSongs CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::WorldCountryPicker* worldCountry READ worldCountry CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* worldGenres READ worldGenres CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::HomeSectionListModel* sections READ sections CONSTANT FINAL)
     // The menu of a mix card or a shortcut tile (Home's own items).
@@ -121,6 +124,7 @@ public:
         core::account::AccountSessionService* session = nullptr;
         // Melometa's lists of the day, shown while it is the mode.
         core::melometa::DailyListsStore* dailyLists = nullptr;
+        core::melometa::HomeCountry* homeCountry = nullptr;
         // A card menu's Share (a list link) and Download; either may be
         // missing, and its item is left out then.
         ShareController* share = nullptr;
@@ -151,6 +155,7 @@ public:
     [[nodiscard]] TrackListModel* liked() { return &m_liked; }
     [[nodiscard]] TrackListModel* recentlyAdded() { return &m_recentlyAdded; }
     [[nodiscard]] TrackListModel* worldSongs();
+    [[nodiscard]] WorldCountryPicker* worldCountry();
     [[nodiscard]] CollectionCardModel* worldGenres();
     [[nodiscard]] HomeSectionListModel* sections() { return &m_sections; }
     [[nodiscard]] MenuItemListModel* cardMenu() { return &m_cardMenu; }

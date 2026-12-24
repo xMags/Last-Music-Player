@@ -9,9 +9,11 @@
 #include <QLatin1StringView>
 #include <QList>
 #include <QString>
+#include <QStringList>
 #include <QThreadPool>
 #include <QtGlobal>
 
+#include <functional>
 #include <optional>
 
 namespace lmp::core::melometa {
@@ -28,6 +30,10 @@ struct DailyLists {
     // Each artist's most listened-to song only.
     catalog::Shelf topSongs;
     QList<catalog::Shelf> genres;
+    // The countries with lists of their own (lowercase codes), and the one
+    // whose artists the first three hold; empty for the whole world's.
+    QStringList countries;
+    QString country;
 
     [[nodiscard]] std::optional<catalog::Shelf> shelf(const QString& id) const;
 };
@@ -37,37 +43,51 @@ struct DailyLists {
 //    "newReleases": [{"id", "title", "artist", "date", "kind", "coverRelease", "cover"}],
 //    "artists": [{"id", "name"}],
 //    "topSongs": [song],
-//    "genres": [{"id": "hip-hop", "name": "Hip-hop", "songs": [song]}]}
+//    "genres": [{"id": "hip-hop", "name": "Hip-hop", "songs": [song]}],
+//    "countries": ["br", "in"]}
 //   song: {"id", "title", "artistId", "artist", "releaseId", "album", "coverRelease", "cover"}
 // Ids are MusicBrainz ids (a release's is its release group); "cover" is a
 // picture's Cover Art Archive number. An entry without an id or a title is
 // left out; a file without any entry is a failure.
 [[nodiscard]] Result<DailyLists> parseDailyLists(const QByteArray& payload);
 
-// The lists on this PC. load() and the destructor are the GUI thread's; the
-// file is read on this object's one worker thread, again only when it was
+// The lists on this PC: the world's in one file ("daily.json") and those of
+// each country it names in another beside it ("daily-in.json", the same form
+// without genres and countries). load() and the destructor are the GUI thread's; the
+// files are read on this object's one worker thread, again only when they were
 // replaced. Futures finish there: continue them with a context object.
 class DailyListsStore {
 public:
     static constexpr qint64 MaxFileBytes = 4LL * 1024 * 1024;
 
-    explicit DailyListsStore(QString filePath);
+    // `wantedCountry` is asked at each load(); empty for the whole world.
+    explicit DailyListsStore(QString filePath, std::function<QString()> wantedCountry = {});
     ~DailyListsStore();
 
     DailyListsStore(const DailyListsStore&) = delete;
     DailyListsStore& operator=(const DailyListsStore&) = delete;
 
-    // NotFound while there is no file yet.
+    // NotFound while there is no file yet. A country without lists gets the
+    // world's.
     [[nodiscard]] QFuture<Result<DailyLists>> load();
 
 private:
-    // Worker thread only.
-    [[nodiscard]] Result<DailyLists> read();
+    // A file and what was last read from it. Worker thread only.
+    struct ReadFile {
+        QString path;
+        QDateTime version;
+        std::optional<DailyLists> lists;
+    };
 
-    const QString m_filePath;
+    // Worker thread only.
+    [[nodiscard]] Result<DailyLists> listsFor(const QString& country);
+    [[nodiscard]] static Result<DailyLists> read(ReadFile& file);
+    [[nodiscard]] QString countryPath(const QString& country) const;
+
+    const std::function<QString()> m_wantedCountry;
     // Both belong to the worker thread.
-    std::optional<DailyLists> m_lists;
-    QDateTime m_readVersion;
+    ReadFile m_world;
+    ReadFile m_country;
     // Last, so that its work is over before the lists go.
     QThreadPool m_worker;
 };

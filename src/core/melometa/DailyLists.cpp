@@ -1,11 +1,13 @@
 #include "core/melometa/DailyLists.h"
 
 #include "core/catalog/CatalogValues.h"
+#include "core/melometa/HomeCountry.h"
 #include "core/melometa/MelometaIds.h"
 #include "core/melometa/MelometaItems.h"
 #include "core/melometa/SongList.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -129,6 +131,18 @@ using ReadItem = std::optional<catalog::CatalogItem> (*)(const QJsonObject&);
     return genres;
 }
 
+[[nodiscard]] QStringList countriesOf(const QJsonValue& entries)
+{
+    QStringList countries;
+    for (const QJsonValue& entry : entries.toArray()) {
+        const QString code = entry.toString();
+        if (isCountryCode(code) && !countries.contains(code)) {
+            countries.append(code);
+        }
+    }
+    return countries;
+}
+
 } // namespace
 
 std::optional<catalog::Shelf> DailyLists::shelf(const QString& id) const
@@ -161,6 +175,7 @@ Result<DailyLists> parseDailyLists(const QByteArray& payload)
     lists.topSongs = shelfOf(DailyLists::TopSongs, QCoreApplication::translate("Melometa", "Top songs worldwide"),
                              catalog::ResourceType::Song, root.value(QLatin1StringView("topSongs")), songIn);
     lists.genres = genresOf(root.value(QLatin1StringView("genres")));
+    lists.countries = countriesOf(root.value(QLatin1StringView("countries")));
     if (lists.newReleases.items.isEmpty() && lists.popularArtists.items.isEmpty() && lists.topSongs.items.isEmpty()
         && lists.genres.isEmpty()) {
         return Failure::of(FailureKind::InvalidResponse, QStringLiteral("the daily lists are empty"));
@@ -168,8 +183,9 @@ Result<DailyLists> parseDailyLists(const QByteArray& payload)
     return lists;
 }
 
-DailyListsStore::DailyListsStore(QString filePath)
-    : m_filePath(std::move(filePath))
+DailyListsStore::DailyListsStore(QString filePath, std::function<QString()> wantedCountry)
+    : m_wantedCountry(std::move(wantedCountry))
+    , m_world{.path = std::move(filePath)}
 {
     m_worker.setMaxThreadCount(1);
 }
@@ -182,30 +198,60 @@ DailyListsStore::~DailyListsStore()
 
 QFuture<Result<DailyLists>> DailyListsStore::load()
 {
-    return QtConcurrent::run(&m_worker, [this]() { return read(); });
+    const QString country = m_wantedCountry ? m_wantedCountry() : QString();
+    return QtConcurrent::run(&m_worker, [this, country]() { return listsFor(country); });
 }
 
-Result<DailyLists> DailyListsStore::read()
+Result<DailyLists> DailyListsStore::listsFor(const QString& country)
 {
-    const QFileInfo info(m_filePath);
+    Result<DailyLists> world = read(m_world);
+    if (!world || !world.value().countries.contains(country)) {
+        return world;
+    }
+    if (const QString path = countryPath(country); m_country.path != path) {
+        m_country = {.path = path};
+    }
+    const Result<DailyLists> own = read(m_country);
+    if (!own) {
+        return world;
+    }
+
+    DailyLists lists = world.value();
+    lists.country = country;
+    lists.newReleases = own.value().newReleases;
+    lists.popularArtists = own.value().popularArtists;
+    lists.topSongs = own.value().topSongs;
+    lists.topSongs.title = QCoreApplication::translate("Melometa", "Top songs");
+    return lists;
+}
+
+QString DailyListsStore::countryPath(const QString& country) const
+{
+    const QFileInfo world(m_world.path);
+    return world.dir().filePath(QStringLiteral("%1-%2.%3").arg(world.completeBaseName(), country, world.suffix()));
+}
+
+Result<DailyLists> DailyListsStore::read(ReadFile& source)
+{
+    const QFileInfo info(source.path);
     if (!info.exists()) {
         return Failure::of(FailureKind::NotFound, QStringLiteral("no daily lists on this PC yet"));
     }
-    if (m_lists && info.lastModified() == m_readVersion) {
-        return *m_lists;
+    if (source.lists && info.lastModified() == source.version) {
+        return *source.lists;
     }
-    QFile file(m_filePath);
+    QFile file(source.path);
     if (info.size() > MaxFileBytes || !file.open(QIODevice::ReadOnly)) {
         return Failure::of(FailureKind::Storage, QStringLiteral("the daily lists could not be opened"));
     }
     Result<DailyLists> lists = parseDailyLists(file.readAll());
     if (lists) {
-        m_lists = lists.value();
-        m_readVersion = info.lastModified();
+        source.lists = lists.value();
+        source.version = info.lastModified();
         return lists;
     }
     // A broken new file does not take away the lists already read.
-    return m_lists ? Result<DailyLists>(*m_lists) : lists;
+    return source.lists ? Result<DailyLists>(*source.lists) : lists;
 }
 
 } // namespace lmp::core::melometa

@@ -34,6 +34,8 @@ qt_add_library(lmp_platform_windows STATIC
     WindowsTray.cpp
     WindowsTray.h
     WindowsTagReader.h
+    WindowsUserRegion.cpp
+    WindowsUserRegion.h
     WindowsWindowChrome.cpp
     WindowsWindowChrome.h
     WindowsWindowPlacement.cpp
