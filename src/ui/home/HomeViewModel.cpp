@@ -17,6 +17,7 @@
 #include "core/library/LibraryScanner.h"
 #include "core/library/TrackActions.h"
 #include "core/melometa/DailyLists.h"
+#include "core/melometa/SimilarSongs.h"
 #include "core/mode/SourceMode.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/model/DisplayTitle.h"
@@ -74,8 +75,13 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
         // made on other devices.
         connect(m_sync, &core::account::MusicSyncService::libraryChanged, this, &HomeViewModel::followHistory);
     }
-    if (parts.dailyLists != nullptr && parts.homeCountry != nullptr && m_mode != nullptr) {
-        m_world = new WorldHome(*parts.dailyLists, *parts.homeCountry, m_actions, this);
+    if (parts.dailyLists != nullptr && parts.homeCountry != nullptr && parts.similarSongs != nullptr
+        && m_mode != nullptr) {
+        m_world = new WorldHome({.lists = *parts.dailyLists,
+                                 .country = *parts.homeCountry,
+                                 .similarSongs = *parts.similarSongs,
+                                 .actions = m_actions},
+                                this);
         connect(m_world, &WorldHome::changed, this, [this]() {
             followPlayer();
             readSections();
@@ -182,7 +188,7 @@ void HomeViewModel::refresh()
         m_feed->load();
     }
     if (worldHome()) {
-        m_world->load();
+        m_world->load(favouriteArtists());
     }
     readQuickTiles();
     followPlayer();
@@ -294,6 +300,15 @@ bool HomeViewModel::worldHome() const
     return m_world != nullptr && m_mode->capabilities().discoverMusic;
 }
 
+QStringList HomeViewModel::favouriteArtists()
+{
+    core::db::TrackQuery liked;
+    liked.filter = QStringLiteral("Liked");
+    liked.sort = QStringLiteral("DateAdded");
+    liked.limit = LikedSongsWeighed;
+    return core::melometa::favouriteArtists(m_library.loadTrackPage(liked).tracks, m_library.loadMostPlayedTracks());
+}
+
 TrackListModel* HomeViewModel::worldSongs()
 {
     return m_world != nullptr ? m_world->topSongs() : nullptr;
@@ -307,6 +322,16 @@ WorldCountryPicker* HomeViewModel::worldCountry()
 CollectionCardModel* HomeViewModel::worldGenres()
 {
     return m_world != nullptr ? m_world->genres() : nullptr;
+}
+
+CollectionCardModel* HomeViewModel::worldDecades()
+{
+    return m_world != nullptr ? m_world->decades() : nullptr;
+}
+
+CountryCardModel* HomeViewModel::worldCountries()
+{
+    return m_world != nullptr ? m_world->countries() : nullptr;
 }
 
 QList<TrackListModel*> HomeViewModel::songShelves()
@@ -652,6 +677,21 @@ void HomeViewModel::openGenre(int row)
     }
 }
 
+void HomeViewModel::openDecade(int row)
+{
+    if (m_world != nullptr && row >= 0 && row < m_world->decades()->count()) {
+        m_navigator.push(catalog_routes::routeForShelf(m_world->decades()->cardAt(row).key));
+    }
+}
+
+void HomeViewModel::openCountry(int row)
+{
+    const QString code = m_world != nullptr ? m_world->countries()->codeAt(row) : QString();
+    if (!code.isEmpty()) {
+        m_navigator.push(catalog_routes::routeForCountry(code));
+    }
+}
+
 void HomeViewModel::openCollection(const QString& kind, const QString& key, const QString& title)
 {
     m_navigator.push(Route(Route::Kind::Collection, {{QStringLiteral("kind"), kind},
@@ -683,6 +723,8 @@ void HomeViewModel::seeAll(const QString& shelf)
         m_navigator.push(Route(Route::Kind::Charts, {{QStringLiteral("section"),
                                                       shelf == QLatin1StringView("cityCharts") ? QStringLiteral("cities")
                                                                                                : QStringLiteral("explore")}}));
+    } else if (shelf == WorldHome::Countries) {
+        m_navigator.push(Route(Route::Kind::AroundTheWorld));
     } else if (m_feed != nullptr || m_world != nullptr) {
         m_navigator.push(catalog_routes::routeForShelf(shelf));
     }

@@ -32,6 +32,7 @@ class CatalogService;
 }
 namespace melometa {
 class DailyListsStore;
+class SimilarSongs;
 class MelometaPages;
 }
 } // namespace lmp::core
@@ -116,6 +117,7 @@ public:
         // shelves in full come from the day's lists.
         core::SavedAlbums* savedAlbums = nullptr;
         core::melometa::DailyListsStore* dailyLists = nullptr;
+        core::melometa::SimilarSongs* similarSongs = nullptr;
         std::function<bool()> melometaOn = {};
     };
 
@@ -195,7 +197,8 @@ private:
     [[nodiscard]] bool savesHere() const;
     void toggleSaveHere();
     // One of Melometa's daily lists in full.
-    void loadDailyList(const QString& id);
+    void loadDailyList(const Route& route);
+    void showDailyList(const core::catalog::Shelf& shelf, const QString& eyebrow);
     // Opens `item`'s own page.
     void openRelease(const core::catalog::CatalogItem& item);
     void showItems(QList<core::catalog::CatalogItem> items);
@@ -234,6 +237,7 @@ private:
     core::melometa::MelometaPages* m_melometa = nullptr;
     core::SavedAlbums* m_savedAlbums = nullptr;
     core::melometa::DailyListsStore* m_dailyLists = nullptr;
+    core::melometa::SimilarSongs* m_similarSongs = nullptr;
     std::function<bool()> m_melometaOn;
     QString m_sourceUrl;
     bool m_showsCards = false;

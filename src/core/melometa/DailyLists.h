@@ -19,21 +19,35 @@
 namespace lmp::core::melometa {
 
 // What Home shows of the world's music, made anew each day. Every shelf's id
-// is unique: the ones below, and "genre-<name>" for the genres.
+// is unique: the ones below, "genre-<name>" for the genres and
+// "decade-<year>s" for the decades.
 struct DailyLists {
     static constexpr QLatin1StringView NewReleases{"new-releases"};
     static constexpr QLatin1StringView PopularArtists{"popular-artists"};
     static constexpr QLatin1StringView TopSongs{"top-songs"};
+    static constexpr QLatin1StringView PopularAlbums{"popular-albums"};
+
+    // A country with lists of its own, and who leads its popular artists.
+    struct Country {
+        // Lowercase.
+        QString code;
+        QList<catalog::CatalogItem> artists;
+    };
 
     catalog::Shelf newReleases;
     catalog::Shelf popularArtists;
     // Each artist's most listened-to song only.
     catalog::Shelf topSongs;
+    // These are the whole world's, whichever country the first three are of.
+    catalog::Shelf popularAlbums;
     QList<catalog::Shelf> genres;
-    // The countries with lists of their own (lowercase codes), and the one
-    // whose artists the first three hold; empty for the whole world's.
-    QStringList countries;
+    QList<catalog::Shelf> decades;
+    // The best known first: the ones Home has room for lead.
+    QList<Country> countries;
+    // The country whose artists the first three hold; empty for the world's.
     QString country;
+
+    [[nodiscard]] QStringList countryCodes() const;
 
     [[nodiscard]] std::optional<catalog::Shelf> shelf(const QString& id) const;
 };
@@ -44,7 +58,9 @@ struct DailyLists {
 //    "artists": [{"id", "name"}],
 //    "topSongs": [song],
 //    "genres": [{"id": "hip-hop", "name": "Hip-hop", "songs": [song]}],
-//    "countries": ["br", "in"]}
+//    "albums": [{"id", "title", "artist", "coverRelease", "cover"}],
+//    "decades": [{"id": "1980s", "name": "80s", "songs": [song]}],
+//    "countries": [{"code": "br", "artists": [{"id", "name"}]}]}
 //   song: {"id", "title", "artistId", "artist", "releaseId", "album", "coverRelease", "cover"}
 // Ids are MusicBrainz ids (a release's is its release group); "cover" is a
 // picture's Cover Art Archive number. An entry without an id or a title is
@@ -52,8 +68,8 @@ struct DailyLists {
 [[nodiscard]] Result<DailyLists> parseDailyLists(const QByteArray& payload);
 
 // The lists on this PC: the world's in one file ("daily.json") and those of
-// each country it names in another beside it ("daily-in.json", the same form
-// without genres and countries). load() and the destructor are the GUI thread's; the
+// each country it names in another beside it ("daily-in.json", the first three
+// lists in the same form). load() and the destructor are the GUI thread's; the
 // files are read on this object's one worker thread, again only when they were
 // replaced. Futures finish there: continue them with a context object.
 class DailyListsStore {
@@ -70,6 +86,8 @@ public:
     // NotFound while there is no file yet. A country without lists gets the
     // world's.
     [[nodiscard]] QFuture<Result<DailyLists>> load();
+    // Those of one country, by its code; empty for the whole world.
+    [[nodiscard]] QFuture<Result<DailyLists>> load(const QString& country);
 
 private:
     // A file and what was last read from it. Worker thread only.

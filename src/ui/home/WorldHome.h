@@ -1,7 +1,9 @@
 #pragma once
 
 #include "core/melometa/DailyLists.h"
+#include "core/melometa/SimilarSongs.h"
 #include "ui/catalog/CatalogCardModel.h"
+#include "ui/home/CountryCardModel.h"
 #include "ui/home/HomeListModels.h"
 #include "ui/home/WorldCountryPicker.h"
 #include "ui/library/CollectionCardModel.h"
@@ -10,6 +12,7 @@
 #include <QList>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 #include <cstdint>
 #include <optional>
@@ -24,8 +27,9 @@ class HomeCountry;
 
 namespace lmp::ui {
 
-// The part of Home that Melometa's daily lists fill: new releases, popular
-// artists and top songs, of the world or of one country, and the genres.
+// The part of Home that Melometa fills: songs like the listener's own, and
+// from its daily lists the new releases, popular artists and top songs of the
+// world or of one country, then the countries, albums, genres and decades.
 // Empty until the lists are read, and while there are none.
 //
 // GUI thread only.
@@ -35,23 +39,37 @@ class WorldHome final : public QObject {
 public:
     static constexpr int CardLimit = 20;
     static constexpr int TopSongLimit = 5;
+    // Two rows of four.
+    static constexpr int CountryLimit = 8;
 
-    // All outlive this object; `actions` knows which songs are liked.
-    WorldHome(core::melometa::DailyListsStore& lists, core::melometa::HomeCountry& country,
-              core::TrackActions& actions, QObject* parent = nullptr);
+    static constexpr QLatin1StringView Countries{"around-the-world"};
 
-    // Reads the lists when they are new, and finds out which country's to
-    // show; changed() follows.
-    void load();
+    struct Parts {
+        core::melometa::DailyListsStore& lists;
+        core::melometa::HomeCountry& country;
+        core::melometa::SimilarSongs& similarSongs;
+        // Knows which songs are liked.
+        core::TrackActions& actions;
+    };
+
+    // Everything in `parts` outlives this object.
+    explicit WorldHome(const Parts& parts, QObject* parent = nullptr);
+
+    // Reads the lists when they are new, finds out which country's to show,
+    // and looks for songs like those of the listener's favourite artists;
+    // changed() follows.
+    void load(const QStringList& favouriteArtists);
     // Forgets everything (another music source).
     void reset();
 
     // The sections that have something to show, in Home's order.
     [[nodiscard]] QList<HomeSectionListModel::Section> sections() const;
-    // The cards of the new releases or popular artists; null for another key.
+    // The cards of a "catalog" section; null for another key.
     [[nodiscard]] CatalogCardModel* cards(const QString& key);
     [[nodiscard]] TrackListModel* topSongs() { return &m_topSongs; }
     [[nodiscard]] CollectionCardModel* genres() { return &m_genres; }
+    [[nodiscard]] CollectionCardModel* decades() { return &m_decades; }
+    [[nodiscard]] CountryCardModel* countries() { return &m_countries; }
     [[nodiscard]] WorldCountryPicker* country() { return &m_country; }
 
 signals:
@@ -60,9 +78,11 @@ signals:
 private:
     void readLists();
     void show(const core::melometa::DailyLists& lists);
+    void showSimilarSongs();
 
     core::melometa::DailyListsStore& m_lists;
     core::melometa::HomeCountry& m_wantedCountry;
+    core::melometa::SimilarSongs& m_similarSongs;
     core::TrackActions& m_actions;
     std::uint64_t m_request = 0;
     // Between load() and reset(): Home is Melometa's.
@@ -70,12 +90,17 @@ private:
     QString m_newReleasesTitle;
     QString m_popularArtistsTitle;
     QString m_topSongsTitle;
+    QString m_popularAlbumsTitle;
     // Children of this object: QML would take over, and delete, a model
     // without a parent that a function hands it.
     CatalogCardModel m_newReleases;
     CatalogCardModel m_popularArtists;
     TrackListModel m_topSongs;
+    CatalogCardModel m_becauseYouLike;
+    CatalogCardModel m_popularAlbums;
+    CountryCardModel m_countries;
     CollectionCardModel m_genres;
+    CollectionCardModel m_decades;
     WorldCountryPicker m_country;
 };
 

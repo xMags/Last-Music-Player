@@ -9,6 +9,7 @@
 #include "core/home/HomeModel.h"
 #include "core/presence/PresenceCard.h"
 #include "core/presence/PresenceProtocol.h"
+#include "ui/catalog/CatalogRoutes.h"
 #include "ui/icons/IconImageProvider.h"
 #include "ui/images/ChartArtImageProvider.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
@@ -591,6 +592,7 @@ CompositionRoot::CompositionRoot()
                      .melometa = &m_melometa.pages(),
                      .savedAlbums = &m_savedAlbums,
                      .dailyLists = &m_melometa.dailyLists(),
+                     .similarSongs = &m_melometa.similarSongs(),
                      .melometaOn = [this]() { return m_mode.capabilities().discoverMusic; }})
     , m_collectionEditor(m_collectionActions, m_navigator, m_toasts)
     , m_catalogItemMenu({.catalog = m_catalog,
@@ -623,12 +625,18 @@ CompositionRoot::CompositionRoot()
               .session = &m_session,
               .dailyLists = &m_melometa.dailyLists(),
               .homeCountry = &m_homeCountry,
+              .similarSongs = &m_melometa.similarSongs(),
               .share = &m_share,
               .download =
                   [this](const QString& title, const QString& subtitle, const QString& artwork,
                          const QList<core::Track>& tracks) {
                       return m_offline.downloadTracks(title, subtitle, artwork, tracks);
                   }})
+    , m_worldPages({.lists = m_melometa.dailyLists(),
+                    .actions = m_trackActions,
+                    .player = m_player,
+                    .trackMenu = m_trackMenu,
+                    .navigator = m_navigator})
     , m_localSearch(m_library, m_groups)
     , m_search({.source = m_localSearch,
                 .library = m_library,
@@ -724,6 +732,7 @@ CompositionRoot::CompositionRoot()
           .settings = &m_settingsViewModel,
           .settingsAbout = &m_settingsAbout,
           .addons = &m_addons,
+          .world = &m_worldPages,
           .source = &m_source,
           .firstRun = &m_firstRun,
           .profile = &m_profile,
@@ -1187,6 +1196,14 @@ void CompositionRoot::showViewForReview(const QString& view)
     // Melometa's first genre in full.
     if (view == QLatin1StringView("genre")) {
         m_home.openGenre(0);
+        return;
+    }
+    if (view == QLatin1StringView("world")) {
+        m_navigator.push(ui::Route(ui::Route::Kind::AroundTheWorld));
+        return;
+    }
+    if (view == QLatin1StringView("country")) {
+        m_navigator.push(ui::catalog_routes::routeForCountry(QStringLiteral("jp")));
         return;
     }
     // With --search: the top result, or the first album found.

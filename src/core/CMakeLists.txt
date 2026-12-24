@@ -113,6 +113,8 @@ qt_add_library(lmp_core STATIC
     melometa/MelometaSource.h
     melometa/PacedTransport.cpp
     melometa/PacedTransport.h
+    melometa/SimilarSongs.cpp
+    melometa/SimilarSongs.h
     melometa/SongList.cpp
     melometa/SongList.h
     melometa/SongListStore.cpp

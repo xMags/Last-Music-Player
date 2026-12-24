@@ -187,6 +187,9 @@ QString Navigator::titleFor(Route::Kind kind)
     case Route::Kind::Charts:
     case Route::Kind::Chart:
         return tr("Charts");
+    case Route::Kind::AroundTheWorld:
+    case Route::Kind::Country:
+        return tr("Around the world");
     case Route::Kind::Collection:
         return tr("Collection");
     }

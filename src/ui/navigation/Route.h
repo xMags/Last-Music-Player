@@ -42,6 +42,9 @@ public:
         // A list of charts, and one chart.
         Charts,
         Chart,
+        // Every country with music lists of its own, and one country.
+        AroundTheWorld,
+        Country,
         // A collection of the local library: params "kind" (album, artist,
         // genre, playlist, system or mix), "key" and "title".
         Collection,

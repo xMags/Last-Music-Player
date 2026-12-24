@@ -212,6 +212,19 @@ void CatalogPageViewModelTest::melometasDailyListsOpenInFull()
     QCOMPARE(fixture.page.eyebrow(), QStringLiteral("GENRE"));
     QCOMPARE(fixture.page.tracks()->count(), 2);
 
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForShelf(QStringLiteral("decade-1980s")));
+    QTRY_COMPARE(fixture.page.title(), QStringLiteral("80s"));
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("DECADE"));
+
+    // Another country's list than Home's.
+    QFile india(fixture.dailyFolder.filePath(QStringLiteral("daily-in.json")));
+    QVERIFY(india.open(QIODevice::WriteOnly));
+    india.write(lmp::test::countryListsJson());
+    india.close();
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForCountryShelf(QStringLiteral("top-songs"), QStringLiteral("in")));
+    QTRY_COMPARE(fixture.page.eyebrow(), QStringLiteral("INDIA"));
+    QCOMPARE(fixture.page.tracks()->count(), 1);
+
     // A list that left with a newer file.
     fixture.navigator.push(lmp::ui::catalog_routes::routeForShelf(QStringLiteral("genre-polka")));
     QTRY_VERIFY(!fixture.page.error().isEmpty());
