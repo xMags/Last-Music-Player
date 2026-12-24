@@ -1,6 +1,8 @@
+#include <QFile>
 #include <QObject>
 #include <QSignalSpy>
 #include <QString>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <memory>
@@ -8,12 +10,16 @@
 
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
+#include "../core/SongListFixture.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/LibraryQueries.h"
 #include "core/library/RecentSearchStore.h"
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
+#include "core/melometa/MelometaClient.h"
+#include "core/melometa/MelometaSearch.h"
+#include "core/melometa/SongListStore.h"
 #include "core/model/CatalogSourceKey.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
@@ -87,6 +93,7 @@ private slots:
     void categoriesOpenGenresOrSearch();
     void cardsOpenTheirPages();
     void providerSongsJoinLocalResults();
+    void melometaSongsFollowTheLibrarys();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& album, const QString& genre);
@@ -342,6 +349,47 @@ void SearchViewModelTest::providerSongsJoinLocalResults()
         foundRemote = foundRemote || joined.songs()->trackAt(row).title == QStringLiteral("Night Remote");
     }
     QVERIFY(foundRemote);
+}
+
+void SearchViewModelTest::melometaSongsFollowTheLibrarys()
+{
+    using lmp::test::FakeHttpTransport;
+    const QTemporaryDir folder;
+    QFile file(folder.filePath(QStringLiteral("songs.bin")));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(lmp::test::packedSongList(
+        {{QStringLiteral("Night Train"), QStringLiteral("Mira Sol"), QStringLiteral("Rails"), 900}}));
+    file.close();
+    FakeHttpTransport network;
+    lmp::core::melometa::SongListStore list(file.fileName());
+    lmp::core::melometa::MelometaClient client(
+        {.musicBrainz = network, .listenBrainz = network, .wikimedia = network});
+    lmp::core::melometa::MelometaSearch melometa(list, client, std::chrono::milliseconds(1));
+    SearchViewModel search(SearchViewModel::Parts{
+        *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
+        {}, nullptr, {}, {}, {}, &melometa, [] { return true; }});
+
+    search.setQuery(QStringLiteral("night"));
+    QTRY_COMPARE(search.state(), QStringLiteral("results"));
+    QStringList titles;
+    for (int row = 0; row < search.songs()->count(); ++row) {
+        titles.append(search.songs()->trackAt(row).title);
+    }
+    QCOMPARE(titles.constLast(), QStringLiteral("Night Train"));
+    QVERIFY(titles.contains(QStringLiteral("Night Drive")));
+
+    // Nothing found, and the services do not answer.
+    search.setQuery(QStringLiteral("zzzz"));
+    QTRY_COMPARE(search.state(), QStringLiteral("searching"));
+    const QStringList paths{QStringLiteral("/recording-search/json"), QStringLiteral("/ws/2/artist"),
+                            QStringLiteral("/ws/2/release-group")};
+    for (const QString& path : paths) {
+        QTRY_VERIFY(network.waitingCount(path) > 0);
+        while (network.waitingCount(path) > 0) {
+            QVERIFY(network.answer(path, FakeHttpTransport::failed(lmp::core::FailureKind::Network)));
+        }
+    }
+    QTRY_COMPARE(search.state(), QStringLiteral("error"));
 }
 
 QTEST_MAIN(SearchViewModelTest)

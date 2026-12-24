@@ -1,11 +1,14 @@
 #include <QCoreApplication>
 #include <QObject>
 #include <QSignalSpy>
+#include <QFile>
 #include <QString>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
 
 #include "../core/CatalogFixtures.h"
+#include "../core/DailyListsFixture.h"
 #include "../core/FakePlaybackClock.h"
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
@@ -16,9 +19,15 @@
 #include "core/db/AccountOutboxRepository.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
+#include "core/library/CollectionActions.h"
+#include "core/library/LinkImportService.h"
+#include "core/library/SavedAlbums.h"
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
+#include "core/melometa/DailyLists.h"
+#include "core/remote/RemoteMusicService.h"
 #include "ui/catalog/CatalogPageViewModel.h"
+#include "ui/catalog/CatalogRoutes.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
 #include "ui/tracks/TrackMenuController.h"
@@ -38,8 +47,11 @@ lmp::core::catalog::Detail releasePage(const QString& id, int songs)
     lmp::core::catalog::Detail detail;
     detail.item.catalogId = id;
     detail.item.type = lmp::core::catalog::ResourceType::Album;
+    detail.item.title = QStringLiteral("Release ") + id;
+    detail.item.sourceUrl = QStringLiteral("https://music.example.test/release/") + id;
     for (int n = 1; n <= songs; ++n) {
         lmp::core::Track track;
+        track.sourceKind = QStringLiteral("remote");
         track.remoteId = id + QStringLiteral("-song-%1").arg(n);
         track.title = QStringLiteral("Song %1").arg(n);
         track.sourceUrl = QStringLiteral("https://music.example.test/") + track.remoteId;
@@ -77,6 +89,11 @@ struct PageFixture {
         , groups(player.library.database())
         , actions(lmp::core::TrackActions::Dependencies{*controller, player.tracks, collections, groups, modes.modes,
                                                          gate})
+        , remote({modes.modes, modes.session.service, modes.session.client, catalogClient, modes.provider})
+        , importer({remote, player.tracks, collections, gate})
+        , collectionActions(collections, gate)
+        , savedAlbums(importer, collections, collectionActions)
+        , dailyLists(dailyFolder.filePath(QStringLiteral("daily.json")))
         , menu(actions)
         , page({.catalog = catalog,
                 .editor = editor,
@@ -89,7 +106,10 @@ struct PageFixture {
                         ++releaseLoads;
                         return QtFuture::makeReadyValueFuture(
                             lmp::core::Result<lmp::core::catalog::Detail>(releasePage(identity.catalogId, 1)));
-                    }})
+                    },
+                .savedAlbums = &savedAlbums,
+                .dailyLists = &dailyLists,
+                .melometaOn = [this] { return modes.modes.mode() == lmp::core::mode::SourceMode::Melometa; }})
     {
     }
 
@@ -108,6 +128,12 @@ struct PageFixture {
     lmp::core::db::GroupQueries groups;
     lmp::core::UserDataOperationGate gate;
     lmp::core::TrackActions actions;
+    lmp::core::remote::RemoteMusicService remote;
+    lmp::core::LinkImportService importer;
+    lmp::core::CollectionActions collectionActions;
+    lmp::core::SavedAlbums savedAlbums;
+    QTemporaryDir dailyFolder;
+    lmp::core::melometa::DailyListsStore dailyLists;
     lmp::ui::TrackMenuController menu;
     Navigator navigator;
     lmp::ui::CatalogPageViewModel page;
@@ -124,6 +150,8 @@ private slots:
     void aSingleOnTheSinglesPagePlaysItsSong();
     void anotherAlbumShowsNoCoverWhileItLoads();
     void aSingleSaysSoAboveItsTitle();
+    void melometaSavesAlbumsOnThisPc();
+    void melometasDailyListsOpenInFull();
 };
 
 void CatalogPageViewModelTest::aSingleSaysSoAboveItsTitle()
@@ -144,6 +172,49 @@ void CatalogPageViewModelTest::aSingleSaysSoAboveItsTitle()
     QTRY_VERIFY(!fixture.page.loading());
     QCOMPARE(fixture.page.eyebrow(), QStringLiteral("SINGLE"));
     QCOMPARE(fixture.page.byline(), QStringLiteral("Mira Sol"));
+}
+
+void CatalogPageViewModelTest::melometaSavesAlbumsOnThisPc()
+{
+    PageFixture fixture;
+    (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Melometa));
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForAlbumIdentity(
+        {QStringLiteral("one"), QStringLiteral("https://music.example.test/release/one"), QStringLiteral("Release one"),
+         QStringLiteral("prov")},
+        QStringLiteral("Mira Sol")));
+    QTRY_VERIFY(!fixture.page.loading());
+    QVERIFY(fixture.page.canSave());
+    QVERIFY(!fixture.page.saved());
+    const qsizetype asked = fixture.modes.session.transport.requests.size();
+
+    fixture.page.toggleSave();
+    QVERIFY(fixture.page.saved());
+    fixture.page.toggleSave();
+    QVERIFY(!fixture.page.saved());
+    // No service heard of it.
+    QCOMPARE(fixture.modes.session.transport.requests.size(), asked);
+}
+
+void CatalogPageViewModelTest::melometasDailyListsOpenInFull()
+{
+    PageFixture fixture;
+    (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Melometa));
+    QFile file(fixture.dailyFolder.filePath(QStringLiteral("daily.json")));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(lmp::test::dailyListsJson());
+    file.close();
+
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForShelf(QStringLiteral("genre-hip-hop")));
+    QTRY_VERIFY(!fixture.page.loading());
+    QCOMPARE(fixture.page.title(), QStringLiteral("Hip-hop"));
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("GENRE"));
+    QCOMPARE(fixture.page.tracks()->count(), 2);
+
+    // A list that left with a newer file.
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForShelf(QStringLiteral("genre-polka")));
+    QTRY_VERIFY(!fixture.page.error().isEmpty());
 }
 
 void CatalogPageViewModelTest::anotherAlbumShowsNoCoverWhileItLoads()
