@@ -8,6 +8,9 @@ import LastMusicPlayer
 Item {
     id: spinner
 
+    property color ringColor: Theme.strokeStrong
+    property color color: Theme.accentColor
+
     implicitWidth: 16
     implicitHeight: 16
 
@@ -20,7 +23,7 @@ Item {
         // The 2px border, drawn on its centre line.
         ShapePath {
             strokeWidth: 2
-            strokeColor: Theme.strokeStrong
+            strokeColor: spinner.ringColor
             fillColor: "transparent"
 
             PathAngleArc {
@@ -37,7 +40,7 @@ Item {
         // 45 degrees right of it.
         ShapePath {
             strokeWidth: 2
-            strokeColor: Theme.accentColor
+            strokeColor: spinner.color
             fillColor: "transparent"
 
             PathAngleArc {

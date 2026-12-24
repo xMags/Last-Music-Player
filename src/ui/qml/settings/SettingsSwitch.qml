@@ -4,9 +4,16 @@ import LastMusicPlayer
 
 // The switch of Settings: 44 by 24, round. Off, a 1px grey border round the
 // page colour with a grey knob at the left; on, the accent with a dark knob
-// at the right.
+// at the right. A card in colours of its own sets others.
 T.AbstractButton {
     id: control
+
+    property color onColor: Theme.accentColor
+    property color onKnobColor: Theme.accentInk
+    property color offColor: SettingsStyle.field
+    property color offBorderColor: SettingsStyle.off
+    property color offKnobColor: Theme.fgSecondary
+    property color focusColor: Theme.accentColor
 
     implicitWidth: 44
     implicitHeight: 24
@@ -28,9 +35,9 @@ T.AbstractButton {
         implicitWidth: 44
         implicitHeight: 24
         radius: 12
-        color: control.checked ? Theme.accentColor : SettingsStyle.field
+        color: control.checked ? control.onColor : control.offColor
         border.width: 1
-        border.color: control.checked ? Theme.accentColor : SettingsStyle.off
+        border.color: control.checked ? control.onColor : control.offBorderColor
 
         Behavior on color {
             enabled: !Motion.reduced
@@ -44,7 +51,7 @@ T.AbstractButton {
             width: 14
             height: 14
             radius: 7
-            color: control.checked ? Theme.accentInk : Theme.fgSecondary
+            color: control.checked ? control.onKnobColor : control.offKnobColor
 
             Behavior on x {
                 enabled: !Motion.reduced
@@ -55,6 +62,7 @@ T.AbstractButton {
         FocusRing {
             shown: control.visualFocus
             controlRadius: 12
+            border.color: control.focusColor
         }
     }
 }

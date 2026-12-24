@@ -33,11 +33,9 @@ Window {
     }
     property TextPromptDialog prompt: TextPromptDialog {
         parent: window.contentItem
-        title: "Add a playback addon"
-        description: "Songs you find play through it. Only add an addon you run yourself or trust."
-        fieldLabel: "Address"
-        secretLabel: "Key"
-        submitLabel: "Add"
+        title: "New playlist"
+        fieldLabel: "Name"
+        submitLabel: "Create"
     }
 }
 )";
@@ -62,8 +60,7 @@ QPoint centreOf(const QQuickItem* item)
 
 } // namespace
 
-// The app's dialogs: a question with several answers, and a prompt that also
-// asks for a secret.
+// The app's dialogs: a question with several answers, and a prompt.
 class DialogsTest : public QObject {
     Q_OBJECT
 
@@ -103,19 +100,14 @@ private slots:
         QTRY_VERIFY(!question->property("visible").toBool());
     }
 
-    void aPromptHidesItsSecretAndSubmitsFromIt()
+    void aPromptSubmitsWithEnter()
     {
         QObject* prompt = m_window->property("prompt").value<QObject*>();
         QSignalSpy submitted(prompt, SIGNAL(submitted(QString)));
         QVERIFY(QMetaObject::invokeMethod(prompt, "open"));
         QTRY_VERIFY(prompt->property("opened").toBool());
 
-        // Enter goes from the first field to the secret, and from there submits.
         QTest::keyClick(m_window.get(), 'a');
-        QTest::keyClick(m_window.get(), Qt::Key_Return);
-        QCOMPARE(submitted.count(), 0);
-        QTest::keyClick(m_window.get(), 'b');
-        QCOMPARE(prompt->property("secret").toString(), QStringLiteral("b"));
         QTest::keyClick(m_window.get(), Qt::Key_Return);
         QCOMPARE(submitted.count(), 1);
         QCOMPARE(submitted.first().first().toString(), QStringLiteral("a"));

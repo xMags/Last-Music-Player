@@ -202,6 +202,7 @@ CompositionRoot::CompositionRoot()
     , m_providerResolver({.remote = m_remote, .mode = m_mode, .cache = m_streamCache, .tracks = m_tracks})
     , m_addonClient(m_http)
     , m_addonList({.settings = m_settings, .secrets = m_secrets, .client = m_addonClient, .gate = m_userDataGate})
+    , m_addonStatus({.addons = m_addonList, .client = m_addonClient})
     , m_addonResolver({.addons = m_addonList, .client = m_addonClient, .mode = m_mode, .tracks = m_tracks})
     , m_resolver(m_localResolver, m_accountResolver, m_providerResolver, m_addonResolver, m_mode)
     , m_downloads({.settings = m_settings,
@@ -383,7 +384,10 @@ CompositionRoot::CompositionRoot()
                 .serverChoice = m_accountServerChoice,
                 .links = m_externalLinks,
                 .library = m_databaseOpen ? &m_library : nullptr})
-    , m_addons(m_mode, m_addonList)
+    , m_addons({.mode = m_mode,
+                .addons = m_addonList,
+                .status = m_addonStatus,
+                .dailyLists = m_melometa.dailyLists()})
     , m_firstRun({.settings = m_settings,
                   .mode = m_mode,
                   .navigator = m_navigator})
