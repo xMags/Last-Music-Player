@@ -1,0 +1,59 @@
+#pragma once
+
+#include "core/async/Result.h"
+#include "core/net/HttpMessage.h"
+#include "core/net/IHttpTransport.h"
+
+#include <QFuture>
+#include <QString>
+#include <QStringList>
+#include <QStringView>
+
+namespace lmp::core::melometa {
+
+// The questions Melometa asks the free services, as requests. Answers come
+// back as sent; MelometaParser reads them. Every value in an address is
+// percent-encoded, and a call with an id that is not one fails with Unknown
+// without sending anything.
+//
+// The futures are the transports' own, so cancelling one stops its request
+// (see PacedTransport). Holds no state; the transports must outlive it.
+class MelometaClient {
+public:
+    using Answer = QFuture<Result<net::HttpResponse>>;
+
+    struct Transports {
+        net::IHttpTransport& musicBrainz;
+        net::IHttpTransport& listenBrainz;
+        // Wikidata, Wikipedia and Wikimedia Commons.
+        net::IHttpTransport& wikimedia;
+    };
+
+    explicit MelometaClient(const Transports& transports);
+
+    [[nodiscard]] Answer searchSongs(const QString& query);
+    [[nodiscard]] Answer searchArtists(const QString& query);
+    [[nodiscard]] Answer searchAlbums(const QString& query);
+
+    // The artist's name, genres and links.
+    [[nodiscard]] Answer artist(const QString& artistId);
+    // Up to 100 of the artist's albums, singles and EPs.
+    [[nodiscard]] Answer artistReleases(const QString& artistId);
+    [[nodiscard]] Answer similarArtists(const QString& artistId);
+    [[nodiscard]] Answer release(const QString& releaseId);
+    [[nodiscard]] Answer releasesOfGroup(const QString& releaseGroupId);
+
+    // `languages` as in parseArtistSources.
+    [[nodiscard]] Answer artistSources(const QString& wikidataId, const QStringList& languages);
+    [[nodiscard]] Answer article(const QString& language, const QString& title);
+    [[nodiscard]] Answer photo(const QString& fileName);
+
+private:
+    Transports m_transports;
+};
+
+// A Wikipedia language code that may go in a host name: 2 to 12 of a to z
+// and "-", starting and ending with a letter.
+[[nodiscard]] bool isWikipediaLanguage(QStringView language);
+
+} // namespace lmp::core::melometa
