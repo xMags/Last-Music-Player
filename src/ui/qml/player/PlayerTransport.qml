@@ -104,6 +104,9 @@ ColumnLayout {
             id: seek
 
             Layout.fillWidth: true
+            // Nowhere to seek to until the length is known; it looks the same.
+            enabled: App.playerBar.totalSeconds > 0
+            opacity: 1
             playerStyle: true
             sourceValue: App.playerBar.progress
             bubbleText: App.playerBar.seekLabelAt(seek.hoverRatio)

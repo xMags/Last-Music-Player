@@ -46,6 +46,7 @@ private slots:
     void diffSplicesRemovalsAndInsertionsInOrder();
     void diffResetsForAmbiguousOrLargeChanges();
     void rowsShowTheSong();
+    void aLengthShowsOnceItIsKnown();
     void repeatedSongsGetTheirOwnKeys();
     void aMoveIsOneMoveNotification();
     void removeAndRestoreAreRowNotifications();
@@ -174,6 +175,20 @@ void QueueListModelTest::rowsShowTheSong()
     const QModelIndex context = m_model->index(1);
     QCOMPARE(context.data(QueueListModel::ArtistLineRole).toString(), QStringLiteral("Artist"));
     QVERIFY(!context.data(QueueListModel::QueuedRole).toBool());
+}
+
+void QueueListModelTest::aLengthShowsOnceItIsKnown()
+{
+    lmp::core::QueueEntry entry{.track = m_fixture->song(QStringLiteral("One"))};
+    entry.track.durationSeconds = 0.0;
+    m_model->setEntries({entry});
+    QCOMPARE(m_model->data(m_model->index(0), QueueListModel::DurationTextRole).toString(), QString());
+
+    QSignalSpy changed(m_model.get(), &QAbstractItemModel::dataChanged);
+    entry.track.durationSeconds = 200.0;
+    m_model->setEntries({entry});
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(m_model->data(m_model->index(0), QueueListModel::DurationTextRole).toString(), QStringLiteral("3:20"));
 }
 
 void QueueListModelTest::repeatedSongsGetTheirOwnKeys()

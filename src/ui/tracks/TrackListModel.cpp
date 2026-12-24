@@ -10,6 +10,7 @@
 
 #include "core/model/CatalogSourceKey.h"
 #include "core/model/DisplayTitle.h"
+#include "core/model/SongLength.h"
 #include "ui/player/CoverSource.h"
 
 namespace lmp::ui {
@@ -48,7 +49,7 @@ QVariant TrackListModel::data(const QModelIndex& index, int role) const
     case AlbumRole:
         return core::displayAlbumTitle(track.album);
     case DurationTextRole:
-        return track.unavailable ? QString() : track.durationText;
+        return track.unavailable ? QString() : core::songLengthText(track);
     case ArtworkUrlRole:
         return CoverSource::forLibraryTrack(track).displayUrl();
     case ArtworkIdRole:

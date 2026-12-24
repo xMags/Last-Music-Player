@@ -35,6 +35,7 @@ private slots:
 
     void startsIdleWithTheSavedVolume();
     void formatsTimesAsMinutesAndSeconds();
+    void theLengthShowsOnceItIsKnown();
     void showsTheSongThatPlays();
     void followsTheStateAndPosition();
     void commandsGoToTheController();
@@ -103,6 +104,21 @@ void PlayerBarViewModelTest::formatsTimesAsMinutesAndSeconds()
     QCOMPARE(PlayerBarViewModel::formatTime(3725), QStringLiteral("62:05"));
     QCOMPARE(PlayerBarViewModel::formatTime(-5), QStringLiteral("0:00"));
     QCOMPARE(PlayerBarViewModel::formatTime(std::numeric_limits<qreal>::quiet_NaN()), QStringLiteral("0:00"));
+}
+
+void PlayerBarViewModelTest::theLengthShowsOnceItIsKnown()
+{
+    Track song = m_fixture->song(QStringLiteral("One"));
+    song.durationSeconds = 0.0;
+    m_player->playTrack(song);
+    settle();
+    QVERIFY(m_bar->hasTrack());
+    QCOMPARE(m_bar->totalText(), QString());
+    // The position is known all the same: the song is at its start.
+    QCOMPARE(m_bar->elapsedText(), QStringLiteral("0:00"));
+
+    m_fixture->audio.start(200.0);
+    QCOMPARE(m_bar->totalText(), QStringLiteral("3:20"));
 }
 
 void PlayerBarViewModelTest::showsTheSongThatPlays()

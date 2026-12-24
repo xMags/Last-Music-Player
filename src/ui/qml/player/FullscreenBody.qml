@@ -77,6 +77,8 @@ Item {
             spacing: 12
 
             AppText {
+                id: elapsed
+
                 text: App.playerBar.elapsedText
                 font: Theme.fullscreenTime
                 color: Theme.fullscreenTimeText
@@ -86,6 +88,9 @@ Item {
                 id: seek
 
                 Layout.fillWidth: true
+                // Nowhere to seek to until the length is known; it looks the same.
+                enabled: App.playerBar.totalSeconds > 0
+                opacity: 1
                 fillColor: Theme.fullscreenSeekFill
                 trackColor: Theme.fullscreenSeekTrack
                 // The handle only for keyboard focus (styles.css 1501-1502)
@@ -98,6 +103,8 @@ Item {
             }
 
             AppText {
+                // Keeps its place while the length is not known.
+                Layout.minimumWidth: elapsed.implicitWidth
                 text: App.playerBar.totalText
                 font: Theme.fullscreenTime
                 color: Theme.fullscreenTimeText

@@ -322,6 +322,8 @@ qt_add_library(lmp_core STATIC
     model/CatalogSourceKey.h
     model/DisplayTitle.cpp
     model/DisplayTitle.h
+    model/SongLength.cpp
+    model/SongLength.h
     model/SingleRelease.cpp
     model/SingleRelease.h
     model/Track.cpp

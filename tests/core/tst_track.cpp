@@ -4,8 +4,12 @@
 #include <QStringList>
 #include <QTest>
 
+#include <limits>
+
+#include "core/model/SongLength.h"
 #include "core/model/Track.h"
 
+using lmp::core::songLengthText;
 using lmp::core::Track;
 
 namespace {
@@ -42,6 +46,7 @@ private slots:
     void missingAndWrongTypedValuesFallBack();
     void downloadableOnlyForStreamedRemoteSongs();
     void sourceBadgeOnlyForRemoteLabels();
+    void lengthIsEmptyUntilKnown();
 };
 
 void TrackTest::localRoundTrip()
@@ -170,6 +175,26 @@ void TrackTest::sourceBadgeOnlyForRemoteLabels()
     }
     track.sourceLabel = QStringLiteral("Cloud");
     QCOMPARE(track.sourceBadgeText(), QStringLiteral("CLOUD"));
+}
+
+void TrackTest::lengthIsEmptyUntilKnown()
+{
+    QCOMPARE(songLengthText(125.9), QStringLiteral("2:05"));
+    QCOMPARE(songLengthText(3725), QStringLiteral("62:05"));
+    QCOMPARE(songLengthText(0.0), QString());
+    QCOMPARE(songLengthText(-5.0), QString());
+    QCOMPARE(songLengthText(std::numeric_limits<double>::quiet_NaN()), QString());
+    QCOMPARE(songLengthText(std::numeric_limits<double>::infinity()), QString());
+
+    Track track;
+    QCOMPARE(songLengthText(track), QString());
+    // What earlier versions stored for a file without a length.
+    track.durationText = QStringLiteral("0:00");
+    QCOMPARE(songLengthText(track), QString());
+    track.durationText = QStringLiteral("3:00");
+    QCOMPARE(songLengthText(track), QStringLiteral("3:00"));
+    track.durationSeconds = 221.5;
+    QCOMPARE(songLengthText(track), QStringLiteral("3:41"));
 }
 
 QTEST_GUILESS_MAIN(TrackTest)

@@ -5,6 +5,8 @@
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
+#include "core/model/SongLength.h"
+
 namespace lmp::core {
 class PlayerController;
 class TrackActions;
@@ -58,6 +60,7 @@ class PlayerBarViewModel : public QObject {
     Q_PROPERTY(qreal elapsedSeconds READ elapsedSeconds NOTIFY positionChanged FINAL)
     Q_PROPERTY(qreal totalSeconds READ totalSeconds NOTIFY positionChanged FINAL)
     Q_PROPERTY(QString elapsedText READ elapsedText NOTIFY positionChanged FINAL)
+    // Empty until the length is known.
     Q_PROPERTY(QString totalText READ totalText NOTIFY positionChanged FINAL)
     Q_PROPERTY(qreal progress READ progress NOTIFY positionChanged FINAL)
     // 0 to 100: the level, kept while muted.
@@ -98,7 +101,7 @@ public:
     [[nodiscard]] qreal elapsedSeconds() const;
     [[nodiscard]] qreal totalSeconds() const;
     [[nodiscard]] QString elapsedText() const { return formatTime(elapsedSeconds()); }
-    [[nodiscard]] QString totalText() const { return formatTime(totalSeconds()); }
+    [[nodiscard]] QString totalText() const { return core::songLengthText(totalSeconds()); }
     [[nodiscard]] qreal progress() const;
     [[nodiscard]] int volume() const;
     [[nodiscard]] bool muted() const;
@@ -132,7 +135,8 @@ public:
     // What the volume bubble shows at a point along the bar: "62%".
     Q_INVOKABLE QString volumeLabelAt(qreal ratio) const;
 
-    // m:ss, as the design writes song times; negative and unknown are 0:00.
+    // m:ss, as the design writes a time in a song; the start, and anything
+    // before it, is 0:00.
     [[nodiscard]] static QString formatTime(qreal seconds);
 
 signals:

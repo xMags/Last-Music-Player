@@ -2,29 +2,15 @@
 
 #include "core/net/RemoteUrlPolicy.h"
 #include "core/model/DisplayTitle.h"
+#include "core/model/SongLength.h"
 
 #include <QHash>
 
 #include "core/playback/QueueTrackIdentity.h"
 #include "ui/player/CoverSource.h"
-#include "ui/player/PlayerBarViewModel.h"
 #include "ui/player/QueueListDiff.h"
 
 namespace lmp::ui {
-
-namespace {
-
-// The length as the rows show it: from the seconds when known, otherwise the
-// stored text, otherwise 0:00 (as unknown lengths show in the design).
-QString durationTextOf(const core::Track& track)
-{
-    if (track.durationSeconds > 0 || track.durationText.isEmpty()) {
-        return PlayerBarViewModel::formatTime(track.durationSeconds);
-    }
-    return track.durationText;
-}
-
-} // namespace
 
 QueueListModel::QueueListModel(QObject* parent)
     : QAbstractListModel(parent)
@@ -126,7 +112,7 @@ QList<QueueListModel::Row> QueueListModel::rowsOf(const QList<core::QueueEntry>&
             .artistLine = artistLine,
             .artworkUrl = CoverSource::forTrack(track).displayUrl(),
             .artworkId = CoverSource::placeholderIdFor(track),
-            .durationText = durationTextOf(track),
+            .durationText = core::songLengthText(track),
             .queued = queued,
             // The address downloads are marked by: a downloaded copy keeps
             // the one it came from (a queue saved before such copies played

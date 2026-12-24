@@ -99,8 +99,6 @@ public:
     // The song for a file from its tags and cover address, with the fallbacks.
     [[nodiscard]] static Track trackFromTags(const QString& filePath, const platform::TrackTags& tags,
                                              const QString& artworkUrl);
-    // "m:ss", as earlier versions showed lengths.
-    [[nodiscard]] static QString formatDuration(double seconds);
 
 signals:
     // `done` of `total` files read.
