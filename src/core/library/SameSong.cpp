@@ -106,6 +106,16 @@ QString comparableText(const QString& value)
     return text.trimmed();
 }
 
+QString firstCreditedArtist(const QString& artist)
+{
+    static const QRegularExpression others(
+        QStringLiteral(R"(\s*(?:,|&|;|\(|\s(?:feat|ft|featuring|with|x)\b).*$)"),
+        QRegularExpression::CaseInsensitiveOption);
+    QString first = artist;
+    first.remove(others);
+    return comparableText(first).isEmpty() ? artist : first;
+}
+
 SongKey songKey(const QString& title, const QString& artist)
 {
     static const QRegularExpression whiteSpace(QStringLiteral(R"(\s+)"), kOptions);

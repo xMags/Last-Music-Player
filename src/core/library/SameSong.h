@@ -33,6 +33,9 @@ struct SongKey {
 // Accents removed (NFKD, marks dropped), lower case, every run of characters
 // that are not letters or digits made one space, trimmed.
 [[nodiscard]] QString comparableText(const QString& value);
+// The first artist credited in "A, B feat. C": the others are often left out or
+// spelled differently elsewhere.
+[[nodiscard]] QString firstCreditedArtist(const QString& artist);
 [[nodiscard]] SongKey songKey(const QString& title, const QString& artist);
 [[nodiscard]] bool sameSongKeys(const SongKey& a, const SongKey& b);
 [[nodiscard]] bool isSameSong(const SongIdentity& a, const SongIdentity& b);

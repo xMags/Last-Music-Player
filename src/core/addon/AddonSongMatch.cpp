@@ -58,17 +58,6 @@ const Words& changedWords()
     return comparableText(text).remove(QLatin1Char(' '));
 }
 
-// The first artist credited: the others are often left out or spelled
-// differently.
-[[nodiscard]] QString mainArtist(const QString& artist)
-{
-    static const QRegularExpression separator(QStringLiteral(R"(\s*(?:,|&|;|\(|\s(?:feat|ft|featuring|with|x)\b).*$)"),
-                                              QRegularExpression::CaseInsensitiveOption);
-    QString main = artist;
-    main.remove(separator);
-    return withoutSpaces(main).isEmpty() ? artist : main;
-}
-
 // Chinese and Japanese are written without spaces, so a name there has no
 // word borders to look for.
 [[nodiscard]] bool isWrittenWithoutSpaces(const QString& name)
@@ -94,7 +83,7 @@ public:
     explicit WantedSong(const Track& track)
         : m_key(songKey(track.title, track.artist))
         , m_name(m_key.name.isEmpty() ? comparableText(track.title) : m_key.name)
-        , m_artist(withoutSpaces(mainArtist(track.artist)))
+        , m_artist(withoutSpaces(firstCreditedArtist(track.artist)))
         , m_titleWords(wordsOf(track.title))
         , m_artistWords(wordsOf(track.artist))
         , m_seconds(track.durationSeconds)
