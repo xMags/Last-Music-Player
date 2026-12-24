@@ -45,27 +45,97 @@
     </message>
 </context>
 <context>
+    <name>AddAddonCard</name>
+    <message>
+        <source>Add a playback addon</source>
+        <translation>प्लेबैक ऐड-ऑन जोड़ें</translation>
+    </message>
+    <message>
+        <source>Add another</source>
+        <translation>एक और जोड़ें</translation>
+    </message>
+    <message>
+        <source>Run your own and add its address here. It plays the songs you find.</source>
+        <translation>अपना ऐड-ऑन चलाएं और उसका पता यहां जोड़ें। यह आपके खोजे हुए गाने चलाता है।</translation>
+    </message>
+    <message>
+        <source>Asked when the others don&apos;t have a song.</source>
+        <translation>जब बाकी ऐड-ऑन के पास गाना न हो, तब इससे पूछा जाता है।</translation>
+    </message>
+</context>
+<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
         <translation>प्लेबैक ऐड-ऑन जोड़ें</translation>
     </message>
     <message>
-        <source>Songs you find play through it. Only add an addon you run yourself or trust.</source>
-        <translation>आपके खोजे हुए गाने इसी से चलते हैं। सिर्फ़ वही ऐड-ऑन जोड़ें जिसे आप खुद चलाते हैं या जिस पर आपको भरोसा है।</translation>
+        <source>Change key</source>
+        <translation>कुंजी बदलें</translation>
+    </message>
+    <message>
+        <source>It plays the songs you find.</source>
+        <translation>यह आपके खोजे हुए गाने चलाता है।</translation>
     </message>
     <message>
         <source>Address</source>
         <translation>पता</translation>
     </message>
     <message>
+        <source>You&apos;ll find it in your addon, next to its key.</source>
+        <translation>यह आपको आपके ऐड-ऑन में उसकी कुंजी के पास मिलेगा।</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>जारी रखें</translation>
+    </message>
+    <message>
+        <source>Plays the songs you find</source>
+        <translation>आपके खोजे हुए गाने चलाता है</translation>
+    </message>
+    <message>
+        <source>Adds its own rows to Home</source>
+        <translation>होम में अपनी पंक्तियां जोड़ता है</translation>
+    </message>
+    <message>
         <source>Key</source>
         <translation>कुंजी</translation>
     </message>
     <message>
-        <source>Add</source>
-        <translation>जोड़ें</translation>
+        <source>Only add an addon you run yourself or trust.</source>
+        <translation>सिर्फ़ वही ऐड-ऑन जोड़ें जिसे आप खुद चलाते हैं या जिस पर आपको भरोसा है।</translation>
     </message>
+    <message>
+        <source>Back</source>
+        <translation>वापस</translation>
+    </message>
+    <message>
+        <source>Save key</source>
+        <translation>कुंजी सेव करें</translation>
+    </message>
+    <message>
+        <source>Add addon</source>
+        <translation>ऐड-ऑन जोड़ें</translation>
+    </message>
+    <message>
+        <source>%1 is ready</source>
+        <translation>%1 तैयार है</translation>
+    </message>
+    <message>
+        <source>Press play on any song.</source>
+        <translation>कोई भी गाना चलाएं।</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>हो गया</translation>
+    </message>
+</context>
+<context>
+    <name>AddonButton</name>
     <message>
         <source>Checking…</source>
         <translation>जांच हो रही है…</translation>
@@ -74,12 +144,51 @@
 <context>
     <name>AddonCard</name>
     <message>
-        <source>Move %1 up</source>
-        <translation>%1 को ऊपर ले जाएं</translation>
+        <source>Plays songs</source>
+        <translation>गाने चलाता है</translation>
     </message>
     <message>
-        <source>Remove %1</source>
-        <translation>%1 को हटाएं</translation>
+        <source>Home rows</source>
+        <translation>होम की पंक्तियां</translation>
+    </message>
+    <message>
+        <source>Asked first</source>
+        <translation>पहले इससे पूछा जाता है</translation>
+    </message>
+    <message>
+        <source>Change key</source>
+        <translation>कुंजी बदलें</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>फिर से कोशिश करें</translation>
+    </message>
+    <message>
+        <source>More for %1</source>
+        <translation>%1 के और विकल्प</translation>
+    </message>
+</context>
+<context>
+    <name>AddonStatusLine</name>
+    <message>
+        <source>Off</source>
+        <translation>बंद</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>जांच हो रही है…</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>तैयार</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be reached</source>
+        <translation>संपर्क नहीं हो पा रहा</translation>
+    </message>
+    <message>
+        <source>Wrong key</source>
+        <translation>गलत कुंजी</translation>
     </message>
 </context>
 <context>
@@ -89,20 +198,20 @@
         <translation>ऐड-ऑन</translation>
     </message>
     <message>
-        <source>Add a playback addon</source>
-        <translation>प्लेबैक ऐड-ऑन जोड़ें</translation>
+        <source>Playback</source>
+        <translation>प्लेबैक</translation>
     </message>
     <message>
-        <source>Melometa</source>
-        <translation>Melometa</translation>
+        <source>Move up</source>
+        <translation>ऊपर ले जाएं</translation>
     </message>
     <message>
-        <source>Search and browse music from around the world</source>
-        <translation>दुनिया भर का म्यूज़िक खोजें और ब्राउज़ करें</translation>
+        <source>Move down</source>
+        <translation>नीचे ले जाएं</translation>
     </message>
     <message>
-        <source>Plays songs · %1</source>
-        <translation>गाने चलाता है · %1</translation>
+        <source>Change key</source>
+        <translation>कुंजी बदलें</translation>
     </message>
     <message>
         <source>Remove %1?</source>
@@ -313,6 +422,10 @@
     <message>
         <source>Grid</source>
         <translation>ग्रिड</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>इससे क्रम में लगाएं</translation>
     </message>
 </context>
 <context>
@@ -632,6 +745,10 @@
     <message>
         <source>Compact</source>
         <translation>कॉम्पैक्ट</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>इससे क्रम में लगाएं</translation>
     </message>
     <message>
         <source>%1 selected</source>
@@ -1899,6 +2016,10 @@
 <context>
     <name>FullscreenBody</name>
     <message>
+        <source>Seek</source>
+        <translation>गाने की जगह</translation>
+    </message>
+    <message>
         <source>Remove from Liked Songs</source>
         <translation>लाइक किए गानों से हटाएं</translation>
     </message>
@@ -1915,12 +2036,28 @@
         <translation>पिछला</translation>
     </message>
     <message>
+        <source>Pause</source>
+        <translation>पॉज़ करें</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>चलाएं</translation>
+    </message>
+    <message>
         <source>Next</source>
         <translation>अगला</translation>
     </message>
     <message>
-        <source>Repeat</source>
-        <translation>रिपीट करें</translation>
+        <source>Repeat one</source>
+        <translation>एक गाना रिपीट करें</translation>
+    </message>
+    <message>
+        <source>Repeat all</source>
+        <translation>सभी रिपीट करें</translation>
+    </message>
+    <message>
+        <source>Repeat off</source>
+        <translation>रिपीट बंद</translation>
     </message>
     <message>
         <source>Share this song</source>
@@ -2410,6 +2547,10 @@
         <translation>ग्रिड</translation>
     </message>
     <message>
+        <source>Sort by</source>
+        <translation>इससे क्रम में लगाएं</translation>
+    </message>
+    <message>
         <source>Loading more artists...</source>
         <translation>और आर्टिस्ट लोड हो रहे हैं...</translation>
     </message>
@@ -2546,6 +2687,37 @@
     <message>
         <source>Because you like %1</source>
         <translation>क्योंकि आपको %1 पसंद है</translation>
+    </message>
+</context>
+<context>
+    <name>MelometaCard</name>
+    <message>
+        <source>Melometa</source>
+        <translation>Melometa</translation>
+    </message>
+    <message>
+        <source>Built in</source>
+        <translation>ऐप में पहले से मौजूद</translation>
+    </message>
+    <message>
+        <source>Search and browse music from around the world.</source>
+        <translation>दुनिया भर का म्यूज़िक खोजें और ब्राउज़ करें।</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>खोजें</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>होम</translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation>लिरिक्स</translation>
+    </message>
+    <message>
+        <source>Covers</source>
+        <translation>कवर</translation>
     </message>
 </context>
 <context>
@@ -2893,6 +3065,10 @@
         <source>Mute</source>
         <translation>म्यूट करें</translation>
     </message>
+    <message>
+        <source>Volume</source>
+        <translation>वॉल्यूम</translation>
+    </message>
 </context>
 <context>
     <name>PlayerTrackBlock</name>
@@ -2950,6 +3126,10 @@
     <message>
         <source>Repeat off</source>
         <translation>रिपीट बंद</translation>
+    </message>
+    <message>
+        <source>Seek</source>
+        <translation>गाने की जगह</translation>
     </message>
 </context>
 <context>
@@ -4666,6 +4846,10 @@
         <translation>तस्वीरों का कैश</translation>
     </message>
     <message>
+        <source>the music lists</source>
+        <translation>म्यूज़िक की सूचियां</translation>
+    </message>
+    <message>
         <source>the settings</source>
         <translation>सेटिंग</translation>
     </message>
@@ -5014,23 +5198,7 @@
     </message>
 </context>
 <context>
-    <name>lmp::ui::AddonsViewModel</name>
-    <message>
-        <source>Paused while Offline is in use</source>
-        <translation>रुका है, क्योंकि ऑफ़लाइन इस्तेमाल में है</translation>
-    </message>
-    <message>
-        <source>Paused while your account is in use</source>
-        <translation>रुका है, क्योंकि आपका अकाउंट इस्तेमाल में है</translation>
-    </message>
-    <message>
-        <source>Paused while your API key is in use</source>
-        <translation>रुका है, क्योंकि आपकी API कुंजी इस्तेमाल में है</translation>
-    </message>
-    <message>
-        <source>The addon could not be removed. Try again.</source>
-        <translation>ऐड-ऑन नहीं हटाया जा सका। फिर से कोशिश करें।</translation>
-    </message>
+    <name>lmp::ui::AddAddonViewModel</name>
     <message>
         <source>Enter the addon&apos;s address. Outside your home network it must start with https://.</source>
         <translation>ऐड-ऑन का पता डालें। आपके घर के नेटवर्क के बाहर का पता https:// से शुरू होना चाहिए।</translation>
@@ -5062,6 +5230,37 @@
     <message>
         <source>The addon could not be saved. Try again.</source>
         <translation>ऐड-ऑन सेव नहीं हो सका। फिर से कोशिश करें।</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::AddonsViewModel</name>
+    <message>
+        <source>Paused while Offline is in use</source>
+        <translation>रुका है, क्योंकि ऑफ़लाइन इस्तेमाल में है</translation>
+    </message>
+    <message>
+        <source>Paused while you&apos;re signed in</source>
+        <translation>रुका है, क्योंकि आप साइन इन हैं</translation>
+    </message>
+    <message>
+        <source>Paused while your API key is in use</source>
+        <translation>रुका है, क्योंकि आपकी API कुंजी इस्तेमाल में है</translation>
+    </message>
+    <message>
+        <source>Only the music on this PC plays. Addons come back when you turn Offline off in Settings.</source>
+        <translation>सिर्फ़ इस PC का म्यूज़िक चलता है। सेटिंग में ऑफ़लाइन बंद करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
+    </message>
+    <message>
+        <source>Your account finds and plays the music. Addons come back when you sign out.</source>
+        <translation>आपका अकाउंट म्यूज़िक खोजता और चलाता है। साइन आउट करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
+    </message>
+    <message>
+        <source>Your API key finds and plays the music. Addons come back when you turn it off in Settings.</source>
+        <translation>आपकी API कुंजी म्यूज़िक खोजती और चलाती है। सेटिंग में इसे बंद करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
+    </message>
+    <message>
+        <source>The addon could not be removed. Try again.</source>
+        <translation>ऐड-ऑन नहीं हटाया जा सका। फिर से कोशिश करें।</translation>
     </message>
 </context>
 <context>
@@ -6452,6 +6651,18 @@
 <context>
     <name>lmp::ui::PlaybackNoticeToasts</name>
     <message>
+        <source>The key of your playback addon is missing. Add the addon again.</source>
+        <translation>आपके प्लेबैक ऐड-ऑन की कुंजी नहीं मिली। ऐड-ऑन फिर से जोड़ें।</translation>
+    </message>
+    <message>
+        <source>Your playback addon doesn&apos;t accept its key any more. Add the addon again with a new key.</source>
+        <translation>आपका प्लेबैक ऐड-ऑन अब अपनी कुंजी स्वीकार नहीं करता। नई कुंजी के साथ ऐड-ऑन फिर से जोड़ें।</translation>
+    </message>
+    <message>
+        <source>Your playback addon didn&apos;t answer. Check that it is running.</source>
+        <translation>आपके प्लेबैक ऐड-ऑन ने जवाब नहीं दिया। देखें कि वह चालू है या नहीं।</translation>
+    </message>
+    <message>
         <source>Select a remote integration to play this track.</source>
         <translation>यह गाना चलाने के लिए कोई ऑनलाइन सोर्स चुनें।</translation>
     </message>
@@ -6481,6 +6692,10 @@
     <message>
         <source>Search for something</source>
         <translation>कुछ खोजें</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%2 में से %1</translation>
     </message>
 </context>
 <context>
