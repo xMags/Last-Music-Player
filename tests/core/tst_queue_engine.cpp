@@ -323,6 +323,11 @@ void QueueEngineTest::localFilesUseTheirPathAsIdentity()
     const Track noPath = localFile(QString());
     QCOMPARE(lmp::core::queueTrackIdentity(first), QStringLiteral("local|D:\\Music\\one.flac"));
     QCOMPARE(lmp::core::queueTrackIdentity(noPath), QString());
+    lmp::core::Track found;
+    found.sourceKind = QStringLiteral("remote");
+    QCOMPARE(lmp::core::queueTrackIdentity(found), QString());
+    found.sourceUrl = QStringLiteral("https://example.test/recording/1");
+    QCOMPARE(lmp::core::queueTrackIdentity(found), QStringLiteral("remote|https://example.test/recording/1"));
     // A local path and a server id with the same text are different songs.
     const Track remoteTwin = track(first.filePath);
     QVERIFY(lmp::core::queueTrackIdentity(remoteTwin) != lmp::core::queueTrackIdentity(first));
