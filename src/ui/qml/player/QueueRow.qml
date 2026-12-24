@@ -69,7 +69,7 @@ Item {
     transform: Translate {
         id: shift
 
-        x: row.dismissing ? -row.width : row.swipe
+        x: !row.dismissing ? row.swipe : Direction.mirrored ? row.width : -row.width
         y: row.carried
 
         Behavior on x {
@@ -88,7 +88,7 @@ Item {
         onTriggered: row.dismissing = false
     }
 
-    Keys.onMenuPressed: row.menuRequested(Qt.point(12, row.height - 8), true)
+    Keys.onMenuPressed: row.menuRequested(Qt.point(Direction.place(12, 0, row.width), row.height - 8), true)
     Keys.onReturnPressed: row.activated()
     Keys.onEnterPressed: row.activated()
     Keys.onSpacePressed: row.activated()
@@ -96,7 +96,7 @@ Item {
     Shortcut {
         sequence: "Shift+F10"
         enabled: row.activeFocus && row.showMore
-        onActivated: row.menuRequested(Qt.point(12, row.height - 8), true)
+        onActivated: row.menuRequested(Qt.point(Direction.place(12, 0, row.width), row.height - 8), true)
     }
 
     HoverHandler {
@@ -113,8 +113,8 @@ Item {
     // The strip the row uncovers as it moves left: just right of the row,
     // so it fills exactly the gap the row leaves.
     Rectangle {
-        x: row.width
-        width: Math.max(0, -shift.x)
+        x: Direction.place(row.width, width, row.width)
+        width: Math.max(0, Direction.mirrored ? shift.x : -shift.x)
         height: row.height
         visible: width > 0
         radius: Theme.radiusMd
@@ -206,7 +206,7 @@ Item {
 
             AppText {
                 width: parent.width
-                text: row.artistLine
+                text: Direction.parts(row.artistLine)
                 font: Theme.trackArtist
                 lineHeight: Theme.lineHeightTrackArtist
                 lineHeightMode: Text.FixedHeight
@@ -236,7 +236,7 @@ Item {
             hoverEnabled: true
             focusPolicy: Qt.StrongFocus
             Accessible.name: qsTr("More options for %1").arg(row.title)
-            onClicked: row.menuRequested(more.mapToItem(row, more.width, more.height), more.visualFocus)
+            onClicked: row.menuRequested(more.mapToItem(row, Direction.place(more.width, 0, more.width), more.height), more.visualFocus)
 
             background: Rectangle {
                 radius: more.width / 2

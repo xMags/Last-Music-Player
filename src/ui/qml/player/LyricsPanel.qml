@@ -123,6 +123,7 @@ Item {
 
                     required property real modelData
 
+                    anchors.left: parent.left
                     width: body.width * bar.modelData
                     height: panel.fullscreen ? 16 : 13
                     radius: height / 2
@@ -299,7 +300,7 @@ Item {
                     : line.next ? (panel.fullscreen ? Qt.rgba(1, 1, 1, 0.58) : Theme.mixSrgb(Theme.fg, "transparent", 0.62))
                                 : panel.lineColor
                 // motion.css 295-304: the sung line grows 4.5% from its start.
-                transformOrigin: Item.Left
+                transformOrigin: Direction.mirrored ? Item.Right : Item.Left
                 scale: line.active && !Motion.reduced ? 1.045 : 1
                 // Enlarged from its outlines: the system's letter bitmaps
                 // smear when they are stretched.

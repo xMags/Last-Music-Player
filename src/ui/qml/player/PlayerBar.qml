@@ -18,6 +18,8 @@ GlassSurface {
     readonly property real inner: width - 2 * 24 - 2 * 20
     readonly property real sideWidth: narrow ? 230 : 300
     readonly property real leftWidth: narrow ? Math.max(180, (inner - 230) / 2.5) : 300
+    // Where the middle column starts, from the edge the song stands at.
+    readonly property real centreStart: 24 + leftWidth + 20
 
     // border-top: 1px solid divider
     Rectangle {
@@ -29,7 +31,7 @@ GlassSurface {
     PlayerTrackBlock {
         id: track
 
-        x: 24
+        x: Direction.place(24, width, bar.width)
         width: bar.leftWidth
         anchors.verticalCenter: parent.verticalCenter
         idle: bar.idle
@@ -38,7 +40,9 @@ GlassSurface {
     PlayerTransport {
         id: transport
 
-        x: track.x + track.width + 20 + (centreWidth - width) / 2
+        readonly property real startX: bar.centreStart + (centreWidth - width) / 2
+
+        x: Direction.place(startX, width, bar.width)
         width: Math.min(500, centreWidth)
         anchors.verticalCenter: parent.verticalCenter
         idle: bar.idle
@@ -51,9 +55,9 @@ GlassSurface {
     QualityBadge {
         id: qualityBadge
 
-        readonly property bool fits: x + implicitWidth <= transport.x - 12
+        readonly property bool fits: bar.centreStart + implicitWidth <= transport.startX - 12
 
-        x: track.x + track.width + 20
+        x: Direction.place(bar.centreStart, width, bar.width)
         anchors.verticalCenter: parent.verticalCenter
         text: !bar.idle && fits ? App.playerBar.quality : ""
         detail: App.playerBar.qualityDetail
@@ -62,7 +66,7 @@ GlassSurface {
 
     // .pb-right: gap 8px, aligned to the end.
     RowLayout {
-        x: bar.width - 24 - bar.sideWidth
+        x: Direction.place(bar.width - 24 - bar.sideWidth, width, bar.width)
         width: bar.sideWidth
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
