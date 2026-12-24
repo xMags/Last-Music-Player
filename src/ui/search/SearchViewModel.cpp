@@ -432,6 +432,8 @@ void SearchViewModel::showFound(const QString& query, const core::catalog::Searc
                          .title = item.title,
                          .subtitle = item.subtitle,
                          .artworkUrl = CoverSource::forTrack(cover).displayUrl(),
+                         // As the top result names it, so both draw the same placeholder.
+                         .artworkId = core::catalog::resourceTypeName(item.type) + QLatin1Char(':') + item.title,
                          // .catalog-card.artist .art is round.
                          .round = group == QLatin1StringView("artists")});
         }

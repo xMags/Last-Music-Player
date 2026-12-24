@@ -52,6 +52,9 @@ struct ImportedCollection {
 [[nodiscard]] std::optional<ImportedCollection> parseImportedCollection(const QByteArray& payload,
                                                                         const QString& link);
 
+// The library key of the album imported from this address.
+[[nodiscard]] QString importedAlbumKey(const QString& provider, const QString& sourceUrl);
+
 // Where an import landed.
 struct ImportOutcome {
     // "album-collection" or "playlist", as the library's pages name them.

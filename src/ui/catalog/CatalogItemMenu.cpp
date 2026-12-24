@@ -92,17 +92,9 @@ void CatalogItemMenu::trigger(const QString& itemId)
     }
     withTracks([this, itemId, item](const QList<core::Track>& tracks) {
         if (itemId == QLatin1StringView("play")) {
-            for (const core::Track& track : tracks) {
-                if (m_actions.canPlay(track)) {
-                    m_actions.play(track, tracks);
-                    break;
-                }
-            }
+            m_actions.playList(tracks);
         } else if (itemId == QLatin1StringView("next")) {
-            // Each goes right after the current song, so the list goes in backwards.
-            for (auto it = tracks.crbegin(); it != tracks.crend(); ++it) {
-                m_actions.playNext(*it);
-            }
+            m_actions.playAllNext(tracks);
         } else if (itemId == QLatin1StringView("queue")) {
             m_actions.addAllToQueue(tracks);
         } else if (itemId == QLatin1StringView("shuffle")) {

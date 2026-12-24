@@ -136,6 +136,10 @@ struct Credit {
                                .artistId = common.artistId,
                                .artistName = common.artistName,
                                .coverUrl = common.coverUrl});
+    // Every edition of an album is one album to the listener's library.
+    if (group) {
+        detail.item.sourceUrl = releaseGroupUrl(group->id);
+    }
     detail.item.releaseKind = releaseKindOf(groupObject);
     detail.item.releaseDate =
         group && !group->firstReleaseDate.isEmpty() ? group->firstReleaseDate : values::text(release, "date");

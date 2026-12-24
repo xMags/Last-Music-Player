@@ -6,6 +6,7 @@
 
 #include "core/account/AccountLibraryEditor.h"
 
+#include <algorithm>
 #include <optional>
 
 #include "core/db/CollectionRepository.h"
@@ -44,6 +45,19 @@ bool TrackActions::canPlay(const Track& track) const
         return false;
     }
     return !track.isRemote() || m_mode.capabilities().streamRemoteSongs;
+}
+
+bool TrackActions::needsPlaybackSource(const Track& track) const
+{
+    return track.isRemote() && !track.unavailable && !canPlay(track) && m_mode.capabilities().offerPlaybackSource;
+}
+
+void TrackActions::reportUnplayable(const QList<Track>& tracks)
+{
+    const auto needsSource = [this](const Track& track) { return needsPlaybackSource(track); };
+    if (std::any_of(tracks.cbegin(), tracks.cend(), needsSource)) {
+        emit playbackSourceNeeded();
+    }
 }
 
 bool TrackActions::canStartMix(const Track& track) const
@@ -114,6 +128,7 @@ bool TrackActions::canKeep(const Track& track) const
 bool TrackActions::play(const Track& track, const QList<Track>& context)
 {
     if (!canPlay(track)) {
+        reportUnplayable({track});
         return false;
     }
     if (context.isEmpty()) {
@@ -127,6 +142,7 @@ bool TrackActions::play(const Track& track, const QList<Track>& context)
 bool TrackActions::playNext(const Track& track)
 {
     if (!canPlay(track)) {
+        reportUnplayable({track});
         return false;
     }
     m_player.playNext({track});
@@ -137,6 +153,7 @@ bool TrackActions::playNext(const Track& track)
 bool TrackActions::addToQueue(const Track& track)
 {
     if (!canPlay(track)) {
+        reportUnplayable({track});
         return false;
     }
     m_player.addToQueue({track});
@@ -156,10 +173,35 @@ QList<Track> TrackActions::playable(const QList<Track>& tracks) const
     return list;
 }
 
+bool TrackActions::playList(const QList<Track>& tracks)
+{
+    const auto first = std::find_if(tracks.cbegin(), tracks.cend(), [this](const Track& track) { return canPlay(track); });
+    if (first == tracks.cend()) {
+        reportUnplayable(tracks);
+        return false;
+    }
+    return play(*first, tracks);
+}
+
+bool TrackActions::playAllNext(const QList<Track>& tracks)
+{
+    const QList<Track> list = playable(tracks);
+    if (list.isEmpty()) {
+        reportUnplayable(tracks);
+        return false;
+    }
+    // Each goes right after the current song, so the list goes in backwards.
+    for (auto it = list.crbegin(); it != list.crend(); ++it) {
+        playNext(*it);
+    }
+    return true;
+}
+
 bool TrackActions::shufflePlay(const QList<Track>& tracks)
 {
     const QList<Track> list = playable(tracks);
     if (list.isEmpty()) {
+        reportUnplayable(tracks);
         return false;
     }
     m_player.shuffleAndPlay(list);
@@ -170,6 +212,7 @@ bool TrackActions::addAllToQueue(const QList<Track>& tracks)
 {
     const QList<Track> list = playable(tracks);
     if (list.isEmpty()) {
+        reportUnplayable(tracks);
         return false;
     }
     m_player.addToQueue(list);

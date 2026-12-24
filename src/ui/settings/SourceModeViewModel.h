@@ -172,6 +172,8 @@ signals:
     void apiKeyStatusChanged();
     void signInErrorChanged();
     void signInRequested();
+    // A song was asked to play that this source only finds.
+    void playbackSourceNeeded();
     // The sign-in finished and Account mode is active.
     void signInFinished();
     void connected();

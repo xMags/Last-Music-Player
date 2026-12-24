@@ -447,12 +447,7 @@ QList<core::Track> CollectionViewModel::allTracks()
 void CollectionViewModel::play()
 {
     const QList<core::Track> tracks = allTracks();
-    for (const core::Track& track : tracks) {
-        if (m_actions.canPlay(track)) {
-            m_actions.play(track, tracks);
-            return;
-        }
-    }
+    m_actions.playList(tracks);
 }
 
 void CollectionViewModel::share()
@@ -492,13 +487,7 @@ void CollectionViewModel::shuffle()
 
 void CollectionViewModel::playNextAll()
 {
-    // Play next puts each song after the current one, so the list goes in
-    // backwards to keep its order.
-    QList<core::Track> tracks = allTracks();
-    std::reverse(tracks.begin(), tracks.end());
-    for (const core::Track& track : tracks) {
-        m_actions.playNext(track);
-    }
+    m_actions.playAllNext(allTracks());
 }
 
 void CollectionViewModel::addAllToQueue()

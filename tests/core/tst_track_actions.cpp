@@ -33,6 +33,7 @@ private slots:
     void playlistsAddRemoveAndCreate();
     void accountSongsWaitForAccountSync();
     void openingPagesIsReported();
+    void songsThatOnlyCanBeFoundAskForASource();
 
 private:
     [[nodiscard]] Track remoteSong() const;
@@ -174,6 +175,34 @@ void TrackActionsTest::openingPagesIsReported()
     m_actions->openArtist(m_player->song(QStringLiteral("One")));
     QCOMPARE(album.count(), 1);
     QCOMPARE(artist.count(), 1);
+}
+
+void TrackActionsTest::songsThatOnlyCanBeFoundAskForASource()
+{
+    QSignalSpy needed(m_actions.get(), &TrackActions::playbackSourceNeeded);
+    // Offline never offered these songs, so it stays quiet.
+    QVERIFY(!m_actions->play(remoteSong()));
+    QCOMPARE(needed.count(), 0);
+
+    QVERIFY(m_modes->modes.setMode(SourceMode::Melometa));
+    QVERIFY(m_actions->needsPlaybackSource(remoteSong()));
+    QVERIFY(!m_actions->play(remoteSong()));
+    QVERIFY(!m_actions->playNext(remoteSong()));
+    QVERIFY(!m_actions->addToQueue(remoteSong()));
+    QVERIFY(!m_actions->playList({remoteSong()}));
+    QVERIFY(!m_actions->playAllNext({remoteSong(), remoteSong()}));
+    QVERIFY(!m_actions->shufflePlay({remoteSong()}));
+    QVERIFY(!m_actions->addAllToQueue({remoteSong()}));
+    QCOMPARE(needed.count(), 7);
+
+    // A list with a song of this PC plays that song and asks nothing.
+    const Track local = m_player->song(QStringLiteral("One"));
+    QVERIFY(!m_actions->needsPlaybackSource(local));
+    QVERIFY(m_actions->playList({remoteSong(), local}));
+    settle();
+    QCOMPARE(lastOpenedTitle(m_player->audio), QStringLiteral("One"));
+    QVERIFY(m_actions->playAllNext({remoteSong(), local}));
+    QCOMPARE(needed.count(), 7);
 }
 
 void TrackActionsTest::aRefusedShareSaysWhy()

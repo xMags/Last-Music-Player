@@ -257,6 +257,9 @@ Item {
     // New, rename and delete for playlists and albums (App.collections).
     CollectionDialogs {}
 
+    // Asks for a playback source when Melometa is asked to play a song.
+    PlaybackSourceDialog {}
+
     // The one-time history import question after signing in.
     HistoryImportDialog {}
 

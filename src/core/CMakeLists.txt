@@ -258,6 +258,8 @@ qt_add_library(lmp_core STATIC
     library/HomeMixService.h
     library/LinkImportService.cpp
     library/LinkImportService.h
+    library/SavedAlbums.cpp
+    library/SavedAlbums.h
     library/LibraryScanner.cpp
     library/LibraryScanner.h
     library/LikedIndex.cpp

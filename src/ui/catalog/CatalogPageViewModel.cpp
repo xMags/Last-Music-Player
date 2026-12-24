@@ -5,8 +5,10 @@
 #include "core/catalog/CatalogService.h"
 #include "core/catalog/ChartArt.h"
 #include "core/catalog/CollectionSourceKey.h"
+#include "core/library/SavedAlbums.h"
 #include "core/library/TrackActions.h"
 #include "core/melometa/MelometaPages.h"
+#include "core/net/UserMessages.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/share/ShareController.h"
 #include "ui/images/ChartArtImageProvider.h"
@@ -66,6 +68,8 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     , m_providerPages(std::move(parts.providerPages))
     , m_providerAlbum(std::move(parts.providerAlbum))
     , m_melometa(parts.melometa)
+    , m_savedAlbums(parts.savedAlbums)
+    , m_savesHere(std::move(parts.savesHere))
     , m_download(std::move(parts.download))
     , m_singleSongs({.catalog = parts.catalog,
                      .providerAlbum =
@@ -664,12 +668,38 @@ bool CatalogPageViewModel::canSave() const
 
 bool CatalogPageViewModel::saved() const
 {
-    return canSave() && m_editor.savedCollectionKey(m_sourceUrl).has_value();
+    if (!canSave()) {
+        return false;
+    }
+    return savesHere() ? m_savedAlbums->isSaved(m_sourceUrl) : m_editor.savedCollectionKey(m_sourceUrl).has_value();
+}
+
+bool CatalogPageViewModel::savesHere() const
+{
+    return m_savedAlbums != nullptr && m_savesHere && m_savesHere();
+}
+
+void CatalogPageViewModel::toggleSaveHere()
+{
+    const core::Result<void> done = saved() ? m_savedAlbums->remove(m_sourceUrl)
+                                            : m_savedAlbums->save({.title = m_title,
+                                                                   .artist = m_byline,
+                                                                   .artworkUrl = m_shareArtwork,
+                                                                   .sourceUrl = m_sourceUrl,
+                                                                   .tracks = m_tracks.tracks()});
+    if (!done) {
+        emit saveFailed(core::net::userMessageOr(done.failure(), tr("Could not change your library.")));
+    }
+    emit changed();
 }
 
 void CatalogPageViewModel::toggleSave()
 {
     if (!canSave() || m_saving) {
+        return;
+    }
+    if (savesHere()) {
+        toggleSaveHere();
         return;
     }
     m_saving = true;
@@ -695,12 +725,7 @@ void CatalogPageViewModel::playRow(int row)
 
 void CatalogPageViewModel::play()
 {
-    for (const core::Track& track : m_tracks.tracks()) {
-        if (m_actions.canPlay(track)) {
-            m_actions.play(track, m_tracks.tracks());
-            return;
-        }
-    }
+    m_actions.playList(m_tracks.tracks());
 }
 
 void CatalogPageViewModel::shuffle()
@@ -712,9 +737,7 @@ void CatalogPageViewModel::playNextAll()
 {
     // Each goes right after the current song, so the list goes in backwards.
     const QList<core::Track>& tracks = m_tracks.tracks();
-    for (auto it = tracks.crbegin(); it != tracks.crend(); ++it) {
-        m_actions.playNext(*it);
-    }
+    m_actions.playAllNext(tracks);
 }
 
 void CatalogPageViewModel::addAllToQueue()

@@ -46,6 +46,7 @@
 #include "core/downloads/HttpDownloadFetcher.h"
 #include "core/library/LibraryScanner.h"
 #include "core/library/LinkImportService.h"
+#include "core/library/SavedAlbums.h"
 #include "core/lyrics/LyricsService.h"
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
@@ -367,6 +368,8 @@ private:
     core::AutoplayService m_autoplay;
     // Albums and playlists imported from a provider link.
     core::LinkImportService m_linkImport;
+    // Albums found through Melometa, saved in the library on this PC.
+    core::SavedAlbums m_savedAlbums;
     ui::LyricsViewModel m_lyrics;
     // The Offline page and the download controls.
     // The Offline page's artist photos, remembered on this PC.
