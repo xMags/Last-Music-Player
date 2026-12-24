@@ -275,6 +275,8 @@ qt_add_qml_module(lmp_ui
         catalog/CatalogRoutes.cpp
         catalog/CatalogRoutes.h
         catalog/CatalogCardModel.h
+        home/AddonHome.cpp
+        home/AddonHome.h
         home/CountryCardModel.cpp
         home/CountryCardModel.h
         home/HomeCatalogFeed.cpp

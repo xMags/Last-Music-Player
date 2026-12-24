@@ -64,6 +64,7 @@
 #include "core/playback/StreamCache.h"
 #include "core/playback/PlayerAutoplayQueue.h"
 #include "core/addon/AddonClient.h"
+#include "core/addon/AddonHomeRows.h"
 #include "core/addon/AddonList.h"
 #include "core/addon/AddonTrackSourceResolver.h"
 #include "core/playback/PlaybackSourceRouter.h"
@@ -300,6 +301,7 @@ private:
     core::PlaybackStatePersistence m_persistence;
     core::ProviderStreamPrefetcher m_prefetcher;
     core::addon::AddonSongPreparer m_addonPreparer;
+    core::addon::AddonHomeRows m_addonHomeRows;
     core::MediaControlsBridge m_mediaBridge;
     // Pictures on disk between runs; before the service that posts to it.
     core::remote::ArtworkDiskCache m_pictureDisk;

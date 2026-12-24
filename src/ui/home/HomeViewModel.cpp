@@ -26,6 +26,7 @@
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
+#include "ui/home/AddonHome.h"
 #include "ui/home/WorldHome.h"
 #include "ui/player/CoverSource.h"
 #include "ui/tracks/TrackMenuController.h"
@@ -93,6 +94,15 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
             }
             m_refreshSoon.start();
         });
+    }
+    if (parts.addonRows != nullptr && m_mode != nullptr) {
+        m_addonHome = new AddonHome(*parts.addonRows, m_actions, ShelfLength, this);
+        connect(m_addonHome, &AddonHome::changed, this, [this]() {
+            followPlayer();
+            readSections();
+            emit contentChanged();
+        });
+        connect(m_mode, &core::mode::ModeService::changed, &m_refreshSoon, qOverload<>(&QTimer::start));
     }
     connect(&m_mixService, &core::HomeMixService::mixesChanged, this, &HomeViewModel::readMixes);
     m_refreshSoon.setSingleShot(true);
@@ -194,6 +204,9 @@ void HomeViewModel::refresh()
     }
     if (worldHome()) {
         m_world->load(favouriteArtists());
+    }
+    if (m_addonHome != nullptr) {
+        m_addonHome->load();
     }
     readQuickTiles();
     followPlayer();
@@ -345,7 +358,22 @@ QList<TrackListModel*> HomeViewModel::songShelves()
     if (m_world != nullptr) {
         shelves.append(m_world->topSongs());
     }
+    if (m_addonHome != nullptr) {
+        shelves.append(m_addonHome->shelves());
+    }
     return shelves;
+}
+
+TrackListModel* HomeViewModel::addonSongs(const QString& key)
+{
+    return m_addonHome != nullptr ? m_addonHome->songs(key) : nullptr;
+}
+
+bool HomeViewModel::empty() const
+{
+    // Music from elsewhere fills Home without a library.
+    const bool filled = worldHome() || (m_addonHome != nullptr && !m_addonHome->shelves().isEmpty());
+    return m_empty && !(filled && m_sections.count() > 0);
 }
 
 bool HomeViewModel::catalogLoading() const
@@ -556,9 +584,13 @@ void HomeViewModel::readSections()
     }
     QList<Section> sections;
     const QString local = QStringLiteral("local");
-    const QList<Section> world = worldHome() ? m_world->sections() : QList<Section>();
+    // The addons' rows come before the world's: they hold the user's own music.
+    QList<Section> online = m_addonHome != nullptr ? m_addonHome->sections() : QList<Section>();
+    if (worldHome()) {
+        online.append(m_world->sections());
+    }
     if (m_empty) {
-        m_sections.setSections(world);
+        m_sections.setSections(online);
         return;
     }
     if (m_hero || m_quickTiles.count() > 0) {
@@ -576,7 +608,7 @@ void HomeViewModel::readSections()
             {.key = QStringLiteral("listenAgain"), .title = tr("Listen Again"), .tier = tier, .capability = local,
              .kind = QStringLiteral("songs"), .link = true});
     }
-    sections.append(world);
+    sections.append(online);
     // From your library.
     tier = tr("From your library");
     if (m_mostPlayed.count() >= MostPlayedMinimum) {
@@ -625,7 +657,7 @@ TrackListModel* HomeViewModel::shelfNamed(const QString& shelf)
     if (shelf == core::melometa::DailyLists::TopSongs) {
         return worldSongs();
     }
-    return nullptr;
+    return addonSongs(shelf);
 }
 
 void HomeViewModel::playHero()
@@ -730,7 +762,7 @@ void HomeViewModel::seeAll(const QString& shelf)
                                                                                                : QStringLiteral("explore")}}));
     } else if (shelf == WorldHome::Countries) {
         m_navigator.push(Route(Route::Kind::AroundTheWorld));
-    } else if (m_feed != nullptr || m_world != nullptr) {
+    } else if (m_feed != nullptr || m_world != nullptr || m_addonHome != nullptr) {
         m_navigator.push(catalog_routes::routeForShelf(shelf));
     }
 }

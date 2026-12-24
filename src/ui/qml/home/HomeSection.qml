@@ -26,7 +26,8 @@ Column {
     readonly property TrackListModel shelfModel: key === "listenAgain" ? App.home.listenAgain
         : key === "mostPlayed" ? App.home.mostPlayed
         : key === "liked" ? App.home.liked
-        : App.home.recentlyAdded
+        : key === "recentlyAdded" ? App.home.recentlyAdded
+        : App.home.addonSongs(key)
 
     // This section's turn in the staged build (0 until it has one).
     property int ticket: 0

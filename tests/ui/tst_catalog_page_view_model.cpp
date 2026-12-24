@@ -14,6 +14,7 @@
 #include "../core/PlayerFixture.h"
 #include "core/account/AccountLibraryEditor.h"
 #include "core/account/MusicSyncService.h"
+#include "core/addon/AddonHomeRows.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/db/AccountOutboxRepository.h"
@@ -94,6 +95,7 @@ struct PageFixture {
         , collectionActions(collections, gate)
         , savedAlbums(importer, collections, collectionActions)
         , dailyLists(dailyFolder.filePath(QStringLiteral("daily.json")))
+        , addonRows({modes.addons, modes.addonClient, modes.modes, clock})
         , menu(actions)
         , page({.catalog = catalog,
                 .editor = editor,
@@ -109,7 +111,8 @@ struct PageFixture {
                     },
                 .savedAlbums = &savedAlbums,
                 .dailyLists = &dailyLists,
-                .melometaOn = [this] { return modes.modes.mode() == lmp::core::mode::SourceMode::Addons; }})
+                .melometaOn = [this] { return modes.modes.mode() == lmp::core::mode::SourceMode::Addons; },
+                .addonRows = &addonRows})
     {
     }
 
@@ -134,6 +137,7 @@ struct PageFixture {
     lmp::core::SavedAlbums savedAlbums;
     QTemporaryDir dailyFolder;
     lmp::core::melometa::DailyListsStore dailyLists;
+    lmp::core::addon::AddonHomeRows addonRows;
     lmp::ui::TrackMenuController menu;
     Navigator navigator;
     lmp::ui::CatalogPageViewModel page;
@@ -152,6 +156,7 @@ private slots:
     void aSingleSaysSoAboveItsTitle();
     void melometaSavesAlbumsOnThisPc();
     void melometasDailyListsOpenInFull();
+    void anAddonsRowOpensInFull();
 };
 
 void CatalogPageViewModelTest::aSingleSaysSoAboveItsTitle()
@@ -228,6 +233,35 @@ void CatalogPageViewModelTest::melometasDailyListsOpenInFull()
     // A list that left with a newer file.
     fixture.navigator.push(lmp::ui::catalog_routes::routeForShelf(QStringLiteral("genre-polka")));
     QTRY_VERIFY(!fixture.page.error().isEmpty());
+}
+
+void CatalogPageViewModelTest::anAddonsRowOpensInFull()
+{
+    PageFixture fixture;
+    (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    FakeHttpTransport& network = fixture.modes.session.transport;
+    network.script(QStringLiteral("/manifest"), FakeHttpTransport::ok(
+        R"({"name":"Attic","contract":1,"capabilities":["match","stream","home"]})"));
+    network.script(QStringLiteral("/v1/match"), FakeHttpTransport::failed(lmp::core::FailureKind::InvalidResponse, 400));
+    network.script(QStringLiteral("/v1/home"), FakeHttpTransport::ok(
+        R"({"rows":[{"id":"new","title":"New here","songs":[{"id":"a","title":"Blue Sky","artists":["Example Artist"]}]}]})"));
+    QVERIFY(lmp::test::ModeServiceFixture::outcomeOf(
+                fixture.modes.addons.add(QStringLiteral("http://127.0.0.1:4680"), QStringLiteral("key"))).has_value());
+    QTRY_COMPARE(fixture.addonRows.rows().size(), 1);
+
+    const Route route = lmp::ui::catalog_routes::routeForShelf(fixture.addonRows.rows().first().key);
+    fixture.navigator.push(route);
+    QVERIFY(!fixture.page.loading());
+    QCOMPARE(fixture.page.title(), QStringLiteral("New here"));
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("ATTIC"));
+    QCOMPARE(fixture.page.tracks()->count(), 1);
+
+    // Its addon is gone.
+    fixture.navigator.back();
+    QVERIFY(fixture.modes.addons.removeAll());
+    fixture.navigator.push(route);
+    QVERIFY(!fixture.page.error().isEmpty());
 }
 
 void CatalogPageViewModelTest::anotherAlbumShowsNoCoverWhileItLoads()
