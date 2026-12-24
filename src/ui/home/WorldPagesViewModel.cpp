@@ -26,6 +26,7 @@ WorldPagesViewModel::WorldPagesViewModel(const Parts& parts, QObject* parent)
     , m_player(parts.player)
     , m_trackMenu(parts.trackMenu)
     , m_navigator(parts.navigator)
+    , m_fetchCountry(parts.fetchCountry)
 {
     connect(&m_navigator, &Navigator::currentChanged, this, &WorldPagesViewModel::followNavigator);
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &WorldPagesViewModel::followPlayer);
@@ -35,6 +36,11 @@ WorldPagesViewModel::WorldPagesViewModel(const Parts& parts, QObject* parent)
 QString WorldPagesViewModel::countryName() const
 {
     return m_code == HomeCountry::Worldwide ? tr("Worldwide") : core::catalog::regionDisplayName(m_code);
+}
+
+void WorldPagesViewModel::refresh()
+{
+    followNavigator();
 }
 
 void WorldPagesViewModel::followNavigator()
@@ -87,16 +93,34 @@ void WorldPagesViewModel::readCountry(const QString& code)
         setError({});
     }
     const QString wanted = code == HomeCountry::Worldwide ? QString() : code;
-    m_lists.load(wanted).then(this, [this, wanted, request = m_request](const Lists& lists) {
+    QFuture<void> fetched = m_fetchCountry ? m_fetchCountry(wanted) : QtFuture::makeReadyVoidFuture();
+    if (fetched.isFinished()) {
+        showStoredCountry(wanted, Missing::IsAnError);
+        return;
+    }
+    // What is here already shows at once.
+    showStoredCountry(wanted, Missing::IsToCome);
+    fetched.then(this, [this, wanted, request = m_request]() {
+        if (request == m_request) {
+            showStoredCountry(wanted, Missing::IsAnError);
+        }
+    });
+}
+
+void WorldPagesViewModel::showStoredCountry(const QString& country, Missing missing)
+{
+    m_lists.load(country).then(this, [this, country, missing, request = m_request](const Lists& lists) {
         if (request != m_request) {
             return;
         }
         // A country whose file is missing is answered with the world's lists.
-        const bool found = lists && lists.value().country == wanted;
+        const bool found = lists && lists.value().country == country;
         if (found) {
             showCountry(lists.value());
         }
-        setError(found ? QString() : tr("This country's music is not available right now."));
+        if (found || missing == Missing::IsAnError) {
+            setError(found ? QString() : tr("This country's music is not available right now."));
+        }
     });
 }
 
