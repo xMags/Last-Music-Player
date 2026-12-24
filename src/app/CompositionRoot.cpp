@@ -464,6 +464,7 @@ CompositionRoot::CompositionRoot()
                     .gate = m_userDataGate,
                     .accountEditor = &m_accountEditor,
                     .toAccount = [this]() { return m_mode.capabilities().editServerPlaylists; }})
+    , m_savedAlbums(m_linkImport, m_collections, m_collectionActions)
     , m_lyrics(m_player, m_lyricsService,
                [this](const core::Track& track) {
                    const QString file = m_resolver.localFile(track);
@@ -575,7 +576,9 @@ CompositionRoot::CompositionRoot()
                          [this](const core::account::LibraryArtistIdentity& identity, const QString& artist) {
                              return providerAlbumDetail(identity, artist);
                          },
-                     .melometa = &m_melometa.pages()})
+                     .melometa = &m_melometa.pages(),
+                     .savedAlbums = &m_savedAlbums,
+                     .savesHere = [this]() { return m_mode.mode() == core::mode::SourceMode::Melometa; }})
     , m_collectionEditor(m_collectionActions, m_navigator, m_toasts)
     , m_catalogItemMenu({.catalog = m_catalog,
                          .actions = m_trackActions,
@@ -768,6 +771,13 @@ CompositionRoot::CompositionRoot()
             break;
         }
     });
+    // An album deleted in the library is not saved on its page either.
+    QObject::connect(&m_collectionActions, &core::CollectionActions::albumsChanged, &m_catalogPage,
+                     &ui::CatalogPageViewModel::changed);
+    QObject::connect(&m_catalogPage, &ui::CatalogPageViewModel::saveFailed, &m_toasts,
+                     [this](const QString& message) { (void)m_toasts.show(message, true); });
+    QObject::connect(&m_trackActions, &core::TrackActions::playbackSourceNeeded, &m_source,
+                     &ui::SourceModeViewModel::playbackSourceNeeded);
     m_collectionEditor.setLinkImporter(&m_linkImport);
     QObject::connect(&m_linkImport, &core::LinkImportService::imported, &m_collectionActions,
                      [this](const QString& kind) {
@@ -1145,6 +1155,16 @@ void CompositionRoot::showViewForReview(const QString& view)
         m_navigator.push(ui::Route(ui::Route::Kind::Charts, {{QStringLiteral("section"), QStringLiteral("explore")}}));
         return;
     }
+    if (view == QLatin1StringView("playback-source")) {
+        emit m_source.playbackSourceNeeded();
+        return;
+    }
+    // With --search: the first album found, saved once it has loaded.
+    if (view == QLatin1StringView("found-album-saved")) {
+        m_search.openCard(QStringLiteral("albums"), 0);
+        QTimer::singleShot(4000, &m_source, [this]() { m_catalogPage.toggleSave(); });
+        return;
+    }
     // With --search: the top result, or the first album found.
     if (view == QLatin1StringView("found-top")) {
         m_search.openTop();
@@ -1300,7 +1320,9 @@ void CompositionRoot::leaveOldSource()
     // this PC's files leaves any behind.
     const core::PlayerController::Removal removal =
         m_player.removeTracks([this](const core::Track& track) { return !m_resolver.canPlay(track); });
-    if (removal.stoppedCurrent) {
+    if (m_mode.mode() == core::mode::SourceMode::Melometa && (removal.stoppedCurrent || removal.removedFromQueue > 0)) {
+        m_toasts.show(QCoreApplication::translate("SourceSwitch", "Online songs left the queue. Melometa doesn't play them."));
+    } else if (removal.stoppedCurrent) {
         m_toasts.show(QCoreApplication::translate("SourceSwitch", "Playback stopped. Online songs can't play offline."));
     } else if (removal.removedFromQueue > 0) {
         m_toasts.show(QCoreApplication::translate(

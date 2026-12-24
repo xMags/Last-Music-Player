@@ -622,6 +622,10 @@ lmp_add_test(tst_api_key_mode
     SOURCES core/tst_api_key_mode.cpp core/ModeServiceFixture.h core/CatalogFixtures.h
     LIBS lmp_core)
 
+lmp_add_test(tst_saved_albums
+    SOURCES core/tst_saved_albums.cpp core/ModeServiceFixture.h core/CatalogFixtures.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_download_manager
     SOURCES core/tst_download_manager.cpp
     LIBS lmp_core)

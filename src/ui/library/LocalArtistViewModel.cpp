@@ -166,12 +166,7 @@ QString LocalArtistViewModel::info() const
 
 void LocalArtistViewModel::play()
 {
-    for (const core::Track& song : m_songs) {
-        if (m_actions.canPlay(song)) {
-            m_actions.play(song, m_songs);
-            return;
-        }
-    }
+    m_actions.playList(m_songs);
 }
 
 void LocalArtistViewModel::shuffle()

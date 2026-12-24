@@ -14,8 +14,11 @@ T.Popup {
     property string description: ""
     property string confirmLabel: qsTr("OK")
     property string cancelLabel: qsTr("Cancel")
+    // A second answer beside the confirm button; none when empty.
+    property string alternativeLabel: ""
 
     signal confirmed()
+    signal alternativeChosen()
 
     parent: T.Overlay.overlay
     anchors.centerIn: parent
@@ -114,6 +117,16 @@ T.Popup {
                     Layout.minimumWidth: 86
                     text: dialog.cancelLabel
                     onClicked: dialog.close()
+                }
+
+                AppButton {
+                    Layout.minimumWidth: 86
+                    visible: dialog.alternativeLabel !== ""
+                    text: dialog.alternativeLabel
+                    onClicked: {
+                        dialog.close()
+                        dialog.alternativeChosen()
+                    }
                 }
 
                 AppButton {

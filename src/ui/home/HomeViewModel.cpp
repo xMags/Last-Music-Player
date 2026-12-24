@@ -629,12 +629,7 @@ QList<core::Track> HomeViewModel::tracksOf(const QString& kind, const QString& k
 void HomeViewModel::playMix(int row)
 {
     const QList<core::Track> tracks = tracksOf(QStringLiteral("mix"), m_mixCards.idAt(row));
-    for (const core::Track& track : tracks) {
-        if (m_actions.canPlay(track)) {
-            m_actions.play(track, tracks);
-            return;
-        }
-    }
+    m_actions.playList(tracks);
 }
 
 void HomeViewModel::playQuickTile(int row)
@@ -644,12 +639,7 @@ void HomeViewModel::playQuickTile(int row)
     }
     const CollectionCardModel::Card tile = m_quickTiles.cardAt(row);
     const QList<core::Track> tracks = tracksOf(tile.kind, tile.key);
-    for (const core::Track& track : tracks) {
-        if (m_actions.canPlay(track)) {
-            m_actions.play(track, tracks);
-            return;
-        }
-    }
+    m_actions.playList(tracks);
 }
 
 void HomeViewModel::prepareMixMenu(int row)
@@ -719,19 +709,11 @@ void HomeViewModel::triggerCardMenu(const QString& itemId)
     if (itemId == QLatin1StringView("open")) {
         openCollection(m_menuKind, m_menuKey, m_menuTitle);
     } else if (itemId == QLatin1StringView("play")) {
-        for (const core::Track& track : tracks) {
-            if (m_actions.canPlay(track)) {
-                m_actions.play(track, tracks);
-                break;
-            }
-        }
+        m_actions.playList(tracks);
     } else if (itemId == QLatin1StringView("shuffle")) {
         m_actions.shufflePlay(tracks);
     } else if (itemId == QLatin1StringView("next")) {
-        // Each goes right after the current song, so the list goes in backwards.
-        for (auto it = tracks.crbegin(); it != tracks.crend(); ++it) {
-            m_actions.playNext(*it);
-        }
+        m_actions.playAllNext(tracks);
     } else if (itemId == QLatin1StringView("queue")) {
         m_actions.addAllToQueue(tracks);
     } else if (itemId == QLatin1StringView("download") && m_download && !tracks.isEmpty()) {

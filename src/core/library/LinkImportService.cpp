@@ -83,6 +83,11 @@ std::optional<ImportedCollection> parseAccountImport(const QByteArray& payload, 
     return collection;
 }
 
+QString importedAlbumKey(const QString& provider, const QString& sourceUrl)
+{
+    return QStringLiteral("import|") + provider + QLatin1Char('|') + sourceUrl;
+}
+
 LinkImportService::LinkImportService(Dependencies dependencies, QObject* parent)
     : QObject(parent)
     , m_deps(dependencies)
@@ -180,7 +185,7 @@ Result<ImportOutcome> LinkImportService::store(const ImportedCollection& collect
         return ImportOutcome{QStringLiteral("playlist"), key, collection.title, static_cast<int>(trackIds.size())};
     }
     entry.sourceKind = collection.provider;
-    const QString key = QStringLiteral("import|") + provider + QLatin1Char('|') + collection.sourceUrl;
+    const QString key = importedAlbumKey(provider, collection.sourceUrl);
     const Result<qint64> album = m_deps.collections.upsertAlbumCollection(entry, key);
     if (!album) {
         return album.failure();

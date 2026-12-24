@@ -234,10 +234,10 @@ void LibraryViewModel::refresh()
     readSongs();
     // "Your library is empty" offers to choose a music folder, which says
     // nothing about an account's library: that lives on the account. On this
-    // PC it shows only with no songs, no plays and no playlists of its own.
+    // PC it shows only with no songs, plays, albums or playlists of its own.
     const bool account = m_mode != nullptr && m_mode->accountSelected();
     const bool empty = !account && m_songs.totalCount() == 0 && m_songsFilter.isEmpty() && m_history.count() == 0
-        && m_actions.playlists().isEmpty();
+        && m_albums.count() == 0 && m_actions.playlists().isEmpty();
     if (empty != m_empty) {
         m_empty = empty;
     }
@@ -479,17 +479,9 @@ void LibraryViewModel::triggerCardMenu(const QString& itemId)
         return;
     }
     if (itemId == QLatin1StringView("play")) {
-        for (const core::Track& track : tracks) {
-            if (m_actions.canPlay(track)) {
-                m_actions.play(track, tracks);
-                break;
-            }
-        }
+        m_actions.playList(tracks);
     } else if (itemId == QLatin1StringView("next")) {
-        // Each goes right after the current song, so the list goes in backwards.
-        for (auto it = tracks.crbegin(); it != tracks.crend(); ++it) {
-            m_actions.playNext(*it);
-        }
+        m_actions.playAllNext(tracks);
     } else if (itemId == QLatin1StringView("queue")) {
         m_actions.addAllToQueue(tracks);
     } else if (itemId == QLatin1StringView("shuffle")) {

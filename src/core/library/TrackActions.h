@@ -64,6 +64,9 @@ public:
     // Whether the song can play in the current mode: songs on this PC
     // always, others where remote songs stream.
     [[nodiscard]] bool canPlay(const Track& track) const;
+    // The song cannot play only because the mode finds music without playing
+    // it: asking to play it emits playbackSourceNeeded.
+    [[nodiscard]] bool needsPlaybackSource(const Track& track) const;
     // Whether the song can be liked or put in a playlist here.
     [[nodiscard]] bool canKeep(const Track& track) const;
     // Whether a mix can start from the song: a remote song where mixes play.
@@ -85,6 +88,10 @@ public:
     bool addToQueue(const Track& track);
     // A whole list (a collection page's Shuffle and selection bar). Songs
     // that cannot play here are left out; false when none can.
+    // Plays the list from its first song that can play.
+    bool playList(const QList<Track>& tracks);
+    // The whole list right after the current song, in its order.
+    bool playAllNext(const QList<Track>& tracks);
     bool shufflePlay(const QList<Track>& tracks);
     bool addAllToQueue(const QList<Track>& tracks);
 
@@ -125,6 +132,9 @@ public:
     void share(const Track& track);
 
 signals:
+    // A song was asked to play, and nothing here can play it yet
+    // (Capabilities::offerPlaybackSource).
+    void playbackSourceNeeded();
     void likedChanged(const QString& sourceKey, bool liked);
     // A song went to the queue by playNext or addToQueue.
     void queued(const lmp::core::Track& track);
@@ -146,6 +156,8 @@ private:
     // The rows of songs read from the library (rowId set); empty when any lacks one.
     [[nodiscard]] static QList<qint64> rowIds(const QList<Track>& tracks);
     [[nodiscard]] QList<Track> playable(const QList<Track>& tracks) const;
+    // Reports playbackSourceNeeded when that is why none of them plays.
+    void reportUnplayable(const QList<Track>& tracks);
 
     PlayerController& m_player;
     db::TrackRepository& m_tracks;

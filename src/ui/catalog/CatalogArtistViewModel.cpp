@@ -325,12 +325,7 @@ void CatalogArtistViewModel::seeAllSection(const QString& key)
 void CatalogArtistViewModel::play()
 {
     m_singleSongs.forget();
-    for (const core::Track& track : m_allTopSongs) {
-        if (m_actions.canPlay(track)) {
-            m_actions.play(track, m_allTopSongs);
-            return;
-        }
-    }
+    m_actions.playList(m_allTopSongs);
 }
 
 void CatalogArtistViewModel::shuffle()

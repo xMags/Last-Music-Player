@@ -22,6 +22,7 @@
 #include "ui/tracks/TrackListModel.h"
 
 namespace lmp::core {
+class SavedAlbums;
 class TrackActions;
 namespace account {
 class AccountLibraryEditor;
@@ -110,6 +111,9 @@ public:
             providerAlbum = {};
         // Lists the sections of the artists Melometa knows.
         core::melometa::MelometaPages* melometa = nullptr;
+        // Where the albums Melometa found are saved; `savesHere` says when.
+        core::SavedAlbums* savedAlbums = nullptr;
+        std::function<bool()> savesHere = {};
     };
 
     // Everything in `parts` outlives this object.
@@ -169,6 +173,8 @@ public:
 
 signals:
     void changed();
+    // The album could not be saved or removed on this PC, and why.
+    void saveFailed(const QString& message);
     // After lookUpCardSong(row): `song` is true when the song's menu is
     // prepared (TrackMenuController), false when the card's own menu should
     // open instead.
@@ -182,6 +188,9 @@ private:
     void load(const Route& route, bool force);
     void reset(const QString& kind);
     void showDetail(const core::catalog::Detail& detail, const QString& kind);
+    // Whether Save keeps the album on this PC (else on the account).
+    [[nodiscard]] bool savesHere() const;
+    void toggleSaveHere();
     // Opens `item`'s own page.
     void openRelease(const core::catalog::CatalogItem& item);
     void showItems(QList<core::catalog::CatalogItem> items);
@@ -218,6 +227,8 @@ private:
                                                                 const QString& artist)>
         m_providerAlbum;
     core::melometa::MelometaPages* m_melometa = nullptr;
+    core::SavedAlbums* m_savedAlbums = nullptr;
+    std::function<bool()> m_savesHere;
     QString m_sourceUrl;
     bool m_showsCards = false;
     bool m_saving = false;

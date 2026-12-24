@@ -205,6 +205,7 @@ set(LMP_UI_QML_FILES
     qml/shell/CaptionGlyph.qml
     qml/shell/NavItem.qml
     qml/shell/PageHost.qml
+    qml/shell/PlaybackSourceDialog.qml
     qml/shell/PlaceholderPage.qml
     qml/shell/ProfileButton.qml
     qml/shell/RightRail.qml

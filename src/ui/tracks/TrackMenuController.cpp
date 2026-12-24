@@ -22,7 +22,7 @@ void TrackMenuController::prepare(const core::Track& track, const QList<core::Tr
     m_playlistKey = playlistKey;
     m_menu.setItems(TrackMenuBuilder::songMenu(
         track,
-        {.play = m_actions.canPlay(track),
+        {.play = m_actions.canPlay(track) || m_actions.needsPlaybackSource(track),
          .keep = m_actions.canKeep(track),
          .mix = m_actions.canStartMix(track),
          .share = m_actions.canShare(track),
@@ -37,7 +37,7 @@ void TrackMenuController::prepareInPlaylist(const core::Track& track, const QLis
     m_context = context;
     m_playlistKey = place.key;
     m_menu.setItems(TrackMenuBuilder::songMenu(track,
-                                               {.play = m_actions.canPlay(track),
+                                               {.play = m_actions.canPlay(track) || m_actions.needsPlaybackSource(track),
                                                 .keep = m_actions.canKeep(track),
                                                 .moveUp = place.canMoveUp,
                                                 .moveDown = place.canMoveDown,
