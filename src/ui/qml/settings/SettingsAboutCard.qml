@@ -71,7 +71,7 @@ SettingsSection {
         shown: App.source.addonsOffered
         title: qsTr("Music information in Melometa")
         iconName: "browse"
-        description: qsTr("From MusicBrainz, ListenBrainz, the Cover Art Archive and Wikipedia")
+        description: qsTr("From MusicBrainz, ListenBrainz, the Cover Art Archive, Wikipedia and LRCLIB")
 
         SettingsButton {
             text: qsTr("Open MusicBrainz")

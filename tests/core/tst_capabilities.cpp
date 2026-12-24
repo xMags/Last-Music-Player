@@ -300,7 +300,8 @@ void CapabilitiesTest::melometaFindsMusicButPlaysNone()
     expectOnly(readyInputs(SourceMode::Addons),
                {QStringLiteral("discoverMusic"), QStringLiteral("searchOnline"),
                 QStringLiteral("openOnlineArtistPages"), QStringLiteral("openOnlineAlbumPages"),
-                QStringLiteral("loadArtistPictures"), QStringLiteral("offerPlaybackSource")});
+                QStringLiteral("loadArtistPictures"), QStringLiteral("showLyrics"),
+                QStringLiteral("offerPlaybackSource")});
 
     CapabilityInputs switchedOff = readyInputs(SourceMode::Addons);
     switchedOff.melometaEnabled = false;

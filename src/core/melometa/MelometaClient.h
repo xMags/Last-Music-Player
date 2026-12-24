@@ -8,6 +8,7 @@
 #include <QString>
 #include <QStringList>
 #include <QStringView>
+#include <QtGlobal>
 
 namespace lmp::core::melometa {
 
@@ -27,6 +28,7 @@ public:
         net::IHttpTransport& listenBrainz;
         // Wikidata, Wikipedia and Wikimedia Commons.
         net::IHttpTransport& wikimedia;
+        net::IHttpTransport& lrclib;
     };
 
     explicit MelometaClient(const Transports& transports);
@@ -47,6 +49,12 @@ public:
     [[nodiscard]] Answer artistSources(const QString& wikidataId, const QStringList& languages);
     [[nodiscard]] Answer article(const QString& language, const QString& title);
     [[nodiscard]] Answer photo(const QString& fileName);
+
+    // The lyrics listed under exactly this title and artist, for a recording
+    // within 2 seconds of `durationMs`; of any length when it is 0.
+    [[nodiscard]] Answer lyrics(const QString& title, const QString& artist, qint64 durationMs);
+    // Up to 20 songs with their lyrics.
+    [[nodiscard]] Answer searchLyrics(const QString& title, const QString& artist);
 
 private:
     Transports m_transports;

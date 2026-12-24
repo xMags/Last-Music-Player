@@ -554,7 +554,8 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     lmp::core::melometa::HomeCountry country(m_player->settings, network);
     lmp::core::melometa::DailyListsStore lists(path, [&country] { return country.wanted(); });
     lmp::core::melometa::SongListStore songList(folder.filePath(QStringLiteral("songs.bin")));
-    lmp::core::melometa::MelometaClient client({.musicBrainz = network, .listenBrainz = network, .wikimedia = network});
+    lmp::core::melometa::MelometaClient client(
+        {.musicBrainz = network, .listenBrainz = network, .wikimedia = network, .lrclib = network});
     lmp::core::melometa::SimilarSongs similar(songList, client);
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
     HomeViewModel home({.library = *m_queries,

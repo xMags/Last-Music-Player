@@ -419,7 +419,11 @@ CompositionRoot::CompositionRoot()
                            },
                        .melometa = &m_melometa.pages()})
     , m_lyricsService(
-          [this](const core::lyrics::LyricsQuery& query) { return m_remote.lyrics(query); },
+          [this](const core::lyrics::LyricsQuery& query) {
+              return m_mode.capabilities().discoverMusic
+                  ? m_melometa.lyrics().find(query)
+                  : m_remote.lyrics(query).then(&core::lyrics::readLyricsAnswer);
+          },
           [this]() { return m_mode.capabilities().showLyrics ? m_remote.scopeKey() : QString(); })
     , m_pendingExtras(m_paths.downloadExtrasFolder())
     , m_downloadExtras({.downloads = m_downloads,
@@ -429,7 +433,9 @@ CompositionRoot::CompositionRoot()
                                 // An account cover link loads only in Account mode.
                                 const bool coverReachable = core::net::accountCoverLinkPath(item.artworkUrl).isEmpty()
                                     || m_mode.accountSelected();
-                                return m_network.online() && m_lyricsService.available() && coverReachable;
+                                // Melometa's lyrics are shown, never written into files.
+                                return m_mode.capabilities().downloadSongs && m_network.online()
+                                    && m_lyricsService.available() && coverReachable;
                             },
                         .cover =
                             [this](const core::DownloadItem& item) {

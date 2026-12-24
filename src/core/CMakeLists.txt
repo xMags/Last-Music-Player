@@ -113,6 +113,8 @@ qt_add_library(lmp_core STATIC
     melometa/MelometaIds.h
     melometa/MelometaItems.cpp
     melometa/MelometaItems.h
+    melometa/MelometaLyrics.cpp
+    melometa/MelometaLyrics.h
     melometa/MelometaPages.cpp
     melometa/MelometaPages.h
     melometa/MelometaParser.cpp

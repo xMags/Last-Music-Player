@@ -24,7 +24,9 @@ namespace lmp::ui {
 // Lyrics tab and in the full-screen player. A song is asked for once it has
 // played for 350 ms, so skipping through songs sends one request. Synced
 // lines follow playback with a 400 ms lead, so a line lights as it starts;
-// clicking one seeks there. A failed request is remembered for the song
+// clicking one seeks there. Lines timed for a version of another length than
+// the one playing are shown without their times while the right version is
+// asked for. A failed request is remembered for the song
 // until Retry; another song asks afresh.
 //
 // Lives on the GUI thread; answers for a song no longer playing are dropped.
@@ -83,6 +85,11 @@ private:
     void load();
     void loadOnline(const core::Track& track, std::uint64_t request, const QString& key);
     void show(const core::lyrics::LyricsResult& result);
+    // The lines follow playback only when their times fit the version playing.
+    void showTimedLyrics();
+    void onDurationChanged();
+    [[nodiscard]] bool timesFit() const;
+    void askForLength(qint64 lengthMs);
     // Nothing can be asked for: "unavailable", or "missing" in a source that
     // never asks online.
     void showNothingToAsk();
@@ -102,6 +109,8 @@ private:
     QString m_state = QStringLiteral("idle");
     core::lyrics::LyricsResult m_result;
     int m_activeLine = -1;
+    // The playing length last asked for; 0 when none was.
+    qint64 m_askedLengthMs = 0;
 };
 
 } // namespace lmp::ui

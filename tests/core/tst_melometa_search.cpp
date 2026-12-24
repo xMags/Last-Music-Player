@@ -59,7 +59,7 @@ void MelometaSearchTest::init()
     m_network = std::make_unique<FakeHttpTransport>();
     m_list = std::make_unique<melometa::SongListStore>(m_folder->filePath(QStringLiteral("songs.bin")));
     m_client = std::make_unique<melometa::MelometaClient>(melometa::MelometaClient::Transports{
-        .musicBrainz = *m_network, .listenBrainz = *m_network, .wikimedia = *m_network});
+        .musicBrainz = *m_network, .listenBrainz = *m_network, .wikimedia = *m_network, .lrclib = *m_network});
     m_search = std::make_unique<melometa::MelometaSearch>(*m_list, *m_client, std::chrono::milliseconds(20));
     m_results.reset();
 }

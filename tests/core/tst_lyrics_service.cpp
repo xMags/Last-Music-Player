@@ -114,7 +114,7 @@ void LyricsServiceTest::answersAreKeptPerScope()
         [&fake](const lyrics::LyricsQuery& query) {
             ++fake.calls;
             fake.queries.append(query);
-            return QtFuture::makeReadyValueFuture(lmp::core::Result<QByteArray>(fake.payload));
+            return QtFuture::makeReadyValueFuture(lyrics::readLyricsAnswer(fake.payload));
         },
         [&scope]() { return scope; });
     const lmp::core::Track one = song(QStringLiteral("One"), QStringLiteral("https://music.example.test/1"));
@@ -147,10 +147,10 @@ void LyricsServiceTest::failuresAreNotKept()
         [&fake](const lyrics::LyricsQuery&) {
             ++fake.calls;
             if (fake.fail) {
-                return QtFuture::makeReadyValueFuture(lmp::core::Result<QByteArray>(
+                return QtFuture::makeReadyValueFuture(lmp::core::Result<lyrics::LyricsResult>(
                     lmp::core::Failure::of(lmp::core::FailureKind::Network, QStringLiteral("offline"))));
             }
-            return QtFuture::makeReadyValueFuture(lmp::core::Result<QByteArray>(fake.payload));
+            return QtFuture::makeReadyValueFuture(lyrics::readLyricsAnswer(fake.payload));
         },
         []() { return QStringLiteral("account:a"); });
     const lmp::core::Track one = song(QStringLiteral("One"));
@@ -175,7 +175,7 @@ void LyricsServiceTest::cacheKeepsTheLast32()
     lyrics::LyricsService service(
         [&fake](const lyrics::LyricsQuery&) {
             ++fake.calls;
-            return QtFuture::makeReadyValueFuture(lmp::core::Result<QByteArray>(fake.payload));
+            return QtFuture::makeReadyValueFuture(lyrics::readLyricsAnswer(fake.payload));
         },
         []() { return QStringLiteral("account:a"); });
     for (int index = 0; index <= static_cast<int>(lyrics::LyricsService::CacheCapacity); ++index) {
@@ -195,7 +195,7 @@ void LyricsServiceTest::noScopeIsUnavailable()
     lyrics::LyricsService service(
         [&calls](const lyrics::LyricsQuery&) {
             ++calls;
-            return QtFuture::makeReadyValueFuture(lmp::core::Result<QByteArray>(QByteArray("{}")));
+            return QtFuture::makeReadyValueFuture(lyrics::readLyricsAnswer(QByteArray("{}")));
         },
         []() { return QString(); });
     QVERIFY(!service.available());
