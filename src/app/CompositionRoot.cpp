@@ -289,7 +289,7 @@ CompositionRoot::CompositionRoot()
                        .followed = m_followedArtists,
                        .gate = m_userDataGate})
     , m_listsAddress(core::melometa::listsAddress())
-    , m_homeCountry(m_settings, m_http, m_listsAddress)
+    , m_homeCountry(m_settings, m_http, m_listsAddress, [this]() { return sourceChosen(); })
     , m_melometa({.transport = m_http,
                   .clock = m_clock,
                   .userAgent = publicUserAgent(),
@@ -306,7 +306,7 @@ CompositionRoot::CompositionRoot()
                        .paths = {.songList = m_paths.songListFile(),
                                  .dailyLists = m_paths.dailyListsFile(),
                                  .record = m_paths.listsRecordFile()},
-                       .allowed = [this]() { return m_mode.capabilities().discoverMusic; },
+                       .allowed = [this]() { return m_mode.capabilities().discoverMusic && sourceChosen(); },
                        .online = [this]() { return m_network.online(); },
                        .metered = [this]() { return m_network.metered(); },
                        .homeCountry = [this]() { return m_homeCountry.wanted(); }})
@@ -321,7 +321,7 @@ CompositionRoot::CompositionRoot()
                             },
                         .allowed =
                             [this]() {
-                                return m_mode.capabilities().lookUpMissingDetails
+                                return m_mode.capabilities().lookUpMissingDetails && sourceChosen()
                                     && m_librarySettings.findsMissingDetails() && m_network.online()
                                     && !m_network.metered();
                             }})
@@ -1199,6 +1199,7 @@ CompositionRoot::CompositionRoot()
     QObject::connect(&m_scanner, &core::LibraryScanner::finished, &m_missingDetails, findMissingDetails);
     QObject::connect(&m_librarySettings, &ui::LibrarySettingsViewModel::findsMissingDetailsChanged, &m_missingDetails,
                      findMissingDetails);
+    QObject::connect(&m_firstRun, &ui::FirstRunViewModel::shownChanged, &m_missingDetails, findMissingDetails);
     QObject::connect(&m_missingDetails, &core::MissingDetailsFinder::changed, &m_missingDetails, [this]() {
         refreshLibraryViewsSoon();
         m_player.updateTrackDetails([this](core::Track& track) { m_foundDetails.fillIn(track); });
@@ -1222,6 +1223,9 @@ void CompositionRoot::startListsDownload()
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_listsDownload, update);
     QObject::connect(&m_network, &platform::windows::WindowsNetworkStatus::changed, &m_listsDownload, update);
     QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_listsDownload, update);
+    QObject::connect(&m_firstRun, &ui::FirstRunViewModel::shownChanged, &m_listsDownload, update);
+    // Home asks for the country again.
+    QObject::connect(&m_firstRun, &ui::FirstRunViewModel::shownChanged, &m_home, &ui::HomeViewModel::refresh);
 
     QObject::connect(&m_listsDownload, &core::melometa::ListsDownload::homeListsChanged, &m_home,
                      &ui::HomeViewModel::refresh);

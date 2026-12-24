@@ -221,6 +221,9 @@ private:
 public:
 
 private:
+    // False while the first-run page is open: until the user has chosen a
+    // source there, Melometa asks nobody online.
+    [[nodiscard]] bool sourceChosen() const { return !m_firstRun.shown(); }
     // Keeps Melometa's lists up to date, and has the views show new ones.
     void startListsDownload();
     // Every view that shows the library reads it again.
