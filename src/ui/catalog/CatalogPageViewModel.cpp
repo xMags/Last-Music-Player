@@ -1,6 +1,7 @@
 #include "ui/catalog/CatalogPageViewModel.h"
 
 #include "core/account/AccountLibraryEditor.h"
+#include "core/addon/AddonHomeRows.h"
 #include "core/catalog/CatalogPresentation.h"
 #include "core/catalog/CatalogService.h"
 #include "core/catalog/ChartArt.h"
@@ -92,6 +93,7 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     , m_dailyLists(parts.dailyLists)
     , m_similarSongs(parts.similarSongs)
     , m_melometaOn(std::move(parts.melometaOn))
+    , m_addonRows(parts.addonRows)
     , m_download(std::move(parts.download))
     , m_singleSongs({.catalog = parts.catalog,
                      .providerAlbum =
@@ -435,6 +437,10 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     reset(QStringLiteral("shelf"));
     m_shelfKey = route.param(QStringLiteral("key"));
     emit changed();
+    if (m_addonRows != nullptr && m_shelfKey.startsWith(core::addon::AddonHomeRows::KeyPrefix)) {
+        showAddonRow(m_shelfKey);
+        return;
+    }
     if (m_dailyLists != nullptr && m_melometaOn && m_melometaOn()) {
         loadDailyList(route);
         return;
@@ -566,6 +572,21 @@ void CatalogPageViewModel::showDailyList(const catalog::Shelf& shelf, const QStr
         }
     }
     startPager(std::move(items), std::nullopt, false);
+}
+
+void CatalogPageViewModel::showAddonRow(const QString& key)
+{
+    const std::optional<core::addon::AddonHomeRow> row = m_addonRows->row(key);
+    if (!row) {
+        fail(tr("This list is not available right now."));
+        return;
+    }
+    m_loading = false;
+    m_title = row->title;
+    m_eyebrow = row->addonName.toUpper();
+    m_shelfType = catalog::ResourceType::Song;
+    m_tracks.setTracks(m_actions.withLikes(row->songs));
+    emit changed();
 }
 
 void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QString& kind)

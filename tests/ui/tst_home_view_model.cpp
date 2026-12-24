@@ -12,6 +12,7 @@
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
 #include "core/account/MusicSyncService.h"
+#include "core/addon/AddonHomeRows.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/db/AccountOutboxRepository.h"
@@ -66,6 +67,7 @@ private slots:
     void aSingleOnHomePlaysItsSong();
     void melometaShowsTheWorldsMusic();
     void everyCountryHasAPage();
+    void playbackAddonsBringTheirRows();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& genre);
@@ -612,6 +614,81 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     QTRY_COMPARE(home.sections()->count(), 0);
     QCOMPARE(home.worldSongs()->count(), 0);
     QVERIFY(home.empty());
+}
+
+void HomeViewModelTest::playbackAddonsBringTheirRows()
+{
+    using lmp::test::FakeHttpTransport;
+    using lmp::test::ModeServiceFixture;
+    FakeHttpTransport& network = m_modes->session.transport;
+    FakePlaybackClock clock;
+    lmp::core::addon::AddonHomeRows rows({m_modes->addons, m_modes->addonClient, m_modes->modes, clock});
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .mode = &m_modes->modes,
+                        .addonRows = &rows});
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
+
+    QByteArrayList songs;
+    for (int number = 1; number <= 20; ++number) {
+        songs.append(R"({"id":")" + QByteArray::number(number) + R"(","title":"Song )" + QByteArray::number(number)
+                     + R"(","artists":["Example Artist"]})");
+    }
+    network.script(QStringLiteral("/manifest"), FakeHttpTransport::ok(
+        R"({"name":"Attic","contract":1,"capabilities":["match","stream","home"]})"));
+    network.script(QStringLiteral("/v1/match"), FakeHttpTransport::failed(lmp::core::FailureKind::InvalidResponse, 400));
+    network.script(QStringLiteral("/v1/home"), FakeHttpTransport::ok(
+        R"({"rows":[{"id":"new","title":"New here","songs":[)" + songs.join(',') + "]}]}"));
+    QVERIFY(ModeServiceFixture::outcomeOf(
+                m_modes->addons.add(QStringLiteral("http://127.0.0.1:4680"), QStringLiteral("key"))).has_value());
+
+    // An empty library no longer means an empty Home, and Melometa is not needed.
+    QTRY_COMPARE(home.sections()->count(), 1);
+    QVERIFY(!home.empty());
+    const QString key = rows.rows().first().key;
+    lmp::ui::TrackListModel* shelf = home.addonSongs(key);
+    QVERIFY(shelf != nullptr);
+    QCOMPARE(shelf->count(), HomeViewModel::ShelfLength);
+
+    // Liked and played as any other song; its artist and album have no page.
+    home.likeSong(key, 0);
+    QVERIFY(shelf->trackAt(0).liked);
+    m_modes->modes.setPlaybackAddonReady(true);
+    home.playSong(key, 1);
+    QCOMPARE(m_controller->currentTrack()->title, QStringLiteral("Song 2"));
+    home.prepareSongMenu(key, 1);
+    for (const lmp::ui::MenuItemListModel::Item& item : m_menu->menu()->items()) {
+        QVERIFY(item.id != QStringLiteral("artist") && item.id != QStringLiteral("album"));
+    }
+    home.seeAll(key);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Shelf);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), key);
+
+    // Below the user's own rows.
+    addSong(QStringLiteral("Mine"), QStringLiteral("Somebody"), QStringLiteral("Pop"));
+    play(QStringLiteral("Mine"), 1);
+    addSong(QStringLiteral("Mine too"), QStringLiteral("Somebody"), QStringLiteral("Pop"));
+    play(QStringLiteral("Mine too"), 2);
+    home.refresh();
+    QStringList keys;
+    for (int row = 0; row < home.sections()->count(); ++row) {
+        keys.append(home.sections()->index(row).data(lmp::ui::HomeSectionListModel::KeyRole).toString());
+    }
+    QVERIFY(keys.contains(QStringLiteral("listenAgain")));
+    QCOMPARE(keys.indexOf(key), keys.indexOf(QStringLiteral("listenAgain")) + 1);
+    QVERIFY(keys.indexOf(key) < keys.indexOf(QStringLiteral("recentlyAdded")));
+
+    // Switched off, its row goes at once.
+    m_modes->addons.setEnabled(m_modes->addons.addons().first().id, false);
+    QVERIFY(home.addonSongs(key) == nullptr);
+    QCOMPARE(home.sections()->count(), keys.size() - 1);
 }
 
 QTEST_MAIN(HomeViewModelTest)

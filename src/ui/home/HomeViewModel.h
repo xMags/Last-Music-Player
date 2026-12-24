@@ -53,8 +53,13 @@ class HomeCountry;
 class SimilarSongs;
 }
 
+namespace lmp::core::addon {
+class AddonHomeRows;
+}
+
 namespace lmp::ui {
 
+class AddonHome;
 class WorldHome;
 
 class Navigator;
@@ -133,6 +138,8 @@ public:
         core::melometa::DailyListsStore* dailyLists = nullptr;
         core::melometa::HomeCountry* homeCountry = nullptr;
         core::melometa::SimilarSongs* similarSongs = nullptr;
+        // The rows of the user's playback addons, shown in Addons mode.
+        core::addon::AddonHomeRows* addonRows = nullptr;
         // A card menu's Share (a list link) and Download; either may be
         // missing, and its item is left out then.
         ShareController* share = nullptr;
@@ -172,7 +179,7 @@ public:
     [[nodiscard]] CountryCardModel* worldCountries();
     [[nodiscard]] HomeSectionListModel* sections() { return &m_sections; }
     [[nodiscard]] MenuItemListModel* cardMenu() { return &m_cardMenu; }
-    [[nodiscard]] bool empty() const { return m_empty && !(worldHome() && m_sections.count() > 0); }
+    [[nodiscard]] bool empty() const;
     [[nodiscard]] bool catalogLoading() const;
     [[nodiscard]] QString catalogError() const;
     [[nodiscard]] bool catalogSkeleton() const;
@@ -189,7 +196,7 @@ public:
     Q_INVOKABLE void startHeroRadio();
     Q_INVOKABLE void prepareHeroMenu();
     // A song of a shelf ("listenAgain", "mostPlayed", "liked",
-    // "recentlyAdded", or the world's "top-songs").
+    // "recentlyAdded", the world's "top-songs", or an addon row's key).
     Q_INVOKABLE void playSong(const QString& shelf, int row);
     Q_INVOKABLE void prepareSongMenu(const QString& shelf, int row);
     Q_INVOKABLE void likeSong(const QString& shelf, int row);
@@ -204,6 +211,9 @@ public:
     Q_INVOKABLE void prepareQuickTileMenu(int row);
     // An item of cardMenu was chosen.
     Q_INVOKABLE void triggerCardMenu(const QString& itemId);
+
+    // An addon row's songs; null for another section.
+    Q_INVOKABLE lmp::ui::TrackListModel* addonSongs(const QString& key);
 
     // A catalogue section's cards ("catalog" and "charts" sections).
     Q_INVOKABLE lmp::ui::CatalogCardModel* catalogShelf(const QString& key);
@@ -271,6 +281,8 @@ private:
     HomeCatalogFeed* m_feed = nullptr;
     // Melometa's part of Home; null without its lists.
     WorldHome* m_world = nullptr;
+    // The playback addons' part; null without their rows.
+    AddonHome* m_addonHome = nullptr;
     // The song of a single that was clicked; made with the feed.
     SingleSongLookup* m_singleSongs = nullptr;
 

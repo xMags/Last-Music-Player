@@ -245,6 +245,7 @@ CompositionRoot::CompositionRoot()
                     m_paths)
     , m_prefetcher({.player = m_player, .remote = m_remote, .mode = m_mode, .cache = m_streamCache})
     , m_addonPreparer(m_player, m_mode, m_addonResolver)
+    , m_addonHomeRows({.addons = m_addonList, .client = m_addonClient, .mode = m_mode, .clock = m_clock})
     , m_mediaBridge({.player = m_player, .controls = m_mediaControls, .settings = m_settings, .clock = m_clock})
     , m_pictureDisk(m_paths.pictureCacheFolder())
     , m_artwork({.client = m_accountClient,
@@ -618,7 +619,8 @@ CompositionRoot::CompositionRoot()
                      .savedAlbums = &m_savedAlbums,
                      .dailyLists = &m_melometa.dailyLists(),
                      .similarSongs = &m_melometa.similarSongs(),
-                     .melometaOn = [this]() { return m_mode.capabilities().discoverMusic; }})
+                     .melometaOn = [this]() { return m_mode.capabilities().discoverMusic; },
+                     .addonRows = &m_addonHomeRows})
     , m_collectionEditor(m_collectionActions, m_navigator, m_toasts)
     , m_catalogItemMenu({.catalog = m_catalog,
                          .actions = m_trackActions,
@@ -651,6 +653,7 @@ CompositionRoot::CompositionRoot()
               .dailyLists = &m_melometa.dailyLists(),
               .homeCountry = &m_homeCountry,
               .similarSongs = &m_melometa.similarSongs(),
+              .addonRows = &m_addonHomeRows,
               .share = &m_share,
               .download =
                   [this](const QString& title, const QString& subtitle, const QString& artwork,

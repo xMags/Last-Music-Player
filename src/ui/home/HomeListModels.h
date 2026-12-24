@@ -32,7 +32,7 @@ public:
         // The tier label shown before the section when it starts a tier, else empty.
         QString tier;
         // "local": the songs on this PC, which every mode has; "catalogue":
-        // the account service's catalogue.
+        // the account service's catalogue; "addons": the user's playback addons.
         QString capability;
         // How the section is drawn: "hero", "mixes", "songs" (a song shelf),
         // "catalog" (a shelf of catalogue cards), "charts" (chart cards),

@@ -30,6 +30,9 @@ class AccountLibraryEditor;
 namespace catalog {
 class CatalogService;
 }
+namespace addon {
+class AddonHomeRows;
+}
 namespace melometa {
 class DailyListsStore;
 class SimilarSongs;
@@ -119,6 +122,8 @@ public:
         core::melometa::DailyListsStore* dailyLists = nullptr;
         core::melometa::SimilarSongs* similarSongs = nullptr;
         std::function<bool()> melometaOn = {};
+        // Home's rows of the user's playback addons, in full.
+        core::addon::AddonHomeRows* addonRows = nullptr;
     };
 
     // Everything in `parts` outlives this object.
@@ -199,6 +204,8 @@ private:
     // One of Melometa's daily lists in full.
     void loadDailyList(const Route& route);
     void showDailyList(const core::catalog::Shelf& shelf, const QString& eyebrow);
+    // A playback addon's Home row in full.
+    void showAddonRow(const QString& key);
     // Opens `item`'s own page.
     void openRelease(const core::catalog::CatalogItem& item);
     void showItems(QList<core::catalog::CatalogItem> items);
@@ -239,6 +246,7 @@ private:
     core::melometa::DailyListsStore* m_dailyLists = nullptr;
     core::melometa::SimilarSongs* m_similarSongs = nullptr;
     std::function<bool()> m_melometaOn;
+    core::addon::AddonHomeRows* m_addonRows = nullptr;
     QString m_sourceUrl;
     bool m_showsCards = false;
     bool m_saving = false;
