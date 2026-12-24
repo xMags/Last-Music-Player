@@ -32,7 +32,8 @@ Says what the addon is. Sent without the key.
 }
 ```
 
-`match` and `stream` are required. The app waits up to 10 seconds.
+`match` and `stream` are required; `home` says the addon has rows for the app's Home. The
+app waits up to 10 seconds.
 
 ## `POST /v1/match`
 
@@ -81,3 +82,38 @@ requests must work, or the song can't be skipped through.
 
 The app first asks for the headers only: any `2xx` means the song plays, anything else
 makes it try the next candidate. It waits up to 30 seconds.
+
+## `GET /v1/home`
+
+Optional: rows for the app's Home, such as recently added music or playlists. Asked only
+when the manifest names `home`. The app waits up to 10 seconds, and shows no rows when the
+call fails.
+
+```json
+{
+  "rows": [
+    {
+      "id": "recently-added",
+      "title": "Recently added",
+      "songs": [
+        {
+          "id": "abc",
+          "title": "Example Song",
+          "artists": ["Example Artist"],
+          "album": "Example Album",
+          "durationMs": 213000,
+          "artworkUrl": "https://addon.example.com/covers/abc.jpg"
+        }
+      ]
+    }
+  ]
+}
+```
+
+- The app reads the first 6 rows and the first 50 songs of each. A row without a title or
+  songs is left out.
+- A row keeps its `id` from one answer to the next.
+- A song needs `id`, `title` and one artist. The app streams it from `/v1/stream/{id}`
+  without asking `/v1/match`, so its `id` must keep working.
+- `artworkUrl` must open without the key, because the app stores it. It is on the addon's
+  own host or starts with `https://`.
