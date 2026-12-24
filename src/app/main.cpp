@@ -11,6 +11,7 @@
 
 #include "app/CompositionRoot.h"
 #include "core/app/AppIdentity.h"
+#include "core/app/AppPaths.h"
 #include "platform/windows/WindowsSingleInstance.h"
 #include "ui/theme/TextStyles.h"
 
@@ -25,7 +26,12 @@ int main(int argc, char* argv[])
     // Claimed before any service exists: a second copy must not open the
     // database (which resets its account context), the download list or the
     // settings of the copy that is already running. Held until exit.
-    lmp::platform::windows::WindowsSingleInstance singleInstance(lmp::core::AppIdentity::singleInstanceMutexName(),
+    // A developer run on another data folder shares nothing with that copy.
+    QString instanceName = lmp::core::AppIdentity::singleInstanceMutexName();
+    if (lmp::core::AppPaths::developerDataRoot()) {
+        instanceName += QStringLiteral(".Developer");
+    }
+    lmp::platform::windows::WindowsSingleInstance singleInstance(instanceName,
                                                                  lmp::core::AppIdentity::displayName());
     if (!singleInstance.tryAcquire()) {
         // Another copy is running: bring it to the front and leave.
@@ -69,11 +75,17 @@ int main(int argc, char* argv[])
     if (QCoreApplication::arguments().contains(QStringLiteral("--show-welcome"))) {
         root.showWelcomeForReview();
     }
+    // More time for a search before the steps below, in milliseconds.
+    int reviewWaitMs = 0;
+    if (const qsizetype at = QCoreApplication::arguments().indexOf(QStringLiteral("--review-wait"));
+        at >= 0 && at + 1 < QCoreApplication::arguments().size()) {
+        reviewWaitMs = QCoreApplication::arguments().at(at + 1).toInt();
+    }
     // For reviewing a page without clicking to it.
     if (const qsizetype at = QCoreApplication::arguments().indexOf(QStringLiteral("--open-view"));
         at >= 0 && at + 1 < QCoreApplication::arguments().size()) {
         // Once the window has drawn, as a click would.
-        QTimer::singleShot(5000, &app, [&root, view = QCoreApplication::arguments().at(at + 1)]() {
+        QTimer::singleShot(5000 + reviewWaitMs, &app, [&root, view = QCoreApplication::arguments().at(at + 1)]() {
             root.showViewForReview(view);
         });
     }
@@ -85,7 +97,7 @@ int main(int argc, char* argv[])
         // With the display off no frames run, so layout work waits for the
         // next one; a first grab renders that frame and the saved one, a
         // second later, shows the settled page.
-        QTimer::singleShot(11000, &app, [&app, &engine, file]() {
+        QTimer::singleShot(11000 + 2 * reviewWaitMs, &app, [&app, &engine, file]() {
             const QList<QObject*> roots = engine.rootObjects();
             auto* window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(roots.constFirst());
             if (window == nullptr) {
@@ -106,7 +118,7 @@ int main(int argc, char* argv[])
     if (const qsizetype at = QCoreApplication::arguments().indexOf(QStringLiteral("--scroll"));
         at >= 0 && at + 1 < QCoreApplication::arguments().size()) {
         const qreal offset = QCoreApplication::arguments().at(at + 1).toDouble();
-        QTimer::singleShot(8000, &app, [&engine, offset]() {
+        QTimer::singleShot(8000 + 2 * reviewWaitMs, &app, [&engine, offset]() {
             const QList<QObject*> roots = engine.rootObjects();
             QObject* scroller = roots.isEmpty() ? nullptr : roots.constFirst()->findChild<QObject*>(QStringLiteral("pageScroller"));
             if (scroller != nullptr) {
@@ -117,7 +129,10 @@ int main(int argc, char* argv[])
     // For reviewing a search: the search box has no accessible role yet.
     if (const qsizetype at = QCoreApplication::arguments().indexOf(QStringLiteral("--search"));
         at >= 0 && at + 1 < QCoreApplication::arguments().size()) {
-        root.showSearchForReview(QCoreApplication::arguments().at(at + 1));
+        // Once the start page has settled.
+        QTimer::singleShot(2000, &app, [&root, query = QCoreApplication::arguments().at(at + 1)]() {
+            root.showSearchForReview(query);
+        });
     }
 #endif
 
