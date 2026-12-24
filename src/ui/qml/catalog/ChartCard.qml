@@ -78,6 +78,7 @@ T.AbstractButton {
 
             // Drawn covers: rising bars and the label in the accent's light.
             Row {
+                anchors.left: parent.left
                 visible: card.drawn
                 spacing: 6
 
@@ -118,6 +119,7 @@ T.AbstractButton {
 
             // City cards: a small pill.
             Rectangle {
+                anchors.left: parent.left
                 visible: !card.drawn
                 width: pillText.implicitWidth + 14
                 height: pillText.implicitHeight + 6

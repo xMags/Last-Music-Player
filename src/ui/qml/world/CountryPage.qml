@@ -21,7 +21,7 @@ Item {
     Column {
         id: content
 
-        x: Theme.contentGutter
+        x: Direction.place(Theme.contentGutter, width, page.width)
         width: page.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         spacing: 32
         bottomPadding: 40

@@ -12,6 +12,7 @@ Column {
     spacing: 22
 
     BackLink {
+        anchors.left: parent.left
         onClicked: App.navigator.back()
     }
 
