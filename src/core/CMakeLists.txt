@@ -265,6 +265,8 @@ qt_add_library(lmp_core STATIC
     library/BigEndianBytes.h
     library/BrowseGroupingPolicy.cpp
     library/BrowseGroupingPolicy.h
+    language/AppLanguage.cpp
+    language/AppLanguage.h
     library/ArtistFollowService.cpp
     library/ArtistFollowService.h
     library/CollectionActions.cpp
@@ -478,6 +480,21 @@ target_link_libraries(lmp_core PRIVATE lmp_sqlite lmp_taglib)
 
 target_compile_definitions(lmp_core PRIVATE
     LMP_VERSION_STRING="${PROJECT_VERSION}")
+
+# The app's texts in each language, as resources (language/AppLanguage).
+# tools/update-translations.ps1 collects new texts into the files.
+set(lmp_translations
+    "${CMAKE_SOURCE_DIR}/translations/ar.ts"
+    "${CMAKE_SOURCE_DIR}/translations/en.ts"
+    "${CMAKE_SOURCE_DIR}/translations/es.ts"
+    "${CMAKE_SOURCE_DIR}/translations/hi.ts"
+    "${CMAKE_SOURCE_DIR}/translations/pt_BR.ts")
+set_source_files_properties(${lmp_translations} PROPERTIES OUTPUT_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/i18n")
+qt_add_lrelease(TS_FILES ${lmp_translations} QM_FILES_OUTPUT_VARIABLE lmp_translation_binaries)
+qt_add_resources(lmp_core "translations"
+    PREFIX "/i18n"
+    BASE "${CMAKE_CURRENT_BINARY_DIR}/i18n"
+    FILES ${lmp_translation_binaries})
 
 lmp_enable_strict_warnings(lmp_core)
 

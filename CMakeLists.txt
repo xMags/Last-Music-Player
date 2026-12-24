@@ -14,6 +14,15 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Concurrent Gui Network Qml Quick QuickControls2 ShaderTools Svg Test WebSockets)
 qt_standard_project_setup(REQUIRES 6.8)
 
+# Turns translations/*.ts into what the app reads. Part of a stock Qt; a kit
+# built from source needs the qttools module.
+find_package(Qt6LinguistTools QUIET)
+if(NOT Qt6LinguistTools_FOUND)
+    message(FATAL_ERROR
+        "The Qt kit has no Linguist tools (lrelease), which the app's texts need. "
+        "Build the kit with the qttools module, as README.md describes, or use a stock Qt 6.10.3 kit.")
+endif()
+
 # MSBuild compiles the files of one project one after another unless /MP is
 # given; Ninja already runs every compile in parallel.
 if(MSVC AND CMAKE_GENERATOR MATCHES "^Visual Studio")

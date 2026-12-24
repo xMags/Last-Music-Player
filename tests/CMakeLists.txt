@@ -7,6 +7,9 @@ function(lmp_add_test name)
     set_target_properties(${name} PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
         FOLDER "tests")
+    if(ARG_LIBS MATCHES "lmp_")
+        target_sources(${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support/EnglishTexts.cpp")
+    endif()
     lmp_enable_strict_warnings(${name})
     # Every test links the static core and UI libraries, so a full Debug PDB
     # copies their whole debug info into each test (about 1 GB per test).
@@ -733,6 +736,11 @@ lmp_add_test(tst_player_sink
 lmp_add_test(tst_history_import
     SOURCES core/tst_history_import.cpp
     LIBS lmp_core)
+
+lmp_add_test(tst_translations
+    SOURCES core/tst_translations.cpp
+    LIBS lmp_core)
+target_compile_definitions(tst_translations PRIVATE LMP_TRANSLATIONS_FOLDER="${CMAKE_SOURCE_DIR}/translations")
 
 lmp_add_test(tst_equalizer_view_model
     SOURCES ui/tst_equalizer_view_model.cpp
