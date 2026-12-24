@@ -70,6 +70,7 @@ std::optional<AddonManifest> parseManifest(const QByteArray& body)
     manifest.contract = root.value(QLatin1StringView("contract")).toInt();
     manifest.playsSongs =
         capabilities.contains(QStringLiteral("match")) && capabilities.contains(QStringLiteral("stream"));
+    manifest.offersHome = capabilities.contains(QStringLiteral("home"));
     return manifest;
 }
 
