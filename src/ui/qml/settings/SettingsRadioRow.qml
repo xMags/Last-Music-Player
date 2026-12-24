@@ -25,6 +25,9 @@ T.AbstractButton {
     Accessible.name: row.title
     Accessible.description: row.description
     Accessible.checkable: true
+    // The button writes its own `checkable` here; it is one all the same.
+    Accessible.onCheckableChanged: Accessible.checkable = true
+    checked: row.picked
     Accessible.checked: row.picked
 
     SettingsRowLine { row: row }

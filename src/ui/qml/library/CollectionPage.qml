@@ -105,6 +105,7 @@ Item {
                 }
 
                 AppSelect {
+                    Accessible.name: qsTr("Sort by")
                     model: page.model.sorts
                     currentIndex: page.model.sort
                     onActivated: index => page.model.sort = index

@@ -370,6 +370,12 @@ void PlayerBarViewModel::setVolumeRatio(qreal ratio)
     m_player.setVolume(percent / 100.0);
 }
 
+QString PlayerBarViewModel::seekText() const
+{
+    const QString total = totalText();
+    return total.isEmpty() ? elapsedText() : tr("%1 of %2").arg(elapsedText(), total);
+}
+
 QString PlayerBarViewModel::seekLabelAt(qreal ratio) const
 {
     const qreal total = totalSeconds();

@@ -26,6 +26,8 @@ T.AbstractButton {
     implicitHeight: 40 + topPadding + bottomPadding
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
+    Accessible.name: name
+    Accessible.description: plan
 
     HoverHandler {
         cursorShape: Qt.PointingHandCursor

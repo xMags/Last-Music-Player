@@ -62,6 +62,9 @@ class PlayerBarViewModel : public QObject {
     Q_PROPERTY(QString elapsedText READ elapsedText NOTIFY positionChanged FINAL)
     // Empty until the length is known.
     Q_PROPERTY(QString totalText READ totalText NOTIFY positionChanged FINAL)
+    // Where the song is, for screen readers: "1:05 of 3:41", or only the
+    // position while the length is not known.
+    Q_PROPERTY(QString seekText READ seekText NOTIFY positionChanged FINAL)
     Q_PROPERTY(qreal progress READ progress NOTIFY positionChanged FINAL)
     // 0 to 100: the level, kept while muted.
     Q_PROPERTY(int volume READ volume NOTIFY volumeChanged FINAL)
@@ -102,6 +105,7 @@ public:
     [[nodiscard]] qreal totalSeconds() const;
     [[nodiscard]] QString elapsedText() const { return formatTime(elapsedSeconds()); }
     [[nodiscard]] QString totalText() const { return core::songLengthText(totalSeconds()); }
+    [[nodiscard]] QString seekText() const;
     [[nodiscard]] qreal progress() const;
     [[nodiscard]] int volume() const;
     [[nodiscard]] bool muted() const;

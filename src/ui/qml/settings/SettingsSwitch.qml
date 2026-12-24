@@ -14,6 +14,11 @@ T.AbstractButton {
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : Theme.disabledOpacity
+    Accessible.role: Accessible.CheckBox
+    Accessible.checkable: true
+    // The button writes its own `checkable` here; it is one all the same.
+    Accessible.onCheckableChanged: Accessible.checkable = true
+    Accessible.checked: checked
 
     HoverHandler {
         cursorShape: control.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor

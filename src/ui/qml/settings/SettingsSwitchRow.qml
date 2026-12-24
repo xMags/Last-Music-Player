@@ -25,6 +25,14 @@ T.AbstractButton {
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : 0.5
 
+    Accessible.role: Accessible.CheckBox
+    Accessible.checkable: true
+    // The button writes its own `checkable` here; it is one all the same.
+    Accessible.onCheckableChanged: Accessible.checkable = true
+    Accessible.checked: checked
+    Accessible.name: title
+    Accessible.description: description
+
     onClicked: row.changeRequested(!row.checked)
 
     SettingsRowLine {
@@ -76,6 +84,7 @@ T.AbstractButton {
                 checkable: false
                 checked: row.checked
                 focusPolicy: Qt.NoFocus
+                Accessible.ignored: true
                 onClicked: row.changeRequested(!row.checked)
             }
         }

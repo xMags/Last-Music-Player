@@ -104,6 +104,8 @@ FocusScope {
             selectedTextColor: Theme.fg
             clip: true
             verticalAlignment: TextInput.AlignVCenter
+            Accessible.role: Accessible.EditableText
+            Accessible.name: root.placeholderText
 
             onTextEdited: {
                 root.queryEdited(text)

@@ -20,6 +20,7 @@ T.ComboBox {
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : Theme.disabledOpacity
     font: Theme.selectLabel
+    Accessible.description: displayText
 
     HoverHandler {
         cursorShape: Qt.PointingHandCursor

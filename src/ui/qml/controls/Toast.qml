@@ -61,6 +61,7 @@ Item {
             implicitWidth: actionText.implicitWidth
             implicitHeight: actionText.implicitHeight + 8
             focusPolicy: Qt.StrongFocus
+            Accessible.name: root.actionLabel
             onClicked: root.actionPressed()
 
             HoverHandler {

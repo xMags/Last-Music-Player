@@ -27,6 +27,9 @@ T.Button {
     font: Theme.quickTitle
     text: followed ? qsTr("Unfollow") : qsTr("Follow")
     Accessible.checkable: true
+    // The button writes its own `checkable` here; it is one all the same.
+    Accessible.onCheckableChanged: Accessible.checkable = true
+    checked: followed
     Accessible.checked: followed
 
     ToolTip.visible: hovered

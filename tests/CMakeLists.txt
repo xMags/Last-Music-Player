@@ -806,6 +806,10 @@ lmp_add_test(tst_country_picker
     SOURCES ui/tst_country_picker.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_accessible_controls
+    SOURCES ui/tst_accessible_controls.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_dialogs
     SOURCES ui/tst_dialogs.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)

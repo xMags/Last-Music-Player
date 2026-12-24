@@ -119,6 +119,7 @@ T.Popup {
                     maximumLength: 80
                     font: Theme.playlistMenuField
                     color: Theme.fg
+                    Accessible.name: placeholderText
                     placeholderText: qsTr("New playlist name")
                     placeholderTextColor: Theme.fgTertiary
                     selectionColor: Theme.accentSoft2

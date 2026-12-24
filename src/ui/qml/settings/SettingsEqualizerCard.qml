@@ -138,6 +138,7 @@ SettingsSection {
                     sourceValue: App.equalizer.preamp
                     trackColor: SettingsStyle.controlBorder
                     Accessible.name: qsTr("Preamp")
+                    valueText: App.equalizer.preampText
                     onMoved: App.equalizer.setPreamp(preamp.value)
                 }
 
