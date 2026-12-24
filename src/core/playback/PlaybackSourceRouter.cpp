@@ -9,10 +9,12 @@
 namespace lmp::core {
 
 PlaybackSourceRouter::PlaybackSourceRouter(TrackSourceResolver& local, TrackSourceResolver& account,
-                                           TrackSourceResolver& provider, const mode::ModeService& mode)
+                                           TrackSourceResolver& provider, TrackSourceResolver& addons,
+                                           const mode::ModeService& mode)
     : m_local(local)
     , m_account(account)
     , m_provider(provider)
+    , m_addons(addons)
     , m_mode(mode)
 {
 }
@@ -35,7 +37,12 @@ bool PlaybackSourceRouter::canPlay(const Track& track) const
     if (!isRemote(track) || !localFile(track).isEmpty()) {
         return true;
     }
-    return m_mode.accountSelected() || m_mode.apiKeySelected();
+    return m_mode.accountSelected() || m_mode.apiKeySelected() || addonPlays();
+}
+
+bool PlaybackSourceRouter::addonPlays() const
+{
+    return m_mode.mode() == mode::SourceMode::Addons && m_mode.playbackAddonReady();
 }
 
 QString PlaybackSourceRouter::localFile(const Track& track) const
@@ -56,6 +63,9 @@ TrackSourceResolver* PlaybackSourceRouter::remoteResolver(Result<TrackSource>& r
     }
     if (m_mode.apiKeySelected()) {
         return &m_provider;
+    }
+    if (addonPlays()) {
+        return &m_addons;
     }
     refusal = Failure::of(FailureKind::NotAvailable, QStringLiteral("remote songs need a music source"));
     return nullptr;

@@ -17,6 +17,10 @@ T.Popup {
     property string fieldLabel: ""
     property string placeholderText: ""
     property alias text: field.text
+    // A second field below for a secret, hidden while typed; none when its
+    // label is empty.
+    property string secretLabel: ""
+    property alias secret: secretField.text
     property string submitLabel: qsTr("OK")
     property string busyLabel: ""
     property int maximumLength: 32767
@@ -152,6 +156,31 @@ T.Popup {
                 Layout.fillWidth: true
                 placeholderText: dialog.placeholderText
                 maximumLength: dialog.maximumLength
+                enabled: !dialog.busy
+                onAccepted: {
+                    if (secretField.visible)
+                        secretField.forceActiveFocus()
+                    else
+                        dialog.submit()
+                }
+            }
+
+            AppText {
+                Layout.fillWidth: true
+                Layout.topMargin: 14
+                Layout.bottomMargin: 7
+                visible: secretField.visible
+                text: dialog.secretLabel
+                font: Theme.fieldLabel
+                color: Theme.fgTertiary
+            }
+
+            PromptTextField {
+                id: secretField
+
+                Layout.fillWidth: true
+                visible: dialog.secretLabel !== ""
+                echoMode: TextInput.Password
                 enabled: !dialog.busy
                 onAccepted: dialog.submit()
             }

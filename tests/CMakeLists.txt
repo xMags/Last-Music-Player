@@ -394,6 +394,14 @@ lmp_add_test(tst_paced_transport
     SOURCES core/tst_paced_transport.cpp core/FakeHttpTransport.h core/FakePlaybackClock.h
     LIBS lmp_core)
 
+lmp_add_test(tst_addon_songs
+    SOURCES core/tst_addon_songs.cpp
+    LIBS lmp_core)
+
+lmp_add_test(tst_addon_playback
+    SOURCES core/tst_addon_playback.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_capabilities
     SOURCES core/tst_capabilities.cpp
     LIBS lmp_core)
@@ -768,6 +776,10 @@ lmp_add_test(tst_audio_quality_ui
 
 lmp_add_test(tst_country_picker
     SOURCES ui/tst_country_picker.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
+lmp_add_test(tst_dialogs
+    SOURCES ui/tst_dialogs.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
 lmp_add_test(tst_search_field

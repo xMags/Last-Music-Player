@@ -29,10 +29,10 @@ enum class LegacyKeyMigration {
     SettingsCleanupFailed,
 };
 
-// The application's two secrets, kept in the system credential store: the
-// account session (the bearer token of the signed-in account) and the API key
-// of the user's provider. The target names are shared with installed earlier
-// versions and must never change.
+// The application's secrets, kept in the system credential store: the account
+// session (the bearer token of the signed-in account), the API key of the
+// user's provider and the key of each playback addon. The target names are
+// shared with installed earlier versions and must never change.
 //
 // Thread-safe as far as its dependencies are: both are.
 class SecretStore {
@@ -53,6 +53,11 @@ public:
     [[nodiscard]] Result<std::optional<QString>> readProviderApiKey();
     [[nodiscard]] Result<void> writeProviderApiKey(const QString& apiKey);
     [[nodiscard]] Result<void> removeProviderApiKey();
+
+    // One key per addon, by the id the addon list gave it.
+    [[nodiscard]] Result<std::optional<QString>> readAddonKey(const QString& addonId);
+    [[nodiscard]] Result<void> writeAddonKey(const QString& addonId, const QString& key);
+    [[nodiscard]] Result<void> removeAddonKey(const QString& addonId);
 
     // Moves a plaintext API key that earlier versions kept in Settings.json
     // into the credential store, then removes it from the file. Safe to call

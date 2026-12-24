@@ -51,6 +51,8 @@ struct CapabilityInputs {
     Connectivity connectivity;
     // The user keeps the Melometa addon on; only read in Addons mode.
     bool melometaEnabled = true;
+    // The user has a playback addon switched on; only read in Addons mode.
+    bool playbackAddonReady = false;
 };
 
 // What the user can do right now. Computed only by compute(); no other code
@@ -70,6 +72,7 @@ struct Capabilities {
     Q_PROPERTY(bool playRadio MEMBER playRadio FINAL)
     Q_PROPERTY(bool streamRemoteSongs MEMBER streamRemoteSongs FINAL)
     Q_PROPERTY(bool prefetchUpcomingSongs MEMBER prefetchUpcomingSongs FINAL)
+    Q_PROPERTY(bool prepareUpcomingSongs MEMBER prepareUpcomingSongs FINAL)
     Q_PROPERTY(bool downloadSongs MEMBER downloadSongs FINAL)
     Q_PROPERTY(bool castToDevices MEMBER castToDevices FINAL)
     Q_PROPERTY(bool createShareLinks MEMBER createShareLinks FINAL)
@@ -112,6 +115,8 @@ public:
     bool streamRemoteSongs = false;
     // Fetch the next songs into the stream cache ahead of time.
     bool prefetchUpcomingSongs = false;
+    // Have the playback addon get the next songs ready.
+    bool prepareUpcomingSongs = false;
     // Download remote songs for offline listening.
     bool downloadSongs = false;
     // Play to a Cast device. Never in ApiKey mode: the device would receive

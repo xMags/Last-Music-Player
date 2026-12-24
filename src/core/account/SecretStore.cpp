@@ -7,6 +7,15 @@ namespace lmp::core::account {
 
 namespace keys = settings::keys;
 
+namespace {
+
+[[nodiscard]] QString addonKeyTarget(const QString& addonId)
+{
+    return QStringLiteral("LastMusicPlayer/PlaybackAddon/%1/v1").arg(addonId);
+}
+
+} // namespace
+
 SecretStore::SecretStore(platform::ICredentialStore& credentials, SettingsStore& settings)
     : m_credentials(credentials)
     , m_settings(settings)
@@ -51,6 +60,21 @@ Result<void> SecretStore::writeProviderApiKey(const QString& apiKey)
 Result<void> SecretStore::removeProviderApiKey()
 {
     return m_credentials.remove(ProviderApiKeyTarget);
+}
+
+Result<std::optional<QString>> SecretStore::readAddonKey(const QString& addonId)
+{
+    return m_credentials.read(addonKeyTarget(addonId));
+}
+
+Result<void> SecretStore::writeAddonKey(const QString& addonId, const QString& key)
+{
+    return m_credentials.write(addonKeyTarget(addonId), key);
+}
+
+Result<void> SecretStore::removeAddonKey(const QString& addonId)
+{
+    return m_credentials.remove(addonKeyTarget(addonId));
 }
 
 LegacyKeyMigration SecretStore::migrateLegacyProviderApiKey()

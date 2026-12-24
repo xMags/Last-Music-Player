@@ -45,8 +45,9 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool account = inputs.mode == SourceMode::Account && available;
     const bool provider = inputs.mode == SourceMode::ApiKey && available;
     const bool remote = account || provider;
-    // Finds music in public databases; plays none of it.
     const bool addons = inputs.mode == SourceMode::Addons;
+    const bool addonPlays = addons && inputs.playbackAddonReady;
+    // Finds music in public databases; plays none of it.
     const bool melometa = addons && inputs.melometaEnabled;
     // Background sync and the history offer need a session the service has
     // just confirmed; an offline one would only record failures.
@@ -73,8 +74,9 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     // Without a network a stream can only fail; downloaded songs still play.
     // Radio asks for related songs and falls back to search.
     result.playRadio = (provider || (account && (offers(core::account::features::Related) || accountSearch))) && online;
-    result.streamRemoteSongs = remote && online;
+    result.streamRemoteSongs = (remote || addonPlays) && online;
     result.prefetchUpcomingSongs = provider && online;
+    result.prepareUpcomingSongs = addonPlays && online;
     result.downloadSongs = remote;
     result.castToDevices = account;
     result.createShareLinks = account && offers(core::account::features::Shares);
@@ -103,7 +105,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     result.chooseLowQualityStreams = account;
     result.lowQualityOnThisConnection = account && inputs.connectivity.metered;
     // Also with Melometa off: its songs may be in the library.
-    result.offerPlaybackSource = addons;
+    result.offerPlaybackSource = addons && !addonPlays;
     result.controlOtherDevices = accountValidated && online && offers(core::account::features::Connect);
     return result;
 }

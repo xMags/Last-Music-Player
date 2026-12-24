@@ -85,6 +85,10 @@ inline constexpr QLatin1StringView MelometaCountry{"MelometaCountry"};
 // string of two lowercase letters, default "" (not known). The country the
 // internet connection was last found in. Added by this version.
 inline constexpr QLatin1StringView MelometaLocation{"MelometaLocation"};
+// string, default "". The playback addons, a JSON array of {id, name,
+// address, enabled} in the order they are asked; their keys are in the
+// credential store. Added by this version.
+inline constexpr QLatin1StringView PlaybackAddons{"PlaybackAddons"};
 // string, newline-separated, with backslash and newline escaped. Default "".
 inline constexpr QLatin1StringView RecentSearches{"RecentSearches"};
 // string tag, default "grid".
