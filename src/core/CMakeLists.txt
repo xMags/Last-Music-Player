@@ -93,8 +93,14 @@ qt_add_library(lmp_core STATIC
     lyrics/LrcText.h
     lyrics/LyricsService.cpp
     lyrics/LyricsService.h
+    melometa/MelometaIds.cpp
+    melometa/MelometaIds.h
     melometa/PacedTransport.cpp
     melometa/PacedTransport.h
+    melometa/SongList.cpp
+    melometa/SongList.h
+    melometa/WordIndex.cpp
+    melometa/WordIndex.h
     catalog/ChartArt.cpp
     catalog/ChartArt.h
     catalog/CollectionSourceKey.cpp
