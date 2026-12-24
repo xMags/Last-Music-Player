@@ -2,9 +2,11 @@
 
 #include "core/account/LoopbackRequest.h"
 #include "core/app/AppIdentity.h"
+#include "core/language/AppLanguage.h"
 
 #include <QAbstractSocket>
 #include <QByteArrayView>
+#include <QCoreApplication>
 #include <QHostAddress>
 #include <QTcpSocket>
 
@@ -65,16 +67,36 @@ constexpr QByteArrayView kPageStyle{
     "@keyframes spin{to{transform:rotate(360deg)}}"
     "@keyframes rise{from{transform:translateY(90px) rotate(-60deg)}to{transform:none}}"
     "@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}"
+    // Letters that join or form clusters stay together.
+    ":lang(ar),:lang(hi){letter-spacing:0!important}"
     "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"};
 
-// What one page says. Every field is a constant from this file, never
-// request data, so nothing is escaped.
+struct PageTexts {
+    Q_DECLARE_TR_FUNCTIONS(SignInPage)
+};
+
+// What one page says. Every field is a text from this file, never request
+// data.
 struct PageText {
     QByteArrayView statusLine;
     bool signedIn = false;
-    QByteArrayView heading;
-    QByteArrayView message;
+    QString heading;
+    QString message;
 };
+
+[[nodiscard]] QByteArray html(const QString& text)
+{
+    return text.toHtmlEscaped().toUtf8();
+}
+
+// The page's language and, for one read from the right, its direction.
+[[nodiscard]] QByteArray languageAttributes()
+{
+    const language::AppLanguage& shown = language::currentLanguage();
+    QString code = shown.code;
+    const QByteArray lang = "lang=\"" + code.replace(QLatin1Char('_'), QLatin1Char('-')).toLatin1() + '"';
+    return shown.direction == Qt::RightToLeft ? lang + " dir=\"rtl\"" : lang;
+}
 
 QByteArray buildPage(const PageText& text)
 {
@@ -83,22 +105,27 @@ QByteArray buildPage(const PageText& text)
     page += text.statusLine;
     page += "\r\n";
     page += kPageHeaders;
-    page += "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+    page += "<!doctype html><html ";
+    page += languageAttributes();
+    page += "><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
             "<meta name=\"color-scheme\" content=\"dark\"><title>";
-    page += text.signedIn ? "Signed in - Last Music Player" : "Sign-in failed - Last Music Player";
+    page += html(text.signedIn ? PageTexts::tr("Signed in") : PageTexts::tr("Sign-in failed"));
+    page += " - Last Music Player";
     page += "</title><style>";
     page += kPageStyle;
     page += "</style></head><body><div class=\"deck\"><div class=\"slot\" aria-hidden=\"true\">"
             "<div class=\"rec\"></div></div><main class=\"sleeve ";
     page += text.signedIn ? "ok" : "bad";
     page += "\"><div class=\"meta\"><span class=\"status\"><span class=\"dot\"></span>";
-    page += text.signedIn ? "SIGNED IN" : "SIGN-IN FAILED";
+    page += html(text.signedIn ? PageTexts::tr("SIGNED IN") : PageTexts::tr("SIGN-IN FAILED"));
     page += "</span><span>VOL. 01</span></div><h1>LAST <span>MUSIC</span></h1><h2>";
-    page += text.heading;
+    page += html(text.heading);
     page += "</h2><p>";
-    page += text.message;
-    page += "</p><div class=\"meta foot\"><span>INVITE ONLY</span><span>&copy; LAST PROJECTS 2026</span></div>"
+    page += html(text.message);
+    page += "</p><div class=\"meta foot\"><span>";
+    page += html(PageTexts::tr("INVITE ONLY"));
+    page += "</span><span>&copy; LAST PROJECTS 2026</span></div>"
             "</main></div>"
             // Takes the one-time code out of the address bar and the tab's
             // history entry. Nothing is requested: the listener has closed.
@@ -114,19 +141,19 @@ const QByteArray& pageFor(LoopbackRequestOutcome outcome)
     static const QByteArray signedIn = buildPage({
         .statusLine = "HTTP/1.1 200 OK",
         .signedIn = true,
-        .heading = "You're signed in",
-        .message = "You can close this tab and go back to Last Music Player.",
+        .heading = PageTexts::tr("You're signed in"),
+        .message = PageTexts::tr("You can close this tab and go back to Last Music Player."),
     });
     static const QByteArray cancelled = buildPage({
         .statusLine = "HTTP/1.1 400 Bad Request",
-        .heading = "Sign-in failed",
-        .message = "Sign-in was cancelled in the browser. Nothing was changed on your account.",
+        .heading = PageTexts::tr("Sign-in failed"),
+        .message = PageTexts::tr("Sign-in was cancelled in the browser. Nothing was changed on your account."),
     });
     static const QByteArray refused = buildPage({
         .statusLine = "HTTP/1.1 400 Bad Request",
-        .heading = "Sign-in failed",
-        .message = "This sign-in did not match the request that started it. "
-                   "Go back to Last Music Player and try again.",
+        .heading = PageTexts::tr("Sign-in failed"),
+        .message = PageTexts::tr("This sign-in did not match the request that started it. "
+                                 "Go back to Last Music Player and try again."),
     });
     switch (outcome) {
     case LoopbackRequestOutcome::Code:
