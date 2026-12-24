@@ -1,5 +1,6 @@
 #include "core/melometa/SongListStore.h"
 
+#include <QByteArray>
 #include <QFile>
 #include <QFileInfo>
 #include <QLoggingCategory>
@@ -94,7 +95,10 @@ const SongList* SongListStore::list()
         qCWarning(melometaLog) << "The song list could not be opened.";
         return m_list ? &*m_list : nullptr;
     }
-    Result<SongList> read = SongList::read(file.readAll());
+    const QByteArray packed = file.readAll();
+    // Windows does not let an open file be replaced.
+    file.close();
+    Result<SongList> read = SongList::read(packed);
     if (!read) {
         qCWarning(melometaLog) << "The song list could not be read:" << read.failure().detail;
         return m_list ? &*m_list : nullptr;

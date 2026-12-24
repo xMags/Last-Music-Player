@@ -208,6 +208,12 @@ Result<DailyLists> parseDailyLists(const QByteArray& payload)
     return lists;
 }
 
+QString countryListsPath(const QString& dailyLists, const QString& country)
+{
+    const QFileInfo world(dailyLists);
+    return world.dir().filePath(QStringLiteral("%1-%2.%3").arg(world.completeBaseName(), country, world.suffix()));
+}
+
 DailyListsStore::DailyListsStore(QString filePath, std::function<QString()> wantedCountry)
     : m_wantedCountry(std::move(wantedCountry))
     , m_world{.path = std::move(filePath)}
@@ -237,7 +243,7 @@ Result<DailyLists> DailyListsStore::listsFor(const QString& country)
     if (!world || !world.value().countryCodes().contains(country)) {
         return world;
     }
-    if (const QString path = countryPath(country); m_country.path != path) {
+    if (const QString path = countryListsPath(m_world.path, country); m_country.path != path) {
         m_country = {.path = path};
     }
     const Result<DailyLists> own = read(m_country);
@@ -254,12 +260,6 @@ Result<DailyLists> DailyListsStore::listsFor(const QString& country)
     return lists;
 }
 
-QString DailyListsStore::countryPath(const QString& country) const
-{
-    const QFileInfo world(m_world.path);
-    return world.dir().filePath(QStringLiteral("%1-%2.%3").arg(world.completeBaseName(), country, world.suffix()));
-}
-
 Result<DailyLists> DailyListsStore::read(ReadFile& source)
 {
     const QFileInfo info(source.path);
@@ -273,7 +273,10 @@ Result<DailyLists> DailyListsStore::read(ReadFile& source)
     if (info.size() > MaxFileBytes || !file.open(QIODevice::ReadOnly)) {
         return Failure::of(FailureKind::Storage, QStringLiteral("the daily lists could not be opened"));
     }
-    Result<DailyLists> lists = parseDailyLists(file.readAll());
+    const QByteArray content = file.readAll();
+    // Windows does not let an open file be replaced.
+    file.close();
+    Result<DailyLists> lists = parseDailyLists(content);
     if (lists) {
         source.lists = lists.value();
         source.version = info.lastModified();
