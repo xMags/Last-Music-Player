@@ -43,6 +43,7 @@ T.AbstractButton {
 
     contentItem: Item {
         Row {
+            anchors.left: parent.left
             spacing: -card.faceOverlap
 
             Repeater {

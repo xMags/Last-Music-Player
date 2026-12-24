@@ -119,7 +119,7 @@ T.AbstractButton {
 
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: card.line
+                text: Direction.parts(card.line)
                 font: Theme.searchTopKind
                 lineHeight: Theme.lineHeightSearchTopKind
                 lineHeightMode: Text.FixedHeight

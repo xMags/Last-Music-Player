@@ -36,7 +36,7 @@ Item {
     Column {
         id: content
 
-        x: page.gutter
+        x: Direction.place(page.gutter, width, page.width)
         width: page.width - (page.gutter + page.rightGutter)
         spacing: 0
 
@@ -105,7 +105,8 @@ Item {
             // .search-minimum-hint: one character typed. 14px, the secondary
             // colour, margin 0 4px 14px.
             AppText {
-                x: 4
+                anchors.left: parent.left
+                anchors.leftMargin: 4
                 visible: App.search.query.trim().length === 1
                 bottomPadding: 14
                 text: qsTr("Type at least 2 characters to search.")
@@ -288,6 +289,7 @@ Item {
                     }
 
                     Row {
+                        anchors.left: parent.left
                         visible: row.waiting === "failed"
                         spacing: 12
 

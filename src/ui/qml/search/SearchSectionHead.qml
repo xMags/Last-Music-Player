@@ -18,15 +18,16 @@ Item {
     AppText {
         id: label
 
+        anchors.left: parent.left
         text: head.text
         font: Theme.eyebrow
         color: Theme.fgTertiary
     }
 
     Rectangle {
-        x: label.width + 12
+        x: Direction.place(label.width + 12, width, head.width)
         anchors.verticalCenter: label.verticalCenter
-        width: Math.max(0, head.width - x - (tail.visible ? tail.width + 12 : 0))
+        width: Math.max(0, head.width - (label.width + 12) - (tail.visible ? tail.width + 12 : 0))
         height: 1
         color: Theme.stroke
     }

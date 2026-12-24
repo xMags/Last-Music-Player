@@ -20,8 +20,8 @@ Column {
     readonly property int columns: Math.max(1, Math.floor((inner + 20) / (160 + 20)))
     readonly property real cardSize: (inner - (columns - 1) * 20) / columns
 
-    leftPadding: gutter
-    rightPadding: rightGutter
+    leftPadding: Direction.mirrored ? rightGutter : gutter
+    rightPadding: Direction.mirrored ? gutter : rightGutter
     // .catalog-page: padding 2px 0 40px.
     topPadding: 2
     bottomPadding: 40
@@ -29,8 +29,16 @@ Column {
     // .catalog-back: margin 16px 0 22px, 12.5px 650 in the accent.
     Item { width: 1; height: 16 }
 
-    BackLink {
-        onClicked: App.navigator.back()
+    Item {
+        width: page.inner
+        height: back.height
+
+        BackLink {
+            id: back
+
+            anchors.left: parent.left
+            onClicked: App.navigator.back()
+        }
     }
 
     Item { width: 1; height: 22 }
@@ -42,6 +50,7 @@ Column {
         bottomPadding: 22
 
         AppText {
+            anchors.left: parent.left
             bottomPadding: 4
             text: qsTr("CHARTS")
             font: Theme.eyebrow

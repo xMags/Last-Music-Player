@@ -22,8 +22,9 @@ Column {
         return fitting
     }
 
-    leftPadding: Theme.contentGutter
-    rightPadding: Theme.contentGutter + Theme.contentScrollLane
+    readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
+    leftPadding: Direction.mirrored ? rightGutter : Theme.contentGutter
+    rightPadding: Direction.mirrored ? Theme.contentGutter : rightGutter
     bottomPadding: 40
 
     WorldPageHeader {

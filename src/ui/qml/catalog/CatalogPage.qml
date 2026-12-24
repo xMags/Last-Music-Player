@@ -61,6 +61,7 @@ Item {
                 Item { width: 1; height: 16 }
 
                 BackLink {
+                    anchors.left: parent.left
                     onClicked: App.navigator.back()
                 }
 
@@ -78,6 +79,7 @@ Item {
                         bottomPadding: 22
 
                         AppText {
+                            anchors.left: parent.left
                             visible: page.model.eyebrow !== ""
                             bottomPadding: 4
                             text: page.model.eyebrow
@@ -95,9 +97,10 @@ Item {
 
                         // .h-sub: 13px tertiary, 6px under.
                         AppText {
+                            anchors.left: parent.left
                             visible: page.model.info !== ""
                             topPadding: 6
-                            text: page.model.info
+                            text: Direction.parts(page.model.info)
                             font: Theme.viewSubtitle
                             color: Theme.fgTertiary
                         }
@@ -155,7 +158,7 @@ Item {
                     if (App.share.available && page.model.canShare)
                         detailItems.addItem("share", qsTr("Share"), "share", false, true)
                     const place = mapToItem(page, at.x, at.y)
-                    detailMenu.openAt(place.x - 20, place.y + 4)
+                    detailMenu.openAt(Direction.mirrored ? place.x + 20 : place.x - 20, place.y + 4)
                 }
                 showViewSwitch: !page.model.showsCards
                 coverStyle: "image"
@@ -395,7 +398,7 @@ Item {
         // stays put when the view switches.
         AppScrollBar.vertical: AppScrollBar {
             parent: page
-            x: page.width - width
+            x: Direction.place(page.width - width, width, page.width)
             height: page.height
             laneTopMargin: Theme.radius2xl
             onPressedChanged: {
@@ -418,6 +421,7 @@ Item {
             height: GridView.view.cellHeight
 
             Card {
+                anchors.left: parent.left
                 width: cardsView.cardWidth
                 title: cell.title
                 subtitle: cell.subtitle

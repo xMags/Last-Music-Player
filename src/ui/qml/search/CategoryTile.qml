@@ -43,11 +43,12 @@ T.AbstractButton {
             }
 
             Item {
-                x: parent.width - 72 + 8
+                anchors.right: parent.right
+                anchors.rightMargin: -8
                 y: parent.height - 72 + 10
                 width: 72
                 height: 72
-                rotation: 22
+                rotation: Direction.mirrored ? -22 : 22
 
                 BoxShadow {
                     anchors.fill: parent
@@ -84,7 +85,8 @@ T.AbstractButton {
         // A <button> centres its content: the name sits in the middle of
         // the tile's height, inside its 16px padding.
         AppText {
-            x: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 16
             y: Math.max(16, (parent.height - height) / 2)
             width: parent.width - 32 - 36
             text: tile.title
