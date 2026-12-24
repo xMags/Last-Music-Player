@@ -2,6 +2,7 @@
 
 #include "ui/theme/ColorMix.h"
 #include "ui/theme/ShadowLayer.h"
+#include "ui/theme/TextStyles.h"
 
 namespace lmp::ui {
 
@@ -220,6 +221,11 @@ QColor Theme::rippleRingOn(const QColor& surface) const
 {
     return darkSurface(surface) ? rippleRingOnDark()
                                 : lmp::ui::mixSrgb(primary(), Qt::transparent, 0.75);
+}
+
+qreal Theme::letterSpacing(qreal pixels) const
+{
+    return lmp::ui::letterSpacing(pixels);
 }
 
 // Relative luminance on the 0 to 255 scale, as the design computes it.

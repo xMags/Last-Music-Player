@@ -102,6 +102,9 @@ public:
     // light ones. A mostly transparent surface follows the theme.
     Q_INVOKABLE QColor rippleFillOn(const QColor& surface) const;
     Q_INVOKABLE QColor rippleRingOn(const QColor& surface) const;
+    // Extra space between letters, for text without a font of the theme;
+    // none in a language whose letters join.
+    Q_INVOKABLE qreal letterSpacing(qreal pixels) const;
 
 signals:
     void ambientChanged();

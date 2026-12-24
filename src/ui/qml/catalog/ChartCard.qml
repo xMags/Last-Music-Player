@@ -111,7 +111,7 @@ T.AbstractButton {
                     text: card.kindLabel.toUpperCase()
                     font.pixelSize: 9
                     font.weight: Font.Bold
-                    font.letterSpacing: 9 * 0.16
+                    font.letterSpacing: Theme.letterSpacing(9 * 0.16)
                     color: card.kindColor
                 }
             }
@@ -141,7 +141,7 @@ T.AbstractButton {
                     text: card.kindLabel.toUpperCase()
                     font.pixelSize: 8
                     font.weight: Font.ExtraBold
-                    font.letterSpacing: 8 * 0.12
+                    font.letterSpacing: Theme.letterSpacing(8 * 0.12)
                     color: Qt.rgba(1, 1, 1, 0.9)
                 }
             }
@@ -152,7 +152,7 @@ T.AbstractButton {
                 font.family: card.drawn ? Theme.fontDisplay : font.family
                 font.pixelSize: card.drawn ? 19 : 17
                 font.weight: card.drawn ? Font.Bold : Font.DemiBold
-                font.letterSpacing: card.drawn ? -19 * 0.02 : -17 * 0.01
+                font.letterSpacing: Theme.letterSpacing(card.drawn ? -19 * 0.02 : -17 * 0.01)
                 lineHeight: card.drawn ? 1.08 : 1.15
                 maximumLineCount: card.drawn ? 2 : 1
                 wrapMode: card.drawn ? Text.Wrap : Text.NoWrap
