@@ -5,6 +5,7 @@
 #include "core/catalog/CatalogService.h"
 #include "core/catalog/ChartArt.h"
 #include "core/catalog/CollectionSourceKey.h"
+#include "core/catalog/ContentLanguages.h"
 #include "core/library/SavedAlbums.h"
 #include "core/library/TrackActions.h"
 #include "core/melometa/DailyLists.h"
@@ -515,7 +516,9 @@ void CatalogPageViewModel::loadDailyList(const QString& id)
         }
         m_loading = false;
         m_title = shelf->title;
-        m_eyebrow = id.startsWith(QLatin1StringView("genre-")) ? tr("GENRE") : tr("AROUND THE WORLD");
+        const QString& country = lists.value().country;
+        const QString place = country.isEmpty() ? tr("AROUND THE WORLD") : catalog::regionDisplayName(country).toUpper();
+        m_eyebrow = id.startsWith(QLatin1StringView("genre-")) ? tr("GENRE") : place;
         m_shelfType = shelf->type;
         m_showsCards = shelf->type != catalog::ResourceType::Song;
         QList<catalog::CatalogItem> items = shelf->items;

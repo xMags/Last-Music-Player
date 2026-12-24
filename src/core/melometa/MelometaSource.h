@@ -13,6 +13,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <functional>
+
 namespace lmp::core {
 class PlaybackClock;
 }
@@ -32,6 +34,8 @@ public:
         QByteArray userAgent;
         QString songListFile;
         QString dailyListsFile;
+        // Whose artists the day's lists should hold (DailyListsStore).
+        std::function<QString()> homeCountry;
         QString answersFolder;
         // Wikipedia languages, best first.
         QStringList languages;

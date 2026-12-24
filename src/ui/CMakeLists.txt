@@ -270,6 +270,8 @@ qt_add_qml_module(lmp_ui
         home/HomeListModels.h
         home/HomeViewModel.cpp
         home/HomeViewModel.h
+        home/WorldCountryPicker.cpp
+        home/WorldCountryPicker.h
         home/WorldHome.cpp
         home/WorldHome.h
         search/CategoryColors.h

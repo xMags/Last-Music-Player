@@ -25,6 +25,7 @@
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
 #include "core/melometa/DailyLists.h"
+#include "core/melometa/HomeCountry.h"
 #include "core/model/CatalogSourceKey.h"
 #include "ui/home/HomeCatalogFeed.h"
 #include "ui/home/HomeViewModel.h"
@@ -492,7 +493,13 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     QVERIFY(file.open(QIODevice::WriteOnly));
     file.write(lmp::test::dailyListsJson());
     file.close();
-    lmp::core::melometa::DailyListsStore lists(path);
+    QFile countryFile(folder.filePath(QStringLiteral("daily-in.json")));
+    QVERIFY(countryFile.open(QIODevice::WriteOnly));
+    countryFile.write(lmp::test::countryListsJson());
+    countryFile.close();
+    // A PC set to a country without lists shows the world's.
+    lmp::core::melometa::HomeCountry country(m_player->settings, QStringLiteral("AQ"));
+    lmp::core::melometa::DailyListsStore lists(path, [&country] { return country.wanted(); });
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Melometa));
     HomeViewModel home({.library = *m_queries,
                         .actions = *m_actions,
@@ -504,7 +511,8 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
                         .navigator = *m_navigator,
                         .now = [this] { return m_now; },
                         .mode = &m_modes->modes,
-                        .dailyLists = &lists});
+                        .dailyLists = &lists,
+                        .homeCountry = &country});
 
     // An empty library no longer means an empty Home.
     home.refresh();
@@ -512,6 +520,23 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     QVERIFY(!home.empty());
     QCOMPARE(home.catalogShelf(QStringLiteral("popular-artists"))->count(), 1);
     QCOMPARE(home.worldSongs()->count(), 5);
+
+    // Another country, remembered; its missing section goes.
+    QCOMPARE(home.worldCountry()->label(), QStringLiteral("Worldwide"));
+    QCOMPARE(home.worldCountry()->choices().size(), 3);
+    home.worldCountry()->setSearch(QStringLiteral("ind"));
+    QCOMPARE(home.worldCountry()->choices().size(), 1);
+    home.worldCountry()->choose(QStringLiteral("in"));
+    QTRY_COMPARE(home.worldSongs()->count(), 1);
+    QCOMPARE(home.worldCountry()->label(), QStringLiteral("Music from: India"));
+    QCOMPARE(home.sections()->count(), 3);
+    QCOMPARE(country.wanted(), QStringLiteral("in"));
+
+    // The whole world is a choice too, not a return to the PC's country.
+    home.worldCountry()->choose(QString());
+    QTRY_COMPARE(home.worldSongs()->count(), 5);
+    QCOMPARE(country.wanted(), QString());
+    QCOMPARE(lmp::core::melometa::HomeCountry(m_player->settings, QStringLiteral("IN")).wanted(), QString());
 
     home.openGenre(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("genre-hip-hop"));

@@ -3,6 +3,7 @@
 #include "core/melometa/DailyLists.h"
 #include "ui/catalog/CatalogCardModel.h"
 #include "ui/home/HomeListModels.h"
+#include "ui/home/WorldCountryPicker.h"
 #include "ui/library/CollectionCardModel.h"
 #include "ui/tracks/TrackListModel.h"
 
@@ -17,10 +18,14 @@ namespace lmp::core {
 class TrackActions;
 }
 
+namespace lmp::core::melometa {
+class HomeCountry;
+}
+
 namespace lmp::ui {
 
 // The part of Home that Melometa's daily lists fill: new releases, popular
-// artists, the world's top songs and the genres. Empty until the lists are
+// artists and top songs, of the world or of one country, and the genres. Empty until the lists are
 // read, and while there are none.
 //
 // GUI thread only.
@@ -31,8 +36,9 @@ public:
     static constexpr int CardLimit = 20;
     static constexpr int TopSongLimit = 5;
 
-    // Both outlive this object; `actions` knows which songs are liked.
-    WorldHome(core::melometa::DailyListsStore& lists, core::TrackActions& actions, QObject* parent = nullptr);
+    // All outlive this object; `actions` knows which songs are liked.
+    WorldHome(core::melometa::DailyListsStore& lists, core::melometa::HomeCountry& country,
+              core::TrackActions& actions, QObject* parent = nullptr);
 
     // Reads the lists when they are new; changed() follows.
     void load();
@@ -45,6 +51,7 @@ public:
     [[nodiscard]] CatalogCardModel* cards(const QString& key);
     [[nodiscard]] TrackListModel* topSongs() { return &m_topSongs; }
     [[nodiscard]] CollectionCardModel* genres() { return &m_genres; }
+    [[nodiscard]] WorldCountryPicker* country() { return &m_country; }
 
 signals:
     void changed();
@@ -64,6 +71,7 @@ private:
     CatalogCardModel m_popularArtists;
     TrackListModel m_topSongs;
     CollectionCardModel m_genres;
+    WorldCountryPicker m_country;
 };
 
 } // namespace lmp::ui

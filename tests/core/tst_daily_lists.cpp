@@ -37,6 +37,7 @@ private slots:
     void refusesAnythingElse();
     void findsAShelfByItsId();
     void readsAReplacedFileAndSurvivesABrokenOne();
+    void aCountrysListsReplaceTheWorlds();
 };
 
 void DailyListsTest::readsEveryList()
@@ -53,6 +54,8 @@ void DailyListsTest::readsEveryList()
     QCOMPARE(found.topSongs.items.first().track->artist, QStringLiteral("Mira Sol"));
     QCOMPARE(found.genres.size(), 1);
     QCOMPARE(found.genres.first().title, QStringLiteral("Hip-hop"));
+    // Only real codes: they become file names.
+    QCOMPARE(found.countries, (QStringList{QStringLiteral("in"), QStringLiteral("br")}));
 }
 
 void DailyListsTest::leavesOutUnusableEntries()
@@ -110,6 +113,32 @@ void DailyListsTest::readsAReplacedFileAndSurvivesABrokenOne()
     writeFile(path, R"json({"format":1,"artists":[{"id":"10000000-0000-0000-0000-000000000002","name":"Mira Sol"}]})json",
               firstDay.addDays(2));
     QVERIFY(store.load().result().value().topSongs.items.isEmpty());
+}
+
+void DailyListsTest::aCountrysListsReplaceTheWorlds()
+{
+    const QTemporaryDir folder;
+    const QDateTime day(QDate(2026, 12, 1), QTime(6, 0));
+    writeFile(folder.filePath(QStringLiteral("daily.json")), lmp::test::dailyListsJson(), day);
+    writeFile(folder.filePath(QStringLiteral("daily-in.json")), lmp::test::countryListsJson(), day);
+    QString wanted = QStringLiteral("in");
+    DailyListsStore store(folder.filePath(QStringLiteral("daily.json")), [&wanted] { return wanted; });
+
+    const DailyLists india = store.load().result().value();
+    QCOMPARE(india.country, QStringLiteral("in"));
+    QCOMPARE(india.popularArtists.items.first().title, QStringLiteral("Asha Rao"));
+    QCOMPARE(india.topSongs.items.size(), 1);
+    // Nothing new from there: not the world's instead.
+    QVERIFY(india.newReleases.items.isEmpty());
+    QCOMPARE(india.genres.size(), 1);
+
+    // Named, but its file has not come; and a country without lists.
+    for (const QString& missing : {QStringLiteral("br"), QStringLiteral("aq"), QString()}) {
+        wanted = missing;
+        const DailyLists world = store.load().result().value();
+        QVERIFY(world.country.isEmpty());
+        QCOMPARE(world.topSongs.items.size(), 6);
+    }
 }
 
 QTEST_GUILESS_MAIN(DailyListsTest)

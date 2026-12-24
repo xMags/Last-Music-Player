@@ -63,7 +63,8 @@ Item {
 
         Item { width: 1; height: 28 }
 
-        // The greeting: the salute with its time-of-day mark, then the name.
+        // The greeting: the salute with its time-of-day mark, then the name,
+        // with the country whose music Melometa shows across from it.
         Column {
             width: parent.width
             bottomPadding: 22
@@ -87,15 +88,35 @@ Item {
                 }
             }
 
-            AppText {
+            Item {
                 width: parent.width
-                topPadding: 2
-                text: App.profile.name
-                font: Theme.homeGreeting
-                lineHeight: Theme.lineHeightHomeGreeting
-                lineHeightMode: Text.FixedHeight
-                color: Theme.fg
-                elide: Text.ElideRight
+                height: name.implicitHeight
+
+                AppText {
+                    id: name
+
+                    width: parent.width - (countryPicker.visible ? countryPicker.width + 16 : 0)
+                    topPadding: 2
+                    text: App.profile.name
+                    font: Theme.homeGreeting
+                    lineHeight: Theme.lineHeightHomeGreeting
+                    lineHeightMode: Text.FixedHeight
+                    color: Theme.fg
+                    elide: Text.ElideRight
+                }
+
+                CountryPicker {
+                    id: countryPicker
+
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: App.home.worldCountry.offered
+                    text: App.home.worldCountry.label
+                    choices: App.home.worldCountry.choices
+                    searchText: App.home.worldCountry.search
+                    onSearchEdited: text => App.home.worldCountry.search = text
+                    onChosen: code => App.home.worldCountry.choose(code)
+                }
             }
         }
 
