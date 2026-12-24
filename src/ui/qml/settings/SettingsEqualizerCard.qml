@@ -59,6 +59,9 @@ SettingsSection {
                 Layout.leftMargin: 8
                 Layout.rightMargin: 8
                 spacing: 0
+                // The bands run from low to high in every language.
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
 
                 Repeater {
                     model: App.equalizer.bands

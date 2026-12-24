@@ -27,6 +27,7 @@ Item {
         visible: rowText.iconName !== ""
         name: rowText.iconName !== "" ? rowText.iconName : "settings"
         size: 20
+        anchors.left: parent.left
         y: Math.round((words.implicitHeight - size) / 2)
         color: rowText.titleDanger ? SettingsStyle.dangerText : SettingsStyle.title
     }
@@ -34,8 +35,8 @@ Item {
     Column {
         id: words
 
-        x: rowText.textInset
-        width: rowText.width - x
+        x: Direction.place(rowText.textInset, width, rowText.width)
+        width: rowText.width - rowText.textInset
         spacing: 2
 
         AppText {
@@ -51,7 +52,7 @@ Item {
         AppText {
             width: words.width
             visible: rowText.description !== ""
-            text: rowText.description
+            text: Direction.parts(rowText.description)
             font.family: SettingsStyle.family
             font.pixelSize: 12
             lineHeight: 17

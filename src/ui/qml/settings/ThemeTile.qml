@@ -37,7 +37,8 @@ T.AbstractButton {
         border.color: dark ? "#3A3A3A" : "#D6D6D6"
 
         Rectangle {
-            x: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 6
             y: 6
             width: 22
             height: sketch.height - 12
@@ -56,7 +57,8 @@ T.AbstractButton {
                 required property int index
                 required property var modelData
 
-                x: 34
+                anchors.left: parent.left
+                anchors.leftMargin: 34
                 y: modelData.y
                 width: (sketch.width - 46) * modelData.share
                 height: 6
@@ -104,7 +106,7 @@ T.AbstractButton {
             // the middle.
             Item {
                 visible: tile.mode === "system"
-                x: preview.width / 2
+                x: Direction.place(preview.width / 2, width, preview.width)
                 width: preview.width / 2
                 height: preview.height
                 clip: true

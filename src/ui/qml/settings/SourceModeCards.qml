@@ -144,7 +144,7 @@ RowLayout {
 
                         AppText {
                             Layout.fillWidth: true
-                            text: sourceCard.modelData.status
+                            text: Direction.parts(sourceCard.modelData.status)
                             font.family: SettingsStyle.family
                             font.pixelSize: 12
                             color: SettingsStyle.description

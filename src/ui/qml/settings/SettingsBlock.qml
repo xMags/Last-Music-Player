@@ -40,9 +40,11 @@ Item {
     Item {
         id: body
 
-        x: 20 + (block.underRowText ? SettingsStyle.iconInset : 0)
+        readonly property int startInset: 20 + (block.underRowText ? SettingsStyle.iconInset : 0)
+
+        x: Direction.place(startInset, width, parent.width)
         y: (block.joined ? 0 : 1) + block.topPadding
-        width: parent.width - x - 20
+        width: parent.width - startInset - 20
         height: childrenRect.height
     }
 }

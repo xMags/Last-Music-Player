@@ -67,7 +67,8 @@ T.AbstractButton {
                 Rectangle {
                     id: mark
 
-                    x: 1
+                    anchors.left: parent.left
+                    anchors.leftMargin: 1
                     width: 18
                     height: 18
                     radius: 9
