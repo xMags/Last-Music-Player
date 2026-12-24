@@ -122,6 +122,8 @@ void MelometaSearchTest::aNewSearchStopsTheOldOne()
     QTRY_COMPARE(m_network->waitingCount(kSongs), 1);
     int oldCalls = 0;
     m_search->start(QStringLiteral("one more"), [&oldCalls](const auto&) { ++oldCalls; });
+    // The list may have answered already; nothing may follow.
+    oldCalls = 0;
     search(QStringLiteral("one more time"));
     QTRY_COMPARE(m_results->found.songs.constFirst().title, QStringLiteral("One More Time"));
     // The first search's answer comes too late.

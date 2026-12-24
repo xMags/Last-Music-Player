@@ -50,8 +50,8 @@ public:
                    std::chrono::milliseconds onlineDelay = OnlineDelay, QObject* parent = nullptr);
     ~MelometaSearch() override;
 
-    // `onResults` is called when the list has answered and after every
-    // online answer.
+    // `onResults` is called when the list has answered, which may be before
+    // start() returns, and after every online answer.
     void start(const QString& query, OnResults onResults);
     void cancel();
     // Asks the album service again after it failed.
