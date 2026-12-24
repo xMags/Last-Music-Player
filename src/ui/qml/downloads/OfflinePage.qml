@@ -35,8 +35,8 @@ Item {
             readonly property real inner: width - leftPadding - rightPadding
 
             width: inGrid ? cardsView.width : songs.width
-            leftPadding: inGrid ? 0 : page.gutter
-            rightPadding: inGrid ? 0 : page.rightGutter
+            leftPadding: inGrid ? 0 : Direction.mirrored ? page.rightGutter : page.gutter
+            rightPadding: inGrid ? 0 : Direction.mirrored ? page.gutter : page.rightGutter
             spacing: 0
 
             // An opened card: the header Library's collections use, and the
@@ -89,9 +89,10 @@ Item {
 
                         // .offline-summary: 6px under the title, 13px, tertiary.
                         AppText {
+                            anchors.left: parent.left
                             visible: App.offline.summary !== ""
                             topPadding: 6
-                            text: App.offline.summary
+                            text: Direction.parts(App.offline.summary)
                             font: Theme.viewSubtitle
                             color: Theme.fgTertiary
                         }
@@ -121,7 +122,8 @@ Item {
                         id: notice
 
                         anchors.verticalCenter: parent.verticalCenter
-                        x: 14
+                        anchors.left: parent.left
+                        anchors.leftMargin: 14
                         spacing: 10
 
                         Icon {
@@ -144,6 +146,7 @@ Item {
 
                 // .offline-tabs: Library's tabs, 18px above what they show.
                 SegmentedControl {
+                    anchors.left: parent.left
                     visible: App.offline.hasDownloads || App.offline.pendingShown
                     compact: true
                     choices: App.offline.tabs
@@ -272,7 +275,7 @@ Item {
     property bool removeAllConfirming: false
 
     function openRemoveAll(button: Item) {
-        const place = button.mapToItem(page, 0, button.height + 4)
+        const place = button.mapToItem(page, Direction.place(0, 0, button.width), button.height + 4)
         page.removeAllAt = Qt.point(place.x, place.y)
         page.removeAllConfirming = false
         removeItems.clear()
@@ -364,7 +367,7 @@ Item {
 
                             AppText {
                                 width: Math.min(implicitWidth, parent.width - (speed.visible ? speed.implicitWidth + 10 : 0))
-                                text: App.offline.pendingTitle
+                                text: Direction.parts(App.offline.pendingTitle)
                                 font: Theme.stripTitle
                                 color: Theme.fg
                                 elide: Text.ElideRight
@@ -383,7 +386,7 @@ Item {
 
                         AppText {
                             width: parent.width
-                            text: App.offline.pendingDetail
+                            text: Direction.parts(App.offline.pendingDetail)
                             font: Theme.stripMeta
                             color: Theme.fgTertiary
                             elide: Text.ElideRight
@@ -396,6 +399,7 @@ Item {
                         }
 
                         ProgressLine {
+                            anchors.left: parent.left
                             visible: strip.active
                             width: Math.min(420, parent.width)
                             percent: App.offline.pendingPercent
@@ -618,6 +622,12 @@ Item {
         property bool indeterminate: false
         property color fillColor: Theme.accentColor
 
+        // Fills from the reading direction's start.
+        transform: Scale {
+            origin.x: line.width / 2
+            xScale: Direction.mirrored ? -1 : 1
+        }
+
         implicitHeight: 4
         height: 4
         radius: 2
@@ -812,7 +822,7 @@ Item {
         // rounded top corner, where the songs' bar is.
         AppScrollBar.vertical: AppScrollBar {
             parent: page
-            x: page.width - width
+            x: Direction.place(page.width - width, width, page.width)
             height: page.height
             laneTopMargin: Theme.radius2xl
             onPressedChanged: {
