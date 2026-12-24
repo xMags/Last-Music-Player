@@ -7,6 +7,8 @@ namespace lmp::core::addon {
 namespace {
 
 constexpr qint64 kMaxAnswerBytes = 256 * 1024;
+// Up to 300 songs, each with a long cover address.
+constexpr qint64 kMaxHomeAnswerBytes = 2 * 1024 * 1024;
 constexpr int kStatusBadRequest = 400;
 
 [[nodiscard]] QByteArray bearer(const AddonConnection& connection)
@@ -74,6 +76,24 @@ QFuture<Result<QList<AddonSong>>> AddonClient::findSongs(const AddonConnection& 
             }
             const std::optional<QList<AddonSong>> songs = parseSongs(response.value().body);
             return songs ? Result<QList<AddonSong>>(*songs) : unreadable(QStringLiteral("songs"));
+        });
+}
+
+QFuture<Result<QList<AddonRow>>> AddonClient::homeRows(const AddonConnection& connection)
+{
+    net::HttpRequest request;
+    request.url = QUrl(connection.baseUrl + QStringLiteral("/v1/home"), QUrl::StrictMode);
+    request.headers = {{"Authorization", bearer(connection)}, {"Accept", "application/json"}};
+    request.timeout = HomeTimeout;
+    request.maxResponseBytes = kMaxHomeAnswerBytes;
+    const AddonHost host{connection.addonId, connection.baseUrl};
+    return m_transport.send(request).then(
+        [host](const Result<net::HttpResponse>& response) -> Result<QList<AddonRow>> {
+            if (!response) {
+                return response.failure();
+            }
+            const std::optional<QList<AddonRow>> rows = parseHomeRows(response.value().body, host);
+            return rows ? Result<QList<AddonRow>>(*rows) : unreadable(QStringLiteral("rows"));
         });
 }
 

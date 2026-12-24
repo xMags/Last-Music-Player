@@ -80,6 +80,8 @@ public:
     // Removes every addon and key; false when some stayed.
     [[nodiscard]] bool removeAll();
     void setEnabled(const QString& id, bool enabled);
+    // The addon was asked again what it can do.
+    void setOffersHome(const QString& id, bool offersHome);
     void moveUp(const QString& id);
 
 signals:
