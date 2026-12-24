@@ -94,6 +94,8 @@ private:
     QString publish(const QString& name, const QByteArray& content);
     void publishEverything();
     void answerIndex();
+    // Answers the lists of Home as soon as they are asked for.
+    void scriptHomeLists();
     [[nodiscard]] QByteArray index() const;
     [[nodiscard]] QString local(const QString& name) const { return m_folder->filePath(name); }
     // Every file on this PC is the published one.
@@ -189,6 +191,12 @@ void ListsDownloadTest::publishEverything()
     m_brazilPath = publish(kBrazil, m_india + '\n');
 }
 
+void ListsDownloadTest::scriptHomeLists()
+{
+    m_network->script(m_dailyPath, FakeHttpTransport::ok(m_daily));
+    m_network->script(m_indiaPath, FakeHttpTransport::ok(m_india));
+}
+
 QByteArray ListsDownloadTest::index() const
 {
     return QJsonDocument(m_index).toJson();
@@ -213,8 +221,8 @@ void ListsDownloadTest::anEmptyPcGetsEveryList()
     QSignalSpy songList(m_download.get(), &ListsDownload::songListChanged);
     m_download->update();
     answerIndex();
-    // Only the country Home shows.
-    QCOMPARE(m_network->requests.size(), 4);
+    // Only the country Home shows, and the song list after these.
+    QCOMPARE(m_network->requests.size(), 3);
     QCOMPARE(m_network->requestCount(m_brazilPath), 0);
     for (const lmp::core::net::HttpRequest& request : m_network->requests) {
         QCOMPARE(request.url.host(), QStringLiteral("lists.example"));
@@ -232,6 +240,7 @@ void ListsDownloadTest::anEmptyPcGetsEveryList()
     QVERIFY(m_network->answer(m_indiaPath, FakeHttpTransport::ok(m_india)));
     QTRY_COMPARE(homeLists.count(), 1);
 
+    QCOMPARE(m_network->requestCount(m_songsPath), 1);
     QVERIFY(m_network->answer(m_songsPath, FakeHttpTransport::ok(m_songs)));
     QTRY_COMPARE(songList.count(), 1);
     QVERIFY(isComplete());
@@ -269,8 +278,7 @@ void ListsDownloadTest::whatIsHereIsNotDownloadedAgain()
 void ListsDownloadTest::aFileChangedByHandIsReplaced()
 {
     QVERIFY(writeFile(local(QStringLiteral("songs.bin")), songListOf(QStringLiteral("Older"))));
-    m_network->script(m_dailyPath, FakeHttpTransport::ok(m_daily));
-    m_network->script(m_indiaPath, FakeHttpTransport::ok(m_india));
+    scriptHomeLists();
     m_network->script(m_songsPath, FakeHttpTransport::ok(m_songs));
     m_download->update();
     answerIndex();
@@ -352,11 +360,12 @@ void ListsDownloadTest::offlineItWaitsForTheConnection()
 
 void ListsDownloadTest::theSongListWaitsOutAMeteredConnection()
 {
+    scriptHomeLists();
+    QSignalSpy homeLists(m_download.get(), &ListsDownload::homeListsChanged);
     m_metered = true;
     m_download->update();
     answerIndex();
-    QCOMPARE(m_network->requestCount(m_dailyPath), 1);
-    QCOMPARE(m_network->requestCount(m_indiaPath), 1);
+    QTRY_COMPARE(homeLists.count(), 1);
     QCOMPARE(m_network->requestCount(m_songsPath), 0);
 
     m_metered = false;
@@ -367,8 +376,10 @@ void ListsDownloadTest::theSongListWaitsOutAMeteredConnection()
 
 void ListsDownloadTest::aConnectionThatBecomesMeteredStopsTheSongList()
 {
+    scriptHomeLists();
     m_download->update();
     answerIndex();
+    QTRY_COMPARE(m_network->requestCount(m_songsPath), 1);
     m_metered = true;
     m_download->update();
     QVERIFY(m_network->answer(m_songsPath, FakeHttpTransport::ok(m_songs)));
@@ -398,8 +409,7 @@ void ListsDownloadTest::failuresMakeItWaitLonger()
     }
 
     // A success starts over.
-    m_network->script(m_dailyPath, FakeHttpTransport::ok(m_daily));
-    m_network->script(m_indiaPath, FakeHttpTransport::ok(m_india));
+    scriptHomeLists();
     m_network->script(m_songsPath, FakeHttpTransport::ok(m_songs));
     answerIndex();
     QTRY_VERIFY(isComplete());
@@ -432,8 +442,7 @@ void ListsDownloadTest::aRefusedFileKeepsTheOldOne()
     QVERIFY(writeFile(local(QStringLiteral("songs.bin")), older));
     m_songsPath = publish(QStringLiteral("songs"), published);
     m_network->script(m_songsPath, FakeHttpTransport::ok(answer));
-    m_network->script(m_dailyPath, FakeHttpTransport::ok(m_daily));
-    m_network->script(m_indiaPath, FakeHttpTransport::ok(m_india));
+    scriptHomeLists();
     QSignalSpy songList(m_download.get(), &ListsDownload::songListChanged);
     QSignalSpy homeLists(m_download.get(), &ListsDownload::homeListsChanged);
     m_download->update();
@@ -441,6 +450,7 @@ void ListsDownloadTest::aRefusedFileKeepsTheOldOne()
 
     // The other lists come all the same.
     QTRY_COMPARE(homeLists.count(), 1);
+    QTRY_COMPARE(m_network->requestCount(m_songsPath), 1);
     QTest::qWait(50);
     QCOMPARE(contentOf(local(QStringLiteral("songs.bin"))), older);
     QCOMPARE(songList.count(), 0);
@@ -478,8 +488,7 @@ void ListsDownloadTest::aFileBeingReadIsReplacedLater()
 void ListsDownloadTest::aCountryIsBroughtWhenItIsOpened()
 {
     m_metered = true;
-    m_network->script(m_dailyPath, FakeHttpTransport::ok(m_daily));
-    m_network->script(m_indiaPath, FakeHttpTransport::ok(m_india));
+    scriptHomeLists();
     QSignalSpy homeLists(m_download.get(), &ListsDownload::homeListsChanged);
     QSignalSpy countryLists(m_download.get(), &ListsDownload::countryListsChanged);
     // Opened before the index is here.
@@ -543,8 +552,7 @@ void ListsDownloadTest::deletingAllDataTakesTheLists()
 
     // In use again, everything comes back.
     m_allowed = true;
-    m_network->script(m_dailyPath, FakeHttpTransport::ok(m_daily));
-    m_network->script(m_indiaPath, FakeHttpTransport::ok(m_india));
+    scriptHomeLists();
     m_network->script(m_songsPath, FakeHttpTransport::ok(m_songs));
     m_download->update();
     answerIndex();
