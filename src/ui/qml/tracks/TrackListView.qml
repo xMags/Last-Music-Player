@@ -273,11 +273,25 @@ Item {
                         TableHeading { width: 40; text: "#"; horizontalAlignment: Text.AlignHCenter }
                         TableHeading {
                             width: list.rowWidth - 2 * 20 - (40 + 16) - (albumHeading.visible ? 200 + 16 : 0)
-                                - (60 + 16) - 40
+                                - (60 + 16) - 40 - (albumHeading.visible ? 0 : timeHeading.width - 60)
                             text: qsTr("TITLE")
                         }
-                        TableHeading { id: albumHeading; width: 200; visible: list.rowWidth >= 560; text: root.albumHeading }
-                        TableHeading { width: 60; text: root.timeHeading; horizontalAlignment: Text.AlignRight }
+                        // A translation wider than the time column takes the
+                        // rest from the heading before it.
+                        TableHeading {
+                            id: albumHeading
+
+                            width: 200 + 60 - timeHeading.width
+                            visible: list.rowWidth >= 560
+                            text: root.albumHeading
+                        }
+                        TableHeading {
+                            id: timeHeading
+
+                            width: Math.max(60, Math.ceil(implicitWidth))
+                            text: root.timeHeading
+                            horizontalAlignment: Text.AlignRight
+                        }
                     }
                 }
             }
