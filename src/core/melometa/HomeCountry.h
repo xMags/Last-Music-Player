@@ -4,6 +4,7 @@
 #include <QLatin1StringView>
 #include <QObject>
 #include <QString>
+#include <QUrl>
 
 namespace lmp::core {
 class SettingsStore;
@@ -21,6 +22,10 @@ namespace lmp::core::melometa {
 // lowercase, or empty when it names none.
 [[nodiscard]] QString countryInLocationAnswer(const QByteArray& answer);
 
+// Who is asked where the connection is: the host of the lists, or a public
+// one while there is none.
+[[nodiscard]] QUrl locationAddress(const QUrl& listsAddress);
+
 // The country whose artists Melometa's Home shows: the one the user picked,
 // or, until they pick, the one their internet connection is in. GUI thread
 // only.
@@ -32,8 +37,10 @@ public:
     static constexpr QLatin1StringView Automatic{""};
     static constexpr QLatin1StringView Worldwide{"world"};
 
-    // Both outlive this.
-    HomeCountry(SettingsStore& settings, net::IHttpTransport& transport, QObject* parent = nullptr);
+    // `settings` and `transport` outlive this. `listsAddress` is where the
+    // lists are published (listsAddress()), if they are.
+    HomeCountry(SettingsStore& settings, net::IHttpTransport& transport, const QUrl& listsAddress = {},
+                QObject* parent = nullptr);
 
     // Automatic, Worldwide or a country's code.
     [[nodiscard]] QString choice() const;
@@ -56,6 +63,7 @@ signals:
 private:
     SettingsStore& m_settings;
     net::IHttpTransport& m_transport;
+    const QUrl m_locationAddress;
     // Asked and not refused, so there is nothing to ask again.
     bool m_located = false;
 };
