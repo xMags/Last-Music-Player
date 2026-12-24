@@ -66,7 +66,7 @@ struct RemoteScope {
 };
 
 // The current music source: the stored mode, which modes can be used, the API
-// key connection, the switch back to LocalOnly when a remote source goes away,
+// key connection, the switch to another source when a remote one goes away,
 // and the database's active library context, which follows every change.
 //
 // Scope generation: every mode change, API key connect or disconnect, change
@@ -91,6 +91,9 @@ public:
         // Connecting and disconnecting are refused while user data is being
         // cleaned up.
         UserDataOperationGate& operationGate;
+        // Whether Addons takes over when no other source is in use; if not,
+        // LocalOnly does.
+        bool addonsOffered = false;
     };
 
     // Every dependency must outlive this object.
@@ -116,8 +119,18 @@ public:
     [[nodiscard]] bool hasRemoteAccess() const;
     // False (and nothing changes) when the mode is not selectable. Also false
     // when the database refused the account context; the service is then
-    // back in LocalOnly.
+    // in the source that is left (as after leaving Offline).
     [[nodiscard]] bool setMode(SourceMode mode);
+    // Addons can be used, or are in use.
+    [[nodiscard]] bool addonsOffered() const { return m_addonsOffered || m_mode == SourceMode::Addons; }
+    // Leaves the source in use for the best one that is ready: the account,
+    // then the API key, then the addons. LocalOnly where addons are not
+    // offered.
+    void turnOffSource();
+
+    // The user's switch for the Melometa addon.
+    [[nodiscard]] bool melometaEnabled() const;
+    void setMelometaEnabled(bool enabled);
 
     // The saved base address, as the user typed it; empty when none.
     [[nodiscard]] QString providerBaseUrl() const;
@@ -134,7 +147,8 @@ public:
     // Tests the address and key with the status call, then stores the key,
     // saves the address and enters ApiKey mode.
     [[nodiscard]] QFuture<ApiKeyConnectOutcome> connectApiKey(const QString& baseUrl, const QString& apiKey);
-    // Removes the key and the address; ApiKey mode falls back to LocalOnly.
+    // Removes the key and the address; ApiKey mode
+    // ends as turnOffSource() does.
     [[nodiscard]] ApiKeyDisconnectOutcome disconnectApiKey();
     // Asks the configured provider for its capabilities again (after a
     // start in ApiKey mode). NotAvailable outside a usable ApiKey mode,
@@ -166,6 +180,8 @@ private:
     // Stores and publishes the mode and sets the database context; false
     // when the database refused the context.
     bool commitMode(SourceMode mode);
+    // The source to use once `gone` no longer is.
+    [[nodiscard]] SourceMode sourceWithout(SourceMode gone) const;
     bool applyDatabaseContext();
     void onSessionStateChanged();
     void onOwnerChanged(const QString& ownerId);
@@ -176,6 +192,7 @@ private:
     provider::ProviderClient& m_provider;
     db::AccountRepository& m_accounts;
     UserDataOperationGate& m_operationGate;
+    const bool m_addonsOffered;
 
     SourceMode m_mode = SourceMode::LocalOnly;
     bool m_providerConfigured = false;

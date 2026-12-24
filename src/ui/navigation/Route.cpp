@@ -18,6 +18,7 @@ bool Route::isMainView() const
     case Kind::Library:
     case Kind::Settings:
     case Kind::Offline:
+    case Kind::Addons:
         return true;
     default:
         return false;

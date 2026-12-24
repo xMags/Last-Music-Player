@@ -27,7 +27,7 @@ bool isSourceModeAvailable(SourceMode mode, const ModeConditions& conditions)
         return conditions.accountServiceAvailable && hasSignedInSession(conditions.sessionState);
     case SourceMode::ApiKey:
         return conditions.providerConfigured;
-    case SourceMode::Melometa:
+    case SourceMode::Addons:
     case SourceMode::LocalOnly:
         break;
     }
@@ -46,7 +46,8 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool provider = inputs.mode == SourceMode::ApiKey && available;
     const bool remote = account || provider;
     // Finds music in public databases; plays none of it.
-    const bool melometa = inputs.mode == SourceMode::Melometa;
+    const bool addons = inputs.mode == SourceMode::Addons;
+    const bool melometa = addons && inputs.melometaEnabled;
     // Background sync and the history offer need a session the service has
     // just confirmed; an offline one would only record failures.
     const bool accountValidated = account && inputs.conditions.sessionState == AccountSessionState::Validated;
@@ -61,6 +62,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool accountSearch = account && (offers(core::account::features::Search) || catalogue);
 
     Capabilities result;
+    result.discoverMusic = melometa;
     result.searchOnline = provider || accountSearch || melometa;
     result.browseCatalogue = catalogue;
     // A chosen server's catalogue is its own library, with no regions to pick.
@@ -100,7 +102,8 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     result.lookUpPresenceArtwork = provider;
     result.chooseLowQualityStreams = account;
     result.lowQualityOnThisConnection = account && inputs.connectivity.metered;
-    result.offerPlaybackSource = melometa;
+    // Also with Melometa off: its songs may be in the library.
+    result.offerPlaybackSource = addons;
     result.controlOtherDevices = accountValidated && online && offers(core::account::features::Connect);
     return result;
 }

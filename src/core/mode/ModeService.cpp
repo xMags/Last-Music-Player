@@ -43,6 +43,7 @@ ModeService::ModeService(const Dependencies& dependencies, QObject* parent)
     , m_provider(dependencies.provider)
     , m_accounts(dependencies.accounts)
     , m_operationGate(dependencies.operationGate)
+    , m_addonsOffered(dependencies.addonsOffered)
 {
     connect(&m_session, &account::AccountSessionService::stateChanged, this, &ModeService::onSessionStateChanged);
     connect(&m_session, &account::AccountSessionService::ownerChanged, this, &ModeService::onOwnerChanged);
@@ -108,10 +109,47 @@ bool ModeService::setMode(SourceMode mode)
     if (!commitMode(mode) && mode == SourceMode::Account) {
         // Without its library context Account mode would show another
         // owner's (or no) data, so it is not kept.
-        commitMode(SourceMode::LocalOnly);
+        turnOffSource();
         return false;
     }
     return true;
+}
+
+SourceMode ModeService::sourceWithout(SourceMode gone) const
+{
+    if (!addonsOffered()) {
+        return SourceMode::LocalOnly;
+    }
+    for (const SourceMode mode : {SourceMode::Account, SourceMode::ApiKey}) {
+        if (mode != gone && isAvailable(mode)) {
+            return mode;
+        }
+    }
+    return SourceMode::Addons;
+}
+
+void ModeService::turnOffSource()
+{
+    const SourceMode next = sourceWithout(m_mode);
+    if (!commitMode(next) && next == SourceMode::Account) {
+        commitMode(SourceMode::LocalOnly);
+    }
+}
+
+bool ModeService::melometaEnabled() const
+{
+    return m_settings.boolean(keys::MelometaEnabled, true);
+}
+
+void ModeService::setMelometaEnabled(bool enabled)
+{
+    if (enabled == melometaEnabled()) {
+        return;
+    }
+    m_settings.setBoolean(keys::MelometaEnabled, enabled);
+    // Answers asked for before the switch must not land.
+    ++m_generation;
+    emit changed();
 }
 
 bool ModeService::commitMode(SourceMode mode)
@@ -216,7 +254,7 @@ ApiKeyDisconnectOutcome ModeService::disconnectApiKey()
     m_providerConfigured = false;
     m_providerCapabilities.clear();
     if (m_mode == SourceMode::ApiKey) {
-        commitMode(SourceMode::LocalOnly);
+        turnOffSource();
     } else {
         ++m_generation;
         m_connects.invalidate();
@@ -300,7 +338,8 @@ Capabilities ModeService::capabilities() const
                                                   .conditions = conditions(),
                                                   .providerCapabilities = m_providerCapabilities,
                                                   .accountServerFeatures = m_accountServerFeatures,
-                                                  .connectivity = m_connectivity});
+                                                  .connectivity = m_connectivity,
+                                                  .melometaEnabled = melometaEnabled()});
 }
 
 bool ModeService::isCurrent(const RemoteScope& scope) const
@@ -318,7 +357,7 @@ void ModeService::onSessionStateChanged()
     if (m_session.state() == AccountSessionState::SignedOut) {
         // Signed out, rejected or a failed restore: Account mode has no
         // session left to serve it.
-        commitMode(SourceMode::LocalOnly);
+        turnOffSource();
         return;
     }
     // Requests made for the previous session state must not land.
@@ -330,7 +369,7 @@ void ModeService::onOwnerChanged(const QString& ownerId)
 {
     ++m_generation;
     if (m_mode == SourceMode::Account && ownerId.isEmpty()) {
-        commitMode(SourceMode::LocalOnly);
+        turnOffSource();
         return;
     }
     applyDatabaseContext();

@@ -30,11 +30,11 @@ private slots:
     void upgradingUserNeverSeesIt();
     void continueKeepsOfflineAndRecordsIt();
     void choosingApiKeyEndsItInSettings();
-    void melometaIsPickedBeforehandWhereOffered();
+    void addonsArePickedBeforehandWhereOffered();
     void anUpgradingUserKeepsTheirSource();
 
 private:
-    void makeModel(bool offersMelometa);
+    void start(bool addonsOffered);
     [[nodiscard]] QString seenValue() const;
 
     std::unique_ptr<lmp::test::ModeServiceFixture> m_fixture;
@@ -44,18 +44,18 @@ private:
 
 void FirstRunViewModelTest::init()
 {
-    m_fixture = std::make_unique<lmp::test::ModeServiceFixture>();
-    (void)m_fixture->modes.start();
-    m_navigator = std::make_unique<lmp::ui::Navigator>();
-    makeModel(false);
+    start(false);
 }
 
-void FirstRunViewModelTest::makeModel(bool offersMelometa)
+void FirstRunViewModelTest::start(bool addonsOffered)
 {
+    cleanup();
+    m_fixture = std::make_unique<lmp::test::ModeServiceFixture>(addonsOffered);
+    (void)m_fixture->modes.start();
+    m_navigator = std::make_unique<lmp::ui::Navigator>();
     m_model = std::make_unique<FirstRunViewModel>(FirstRunViewModel::Parts{.settings = m_fixture->session.settings,
                                                                            .mode = m_fixture->modes,
-                                                                           .navigator = *m_navigator,
-                                                                           .offersMelometa = offersMelometa});
+                                                                           .navigator = *m_navigator});
 }
 
 void FirstRunViewModelTest::cleanup()
@@ -110,27 +110,27 @@ void FirstRunViewModelTest::choosingApiKeyEndsItInSettings()
     QCOMPARE(m_navigator->current().kind(), Route::Kind::Settings);
 }
 
-void FirstRunViewModelTest::melometaIsPickedBeforehandWhereOffered()
+void FirstRunViewModelTest::addonsArePickedBeforehandWhereOffered()
 {
-    makeModel(true);
+    start(true);
     m_model->decide(SourceChoiceInputs{});
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::Melometa);
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
     QVERIFY(m_model->shown());
 
     // Trying the other cards that need nothing leaves the page open.
     QVERIFY(m_fixture->modes.setMode(SourceMode::LocalOnly));
-    QVERIFY(m_fixture->modes.setMode(SourceMode::Melometa));
+    QVERIFY(m_fixture->modes.setMode(SourceMode::Addons));
     QVERIFY(m_model->shown());
     QCOMPARE(seenValue(), QStringLiteral("false"));
 
     m_model->finish();
     QCOMPARE(seenValue(), QStringLiteral("true"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::Melometa);
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
 }
 
 void FirstRunViewModelTest::anUpgradingUserKeepsTheirSource()
 {
-    makeModel(true);
+    start(true);
     m_model->decide(SourceChoiceInputs{.modeStoredBefore = true});
     QVERIFY(!m_model->shown());
     QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);

@@ -184,7 +184,7 @@ void TrackActionsTest::songsThatOnlyCanBeFoundAskForASource()
     QVERIFY(!m_actions->play(remoteSong()));
     QCOMPARE(needed.count(), 0);
 
-    QVERIFY(m_modes->modes.setMode(SourceMode::Melometa));
+    QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
     QVERIFY(m_actions->needsPlaybackSource(remoteSong()));
     QVERIFY(!m_actions->play(remoteSong()));
     QVERIFY(!m_actions->playNext(remoteSong()));

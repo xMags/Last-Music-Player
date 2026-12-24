@@ -5,6 +5,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include "core/mode/Capabilities.h"
+#include "ui/addons/AddonsViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/shell/ProfileViewModel.h"
 #include "ui/shell/ShellLayoutViewModel.h"
@@ -85,6 +86,7 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::ToastQueue* toasts READ toasts CONSTANT FINAL)
     // The preference rows and the About card of Settings.
     Q_PROPERTY(lmp::ui::SettingsViewModel* settings READ settings CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::AddonsViewModel* addons READ addons CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::SettingsAboutViewModel* settingsAbout READ settingsAbout CONSTANT FINAL)
     // The music source cards, API key form, account block and sign-in.
     Q_PROPERTY(lmp::ui::SourceModeViewModel* source READ source CONSTANT FINAL)
@@ -131,7 +133,7 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::EqualizerViewModel* equalizer READ equalizer CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::HistoryImportViewModel* historyImport READ historyImport CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::ShareController* share READ share CONSTANT FINAL)
-    // The current music source: "LocalOnly", "ApiKey", "Account" or "Melometa".
+    // The current music source: "LocalOnly", "ApiKey", "Account" or "Addons".
     Q_PROPERTY(QString sourceMode READ sourceMode NOTIFY sourceChanged FINAL)
     // What the current source lets the user do (core::mode::Capabilities).
     Q_PROPERTY(lmp::core::mode::Capabilities capabilities READ capabilities NOTIFY sourceChanged FINAL)
@@ -151,6 +153,7 @@ public:
         ToastQueue* toasts = nullptr;
         SettingsViewModel* settings = nullptr;
         SettingsAboutViewModel* settingsAbout = nullptr;
+        AddonsViewModel* addons = nullptr;
         SourceModeViewModel* source = nullptr;
         FirstRunViewModel* firstRun = nullptr;
         ProfileViewModel* profile = nullptr;
@@ -203,6 +206,7 @@ public:
     [[nodiscard]] QueueRailViewModel* queueRail() const { return m_parts.queueRail; }
     [[nodiscard]] ToastQueue* toasts() const { return m_parts.toasts; }
     [[nodiscard]] SettingsViewModel* settings() const { return m_parts.settings; }
+    [[nodiscard]] AddonsViewModel* addons() const { return m_parts.addons; }
     [[nodiscard]] SettingsAboutViewModel* settingsAbout() const { return m_parts.settingsAbout; }
     [[nodiscard]] SourceModeViewModel* source() const { return m_parts.source; }
     [[nodiscard]] FirstRunViewModel* firstRun() const { return m_parts.firstRun; }

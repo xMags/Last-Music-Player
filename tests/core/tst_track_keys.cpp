@@ -72,7 +72,7 @@ void TrackKeysTest::downloadKeys()
     QCOMPARE(keys::downloadStableKey(scope(SourceMode::LocalOnly), localSong()), QStringLiteral("local|c:/music/song.mp3"));
     QCOMPARE(keys::downloadStableKey(scope(SourceMode::Account), localSong()), QStringLiteral("local|c:/music/song.mp3"));
     QVERIFY(keys::downloadStableKey(scope(SourceMode::LocalOnly), remoteSong()).isEmpty());
-    QVERIFY(keys::downloadStableKey(scope(SourceMode::Melometa), remoteSong()).isEmpty());
+    QVERIFY(keys::downloadStableKey(scope(SourceMode::Addons), remoteSong()).isEmpty());
     QCOMPARE(keys::downloadStableKey(scope(SourceMode::Account), remoteSong()),
              QStringLiteral("download|Account:owner-a\nremote|source-a|https://music.example.test/t/1"));
     QCOMPARE(keys::downloadStableKey(scope(SourceMode::ApiKey), remoteSong()),

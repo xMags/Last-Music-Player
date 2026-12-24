@@ -109,7 +109,7 @@ struct PageFixture {
                     },
                 .savedAlbums = &savedAlbums,
                 .dailyLists = &dailyLists,
-                .melometaOn = [this] { return modes.modes.mode() == lmp::core::mode::SourceMode::Melometa; }})
+                .melometaOn = [this] { return modes.modes.mode() == lmp::core::mode::SourceMode::Addons; }})
     {
     }
 
@@ -178,7 +178,7 @@ void CatalogPageViewModelTest::melometaSavesAlbumsOnThisPc()
 {
     PageFixture fixture;
     (void)fixture.modes.modes.start();
-    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Melometa));
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     fixture.navigator.push(lmp::ui::catalog_routes::routeForAlbumIdentity(
         {QStringLiteral("one"), QStringLiteral("https://music.example.test/release/one"), QStringLiteral("Release one"),
          QStringLiteral("prov")},
@@ -200,7 +200,7 @@ void CatalogPageViewModelTest::melometasDailyListsOpenInFull()
 {
     PageFixture fixture;
     (void)fixture.modes.modes.start();
-    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Melometa));
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     QFile file(fixture.dailyFolder.filePath(QStringLiteral("daily.json")));
     QVERIFY(file.open(QIODevice::WriteOnly));
     file.write(lmp::test::dailyListsJson());

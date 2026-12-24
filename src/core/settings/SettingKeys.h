@@ -67,7 +67,7 @@ inline constexpr QLatin1StringView WindowWidth{"WindowWidth"};
 inline constexpr QLatin1StringView WindowHeight{"WindowHeight"};
 inline constexpr QLatin1StringView WindowX{"WindowX"};
 inline constexpr QLatin1StringView WindowY{"WindowY"};
-// string "LocalOnly", "ApiKey", "Account" or "Melometa". On first run: "ApiKey" when a
+// string "LocalOnly", "ApiKey", "Account" or "Addons". On first run: "ApiKey" when a
 // server address and key exist, otherwise "LocalOnly".
 inline constexpr QLatin1StringView RemoteAccessMode{"RemoteAccessMode"};
 // string, default "" (normalised to http://127.0.0.1:4527).
@@ -76,6 +76,8 @@ inline constexpr QLatin1StringView ProviderBaseUrl{"ProviderBaseUrl"};
 inline constexpr QLatin1StringView ProviderApiKey{"ProviderApiKey"};
 // string of two lowercase letters, default "in". The catalogue region.
 inline constexpr QLatin1StringView CatalogStorefront{"CatalogStorefront"};
+// bool, default true: the Melometa addon is on. Added by this version.
+inline constexpr QLatin1StringView MelometaEnabled{"MelometaEnabled"};
 // string, default "" (the country of the internet connection): two lowercase
 // letters, or "world". Whose artists Melometa's Home shows. Added by this
 // version.

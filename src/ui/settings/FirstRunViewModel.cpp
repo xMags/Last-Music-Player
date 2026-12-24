@@ -16,7 +16,6 @@ FirstRunViewModel::FirstRunViewModel(const Parts& parts, QObject* parent)
     , m_settings(parts.settings)
     , m_mode(parts.mode)
     , m_navigator(parts.navigator)
-    , m_offersMelometa(parts.offersMelometa)
 {
     connect(&m_mode, &core::mode::ModeService::changed, this, &FirstRunViewModel::onModeChanged);
 }
@@ -27,9 +26,9 @@ void FirstRunViewModel::decide(const core::mode::SourceChoiceInputs& inputs)
     if (show && !inputs.choiceSeenStored) {
         // Shown but not finished yet: a launch that ends here shows it again.
         m_settings.setBoolean(keys::SourceChoiceSeen, false);
-        if (m_offersMelometa) {
+        if (m_mode.addonsOffered()) {
             // Picked for the user; if that fails, Offline stays picked.
-            [[maybe_unused]] const bool picked = m_mode.setMode(core::mode::SourceMode::Melometa);
+            [[maybe_unused]] const bool picked = m_mode.setMode(core::mode::SourceMode::Addons);
         }
     }
     if (show == m_shown) {

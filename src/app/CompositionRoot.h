@@ -68,6 +68,7 @@
 #include "core/connect/ConnectClient.h"
 #include "core/connect/ConnectSync.h"
 #include "core/account/HistoryImportService.h"
+#include "ui/addons/AddonsViewModel.h"
 #include "ui/settings/EqualizerViewModel.h"
 #include "ui/settings/HistoryImportViewModel.h"
 #include "platform/windows/WindowsDnsServiceBrowser.h"
@@ -338,6 +339,7 @@ private:
     ui::SettingsViewModel m_settingsViewModel;
     ui::SettingsAboutViewModel m_settingsAbout;
     ui::SourceModeViewModel m_source;
+    ui::AddonsViewModel m_addons;
     ui::FirstRunViewModel m_firstRun;
     ui::ProfileViewModel m_profile;
     ui::LibrarySettingsViewModel m_librarySettings;

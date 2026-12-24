@@ -131,6 +131,7 @@ Item {
                 sourceComponent: App.navigator.currentKind === Route.Home ? homePage
                     : App.navigator.currentKind === Route.Browse ? browsePage
                     : App.navigator.currentKind === Route.Settings ? settingsPage
+                    : App.navigator.currentKind === Route.Addons ? addonsPage
                     : App.navigator.currentKind === Route.Library ? libraryPage
                     : App.navigator.currentKind === Route.Offline ? offlinePage
                     : App.navigator.currentKind === Route.Charts ? chartsPage
@@ -146,6 +147,12 @@ Item {
         id: settingsPage
 
         SettingsPage {}
+    }
+
+    Component {
+        id: addonsPage
+
+        AddonsPage {}
     }
 
     Component {

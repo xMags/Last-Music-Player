@@ -68,7 +68,7 @@ namespace {
 }
 
 // Melometa is shown to nobody else until its lists can be downloaded.
-[[nodiscard]] bool melometaOffered()
+[[nodiscard]] bool addonsOffered()
 {
     return QCoreApplication::arguments().contains(QStringLiteral("--melometa"));
 }
@@ -177,7 +177,8 @@ CompositionRoot::CompositionRoot()
               .session = m_session,
               .provider = m_providerClient,
               .accounts = m_accounts,
-              .operationGate = m_userDataGate})
+              .operationGate = m_userDataGate,
+              .addonsOffered = addonsOffered()})
     , m_accountServerChoice(
           {.client = m_accountClient, .session = m_session, .mode = m_mode, .settings = m_settings})
     , m_catalogClient(m_accountClient)
@@ -346,12 +347,11 @@ CompositionRoot::CompositionRoot()
                 .signOut = m_signOut,
                 .serverChoice = m_accountServerChoice,
                 .links = m_externalLinks,
-                .library = m_databaseOpen ? &m_library : nullptr,
-                .offersMelometa = melometaOffered()})
+                .library = m_databaseOpen ? &m_library : nullptr})
+    , m_addons(m_mode)
     , m_firstRun({.settings = m_settings,
                   .mode = m_mode,
-                  .navigator = m_navigator,
-                  .offersMelometa = melometaOffered()})
+                  .navigator = m_navigator})
     , m_profile({.settings = m_settings,
                  .mode = m_mode,
                  .session = m_session,
@@ -591,7 +591,7 @@ CompositionRoot::CompositionRoot()
                      .melometa = &m_melometa.pages(),
                      .savedAlbums = &m_savedAlbums,
                      .dailyLists = &m_melometa.dailyLists(),
-                     .melometaOn = [this]() { return m_mode.mode() == core::mode::SourceMode::Melometa; }})
+                     .melometaOn = [this]() { return m_mode.capabilities().discoverMusic; }})
     , m_collectionEditor(m_collectionActions, m_navigator, m_toasts)
     , m_catalogItemMenu({.catalog = m_catalog,
                          .actions = m_trackActions,
@@ -654,7 +654,7 @@ CompositionRoot::CompositionRoot()
                         return m_remote.search(query).then(&core::catalog::parseProviderTrackListResult);
                     },
                 .melometa = &m_melometa.search(),
-                .melometaOn = [this]() { return m_mode.mode() == core::mode::SourceMode::Melometa; }})
+                .melometaOn = [this]() { return m_mode.capabilities().discoverMusic; }})
     , m_cleanup({.gate = m_userDataGate,
                  .scanner = m_scanner,
                  .player = m_player,
@@ -723,6 +723,7 @@ CompositionRoot::CompositionRoot()
           .toasts = &m_toasts,
           .settings = &m_settingsViewModel,
           .settingsAbout = &m_settingsAbout,
+          .addons = &m_addons,
           .source = &m_source,
           .firstRun = &m_firstRun,
           .profile = &m_profile,
@@ -1077,13 +1078,16 @@ CompositionRoot::CompositionRoot()
     // Library lists the downloads while the source is this PC, so Offline
     // leaves the sidebar then.
     m_sidebar.setShowsOffline(!core::mode::keepsLibraryOnThisPc(m_mode.mode()));
-    if (m_mode.mode() == core::mode::SourceMode::Melometa) {
+    m_sidebar.setShowsAddons(m_mode.addonsOffered());
+    if (m_mode.capabilities().discoverMusic) {
         m_melometa.songList().warmUp();
     }
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_mode,
-                     [this, shown = m_mode.mode()]() mutable {
-                         if (m_mode.mode() != shown) {
+                     [this, shown = m_mode.mode(), discovering = m_mode.capabilities().discoverMusic]() mutable {
+                         const bool discovers = m_mode.capabilities().discoverMusic;
+                         if (m_mode.mode() != shown || discovers != discovering) {
                              shown = m_mode.mode();
+                             discovering = discovers;
                              const bool thisPc = core::mode::keepsLibraryOnThisPc(shown);
                              m_sidebar.setShowsOffline(!thisPc);
                              // Likes made in the other mode reach the
@@ -1095,7 +1099,7 @@ CompositionRoot::CompositionRoot()
                              if (thisPc && m_navigator.currentKind() == static_cast<int>(ui::Route::Kind::Offline)) {
                                  m_navigator.openView(static_cast<int>(ui::Route::Kind::Library));
                              }
-                             if (shown == core::mode::SourceMode::Melometa) {
+                             if (discovers) {
                                  m_melometa.songList().warmUp();
                              } else {
                                  m_melometa.songList().release();
@@ -1197,6 +1201,7 @@ void CompositionRoot::showViewForReview(const QString& view)
     const std::optional<ui::Route::Kind> kind = view == QLatin1StringView("library") ? std::optional(ui::Route::Kind::Library)
         : view == QLatin1StringView("settings")                                     ? std::optional(ui::Route::Kind::Settings)
         : view == QLatin1StringView("offline")                                      ? std::optional(ui::Route::Kind::Offline)
+        : view == QLatin1StringView("addons")                                       ? std::optional(ui::Route::Kind::Addons)
         : view == QLatin1StringView("browse")                                       ? std::optional(ui::Route::Kind::Browse)
                                                                                     : std::nullopt;
     if (kind) {
@@ -1340,7 +1345,7 @@ void CompositionRoot::leaveOldSource()
     // this PC's files leaves any behind.
     const core::PlayerController::Removal removal =
         m_player.removeTracks([this](const core::Track& track) { return !m_resolver.canPlay(track); });
-    if (m_mode.mode() == core::mode::SourceMode::Melometa && (removal.stoppedCurrent || removal.removedFromQueue > 0)) {
+    if (m_mode.mode() == core::mode::SourceMode::Addons && (removal.stoppedCurrent || removal.removedFromQueue > 0)) {
         m_toasts.show(QCoreApplication::translate("SourceSwitch", "Online songs left the queue. Melometa doesn't play them."));
     } else if (removal.stoppedCurrent) {
         m_toasts.show(QCoreApplication::translate("SourceSwitch", "Playback stopped. Online songs can't play offline."));

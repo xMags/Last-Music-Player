@@ -27,10 +27,10 @@ inline const QString kProviderBase = QStringLiteral("https://provider.example.te
 // folder and a provider client on the same fake network.
 class ModeServiceFixture {
 public:
-    ModeServiceFixture()
+    explicit ModeServiceFixture(bool addonsOffered = false)
         : accounts(library.database())
         , provider(session.transport)
-        , modes({session.settings, session.secrets, session.service, provider, accounts, session.gate})
+        , modes({session.settings, session.secrets, session.service, provider, accounts, session.gate, addonsOffered})
     {
     }
 

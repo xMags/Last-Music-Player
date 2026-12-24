@@ -23,6 +23,7 @@ public:
         Library,
         Settings,
         Offline,
+        Addons,
         // An album, song, playlist or artist from the catalogue, by its id.
         CatalogDetail,
         // An artist from the user's library, by its public id.
