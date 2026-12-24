@@ -35,28 +35,37 @@ T.Button {
         cursorShape: Qt.PointingHandCursor
     }
 
-    contentItem: Row {
-        spacing: control.spacing
+    contentItem: Item {
+        implicitWidth: labelRow.implicitWidth
+        implicitHeight: labelRow.implicitHeight
 
-        Icon {
-            id: glyph
+        // Centred when the button is wider than its label needs.
+        Row {
+            id: labelRow
 
-            anchors.verticalCenter: parent.verticalCenter
-            name: control.iconName
-            size: control.iconSize
-            rotation: control.iconRotation
-            color: label.color
-            visible: control.iconName !== ""
-        }
+            anchors.centerIn: parent
+            spacing: control.spacing
 
-        AppText {
-            id: label
+            Icon {
+                id: glyph
 
-            anchors.verticalCenter: parent.verticalCenter
-            text: control.text
-            font: control.font
-            color: Theme.fg
-            elide: Text.ElideRight
+                anchors.verticalCenter: parent.verticalCenter
+                name: control.iconName
+                size: control.iconSize
+                rotation: control.iconRotation
+                color: label.color
+                visible: control.iconName !== ""
+            }
+
+            AppText {
+                id: label
+
+                anchors.verticalCenter: parent.verticalCenter
+                text: control.text
+                font: control.font
+                color: Theme.fg
+                elide: Text.ElideRight
+            }
         }
     }
 
