@@ -321,7 +321,8 @@ CompositionRoot::CompositionRoot()
                         .allowed =
                             [this]() {
                                 return m_mode.capabilities().lookUpMissingDetails
-                                    && m_librarySettings.findsMissingDetails();
+                                    && m_librarySettings.findsMissingDetails() && m_network.online()
+                                    && !m_network.metered();
                             }})
     , m_catalog({.client = m_catalogClient,
                  .session = m_session,
@@ -1180,9 +1181,11 @@ CompositionRoot::CompositionRoot()
                      });
     startListsDownload();
     // Covers for the user's own files: after a scan, and as soon as Melometa
-    // may look them up.
+    // may look them up on this connection.
     const auto findMissingDetails = [this]() { m_missingDetails.update(); };
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_missingDetails, findMissingDetails);
+    QObject::connect(&m_network, &platform::windows::WindowsNetworkStatus::changed, &m_missingDetails,
+                     findMissingDetails);
     QObject::connect(&m_scanner, &core::LibraryScanner::finished, &m_missingDetails, findMissingDetails);
     QObject::connect(&m_librarySettings, &ui::LibrarySettingsViewModel::findsMissingDetailsChanged, &m_missingDetails,
                      findMissingDetails);
