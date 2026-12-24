@@ -68,6 +68,7 @@ T.Popup {
         implicitHeight: 46
         leftPadding: 14
         rightPadding: 14
+        horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
         verticalAlignment: TextInput.AlignVCenter
         font.family: Theme.signInTagline.family
         font.pixelSize: 15
@@ -820,6 +821,8 @@ T.Popup {
                                     height: parent.height
                                     id: barRow
 
+                                    // A song's waveform: it runs as the seek bar does.
+                                    LayoutMirroring.enabled: false
                                     readonly property real barWidth: dialog.compact ? 3 : 4
 
                                     spacing: (width - barWidth * 48) / 47
@@ -1024,10 +1027,16 @@ T.Popup {
                                         width: 18
                                         height: 18
                                         preferredRendererType: Shape.CurveRenderer
-                                        transform: Translate {
-                                            x: submit.hovered ? 2 : 0
-                                            y: submit.hovered ? -2 : 0
-                                        }
+                                        transform: [
+                                            Translate {
+                                                x: submit.hovered ? 2 : 0
+                                                y: submit.hovered ? -2 : 0
+                                            },
+                                            Scale {
+                                                origin.x: 9
+                                                xScale: Direction.mirrored ? -1 : 1
+                                            }
+                                        ]
 
                                         ShapePath {
                                             strokeColor: dialog.ground

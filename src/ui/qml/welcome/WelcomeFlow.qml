@@ -96,6 +96,7 @@ Rectangle {
 
         // .welcome-brand: the mark and "Last Music", 15px 700.
         Row {
+            anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
 
@@ -125,7 +126,8 @@ Rectangle {
             Row {
                 id: steps
 
-                x: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 10
 
@@ -196,7 +198,7 @@ Rectangle {
         T.Popup {
             id: accountMenu
 
-            x: head.width - width
+            x: Direction.place(head.width - width, width, head.width)
             y: head.height + 8
             padding: 8
             width: 240
@@ -220,6 +222,7 @@ Rectangle {
                 spacing: 6
 
                 Row {
+                    anchors.left: parent.left
                     spacing: 12
                     padding: 6
 
@@ -240,6 +243,7 @@ Rectangle {
                         }
 
                         AppText {
+                            anchors.left: parent.left
                             text: qsTr("Signed in")
                             font: Theme.connectDetail
                             color: Theme.fgSecondary
@@ -362,8 +366,8 @@ Rectangle {
 
                         AppText {
                             anchors.verticalCenter: parent.verticalCenter
-                            leftPadding: 16
-                            rightPadding: 4
+                            leftPadding: Direction.mirrored ? 4 : 16
+                            rightPadding: Direction.mirrored ? 16 : 4
                             text: qsTr("Music region")
                             font: Theme.welcomeRegionLabel
                             color: Theme.fgTertiary
@@ -577,7 +581,7 @@ Rectangle {
             }
 
             RowLayout {
-                x: 22
+                x: Direction.place(22, width, parent.width)
                 width: parent.width - 22 - 9
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 14
@@ -598,7 +602,8 @@ Rectangle {
                 // rest, and dashed rings for the places still to fill.
                 Row {
                     visible: App.welcome.step === "artists"
-                    leftPadding: 8
+                    leftPadding: Direction.mirrored ? 0 : 8
+                    rightPadding: Direction.mirrored ? 8 : 0
                     spacing: -8
 
                     Rectangle {
@@ -696,7 +701,7 @@ Rectangle {
                                 name: "chevron"
                                 size: 16
                                 color: next.enabled ? Theme.accentInk : Theme.fgDisabled
-                                transform: Translate { x: next.enabled && next.hovered && !Motion.reduced ? 3 : 0 }
+                                transform: Translate { x: !next.enabled || !next.hovered || Motion.reduced ? 0 : Direction.mirrored ? -3 : 3 }
                             }
                         }
                     }
@@ -798,7 +803,8 @@ Rectangle {
         Icon {
             id: glass
 
-            x: search.wide ? 18 : 16
+            anchors.left: parent.left
+            anchors.leftMargin: search.wide ? 18 : 16
             anchors.verticalCenter: parent.verticalCenter
             name: "browse"
             size: 15
@@ -808,12 +814,15 @@ Rectangle {
         T.TextField {
             id: field
 
-            x: glass.x + glass.width + 10
-            width: search.width - x - (search.wide ? 18 : 16)
+            anchors.left: glass.right
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: search.wide ? 18 : 16
             anchors.verticalCenter: parent.verticalCenter
             font: search.wide ? Theme.welcomeSearchWide : Theme.welcomeSearch
             color: Theme.fg
             Accessible.name: search.placeholder
+            horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
             placeholderText: search.placeholder
             placeholderTextColor: Theme.fgTertiary
             selectionColor: Theme.accentSoft2
@@ -822,6 +831,7 @@ Rectangle {
             background: Item {}
 
             AppText {
+                anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 visible: field.text === "" && !field.preeditText
                 text: search.placeholder
@@ -917,7 +927,8 @@ Rectangle {
             Row {
                 id: chipRow
 
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 9
 
@@ -1048,7 +1059,8 @@ Rectangle {
                 }
 
                 Rectangle {
-                    x: parent.width - width + 2
+                    anchors.right: parent.right
+                    anchors.rightMargin: -2
                     y: -2
                     width: 30
                     height: 30
