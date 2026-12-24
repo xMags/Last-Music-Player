@@ -25,6 +25,7 @@
 #include "ui/settings/DataSettingsViewModel.h"
 #include "ui/catalog/CatalogArtistViewModel.h"
 #include "ui/downloads/OfflineViewModel.h"
+#include "ui/settings/AppLanguageViewModel.h"
 #include "ui/settings/AudioOutputViewModel.h"
 #include "ui/cast/CastViewModel.h"
 #include "ui/motion/CoverFlight.h"
@@ -87,6 +88,7 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::ToastQueue* toasts READ toasts CONSTANT FINAL)
     // The preference rows and the About card of Settings.
     Q_PROPERTY(lmp::ui::SettingsViewModel* settings READ settings CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::AppLanguageViewModel* language READ language CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::AddonsViewModel* addons READ addons CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::SettingsAboutViewModel* settingsAbout READ settingsAbout CONSTANT FINAL)
     // The music source cards, API key form, account block and sign-in.
@@ -155,6 +157,7 @@ public:
         QueueRailViewModel* queueRail = nullptr;
         ToastQueue* toasts = nullptr;
         SettingsViewModel* settings = nullptr;
+        AppLanguageViewModel* language = nullptr;
         SettingsAboutViewModel* settingsAbout = nullptr;
         AddonsViewModel* addons = nullptr;
         WorldPagesViewModel* world = nullptr;
@@ -212,6 +215,7 @@ public:
     [[nodiscard]] SettingsViewModel* settings() const { return m_parts.settings; }
     [[nodiscard]] AddonsViewModel* addons() const { return m_parts.addons; }
     [[nodiscard]] WorldPagesViewModel* world() const { return m_parts.world; }
+    [[nodiscard]] AppLanguageViewModel* language() const { return m_parts.language; }
     [[nodiscard]] SettingsAboutViewModel* settingsAbout() const { return m_parts.settingsAbout; }
     [[nodiscard]] SourceModeViewModel* source() const { return m_parts.source; }
     [[nodiscard]] FirstRunViewModel* firstRun() const { return m_parts.firstRun; }

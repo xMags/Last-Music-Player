@@ -25,6 +25,10 @@ T.Button {
     property string searchText: ""
     // There is a list to choose from; if not, it is loading or failed.
     property bool ready: true
+    // The search field, not worth its room over a short list.
+    property bool searchable: true
+    // What a screen reader calls the list.
+    property string listName: qsTr("Music regions")
     property bool loading: false
     property string errorText: ""
 
@@ -110,7 +114,7 @@ T.Button {
             place()
         }
         onOpened: {
-            if (search.enabled)
+            if (search.enabled && control.searchable)
                 search.forceActiveFocus(Qt.PopupFocusReason)
         }
         onImplicitHeightChanged: if (visible) place()
@@ -181,6 +185,7 @@ T.Button {
             Rectangle {
                 width: parent.width
                 height: 34
+                visible: control.searchable
                 radius: Theme.radiusSm
                 color: Theme.surfaceAlt
                 border.width: 1
@@ -271,7 +276,7 @@ T.Button {
 
                 width: parent.width
                 visible: control.ready
-                topMargin: 6
+                topMargin: control.searchable ? 6 : 0
                 height: visible ? Math.min(contentHeight + topMargin,
                                            Math.min(340, (flyout.parent ? flyout.parent.height : 0) * 0.55))
                                 : 0
@@ -279,7 +284,7 @@ T.Button {
                 boundsBehavior: Flickable.StopAtBounds
                 model: control.choices
                 Accessible.role: Accessible.List
-                Accessible.name: qsTr("Music regions")
+                Accessible.name: control.listName
 
                 T.ScrollBar.vertical: AppScrollBar {}
 

@@ -70,6 +70,8 @@ SettingsSection {
         onActivated: index => App.settings.windowBackdrop = stored[index]
     }
 
+    SettingsAppLanguageRow {}
+
     SettingsRow {
         title: qsTr("Accent color")
         iconName: "brush"

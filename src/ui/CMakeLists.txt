@@ -183,6 +183,7 @@ set(LMP_UI_QML_FILES
     qml/settings/ApiKeyForm.qml
     qml/settings/SettingsAboutCard.qml
     qml/settings/SettingsAppearanceCard.qml
+    qml/settings/SettingsAppLanguageRow.qml
     qml/settings/SettingsCard.qml
     qml/settings/SettingsDownloadsCard.qml
     qml/settings/SettingsEqualizerCard.qml
@@ -387,6 +388,8 @@ qt_add_qml_module(lmp_ui
         addons/AddonsViewModel.h
         addons/PlaybackAddonModel.cpp
         addons/PlaybackAddonModel.h
+        settings/AppLanguageViewModel.cpp
+        settings/AppLanguageViewModel.h
         settings/AudioOutputViewModel.cpp
         settings/EqualizerViewModel.cpp
         settings/EqualizerViewModel.h

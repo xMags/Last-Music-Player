@@ -142,6 +142,7 @@
 #include "ui/settings/DataSettingsViewModel.h"
 #include "ui/settings/LibrarySettingsViewModel.h"
 #include "ui/tracks/TrackMenuController.h"
+#include "ui/settings/AppLanguageViewModel.h"
 #include "ui/settings/SettingsAboutViewModel.h"
 #include "ui/settings/SettingsViewModel.h"
 #include "ui/settings/SourceModeViewModel.h"
@@ -172,6 +173,9 @@ namespace lmp::app {
 // workers.
 class CompositionRoot {
 public:
+    // The application's exit code that asks main to start it again.
+    static constexpr int RestartExitCode = 1000;
+
     CompositionRoot();
     // Shuts the playback services down (saving the playback state) before
     // anything is destroyed.
@@ -365,6 +369,7 @@ private:
     ui::AmbientAccentSampler m_ambient;
     ui::ThemeSettingsBinding m_themeBinding;
     ui::SettingsViewModel m_settingsViewModel;
+    ui::AppLanguageViewModel m_appLanguage;
     ui::SettingsAboutViewModel m_settingsAbout;
     ui::SourceModeViewModel m_source;
     ui::AddonsViewModel m_addons;
