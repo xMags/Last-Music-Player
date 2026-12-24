@@ -23,6 +23,8 @@ struct AddonManifest {
     int contract = 0;
     // The addon finds songs and streams them.
     bool playsSongs = false;
+    // The addon has rows of songs for Home.
+    bool offersHome = false;
 };
 
 // A song an addon offers for the one asked for. Only a guess: the app

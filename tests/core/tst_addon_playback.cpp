@@ -47,6 +47,7 @@ class AddonPlaybackTest : public QObject {
 private slots:
     void init();
     void keepsAnAddonWithItsKeyOutsideTheSettings();
+    void remembersWhetherAnAddonHasHomeRows();
     void refusesWhatIsNotAWorkingAddon();
     void addingAnAddressAgainReplacesItsKey();
     void playsTheMatchingSongAndRemembersIt();
@@ -114,6 +115,20 @@ void AddonPlaybackTest::keepsAnAddonWithItsKeyOutsideTheSettings()
     QVERIFY(m_modes->addons.removeAll());
     QVERIFY(m_modes->addons.addons().isEmpty());
     QVERIFY(m_modes->session.credentials.values.isEmpty());
+}
+
+void AddonPlaybackTest::remembersWhetherAnAddonHasHomeRows()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    QVERIFY(!m_modes->addons.addons().first().offersHome);
+    transport().script(kManifest, FakeHttpTransport::ok(
+        R"({"name":"Example addon","contract":1,"capabilities":["match","stream","home"]})"));
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    QVERIFY(m_modes->addons.addons().first().offersHome);
+
+    const lmp::core::addon::AddonList again({m_modes->session.settings, m_modes->session.secrets,
+                                             m_modes->addonClient, m_modes->session.gate});
+    QVERIFY(again.addons().first().offersHome);
 }
 
 void AddonPlaybackTest::refusesWhatIsNotAWorkingAddon()

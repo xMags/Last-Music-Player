@@ -25,6 +25,7 @@ constexpr QLatin1StringView kId{"id"};
 constexpr QLatin1StringView kName{"name"};
 constexpr QLatin1StringView kAddress{"address"};
 constexpr QLatin1StringView kEnabled{"enabled"};
+constexpr QLatin1StringView kOffersHome{"offersHome"};
 
 [[nodiscard]] QFuture<AddOutcome> ready(AddOutcome outcome)
 {
@@ -102,21 +103,21 @@ QFuture<AddOutcome> AddonList::checkKey(const AddonManifest& manifest, const Add
     if (manifest.contract != ContractVersion || !manifest.playsSongs) {
         return ready(AddOutcome::Unsupported);
     }
-    const QString name = manifest.name.isEmpty() ? QUrl(connection.baseUrl).host() : manifest.name;
-    return m_deps.client.checkKey(connection).then(this, [this, name, connection](const Result<void>& checked) {
+    return m_deps.client.checkKey(connection).then(this, [this, manifest, connection](const Result<void>& checked) {
         if (checked) {
-            return keep(name, connection);
+            return keep(manifest, connection);
         }
         return checked.failure().kind == FailureKind::Unauthorized ? AddOutcome::WrongKey : AddOutcome::Unreachable;
     });
 }
 
-AddOutcome AddonList::keep(const QString& name, const AddonConnection& connection)
+AddOutcome AddonList::keep(const AddonManifest& manifest, const AddonConnection& connection)
 {
     const std::optional<UserDataOperationGate::Lease> lease = m_deps.gate.tryEnter();
     if (!lease) {
         return AddOutcome::Busy;
     }
+    const QString name = manifest.name.isEmpty() ? QUrl(connection.baseUrl).host() : manifest.name;
     QList<PlaybackAddon> addons = m_addons;
     auto addon = std::find_if(addons.begin(), addons.end(), [&connection](const PlaybackAddon& known) {
         return known.baseUrl == connection.baseUrl;
@@ -127,6 +128,7 @@ AddOutcome AddonList::keep(const QString& name, const AddonConnection& connectio
     }
     addon->name = name;
     addon->enabled = true;
+    addon->offersHome = manifest.offersHome;
 
     if (!m_deps.secrets.writeAddonKey(addon->id, connection.key)) {
         return AddOutcome::StorageFailed;
@@ -192,7 +194,8 @@ void AddonList::load()
         if (!address || id.isEmpty()) {
             continue;
         }
-        m_addons.append({id, object.value(kName).toString(), *address, object.value(kEnabled).toBool(true)});
+        m_addons.append({id, object.value(kName).toString(), *address, object.value(kEnabled).toBool(true),
+                         object.value(kOffersHome).toBool()});
     }
 }
 
@@ -200,8 +203,11 @@ bool AddonList::save(const QList<PlaybackAddon>& addons)
 {
     QJsonArray stored;
     for (const PlaybackAddon& addon : addons) {
-        stored.append(QJsonObject{
-            {kId, addon.id}, {kName, addon.name}, {kAddress, addon.baseUrl}, {kEnabled, addon.enabled}});
+        stored.append(QJsonObject{{kId, addon.id},
+                                  {kName, addon.name},
+                                  {kAddress, addon.baseUrl},
+                                  {kEnabled, addon.enabled},
+                                  {kOffersHome, addon.offersHome}});
     }
     const QByteArray text = QJsonDocument(stored).toJson(QJsonDocument::Compact);
     if (!m_deps.settings.trySetString(keys::PlaybackAddons, QString::fromUtf8(text))) {

@@ -25,6 +25,8 @@ struct PlaybackAddon {
     QString name;
     QString baseUrl;
     bool enabled = true;
+    // It has rows of songs for Home.
+    bool offersHome = false;
 
     friend bool operator==(const PlaybackAddon&, const PlaybackAddon&) = default;
 };
@@ -85,7 +87,7 @@ signals:
 
 private:
     [[nodiscard]] QFuture<AddOutcome> checkKey(const AddonManifest& manifest, const AddonConnection& connection);
-    [[nodiscard]] AddOutcome keep(const QString& name, const AddonConnection& connection);
+    [[nodiscard]] AddOutcome keep(const AddonManifest& manifest, const AddonConnection& connection);
     [[nodiscard]] qsizetype indexOf(const QString& id) const;
     void load();
     [[nodiscard]] bool save(const QList<PlaybackAddon>& addons);

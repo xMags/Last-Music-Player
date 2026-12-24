@@ -49,8 +49,10 @@ void AddonSongsTest::readsAManifest()
     QCOMPARE(manifest->name, QStringLiteral("Some addon"));
     QCOMPARE(manifest->contract, 1);
     QVERIFY(manifest->playsSongs);
+    QVERIFY(!manifest->offersHome);
 
     QVERIFY(!lmp::core::addon::parseManifest(R"({"contract":1,"capabilities":["match"]})")->playsSongs);
+    QVERIFY(lmp::core::addon::parseManifest(R"({"contract":1,"capabilities":["match","stream","home"]})")->offersHome);
     QVERIFY(!lmp::core::addon::parseManifest("<html></html>").has_value());
 }
 
