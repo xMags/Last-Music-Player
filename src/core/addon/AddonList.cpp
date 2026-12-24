@@ -91,8 +91,9 @@ QFuture<AddOutcome> AddonList::add(const QString& address, const QString& key)
                       return checkKey(manifest.value(), connection);
                   }
                   // Something answered, only not as an addon does.
-                  const bool answered = manifest.failure().httpStatus != 0
-                      || manifest.failure().kind == FailureKind::InvalidResponse;
+                  const Failure& failure = manifest.failure();
+                  const bool answered = failure.kind != FailureKind::Server
+                      && (failure.httpStatus != 0 || failure.kind == FailureKind::InvalidResponse);
                   return ready(answered ? AddOutcome::NotAnAddon : AddOutcome::Unreachable);
               })
         .unwrap();
@@ -107,7 +108,9 @@ QFuture<AddOutcome> AddonList::checkKey(const AddonManifest& manifest, const Add
         if (checked) {
             return keep(manifest, connection);
         }
-        return checked.failure().kind == FailureKind::Unauthorized ? AddOutcome::WrongKey : AddOutcome::Unreachable;
+        const FailureKind kind = checked.failure().kind;
+        const bool refused = kind == FailureKind::Unauthorized || kind == FailureKind::Forbidden;
+        return refused ? AddOutcome::WrongKey : AddOutcome::Unreachable;
     });
 }
 

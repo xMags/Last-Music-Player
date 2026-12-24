@@ -54,6 +54,7 @@ private slots:
     void asksTheNextAddonWhenOneFails();
     void refreshSearchesAgain();
     void withoutAnAddonNothingPlays();
+    void anAddonThatStopsWorkingSaysWhy();
     void preparesASongOnce();
 
 private:
@@ -150,6 +151,14 @@ void AddonPlaybackTest::refusesWhatIsNotAWorkingAddon()
     transport().script(kManifest, FakeHttpTransport::ok(R"({"contract":1,"capabilities":["match","stream"]})"));
     transport().script(kMatch, FakeHttpTransport::failed(FailureKind::Unauthorized, 401));
     QCOMPARE(outcome(kFirst, key), AddOutcome::WrongKey);
+    transport().script(kManifest, FakeHttpTransport::ok(R"({"contract":1,"capabilities":["match","stream"]})"));
+    transport().script(kMatch, FakeHttpTransport::failed(FailureKind::Forbidden, 403));
+    QCOMPARE(outcome(kFirst, key), AddOutcome::WrongKey);
+    // The server is there, but what runs behind it is not.
+    transport().script(kManifest, FakeHttpTransport::failed(FailureKind::Server, 503));
+    QCOMPARE(outcome(kFirst, key), AddOutcome::Unreachable);
+    transport().script(kManifest, FakeHttpTransport::failed(FailureKind::NotFound, 404));
+    QCOMPARE(outcome(kFirst, key), AddOutcome::NotAnAddon);
     QVERIFY(m_modes->addons.addons().isEmpty());
     QVERIFY(m_modes->session.credentials.values.isEmpty());
 }
@@ -228,6 +237,20 @@ void AddonPlaybackTest::withoutAnAddonNothingPlays()
     QVERIFY(m_modes->modes.setMode(SourceMode::LocalOnly));
     QVERIFY(transport().answer(kMatch, offers("a")));
     QCOMPARE(finished(pending).failure().kind, FailureKind::Cancelled);
+}
+
+void AddonPlaybackTest::anAddonThatStopsWorkingSaysWhy()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    transport().script(kMatch, FakeHttpTransport::failed(FailureKind::Network));
+    QCOMPARE(resolve().failure().kind, FailureKind::Network);
+    transport().script(kMatch, FakeHttpTransport::failed(FailureKind::Unauthorized, 401));
+    QCOMPARE(resolve().failure().kind, FailureKind::Unauthorized);
+
+    // Its key was deleted outside the app.
+    m_modes->session.credentials.values.clear();
+    QCOMPARE(resolve().failure().kind, FailureKind::NotAvailable);
+    QVERIFY(m_modes->addons.canPlay());
 }
 
 void AddonPlaybackTest::preparesASongOnce()
