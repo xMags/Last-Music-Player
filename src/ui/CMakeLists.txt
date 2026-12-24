@@ -108,6 +108,8 @@ set(LMP_UI_QML_FILES
     qml/home/HomeStatusSection.qml
     qml/home/HomeTierLabel.qml
     qml/home/HomeWelcomeCard.qml
+    qml/home/WorldGenres.qml
+    qml/home/WorldTopSongs.qml
     qml/home/MixCard.qml
     qml/home/QuickTile.qml
     qml/home/QuickTileField.qml
@@ -267,6 +269,9 @@ qt_add_qml_module(lmp_ui
         home/HomeListModels.h
         home/HomeViewModel.cpp
         home/HomeViewModel.h
+        home/WorldHome.cpp
+        home/WorldHome.h
+        search/CategoryColors.h
         library/AccountArtistsViewModel.cpp
         library/AccountArtistsViewModel.h
         library/CollectionCardModel.cpp

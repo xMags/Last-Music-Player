@@ -106,6 +106,9 @@ public:
     // The same check for many songs at once: the account's likes are read once.
     [[nodiscard]] std::function<bool(const Track&)> likedLookup();
 
+    // The same songs with their hearts as they are now.
+    [[nodiscard]] QList<Track> withLikes(QList<Track> tracks);
+
     // The user's own playlists, newest first (title and key in sourceUrl).
     [[nodiscard]] QList<Track> playlists();
     // Which of `all` (every stored playlist) are the user's own now: the

@@ -378,6 +378,10 @@ lmp_add_test(tst_melometa_pages
     SOURCES core/tst_melometa_pages.cpp core/FakeHttpTransport.h core/SongListFixture.h
     LIBS lmp_core)
 
+lmp_add_test(tst_daily_lists
+    SOURCES core/tst_daily_lists.cpp core/DailyListsFixture.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_paced_transport
     SOURCES core/tst_paced_transport.cpp core/FakeHttpTransport.h core/FakePlaybackClock.h
     LIBS lmp_core)
@@ -483,7 +487,7 @@ lmp_add_test(tst_home_mix_builder
     LIBS lmp_core)
 
 lmp_add_test(tst_home_view_model
-    SOURCES ui/tst_home_view_model.cpp core/CatalogFixtures.h core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h core/FakeTagReader.h
+    SOURCES ui/tst_home_view_model.cpp core/CatalogFixtures.h core/DailyListsFixture.h core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h core/FakeTagReader.h
     LIBS lmp_ui)
 
 lmp_add_test(tst_search_view_model

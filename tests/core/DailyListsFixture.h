@@ -1,0 +1,49 @@
+#pragma once
+
+#include <QByteArray>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QString>
+
+namespace lmp::test {
+
+inline QString musicBrainzTestId(int number)
+{
+    return QStringLiteral("10000000-0000-0000-0000-%1").arg(number, 12, 10, QLatin1Char('0'));
+}
+
+inline QJsonObject dailySong(int number)
+{
+    return {{QStringLiteral("id"), musicBrainzTestId(number)},
+            {QStringLiteral("title"), QStringLiteral("Song %1").arg(number)},
+            {QStringLiteral("artistId"), musicBrainzTestId(900)},
+            {QStringLiteral("artist"), QStringLiteral("Mira Sol")}};
+}
+
+// One new release, one artist, six top songs and one genre of two songs.
+inline QByteArray dailyListsJson()
+{
+    QJsonArray topSongs;
+    for (int number = 1; number <= 6; ++number) {
+        topSongs.append(dailySong(number));
+    }
+    const QJsonObject release{{QStringLiteral("id"), musicBrainzTestId(800)},
+                              {QStringLiteral("title"), QStringLiteral("Night Album")},
+                              {QStringLiteral("artist"), QStringLiteral("Mira Sol")},
+                              {QStringLiteral("date"), QStringLiteral("2026-12-01")},
+                              {QStringLiteral("kind"), QStringLiteral("ep")}};
+    const QJsonObject artist{{QStringLiteral("id"), musicBrainzTestId(900)},
+                             {QStringLiteral("name"), QStringLiteral("Mira Sol")}};
+    const QJsonObject genre{{QStringLiteral("id"), QStringLiteral("hip-hop")},
+                            {QStringLiteral("name"), QStringLiteral("Hip-hop")},
+                            {QStringLiteral("songs"), QJsonArray{dailySong(20), dailySong(21)}}};
+    return QJsonDocument(QJsonObject{{QStringLiteral("format"), 1},
+                                     {QStringLiteral("newReleases"), QJsonArray{release}},
+                                     {QStringLiteral("artists"), QJsonArray{artist}},
+                                     {QStringLiteral("topSongs"), topSongs},
+                                     {QStringLiteral("genres"), QJsonArray{genre}}})
+        .toJson();
+}
+
+} // namespace lmp::test

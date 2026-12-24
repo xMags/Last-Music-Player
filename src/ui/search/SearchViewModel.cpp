@@ -1,5 +1,7 @@
 #include "ui/search/SearchViewModel.h"
 
+#include "ui/search/CategoryColors.h"
+
 #include "core/net/UserMessages.h"
 
 #include <QCollator>
@@ -31,10 +33,6 @@
 namespace lmp::ui {
 
 namespace {
-
-// views/search.ts categoryColors.
-constexpr QRgb kCategoryColors[] = {0xFFF0806A, 0xFF8B7BE8, 0xFF00A7C4, 0xFF1F9D6B,
-                                    0xFFD4A03C, 0xFFC96FA8, 0xFF5B8DEF, 0xFF7A9E4F};
 
 QString songCount(qsizetype count)
 {
@@ -606,7 +604,7 @@ void SearchViewModel::refreshLanding()
                 }
             }
         }
-        const QColor color = QColor::fromRgba(kCategoryColors[tiles.size() % std::size(kCategoryColors)]);
+        const QColor color = categoryColor(tiles.size());
         tiles.append({.kind = category.isCurated ? QStringLiteral("shortcut") : QStringLiteral("genre"),
                       .key = category.name,
                       .title = category.name,
@@ -646,7 +644,7 @@ void SearchViewModel::refreshAccountLanding(const core::home::HomeLibrary& libra
             cover = CoverSource::forTrack(song).displayUrl();
             break;
         }
-        const QColor color = QColor::fromRgba(kCategoryColors[tiles.size() % std::size(kCategoryColors)]);
+        const QColor color = categoryColor(tiles.size());
         tiles.append({.kind = QStringLiteral("shortcut"),
                       .key = title,
                       .title = title,

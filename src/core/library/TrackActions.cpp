@@ -321,6 +321,15 @@ bool TrackActions::isLiked(const Track& track)
     return likedLookup()(track);
 }
 
+QList<Track> TrackActions::withLikes(QList<Track> tracks)
+{
+    const std::function<bool(const Track&)> liked = likedLookup();
+    for (Track& track : tracks) {
+        track.liked = liked(track);
+    }
+    return tracks;
+}
+
 std::function<bool(const Track&)> TrackActions::likedLookup()
 {
     std::optional<LikedIndex> account;

@@ -31,6 +31,7 @@ namespace catalog {
 class CatalogService;
 }
 namespace melometa {
+class DailyListsStore;
 class MelometaPages;
 }
 } // namespace lmp::core
@@ -111,9 +112,11 @@ public:
             providerAlbum = {};
         // Lists the sections of the artists Melometa knows.
         core::melometa::MelometaPages* melometa = nullptr;
-        // Where the albums Melometa found are saved; `savesHere` says when.
+        // While `melometaOn` says so: albums are saved on this PC, and Home's
+        // shelves in full come from the day's lists.
         core::SavedAlbums* savedAlbums = nullptr;
-        std::function<bool()> savesHere = {};
+        core::melometa::DailyListsStore* dailyLists = nullptr;
+        std::function<bool()> melometaOn = {};
     };
 
     // Everything in `parts` outlives this object.
@@ -191,6 +194,8 @@ private:
     // Whether Save keeps the album on this PC (else on the account).
     [[nodiscard]] bool savesHere() const;
     void toggleSaveHere();
+    // One of Melometa's daily lists in full.
+    void loadDailyList(const QString& id);
     // Opens `item`'s own page.
     void openRelease(const core::catalog::CatalogItem& item);
     void showItems(QList<core::catalog::CatalogItem> items);
@@ -228,7 +233,8 @@ private:
         m_providerAlbum;
     core::melometa::MelometaPages* m_melometa = nullptr;
     core::SavedAlbums* m_savedAlbums = nullptr;
-    std::function<bool()> m_savesHere;
+    core::melometa::DailyListsStore* m_dailyLists = nullptr;
+    std::function<bool()> m_melometaOn;
     QString m_sourceUrl;
     bool m_showsCards = false;
     bool m_saving = false;

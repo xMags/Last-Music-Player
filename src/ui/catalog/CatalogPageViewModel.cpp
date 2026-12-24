@@ -7,6 +7,7 @@
 #include "core/catalog/CollectionSourceKey.h"
 #include "core/library/SavedAlbums.h"
 #include "core/library/TrackActions.h"
+#include "core/melometa/DailyLists.h"
 #include "core/melometa/MelometaPages.h"
 #include "core/net/UserMessages.h"
 #include "ui/catalog/CatalogRoutes.h"
@@ -69,7 +70,8 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     , m_providerAlbum(std::move(parts.providerAlbum))
     , m_melometa(parts.melometa)
     , m_savedAlbums(parts.savedAlbums)
-    , m_savesHere(std::move(parts.savesHere))
+    , m_dailyLists(parts.dailyLists)
+    , m_melometaOn(std::move(parts.melometaOn))
     , m_download(std::move(parts.download))
     , m_singleSongs({.catalog = parts.catalog,
                      .providerAlbum =
@@ -413,6 +415,10 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     reset(QStringLiteral("shelf"));
     m_shelfKey = route.param(QStringLiteral("key"));
     emit changed();
+    if (m_dailyLists != nullptr && m_melometaOn && m_melometaOn()) {
+        loadDailyList(m_shelfKey);
+        return;
+    }
     m_catalog.discovery().then(this, [this, current](const core::Result<catalog::Discovery>& result) {
         if (!current()) {
             return;
@@ -495,6 +501,34 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     });
 }
 
+void CatalogPageViewModel::loadDailyList(const QString& id)
+{
+    const std::uint64_t request = m_request;
+    m_dailyLists->load().then(this, [this, request, id](const core::Result<core::melometa::DailyLists>& lists) {
+        if (request != m_request) {
+            return;
+        }
+        const std::optional<catalog::Shelf> shelf = lists ? lists.value().shelf(id) : std::nullopt;
+        if (!shelf) {
+            fail(tr("This list is not available right now."));
+            return;
+        }
+        m_loading = false;
+        m_title = shelf->title;
+        m_eyebrow = id.startsWith(QLatin1StringView("genre-")) ? tr("GENRE") : tr("AROUND THE WORLD");
+        m_shelfType = shelf->type;
+        m_showsCards = shelf->type != catalog::ResourceType::Song;
+        QList<catalog::CatalogItem> items = shelf->items;
+        const std::function<bool(const core::Track&)> liked = m_actions.likedLookup();
+        for (catalog::CatalogItem& item : items) {
+            if (item.track) {
+                item.track->liked = liked(*item.track);
+            }
+        }
+        startPager(std::move(items), std::nullopt, false);
+    });
+}
+
 void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QString& kind)
 {
     catalog::Detail shown = detail;
@@ -512,7 +546,7 @@ void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QStri
     m_shareArtwork = shown.item.artworkUrl;
     m_sourceUrl = shown.item.sourceUrl;
     m_showsCards = false;
-    m_tracks.setTracks(shown.tracks);
+    m_tracks.setTracks(savesHere() ? m_actions.withLikes(shown.tracks) : shown.tracks);
     emit changed();
 }
 
@@ -676,7 +710,7 @@ bool CatalogPageViewModel::saved() const
 
 bool CatalogPageViewModel::savesHere() const
 {
-    return m_savedAlbums != nullptr && m_savesHere && m_savesHere();
+    return m_savedAlbums != nullptr && m_melometaOn && m_melometaOn();
 }
 
 void CatalogPageViewModel::toggleSaveHere()

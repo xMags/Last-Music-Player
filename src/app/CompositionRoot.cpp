@@ -277,6 +277,7 @@ CompositionRoot::CompositionRoot()
                   .clock = m_clock,
                   .userAgent = publicUserAgent(),
                   .songListFile = m_paths.songListFile(),
+                  .dailyListsFile = m_paths.dailyListsFile(),
                   .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/melometa"),
                   .languages = core::melometa::wikipediaLanguages(QLocale::system().name())})
     , m_catalog({.client = m_catalogClient,
@@ -578,7 +579,8 @@ CompositionRoot::CompositionRoot()
                          },
                      .melometa = &m_melometa.pages(),
                      .savedAlbums = &m_savedAlbums,
-                     .savesHere = [this]() { return m_mode.mode() == core::mode::SourceMode::Melometa; }})
+                     .dailyLists = &m_melometa.dailyLists(),
+                     .melometaOn = [this]() { return m_mode.mode() == core::mode::SourceMode::Melometa; }})
     , m_collectionEditor(m_collectionActions, m_navigator, m_toasts)
     , m_catalogItemMenu({.catalog = m_catalog,
                          .actions = m_trackActions,
@@ -608,6 +610,7 @@ CompositionRoot::CompositionRoot()
               .mode = &m_mode,
               .sync = &m_sync,
               .session = &m_session,
+              .dailyLists = &m_melometa.dailyLists(),
               .share = &m_share,
               .download =
                   [this](const QString& title, const QString& subtitle, const QString& artwork,
@@ -1163,6 +1166,11 @@ void CompositionRoot::showViewForReview(const QString& view)
     if (view == QLatin1StringView("found-album-saved")) {
         m_search.openCard(QStringLiteral("albums"), 0);
         QTimer::singleShot(4000, &m_source, [this]() { m_catalogPage.toggleSave(); });
+        return;
+    }
+    // Melometa's first genre in full.
+    if (view == QLatin1StringView("genre")) {
+        m_home.openGenre(0);
         return;
     }
     // With --search: the top result, or the first album found.
