@@ -71,6 +71,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     result.showCatalogueHome = catalogue;
     result.showOnlineMixes = provider || accountSearch;
     result.showLyrics = provider || (account && offers(core::account::features::Lyrics)) || melometa;
+    result.lookUpMissingDetails = melometa && online && !inputs.connectivity.metered;
     // Without a network a stream can only fail; downloaded songs still play.
     // Radio asks for related songs and falls back to search.
     result.playRadio = (provider || (account && (offers(core::account::features::Related) || accountSearch))) && online;

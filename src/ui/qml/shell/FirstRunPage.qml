@@ -80,7 +80,7 @@ Item {
                 Layout.fillWidth: true
                 visible: App.source.addonsOffered
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Or continue without one. Melometa finds music and lyrics for you. It sends your searches and the songs you play to MusicBrainz, ListenBrainz, LRCLIB and related services.")
+                text: qsTr("Or continue without one. Melometa finds music and lyrics for you. It sends your searches, the songs you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB and related services.")
                 font: Theme.modalDescription
                 color: Theme.fgSecondary
                 wrapMode: Text.Wrap

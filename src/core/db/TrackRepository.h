@@ -64,7 +64,8 @@ public:
     void beginLocalScan();
     // Marks every local row inactive except those whose source key is in
     // `activeSourceKeys`, in one transaction. Downloaded songs' rows are not
-    // the scan's and are left as they are.
+    // the scan's and are left as they are. The covers and album names found
+    // online for the files (FoundDetailsRepository) are filled in again.
     [[nodiscard]] Result<void> completeLocalScan(const QStringList& activeSourceKeys);
 
     // Makes the downloaded songs' rows these songs (local rows with

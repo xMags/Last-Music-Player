@@ -58,6 +58,7 @@ MelometaSource::MelometaSource(const Dependencies& dependencies)
     , m_pages(m_list, m_client, dependencies.languages)
     , m_similarSongs(m_list, m_client)
     , m_lyrics(m_client)
+    , m_albums(m_list, m_client)
 {
 }
 

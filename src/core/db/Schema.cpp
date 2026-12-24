@@ -100,6 +100,19 @@ constexpr char kCreateDownloadLikesSql[] =
     "SourceKey TEXT PRIMARY KEY,"
     "SourceLiked INTEGER NOT NULL);";
 
+// New in this app: what was found online for music files without a cover or
+// an album name (FoundDetailsRepository), one row per lookup. Title is empty
+// when the album is known, since every song on it shares the answer.
+constexpr char kCreateFoundDetailsSql[] =
+    "CREATE TABLE IF NOT EXISTS FoundDetails ("
+    "Artist TEXT NOT NULL,"
+    "Album TEXT NOT NULL,"
+    "Title TEXT NOT NULL,"
+    "FoundAlbum TEXT NOT NULL DEFAULT '',"
+    "ArtworkUrl TEXT NOT NULL DEFAULT '',"
+    "LookedUpAt INTEGER NOT NULL,"
+    "PRIMARY KEY (Artist, Album, Title)) WITHOUT ROWID;";
+
 // Version 1 to 2: new columns, a source key for every row, duplicates removed.
 constexpr const char* kVersion2Steps[] = {
     "ALTER TABLE Tracks ADD COLUMN SourceKey TEXT;",
@@ -302,8 +315,8 @@ Result<void> Schema::ensure(SqliteConnection& connection)
 Result<void> Schema::createTables(SqliteConnection& connection)
 {
     for (const char* sql : {kCreateTracksTableSql, kCreateAlbumsSql, kCreateAlbumTracksSql, kCreatePlaylistsSql,
-                            kCreatePlaylistTracksSql, kCreateDownloadLikesSql, account_schema::CreateTablesSql,
-                            account_schema::CreateFollowedArtistsSql}) {
+                            kCreatePlaylistTracksSql, kCreateDownloadLikesSql, kCreateFoundDetailsSql,
+                            account_schema::CreateTablesSql, account_schema::CreateFollowedArtistsSql}) {
         if (const Result<void> done = connection.exec(sql); !done) {
             return done;
         }

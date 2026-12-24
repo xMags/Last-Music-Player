@@ -294,6 +294,20 @@ CompositionRoot::CompositionRoot()
                   .homeCountry = [this]() { return m_homeCountry.wanted(); },
                   .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/melometa"),
                   .languages = core::melometa::wikipediaLanguages(QLocale::system().name())})
+    , m_foundDetails(m_database)
+    , m_missingDetails({.details = m_foundDetails,
+                        .covers = m_artworkCache,
+                        .gate = m_userDataGate,
+                        .findAlbum = [this](const core::AlbumLookup& lookup) { return m_melometa.albums().find(lookup); },
+                        .fetchPicture =
+                            [this](const QString& address) {
+                                return m_artwork.fetch(address, {}, core::remote::ArtworkService::Priority::Backfill);
+                            },
+                        .allowed =
+                            [this]() {
+                                return m_mode.capabilities().lookUpMissingDetails
+                                    && m_librarySettings.findsMissingDetails();
+                            }})
     , m_catalog({.client = m_catalogClient,
                  .session = m_session,
                  .accounts = m_accounts,
@@ -1139,6 +1153,16 @@ CompositionRoot::CompositionRoot()
                              refreshLibraryViewsSoon();
                          }
                      });
+    // Covers for the user's own files: after a scan, and as soon as Melometa
+    // may look them up.
+    const auto findMissingDetails = [this]() { m_missingDetails.update(); };
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_missingDetails, findMissingDetails);
+    QObject::connect(&m_scanner, &core::LibraryScanner::finished, &m_missingDetails, findMissingDetails);
+    QObject::connect(&m_librarySettings, &ui::LibrarySettingsViewModel::findsMissingDetailsChanged, &m_missingDetails,
+                     findMissingDetails);
+    QObject::connect(&m_missingDetails, &core::MissingDetailsFinder::changed, &m_missingDetails,
+                     [this]() { refreshLibraryViewsSoon(); });
+    findMissingDetails();
     // The window's frame is kept for the next run.
     QObject::connect(qApp, &QCoreApplication::aboutToQuit, &m_placementKeeper,
                      &WindowPlacementKeeper::save);

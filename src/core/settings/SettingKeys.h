@@ -85,6 +85,9 @@ inline constexpr QLatin1StringView MelometaCountry{"MelometaCountry"};
 // string of two lowercase letters, default "" (not known). The country the
 // internet connection was last found in. Added by this version.
 inline constexpr QLatin1StringView MelometaLocation{"MelometaLocation"};
+// bool, default true. Look up covers and album names for music files that
+// lack them, while Melometa is in use. Added by this version.
+inline constexpr QLatin1StringView FindMissingDetails{"FindMissingDetails"};
 // string, default "". The playback addons, a JSON array of {id, name,
 // address, enabled} in the order they are asked; their keys are in the
 // credential store. Added by this version.

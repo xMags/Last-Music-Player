@@ -107,6 +107,8 @@ qt_add_library(lmp_core STATIC
     melometa/DailyLists.h
     melometa/HomeCountry.cpp
     melometa/HomeCountry.h
+    melometa/MelometaAlbums.cpp
+    melometa/MelometaAlbums.h
     melometa/MelometaClient.cpp
     melometa/MelometaClient.h
     melometa/MelometaIds.cpp
@@ -178,6 +180,8 @@ qt_add_library(lmp_core STATIC
     db/DatabaseReader.h
     db/FollowedArtistRepository.cpp
     db/FollowedArtistRepository.h
+    db/FoundDetailsRepository.cpp
+    db/FoundDetailsRepository.h
     db/GroupQueries.cpp
     db/GroupQueries.h
     db/LibraryGroupingSql.h
@@ -239,6 +243,7 @@ qt_add_library(lmp_core STATIC
     downloads/HttpDownloadFetcher.h
     library/ArtworkByteSource.cpp
     library/ArtworkByteSource.h
+    library/AlbumLookup.h
     library/ArtworkPictureCandidate.cpp
     library/ArtworkPictureCandidate.h
     library/BigEndianBytes.h
@@ -282,6 +287,8 @@ qt_add_library(lmp_core STATIC
     library/LibraryScanner.h
     library/LikedIndex.cpp
     library/LikedIndex.h
+    library/MissingDetailsFinder.cpp
+    library/MissingDetailsFinder.h
     library/SameSong.cpp
     library/SameSong.h
     library/TrackActions.cpp

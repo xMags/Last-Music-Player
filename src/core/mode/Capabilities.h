@@ -69,6 +69,7 @@ struct Capabilities {
     Q_PROPERTY(bool showCatalogueHome MEMBER showCatalogueHome FINAL)
     Q_PROPERTY(bool showOnlineMixes MEMBER showOnlineMixes FINAL)
     Q_PROPERTY(bool showLyrics MEMBER showLyrics FINAL)
+    Q_PROPERTY(bool lookUpMissingDetails MEMBER lookUpMissingDetails FINAL)
     Q_PROPERTY(bool playRadio MEMBER playRadio FINAL)
     Q_PROPERTY(bool streamRemoteSongs MEMBER streamRemoteSongs FINAL)
     Q_PROPERTY(bool prefetchUpcomingSongs MEMBER prefetchUpcomingSongs FINAL)
@@ -109,6 +110,9 @@ public:
     // Mixes made by the provider or the account service on Home.
     bool showOnlineMixes = false;
     bool showLyrics = false;
+    // Look up covers and album names for music files that lack them, in the
+    // background: never on a connection that costs money per byte.
+    bool lookUpMissingDetails = false;
     // Keep playing related songs when the queue ends.
     bool playRadio = false;
     // Play songs that have no downloaded file.

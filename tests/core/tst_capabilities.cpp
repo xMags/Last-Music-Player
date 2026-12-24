@@ -37,6 +37,7 @@ const std::array kRows{
     Row{"showCatalogueHome", &Capabilities::showCatalogueHome, {false, false, true}},
     Row{"showOnlineMixes", &Capabilities::showOnlineMixes, {false, true, true}},
     Row{"showLyrics", &Capabilities::showLyrics, {false, true, true}},
+    Row{"lookUpMissingDetails", &Capabilities::lookUpMissingDetails, {false, false, false}},
     Row{"playRadio", &Capabilities::playRadio, {false, true, true}},
     Row{"streamRemoteSongs", &Capabilities::streamRemoteSongs, {false, true, true}},
     Row{"prefetchUpcomingSongs", &Capabilities::prefetchUpcomingSongs, {false, true, false}},
@@ -302,6 +303,13 @@ void CapabilitiesTest::melometaFindsMusicButPlaysNone()
                 QStringLiteral("openOnlineArtistPages"), QStringLiteral("openOnlineAlbumPages"),
                 QStringLiteral("loadArtistPictures"), QStringLiteral("showLyrics"),
                 QStringLiteral("offerPlaybackSource")});
+
+    // Background lookups wait for a connection that isn't paid per byte.
+    CapabilityInputs unmetered = readyInputs(SourceMode::Addons);
+    unmetered.connectivity.metered = false;
+    QVERIFY(Capabilities::compute(unmetered).lookUpMissingDetails);
+    unmetered.connectivity.online = false;
+    QVERIFY(!Capabilities::compute(unmetered).lookUpMissingDetails);
 
     CapabilityInputs switchedOff = readyInputs(SourceMode::Addons);
     switchedOff.melometaEnabled = false;
