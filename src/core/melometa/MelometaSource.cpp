@@ -43,6 +43,7 @@ MelometaSource::MelometaSource(const Dependencies& dependencies)
                 .listenBrainz = m_storedListenBrainz,
                 .wikimedia = m_storedWikimedia})
     , m_list(dependencies.songListFile)
+    , m_dailyLists(dependencies.dailyListsFile)
     , m_search(m_list, m_client)
     , m_pages(m_list, m_client, dependencies.languages)
 {

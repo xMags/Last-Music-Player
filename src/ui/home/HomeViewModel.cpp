@@ -16,6 +16,8 @@
 #include "core/library/HomeMixService.h"
 #include "core/library/LibraryScanner.h"
 #include "core/library/TrackActions.h"
+#include "core/melometa/DailyLists.h"
+#include "core/mode/SourceMode.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/model/DisplayTitle.h"
 #include "core/playback/PlayerController.h"
@@ -23,6 +25,7 @@
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
+#include "ui/home/WorldHome.h"
 #include "ui/player/CoverSource.h"
 #include "ui/tracks/TrackMenuController.h"
 
@@ -71,6 +74,20 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
         // made on other devices.
         connect(m_sync, &core::account::MusicSyncService::libraryChanged, this, &HomeViewModel::followHistory);
     }
+    if (parts.dailyLists != nullptr && m_mode != nullptr) {
+        m_world = new WorldHome(*parts.dailyLists, m_actions, this);
+        connect(m_world, &WorldHome::changed, this, [this]() {
+            followPlayer();
+            readSections();
+            emit contentChanged();
+        });
+        connect(m_mode, &core::mode::ModeService::changed, this, [this]() {
+            if (!worldHome()) {
+                m_world->reset();
+            }
+            m_refreshSoon.start();
+        });
+    }
     connect(&m_mixService, &core::HomeMixService::mixesChanged, this, &HomeViewModel::readMixes);
     m_refreshSoon.setSingleShot(true);
     m_refreshSoon.setInterval(0);
@@ -80,7 +97,7 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
     connect(&parts.collections, &core::CollectionActions::playlistsChanged, this, &HomeViewModel::readQuickTiles);
     connect(&m_actions, &core::TrackActions::playlistChanged, this, &HomeViewModel::readQuickTiles);
     connect(&m_actions, &core::TrackActions::likedChanged, this, [this](const QString& sourceKey, bool liked) {
-        for (TrackListModel* shelf : {&m_listenAgain, &m_mostPlayed, &m_liked, &m_recentlyAdded}) {
+        for (TrackListModel* shelf : songShelves()) {
             shelf->setLiked(sourceKey, liked);
         }
     });
@@ -163,6 +180,9 @@ void HomeViewModel::refresh()
     readMixes();
     if (accountHome()) {
         m_feed->load();
+    }
+    if (worldHome()) {
+        m_world->load();
     }
     readQuickTiles();
     followPlayer();
@@ -269,6 +289,30 @@ bool HomeViewModel::accountHome() const
     return m_feed != nullptr && m_mode->capabilities().showCatalogueHome;
 }
 
+bool HomeViewModel::worldHome() const
+{
+    return m_world != nullptr && m_mode->mode() == core::mode::SourceMode::Melometa;
+}
+
+TrackListModel* HomeViewModel::worldSongs()
+{
+    return m_world != nullptr ? m_world->topSongs() : nullptr;
+}
+
+CollectionCardModel* HomeViewModel::worldGenres()
+{
+    return m_world != nullptr ? m_world->genres() : nullptr;
+}
+
+QList<TrackListModel*> HomeViewModel::songShelves()
+{
+    QList<TrackListModel*> shelves{&m_listenAgain, &m_mostPlayed, &m_liked, &m_recentlyAdded};
+    if (m_world != nullptr) {
+        shelves.append(m_world->topSongs());
+    }
+    return shelves;
+}
+
 bool HomeViewModel::catalogLoading() const
 {
     return m_feed != nullptr && m_feed->loading();
@@ -296,6 +340,11 @@ QString HomeViewModel::regionName() const
 
 CatalogCardModel* HomeViewModel::catalogShelf(const QString& key)
 {
+    if (m_world != nullptr) {
+        if (CatalogCardModel* cards = m_world->cards(key)) {
+            return cards;
+        }
+    }
     return m_feed != nullptr ? m_feed->shelf(key) : nullptr;
 }
 
@@ -472,8 +521,9 @@ void HomeViewModel::readSections()
     }
     QList<Section> sections;
     const QString local = QStringLiteral("local");
+    const QList<Section> world = worldHome() ? m_world->sections() : QList<Section>();
     if (m_empty) {
-        m_sections.setSections({});
+        m_sections.setSections(world);
         return;
     }
     if (m_hero || m_quickTiles.count() > 0) {
@@ -491,6 +541,7 @@ void HomeViewModel::readSections()
             {.key = QStringLiteral("listenAgain"), .title = tr("Listen Again"), .tier = tier, .capability = local,
              .kind = QStringLiteral("songs"), .link = true});
     }
+    sections.append(world);
     // From your library.
     tier = tr("From your library");
     if (m_mostPlayed.count() >= MostPlayedMinimum) {
@@ -517,7 +568,7 @@ void HomeViewModel::followPlayer()
 {
     const std::optional<core::Track>& current = m_player.currentTrack();
     const QString key = current ? core::catalogSourceKey(*current) : QString();
-    for (TrackListModel* shelf : {&m_listenAgain, &m_mostPlayed, &m_liked, &m_recentlyAdded}) {
+    for (TrackListModel* shelf : songShelves()) {
         shelf->setPlayingKey(key);
     }
 }
@@ -535,6 +586,9 @@ TrackListModel* HomeViewModel::shelfNamed(const QString& shelf)
     }
     if (shelf == QLatin1StringView("recentlyAdded")) {
         return &m_recentlyAdded;
+    }
+    if (shelf == core::melometa::DailyLists::TopSongs) {
+        return worldSongs();
     }
     return nullptr;
 }
@@ -577,6 +631,22 @@ void HomeViewModel::prepareSongMenu(const QString& shelf, int row)
     }
 }
 
+void HomeViewModel::likeSong(const QString& shelf, int row)
+{
+    TrackListModel* model = shelfNamed(shelf);
+    if (model != nullptr && row >= 0 && row < model->count()) {
+        // The heart follows likedChanged; a refused like leaves it as it was.
+        [[maybe_unused]] const std::optional<bool> liked = m_actions.toggleLike(model->trackAt(row));
+    }
+}
+
+void HomeViewModel::openGenre(int row)
+{
+    if (m_world != nullptr && row >= 0 && row < m_world->genres()->count()) {
+        m_navigator.push(catalog_routes::routeForShelf(m_world->genres()->cardAt(row).key));
+    }
+}
+
 void HomeViewModel::openCollection(const QString& kind, const QString& key, const QString& title)
 {
     m_navigator.push(Route(Route::Kind::Collection, {{QStringLiteral("kind"), kind},
@@ -608,7 +678,7 @@ void HomeViewModel::seeAll(const QString& shelf)
         m_navigator.push(Route(Route::Kind::Charts, {{QStringLiteral("section"),
                                                       shelf == QLatin1StringView("cityCharts") ? QStringLiteral("cities")
                                                                                                : QStringLiteral("explore")}}));
-    } else if (m_feed != nullptr) {
+    } else if (m_feed != nullptr || m_world != nullptr) {
         m_navigator.push(catalog_routes::routeForShelf(shelf));
     }
 }

@@ -85,6 +85,11 @@ QString AppPaths::songListFile() const
     return child(QStringLiteral("melometa-songs.bin"));
 }
 
+QString AppPaths::dailyListsFile() const
+{
+    return child(QStringLiteral("melometa-daily.json"));
+}
+
 QString AppPaths::downloadExtrasFolder() const
 {
     return child(QStringLiteral("download-extras"));

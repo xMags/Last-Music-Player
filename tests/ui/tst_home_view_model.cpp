@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "../core/CatalogFixtures.h"
+#include "../core/DailyListsFixture.h"
 #include "../core/FakePlaybackClock.h"
 #include "../core/FakeTagReader.h"
 #include "../core/ModeServiceFixture.h"
@@ -23,6 +24,7 @@
 #include "core/library/LibraryScanner.h"
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
+#include "core/melometa/DailyLists.h"
 #include "core/model/CatalogSourceKey.h"
 #include "ui/home/HomeCatalogFeed.h"
 #include "ui/home/HomeViewModel.h"
@@ -56,6 +58,7 @@ private slots:
     void accountMixesAreDerivedOncePerChange();
     void cardsPlayAndOpen();
     void aSingleOnHomePlaysItsSong();
+    void melometaShowsTheWorldsMusic();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& genre);
@@ -479,6 +482,45 @@ void HomeViewModelTest::aSingleOnHomePlaysItsSong()
     QTRY_COMPARE(m_navigator->depth(), depth + 1);
     home.playCatalogCard(shelf, 2);
     QCOMPARE(m_navigator->depth(), depth + 2);
+}
+
+void HomeViewModelTest::melometaShowsTheWorldsMusic()
+{
+    const QTemporaryDir folder;
+    const QString path = folder.filePath(QStringLiteral("daily.json"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(lmp::test::dailyListsJson());
+    file.close();
+    lmp::core::melometa::DailyListsStore lists(path);
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Melometa));
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .mode = &m_modes->modes,
+                        .dailyLists = &lists});
+
+    // An empty library no longer means an empty Home.
+    home.refresh();
+    QTRY_COMPARE(home.sections()->count(), 4);
+    QVERIFY(!home.empty());
+    QCOMPARE(home.catalogShelf(QStringLiteral("popular-artists"))->count(), 1);
+    QCOMPARE(home.worldSongs()->count(), 5);
+
+    home.openGenre(0);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("genre-hip-hop"));
+
+    // Another source has none of it.
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::LocalOnly));
+    QTRY_COMPARE(home.sections()->count(), 0);
+    QCOMPARE(home.worldSongs()->count(), 0);
+    QVERIFY(home.empty());
 }
 
 QTEST_MAIN(HomeViewModelTest)

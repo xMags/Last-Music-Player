@@ -44,6 +44,8 @@ public:
     [[nodiscard]] QString pictureCacheFolder() const;
     // melometa-songs.bin: the popular songs Melometa searches on this PC.
     [[nodiscard]] QString songListFile() const;
+    // melometa-daily.json: the day's lists Melometa shows on Home.
+    [[nodiscard]] QString dailyListsFile() const;
     // download-extras: covers and lyrics fetched for downloads whose files
     // could not take them yet.
     [[nodiscard]] QString downloadExtrasFolder() const;

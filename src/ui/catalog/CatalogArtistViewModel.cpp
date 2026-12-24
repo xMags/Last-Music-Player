@@ -186,6 +186,7 @@ void CatalogArtistViewModel::show(const catalog::ArtistPageResult& result)
         }
         sectionCards(section.id)->setItems(section.items);
     }
+    m_allTopSongs = m_actions.withLikes(std::move(m_allTopSongs));
     showTopSongs();
     readSections();
     emit changed();

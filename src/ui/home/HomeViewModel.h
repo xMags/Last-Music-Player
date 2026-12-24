@@ -44,7 +44,13 @@ class AccountSessionService;
 class MusicSyncService;
 } // namespace lmp::core::account
 
+namespace lmp::core::melometa {
+class DailyListsStore;
+}
+
 namespace lmp::ui {
+
+class WorldHome;
 
 class Navigator;
 class ShareController;
@@ -78,6 +84,9 @@ class HomeViewModel : public QObject {
     Q_PROPERTY(lmp::ui::TrackListModel* mostPlayed READ mostPlayed CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* liked READ liked CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* recentlyAdded READ recentlyAdded CONSTANT FINAL)
+    // Melometa's "songList" section and its genre tiles; null without them.
+    Q_PROPERTY(lmp::ui::TrackListModel* worldSongs READ worldSongs CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::CollectionCardModel* worldGenres READ worldGenres CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::HomeSectionListModel* sections READ sections CONSTANT FINAL)
     // The menu of a mix card or a shortcut tile (Home's own items).
     Q_PROPERTY(lmp::ui::MenuItemListModel* cardMenu READ cardMenu CONSTANT FINAL)
@@ -110,6 +119,8 @@ public:
         core::mode::ModeService* mode = nullptr;
         core::account::MusicSyncService* sync = nullptr;
         core::account::AccountSessionService* session = nullptr;
+        // Melometa's lists of the day, shown while it is the mode.
+        core::melometa::DailyListsStore* dailyLists = nullptr;
         // A card menu's Share (a list link) and Download; either may be
         // missing, and its item is left out then.
         ShareController* share = nullptr;
@@ -139,9 +150,11 @@ public:
     [[nodiscard]] TrackListModel* mostPlayed() { return &m_mostPlayed; }
     [[nodiscard]] TrackListModel* liked() { return &m_liked; }
     [[nodiscard]] TrackListModel* recentlyAdded() { return &m_recentlyAdded; }
+    [[nodiscard]] TrackListModel* worldSongs();
+    [[nodiscard]] CollectionCardModel* worldGenres();
     [[nodiscard]] HomeSectionListModel* sections() { return &m_sections; }
     [[nodiscard]] MenuItemListModel* cardMenu() { return &m_cardMenu; }
-    [[nodiscard]] bool empty() const { return m_empty; }
+    [[nodiscard]] bool empty() const { return m_empty && !(worldHome() && m_sections.count() > 0); }
     [[nodiscard]] bool catalogLoading() const;
     [[nodiscard]] QString catalogError() const;
     [[nodiscard]] bool catalogSkeleton() const;
@@ -157,9 +170,12 @@ public:
     // The hero's Radio: a mix started from its song.
     Q_INVOKABLE void startHeroRadio();
     Q_INVOKABLE void prepareHeroMenu();
-    // A song of a shelf ("listenAgain", "mostPlayed", "liked", "recentlyAdded").
+    // A song of a shelf ("listenAgain", "mostPlayed", "liked",
+    // "recentlyAdded", or the world's "top-songs").
     Q_INVOKABLE void playSong(const QString& shelf, int row);
     Q_INVOKABLE void prepareSongMenu(const QString& shelf, int row);
+    Q_INVOKABLE void likeSong(const QString& shelf, int row);
+    Q_INVOKABLE void openGenre(int row);
     // A section's "See all".
     Q_INVOKABLE void seeAll(const QString& shelf);
     Q_INVOKABLE void playMix(int row);
@@ -195,6 +211,8 @@ private:
     // Download and Share at the end of a card menu (when available).
     void appendCollectionItems(QList<MenuItemListModel::Item>& items, bool songs) const;
     [[nodiscard]] TrackListModel* shelfNamed(const QString& shelf);
+    // Every song shelf Home has.
+    [[nodiscard]] QList<TrackListModel*> songShelves();
     void readMixes();
     void readQuickTiles();
     void readSections();
@@ -205,6 +223,7 @@ private:
     void followHistory();
     void readAccountSections();
     [[nodiscard]] bool accountHome() const;
+    [[nodiscard]] bool worldHome() const;
     void followPlayer();
     [[nodiscard]] QList<core::Track> tracksOf(const QString& kind, const QString& key);
     void openCollection(const QString& kind, const QString& key, const QString& title);
@@ -229,6 +248,8 @@ private:
     std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> m_download;
     // Account mode's catalogue; null without one.
     HomeCatalogFeed* m_feed = nullptr;
+    // Melometa's part of Home; null without its lists.
+    WorldHome* m_world = nullptr;
     // The song of a single that was clicked; made with the feed.
     SingleSongLookup* m_singleSongs = nullptr;
 

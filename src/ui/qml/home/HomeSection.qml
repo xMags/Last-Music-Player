@@ -68,6 +68,8 @@ Column {
             : section.kind === "mixes" ? mixesSection
             : section.kind === "catalog" ? catalogSection
             : section.kind === "charts" ? chartsSection
+            : section.kind === "songList" ? worldSongsSection
+            : section.kind === "genres" ? worldGenresSection
             : section.kind === "status" ? statusSection
             : section.kind === "welcome" ? welcomeSection
             : songsSection
@@ -185,6 +187,26 @@ Column {
             }
 
             Item { width: 1; height: 32 }
+        }
+    }
+
+    Component {
+        id: worldSongsSection
+
+        WorldTopSongs {
+            width: section.width
+            sectionKey: section.key
+            title: section.title
+            menus: section.menus
+        }
+    }
+
+    Component {
+        id: worldGenresSection
+
+        WorldGenres {
+            width: section.width
+            title: section.title
         }
     }
 

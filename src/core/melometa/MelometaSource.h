@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/melometa/DailyLists.h"
 #include "core/melometa/MelometaClient.h"
 #include "core/melometa/MelometaPages.h"
 #include "core/melometa/MelometaSearch.h"
@@ -19,7 +20,7 @@ class PlaybackClock;
 namespace lmp::core::melometa {
 
 // Everything the Melometa music source is made of, put together: the song
-// list on this PC, and a queue and stored answers for each free service.
+// list and the day's lists on this PC, and a queue and stored answers for each free service.
 //
 // GUI thread only. The transport and the clock outlive it.
 class MelometaSource {
@@ -30,6 +31,7 @@ public:
         // Names the app to the services.
         QByteArray userAgent;
         QString songListFile;
+        QString dailyListsFile;
         QString answersFolder;
         // Wikipedia languages, best first.
         QStringList languages;
@@ -38,6 +40,7 @@ public:
     explicit MelometaSource(const Dependencies& dependencies);
 
     [[nodiscard]] SongListStore& songList() { return m_list; }
+    [[nodiscard]] DailyListsStore& dailyLists() { return m_dailyLists; }
     [[nodiscard]] MelometaSearch& search() { return m_search; }
     [[nodiscard]] MelometaPages& pages() { return m_pages; }
 
@@ -50,6 +53,7 @@ private:
     StoredAnswers m_storedWikimedia;
     MelometaClient m_client;
     SongListStore m_list;
+    DailyListsStore m_dailyLists;
     MelometaSearch m_search;
     MelometaPages m_pages;
 };

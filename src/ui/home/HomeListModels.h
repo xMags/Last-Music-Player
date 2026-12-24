@@ -35,8 +35,8 @@ public:
         // the account service's catalogue.
         QString capability;
         // How the section is drawn: "hero", "mixes", "songs" (a song shelf),
-        // "catalog" (a shelf of catalogue cards), "charts" (chart cards) or
-        // "status" (the catalogue's loading, error or cached notice).
+        // "catalog" (a shelf of catalogue cards), "charts" (chart cards),
+        // "songList" (numbered rows), "genres" (genre tiles) or "status" (the catalogue's loading, error or cached notice).
         QString kind;
         // The section offers "See all".
         bool link = false;
