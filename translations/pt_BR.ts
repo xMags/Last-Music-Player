@@ -3047,7 +3047,7 @@
     <name>QueueSectionHeader</name>
     <message>
         <source>NEXT IN QUEUE</source>
-        <translation>A SEGUIR NA FILA</translation>
+        <translation>NA FILA</translation>
     </message>
     <message>
         <source>Clear the queue</source>
