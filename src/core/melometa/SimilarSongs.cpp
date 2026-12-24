@@ -86,6 +86,13 @@ void SimilarSongs::clear()
     show({});
 }
 
+void SimilarSongs::lookAgain()
+{
+    m_answer.cancel();
+    ++m_request;
+    m_artists.clear();
+}
+
 void SimilarSongs::askAboutNext()
 {
     if (++m_asking >= m_artists.size()) {

@@ -26,6 +26,10 @@ public:
     [[nodiscard]] bool metered() const override;
     void setChangeHandler(ChangeHandler handler) override;
 
+signals:
+    // The same as the handler hears, for any number of listeners.
+    void changed();
+
 private:
     void notify();
 

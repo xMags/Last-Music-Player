@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QTimer>
+#include <QUrl>
 
 #include <QPointer>
 
@@ -87,6 +88,8 @@
 #include "core/playback/TrackSourceResolver.h"
 #include "core/provider/ProviderClient.h"
 #include "core/melometa/HomeCountry.h"
+#include "core/melometa/ListsAddress.h"
+#include "core/melometa/ListsDownload.h"
 #include "core/melometa/MelometaSource.h"
 #include "core/remote/ArtworkDiskCache.h"
 #include "core/remote/ArtworkService.h"
@@ -212,6 +215,8 @@ private:
 public:
 
 private:
+    // Keeps Melometa's lists up to date, and has the views show new ones.
+    void startListsDownload();
     // Every view that shows the library reads it again.
     void refreshLibraryViews();
     // The same, or only the Home mixes, once at the next turn of the event
@@ -323,8 +328,11 @@ private:
     core::db::FollowedArtistRepository m_followedArtists;
     core::ArtistFollowService m_artistFollows;
     // Melometa: music found in free public databases.
+    // Where its lists are published; empty while they are not.
+    const QUrl m_listsAddress;
     core::melometa::HomeCountry m_homeCountry;
     core::melometa::MelometaSource m_melometa;
+    core::melometa::ListsDownload m_listsDownload;
     // Covers and album names for music files that lack them, from Melometa.
     core::db::FoundDetailsRepository m_foundDetails;
     core::MissingDetailsFinder m_missingDetails;

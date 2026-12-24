@@ -57,6 +57,7 @@ private slots:
     void movesOnWhenAnArtistHasFewAlikes();
     void staysEmptyWithoutFavourites();
     void asksAgainAfterAFailure();
+    void asksAgainOnceTheSongListIsAnother();
     void clearingDropsALateAnswer();
 
 private:
@@ -147,6 +148,19 @@ void SimilarSongsTest::asksAgainAfterAFailure()
     m_similar->find({kFan});
     answerWhenAsked(FakeHttpTransport::ok(bands(6)));
     QTRY_COMPARE(m_similar->shelf().items.size(), 6);
+}
+
+void SimilarSongsTest::asksAgainOnceTheSongListIsAnother()
+{
+    m_similar->find({kFan});
+    answerWhenAsked(FakeHttpTransport::ok(bands(6)));
+    QTRY_COMPARE(m_similar->shelf().items.size(), 6);
+
+    m_similar->lookAgain();
+    QCOMPARE(m_similar->shelf().items.size(), 6);
+    m_similar->find({kFan});
+    answerWhenAsked(FakeHttpTransport::ok(bands(5)));
+    QTRY_COMPARE(m_similar->shelf().items.size(), 5);
 }
 
 void SimilarSongsTest::clearingDropsALateAnswer()

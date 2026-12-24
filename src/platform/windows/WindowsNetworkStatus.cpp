@@ -115,6 +115,7 @@ void WindowsNetworkStatus::notify()
     if (m_handler) {
         m_handler(online(), metered());
     }
+    emit changed();
 }
 
 } // namespace lmp::platform::windows
