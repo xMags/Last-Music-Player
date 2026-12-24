@@ -142,7 +142,7 @@ Item {
             menuItems.addItem("key", qsTr("Change key"), "key")
             menuItems.addItem("remove", qsTr("Remove"), "trash", true, true)
 
-            const below = button.mapToItem(parent, button.width - width, button.height + 4)
+            const below = button.mapToItem(parent, Direction.place(button.width - width, 0, button.width), button.height + 4)
             openAt(below.x, below.y)
             keyboardActive = byKeyboard
         }

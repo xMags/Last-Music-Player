@@ -46,6 +46,7 @@ ColumnLayout {
         implicitHeight: 44
         leftPadding: 14
         rightPadding: 14
+        horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
         verticalAlignment: TextInput.AlignVCenter
         echoMode: field.secret ? TextInput.Password : TextInput.Normal
         font: Theme.fieldInput
