@@ -6,6 +6,7 @@
 #include "core/catalog/ChartArt.h"
 #include "core/catalog/CollectionSourceKey.h"
 #include "core/library/TrackActions.h"
+#include "core/melometa/MelometaPages.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/share/ShareController.h"
 #include "ui/images/ChartArtImageProvider.h"
@@ -64,6 +65,7 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     , m_share(parts.share)
     , m_providerPages(std::move(parts.providerPages))
     , m_providerAlbum(std::move(parts.providerAlbum))
+    , m_melometa(parts.melometa)
     , m_download(std::move(parts.download))
     , m_singleSongs({.catalog = parts.catalog,
                      .providerAlbum =
@@ -388,14 +390,17 @@ void CatalogPageViewModel::load(const Route& route, bool force)
             m_showsCards = result.value().type != catalog::ResourceType::Song;
             startPager(result.value().items, result.value().nextOffset, false);
         };
+        const core::account::LibraryArtistIdentity identity = routes::identityFromRoute(route);
         const QString artistId = route.param(QStringLiteral("catalogArtistId"));
-        if (!artistId.isEmpty()) {
+        if (m_melometa != nullptr && core::melometa::isMelometa(identity)) {
+            m_melometa->artistSection(identity, *section, m_title).then(this, show);
+        } else if (!artistId.isEmpty()) {
             // The catalogue's own sections page; the provider's arrive whole.
             m_artistId = artistId;
             m_artistSection = section;
             m_catalog.artistSection(artistId, *section, m_title, force).then(this, show);
         } else {
-            m_catalog.providerArtistSection(routes::identityFromRoute(route), *section, m_title, force).then(this, show);
+            m_catalog.providerArtistSection(identity, *section, m_title, force).then(this, show);
         }
         return;
     }

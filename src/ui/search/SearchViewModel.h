@@ -39,6 +39,11 @@ namespace lmp::core::catalog {
 class CatalogService;
 }
 
+namespace lmp::core::melometa {
+class MelometaSearch;
+struct MelometaResults;
+} // namespace lmp::core::melometa
+
 namespace lmp::ui {
 
 class Navigator;
@@ -87,6 +92,9 @@ class SearchViewModel : public QObject {
     Q_PROPERTY(lmp::ui::CollectionCardModel* artists READ artists CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* albums READ albums CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* playlists READ playlists CONSTANT FINAL)
+    // While no album is shown: "loading" while the album service is asked,
+    // "failed" when it did not answer (retryAlbums() asks again), else empty.
+    Q_PROPERTY(QString albumsState READ albumsState NOTIFY resultsChanged FINAL)
     // All songs' sort: an index into songSorts (Relevance, Title, Artist, Duration).
     Q_PROPERTY(int songSort READ songSort WRITE setSongSort NOTIFY resultsChanged FINAL)
     Q_PROPERTY(QStringList songSorts READ songSorts CONSTANT FINAL)
@@ -115,6 +123,10 @@ public:
         // results once they come; nothing elsewhere. A failure keeps the
         // local results as they are.
         std::function<QFuture<core::Result<QList<core::Track>>>(const QString&)> remoteSongs = {};
+        // Melometa's search, used while `melometaOn` says so: the library's
+        // songs first, then what Melometa finds, as it finds it.
+        core::melometa::MelometaSearch* melometa = nullptr;
+        std::function<bool()> melometaOn = {};
     };
 
     // The pause after typing (views/search.ts and the current app: 350 ms)
@@ -145,6 +157,8 @@ public:
     [[nodiscard]] CollectionCardModel* artists() { return &m_artists; }
     [[nodiscard]] CollectionCardModel* albums() { return &m_albums; }
     [[nodiscard]] CollectionCardModel* playlists() { return &m_playlists; }
+    [[nodiscard]] QString albumsState() const { return m_albumsState; }
+    Q_INVOKABLE void retryAlbums();
     [[nodiscard]] int songSort() const { return m_songSort; }
     void setSongSort(int sort);
     [[nodiscard]] QStringList songSorts() const;
@@ -187,6 +201,9 @@ signals:
 private:
     void refreshAccountLanding(const core::home::HomeLibrary& library);
     void applyOnline(quint64 generation, const QString& query, const core::catalog::SearchAll& found);
+    void showFound(const QString& query, const core::catalog::SearchAll& found);
+    void searchMelometa(quint64 generation, const QString& query);
+    void applyMelometa(const QString& query, const SearchHits& local, const core::melometa::MelometaResults& results);
     // Local hits first, then the provider's songs they do not already hold.
     void joinRemote(quint64 generation, const QString& query, const SearchHits& local);
     void run();
@@ -220,6 +237,9 @@ private:
     std::function<bool()> m_online;
     std::function<std::optional<QString>(const QString&)> m_shareCode;
     std::function<QFuture<core::Result<QList<core::Track>>>(const QString&)> m_remoteSongs;
+    core::melometa::MelometaSearch* m_melometa = nullptr;
+    std::function<bool()> m_melometaOn;
+    QString m_albumsState;
     // The cards of an online search, by group, and its top card.
     QHash<QString, QList<core::catalog::CatalogItem>> m_onlineCards;
     std::optional<core::catalog::CatalogItem> m_onlineTop;

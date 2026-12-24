@@ -1,6 +1,7 @@
 #include "ui/catalog/SingleSongLookup.h"
 
 #include "core/catalog/CatalogService.h"
+#include "core/melometa/MelometaItems.h"
 
 #include <utility>
 
@@ -34,6 +35,10 @@ bool SingleSongLookup::isCandidate(const core::catalog::CatalogItem& item, bool 
         return false;
     }
     if (!item.collectionTarget && item.catalogId.isEmpty()) {
+        return false;
+    }
+    // Melometa has nothing to play: its singles open as pages.
+    if (item.collectionTarget && core::melometa::isMelometa(*item.collectionTarget)) {
         return false;
     }
     return item.releaseKind == core::catalog::ReleaseKind::Single || onSinglesShelf;

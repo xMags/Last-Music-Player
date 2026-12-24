@@ -78,6 +78,7 @@
 #include "ui/navigation/FocusPlace.h"
 #include "core/playback/TrackSourceResolver.h"
 #include "core/provider/ProviderClient.h"
+#include "core/melometa/MelometaSource.h"
 #include "core/remote/ArtworkDiskCache.h"
 #include "core/remote/ArtworkService.h"
 #include "core/catalog/CatalogDetailParser.h"
@@ -303,6 +304,8 @@ private:
     // Followed artists: on the account in Account mode, on this PC otherwise.
     core::db::FollowedArtistRepository m_followedArtists;
     core::ArtistFollowService m_artistFollows;
+    // Melometa: music found in free public databases.
+    core::melometa::MelometaSource m_melometa;
     // The account service's catalogue: the cache over its calls.
     core::catalog::CatalogService m_catalog;
     platform::windows::WindowsFolderPicker m_folderPicker;

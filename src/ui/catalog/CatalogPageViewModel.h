@@ -29,6 +29,9 @@ class AccountLibraryEditor;
 namespace catalog {
 class CatalogService;
 }
+namespace melometa {
+class MelometaPages;
+}
 } // namespace lmp::core
 
 namespace lmp::ui {
@@ -105,6 +108,8 @@ public:
         std::function<QFuture<core::Result<core::catalog::Detail>>(const core::account::LibraryArtistIdentity&,
                                                                     const QString& artist)>
             providerAlbum = {};
+        // Lists the sections of the artists Melometa knows.
+        core::melometa::MelometaPages* melometa = nullptr;
     };
 
     // Everything in `parts` outlives this object.
@@ -212,6 +217,7 @@ private:
     std::function<QFuture<core::Result<core::catalog::Detail>>(const core::account::LibraryArtistIdentity&,
                                                                 const QString& artist)>
         m_providerAlbum;
+    core::melometa::MelometaPages* m_melometa = nullptr;
     QString m_sourceUrl;
     bool m_showsCards = false;
     bool m_saving = false;

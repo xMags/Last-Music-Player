@@ -135,7 +135,7 @@ private slots:
     void lowQualityOnlyOnMeteredConnections();
     void providerPagesFollowItsCapabilities();
     void providerCapabilitiesOnlyCountInApiKeyMode();
-    void melometaOffersNothingYet();
+    void melometaFindsMusicButPlaysNone();
 };
 
 void CapabilitiesTest::matrixWithEveryConditionMet_data()
@@ -290,11 +290,13 @@ void CapabilitiesTest::providerCapabilitiesOnlyCountInApiKeyMode()
     expectOnly(readyInputs(SourceMode::LocalOnly), {});
 }
 
-// Its rows turn on one by one as search, pages and Home are built. Another
-// source being ready must never lend it a feature.
-void CapabilitiesTest::melometaOffersNothingYet()
+// Another source being ready must never lend it a feature.
+void CapabilitiesTest::melometaFindsMusicButPlaysNone()
 {
-    expectOnly(readyInputs(SourceMode::Melometa), {});
+    expectOnly(readyInputs(SourceMode::Melometa),
+               {QStringLiteral("searchOnline"), QStringLiteral("openOnlineArtistPages"),
+                QStringLiteral("openOnlineAlbumPages"), QStringLiteral("loadArtistPictures"),
+                QStringLiteral("offerPlaybackSource")});
 }
 
 QTEST_GUILESS_MAIN(CapabilitiesTest)

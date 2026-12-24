@@ -22,6 +22,7 @@
 
 #include <chrono>
 #include <QList>
+#include <QLocale>
 #include <QLoggingCategory>
 #include <QObject>
 #include <QPointer>
@@ -56,6 +57,15 @@
 namespace lmp::app {
 
 namespace {
+
+// How the app names itself to the free databases, which ask for a way to
+// reach whoever runs it.
+[[nodiscard]] QByteArray publicUserAgent()
+{
+    return QStringLiteral("LastMusicPlayer/%1 (https://github.com/xMags/Last-Music-Player)")
+        .arg(core::AppIdentity::version())
+        .toLatin1();
+}
 
 // The system material the stored WindowBackdrop choice asks for.
 lmp::platform::WindowBackdrop windowBackdropFor(const QString& stored)
@@ -263,6 +273,12 @@ CompositionRoot::CompositionRoot()
                        .mode = m_mode,
                        .followed = m_followedArtists,
                        .gate = m_userDataGate})
+    , m_melometa({.transport = m_http,
+                  .clock = m_clock,
+                  .userAgent = publicUserAgent(),
+                  .songListFile = m_paths.songListFile(),
+                  .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/melometa"),
+                  .languages = core::melometa::wikipediaLanguages(QLocale::system().name())})
     , m_catalog({.client = m_catalogClient,
                  .session = m_session,
                  .accounts = m_accounts,
@@ -383,7 +399,8 @@ CompositionRoot::CompositionRoot()
                                    return providerAlbumDetail(identity, artist);
                                }
                                return m_catalog.providerAlbum(identity, artist);
-                           }})
+                           },
+                       .melometa = &m_melometa.pages()})
     , m_lyricsService(
           [this](const core::lyrics::LyricsQuery& query) { return m_remote.lyrics(query); },
           [this]() { return m_mode.capabilities().showLyrics ? m_remote.scopeKey() : QString(); })
@@ -557,7 +574,8 @@ CompositionRoot::CompositionRoot()
                      .providerAlbum =
                          [this](const core::account::LibraryArtistIdentity& identity, const QString& artist) {
                              return providerAlbumDetail(identity, artist);
-                         }})
+                         },
+                     .melometa = &m_melometa.pages()})
     , m_collectionEditor(m_collectionActions, m_navigator, m_toasts)
     , m_catalogItemMenu({.catalog = m_catalog,
                          .actions = m_trackActions,
@@ -616,7 +634,9 @@ CompositionRoot::CompositionRoot()
                             return QtFuture::makeReadyValueFuture(core::Result<QList<core::Track>>(QList<core::Track>()));
                         }
                         return m_remote.search(query).then(&core::catalog::parseProviderTrackListResult);
-                    }})
+                    },
+                .melometa = &m_melometa.search(),
+                .melometaOn = [this]() { return m_mode.mode() == core::mode::SourceMode::Melometa; }})
     , m_cleanup({.gate = m_userDataGate,
                  .scanner = m_scanner,
                  .player = m_player,
@@ -1032,6 +1052,9 @@ CompositionRoot::CompositionRoot()
     // Library lists the downloads while the source is this PC, so Offline
     // leaves the sidebar then.
     m_sidebar.setShowsOffline(!core::mode::keepsLibraryOnThisPc(m_mode.mode()));
+    if (m_mode.mode() == core::mode::SourceMode::Melometa) {
+        m_melometa.songList().warmUp();
+    }
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_mode,
                      [this, shown = m_mode.mode()]() mutable {
                          if (m_mode.mode() != shown) {
@@ -1046,6 +1069,11 @@ CompositionRoot::CompositionRoot()
                              // page once the history starts over).
                              if (thisPc && m_navigator.currentKind() == static_cast<int>(ui::Route::Kind::Offline)) {
                                  m_navigator.openView(static_cast<int>(ui::Route::Kind::Library));
+                             }
+                             if (shown == core::mode::SourceMode::Melometa) {
+                                 m_melometa.songList().warmUp();
+                             } else {
+                                 m_melometa.songList().release();
                              }
                              leaveOldSource();
                              refreshLibraryViewsSoon();
@@ -1068,6 +1096,9 @@ void CompositionRoot::showWelcomeForReview()
 QFuture<core::Result<core::catalog::Detail>>
 CompositionRoot::providerAlbumDetail(const core::account::LibraryArtistIdentity& identity, const QString& artist)
 {
+    if (core::melometa::isMelometa(identity)) {
+        return m_melometa.pages().album(identity);
+    }
     return m_remote.albumDetail(identity, artist)
         .then([identity](const core::Result<QByteArray>& answer) -> core::Result<core::catalog::Detail> {
             if (!answer) {
@@ -1112,6 +1143,15 @@ void CompositionRoot::showViewForReview(const QString& view)
     }
     if (view == QLatin1StringView("charts")) {
         m_navigator.push(ui::Route(ui::Route::Kind::Charts, {{QStringLiteral("section"), QStringLiteral("explore")}}));
+        return;
+    }
+    // With --search: the top result, or the first album found.
+    if (view == QLatin1StringView("found-top")) {
+        m_search.openTop();
+        return;
+    }
+    if (view == QLatin1StringView("found-album")) {
+        m_search.openCard(QStringLiteral("albums"), 0);
         return;
     }
     const std::optional<ui::Route::Kind> kind = view == QLatin1StringView("library") ? std::optional(ui::Route::Kind::Library)

@@ -10,6 +10,7 @@
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/library/TrackActions.h"
+#include "core/melometa/MelometaPages.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
@@ -43,6 +44,7 @@ CatalogArtistViewModel::CatalogArtistViewModel(Parts parts, QObject* parent)
     , m_follows(parts.follows)
     , m_loader(parts.catalog)
     , m_singleSongs({.catalog = parts.catalog, .providerAlbum = std::move(parts.providerAlbum)})
+    , m_melometa(parts.melometa)
 {
     connect(&m_navigator, &Navigator::currentChanged, this, &CatalogArtistViewModel::followNavigator);
     if (m_follows != nullptr) {
@@ -66,6 +68,10 @@ void CatalogArtistViewModel::followNavigator()
     m_singleSongs.forget();
     if (handles(m_navigator.current())) {
         load(m_navigator.current(), false);
+        return;
+    }
+    if (m_melometa != nullptr) {
+        m_melometa->closeArtist();
     }
 }
 
@@ -101,8 +107,18 @@ void CatalogArtistViewModel::load(const Route& route, bool force)
     for (CatalogCardModel* model : std::as_const(m_sectionModels)) {
         model->setItems({});
     }
+    m_articleUrl.clear();
+    m_photoCredit.clear();
+    m_releasesState.clear();
     readSections();
     emit changed();
+    m_fromMelometa = m_melometa != nullptr && core::melometa::isMelometa(target.identity);
+    if (m_fromMelometa) {
+        m_melometa->openArtist(target.identity, [this, target](const core::Result<core::melometa::ArtistPage>& page) {
+            showMelometa(page, target);
+        });
+        return;
+    }
     m_fromProvider = m_providerPages && m_providerPages() && m_providerArtist;
     if (m_fromProvider) {
         m_providerArtist(target.identity)
@@ -132,6 +148,26 @@ void CatalogArtistViewModel::load(const Route& route, bool force)
         }
         show(result.value());
     });
+}
+
+void CatalogArtistViewModel::showMelometa(const core::Result<core::melometa::ArtistPage>& page,
+                                          const catalog::ArtistPageTarget& target)
+{
+    using core::melometa::Progress;
+
+    m_loading = false;
+    if (!page) {
+        m_error = tr("This artist could not be loaded. Try again.");
+        emit changed();
+        return;
+    }
+    const Progress releases = page.value().releases;
+    m_releasesState = releases == Progress::Waiting ? QStringLiteral("loading")
+        : releases == Progress::Failed              ? QStringLiteral("failed")
+                                                    : QString();
+    m_articleUrl = page.value().articleUrl;
+    m_photoCredit = page.value().photoCredit;
+    show({page.value().detail, target});
 }
 
 void CatalogArtistViewModel::show(const catalog::ArtistPageResult& result)
@@ -339,6 +375,9 @@ namespace {
 
 bool CatalogArtistViewModel::followed() const
 {
+    if (m_fromMelometa) {
+        return false;
+    }
     if (m_fromProvider) {
         return m_follows != nullptr && m_detail.has_value()
             && m_follows->isFollowed(followable(m_target.identity, name(), m_detail->item.artworkUrl));
@@ -348,6 +387,9 @@ bool CatalogArtistViewModel::followed() const
 
 bool CatalogArtistViewModel::canFollow() const
 {
+    if (m_fromMelometa) {
+        return false;
+    }
     if (m_fromProvider) {
         return m_follows != nullptr && m_detail.has_value()
             && m_follows->canFollow(followable(m_target.identity, name(), m_detail->item.artworkUrl));

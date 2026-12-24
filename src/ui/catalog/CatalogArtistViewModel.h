@@ -35,6 +35,10 @@ class CatalogService;
 
 namespace lmp::core {
 class ArtistFollowService;
+namespace melometa {
+class MelometaPages;
+struct ArtistPage;
+} // namespace melometa
 }
 
 namespace lmp::ui {
@@ -79,6 +83,13 @@ class CatalogArtistViewModel final : public QObject {
     Q_PROPERTY(bool canShare READ canShare NOTIFY changed FINAL)
     Q_PROPERTY(bool followed READ followed NOTIFY changed FINAL)
     Q_PROPERTY(bool followBusy READ followBusy NOTIFY changed FINAL)
+    // Where the description comes from and who took the picture, when they
+    // ask to be named; empty otherwise.
+    Q_PROPERTY(QString articleUrl READ articleUrl NOTIFY changed FINAL)
+    Q_PROPERTY(QString photoCredit READ photoCredit NOTIFY changed FINAL)
+    // The albums when they come after the rest of the page: "loading",
+    // "failed" (retry() asks again), or empty.
+    Q_PROPERTY(QString releasesState READ releasesState NOTIFY changed FINAL)
     // One row per shelf below the top songs: key, title, pill, link. Its own
     // model, updated by key, so `changed` rebuilds no shelf.
     Q_PROPERTY(lmp::ui::ArtistSectionListModel* sections READ sections CONSTANT FINAL)
@@ -106,6 +117,8 @@ public:
         // (provider or catalogue service, per mode); used to find a single's
         // one song (SingleSongLookup).
         SingleSongLookup::ProviderAlbum providerAlbum = {};
+        // Loads the artists Melometa knows (melometa::isMelometa).
+        core::melometa::MelometaPages* melometa = nullptr;
     };
 
     // Everything in `parts` outlives this object.
@@ -130,6 +143,9 @@ public:
     [[nodiscard]] bool canShare() const { return canFollow(); }
     [[nodiscard]] bool followed() const;
     [[nodiscard]] bool followBusy() const { return m_followBusy; }
+    [[nodiscard]] QString articleUrl() const { return m_articleUrl; }
+    [[nodiscard]] QString photoCredit() const { return m_photoCredit; }
+    [[nodiscard]] QString releasesState() const { return m_releasesState; }
     [[nodiscard]] ArtistSectionListModel* sections() { return &m_sectionList; }
 
     Q_INVOKABLE lmp::ui::CatalogCardModel* sectionCards(const QString& key);
@@ -158,6 +174,8 @@ private:
     void openRelease(const core::catalog::CatalogItem& item);
     void load(const Route& route, bool force);
     void show(const core::catalog::ArtistPageResult& result);
+    void showMelometa(const core::Result<core::melometa::ArtistPage>& page,
+                      const core::catalog::ArtistPageTarget& target);
     void readFollow();
     void showTopSongs();
     // The section rows from m_detail (none without one).
@@ -179,6 +197,7 @@ private:
     ShareController* m_share = nullptr;
     core::catalog::ArtistPageLoader m_loader;
     SingleSongLookup m_singleSongs;
+    core::melometa::MelometaPages* m_melometa = nullptr;
 
     std::uint64_t m_request = 0;
     bool m_loading = false;
@@ -193,6 +212,11 @@ private:
     ArtistSectionListModel m_sectionList;
     // The library's public id while the artist is followed.
     QString m_followedId;
+    // The page on screen is one of Melometa's.
+    bool m_fromMelometa = false;
+    QString m_articleUrl;
+    QString m_photoCredit;
+    QString m_releasesState;
     bool m_followBusy = false;
 };
 
