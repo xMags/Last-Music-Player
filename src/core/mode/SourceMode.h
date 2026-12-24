@@ -48,13 +48,6 @@ inline constexpr QLatin1StringView AddonsModeName{"Addons"};
     return mode == SourceMode::LocalOnly || mode == SourceMode::Addons;
 }
 
-// The name the library database knows a mode's data by. Addons shares
-// LocalOnly's: earlier versions accept only the three first names.
-[[nodiscard]] constexpr QLatin1StringView databaseContextName(SourceMode mode) noexcept
-{
-    return keepsLibraryOnThisPc(mode) ? LocalOnlyModeName : sourceModeName(mode);
-}
-
 // Reads a stored, non-empty value: exactly "Account", "ApiKey" and "Addons"
 // (case and spaces count) name those modes; every other text, "LocalOnly"
 // included, means LocalOnly. Versions without addons read their name as

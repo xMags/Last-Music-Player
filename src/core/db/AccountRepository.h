@@ -33,8 +33,9 @@ class AccountRepository final : public AccountPlaylistTrackSource, public accoun
 public:
     explicit AccountRepository(Database& database);
 
-    // `mode` is "LocalOnly", "ApiKey" or "Account" (exactly). The account id
-    // is stored for "Account" only, which needs one and makes its profile.
+    // `mode` is "LocalOnly", "ApiKey", "Addons" or "Account" (exactly). The
+    // account id is stored for "Account" only, which needs one and makes its
+    // profile.
     [[nodiscard]] Result<void> setRemoteLibraryContext(const QString& mode, const QString& accountId = {});
     // The account of the active context when it is "Account", else empty.
     [[nodiscard]] QString activeAccountId() const;

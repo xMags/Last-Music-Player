@@ -26,7 +26,8 @@ constexpr qsizetype kMaxDiscoveryPayloadCharacters = qsizetype{4} * 1024 * 1024;
 
 bool isKnownRemoteMode(const QString& mode)
 {
-    return mode == QLatin1StringView("LocalOnly") || mode == QLatin1StringView("ApiKey") || mode == kAccountMode;
+    return mode == QLatin1StringView("LocalOnly") || mode == QLatin1StringView("ApiKey")
+        || mode == QLatin1StringView("Addons") || mode == kAccountMode;
 }
 
 } // namespace

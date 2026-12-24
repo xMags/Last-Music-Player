@@ -198,14 +198,17 @@ namespace lmp::core::db::account_schema {
         "COALESCE(t.LastPositionSeconds,0) AS LastPositionSeconds, "
         "'' AS RemoteProvider, COALESCE(t.RemoteCatalogId,'') AS RemoteCatalogId, "
         "COALESCE(t.AlbumCatalogId,'') AS AlbumCatalogId, COALESCE(t.ArtistCatalogId,'') AS ArtistCatalogId "
-        // Remote rows show in API key mode, and downloaded songs' rows
-        // (Provider 'download') only while the source is this PC: in the
-        // other modes the account or provider lists those songs itself.
+        // Remote rows show in API key mode, and with addons those Melometa
+        // found that the listener liked or played. Downloaded songs' rows
+        // (Provider 'download') show only while the library is this PC's:
+        // the account or provider lists those songs itself.
         "FROM Tracks t WHERE CASE "
         "WHEN t.SourceKind='remote' THEN EXISTS ("
-        "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND c.RemoteMode='ApiKey') "
+        "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND (c.RemoteMode='ApiKey' "
+        "OR (c.RemoteMode='Addons' AND t.Provider='melometa' "
+        "AND (COALESCE(t.IsLiked,0)=1 OR COALESCE(t.PlayCount,0)>0)))) "
         "WHEN COALESCE(t.Provider,'')='download' THEN EXISTS ("
-        "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND c.RemoteMode='LocalOnly') "
+        "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND c.RemoteMode IN ('LocalOnly','Addons')) "
         "ELSE 1 END "
         "UNION ALL "
         "SELECT -a.rowid, 'account|' || a.AccountId || '|' || a.RemoteId, 'remote', 'account', "

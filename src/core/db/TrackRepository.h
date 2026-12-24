@@ -29,8 +29,8 @@ namespace lmp::core::db {
 class TrackRepository {
 public:
     // The Provider of a downloaded song's row: a "local" row the download
-    // index owns (syncDownloadTracks), shown only while the music source is
-    // this PC (the EffectiveTracks view) and left alone by folder scans.
+    // index owns (syncDownloadTracks), shown only while the library is this
+    // PC's (the EffectiveTracks view) and left alone by folder scans.
     static constexpr QLatin1StringView DownloadProvider{"download"};
 
     // Where a downloaded song's like comes from.
