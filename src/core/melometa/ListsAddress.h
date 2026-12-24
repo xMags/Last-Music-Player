@@ -19,7 +19,7 @@ enum class ListsHost {
 // plain https address.
 [[nodiscard]] QUrl listsFolderUrl(const QString& text, ListsHost host);
 
-// Where the lists are published; empty while they are not.
+// Where the lists are published.
 [[nodiscard]] QUrl listsAddress();
 
 } // namespace lmp::core::melometa

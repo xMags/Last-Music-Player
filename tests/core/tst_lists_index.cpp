@@ -11,8 +11,10 @@
 
 using lmp::core::FailureKind;
 using lmp::core::Result;
+using lmp::core::melometa::ListsAddressVariable;
 using lmp::core::melometa::ListsHost;
 using lmp::core::melometa::ListsIndex;
+using lmp::core::melometa::listsAddress;
 using lmp::core::melometa::listsFolderUrl;
 using lmp::core::melometa::parseListsIndex;
 
@@ -147,6 +149,12 @@ private slots:
         QCOMPARE(developer("http://127.0.0.1:8000/a/"), QStringLiteral("http://127.0.0.1:8000/a/"));
         QCOMPARE(developer("http://192.168.0.2"), QString());
         QCOMPARE(developer("http://lists.example"), QString());
+    }
+
+    void thePublishedAddressCanBeAsked()
+    {
+        qunsetenv(ListsAddressVariable);
+        QVERIFY(!listsAddress().isEmpty());
     }
 };
 

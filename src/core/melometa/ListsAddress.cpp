@@ -9,8 +9,8 @@ namespace lmp::core::melometa {
 
 namespace {
 
-// Empty: no lists are published yet, so nobody is asked for them.
-constexpr QLatin1StringView kListsAddress{""};
+// Made and published every day by https://github.com/xMags/melometa-lists.
+constexpr QLatin1StringView kListsAddress{"https://melometa-lists.melometa.workers.dev/"};
 
 } // namespace
 
