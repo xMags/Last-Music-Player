@@ -80,6 +80,21 @@ private slots:
         QCOMPARE(network.requests.constFirst().url, QUrl(QStringLiteral("https://lists.example/cdn-cgi/trace")));
     }
 
+    void nobodyIsAskedBeforeItMay()
+    {
+        const QTemporaryDir folder;
+        SettingsStore settings(folder.filePath(QStringLiteral("Settings.json")));
+        FakeHttpTransport network;
+        bool mayAsk = false;
+        HomeCountry country(settings, network, {}, [&mayAsk]() { return mayAsk; });
+        country.locate();
+        QVERIFY(network.requests.isEmpty());
+
+        mayAsk = true;
+        country.locate();
+        QCOMPARE(network.requests.size(), 1);
+    }
+
     void aPickedCountryAsksNobody()
     {
         const QTemporaryDir folder;
