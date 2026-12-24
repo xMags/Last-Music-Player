@@ -90,6 +90,11 @@ QString AppPaths::dailyListsFile() const
     return child(QStringLiteral("melometa-daily.json"));
 }
 
+QString AppPaths::listsRecordFile() const
+{
+    return child(QStringLiteral("melometa-lists.json"));
+}
+
 QString AppPaths::downloadExtrasFolder() const
 {
     return child(QStringLiteral("download-extras"));

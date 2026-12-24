@@ -1,0 +1,46 @@
+#include "core/melometa/ListsAddress.h"
+
+#include "core/net/RemoteUrlPolicy.h"
+
+#include <QLatin1StringView>
+#include <QtGlobal>
+
+namespace lmp::core::melometa {
+
+namespace {
+
+// Empty: no lists are published yet, so nobody is asked for them.
+constexpr QLatin1StringView kListsAddress{""};
+
+} // namespace
+
+QUrl listsFolderUrl(const QString& text, ListsHost host)
+{
+    QUrl url(text, QUrl::StrictMode);
+    if (!url.isValid() || url.host().isEmpty() || !url.userInfo().isEmpty() || url.hasQuery() || url.hasFragment()) {
+        return {};
+    }
+    const bool localHttp = host == ListsHost::Developer && url.scheme() == QLatin1StringView("http")
+        && net::isLoopbackHost(url.host());
+    if (url.scheme() != QLatin1StringView("https") && !localHttp) {
+        return {};
+    }
+
+    if (!url.path().endsWith(QLatin1Char('/'))) {
+        url.setPath(url.path() + QLatin1Char('/'));
+    }
+    return url;
+}
+
+QUrl listsAddress()
+{
+#ifndef QT_NO_DEBUG
+    const QString developerAddress = qEnvironmentVariable(ListsAddressVariable);
+    if (!developerAddress.isEmpty()) {
+        return listsFolderUrl(developerAddress, ListsHost::Developer);
+    }
+#endif
+    return listsFolderUrl(kListsAddress, ListsHost::Published);
+}
+
+} // namespace lmp::core::melometa

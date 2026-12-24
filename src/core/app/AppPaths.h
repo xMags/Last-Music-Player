@@ -46,6 +46,8 @@ public:
     [[nodiscard]] QString songListFile() const;
     // melometa-daily.json: the day's lists Melometa shows on Home.
     [[nodiscard]] QString dailyListsFile() const;
+    // melometa-lists.json: which versions of those files are here.
+    [[nodiscard]] QString listsRecordFile() const;
     // download-extras: covers and lyrics fetched for downloads whose files
     // could not take them yet.
     [[nodiscard]] QString downloadExtrasFolder() const;
