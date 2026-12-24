@@ -34,6 +34,7 @@ Rectangle {
             spacing: 40
 
             Row {
+                anchors.left: parent.left
                 spacing: 24
 
                 AppText {

@@ -202,7 +202,8 @@ public:
     void showSearchForReview(const QString& query);
     // For reviewing a page: "library", "settings", "offline", "charts", "shelf" (New Albums)
     // "artist" (a catalogue artist page), "connect" (the Connect panel)
-    // or "signin" (the sign-in gate)
+    // or "signin" (the sign-in gate), "library-" and a tab's name, "queue"
+    // (Up Next), "player" (the full-screen player), "new-playlist" (a dialog)
     // (others are ignored).
     void showViewForReview(const QString& view);
 

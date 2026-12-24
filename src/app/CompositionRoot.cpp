@@ -1268,6 +1268,24 @@ void CompositionRoot::showViewForReview(const QString& view)
         m_layout.toggleConnect();
         return;
     }
+    // One tab of Library: "library-albums", "library-artists" and so on.
+    if (constexpr QLatin1StringView prefix("library-"); view.startsWith(prefix)) {
+        m_navigator.openView(static_cast<int>(ui::Route::Kind::Library));
+        m_libraryPage.setTab(view.sliced(prefix.size()));
+        return;
+    }
+    if (view == QLatin1StringView("queue")) {
+        m_layout.setRailOpen(true);
+        return;
+    }
+    if (view == QLatin1StringView("player")) {
+        m_fullscreen.openPlayer();
+        return;
+    }
+    if (view == QLatin1StringView("new-playlist")) {
+        m_collectionEditor.requestCreatePlaylist();
+        return;
+    }
     if (view == QLatin1StringView("artist")) {
         m_navigator.push(ui::Route(ui::Route::Kind::CatalogDetail, {{QStringLiteral("type"), QStringLiteral("artist")},
                                                                    {QStringLiteral("id"), QStringLiteral("1")},

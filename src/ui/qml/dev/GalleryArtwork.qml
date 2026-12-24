@@ -17,6 +17,7 @@ Column {
         title: qsTr("Artwork")
 
         Row {
+            anchors.left: parent.left
             spacing: 20
 
             ArtTile {

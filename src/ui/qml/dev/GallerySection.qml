@@ -11,6 +11,7 @@ Column {
     spacing: 16
 
     AppText {
+        anchors.left: parent.left
         text: section.title
         font: Theme.sectionTitle
         lineHeight: Theme.lineHeightSectionTitle
