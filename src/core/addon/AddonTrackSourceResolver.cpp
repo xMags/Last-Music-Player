@@ -1,6 +1,7 @@
 #include "core/addon/AddonTrackSourceResolver.h"
 
 #include "core/addon/AddonList.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/addon/AddonSongMatch.h"
 #include "core/db/TrackRepository.h"
 #include "core/mode/ModeService.h"
@@ -32,6 +33,8 @@ struct AddonTrackSourceResolver::Search {
     QList<AddonConnection> waiting;
     AddonConnection addon;
     QStringList songIds;
+    // The song being tried is the one its own addon offered.
+    bool triesOwnSong = false;
     Failure failure = Failure::of(FailureKind::NotFound, QStringLiteral("no addon has the song"));
     QPromise<Result<TrackSource>> answer;
 };
@@ -83,23 +86,29 @@ QFuture<Result<TrackSource>> AddonTrackSourceResolver::startSearch(const Track& 
     if (search->waiting.isEmpty()) {
         search->failure = Failure::of(FailureKind::NotAvailable, QStringLiteral("no playback addon"));
     }
-    startWithRemembered(*search);
+    startWithKnownSong(*search);
     tryNextSong(search);
     return search->answer.future();
 }
 
-void AddonTrackSourceResolver::startWithRemembered(Search& search) const
+void AddonTrackSourceResolver::startWithKnownSong(Search& search) const
 {
-    const auto found = m_found.constFind(search.key);
-    if (found == m_found.constEnd()) {
-        return;
-    }
-    const auto addon =
-        std::find_if(search.waiting.cbegin(), search.waiting.cend(),
-                     [&found](const AddonConnection& connection) { return connection.addonId == found->addonId; });
-    if (addon != search.waiting.cend()) {
+    const auto startWith = [&search](const QString& addonId, const QString& songId) {
+        const auto addon =
+            std::find_if(search.waiting.cbegin(), search.waiting.cend(),
+                         [&addonId](const AddonConnection& connection) { return connection.addonId == addonId; });
+        if (addon == search.waiting.cend()) {
+            return false;
+        }
         search.addon = *addon;
-        search.songIds = {found->songId};
+        search.songIds = {songId};
+        return true;
+    };
+    const std::optional<AddonSongIdentity> own = addonSongIdentity(search.track);
+    search.triesOwnSong = own && startWith(own->addonId, own->songId);
+    const auto found = m_found.constFind(search.key);
+    if (!search.triesOwnSong && found != m_found.constEnd()) {
+        startWith(found->addonId, found->songId);
     }
 }
 
@@ -146,6 +155,14 @@ void AddonTrackSourceResolver::tryNextSong(const std::shared_ptr<Search>& search
             return;
         }
         search->failure = works.failure();
+        // An addon that does not answer is not waited for a second time; one
+        // that lost just this id may still have the song.
+        if (search->triesOwnSong && works.failure().kind != FailureKind::NotFound) {
+            search->waiting.removeIf([&search](const AddonConnection& connection) {
+                return connection.addonId == search->addon.addonId;
+            });
+        }
+        search->triesOwnSong = false;
         tryNextSong(search);
     });
 }

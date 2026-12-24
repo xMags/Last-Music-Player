@@ -1,5 +1,6 @@
 #include "core/model/Track.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/net/RemoteUrlPolicy.h"
 
@@ -102,7 +103,9 @@ QJsonObject Track::toSnapshotJson() const
         // a web address, but it stays valid and is what account songs carry.
         const bool coverLink =
             !safeArtworkUrl.isEmpty() && net::accountCoverLinkPath(safeArtworkUrl) == safeArtworkUrl;
-        if (!coverLink && !net::isSafeRemoteUrl(safeArtworkUrl, net::RemoteUrlUse::Durable)) {
+        // An addon's cover was checked when it arrived: it may be on the home
+        // network, or a signed link the addon keeps working.
+        if (!coverLink && !addon::isAddonSong(*this) && !net::isSafeRemoteUrl(safeArtworkUrl, net::RemoteUrlUse::Durable)) {
             safeArtworkUrl.clear();
         }
         if (!net::isSafeRemoteUrl(safeSourceUrl, net::RemoteUrlUse::Durable)) {

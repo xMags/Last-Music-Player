@@ -1,5 +1,7 @@
 #include "core/lyrics/LyricsService.h"
 
+#include "core/addon/AddonSongIdentity.h"
+
 #include <limits>
 #include "core/net/Json.h"
 #include <QJsonArray>
@@ -46,7 +48,8 @@ LyricsQuery lyricsQueryFor(const Track& track)
     if (std::isfinite(track.durationSeconds) && track.durationSeconds > 0) {
         query.durationMs = std::llround(track.durationSeconds * 1000.0);
     }
-    if (isWebLink(track.sourceUrl)) {
+    // An addon song's address means nothing to anyone else.
+    if (isWebLink(track.sourceUrl) && !addon::isAddonSong(track)) {
         query.sourceUrl = track.sourceUrl.trimmed();
         query.sourceReference = track.sourceReference.trimmed();
     }

@@ -20,6 +20,7 @@ private slots:
     void likedSongOffersRemovingTheLike();
     void onAPlaylistPageOffersRemoving();
     void songsThatCannotPlayOrBeKeptLoseThoseItems();
+    void songsWithoutPagesHaveNoLinks();
     void singlesHaveNoAlbumItem();
     void mixSitsBeforeGoToArtist();
     void downloadItemFollowsTheSongsState();
@@ -109,6 +110,14 @@ void TrackMenuBuilderTest::songsThatCannotPlayOrBeKeptLoseThoseItems()
     QCOMPARE(ids(TrackMenuBuilder::songMenu(track, {.play = true, .keep = false}, QStringLiteral("p1"))),
              (QStringList{QStringLiteral("play"), QStringLiteral("next"), QStringLiteral("queue"),
                           QStringLiteral("artist"), QStringLiteral("album")}));
+}
+
+void TrackMenuBuilderTest::songsWithoutPagesHaveNoLinks()
+{
+    const Track track = song(QStringLiteral("Song"), QStringLiteral("Album"));
+    const QStringList items = ids(TrackMenuBuilder::songMenu(track, {.pages = false}));
+    QCOMPARE(items, (QStringList{QStringLiteral("play"), QStringLiteral("next"), QStringLiteral("queue"),
+                                 QStringLiteral("playlist"), QStringLiteral("like")}));
 }
 
 void TrackMenuBuilderTest::singlesHaveNoAlbumItem()

@@ -41,6 +41,7 @@
 #include <optional>
 #include <utility>
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/app/AppIdentity.h"
 #include "core/async/Result.h"
 #include "core/mode/SourceChoice.h"
@@ -1348,7 +1349,10 @@ void CompositionRoot::updatePresence()
         // A public https picture or an account cover link on the account
         // service; API key mode asks the provider for one Discord can show,
         // as the earlier versions did.
-        payload.artworkUrl = core::presence::presenceArtworkUrl(track->artworkUrl, m_accountClient.baseOrigin());
+        // An addon's cover may be a private link, so it is not passed on.
+        payload.artworkUrl = core::addon::isAddonSong(*track)
+            ? QString()
+            : core::presence::presenceArtworkUrl(track->artworkUrl, m_accountClient.baseOrigin());
         if (m_presenceArtworkFor == songKey && !m_presenceArtwork.isEmpty()) {
             payload.artworkUrl = m_presenceArtwork;
         }

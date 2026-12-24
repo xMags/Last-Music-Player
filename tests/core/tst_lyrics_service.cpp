@@ -101,6 +101,10 @@ void LyricsServiceTest::queryNeverSendsLocalPaths()
     QVERIFY(lyrics::lyricsPathAndQuery(lyrics::lyricsQueryFor(remote)).contains(QStringLiteral("title=Two%20%26%20Three")));
     // The song's reference stands in for its link.
     remote.sourceReference = QStringLiteral("ref-1");
+    // A song from an addon has a link that only this app understands.
+    lmp::core::Track fromAddon = remote;
+    fromAddon.origin = QStringLiteral("addon");
+    QVERIFY(lyrics::lyricsQueryFor(fromAddon).sourceUrl.isEmpty());
     const QString referenced = lyrics::lyricsPathAndQuery(lyrics::lyricsQueryFor(remote));
     QVERIFY(referenced.endsWith(QStringLiteral("&sourceRef=ref-1")));
     QVERIFY(!referenced.contains(QStringLiteral("sourceUrl")));

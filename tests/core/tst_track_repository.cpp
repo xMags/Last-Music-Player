@@ -375,6 +375,8 @@ void TrackRepositoryTest::addonsShowTheOnlineSongsTheListenerLiked()
                 .exec("INSERT INTO Tracks (SourceKey, SourceKind, Provider, Title, IsActive, IsLiked) VALUES "
                       "('remote|melometa|1','remote','melometa','Liked',1,1),"
                       "('remote|melometa|2','remote','melometa','Only seen',1,0),"
+                      "('remote|addon|4','remote','addon','From a row',1,1),"
+                      "('remote|addon|5','remote','addon','Only seen in a row',1,0),"
                       "('remote|other|3','remote','other','From a key',1,1);")
                 .isOk());
     const auto shownIn = [&library](const QByteArray& mode) {
@@ -384,7 +386,8 @@ void TrackRepositoryTest::addonsShowTheOnlineSongsTheListenerLiked()
         shown.sort();
         return shown;
     };
-    QCOMPARE(shownIn("Addons"), QStringList({QStringLiteral("Down"), QStringLiteral("Liked")}));
+    QCOMPARE(shownIn("Addons"),
+             QStringList({QStringLiteral("Down"), QStringLiteral("From a row"), QStringLiteral("Liked")}));
     QCOMPARE(shownIn("LocalOnly"), QStringList({QStringLiteral("Down")}));
     QCOMPARE(shownIn("ApiKey"),
              QStringList({QStringLiteral("From a key"), QStringLiteral("Liked"), QStringLiteral("Only seen")}));

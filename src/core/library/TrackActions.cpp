@@ -5,6 +5,7 @@
 #include "core/remote/TrackJson.h"
 
 #include "core/account/AccountLibraryEditor.h"
+#include "core/addon/AddonSongIdentity.h"
 
 #include <algorithm>
 #include <optional>
@@ -111,6 +112,11 @@ TrackActions::PageSource TrackActions::albumPageSource(const Track& track) const
             && !track.album.trimmed().isEmpty()
         ? PageSource::Provider
         : PageSource::Library;
+}
+
+bool TrackActions::canOpenPages(const Track& track) const
+{
+    return !addon::isAddonSong(track);
 }
 
 bool TrackActions::canKeep(const Track& track) const

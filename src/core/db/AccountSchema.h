@@ -160,7 +160,7 @@ namespace lmp::core::db::account_schema {
         "lower(SourceUrl) LIKE '%expires=%' OR lower(SourceUrl) LIKE '%api_key=%' OR lower(SourceUrl) LIKE '%apikey=%' OR "
         "lower(SourceUrl) LIKE '%session=%' OR lower(SourceUrl) LIKE '%bearer=%' OR lower(SourceUrl) LIKE '%password=%' OR "
         "lower(SourceUrl) LIKE '%jwt=%' OR lower(SourceUrl) LIKE '%auth=%' OR lower(SourceUrl) LIKE '%key=%');"
-        "UPDATE Tracks SET ArtworkUrl='' WHERE SourceKind='remote' AND ("
+        "UPDATE Tracks SET ArtworkUrl='' WHERE SourceKind='remote' AND COALESCE(Provider,'')<>'addon' AND ("
         "lower(ArtworkUrl) LIKE '%token=%' OR lower(ArtworkUrl) LIKE '%signature=%' OR lower(ArtworkUrl) LIKE '%sig=%' OR "
         "lower(ArtworkUrl) LIKE '%credential=%' OR lower(ArtworkUrl) LIKE '%x-amz-%' OR lower(ArtworkUrl) LIKE '%x-goog-%' OR "
         "lower(ArtworkUrl) LIKE '%expires=%' OR lower(ArtworkUrl) LIKE '%api_key=%' OR lower(ArtworkUrl) LIKE '%apikey=%' OR "
@@ -199,13 +199,14 @@ namespace lmp::core::db::account_schema {
         "'' AS RemoteProvider, COALESCE(t.RemoteCatalogId,'') AS RemoteCatalogId, "
         "COALESCE(t.AlbumCatalogId,'') AS AlbumCatalogId, COALESCE(t.ArtistCatalogId,'') AS ArtistCatalogId "
         // Remote rows show in API key mode, and with addons those Melometa
-        // found that the listener liked or played. Downloaded songs' rows
+        // found or an addon's Home row had that the listener liked or played.
+        // The latter play only through addons. Downloaded songs' rows
         // (Provider 'download') show only while the library is this PC's:
         // the account or provider lists those songs itself.
         "FROM Tracks t WHERE CASE "
         "WHEN t.SourceKind='remote' THEN EXISTS ("
-        "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND (c.RemoteMode='ApiKey' "
-        "OR (c.RemoteMode='Addons' AND t.Provider='melometa' "
+        "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND ((c.RemoteMode='ApiKey' AND COALESCE(t.Provider,'')<>'addon') "
+        "OR (c.RemoteMode='Addons' AND t.Provider IN ('melometa','addon') "
         "AND (COALESCE(t.IsLiked,0)=1 OR COALESCE(t.PlayCount,0)>0)))) "
         "WHEN COALESCE(t.Provider,'')='download' THEN EXISTS ("
         "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND c.RemoteMode IN ('LocalOnly','Addons')) "

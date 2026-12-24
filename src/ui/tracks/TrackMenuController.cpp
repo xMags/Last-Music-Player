@@ -26,7 +26,8 @@ void TrackMenuController::prepare(const core::Track& track, const QList<core::Tr
          .keep = m_actions.canKeep(track),
          .mix = m_actions.canStartMix(track),
          .share = m_actions.canShare(track),
-         .download = m_downloads.state ? m_downloads.state(track) : QString()},
+         .download = m_downloads.state ? m_downloads.state(track) : QString(),
+         .pages = m_actions.canOpenPages(track)},
         playlistKey));
 }
 
@@ -43,7 +44,8 @@ void TrackMenuController::prepareInPlaylist(const core::Track& track, const QLis
                                                 .moveDown = place.canMoveDown,
                                                 .mix = m_actions.canStartMix(track),
                                                 .share = m_actions.canShare(track),
-                                                .download = m_downloads.state ? m_downloads.state(track) : QString()},
+                                                .download = m_downloads.state ? m_downloads.state(track) : QString(),
+                                                .pages = m_actions.canOpenPages(track)},
                                                place.key));
 }
 
