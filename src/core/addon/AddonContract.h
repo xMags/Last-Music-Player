@@ -25,6 +25,9 @@ struct AddonManifest {
     bool playsSongs = false;
     // The addon has rows of songs for Home.
     bool offersHome = false;
+
+    // It speaks this app's version and plays songs.
+    [[nodiscard]] bool worksHere() const { return contract == ContractVersion && playsSongs; }
 };
 
 // A song an addon offers for the one asked for. Only a guess: the app

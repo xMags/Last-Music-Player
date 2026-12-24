@@ -41,6 +41,30 @@ constexpr QLatin1StringView kOffersHome{"offersHome"};
     });
 }
 
+[[nodiscard]] std::optional<AddOutcome> problemWithKey(const QString& key)
+{
+    if (key.isEmpty()) {
+        return AddOutcome::MissingKey;
+    }
+    return hasControlCharacters(key) ? std::optional(AddOutcome::WrongKey) : std::nullopt;
+}
+
+[[nodiscard]] AddonLookup lookupFrom(const Result<AddonManifest>& manifest, const QString& baseUrl)
+{
+    if (!manifest) {
+        // Something answered, only not as an addon does.
+        const Failure& failure = manifest.failure();
+        const bool answered = failure.kind != FailureKind::Server
+            && (failure.httpStatus != 0 || failure.kind == FailureKind::InvalidResponse);
+        return {{}, answered ? AddOutcome::NotAnAddon : AddOutcome::Unreachable};
+    }
+    if (!manifest.value().worksHere()) {
+        return {{}, AddOutcome::Unsupported};
+    }
+    const QString& name = manifest.value().name;
+    return {{name.isEmpty() ? QUrl(baseUrl).host() : name, baseUrl, manifest.value().offersHome}, std::nullopt};
+}
+
 } // namespace
 
 AddonList::AddonList(Dependencies dependencies, QObject* parent)
@@ -70,43 +94,76 @@ QList<AddonConnection> AddonList::connections() const
     return connections;
 }
 
-QFuture<AddOutcome> AddonList::add(const QString& address, const QString& key)
+QFuture<AddonLookup> AddonList::lookUp(const QString& address)
 {
+    const RequestScope::Token request = m_requests.next();
     const std::optional<QString> baseUrl = addonAddress(address);
     if (!baseUrl) {
-        return ready(AddOutcome::InvalidAddress);
+        return QtFuture::makeReadyValueFuture(AddonLookup{{}, AddOutcome::InvalidAddress});
     }
+    return m_deps.client.manifest(*baseUrl).then(
+        this, [this, request, baseUrl = *baseUrl](const Result<AddonManifest>& manifest) {
+            if (!m_requests.isCurrent(request)) {
+                return AddonLookup{{}, AddOutcome::Cancelled};
+            }
+            return lookupFrom(manifest, baseUrl);
+        });
+}
+
+QFuture<AddOutcome> AddonList::add(const FoundAddon& addon, const QString& key)
+{
     const QString cleanKey = key.trimmed();
-    if (cleanKey.isEmpty()) {
-        return ready(AddOutcome::MissingKey);
+    if (const std::optional<AddOutcome> problem = problemWithKey(cleanKey)) {
+        return ready(*problem);
     }
-    if (hasControlCharacters(cleanKey)) {
-        return ready(AddOutcome::WrongKey);
+    return askAboutKey(addon.baseUrl, cleanKey, [this, addon, cleanKey]() { return keep(addon, cleanKey); });
+}
+
+QFuture<AddOutcome> AddonList::add(const QString& address, const QString& key)
+{
+    const std::optional<AddOutcome> problem = problemWithKey(key.trimmed());
+    if (problem && addonAddress(address)) {
+        return ready(*problem);
     }
-    const AddonConnection connection{{}, *baseUrl, cleanKey};
-    return m_deps.client.manifest(*baseUrl)
+    return lookUp(address)
         .then(this,
-              [this, connection](const Result<AddonManifest>& manifest) {
-                  if (manifest) {
-                      return checkKey(manifest.value(), connection);
-                  }
-                  // Something answered, only not as an addon does.
-                  const Failure& failure = manifest.failure();
-                  const bool answered = failure.kind != FailureKind::Server
-                      && (failure.httpStatus != 0 || failure.kind == FailureKind::InvalidResponse);
-                  return ready(answered ? AddOutcome::NotAnAddon : AddOutcome::Unreachable);
+              [this, key](const AddonLookup& found) {
+                  return found.problem ? ready(*found.problem) : add(found.addon, key);
               })
         .unwrap();
 }
 
-QFuture<AddOutcome> AddonList::checkKey(const AddonManifest& manifest, const AddonConnection& connection)
+QFuture<AddOutcome> AddonList::changeKey(const QString& id, const QString& key, KeyCheck check)
 {
-    if (manifest.contract != ContractVersion || !manifest.playsSongs) {
-        return ready(AddOutcome::Unsupported);
+    const QString cleanKey = key.trimmed();
+    if (const std::optional<AddOutcome> problem = problemWithKey(cleanKey)) {
+        return ready(*problem);
     }
-    return m_deps.client.checkKey(connection).then(this, [this, manifest, connection](const Result<void>& checked) {
+    const qsizetype index = indexOf(id);
+    if (index < 0) {
+        return ready(AddOutcome::StorageFailed);
+    }
+    if (check == KeyCheck::Skip) {
+        return ready(storeKey(id, cleanKey));
+    }
+    return askAboutKey(m_addons.at(index).baseUrl, cleanKey, [this, id, cleanKey]() { return storeKey(id, cleanKey); });
+}
+
+void AddonList::cancelAdding()
+{
+    m_requests.invalidate();
+}
+
+QFuture<AddOutcome> AddonList::askAboutKey(const QString& baseUrl, const QString& key,
+                                           const std::function<AddOutcome()>& store)
+{
+    const RequestScope::Token request = m_requests.next();
+    return m_deps.client.checkKey({{}, baseUrl, key}).then(this, [this, request, store](const Result<void>& checked) {
+        if (!m_requests.isCurrent(request)) {
+            return AddOutcome::Cancelled;
+        }
         if (checked) {
-            return keep(manifest, connection);
+            return store();
         }
         const FailureKind kind = checked.failure().kind;
         const bool refused = kind == FailureKind::Unauthorized || kind == FailureKind::Forbidden;
@@ -114,29 +171,41 @@ QFuture<AddOutcome> AddonList::checkKey(const AddonManifest& manifest, const Add
     });
 }
 
-AddOutcome AddonList::keep(const AddonManifest& manifest, const AddonConnection& connection)
+AddOutcome AddonList::keep(const FoundAddon& found, const QString& key)
 {
     const std::optional<UserDataOperationGate::Lease> lease = m_deps.gate.tryEnter();
     if (!lease) {
         return AddOutcome::Busy;
     }
-    const QString name = manifest.name.isEmpty() ? QUrl(connection.baseUrl).host() : manifest.name;
     QList<PlaybackAddon> addons = m_addons;
-    auto addon = std::find_if(addons.begin(), addons.end(), [&connection](const PlaybackAddon& known) {
-        return known.baseUrl == connection.baseUrl;
-    });
+    auto addon = std::find_if(addons.begin(), addons.end(),
+                              [&found](const PlaybackAddon& known) { return known.baseUrl == found.baseUrl; });
     if (addon == addons.end()) {
-        addons.append({QUuid::createUuid().toString(QUuid::WithoutBraces), name, connection.baseUrl});
+        addons.append({QUuid::createUuid().toString(QUuid::WithoutBraces), {}, found.baseUrl});
         addon = std::prev(addons.end());
     }
-    addon->name = name;
+    addon->name = found.name;
     addon->enabled = true;
-    addon->offersHome = manifest.offersHome;
+    addon->offersHome = found.offersHome;
 
-    if (!m_deps.secrets.writeAddonKey(addon->id, connection.key)) {
+    if (!m_deps.secrets.writeAddonKey(addon->id, key)) {
         return AddOutcome::StorageFailed;
     }
     return save(addons) ? AddOutcome::Added : AddOutcome::StorageFailed;
+}
+
+AddOutcome AddonList::storeKey(const QString& id, const QString& key)
+{
+    const std::optional<UserDataOperationGate::Lease> lease = m_deps.gate.tryEnter();
+    if (!lease) {
+        return AddOutcome::Busy;
+    }
+    // Removed while the addon was asked: its key must not come back.
+    if (indexOf(id) < 0 || !m_deps.secrets.writeAddonKey(id, key)) {
+        return AddOutcome::StorageFailed;
+    }
+    emit changed();
+    return AddOutcome::Added;
 }
 
 bool AddonList::remove(const QString& id)
@@ -182,12 +251,23 @@ void AddonList::setOffersHome(const QString& id, bool offersHome)
 
 void AddonList::moveUp(const QString& id)
 {
-    const qsizetype index = indexOf(id);
-    if (index < 1) {
+    move(id, -1);
+}
+
+void AddonList::moveDown(const QString& id)
+{
+    move(id, 1);
+}
+
+void AddonList::move(const QString& id, qsizetype distance)
+{
+    const qsizetype from = indexOf(id);
+    const qsizetype to = from + distance;
+    if (from < 0 || to < 0 || to >= m_addons.size()) {
         return;
     }
     QList<PlaybackAddon> addons = m_addons;
-    addons.swapItemsAt(index, index - 1);
+    addons.swapItemsAt(from, to);
     [[maybe_unused]] const bool saved = save(addons);
 }
 
