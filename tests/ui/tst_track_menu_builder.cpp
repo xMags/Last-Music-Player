@@ -115,7 +115,7 @@ void TrackMenuBuilderTest::songsThatCannotPlayOrBeKeptLoseThoseItems()
 void TrackMenuBuilderTest::songsWithoutPagesHaveNoLinks()
 {
     const Track track = song(QStringLiteral("Song"), QStringLiteral("Album"));
-    const QStringList items = ids(TrackMenuBuilder::songMenu(track, {.pages = false}));
+    const QStringList items = ids(TrackMenuBuilder::songMenu(track, {.artist = false, .album = false}));
     QCOMPARE(items, (QStringList{QStringLiteral("play"), QStringLiteral("next"), QStringLiteral("queue"),
                                  QStringLiteral("playlist"), QStringLiteral("like")}));
 }

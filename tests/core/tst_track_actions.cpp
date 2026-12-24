@@ -7,6 +7,7 @@
 
 #include "ModeServiceFixture.h"
 #include "PlayerFixture.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/library/TrackActions.h"
@@ -34,6 +35,8 @@ private slots:
     void accountSongsWaitForAccountSync();
     void openingPagesIsReported();
     void songsThatOnlyCanBeFoundAskForASource();
+    void melometaOpensOnlyThePagesItNames();
+    void anAddonsOwnSongHasOnlyLibraryPages();
 
 private:
     [[nodiscard]] Track remoteSong() const;
@@ -203,6 +206,54 @@ void TrackActionsTest::songsThatOnlyCanBeFoundAskForASource()
     QCOMPARE(lastOpenedTitle(m_player->audio), QStringLiteral("One"));
     QVERIFY(m_actions->playAllNext({remoteSong(), local}));
     QCOMPARE(needed.count(), 7);
+}
+
+void TrackActionsTest::melometaOpensOnlyThePagesItNames()
+{
+    using Source = TrackActions::PageSource;
+    QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
+    Track found = remoteSong();
+    found.origin = QStringLiteral("melometa");
+    found.sourceTag = QStringLiteral("melometa");
+    found.album = QStringLiteral("Daylight");
+    QCOMPARE(m_actions->artistPageSource(found), Source::Library);
+    QCOMPARE(m_actions->albumPageSource(found), Source::Library);
+    // Neither Melometa nor the library has a page for it.
+    QVERIFY(!m_actions->canOpenArtist(found));
+    QVERIFY(!m_actions->canOpenAlbum(found));
+
+    found.artistCatalogId = QStringLiteral("00000000-0000-4000-8000-000000000001");
+    found.albumCatalogId = QStringLiteral("00000000-0000-4000-8000-000000000002");
+    QCOMPARE(m_actions->artistPageSource(found), Source::Provider);
+    QCOMPARE(m_actions->albumPageSource(found), Source::Provider);
+    QVERIFY(m_actions->canOpenArtist(found));
+    QVERIFY(m_actions->canOpenAlbum(found));
+
+    // Another service's ids mean nothing here, but the library has the song.
+    found.sourceTag = QStringLiteral("other");
+    found.rowId = 7;
+    QCOMPARE(m_actions->artistPageSource(found), Source::Library);
+    QVERIFY(m_actions->canOpenArtist(found));
+    QVERIFY(m_actions->canOpenAlbum(m_player->song(QStringLiteral("One"))));
+}
+
+void TrackActionsTest::anAddonsOwnSongHasOnlyLibraryPages()
+{
+    QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
+    Track offered = remoteSong();
+    offered.origin = lmp::core::addon::AddonOrigin;
+    offered.album = QStringLiteral("Daylight");
+    QVERIFY(!m_actions->canOpenArtist(offered));
+    QVERIFY(!m_actions->canOpenAlbum(offered));
+
+    offered.rowId = 7;
+    QVERIFY(m_actions->canOpenArtist(offered));
+    QVERIFY(m_actions->canOpenAlbum(offered));
+
+    // The library shows such songs only while addons are in use.
+    QVERIFY(m_modes->modes.setMode(SourceMode::LocalOnly));
+    QVERIFY(!m_actions->canOpenArtist(offered));
+    QVERIFY(!m_actions->canOpenAlbum(offered));
 }
 
 void TrackActionsTest::aRefusedShareSaysWhy()

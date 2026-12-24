@@ -15,6 +15,7 @@
 #include "../core/FakePlaybackClock.h"
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
+#include "../core/SongListFixture.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/db/CollectionRepository.h"
@@ -23,6 +24,9 @@
 #include "core/library/ArtistFollowService.h"
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
+#include "core/melometa/MelometaClient.h"
+#include "core/melometa/MelometaPages.h"
+#include "core/melometa/SongListStore.h"
 #include "ui/catalog/CatalogArtistViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
@@ -172,6 +176,12 @@ struct ArtistFixture {
         , menu(actions)
         , followed(modes.library.database())
         , follows({modes.session.client, modes.session.service, modes.modes, followed, gate})
+        , songList(QStringLiteral("no-such-file"))
+        , melometaClient({.musicBrainz = melometaNetwork,
+                          .listenBrainz = melometaNetwork,
+                          .wikimedia = melometaNetwork,
+                          .lrclib = melometaNetwork})
+        , melometaPages(songList, melometaClient, QStringList{QStringLiteral("en")})
         , artist({.catalog = catalogService,
                   .client = catalogClient,
                   .accountClient = modes.session.client,
@@ -189,7 +199,8 @@ struct ArtistFixture {
                   .providerAlbum =
                       [this](const lmp::core::account::LibraryArtistIdentity& identity, const QString&) {
                           return releases.answer(identity);
-                      }})
+                      },
+                  .melometa = &melometaPages})
     {
     }
 
@@ -236,6 +247,10 @@ struct ArtistFixture {
     lmp::core::db::FollowedArtistRepository followed;
     lmp::core::ArtistFollowService follows;
     lmp::ui::Navigator navigator;
+    lmp::test::FakeHttpTransport melometaNetwork;
+    lmp::core::melometa::SongListStore songList;
+    lmp::core::melometa::MelometaClient melometaClient;
+    lmp::core::melometa::MelometaPages melometaPages;
     lmp::ui::CatalogArtistViewModel artist;
 };
 
@@ -261,6 +276,7 @@ class CatalogArtistViewModelTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void aSongsArtistOpensInMelometaAndCanBeTriedAgain();
     void pageStateChangesRebuildNoShelf();
     void aMarkedSingleOfOneSongPlaysIt();
     void aSingleOfSeveralSongsOpensItsPage();
@@ -431,6 +447,44 @@ void CatalogArtistViewModelTest::pageStateChangesRebuildNoShelf()
     for (const std::unique_ptr<RebuildSpy>& spy : cards) {
         QCOMPARE(spy->count(), 0);
     }
+}
+
+void CatalogArtistViewModelTest::aSongsArtistOpensInMelometaAndCanBeTriedAgain()
+{
+    ArtistFixture fixture;
+    (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    Track song;
+    song.sourceKind = QStringLiteral("remote");
+    song.sourceTag = QStringLiteral("melometa");
+    song.artist = QStringLiteral("Mira Sol");
+    song.artistCatalogId = lmp::test::fixtureId(song.artist);
+    const QString releasesPath = QStringLiteral("/ws/2/release-group");
+    const QString factsPath = QStringLiteral("/ws/2/artist/") + song.artistCatalogId;
+
+    // Nothing has answered yet: loading, under the name already known.
+    fixture.artist.openArtistOf(song);
+    QTest::qWait(50);
+    QVERIFY(fixture.artist.loading());
+    QCOMPARE(fixture.artist.error(), QString());
+    QCOMPARE(fixture.artist.name(), QStringLiteral("Mira Sol"));
+
+    using lmp::test::FakeHttpTransport;
+    QVERIFY(fixture.melometaNetwork.answer(releasesPath, FakeHttpTransport::failed(lmp::core::FailureKind::Timeout)));
+    QVERIFY(fixture.melometaNetwork.answer(factsPath, FakeHttpTransport::failed(lmp::core::FailureKind::Timeout)));
+    QTRY_VERIFY(!fixture.artist.loading());
+    QVERIFY(!fixture.artist.error().isEmpty());
+
+    fixture.artist.retry();
+    QVERIFY(fixture.artist.loading());
+    QCOMPARE(fixture.artist.error(), QString());
+    QTRY_COMPARE(fixture.melometaNetwork.waitingCount(releasesPath), 1);
+    QVERIFY(fixture.melometaNetwork.answer(
+        releasesPath, FakeHttpTransport::ok(R"({"release-groups": [{"id": "00000000-0000-4000-8000-000000000001",)"
+                                            R"( "title": "Daylight", "primary-type": "Album"}]})")));
+    QTRY_VERIFY(!fixture.artist.loading());
+    QCOMPARE(fixture.artist.error(), QString());
+    QCOMPARE(fixture.artist.sectionCards(QStringLiteral("albums"))->count(), 1);
 }
 
 QTEST_GUILESS_MAIN(CatalogArtistViewModelTest)

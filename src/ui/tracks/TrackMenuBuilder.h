@@ -32,11 +32,12 @@ public:
         bool mix = false;
         // A link to the song can be made (Account mode).
         bool share = false;
+        // There is a page to go to.
+        bool artist = true;
+        bool album = true;
         // downloadMenuItem: the song's download, "" when songs cannot be
         // kept here; "offer", "done", "pending" or "failed".
         QString download;
-        // The song's artist and album have pages.
-        bool pages = true;
     };
 
     // Item ids.
