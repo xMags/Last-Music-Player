@@ -173,7 +173,7 @@ void ModeServiceTest::startSetsTheDatabaseContext_data()
     QTest::addColumn<QString>("context");
     QTest::newRow("LocalOnly") << QStringLiteral("LocalOnly") << QStringLiteral("LocalOnly");
     QTest::newRow("ApiKey") << QStringLiteral("ApiKey") << QStringLiteral("ApiKey");
-    QTest::newRow("Addons") << QStringLiteral("Addons") << QStringLiteral("LocalOnly");
+    QTest::newRow("Addons") << QStringLiteral("Addons") << QStringLiteral("Addons");
     // The account context waits for the session to name its owner.
     QTest::newRow("Account") << QStringLiteral("Account") << QStringLiteral("LocalOnly");
 }
@@ -208,7 +208,7 @@ void ModeServiceTest::addonsTakeOverWhenNothingIsConnected()
     QCOMPARE(fixture.modes.mode(), SourceMode::ApiKey);
     QCOMPARE(fixture.modes.disconnectApiKey(), ApiKeyDisconnectOutcome::Disconnected);
     QCOMPARE(fixture.modes.mode(), SourceMode::Addons);
-    QCOMPARE(fixture.contextMode(), QStringLiteral("LocalOnly"));
+    QCOMPARE(fixture.contextMode(), QStringLiteral("Addons"));
 }
 
 void ModeServiceTest::leavingOfflineReturnsToWhatIsConnected()

@@ -173,7 +173,7 @@ bool ModeService::applyDatabaseContext()
         applied = owner.isEmpty() ? m_accounts.setRemoteLibraryContext(QString(LocalOnlyModeName))
                                   : m_accounts.setRemoteLibraryContext(QString(AccountModeName), owner);
     } else {
-        applied = m_accounts.setRemoteLibraryContext(QString(databaseContextName(m_mode)));
+        applied = m_accounts.setRemoteLibraryContext(QString(sourceModeName(m_mode)));
     }
     if (!applied) {
         qCWarning(lcMode) << "Could not set the active library context:" << applied.failure().detail;

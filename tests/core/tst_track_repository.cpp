@@ -57,6 +57,7 @@ private slots:
     void resumePositionIsStoredAndCleared();
     void clearAllUserDataEmptiesEverything();
     void downloadedSongsShowOnlyWhileTheSourceIsThisPc();
+    void addonsShowTheOnlineSongsTheListenerLiked();
     void downloadedSongsFollowTheDownloadsNotTheScan();
     void downloadedSongsTakeTheirSourcesLikes();
     void aLikeChangedOnThisPcStaysUntilTheSourceChanges();
@@ -362,6 +363,31 @@ void TrackRepositoryTest::downloadedSongsShowOnlyWhileTheSourceIsThisPc()
                     .isOk());
         QCOMPARE(titles(queries.loadTracks()), QStringList({QStringLiteral("Folder")}));
     }
+}
+
+void TrackRepositoryTest::addonsShowTheOnlineSongsTheListenerLiked()
+{
+    TempLibrary library;
+    QVERIFY(library.ok());
+    TrackRepository tracks(library.database());
+    QVERIFY(tracks.syncDownloadTracks({downloaded(QStringLiteral("Down"))}).isOk());
+    QVERIFY(library.connection()
+                .exec("INSERT INTO Tracks (SourceKey, SourceKind, Provider, Title, IsActive, IsLiked) VALUES "
+                      "('remote|melometa|1','remote','melometa','Liked',1,1),"
+                      "('remote|melometa|2','remote','melometa','Only seen',1,0),"
+                      "('remote|other|3','remote','other','From a key',1,1);")
+                .isOk());
+    const auto shownIn = [&library](const QByteArray& mode) {
+        (void)library.connection().exec("UPDATE ActiveAccountContext SET RemoteMode='" + mode + "';");
+        LibraryQueries queries(library.database());
+        QStringList shown = titles(queries.loadTracks());
+        shown.sort();
+        return shown;
+    };
+    QCOMPARE(shownIn("Addons"), QStringList({QStringLiteral("Down"), QStringLiteral("Liked")}));
+    QCOMPARE(shownIn("LocalOnly"), QStringList({QStringLiteral("Down")}));
+    QCOMPARE(shownIn("ApiKey"),
+             QStringList({QStringLiteral("From a key"), QStringLiteral("Liked"), QStringLiteral("Only seen")}));
 }
 
 void TrackRepositoryTest::downloadedSongsFollowTheDownloadsNotTheScan()
