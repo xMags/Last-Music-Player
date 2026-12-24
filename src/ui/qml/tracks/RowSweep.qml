@@ -26,8 +26,8 @@ Rectangle {
         id: sweep
 
         running: false
-        from: -band.width
-        to: band.width
+        from: Direction.mirrored ? band.width : -band.width
+        to: Direction.mirrored ? -band.width : band.width
         duration: 760
         easing: Motion.water
     }

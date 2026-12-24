@@ -69,6 +69,7 @@ Column {
 
     // 16px tall, as the reference lays the 12.5px line out.
     Item {
+        anchors.left: parent.left
         implicitWidth: backRow.implicitWidth
         implicitHeight: 16
 
@@ -180,6 +181,7 @@ Column {
         Rectangle {
             anchors.fill: parent
             radius: 16
+            rotation: Direction.mirrored ? 180 : 0
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: Qt.alpha(Theme.bg, 0.20) }
@@ -192,7 +194,7 @@ Column {
         Item {
             id: art
 
-            x: card.inset
+            x: Direction.place(card.inset, width, card.width)
             y: card.inset
             width: card.artSize
             height: card.artSize
@@ -227,9 +229,11 @@ Column {
         ColumnLayout {
             id: copy
 
-            x: art.x + art.width + card.gap
+            readonly property real startX: card.inset + card.artSize + card.gap
+
+            x: Direction.place(startX, width, card.width)
             y: card.inset
-            width: card.width - x - card.inset
+            width: card.width - startX - card.inset
             height: card.artSize
             spacing: 6
 
@@ -316,7 +320,7 @@ Column {
                 }
 
                 AppText {
-                    text: (header.byline !== "" && header.info !== "" ? " · " : "") + header.info
+                    text: Direction.parts((header.byline !== "" && header.info !== "" ? " · " : "") + header.info)
                     font: Theme.collectionInfo
                     color: Theme.fgSecondary
                 }

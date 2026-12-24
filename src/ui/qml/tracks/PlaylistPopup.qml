@@ -20,7 +20,7 @@ T.Popup {
     signal created(string name)
 
     function openAt(px, py) {
-        x = px
+        x = Direction.mirrored ? px - width : px
         y = py
         nameField.text = ""
         open()
@@ -40,7 +40,7 @@ T.Popup {
     implicitHeight: column.implicitHeight + topPadding + bottomPadding
     focus: true
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
-    transformOrigin: T.Popup.TopLeft
+    transformOrigin: Direction.mirrored ? T.Popup.TopRight : T.Popup.TopLeft
 
     onOpened: nameField.forceActiveFocus()
 
@@ -83,7 +83,9 @@ T.Popup {
         // .playlist-menu-label: padded 4px 10px 6px, 10px 700, 0.08em,
         // upper case, tertiary.
         AppText {
-            leftPadding: 10
+            anchors.left: parent.left
+            leftPadding: Direction.mirrored ? 0 : 10
+            rightPadding: Direction.mirrored ? 10 : 0
             topPadding: 4
             bottomPadding: 6
             text: qsTr("Add to playlist").toUpperCase()
@@ -124,6 +126,7 @@ T.Popup {
                     placeholderTextColor: Theme.fgTertiary
                     selectionColor: Theme.accentSoft2
                     selectedTextColor: Theme.fg
+                    horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
                     verticalAlignment: TextInput.AlignVCenter
                     onAccepted: popup.submit()
 
@@ -191,8 +194,8 @@ T.Popup {
 
                 width: column.width
                 implicitHeight: 34
-                leftPadding: 10
-                rightPadding: 12
+                leftPadding: Direction.mirrored ? 12 : 10
+                rightPadding: Direction.mirrored ? 10 : 12
                 hoverEnabled: true
                 focusPolicy: Qt.StrongFocus
                 Accessible.name: modelData.title

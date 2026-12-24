@@ -15,6 +15,10 @@ import LastMusicPlayer
 Item {
     id: tile
 
+    // Drawn like a cover, the same way round in every language.
+    LayoutMirroring.enabled: false
+    LayoutMirroring.childrenInherit: true
+
     property string genre: ""
     property real radius: 16
     readonly property var recipe: GenreArtwork.recipe(genre)

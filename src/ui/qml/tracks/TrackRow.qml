@@ -64,10 +64,10 @@ T.AbstractButton {
     focusPolicy: Qt.StrongFocus
     Accessible.name: qsTr("Play %1 by %2").arg(title).arg(artist)
 
-    Keys.onMenuPressed: row.menuRequested(Qt.point(24, height / 2), true)
+    Keys.onMenuPressed: row.menuRequested(Qt.point(Direction.place(24, 0, width), height / 2), true)
     Keys.onPressed: event => {
         if (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier)) {
-            row.menuRequested(Qt.point(24, row.height / 2), true)
+            row.menuRequested(Qt.point(Direction.place(24, 0, row.width), row.height / 2), true)
             event.accepted = true
         }
     }
@@ -253,6 +253,7 @@ T.AbstractButton {
                 implicitHeight: likeButton.implicitHeight
 
                 Loader {
+                    anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     active: row.showMore
                     sourceComponent: IconButton {
@@ -274,6 +275,7 @@ T.AbstractButton {
                 IconButton {
                     id: likeButton
 
+                    anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     visible: row.showLike
 

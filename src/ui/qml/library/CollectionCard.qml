@@ -59,7 +59,8 @@ Card {
             endColor: card.gradientEnd
 
             AppText {
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
                 y: 10
                 text: card.badge
                 font: Theme.mixCoverBadge
@@ -67,7 +68,8 @@ Card {
             }
 
             Icon {
-                x: parent.width - width - 10
+                anchors.right: parent.right
+                anchors.rightMargin: 10
                 y: parent.height - height - 10
                 name: "sparkle"
                 size: 44

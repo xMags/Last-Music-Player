@@ -21,6 +21,7 @@ Column {
     Item { width: 1; height: 16 }
 
     BackLink {
+        anchors.left: parent.left
         onClicked: hero.backClicked()
     }
 
@@ -60,6 +61,7 @@ Column {
             bottomPadding: 8
 
             AppText {
+                anchors.left: parent.left
                 text: qsTr("ARTIST")
                 font: Theme.eyebrow
                 color: Theme.fgSecondary
@@ -92,7 +94,7 @@ Column {
                 width: parent.width
                 visible: hero.model.info !== ""
                 topPadding: 9
-                text: hero.model.info
+                text: Direction.parts(hero.model.info)
                 font: Theme.catalogHeroMeta
                 color: Theme.fgTertiary
                 elide: Text.ElideRight
@@ -105,6 +107,7 @@ Column {
 
                 property bool expanded: false
 
+                anchors.left: parent.left
                 width: Math.min(760, parent.width)
                 visible: hero.model.description !== ""
                 topPadding: 14
@@ -138,6 +141,7 @@ Column {
             LinkButton {
                 id: toggle
 
+                anchors.left: parent.left
                 visible: notes.visible && (notes.truncated || notes.expanded)
                 text: notes.expanded ? qsTr("Show less") : qsTr("Read more")
                 labelFont: Theme.catalogDescToggle
@@ -146,6 +150,7 @@ Column {
 
             // Who wrote the words and took the picture, where they ask for it.
             Flow {
+                anchors.left: parent.left
                 width: Math.min(760, parent.width)
                 visible: hero.model.articleUrl !== "" || hero.model.photoCredit !== ""
                 topPadding: 8
@@ -171,6 +176,7 @@ Column {
             Item { width: 1; height: 20 }
 
             Row {
+                anchors.left: parent.left
                 spacing: 10
 
                 PlayPill {
