@@ -16,6 +16,7 @@
 #include "core/library/RecentSearchStore.h"
 #include "core/library/TrackActions.h"
 #include "core/library/TrackSearchPolicy.h"
+#include "core/melometa/MelometaSearch.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/model/DisplayTitle.h"
 #include "core/playback/PlayerController.h"
@@ -57,6 +58,8 @@ SearchViewModel::SearchViewModel(Parts parts, QObject* parent)
     , m_online(std::move(parts.online))
     , m_shareCode(std::move(parts.shareCode))
     , m_remoteSongs(std::move(parts.remoteSongs))
+    , m_melometa(parts.melometa)
+    , m_melometaOn(std::move(parts.melometaOn))
 {
     m_typing.setSingleShot(true);
     m_typing.setInterval(TypingDelayMs);
@@ -94,6 +97,9 @@ void SearchViewModel::setQuery(const QString& query)
         m_typing.stop();
         m_dwell.stop();
         ++m_generation;
+        if (m_melometa != nullptr) {
+            m_melometa->cancel();
+        }
         m_shownQuery.clear();
         setState(QStringLiteral("landing"));
         return;
@@ -119,6 +125,9 @@ void SearchViewModel::run()
         return;
     }
     const quint64 generation = ++m_generation;
+    if (m_melometa != nullptr) {
+        m_melometa->cancel();
+    }
     // The last results stay on screen until this search answers.
     if (m_state == QLatin1StringView("landing") || m_state == QLatin1StringView("empty")
         || m_state == QLatin1StringView("error")) {
@@ -147,6 +156,10 @@ void SearchViewModel::run()
         });
         return;
     }
+    if (m_melometa != nullptr && m_melometaOn && m_melometaOn()) {
+        searchMelometa(generation, query);
+        return;
+    }
     QPointer<SearchViewModel> self(this);
     m_source.search(query, [self, generation, query](SearchHits hits) {
         if (!self) {
@@ -157,6 +170,79 @@ void SearchViewModel::run()
             self->joinRemote(generation, query, hits);
         }
     });
+}
+
+void SearchViewModel::searchMelometa(quint64 generation, const QString& query)
+{
+    QPointer<SearchViewModel> self(this);
+    m_source.search(query, [self, generation, query](const SearchHits& local) {
+        if (!self || generation != self->m_generation) {
+            return;
+        }
+        // A newer search cancels this one, so its results are always current.
+        self->m_melometa->start(query, [self, query, local](const core::melometa::MelometaResults& results) {
+            if (self) {
+                self->applyMelometa(query, local, results);
+            }
+        });
+    });
+}
+
+void SearchViewModel::applyMelometa(const QString& query, const SearchHits& local,
+                                    const core::melometa::MelometaResults& results)
+{
+    using core::melometa::Progress;
+
+    core::catalog::SearchAll shown = results.found;
+    const std::function<bool(const core::Track&)> isLiked = m_actions.likedLookup();
+    for (core::Track& song : shown.songs) {
+        song.liked = isLiked(song);
+    }
+    // A song saved from an earlier search is in the library too.
+    QSet<QString> inLibrary;
+    for (const core::Track& song : local.songs) {
+        inLibrary.insert(core::catalogSourceKey(song));
+    }
+    shown.songs.removeIf([&inLibrary](const core::Track& song) { return inLibrary.contains(core::catalogSourceKey(song)); });
+    shown.songs = local.songs + shown.songs;
+    if (!shown.topItem) {
+        shown.topKind = shown.songs.isEmpty() ? QString() : QStringLiteral("song");
+        shown.topSongIndex = shown.songs.isEmpty() ? -1 : 0;
+    }
+
+    m_albumsState.clear();
+    if (shown.albums.isEmpty() && results.albums != Progress::Done) {
+        m_albumsState = results.albums == Progress::Waiting ? QStringLiteral("loading") : QStringLiteral("failed");
+    }
+    showFound(query, shown);
+    QList<CollectionCardModel::Card> playlists;
+    for (const core::Track& playlist : local.playlists) {
+        playlists.append({.kind = QStringLiteral("playlist"),
+                          .key = playlist.sourceUrl,
+                          .title = playlist.title,
+                          .subtitle = songCount(playlist.trackCount)});
+    }
+    m_playlists.setCards(std::move(playlists));
+
+    const bool found = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0;
+    const QList<Progress> parts{results.songs, results.artists, results.albums};
+    if (found) {
+        setState(QStringLiteral("results"));
+    } else if (parts.contains(Progress::Waiting)) {
+        setState(QStringLiteral("searching"));
+    } else if (parts.contains(Progress::Failed)) {
+        m_errorText = tr("Search is unavailable right now. Try again.");
+        setState(QStringLiteral("error"));
+    } else {
+        setState(QStringLiteral("empty"));
+    }
+}
+
+void SearchViewModel::retryAlbums()
+{
+    if (m_melometa != nullptr) {
+        m_melometa->retryAlbums();
+    }
 }
 
 void SearchViewModel::joinRemote(quint64 generation, const QString& query, const SearchHits& local)
@@ -274,6 +360,7 @@ void SearchViewModel::apply(quint64 generation, const QString& query, SearchHits
     m_topKey.clear();
     m_onlineTop.reset();
     m_onlineCards.clear();
+    m_albumsState.clear();
     auto takeTop = [this, &query](const QList<CollectionCardModel::Card>& cards, const QString& kind,
                                   const QString& label) {
         for (const CollectionCardModel::Card& card : cards) {
@@ -318,8 +405,19 @@ void SearchViewModel::applyOnline(quint64 generation, const QString& query, cons
     if (generation != m_generation) {
         return;
     }
+    m_albumsState.clear();
+    showFound(query, found);
+    const bool any = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0;
+    setState(any ? QStringLiteral("results") : QStringLiteral("empty"));
+}
+
+void SearchViewModel::showFound(const QString& query, const core::catalog::SearchAll& found)
+{
+    // More results of the search on screen do not make it a new one.
+    if (m_shownQuery != query || !m_dwell.isActive()) {
+        m_dwell.start();
+    }
     m_shownQuery = query;
-    m_dwell.start();
     m_hits = found.songs;
     m_onlineCards.clear();
     const auto cards = [this](const QString& group, const QList<core::catalog::CatalogItem>& items) {
@@ -386,8 +484,6 @@ void SearchViewModel::applyOnline(quint64 generation, const QString& query, cons
     showSongs();
     followPlayer();
     emit resultsChanged();
-    const bool any = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0;
-    setState(any ? QStringLiteral("results") : QStringLiteral("empty"));
 }
 
 QStringList SearchViewModel::songSorts() const

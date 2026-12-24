@@ -14,6 +14,16 @@
 
 namespace lmp::ui {
 
+namespace {
+
+[[nodiscard]] bool extends(const QList<core::Track>& tracks, const QList<core::Track>& shown)
+{
+    return !shown.isEmpty() && tracks.size() > shown.size()
+        && std::equal(shown.cbegin(), shown.cend(), tracks.cbegin());
+}
+
+} // namespace
+
 TrackListModel::TrackListModel(QObject* parent)
     : QAbstractListModel(parent)
 {
@@ -111,6 +121,13 @@ void TrackListModel::setTracks(QList<core::Track> tracks)
     if (!m_source && m_selected.isEmpty() && tracks == m_tracks) {
         return;
     }
+    // More songs after the same ones: the rows on screen stay as they are.
+    if (!m_source && m_selected.isEmpty() && extends(tracks, m_tracks)) {
+        appendTracks(tracks.sliced(m_tracks.size()));
+        m_total = count();
+        emit countChanged();
+        return;
+    }
     beginResetModel();
     m_source.reset();
     m_selected.clear();
@@ -156,16 +173,21 @@ void TrackListModel::appendPage()
         emit countChanged();
         return;
     }
+    appendTracks(page);
+    emit countChanged();
+}
+
+void TrackListModel::appendTracks(const QList<core::Track>& tracks)
+{
     const int first = count();
-    beginInsertRows({}, first, first + static_cast<int>(page.size()) - 1);
-    for (const core::Track& track : page) {
+    beginInsertRows({}, first, first + static_cast<int>(tracks.size()) - 1);
+    for (const core::Track& track : tracks) {
         const QString key = core::catalogSourceKey(track);
         m_rowsByKey[key].append(static_cast<int>(m_tracks.size()));
         m_keys.append(key);
         m_tracks.append(track);
     }
     endInsertRows();
-    emit countChanged();
 }
 
 void TrackListModel::reindex()

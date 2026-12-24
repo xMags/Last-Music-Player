@@ -144,6 +144,29 @@ Column {
                 onClicked: notes.expanded = !notes.expanded
             }
 
+            // Who wrote the words and took the picture, where they ask for it.
+            Flow {
+                width: Math.min(760, parent.width)
+                visible: hero.model.articleUrl !== "" || hero.model.photoCredit !== ""
+                topPadding: 8
+                spacing: 12
+
+                LinkButton {
+                    visible: hero.model.articleUrl !== ""
+                    text: qsTr("Read on Wikipedia")
+                    onClicked: Qt.openUrlExternally(hero.model.articleUrl)
+                }
+
+                AppText {
+                    visible: hero.model.photoCredit !== ""
+                    width: Math.min(implicitWidth, parent.width)
+                    text: qsTr("Photo: %1").arg(hero.model.photoCredit)
+                    font: Theme.catalogHeroMeta
+                    color: Theme.fgTertiary
+                    elide: Text.ElideRight
+                }
+            }
+
             // .catalog-actions: 20px above, 10px apart.
             Item { width: 1; height: 20 }
 

@@ -1,7 +1,7 @@
 #include "ui/library/CollectionCardModel.h"
 
+#include <algorithm>
 #include <utility>
-
 
 namespace lmp::ui {
 
@@ -79,6 +79,15 @@ void CollectionCardModel::setCards(QList<Card> cards)
     // The same cards again (a refresh that found nothing new) keep the
     // views' items instead of all of them being made again.
     if (cards == m_cards) {
+        return;
+    }
+    // More cards after the same ones: the cards on screen stay as they are.
+    if (!m_cards.isEmpty() && cards.size() > m_cards.size()
+        && std::equal(m_cards.cbegin(), m_cards.cend(), cards.cbegin())) {
+        beginInsertRows({}, count(), static_cast<int>(cards.size()) - 1);
+        m_cards = std::move(cards);
+        endInsertRows();
+        emit countChanged();
         return;
     }
     beginResetModel();

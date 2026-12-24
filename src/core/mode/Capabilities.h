@@ -85,6 +85,7 @@ struct Capabilities {
     Q_PROPERTY(bool lookUpPresenceArtwork MEMBER lookUpPresenceArtwork FINAL)
     Q_PROPERTY(bool chooseLowQualityStreams MEMBER chooseLowQualityStreams FINAL)
     Q_PROPERTY(bool lowQualityOnThisConnection MEMBER lowQualityOnThisConnection FINAL)
+    Q_PROPERTY(bool offerPlaybackSource MEMBER offerPlaybackSource FINAL)
     Q_PROPERTY(bool controlOtherDevices MEMBER controlOtherDevices FINAL)
 
 public:
@@ -139,6 +140,9 @@ public:
     bool chooseLowQualityStreams = false;
     // Streams are asked for in low quality when that setting is on.
     bool lowQualityOnThisConnection = false;
+    // The source finds songs it cannot play: playing one offers to choose
+    // where songs should play from.
+    bool offerPlaybackSource = false;
     // The live link to the account's other devices: see and control the one
     // that plays, and move playback between them. Needs a confirmed session
     // and a network.

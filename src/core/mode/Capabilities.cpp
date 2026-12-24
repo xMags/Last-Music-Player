@@ -45,6 +45,8 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool account = inputs.mode == SourceMode::Account && available;
     const bool provider = inputs.mode == SourceMode::ApiKey && available;
     const bool remote = account || provider;
+    // Finds music in public databases; plays none of it.
+    const bool melometa = inputs.mode == SourceMode::Melometa;
     // Background sync and the history offer need a session the service has
     // just confirmed; an offline one would only record failures.
     const bool accountValidated = account && inputs.conditions.sessionState == AccountSessionState::Validated;
@@ -59,7 +61,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool accountSearch = account && (offers(core::account::features::Search) || catalogue);
 
     Capabilities result;
-    result.searchOnline = provider || accountSearch;
+    result.searchOnline = provider || accountSearch || melometa;
     result.browseCatalogue = catalogue;
     // A chosen server's catalogue is its own library, with no regions to pick.
     result.chooseRegion = catalogue && !inputs.accountServerFeatures;
@@ -77,10 +79,12 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     // The account service always has these pages; a provider only when its
     // status answer lists them.
     result.openOnlineArtistPages =
-        catalogue || (provider && inputs.providerCapabilities.contains(provider::ArtistDetailCapability));
+        catalogue || melometa
+        || (provider && inputs.providerCapabilities.contains(provider::ArtistDetailCapability));
     result.openOnlineAlbumPages =
-        catalogue || (provider && inputs.providerCapabilities.contains(provider::AlbumDetailCapability));
-    result.loadArtistPictures = remote;
+        catalogue || melometa
+        || (provider && inputs.providerCapabilities.contains(provider::AlbumDetailCapability));
+    result.loadArtistPictures = remote || melometa;
     result.importFromLink = provider || (account && offers(core::account::features::Import));
     result.followArtistsOnServer = account && offers(core::account::features::Artists);
     result.browseServerArtistList = account && offers(core::account::features::Artists);
@@ -96,6 +100,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     result.lookUpPresenceArtwork = provider;
     result.chooseLowQualityStreams = account;
     result.lowQualityOnThisConnection = account && inputs.connectivity.metered;
+    result.offerPlaybackSource = melometa;
     result.controlOtherDevices = accountValidated && online && offers(core::account::features::Connect);
     return result;
 }

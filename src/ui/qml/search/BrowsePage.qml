@@ -267,9 +267,11 @@ Item {
                     id: row
 
                     required property var modelData
+                    // "loading" or "failed" while there is no album to show yet.
+                    readonly property string waiting: row.modelData.key === "albums" ? App.search.albumsState : ""
 
                     width: content.width
-                    visible: row.modelData.cards.count > 0
+                    visible: row.modelData.cards.count > 0 || row.waiting !== ""
                     // Not drawn while it lies wholly outside the visible part of the page.
                     opacity: rowInView.inView ? 1 : 0
 
@@ -282,11 +284,30 @@ Item {
                     SearchSectionHead {
                         width: parent.width
                         text: row.modelData.title
-                        count: row.modelData.cards.count
+                        count: row.waiting === "" ? row.modelData.cards.count : -1
+                    }
+
+                    Row {
+                        visible: row.waiting === "failed"
+                        spacing: 12
+
+                        AppText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Albums aren't loading right now.")
+                            font: Theme.body
+                            color: Theme.fgSecondary
+                        }
+
+                        AppButton {
+                            text: qsTr("Try again")
+                            onClicked: App.search.retryAlbums()
+                        }
                     }
 
                     Shelf {
                         width: parent.width
+                        visible: row.waiting !== "failed"
+                        cardsBuilt: row.waiting !== "loading"
                         model: row.modelData.cards
                         cardWidth: 168
 

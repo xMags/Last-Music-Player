@@ -125,6 +125,49 @@ Item {
 
         Item { width: 1; height: 32 }
 
+        // The albums while they are still coming, or why they are not here.
+        Column {
+            width: parent.width
+            visible: page.catalogue && !page.model.loading && page.model.releasesState !== ""
+
+            Shelf {
+                width: parent.width
+                visible: page.catalogue && page.model.releasesState === "loading"
+                title: qsTr("Albums")
+                cardsBuilt: false
+            }
+
+            SectionHeader {
+                width: parent.width
+                visible: albumsFailed.visible
+                title: qsTr("Albums")
+            }
+
+            Row {
+                id: albumsFailed
+
+                visible: page.catalogue && page.model.releasesState === "failed"
+                topPadding: 12
+                spacing: 12
+
+                AppText {
+                    anchors.verticalCenter: retryAlbums.verticalCenter
+                    text: qsTr("Albums aren't loading right now.")
+                    font: Theme.body
+                    color: Theme.fgSecondary
+                }
+
+                AppButton {
+                    id: retryAlbums
+
+                    text: qsTr("Try again")
+                    onClicked: page.model.retry()
+                }
+            }
+
+            Item { width: 1; height: 32 }
+        }
+
         // The catalogue's sections.
         Repeater {
             model: page.catalogue ? page.model.sections : null

@@ -113,6 +113,7 @@ signals:
 
 private:
     void appendPage();
+    void appendTracks(const QList<core::Track>& tracks);
     void reindex();
 
     QList<core::Track> m_tracks;
