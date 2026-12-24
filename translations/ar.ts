@@ -45,27 +45,97 @@
     </message>
 </context>
 <context>
+    <name>AddAddonCard</name>
+    <message>
+        <source>Add a playback addon</source>
+        <translation>إضافة ملحق تشغيل</translation>
+    </message>
+    <message>
+        <source>Add another</source>
+        <translation>إضافة ملحق آخر</translation>
+    </message>
+    <message>
+        <source>Run your own and add its address here. It plays the songs you find.</source>
+        <translation>شغّل ملحقك الخاص وأضف عنوانه هنا. يشغّل الأغاني التي تعثر عليها.</translation>
+    </message>
+    <message>
+        <source>Asked when the others don&apos;t have a song.</source>
+        <translation>يُستخدم عندما لا تتوفر الأغنية في الملحقات الأخرى.</translation>
+    </message>
+</context>
+<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
         <translation>إضافة ملحق تشغيل</translation>
     </message>
     <message>
-        <source>Songs you find play through it. Only add an addon you run yourself or trust.</source>
-        <translation>تُشغَّل الأغاني التي تعثر عليها من خلاله. لا تضف إلا ملحقًا تديره بنفسك أو تثق به.</translation>
+        <source>Change key</source>
+        <translation>تغيير المفتاح</translation>
+    </message>
+    <message>
+        <source>It plays the songs you find.</source>
+        <translation>يشغّل الأغاني التي تعثر عليها.</translation>
     </message>
     <message>
         <source>Address</source>
         <translation>العنوان</translation>
     </message>
     <message>
+        <source>You&apos;ll find it in your addon, next to its key.</source>
+        <translation>ستجده في ملحقك بجانب مفتاحه.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>استمرار</translation>
+    </message>
+    <message>
+        <source>Plays the songs you find</source>
+        <translation>يشغّل الأغاني التي تعثر عليها</translation>
+    </message>
+    <message>
+        <source>Adds its own rows to Home</source>
+        <translation>يضيف صفوفه الخاصة إلى الرئيسية</translation>
+    </message>
+    <message>
         <source>Key</source>
         <translation>المفتاح</translation>
     </message>
     <message>
-        <source>Add</source>
-        <translation>إضافة</translation>
+        <source>Only add an addon you run yourself or trust.</source>
+        <translation>لا تضف إلا ملحقًا تديره بنفسك أو تثق به.</translation>
     </message>
+    <message>
+        <source>Back</source>
+        <translation>رجوع</translation>
+    </message>
+    <message>
+        <source>Save key</source>
+        <translation>حفظ المفتاح</translation>
+    </message>
+    <message>
+        <source>Add addon</source>
+        <translation>إضافة الملحق</translation>
+    </message>
+    <message>
+        <source>%1 is ready</source>
+        <translation>%1 جاهز</translation>
+    </message>
+    <message>
+        <source>Press play on any song.</source>
+        <translation>شغّل أي أغنية.</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>تم</translation>
+    </message>
+</context>
+<context>
+    <name>AddonButton</name>
     <message>
         <source>Checking…</source>
         <translation>جارٍ التحقق…</translation>
@@ -74,12 +144,51 @@
 <context>
     <name>AddonCard</name>
     <message>
-        <source>Move %1 up</source>
-        <translation>نقل %1 لأعلى</translation>
+        <source>Plays songs</source>
+        <translation>يشغّل الأغاني</translation>
     </message>
     <message>
-        <source>Remove %1</source>
-        <translation>إزالة %1</translation>
+        <source>Home rows</source>
+        <translation>صفوف في الرئيسية</translation>
+    </message>
+    <message>
+        <source>Asked first</source>
+        <translation>الخيار الأول</translation>
+    </message>
+    <message>
+        <source>Change key</source>
+        <translation>تغيير المفتاح</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>إعادة المحاولة</translation>
+    </message>
+    <message>
+        <source>More for %1</source>
+        <translation>خيارات أخرى لـ %1</translation>
+    </message>
+</context>
+<context>
+    <name>AddonStatusLine</name>
+    <message>
+        <source>Off</source>
+        <translation>متوقف</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>جارٍ التحقق…</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>جاهز</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be reached</source>
+        <translation>تعذّر الوصول إليه</translation>
+    </message>
+    <message>
+        <source>Wrong key</source>
+        <translation>مفتاح غير صحيح</translation>
     </message>
 </context>
 <context>
@@ -89,20 +198,20 @@
         <translation>الملحقات</translation>
     </message>
     <message>
-        <source>Add a playback addon</source>
-        <translation>إضافة ملحق تشغيل</translation>
+        <source>Playback</source>
+        <translation>التشغيل</translation>
     </message>
     <message>
-        <source>Melometa</source>
-        <translation>Melometa</translation>
+        <source>Move up</source>
+        <translation>نقل لأعلى</translation>
     </message>
     <message>
-        <source>Search and browse music from around the world</source>
-        <translation>البحث عن الموسيقى وتصفّحها من جميع أنحاء العالم</translation>
+        <source>Move down</source>
+        <translation>نقل لأسفل</translation>
     </message>
     <message>
-        <source>Plays songs · %1</source>
-        <translation>يشغّل الأغاني · %1</translation>
+        <source>Change key</source>
+        <translation>تغيير المفتاح</translation>
     </message>
     <message>
         <source>Remove %1?</source>
@@ -313,6 +422,10 @@
     <message>
         <source>Grid</source>
         <translation>شبكة</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>ترتيب حسب</translation>
     </message>
 </context>
 <context>
@@ -632,6 +745,10 @@
     <message>
         <source>Compact</source>
         <translation>مضغوط</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>ترتيب حسب</translation>
     </message>
     <message>
         <source>%1 selected</source>
@@ -1911,6 +2028,10 @@
 <context>
     <name>FullscreenBody</name>
     <message>
+        <source>Seek</source>
+        <translation>موضع التشغيل</translation>
+    </message>
+    <message>
         <source>Remove from Liked Songs</source>
         <translation>إزالة من الأغاني المفضلة</translation>
     </message>
@@ -1927,12 +2048,28 @@
         <translation>السابق</translation>
     </message>
     <message>
+        <source>Pause</source>
+        <translation>إيقاف مؤقت</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
         <source>Next</source>
         <translation>التالي</translation>
     </message>
     <message>
-        <source>Repeat</source>
-        <translation>تكرار</translation>
+        <source>Repeat one</source>
+        <translation>تكرار أغنية واحدة</translation>
+    </message>
+    <message>
+        <source>Repeat all</source>
+        <translation>تكرار الكل</translation>
+    </message>
+    <message>
+        <source>Repeat off</source>
+        <translation>التكرار متوقف</translation>
     </message>
     <message>
         <source>Share this song</source>
@@ -2430,6 +2567,10 @@
         <translation>شبكة</translation>
     </message>
     <message>
+        <source>Sort by</source>
+        <translation>ترتيب حسب</translation>
+    </message>
+    <message>
         <source>Loading more artists...</source>
         <translation>جارٍ تحميل المزيد من الفنانين...</translation>
     </message>
@@ -2566,6 +2707,37 @@
     <message>
         <source>Because you like %1</source>
         <translation>لأنك تحب %1</translation>
+    </message>
+</context>
+<context>
+    <name>MelometaCard</name>
+    <message>
+        <source>Melometa</source>
+        <translation>Melometa</translation>
+    </message>
+    <message>
+        <source>Built in</source>
+        <translation>مدمج</translation>
+    </message>
+    <message>
+        <source>Search and browse music from around the world.</source>
+        <translation>ابحث عن الموسيقى من جميع أنحاء العالم وتصفّحها.</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>بحث</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>الرئيسية</translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation>كلمات الأغنية</translation>
+    </message>
+    <message>
+        <source>Covers</source>
+        <translation>الأغلفة</translation>
     </message>
 </context>
 <context>
@@ -2937,6 +3109,10 @@
         <source>Mute</source>
         <translation>كتم الصوت</translation>
     </message>
+    <message>
+        <source>Volume</source>
+        <translation>مستوى الصوت</translation>
+    </message>
 </context>
 <context>
     <name>PlayerTrackBlock</name>
@@ -2994,6 +3170,10 @@
     <message>
         <source>Repeat off</source>
         <translation>التكرار متوقف</translation>
+    </message>
+    <message>
+        <source>Seek</source>
+        <translation>موضع التشغيل</translation>
     </message>
 </context>
 <context>
@@ -4730,6 +4910,10 @@
         <translation>الصور المحفوظة مؤقتًا</translation>
     </message>
     <message>
+        <source>the music lists</source>
+        <translation>قوائم الموسيقى</translation>
+    </message>
+    <message>
         <source>the settings</source>
         <translation>الإعدادات</translation>
     </message>
@@ -5090,23 +5274,7 @@
     </message>
 </context>
 <context>
-    <name>lmp::ui::AddonsViewModel</name>
-    <message>
-        <source>Paused while Offline is in use</source>
-        <translation>متوقف مؤقتًا أثناء استخدام وضع «دون اتصال»</translation>
-    </message>
-    <message>
-        <source>Paused while your account is in use</source>
-        <translation>متوقف مؤقتًا أثناء استخدام حسابك</translation>
-    </message>
-    <message>
-        <source>Paused while your API key is in use</source>
-        <translation>متوقف مؤقتًا أثناء استخدام مفتاح API</translation>
-    </message>
-    <message>
-        <source>The addon could not be removed. Try again.</source>
-        <translation>تعذّرت إزالة الملحق. حاول مرة أخرى.</translation>
-    </message>
+    <name>lmp::ui::AddAddonViewModel</name>
     <message>
         <source>Enter the addon&apos;s address. Outside your home network it must start with https://.</source>
         <translation>أدخل عنوان الملحق. خارج شبكتك المنزلية، يجب أن يبدأ العنوان بـ ⁦https://⁩.</translation>
@@ -5138,6 +5306,37 @@
     <message>
         <source>The addon could not be saved. Try again.</source>
         <translation>تعذّر حفظ الملحق. حاول مرة أخرى.</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::AddonsViewModel</name>
+    <message>
+        <source>Paused while Offline is in use</source>
+        <translation>متوقف مؤقتًا أثناء استخدام وضع «دون اتصال»</translation>
+    </message>
+    <message>
+        <source>Paused while you&apos;re signed in</source>
+        <translation>متوقف مؤقتًا أثناء تسجيل دخولك</translation>
+    </message>
+    <message>
+        <source>Paused while your API key is in use</source>
+        <translation>متوقف مؤقتًا أثناء استخدام مفتاح API</translation>
+    </message>
+    <message>
+        <source>Only the music on this PC plays. Addons come back when you turn Offline off in Settings.</source>
+        <translation>تعمل الموسيقى الموجودة على هذا الكمبيوتر فقط. تعود الملحقات عند إيقاف وضع «دون اتصال» من الإعدادات.</translation>
+    </message>
+    <message>
+        <source>Your account finds and plays the music. Addons come back when you sign out.</source>
+        <translation>يعثر حسابك على الموسيقى ويشغّلها. تعود الملحقات عند تسجيل الخروج.</translation>
+    </message>
+    <message>
+        <source>Your API key finds and plays the music. Addons come back when you turn it off in Settings.</source>
+        <translation>يعثر مفتاح API على الموسيقى ويشغّلها. تعود الملحقات عند إيقافه من الإعدادات.</translation>
+    </message>
+    <message>
+        <source>The addon could not be removed. Try again.</source>
+        <translation>تعذّرت إزالة الملحق. حاول مرة أخرى.</translation>
     </message>
 </context>
 <context>
@@ -6600,6 +6799,18 @@
 <context>
     <name>lmp::ui::PlaybackNoticeToasts</name>
     <message>
+        <source>The key of your playback addon is missing. Add the addon again.</source>
+        <translation>مفتاح ملحق التشغيل مفقود. أضف الملحق مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>Your playback addon doesn&apos;t accept its key any more. Add the addon again with a new key.</source>
+        <translation>لم يعد ملحق التشغيل يقبل مفتاحه. أضف الملحق مرة أخرى بمفتاح جديد.</translation>
+    </message>
+    <message>
+        <source>Your playback addon didn&apos;t answer. Check that it is running.</source>
+        <translation>لم يستجب ملحق التشغيل. تأكد من أنه قيد التشغيل.</translation>
+    </message>
+    <message>
         <source>Select a remote integration to play this track.</source>
         <translation>اختر خدمة عبر الإنترنت لتشغيل هذه الأغنية.</translation>
     </message>
@@ -6629,6 +6840,10 @@
     <message>
         <source>Search for something</source>
         <translation>ابحث عن شيء</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 من %2</translation>
     </message>
 </context>
 <context>

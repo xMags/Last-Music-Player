@@ -45,27 +45,97 @@
     </message>
 </context>
 <context>
+    <name>AddAddonCard</name>
+    <message>
+        <source>Add a playback addon</source>
+        <translation>Agregar un complemento de reproducción</translation>
+    </message>
+    <message>
+        <source>Add another</source>
+        <translation>Agregar otro</translation>
+    </message>
+    <message>
+        <source>Run your own and add its address here. It plays the songs you find.</source>
+        <translation>Ejecuta el tuyo y agrega aquí su dirección. Reproduce las canciones que encuentres.</translation>
+    </message>
+    <message>
+        <source>Asked when the others don&apos;t have a song.</source>
+        <translation>Se usa cuando los demás no tienen una canción.</translation>
+    </message>
+</context>
+<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
         <translation>Agregar un complemento de reproducción</translation>
     </message>
     <message>
-        <source>Songs you find play through it. Only add an addon you run yourself or trust.</source>
-        <translation>Las canciones que encuentres se reproducen con él. Agrega solo complementos que ejecutes tú o en los que confíes.</translation>
+        <source>Change key</source>
+        <translation>Cambiar clave</translation>
+    </message>
+    <message>
+        <source>It plays the songs you find.</source>
+        <translation>Reproduce las canciones que encuentres.</translation>
     </message>
     <message>
         <source>Address</source>
         <translation>Dirección</translation>
     </message>
     <message>
+        <source>You&apos;ll find it in your addon, next to its key.</source>
+        <translation>La encontrarás en tu complemento, junto a su clave.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Plays the songs you find</source>
+        <translation>Reproduce las canciones que encuentres</translation>
+    </message>
+    <message>
+        <source>Adds its own rows to Home</source>
+        <translation>Agrega sus propias filas a Inicio</translation>
+    </message>
+    <message>
         <source>Key</source>
         <translation>Clave</translation>
     </message>
     <message>
-        <source>Add</source>
-        <translation>Agregar</translation>
+        <source>Only add an addon you run yourself or trust.</source>
+        <translation>Agrega solo complementos que ejecutes tú o en los que confíes.</translation>
     </message>
+    <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
+    <message>
+        <source>Save key</source>
+        <translation>Guardar clave</translation>
+    </message>
+    <message>
+        <source>Add addon</source>
+        <translation>Agregar complemento</translation>
+    </message>
+    <message>
+        <source>%1 is ready</source>
+        <translation>%1: todo listo</translation>
+    </message>
+    <message>
+        <source>Press play on any song.</source>
+        <translation>Reproduce cualquier canción.</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Listo</translation>
+    </message>
+</context>
+<context>
+    <name>AddonButton</name>
     <message>
         <source>Checking…</source>
         <translation>Comprobando…</translation>
@@ -74,12 +144,51 @@
 <context>
     <name>AddonCard</name>
     <message>
-        <source>Move %1 up</source>
-        <translation>Subir %1</translation>
+        <source>Plays songs</source>
+        <translation>Reproduce canciones</translation>
     </message>
     <message>
-        <source>Remove %1</source>
-        <translation>Quitar %1</translation>
+        <source>Home rows</source>
+        <translation>Filas en Inicio</translation>
+    </message>
+    <message>
+        <source>Asked first</source>
+        <translation>Primera opción</translation>
+    </message>
+    <message>
+        <source>Change key</source>
+        <translation>Cambiar clave</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Reintentar</translation>
+    </message>
+    <message>
+        <source>More for %1</source>
+        <translation>Más opciones para %1</translation>
+    </message>
+</context>
+<context>
+    <name>AddonStatusLine</name>
+    <message>
+        <source>Off</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>Comprobando…</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>DISPONIBLE</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be reached</source>
+        <translation>Sin respuesta</translation>
+    </message>
+    <message>
+        <source>Wrong key</source>
+        <translation>Clave incorrecta</translation>
     </message>
 </context>
 <context>
@@ -89,20 +198,20 @@
         <translation>Complementos</translation>
     </message>
     <message>
-        <source>Add a playback addon</source>
-        <translation>Agregar un complemento de reproducción</translation>
+        <source>Playback</source>
+        <translation>Reproducción</translation>
     </message>
     <message>
-        <source>Melometa</source>
-        <translation>Melometa</translation>
+        <source>Move up</source>
+        <translation>Subir</translation>
     </message>
     <message>
-        <source>Search and browse music from around the world</source>
-        <translation>Busca y explora música de todo el mundo</translation>
+        <source>Move down</source>
+        <translation>Bajar</translation>
     </message>
     <message>
-        <source>Plays songs · %1</source>
-        <translation>Reproduce canciones · %1</translation>
+        <source>Change key</source>
+        <translation>Cambiar clave</translation>
     </message>
     <message>
         <source>Remove %1?</source>
@@ -313,6 +422,10 @@
     <message>
         <source>Grid</source>
         <translation>Cuadrícula</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>Ordenar por</translation>
     </message>
 </context>
 <context>
@@ -632,6 +745,10 @@
     <message>
         <source>Compact</source>
         <translation>Compacta</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>Ordenar por</translation>
     </message>
     <message>
         <source>%1 selected</source>
@@ -1899,6 +2016,10 @@
 <context>
     <name>FullscreenBody</name>
     <message>
+        <source>Seek</source>
+        <translation>Posición de la canción</translation>
+    </message>
+    <message>
         <source>Remove from Liked Songs</source>
         <translation>Quitar de favoritas</translation>
     </message>
@@ -1915,12 +2036,28 @@
         <translation>Anterior</translation>
     </message>
     <message>
+        <source>Pause</source>
+        <translation>Pausar</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Reproducir</translation>
+    </message>
+    <message>
         <source>Next</source>
         <translation>Siguiente</translation>
     </message>
     <message>
-        <source>Repeat</source>
-        <translation>Repetir</translation>
+        <source>Repeat one</source>
+        <translation>Repetir una</translation>
+    </message>
+    <message>
+        <source>Repeat all</source>
+        <translation>Repetir todas</translation>
+    </message>
+    <message>
+        <source>Repeat off</source>
+        <translation>Sin repetición</translation>
     </message>
     <message>
         <source>Share this song</source>
@@ -2410,6 +2547,10 @@
         <translation>Cuadrícula</translation>
     </message>
     <message>
+        <source>Sort by</source>
+        <translation>Ordenar por</translation>
+    </message>
+    <message>
         <source>Loading more artists...</source>
         <translation>Cargando más artistas...</translation>
     </message>
@@ -2546,6 +2687,37 @@
     <message>
         <source>Because you like %1</source>
         <translation>Porque te gusta %1</translation>
+    </message>
+</context>
+<context>
+    <name>MelometaCard</name>
+    <message>
+        <source>Melometa</source>
+        <translation>Melometa</translation>
+    </message>
+    <message>
+        <source>Built in</source>
+        <translation>Integrado</translation>
+    </message>
+    <message>
+        <source>Search and browse music from around the world.</source>
+        <translation>Busca y explora música de todo el mundo.</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Buscar</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Inicio</translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <source>Covers</source>
+        <translation>Portadas</translation>
     </message>
 </context>
 <context>
@@ -2893,6 +3065,10 @@
         <source>Mute</source>
         <translation>Silenciar</translation>
     </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
 </context>
 <context>
     <name>PlayerTrackBlock</name>
@@ -2950,6 +3126,10 @@
     <message>
         <source>Repeat off</source>
         <translation>Sin repetición</translation>
+    </message>
+    <message>
+        <source>Seek</source>
+        <translation>Posición de la canción</translation>
     </message>
 </context>
 <context>
@@ -4666,6 +4846,10 @@
         <translation>la caché de imágenes</translation>
     </message>
     <message>
+        <source>the music lists</source>
+        <translation>las listas de música</translation>
+    </message>
+    <message>
         <source>the settings</source>
         <translation>la configuración</translation>
     </message>
@@ -5014,23 +5198,7 @@
     </message>
 </context>
 <context>
-    <name>lmp::ui::AddonsViewModel</name>
-    <message>
-        <source>Paused while Offline is in use</source>
-        <translation>En pausa mientras usas el modo Sin conexión</translation>
-    </message>
-    <message>
-        <source>Paused while your account is in use</source>
-        <translation>En pausa mientras usas tu cuenta</translation>
-    </message>
-    <message>
-        <source>Paused while your API key is in use</source>
-        <translation>En pausa mientras usas tu clave de API</translation>
-    </message>
-    <message>
-        <source>The addon could not be removed. Try again.</source>
-        <translation>No se pudo quitar el complemento. Inténtalo de nuevo.</translation>
-    </message>
+    <name>lmp::ui::AddAddonViewModel</name>
     <message>
         <source>Enter the addon&apos;s address. Outside your home network it must start with https://.</source>
         <translation>Escribe la dirección del complemento. Fuera de tu red doméstica debe empezar por https://.</translation>
@@ -5062,6 +5230,37 @@
     <message>
         <source>The addon could not be saved. Try again.</source>
         <translation>No se pudo guardar el complemento. Inténtalo de nuevo.</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::AddonsViewModel</name>
+    <message>
+        <source>Paused while Offline is in use</source>
+        <translation>En pausa mientras usas el modo Sin conexión</translation>
+    </message>
+    <message>
+        <source>Paused while you&apos;re signed in</source>
+        <translation>En pausa mientras tienes la sesión iniciada</translation>
+    </message>
+    <message>
+        <source>Paused while your API key is in use</source>
+        <translation>En pausa mientras usas tu clave de API</translation>
+    </message>
+    <message>
+        <source>Only the music on this PC plays. Addons come back when you turn Offline off in Settings.</source>
+        <translation>Solo se reproduce la música de este equipo. Los complementos vuelven cuando desactives el modo Sin conexión en Configuración.</translation>
+    </message>
+    <message>
+        <source>Your account finds and plays the music. Addons come back when you sign out.</source>
+        <translation>Tu cuenta busca y reproduce la música. Los complementos vuelven cuando cierres sesión.</translation>
+    </message>
+    <message>
+        <source>Your API key finds and plays the music. Addons come back when you turn it off in Settings.</source>
+        <translation>Tu clave de API busca y reproduce la música. Los complementos vuelven cuando la desactives en Configuración.</translation>
+    </message>
+    <message>
+        <source>The addon could not be removed. Try again.</source>
+        <translation>No se pudo quitar el complemento. Inténtalo de nuevo.</translation>
     </message>
 </context>
 <context>
@@ -6452,6 +6651,18 @@
 <context>
     <name>lmp::ui::PlaybackNoticeToasts</name>
     <message>
+        <source>The key of your playback addon is missing. Add the addon again.</source>
+        <translation>Falta la clave de tu complemento de reproducción. Vuelve a agregar el complemento.</translation>
+    </message>
+    <message>
+        <source>Your playback addon doesn&apos;t accept its key any more. Add the addon again with a new key.</source>
+        <translation>Tu complemento de reproducción ya no acepta su clave. Vuelve a agregarlo con una clave nueva.</translation>
+    </message>
+    <message>
+        <source>Your playback addon didn&apos;t answer. Check that it is running.</source>
+        <translation>Tu complemento de reproducción no respondió. Comprueba que esté en funcionamiento.</translation>
+    </message>
+    <message>
         <source>Select a remote integration to play this track.</source>
         <translation>Selecciona una fuente en línea para reproducir esta canción.</translation>
     </message>
@@ -6481,6 +6692,10 @@
     <message>
         <source>Search for something</source>
         <translation>Busca algo</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 de %2</translation>
     </message>
 </context>
 <context>
