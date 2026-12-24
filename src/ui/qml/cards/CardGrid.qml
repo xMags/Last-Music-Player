@@ -48,14 +48,17 @@ GridView {
     cellWidth: cardWidth + columnGap
     cellHeight: cardWidth + 12 + textHeight + rowGap
     // The last column has no gap after it.
-    rightMargin: -columnGap
+    // Read from right to left, the view counts one column fewer than it shows
+    // when it places its cells; the margins bring them back into its width.
+    leftMargin: Direction.mirrored ? cardWidth : 0
+    rightMargin: Direction.mirrored ? -cellWidth : -columnGap
     boundsBehavior: Flickable.StopAtBounds
     clip: true
     reuseItems: true
 
     AppScrollBar.vertical: AppScrollBar {
         parent: grid.scrollBarHost !== null ? grid.scrollBarHost : grid
-        x: parent.width - width
+        x: Direction.place(parent.width - width, width, parent.width)
         y: grid.scrollBarHost !== null ? grid.mapToItem(grid.scrollBarHost, 0, 0).y : 0
         height: grid.height
         laneTopMargin: grid.scrollLaneTopMargin

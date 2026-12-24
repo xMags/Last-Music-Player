@@ -105,6 +105,7 @@ T.AbstractButton {
         AppText {
             id: nameText
 
+            anchors.left: parent.left
             y: cover.height + 12
             width: card.width - (cardMark.visible ? cardMark.width + 6 : 0)
             horizontalAlignment: card.centred ? Text.AlignHCenter : Text.AlignLeft
@@ -119,7 +120,7 @@ T.AbstractButton {
         DownloadMark {
             id: cardMark
 
-            x: Math.min(nameText.contentWidth, nameText.width) + 6
+            x: Direction.place(Math.min(nameText.contentWidth, nameText.width) + 6, width, card.width)
             y: nameText.y + (nameText.height - height) / 2
             remoteUrl: card.remoteUrl
         }
@@ -131,7 +132,7 @@ T.AbstractButton {
             width: card.width
             visible: card.subtitle !== ""
             horizontalAlignment: card.centred ? Text.AlignHCenter : Text.AlignLeft
-            text: card.subtitle
+            text: Direction.parts(card.subtitle)
             font: Theme.cardSubtitle
             lineHeight: Theme.lineHeightCardSubtitle
             lineHeightMode: Text.FixedHeight
