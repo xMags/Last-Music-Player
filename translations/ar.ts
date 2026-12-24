@@ -3095,7 +3095,7 @@
     <name>QueueSectionHeader</name>
     <message>
         <source>NEXT IN QUEUE</source>
-        <translation>التالي في القائمة</translation>
+        <translation>التالي</translation>
     </message>
     <message>
         <source>Clear the queue</source>
