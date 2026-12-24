@@ -2,6 +2,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QUrl>
 
 #include "FakeHttpTransport.h"
 #include "core/melometa/HomeCountry.h"
@@ -12,6 +13,7 @@ using lmp::core::FailureKind;
 using lmp::core::SettingsStore;
 using lmp::core::melometa::countryInLocationAnswer;
 using lmp::core::melometa::HomeCountry;
+using lmp::core::melometa::locationAddress;
 using lmp::core::net::HttpResponse;
 using lmp::test::FakeHttpTransport;
 
@@ -64,6 +66,18 @@ private slots:
 
         // Known at the next start, before anyone answered.
         QCOMPARE(HomeCountry(settings, network).wanted(), QStringLiteral("in"));
+    }
+
+    void theHostOfTheListsIsAskedOnceThereIsOne()
+    {
+        QCOMPARE(locationAddress({}), QUrl(QStringLiteral("https://www.cloudflare.com/cdn-cgi/trace")));
+
+        const QTemporaryDir folder;
+        SettingsStore settings(folder.filePath(QStringLiteral("Settings.json")));
+        FakeHttpTransport network;
+        HomeCountry country(settings, network, QUrl(QStringLiteral("https://lists.example/lists/")));
+        country.locate();
+        QCOMPARE(network.requests.constFirst().url, QUrl(QStringLiteral("https://lists.example/cdn-cgi/trace")));
     }
 
     void aPickedCountryAsksNobody()

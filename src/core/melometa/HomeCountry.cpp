@@ -6,7 +6,6 @@
 
 #include <QFuture>
 #include <QList>
-#include <QUrl>
 
 #include <algorithm>
 #include <chrono>
@@ -17,14 +16,15 @@ namespace {
 
 // Free and without a key. Any site on Cloudflare answers at this path with
 // the country the question came from.
-constexpr QLatin1StringView kLocationAddress{"https://www.cloudflare.com/cdn-cgi/trace"};
+constexpr QLatin1StringView kLocationPath{"/cdn-cgi/trace"};
+constexpr QLatin1StringView kPublicLocationHost{"https://www.cloudflare.com"};
 constexpr std::chrono::seconds kLocationTimeout{8};
 constexpr qint64 kLargestLocationAnswer = 16 * 1024;
 
-[[nodiscard]] net::HttpRequest locationRequest()
+[[nodiscard]] net::HttpRequest locationRequest(const QUrl& address)
 {
     net::HttpRequest request;
-    request.url = QUrl(kLocationAddress, QUrl::StrictMode);
+    request.url = address;
     request.timeout = kLocationTimeout;
     request.maxResponseBytes = kLargestLocationAnswer;
     return request;
@@ -54,10 +54,18 @@ QString countryInLocationAnswer(const QByteArray& answer)
     return {};
 }
 
-HomeCountry::HomeCountry(SettingsStore& settings, net::IHttpTransport& transport, QObject* parent)
+QUrl locationAddress(const QUrl& listsAddress)
+{
+    const QUrl host = listsAddress.isEmpty() ? QUrl(kPublicLocationHost, QUrl::StrictMode) : listsAddress;
+    return host.resolved(QUrl(kLocationPath));
+}
+
+HomeCountry::HomeCountry(SettingsStore& settings, net::IHttpTransport& transport, const QUrl& listsAddress,
+                         QObject* parent)
     : QObject(parent)
     , m_settings(settings)
     , m_transport(transport)
+    , m_locationAddress(locationAddress(listsAddress))
 {
 }
 
@@ -92,7 +100,7 @@ void HomeCountry::locate()
         return;
     }
     m_located = true;
-    m_transport.send(locationRequest()).then(this, [this](const Result<net::HttpResponse>& answer) {
+    m_transport.send(locationRequest(m_locationAddress)).then(this, [this](const Result<net::HttpResponse>& answer) {
         if (!answer) {
             m_located = false;
             return;
