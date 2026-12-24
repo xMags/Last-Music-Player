@@ -850,6 +850,10 @@ lmp_add_test(tst_dialogs
     SOURCES ui/tst_dialogs.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_right_to_left
+    SOURCES ui/tst_right_to_left.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_search_field
     SOURCES ui/tst_search_field.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
