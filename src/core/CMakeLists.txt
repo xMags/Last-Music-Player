@@ -453,6 +453,8 @@ qt_add_library(lmp_core STATIC
     settings/SettingsStore.h
     text/CaseFold.cpp
     text/CaseFold.h
+    text/StoredTexts.cpp
+    text/StoredTexts.h
     text/StrictUtf8.cpp
     text/StrictUtf8.h
     ../platform/IAudioOutputs.h

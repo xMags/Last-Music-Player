@@ -83,7 +83,7 @@ RegionLanguagesViewModel::RegionLanguagesViewModel(Parts parts, QObject* parent)
     };
     deps.fallbackLanguages = [this]() { return savedRegionLanguages(); };
     deps.saveFailed = [this](const core::Failure&) {
-        (void)m_toasts.show(QString::fromUtf8(catalog::language_text::SaveFailed), true);
+        (void)m_toasts.show(tr("Could not save your languages."), true);
     };
     deps.changed = [this]() { emit languagesChanged(); };
     deps.clock = &parts.clock;
@@ -386,12 +386,12 @@ QString RegionLanguagesViewModel::hint() const
 {
     const qsizetype count = m_controller->current().languages.size();
     if (count == 0) {
-        return QString::fromUtf8(catalog::language_text::PickSome);
+        return tr("Pick at least one language");
     }
     if (count >= core::account::MaxContentLanguages) {
-        return QString::fromUtf8(catalog::language_text::UpToTen);
+        return tr("Up to %n language(s)", nullptr, static_cast<int>(core::account::MaxContentLanguages));
     }
-    return count == 1 ? QString::fromUtf8(catalog::language_text::KeepOne) : QString();
+    return count == 1 ? tr("Keep at least one language") : QString();
 }
 
 QString RegionLanguagesViewModel::countText() const

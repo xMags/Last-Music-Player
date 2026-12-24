@@ -8,6 +8,11 @@
 // How catalogue data is grouped for the Browse page. Pure functions.
 namespace lmp::core::catalog {
 
+// What a list of the most played is called: "Top Songs" as a title, "Top
+// songs" as a chart cover's label.
+[[nodiscard]] QString topListTitle(ResourceType type);
+[[nodiscard]] QString topListLabel(ResourceType type);
+
 struct ChartSection {
     QString id;
     QString title;

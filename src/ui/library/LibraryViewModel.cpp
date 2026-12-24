@@ -25,6 +25,7 @@
 #include "ui/navigation/Route.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
+#include "core/text/StoredTexts.h"
 #include "ui/player/CoverSource.h"
 #include "ui/tracks/QueryTrackSource.h"
 #include "ui/tracks/TrackMenuController.h"
@@ -45,10 +46,11 @@ const QStringList kHistorySortKeys{QStringLiteral("Relevance"), QStringLiteral("
                                    QStringLiteral("Duration")};
 
 namespace keys = core::settings::keys;
+using core::text::shownText;
 
 QString countLabel(int count)
 {
-    return count == 1 ? LibraryViewModel::tr("1 song") : LibraryViewModel::tr("%1 songs").arg(count);
+    return LibraryViewModel::tr("%n song(s)", nullptr, count);
 }
 
 // A card's cover by the same rules as a song's (CoverSource), so remote
@@ -110,20 +112,21 @@ LibraryViewModel::LibraryViewModel(Parts parts, QObject* parent)
         if (m_actions.albumPageSource(track) != core::TrackActions::PageSource::Library) {
             return;
         }
-        const QString album = track.album.isEmpty() ? tr("Unknown Album") : track.album;
+        // The library lists songs without an album under this name.
+        const QString album = track.album.isEmpty() ? QStringLiteral("Unknown Album") : track.album;
         m_navigator.push(Route(Route::Kind::Collection, {{QStringLiteral("kind"), QStringLiteral("album")},
                                                          {QStringLiteral("key"), album},
-                                                         {QStringLiteral("title"), album}}));
+                                                         {QStringLiteral("title"), shownText(album)}}));
     });
     connect(&m_actions, &core::TrackActions::artistRequested, this, [this](const core::Track& track) {
         // Online artists open from the catalogue or the provider (CompositionRoot).
         if (m_actions.artistPageSource(track) != core::TrackActions::PageSource::Library) {
             return;
         }
-        const QString artist = track.artist.isEmpty() ? tr("Unknown Artist") : track.artist;
+        const QString artist = track.artist.isEmpty() ? QStringLiteral("Unknown Artist") : track.artist;
         m_navigator.push(Route(Route::Kind::Collection, {{QStringLiteral("kind"), QStringLiteral("artist")},
                                                          {QStringLiteral("key"), artist},
-                                                         {QStringLiteral("title"), artist}}));
+                                                         {QStringLiteral("title"), shownText(artist)}}));
     });
 }
 
@@ -273,7 +276,7 @@ void LibraryViewModel::readPlaylists()
             cards.append({.kind = QStringLiteral("mix"),
                           .key = mix.id,
                           .title = mix.title,
-                          .subtitle = tr("%1 · Auto mix").arg(countLabel(static_cast<int>(mix.tracks.size()))),
+                          .subtitle = tr("%n song(s) · Auto mix", nullptr, static_cast<int>(mix.tracks.size())),
                           .gradientStart = QColor::fromRgba(mix.colorStart),
                           .gradientEnd = QColor::fromRgba(mix.colorEnd),
                           .iconName = QStringLiteral("sparkle"),
@@ -316,8 +319,8 @@ void LibraryViewModel::readGroups()
         // An album the user made opens as one ("album-collection"), with its own order.
         albums.append({.kind = album.sourceKind.isEmpty() ? QStringLiteral("album") : album.sourceKind,
                        .key = album.sourceUrl.isEmpty() ? album.title : album.sourceUrl,
-                       .title = album.title,
-                       .subtitle = album.artist.isEmpty() ? countLabel(album.trackCount) : album.artist,
+                       .title = shownText(album.title),
+                       .subtitle = album.artist.isEmpty() ? countLabel(album.trackCount) : shownText(album.artist),
                        .artworkUrl = coverFor(album.artworkUrl)});
     }
     m_albums.setCards(std::move(albums));
@@ -326,7 +329,7 @@ void LibraryViewModel::readGroups()
     for (const core::Track& artist : m_groups.loadArtists()) {
         artists.append({.kind = QStringLiteral("artist"),
                         .key = artist.sourceUrl.isEmpty() ? artist.title : artist.sourceUrl,
-                        .title = artist.title,
+                        .title = shownText(artist.title),
                         .subtitle = artist.artist,
                         .artworkUrl = coverFor(artist.artworkUrl)});
     }
@@ -336,7 +339,7 @@ void LibraryViewModel::readGroups()
     for (const core::Track& genre : m_groups.loadGenres()) {
         genres.append({.kind = QStringLiteral("genre"),
                        .key = genre.sourceUrl.isEmpty() ? genre.title : genre.sourceUrl,
-                       .title = genre.title,
+                       .title = shownText(genre.title),
                        .subtitle = countLabel(genre.trackCount)});
     }
     m_genres.setCards(std::move(genres));

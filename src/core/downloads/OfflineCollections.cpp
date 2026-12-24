@@ -14,10 +14,9 @@ namespace {
 constexpr qsizetype MinAlbumSongs = 2;
 constexpr qsizetype MinGenreSongs = 2;
 
-QString text(const char* source)
-{
-    return QCoreApplication::translate("OfflineCollections", source);
-}
+struct OfflineTexts {
+    Q_DECLARE_TR_FUNCTIONS(OfflineCollections)
+};
 
 bool isUnknownLabel(const QString& label)
 {
@@ -73,7 +72,7 @@ void setCountSubtitles(QList<OfflineGroup>& groups)
 
 QString songCountText(int count)
 {
-    return count == 1 ? text("1 song") : text("%1 songs").arg(count);
+    return OfflineTexts::tr("%n song(s)", nullptr, count);
 }
 
 QList<Track> downloadedPart(const QStringList& collectionKeys, const QList<Track>& downloaded,
@@ -105,7 +104,7 @@ QString playlistSubtitle(int downloadedCount, int total)
     if (downloadedCount >= total) {
         return songCountText(total);
     }
-    return text("%1 of %2").arg(downloadedCount).arg(songCountText(total));
+    return OfflineTexts::tr("%1 of %n song(s)", nullptr, total).arg(downloadedCount);
 }
 
 QString mainArtist(const Track& track)

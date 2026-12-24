@@ -22,6 +22,7 @@
 #include "core/model/CatalogSourceKey.h"
 #include "core/model/DisplayTitle.h"
 #include "core/playback/PlayerController.h"
+#include "core/text/StoredTexts.h"
 #include "ui/library/SystemPlaylists.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/navigation/Navigator.h"
@@ -164,7 +165,7 @@ QString HomeViewModel::heroTitle() const
 
 QString HomeViewModel::heroArtist() const
 {
-    return m_hero ? m_hero->artist : QString();
+    return m_hero ? core::text::shownText(m_hero->artist) : QString();
 }
 
 QUrl HomeViewModel::heroArtworkUrl() const

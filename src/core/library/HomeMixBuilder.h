@@ -73,6 +73,8 @@ public:
 
     // The two leading artists, joined, with " & more" when there are others.
     [[nodiscard]] static QString artistLine(const QList<Track>& tracks, const QHash<QString, quint32>& playCounts);
+    // The same line for artists already ranked.
+    [[nodiscard]] static QString leadingArtists(const QStringList& artists);
 
     // When Home's mixes are made again (home-model.ts homeMixKey): once a
     // day, and when a library with no music gets some. Plays and likes during

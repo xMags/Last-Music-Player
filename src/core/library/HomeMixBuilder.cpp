@@ -1,5 +1,6 @@
 #include "core/library/HomeMixBuilder.h"
 
+#include <QCoreApplication>
 #include <QSet>
 
 #include <algorithm>
@@ -22,16 +23,24 @@ struct MixMeta {
 
 // home-model.ts MIX_META.
 constexpr MixMeta kMixes[] = {
-    {"daily1", "Daily Mix 1", "DAILY MIX 1", 0xFF0097B2, 0xFF00B8D4, "Upbeat indie and pop you keep coming back to."},
-    {"daily2", "Daily Mix 2", "DAILY MIX 2", 0xFF6B5BFE, 0xFF9B7BFE, "Mellow electronic and chill beats."},
-    {"daily3", "Daily Mix 3", "DAILY MIX 3", 0xFFE45757, 0xFFF29A67, "Rock and alternative favourites."},
-    {"daily4", "Daily Mix 4", "DAILY MIX 4", 0xFF2E6BE6, 0xFF4FB0FF, "More from a genre you love."},
-    {"daily5", "Daily Mix 5", "DAILY MIX 5", 0xFF6A3DE0, 0xFF9B6AF0, "More from a genre you love."},
-    {"repeat", "On Repeat", "ON REPEAT", 0xFF1B9A69, 0xFF35C895, "The tracks you've had on loop lately."},
-    {"discover", "Discover Weekly", "DISCOVER WEEKLY", 0xFFA542DB, 0xFFE45CB7,
-     "Fresh picks from your library, refreshed weekly."},
-    {"timecapsule", "Time Capsule", "TIME CAPSULE", 0xFF9B6B42, 0xFFD0A35D, "A trip back through your early library."},
-    {"fresh", "Fresh Finds", "FRESH FINDS", 0xFF22A974, 0xFF68C858, "The latest additions to your library."},
+    {"daily1", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 1"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 1"), 0xFF0097B2, 0xFF00B8D4,
+     QT_TRANSLATE_NOOP("Mixes", "Upbeat indie and pop you keep coming back to.")},
+    {"daily2", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 2"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 2"), 0xFF6B5BFE, 0xFF9B7BFE,
+     QT_TRANSLATE_NOOP("Mixes", "Mellow electronic and chill beats.")},
+    {"daily3", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 3"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 3"), 0xFFE45757, 0xFFF29A67,
+     QT_TRANSLATE_NOOP("Mixes", "Rock and alternative favourites.")},
+    {"daily4", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 4"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 4"), 0xFF2E6BE6, 0xFF4FB0FF,
+     QT_TRANSLATE_NOOP("Mixes", "More from a genre you love.")},
+    {"daily5", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 5"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 5"), 0xFF6A3DE0, 0xFF9B6AF0,
+     QT_TRANSLATE_NOOP("Mixes", "More from a genre you love.")},
+    {"repeat", QT_TRANSLATE_NOOP("Mixes", "On Repeat"), QT_TRANSLATE_NOOP("Mixes", "ON REPEAT"), 0xFF1B9A69, 0xFF35C895,
+     QT_TRANSLATE_NOOP("Mixes", "The tracks you've had on loop lately.")},
+    {"discover", QT_TRANSLATE_NOOP("Mixes", "Discover Weekly"), QT_TRANSLATE_NOOP("Mixes", "DISCOVER WEEKLY"), 0xFFA542DB, 0xFFE45CB7,
+     QT_TRANSLATE_NOOP("Mixes", "Fresh picks from your library, refreshed weekly.")},
+    {"timecapsule", QT_TRANSLATE_NOOP("Mixes", "Time Capsule"), QT_TRANSLATE_NOOP("Mixes", "TIME CAPSULE"), 0xFF9B6B42, 0xFFD0A35D,
+     QT_TRANSLATE_NOOP("Mixes", "A trip back through your early library.")},
+    {"fresh", QT_TRANSLATE_NOOP("Mixes", "Fresh Finds"), QT_TRANSLATE_NOOP("Mixes", "FRESH FINDS"), 0xFF22A974, 0xFF68C858,
+     QT_TRANSLATE_NOOP("Mixes", "The latest additions to your library.")},
 };
 
 // IsPlayableHomeTrack: a file on this PC, or a remote song with its address.
@@ -96,11 +105,11 @@ HomeMix HomeMixBuilder::blank(const QString& id)
     for (const MixMeta& meta : kMixes) {
         if (id == QLatin1StringView(meta.id)) {
             return {.id = id,
-                    .title = QString::fromLatin1(meta.title),
-                    .badge = QString::fromLatin1(meta.badge),
+                    .title = QCoreApplication::translate("Mixes", meta.title),
+                    .badge = QCoreApplication::translate("Mixes", meta.badge),
                     .colorStart = meta.start,
                     .colorEnd = meta.end,
-                    .description = QString::fromLatin1(meta.theme),
+                    .description = QCoreApplication::translate("Mixes", meta.theme),
                     .genre = {},
                     .tracks = {}};
         }
@@ -145,12 +154,13 @@ QStringList HomeMixBuilder::rankedArtists(const QList<Track>& tracks, const QHas
 
 QString HomeMixBuilder::artistLine(const QList<Track>& tracks, const QHash<QString, quint32>& playCounts)
 {
-    const QStringList artists = rankedArtists(tracks, playCounts);
-    QString line = artists.mid(0, 2).join(QStringLiteral(", "));
-    if (artists.size() > 2 && !line.isEmpty()) {
-        line += QStringLiteral(" & more");
-    }
-    return line;
+    return leadingArtists(rankedArtists(tracks, playCounts));
+}
+
+QString HomeMixBuilder::leadingArtists(const QStringList& artists)
+{
+    const QString line = artists.mid(0, 2).join(QStringLiteral(", "));
+    return artists.size() > 2 ? QCoreApplication::translate("Mixes", "%1 & more").arg(line) : line;
 }
 
 QList<HomeMix> HomeMixBuilder::build(const HomeMixInputs& inputs)

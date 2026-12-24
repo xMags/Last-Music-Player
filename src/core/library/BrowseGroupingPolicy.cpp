@@ -2,6 +2,7 @@
 
 #include "core/text/CaseFold.h"
 
+#include <QCoreApplication>
 #include <QHash>
 #include <QLatin1StringView>
 #include <QSet>
@@ -42,10 +43,9 @@ QString joinedSubtitle(const QString& first, const QString& second)
     return first + QStringLiteral(" · ") + second;
 }
 
-QString countLabel(qsizetype count, QLatin1StringView singular, QLatin1StringView plural)
-{
-    return QString::number(count) + QLatin1Char(' ') + (count == 1 ? singular : plural);
-}
+struct SearchTexts {
+    Q_DECLARE_TR_FUNCTIONS(SearchResults)
+};
 
 BrowseResultGroup songs(const QList<BrowseResultInput>& inputs, const QString& query, bool preserveUrlLookupSong)
 {
@@ -94,7 +94,7 @@ BrowseResultGroup playlists(const QList<BrowseResultInput>& inputs, const QStrin
             continue;
         }
         group.items.append({BrowseResultKind::Playlist, input.title,
-                            countLabel(input.count, QLatin1StringView("track"), QLatin1StringView("tracks")), {},
+                            SearchTexts::tr("%n track(s)", nullptr, static_cast<int>(input.count)), {},
                             input.key, index, {index}});
     }
     return group;
@@ -134,7 +134,7 @@ BrowseResultGroup artists(const QList<BrowseResultInput>& inputs, const QString&
 
     for (qsizetype index = 0; index < group.items.size(); ++index) {
         group.items[index].subtitle =
-            countLabel(albumsPerArtist[index].size(), QLatin1StringView("album"), QLatin1StringView("albums"));
+            SearchTexts::tr("%n album(s)", nullptr, static_cast<int>(albumsPerArtist[index].size()));
     }
     return group;
 }

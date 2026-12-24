@@ -737,6 +737,10 @@ lmp_add_test(tst_history_import
     SOURCES core/tst_history_import.cpp
     LIBS lmp_core)
 
+lmp_add_test(tst_app_language
+    SOURCES core/tst_app_language.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_translations
     SOURCES core/tst_translations.cpp
     LIBS lmp_core)

@@ -7,7 +7,7 @@ Rectangle {
     id: pill
 
     property int count: 0
-    property string text: count === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(count)
+    property string text: qsTr("%n song(s)", "", count)
 
     implicitWidth: label.implicitWidth + 2 * 9
     implicitHeight: label.implicitHeight + 2 * 3

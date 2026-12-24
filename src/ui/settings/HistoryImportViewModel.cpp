@@ -32,10 +32,8 @@ void HistoryImportViewModel::decline()
 
 QString HistoryImportViewModel::summary(int imported, int skipped)
 {
-    const QString first = imported == 1 ? tr("1 compatible track was queued for account history.")
-                                        : tr("%1 compatible tracks were queued for account history.").arg(imported);
-    const QString second = skipped == 1 ? tr("1 local or unresolved entry was left on this PC.")
-                                        : tr("%1 local or unresolved entries were left on this PC.").arg(skipped);
+    const QString first = tr("%n compatible track(s) queued for account history.", nullptr, imported);
+    const QString second = tr("%n local or unresolved entries left on this PC.", nullptr, skipped);
     return first + QLatin1Char(' ') + second;
 }
 

@@ -3,6 +3,7 @@
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
 
+#include <QCoreApplication>
 #include <QVariantMap>
 
 #include <algorithm>
@@ -23,14 +24,14 @@ struct Preset {
 
 // The reference client's presets.
 constexpr std::array<Preset, 8> Presets{{
-    {"Flat", 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
-    {"Bass Boost", -2, {6, 5, 4, 2, 1, 0, 0, 0, 0, 0}},
-    {"Treble Boost", -2, {0, 0, 0, 0, 1, 2, 3, 4, 5, 6}},
-    {"Vocal", -1, {-2, -1, 0, 2, 4, 4, 3, 1, 0, -1}},
-    {"Rock", -2, {5, 3, 1, 0, -1, 0, 2, 3, 4, 5}},
-    {"Pop", -1, {-1, 1, 3, 4, 4, 3, 1, -1, -1, -1}},
-    {"Electronic", -2, {5, 4, 2, 0, -2, 1, 0, 2, 4, 5}},
-    {"Classical", -1, {4, 3, 2, 1, -1, -1, 0, 2, 3, 3}},
+    {QT_TRANSLATE_NOOP("lmp::ui::EqualizerViewModel", "Flat"), 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {QT_TRANSLATE_NOOP("lmp::ui::EqualizerViewModel", "Bass Boost"), -2, {6, 5, 4, 2, 1, 0, 0, 0, 0, 0}},
+    {QT_TRANSLATE_NOOP("lmp::ui::EqualizerViewModel", "Treble Boost"), -2, {0, 0, 0, 0, 1, 2, 3, 4, 5, 6}},
+    {QT_TRANSLATE_NOOP("lmp::ui::EqualizerViewModel", "Vocal"), -1, {-2, -1, 0, 2, 4, 4, 3, 1, 0, -1}},
+    {QT_TRANSLATE_NOOP("lmp::ui::EqualizerViewModel", "Rock"), -2, {5, 3, 1, 0, -1, 0, 2, 3, 4, 5}},
+    {QT_TRANSLATE_NOOP("lmp::ui::EqualizerViewModel", "Pop"), -1, {-1, 1, 3, 4, 4, 3, 1, -1, -1, -1}},
+    {QT_TRANSLATE_NOOP("lmp::ui::EqualizerViewModel", "Electronic"), -2, {5, 4, 2, 0, -2, 1, 0, 2, 4, 5}},
+    {QT_TRANSLATE_NOOP("lmp::ui::EqualizerViewModel", "Classical"), -1, {4, 3, 2, 1, -1, -1, 0, 2, 3, 3}},
 }};
 
 constexpr std::array<const char*, keys::EqBandCount> BandLabels{"31", "62", "125", "250", "500",

@@ -5,6 +5,7 @@
 #include "core/model/ArtistIdentity.h"
 
 #include <QChar>
+#include <QCoreApplication>
 #include <QLatin1StringView>
 #include <QString>
 
@@ -18,11 +19,9 @@ namespace {
 
 namespace grouping = library_grouping_sql;
 
-// "1 song", "2 songs".
-[[nodiscard]] QString counted(int count, QLatin1StringView singular, QLatin1StringView plural)
-{
-    return QString::number(count) + QLatin1Char(' ') + (count == 1 ? singular : plural);
-}
+struct GroupTexts {
+    Q_DECLARE_TR_FUNCTIONS(LibraryGroups)
+};
 
 constexpr QLatin1StringView kAccount{"account"};
 
@@ -109,13 +108,14 @@ void applyFollowedArtists(SqliteConnection& connection, QList<Track>& groups, co
             existing->dateAdded = statement.columnText(5);
             existing->dateAddedSortKey = statement.columnDouble(6);
             // Two spaces, U+00B7 MIDDLE DOT, two spaces.
-            existing->artist += QStringLiteral("  ") + QChar(char16_t{0x00B7}) + QStringLiteral("  Following");
+            existing->artist += QStringLiteral("  ") + QChar(char16_t{0x00B7}) + QStringLiteral("  ")
+                + GroupTexts::tr("Following");
             continue;
         }
 
         Track group;
         group.title = followedIdentity.name;
-        group.artist = QStringLiteral("Following");
+        group.artist = GroupTexts::tr("Following");
         group.sourceKind = QStringLiteral("artist");
         group.sourceUrl = followedIdentity.sourceUrl.isEmpty() ? followedIdentity.name : followedIdentity.sourceUrl;
         group.artistCatalogId = followedIdentity.catalogId;
@@ -289,8 +289,8 @@ QList<Track> GroupQueries::loadArtists(const QString& followedScopeKey)
         const int albums = columnInt(statement, 2);
         const int remoteCount = columnInt(statement, 4);
         group.title = statement.columnText(0);
-        group.artist = counted(count, QLatin1StringView("song"), QLatin1StringView("songs")) + QStringLiteral(" - ")
-            + counted(albums, QLatin1StringView("album"), QLatin1StringView("albums"));
+        group.artist = track_rows::songCountText(count) + QStringLiteral(" - ")
+            + GroupTexts::tr("%n album(s)", nullptr, albums);
         group.artworkUrl = statement.columnText(3);
         group.trackCount = count;
         group.inLibrary = true;

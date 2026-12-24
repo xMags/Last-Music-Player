@@ -1,5 +1,8 @@
 #include "core/catalog/ChartArt.h"
 
+#include "core/catalog/CatalogPresentation.h"
+
+#include <QCoreApplication>
 #include <QHash>
 #include <QList>
 #include <QPair>
@@ -9,6 +12,10 @@
 namespace lmp::core::catalog {
 
 namespace {
+
+struct CatalogTexts {
+    Q_DECLARE_TR_FUNCTIONS(Catalog)
+};
 
 [[nodiscard]] GenreArt art(const char* motif, const char* tone)
 {
@@ -201,9 +208,8 @@ ChartVisual resolveChartVisual(const ChartDescriptor& chart)
     const std::uint32_t seed = chartStableHash(visual.identity);
     visual.paletteIndex = static_cast<int>(seed % 6);
     visual.patternIndex = static_cast<int>((seed / 7) % 3);
-    visual.kindLabel = chart.ref.kind == ChartKind::City
-        ? QStringLiteral("City chart")
-        : QStringLiteral("Top ") + resourceTypePlural(chart.ref.resourceType);
+    visual.kindLabel = chart.ref.kind == ChartKind::City ? CatalogTexts::tr("City chart")
+                                                         : topListLabel(chart.ref.resourceType);
     if (chart.ref.kind == ChartKind::City) {
         visual.family = ChartFamily::City;
         visual.visualKey = resolveCityLandmark(chart.name);

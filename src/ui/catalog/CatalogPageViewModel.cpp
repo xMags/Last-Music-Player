@@ -727,7 +727,7 @@ QString CatalogPageViewModel::info() const
         for (const core::Track& song : songs) {
             seconds += std::max(0.0, song.durationSeconds);
         }
-        parts.append(songs.size() == 1 ? tr("1 song") : tr("%1 songs").arg(songs.size()));
+        parts.append(tr("%n song(s)", nullptr, static_cast<int>(songs.size())));
         // totalDurationLabel: at least a minute; "N hr" with no minutes left.
         if (seconds > 0) {
             const qint64 minutes = std::max<qint64>(1, std::llround(seconds / 60.0));
@@ -741,11 +741,11 @@ QString CatalogPageViewModel::info() const
     if (m_kind == QLatin1StringView("shelf") && m_showsCards && m_cards.count() > 0) {
         const int count = m_cards.count();
         if (m_shelfType == catalog::ResourceType::Artist) {
-            parts.append(count == 1 ? tr("1 artist") : tr("%1 artists").arg(count));
+            parts.append(tr("%n artist(s)", nullptr, count));
         } else if (m_shelfKey == QLatin1StringView("moods") || m_shelfKey == QLatin1StringView("biggestHits")) {
-            parts.append(count == 1 ? tr("1 playlist") : tr("%1 playlists").arg(count));
+            parts.append(tr("%n playlist(s)", nullptr, count));
         } else {
-            parts.append(count == 1 ? tr("1 release") : tr("%1 releases").arg(count));
+            parts.append(tr("%n release(s)", nullptr, count));
         }
     }
     if (!m_infoSuffix.isEmpty()) {

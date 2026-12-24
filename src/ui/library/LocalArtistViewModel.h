@@ -8,6 +8,7 @@
 
 #include "core/library/ArtistFollowService.h"
 #include "core/model/Track.h"
+#include "core/text/StoredTexts.h"
 #include "ui/library/CollectionCardModel.h"
 #include "ui/tracks/TrackListModel.h"
 
@@ -75,7 +76,7 @@ public:
 
     void open(const QString& name);
 
-    [[nodiscard]] QString name() const { return m_name; }
+    [[nodiscard]] QString name() const { return core::text::shownText(m_name); }
     [[nodiscard]] QUrl artworkUrl() const { return m_artworkUrl; }
     [[nodiscard]] QString artworkId() const { return QStringLiteral("artist:") + m_name; }
     [[nodiscard]] QString info() const;

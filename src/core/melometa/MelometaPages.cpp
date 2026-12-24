@@ -3,6 +3,7 @@
 #include "core/melometa/MelometaIds.h"
 #include "core/melometa/SongListStore.h"
 
+#include <QCoreApplication>
 #include <QLatin1StringView>
 
 #include <utility>
@@ -11,11 +12,15 @@ namespace lmp::core::melometa {
 
 namespace {
 
+struct ShelfTexts {
+    Q_DECLARE_TR_FUNCTIONS(Catalog)
+};
+
 [[nodiscard]] catalog::Shelf songShelf(const QList<ListedSong>& songs)
 {
     catalog::Shelf shelf;
     shelf.id = catalog::artistSectionId(catalog::ArtistSection::TopSongs);
-    shelf.title = QStringLiteral("Top Songs");
+    shelf.title = ShelfTexts::tr("Top Songs");
     shelf.type = catalog::ResourceType::Song;
     for (const ListedSong& song : songs) {
         shelf.items.append(songItem(trackOf(song)));
@@ -29,7 +34,7 @@ namespace {
     const bool singles = section == catalog::ArtistSection::Singles;
     catalog::Shelf shelf;
     shelf.id = catalog::artistSectionId(section);
-    shelf.title = singles ? QStringLiteral("Singles & EPs") : QStringLiteral("Albums");
+    shelf.title = singles ? ShelfTexts::tr("Singles & EPs") : ShelfTexts::tr("Albums");
     shelf.type = catalog::ResourceType::Album;
     for (const ReleaseGroup& release : releases) {
         if ((release.kind != catalog::ReleaseKind::None) == singles) {
@@ -43,7 +48,7 @@ namespace {
 {
     catalog::Shelf shelf;
     shelf.id = catalog::artistSectionId(catalog::ArtistSection::SimilarArtists);
-    shelf.title = QStringLiteral("Similar Artists");
+    shelf.title = ShelfTexts::tr("Similar Artists");
     shelf.type = catalog::ResourceType::Artist;
     shelf.items = artists;
     return shelf;

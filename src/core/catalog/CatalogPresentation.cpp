@@ -1,5 +1,6 @@
 #include "core/catalog/CatalogPresentation.h"
 
+#include <QCoreApplication>
 #include <QHash>
 #include <QRegularExpression>
 #include <QLocale>
@@ -9,10 +10,52 @@
 
 namespace lmp::core::catalog {
 
+namespace {
+
+struct CatalogTexts {
+    Q_DECLARE_TR_FUNCTIONS(Catalog)
+};
+
+} // namespace
+
+QString topListTitle(ResourceType type)
+{
+    switch (type) {
+    case ResourceType::Song:
+        return CatalogTexts::tr("Top Songs");
+    case ResourceType::Album:
+        return CatalogTexts::tr("Top Albums");
+    case ResourceType::Playlist:
+        return CatalogTexts::tr("Top Playlists");
+    case ResourceType::Artist:
+        return CatalogTexts::tr("Top Artists");
+    case ResourceType::Unknown:
+        break;
+    }
+    return QStringLiteral("Top ");
+}
+
+QString topListLabel(ResourceType type)
+{
+    switch (type) {
+    case ResourceType::Song:
+        return CatalogTexts::tr("Top songs");
+    case ResourceType::Album:
+        return CatalogTexts::tr("Top albums");
+    case ResourceType::Playlist:
+        return CatalogTexts::tr("Top playlists");
+    case ResourceType::Artist:
+        return CatalogTexts::tr("Top artists");
+    case ResourceType::Unknown:
+        break;
+    }
+    return QStringLiteral("Top ");
+}
+
 QList<ChartSection> buildChartSections(const Discovery& discovery)
 {
-    ChartSection explore{QStringLiteral("explore"), QStringLiteral("Top charts"), {}, false};
-    ChartSection cities{QStringLiteral("cities"), QStringLiteral("Top 25 by city"), {}, false};
+    ChartSection explore{QStringLiteral("explore"), CatalogTexts::tr("Top charts"), {}, false};
+    ChartSection cities{QStringLiteral("cities"), CatalogTexts::tr("Top 25 by city"), {}, false};
     for (const ChartDescriptor& chart : discovery.charts) {
         (chart.ref.kind == ChartKind::City ? cities : explore).charts.append(chart);
     }
@@ -58,34 +101,34 @@ void applyAlbumArtworkToTracks(Detail& detail)
 
 QString shelfPillLabel(const QString& shelfId, ResourceType type)
 {
-    static const QHash<QString, QString> labels{
-        {QStringLiteral("top-songs"), QStringLiteral("Trending")},
-        {QStringLiteral("top-albums"), QStringLiteral("Popular")},
-        {QStringLiteral("top-playlists"), QStringLiteral("Curated")},
-        {QStringLiteral("moods-activities"), QStringLiteral("For the moment")},
-        {QStringLiteral("top-music-videos"), QStringLiteral("Watch")},
-        {QStringLiteral("top-videos"), QStringLiteral("Watch")},
-        {QStringLiteral("latest-release"), QStringLiteral("New")},
-        {QStringLiteral("new-releases"), QStringLiteral("Albums")},
-        {QStringLiteral("new-release-songs"), QStringLiteral("Songs")},
-        {QStringLiteral("biggest-hits"), QStringLiteral("Hits")},
-        {QStringLiteral("albums"), QStringLiteral("Discography")},
-        {QStringLiteral("singles"), QStringLiteral("Releases")},
-        {QStringLiteral("similar-artists"), QStringLiteral("Discover")},
-        {QStringLiteral("popular-artists"), QStringLiteral("Artists")},
+    const QHash<QString, QString> labels{
+        {QStringLiteral("top-songs"), CatalogTexts::tr("Trending")},
+        {QStringLiteral("top-albums"), CatalogTexts::tr("Popular")},
+        {QStringLiteral("top-playlists"), CatalogTexts::tr("Curated")},
+        {QStringLiteral("moods-activities"), CatalogTexts::tr("For the moment")},
+        {QStringLiteral("top-music-videos"), CatalogTexts::tr("Watch")},
+        {QStringLiteral("top-videos"), CatalogTexts::tr("Watch")},
+        {QStringLiteral("latest-release"), CatalogTexts::tr("New")},
+        {QStringLiteral("new-releases"), CatalogTexts::tr("Albums")},
+        {QStringLiteral("new-release-songs"), CatalogTexts::tr("Songs")},
+        {QStringLiteral("biggest-hits"), CatalogTexts::tr("Hits")},
+        {QStringLiteral("albums"), CatalogTexts::tr("Discography")},
+        {QStringLiteral("singles"), CatalogTexts::tr("Releases")},
+        {QStringLiteral("similar-artists"), CatalogTexts::tr("Discover")},
+        {QStringLiteral("popular-artists"), CatalogTexts::tr("Artists")},
     };
     if (const auto found = labels.constFind(shelfId.toLower()); found != labels.constEnd()) {
         return found.value();
     }
     switch (type) {
     case ResourceType::Song:
-        return QStringLiteral("Music");
+        return CatalogTexts::tr("Music");
     case ResourceType::Album:
-        return QStringLiteral("Albums");
+        return CatalogTexts::tr("Albums");
     case ResourceType::Playlist:
-        return QStringLiteral("Collections");
+        return CatalogTexts::tr("Collections");
     case ResourceType::Artist:
-        return QStringLiteral("Artists");
+        return CatalogTexts::tr("Artists");
     case ResourceType::Unknown:
         break;
     }
@@ -102,7 +145,10 @@ QString releaseDateLabel(const QString& releaseDate)
     if (!date.isValid()) {
         return releaseDate.left(4);
     }
-    return QLocale(QLocale::English, QLocale::UnitedKingdom).toString(date, QStringLiteral("d MMM yyyy"));
+    // British English writes the day first, as this form does.
+    const QLocale language;
+    const QLocale names = language.language() == QLocale::English ? QLocale(QLocale::English, QLocale::UnitedKingdom) : language;
+    return names.toString(date, QStringLiteral("d MMM yyyy"));
 }
 
 bool isReleaseList(const QList<CatalogItem>& items)

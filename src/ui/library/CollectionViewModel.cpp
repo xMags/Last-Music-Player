@@ -35,7 +35,7 @@ const QStringList kKinds{QStringLiteral("album"),    QStringLiteral("album-colle
 
 QString countText(int count)
 {
-    return count == 1 ? CollectionViewModel::tr("1 song") : CollectionViewModel::tr("%1 songs").arg(count);
+    return CollectionViewModel::tr("%n song(s)", nullptr, count);
 }
 
 // "48 min" or "1 hr 12 min" (collection-header.ts totalDurationLabel); empty
@@ -572,7 +572,7 @@ void CollectionViewModel::removeSelection()
     }
     const int count = selectedCount();
     if (m_actions.removeAllFromPlaylist(selectedTracks(), m_key)) {
-        emit notice(count == 1 ? tr("Removed 1 song") : tr("Removed %1 songs").arg(count));
+        emit notice(tr("Removed %n song(s)", nullptr, count));
     } else {
         emit notice(tr("The songs could not be removed."));
     }
@@ -595,7 +595,7 @@ void CollectionViewModel::moveSelection(const QString& playlistKey)
     }
     const int count = selectedCount();
     if (m_actions.moveToPlaylist(selectedTracks(), m_key, playlistKey)) {
-        emit notice(count == 1 ? tr("Moved 1 song to %1").arg(target) : tr("Moved %1 songs to %2").arg(count).arg(target));
+        emit notice(tr("Moved %n song(s) to %1", nullptr, count).arg(target));
     } else {
         emit notice(tr("The songs could not be moved."));
     }

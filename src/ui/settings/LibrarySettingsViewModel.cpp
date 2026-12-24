@@ -193,7 +193,7 @@ void LibrarySettingsViewModel::onFinished(core::LibraryScanner::Outcome outcome,
     m_progress = -1;
     switch (outcome) {
     case core::LibraryScanner::Outcome::Completed:
-        setStatus(trackCount == 1 ? tr("1 track in your library") : tr("%1 tracks in your library").arg(trackCount));
+        setStatus(tr("%n track(s) in your library", nullptr, trackCount));
         return;
     case core::LibraryScanner::Outcome::Cancelled:
         setStatus(tr("Scan cancelled"));
