@@ -197,7 +197,7 @@ Item {
                 // Offline: where its songs come from.
                 SettingsSection {
                     width: parent.width
-                    shown: App.source.mode === "LocalOnly"
+                    shown: App.source.libraryOnThisPc
                     title: qsTr("This PC")
 
                     SettingsRow {

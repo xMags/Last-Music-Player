@@ -84,6 +84,9 @@ std::optional<SourceMode> modeFromName(const QString& name)
     if (name == core::mode::AccountModeName) {
         return SourceMode::Account;
     }
+    if (name == core::mode::MelometaModeName) {
+        return SourceMode::Melometa;
+    }
     return std::nullopt;
 }
 
@@ -119,6 +122,7 @@ SourceModeViewModel::SourceModeViewModel(Parts parts, QObject* parent)
     , m_serverChoice(parts.serverChoice)
     , m_links(parts.links)
     , m_library(parts.library)
+    , m_offersMelometa(parts.offersMelometa)
 {
     connect(&m_mode, &core::mode::ModeService::changed, this, &SourceModeViewModel::changed);
     connect(&m_session, &core::account::AccountSessionService::stateChanged, this, &SourceModeViewModel::changed);
@@ -170,7 +174,21 @@ QVariantList SourceModeViewModel::cards() const
     setState(apiKey, current == SourceMode::ApiKey, providerReady, true,
              providerReady ? tr("Provider configured") : tr("No provider configured"), providerReady);
 
-    return {offline, account, apiKey};
+    // Kept while it is in use, so its card is never missing then.
+    if (!m_offersMelometa && current != SourceMode::Melometa) {
+        return {offline, account, apiKey};
+    }
+
+    QVariantMap melometa = card(SourceMode::Melometa, tr("Melometa"),
+                                tr("Search and browse music from around the world. No account needed."),
+                                QStringLiteral("browse"));
+    setState(melometa, current == SourceMode::Melometa, true, true, tr("Ready"), true);
+    return {melometa, offline, account, apiKey};
+}
+
+bool SourceModeViewModel::libraryOnThisPc() const
+{
+    return core::mode::keepsLibraryOnThisPc(m_mode.mode());
 }
 
 bool SourceModeViewModel::apiKeyShown() const

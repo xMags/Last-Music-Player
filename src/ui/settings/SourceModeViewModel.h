@@ -44,9 +44,12 @@ class SourceModeViewModel : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.source")
 
-    // "LocalOnly", "ApiKey" or "Account".
+    // "LocalOnly", "ApiKey", "Account" or "Melometa".
     Q_PROPERTY(QString mode READ mode NOTIFY changed FINAL)
-    // One map per card, in the order Offline, Account, API key: mode, title,
+    // The library is this PC's files and the downloads (Offline, Melometa).
+    Q_PROPERTY(bool libraryOnThisPc READ libraryOnThisPc NOTIFY changed FINAL)
+    // One map per card, in the order Melometa (while it is offered), Offline,
+    // Account, API key: mode, title,
     // description, iconName, selected, enabled, badge ("ACTIVE", "READY" or
     // "SET UP"), status and statusReady (the status dot is green).
     Q_PROPERTY(QVariantList cards READ cards NOTIFY changed FINAL)
@@ -99,12 +102,15 @@ public:
         platform::IExternalLinks& links;
         // Null when the database did not open.
         core::db::LibraryQueries* library = nullptr;
+        // Whether the Melometa card shows while another source is in use.
+        bool offersMelometa = false;
     };
 
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit SourceModeViewModel(Parts parts, QObject* parent = nullptr);
 
     [[nodiscard]] QString mode() const;
+    [[nodiscard]] bool libraryOnThisPc() const;
     [[nodiscard]] QVariantList cards() const;
     [[nodiscard]] bool apiKeyShown() const;
     [[nodiscard]] QString providerBaseUrl() const;
@@ -191,6 +197,7 @@ private:
     core::account::AccountServerChoice& m_serverChoice;
     platform::IExternalLinks& m_links;
     core::db::LibraryQueries* m_library;
+    bool m_offersMelometa;
 
     bool m_connecting = false;
     bool m_signingOut = false;

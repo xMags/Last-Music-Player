@@ -131,7 +131,7 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::EqualizerViewModel* equalizer READ equalizer CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::HistoryImportViewModel* historyImport READ historyImport CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::ShareController* share READ share CONSTANT FINAL)
-    // The current music source: "LocalOnly", "ApiKey" or "Account".
+    // The current music source: "LocalOnly", "ApiKey", "Account" or "Melometa".
     Q_PROPERTY(QString sourceMode READ sourceMode NOTIFY sourceChanged FINAL)
     // What the current source lets the user do (core::mode::Capabilities).
     Q_PROPERTY(lmp::core::mode::Capabilities capabilities READ capabilities NOTIFY sourceChanged FINAL)
