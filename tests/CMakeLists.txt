@@ -758,6 +758,10 @@ lmp_add_test(tst_audio_quality_ui
     SOURCES ui/tst_audio_quality_ui.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_country_picker
+    SOURCES ui/tst_country_picker.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_search_field
     SOURCES ui/tst_search_field.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
