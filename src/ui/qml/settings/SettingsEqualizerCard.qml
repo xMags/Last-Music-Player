@@ -115,13 +115,13 @@ SettingsSection {
                 }
             }
 
-            // Preamp, 64px wide; the slider; the value, 44px; Reset.
+            // Preamp, at least 64px wide; the slider; the value, 44px; Reset.
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 16
 
                 AppText {
-                    Layout.preferredWidth: 64
+                    Layout.preferredWidth: Math.max(64, implicitWidth)
                     text: qsTr("Preamp")
                     font.family: SettingsStyle.family
                     font.pixelSize: 13
