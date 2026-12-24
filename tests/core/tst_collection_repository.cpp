@@ -258,6 +258,20 @@ void CollectionRepositoryTest::albumCollectionMembersAndDelete()
     QCOMPARE(library.number("SELECT COUNT(*) FROM Tracks;"), 2);
     QCOMPARE(library.text("SELECT COUNT(*) FROM Tracks WHERE Title='R3';"), QStringLiteral("0"));
 
+    // A liked song outlives its imported album.
+    Track liked;
+    liked.title = QStringLiteral("Liked");
+    liked.sourceUrl = QStringLiteral("https://music.example.test/liked");
+    liked.sourceKind = QStringLiteral("remote");
+    const auto likedId = tracks.upsertRemoteTrack(liked, liked.sourceUrl);
+    QVERIFY(likedId.isOk());
+    QVERIFY(tracks.setLiked(liked.sourceUrl, true).isOk());
+    const auto likedAlbum = collections.upsertAlbumCollection(imported, QStringLiteral("album|tag-a|liked"));
+    QVERIFY(collections.replaceAlbumCollectionTracks(likedAlbum.value(), {likedId.value()}).isOk());
+    QVERIFY(collections.deleteAlbumCollection(QStringLiteral("album|tag-a|liked")).isOk());
+    QCOMPARE(library.number("SELECT COUNT(*) FROM Tracks WHERE Title='Liked';"), 1);
+    QVERIFY(library.connection().exec("DELETE FROM Tracks WHERE Title='Liked';").isOk());
+
     // Deleting a manual album leaves its songs alone.
     QVERIFY(collections.deleteAlbumCollection(query.groupKey).isOk());
     QCOMPARE(library.number("SELECT COUNT(*) FROM Tracks;"), 2);

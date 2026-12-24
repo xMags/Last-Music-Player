@@ -21,7 +21,7 @@ namespace tx = sql_transaction;
 constexpr QLatin1StringView kManual{"manual"};
 
 constexpr char kDeleteImportedAlbumTracksSql[] =
-    "DELETE FROM Tracks WHERE SourceKind='remote' AND Id IN ("
+    "DELETE FROM Tracks WHERE SourceKind='remote' AND COALESCE(IsLiked,0)=0 AND Id IN ("
     "SELECT at.TrackId FROM AlbumTracks at "
     "WHERE at.AlbumId=?1 AND NOT EXISTS ("
     "SELECT 1 FROM AlbumTracks other WHERE other.TrackId=at.TrackId AND other.AlbumId<>?1) "
@@ -100,6 +100,11 @@ QString CollectionRepository::albumKey(qint64 albumId)
     }
     lookup.value().bindInt64(1, albumId);
     return lookup.value().step().valueOr(false) ? lookup.value().columnText(0) : QString();
+}
+
+bool CollectionRepository::hasAlbumCollection(const QString& albumKey)
+{
+    return lookupId(collection_sql::AlbumIdByKeySql, albumKey) > 0;
 }
 
 Result<qint64> CollectionRepository::createAlbumCollection(const QString& title)
