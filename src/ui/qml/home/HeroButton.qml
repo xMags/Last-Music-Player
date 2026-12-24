@@ -25,8 +25,10 @@ T.Button {
 
     implicitHeight: 40
     implicitWidth: round ? 40 : implicitContentWidth + leftPadding + rightPadding
-    leftPadding: round ? 0 : play ? 16 : 14
-    rightPadding: round ? 0 : play ? 20 : 18
+    readonly property real startPadding: round ? 0 : play ? 16 : 14
+    readonly property real endPadding: round ? 0 : play ? 20 : 18
+    leftPadding: Direction.mirrored ? endPadding : startPadding
+    rightPadding: Direction.mirrored ? startPadding : endPadding
     spacing: 8
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus

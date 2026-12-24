@@ -66,7 +66,8 @@ T.AbstractButton {
             }
 
             Icon {
-                x: parent.width - 90 + 8
+                anchors.right: parent.right
+                anchors.rightMargin: -8
                 y: -8
                 name: "sparkle"
                 size: 90
@@ -82,7 +83,8 @@ T.AbstractButton {
 
     contentItem: Item {
         AppText {
-            x: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             y: 14
             width: parent.width - 28 - 30
             text: card.badge
@@ -93,7 +95,8 @@ T.AbstractButton {
         }
 
         AppText {
-            x: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             width: parent.width - 28
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 14

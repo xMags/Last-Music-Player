@@ -34,7 +34,7 @@ Item {
     Column {
         id: content
 
-        x: page.gutter
+        x: Direction.place(page.gutter, width, page.width)
         width: page.width - (page.gutter + page.rightGutter)
         spacing: 0
 
@@ -69,6 +69,7 @@ Item {
             bottomPadding: 22
 
             Row {
+                anchors.left: parent.left
                 spacing: 7
 
                 Icon {

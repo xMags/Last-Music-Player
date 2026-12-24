@@ -102,6 +102,7 @@ Column {
         Rectangle {
             anchors.fill: parent
             radius: 16
+            rotation: Direction.mirrored ? 180 : 0
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: Qt.alpha(Theme.bg, 0.25) }
@@ -201,7 +202,7 @@ Column {
                         Accessible.name: qsTr("More options for %1").arg(App.home.heroTitle)
                         onClicked: {
                             App.home.prepareHeroMenu()
-                            hero.menuRequested(more, Qt.point(0, more.height + 4))
+                            hero.menuRequested(more, Qt.point(Direction.place(0, 0, more.width), more.height + 4))
                         }
                     }
                 }

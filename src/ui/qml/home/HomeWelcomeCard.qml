@@ -37,6 +37,7 @@ Item {
             anchors.fill: parent
             anchors.margins: 1
             radius: 15
+            rotation: Direction.mirrored ? 180 : 0
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0.4; color: Qt.alpha(Theme.accentColor, 0) }
@@ -48,12 +49,14 @@ Item {
     Column {
         id: copy
 
-        x: 32
+        anchors.left: parent.left
+        anchors.leftMargin: 32
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(520, parent.width - 2 * 32)
         spacing: 10
 
         Row {
+            anchors.left: parent.left
             spacing: 6
 
             Icon {

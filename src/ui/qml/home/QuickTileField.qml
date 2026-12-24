@@ -17,6 +17,11 @@ Item {
 
     // The outer arc runs past the tile, which cuts it (overflow: hidden).
     clip: true
+    // Drawn from the tile's end edge.
+    transform: Scale {
+        origin.x: field.width / 2
+        xScale: Direction.mirrored ? -1 : 1
+    }
 
     // A point of the 200 by 64 box, in this item's coordinates.
     function boxX(x) {

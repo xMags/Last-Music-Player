@@ -26,7 +26,7 @@ T.AbstractButton {
     focusPolicy: Qt.StrongFocus
     Accessible.name: qsTr("Play %1").arg(title)
 
-    Keys.onMenuPressed: tile.menuRequested(Qt.point(24, height / 2))
+    Keys.onMenuPressed: tile.menuRequested(Qt.point(Direction.place(24, 0, width), height / 2))
 
     HoverHandler {
         id: pointer
@@ -65,6 +65,7 @@ T.AbstractButton {
             Rectangle {
                 anchors.fill: parent
                 visible: tile.kind === "system"
+                rotation: Direction.mirrored ? 180 : 0
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: tile.gradientStart }
@@ -76,6 +77,7 @@ T.AbstractButton {
         Rectangle {
             anchors.fill: parent
             radius: 8
+            rotation: Direction.mirrored ? 180 : 0
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: "transparent" }
@@ -105,11 +107,12 @@ T.AbstractButton {
             shadowed: false
             overflows: true
             // The cover grows in its place beside the title.
-            zoomOrigin: Item.Left
+            zoomOrigin: Direction.mirrored ? Item.Right : Item.Left
 
             Item {
                 id: art
 
+                anchors.left: parent.left
                 width: 64
                 height: parent.height
 
@@ -140,8 +143,9 @@ T.AbstractButton {
         }
 
         AppText {
-            x: art.width + 14
-            width: parent.width - x - 14
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            width: parent.width - art.width - 2 * 14
             anchors.verticalCenter: parent.verticalCenter
             text: tile.title
             font: Theme.quickTitle

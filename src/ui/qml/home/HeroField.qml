@@ -39,6 +39,11 @@ Item {
     }
 
     clip: true
+    // The magnet stands at the end of a line, away from the text.
+    transform: Scale {
+        origin.x: field.width / 2
+        xScale: Direction.mirrored ? -1 : 1
+    }
 
     // One breath: up over 3 s and down over 3 s, InOutSine both ways, which
     // over the whole loop is (1 - cos(2 pi phase)) / 2. Each start begins
