@@ -305,7 +305,8 @@ void AccountPlaybackTest::routerSendsSongsByModeAndKind()
     FakeSourceResolver local;
     FakeSourceResolver account;
     FakeSourceResolver provider;
-    lmp::core::PlaybackSourceRouter router(local, account, provider, modes.modes);
+    FakeSourceResolver addons;
+    lmp::core::PlaybackSourceRouter router(local, account, provider, addons, modes.modes);
     QVERIFY(lmp::core::PlaybackSourceRouter::isRemote(remoteSong()));
     Track httpPath;
     httpPath.filePath = QStringLiteral("https://media.example.test/x");
@@ -327,6 +328,15 @@ void AccountPlaybackTest::routerSendsSongsByModeAndKind()
     QCOMPARE(account.refreshCalls, 1);
     QVERIFY(resultOf(router.resolve(file)).isOk());
     QCOMPARE(local.calls, 2);
+
+    // Addons mode finds music; only a playback addon plays it.
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    QVERIFY(!router.canPlay(remoteSong()));
+    QCOMPARE(resultOf(router.resolve(remoteSong())).failure().kind, FailureKind::NotAvailable);
+    modes.modes.setPlaybackAddonReady(true);
+    QVERIFY(router.canPlay(remoteSong()));
+    QVERIFY(resultOf(router.resolve(remoteSong())).isOk());
+    QCOMPARE(addons.calls, 1);
 }
 
 void AccountPlaybackTest::resolveFailuresAreAnnounced()
@@ -491,7 +501,8 @@ void AccountPlaybackTest::aDownloadedFilePlaysFromDisk()
     FakeSourceResolver local;
     FakeSourceResolver account;
     FakeSourceResolver provider;
-    lmp::core::PlaybackSourceRouter router(local, account, provider, modes.modes);
+    FakeSourceResolver addons;
+    lmp::core::PlaybackSourceRouter router(local, account, provider, addons, modes.modes);
     // With no music source at all, the file still plays.
     QVERIFY(resultOf(router.resolve(downloaded)).isOk());
     QCOMPARE(local.calls, 1);
@@ -579,7 +590,8 @@ void AccountPlaybackTest::aDownloadedAccountSongStaysTheAccountSong()
     FakeSourceResolver local;
     FakeSourceResolver account;
     FakeSourceResolver provider;
-    lmp::core::PlaybackSourceRouter router(local, account, provider, modes.modes);
+    FakeSourceResolver addons;
+    lmp::core::PlaybackSourceRouter router(local, account, provider, addons, modes.modes);
     QVERIFY(resultOf(router.resolve(fromOffline)).isOk());
     QCOMPARE(local.calls, 1);
     QCOMPARE(account.calls, 0);

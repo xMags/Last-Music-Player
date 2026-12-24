@@ -61,6 +61,9 @@
 #include "core/playback/ProviderTrackSourceResolver.h"
 #include "core/playback/StreamCache.h"
 #include "core/playback/PlayerAutoplayQueue.h"
+#include "core/addon/AddonClient.h"
+#include "core/addon/AddonList.h"
+#include "core/addon/AddonTrackSourceResolver.h"
 #include "core/playback/PlaybackSourceRouter.h"
 #include "core/playback/PlayerController.h"
 #include "core/presence/PresenceService.h"
@@ -215,6 +218,8 @@ private:
     // After a change of music source: forgets the pages and results of the
     // old one, and takes songs that cannot play any more out of the player.
     void leaveOldSource();
+    // Takes the songs nothing can play now out of the queue, and says so.
+    void removeUnplayableSongs();
     void refreshMixesSoon();
     void runDueViewRefresh();
 
@@ -278,6 +283,10 @@ private:
     core::HttpStreamDownloader m_streamDownloader;
     core::StreamCache m_streamCache;
     core::ProviderTrackSourceResolver m_providerResolver;
+    // Addons mode: the user's playback addons.
+    core::addon::AddonClient m_addonClient;
+    core::addon::AddonList m_addonList;
+    core::addon::AddonTrackSourceResolver m_addonResolver;
     core::PlaybackSourceRouter m_resolver;
     // Offline downloads: their state file, transfers and the rules.
     platform::windows::WindowsPowerStatus m_power;
@@ -288,6 +297,7 @@ private:
     core::PlayerController m_player;
     core::PlaybackStatePersistence m_persistence;
     core::ProviderStreamPrefetcher m_prefetcher;
+    core::addon::AddonSongPreparer m_addonPreparer;
     core::MediaControlsBridge m_mediaBridge;
     // Pictures on disk between runs; before the service that posts to it.
     core::remote::ArtworkDiskCache m_pictureDisk;

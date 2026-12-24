@@ -6,6 +6,7 @@
 
 #include "core/account/AccountSessionService.h"
 #include "core/account/SecretStore.h"
+#include "core/addon/AddonList.h"
 #include "core/db/TrackRepository.h"
 #include "core/library/LibraryScanner.h"
 #include "core/library/UserDataOperationGate.h"
@@ -71,6 +72,9 @@ void UserDataCleanup::clearEverything()
     }
     if (!m_parts.secrets.removeProviderApiKey()) {
         failed.append(tr("the API key"));
+    }
+    if (!m_parts.addons.removeAll()) {
+        failed.append(tr("the addons"));
     }
     if (!m_parts.mode.setMode(mode::SourceMode::LocalOnly)) {
         failed.append(tr("the music source"));

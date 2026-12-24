@@ -53,6 +53,16 @@ qt_add_library(lmp_core STATIC
     account/ScopedCredentialStore.h
     account/SecretStore.cpp
     account/SecretStore.h
+    addon/AddonClient.cpp
+    addon/AddonClient.h
+    addon/AddonContract.cpp
+    addon/AddonContract.h
+    addon/AddonList.cpp
+    addon/AddonList.h
+    addon/AddonSongMatch.cpp
+    addon/AddonSongMatch.h
+    addon/AddonTrackSourceResolver.cpp
+    addon/AddonTrackSourceResolver.h
     account/WelcomeModel.cpp
     account/WelcomeModel.h
     app/AppIdentity.cpp

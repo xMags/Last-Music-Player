@@ -14,16 +14,16 @@ class ModeService;
 
 // Sends each song to the resolver for where it lives. A song from this PC
 // goes to the local resolver. A remote song (kind "remote", or an http(s)
-// path or source address) goes to the account resolver in Account mode and
-// to the provider resolver in API key mode; in LocalOnly mode it cannot play
-// (NotAvailable).
+// path or source address) goes to the account resolver in Account mode, to
+// the provider resolver in API key mode and to the addon resolver in Addons
+// mode with a playback addon; otherwise it cannot play (NotAvailable).
 //
 // GUI thread only.
 class PlaybackSourceRouter final : public TrackSourceResolver {
 public:
     // Every dependency must outlive this object.
     PlaybackSourceRouter(TrackSourceResolver& local, TrackSourceResolver& account, TrackSourceResolver& provider,
-                         const mode::ModeService& mode);
+                         TrackSourceResolver& addons, const mode::ModeService& mode);
 
     // A finished download of a remote song plays before anything is asked
     // of the network, in every mode (the earlier versions' order).
@@ -37,8 +37,9 @@ public:
     [[nodiscard]] static bool playsFromDisk(const Track& track);
 
     // Whether `track` can play with the current source: a song of this PC
-    // or a downloaded one always, a remote song while a remote source
-    // (Account or API key) is chosen. Asks nothing of the network.
+    // or a downloaded one always, a remote song while a source that streams
+    // (Account, API key or a playback addon) is in use. Asks nothing of the
+    // network.
     [[nodiscard]] bool canPlay(const Track& track) const;
     // The file on this PC `track` plays from: its own, or its finished
     // download; empty when it streams (or cannot play).
@@ -48,11 +49,13 @@ public:
     [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override;
 
 private:
+    [[nodiscard]] bool addonPlays() const;
     [[nodiscard]] TrackSourceResolver* remoteResolver(Result<TrackSource>& refusal) const;
 
     TrackSourceResolver& m_local;
     TrackSourceResolver& m_account;
     TrackSourceResolver& m_provider;
+    TrackSourceResolver& m_addons;
     const mode::ModeService& m_mode;
     std::function<QString(const Track&)> m_downloaded;
 };

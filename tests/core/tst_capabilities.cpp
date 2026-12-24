@@ -40,6 +40,7 @@ const std::array kRows{
     Row{"playRadio", &Capabilities::playRadio, {false, true, true}},
     Row{"streamRemoteSongs", &Capabilities::streamRemoteSongs, {false, true, true}},
     Row{"prefetchUpcomingSongs", &Capabilities::prefetchUpcomingSongs, {false, true, false}},
+    Row{"prepareUpcomingSongs", &Capabilities::prepareUpcomingSongs, {false, false, false}},
     Row{"downloadSongs", &Capabilities::downloadSongs, {false, true, true}},
     Row{"castToDevices", &Capabilities::castToDevices, {false, false, true}},
     Row{"openOnlineArtistPages", &Capabilities::openOnlineArtistPages, {false, true, true}},
@@ -138,6 +139,7 @@ private slots:
     void providerPagesFollowItsCapabilities();
     void providerCapabilitiesOnlyCountInApiKeyMode();
     void melometaFindsMusicButPlaysNone();
+    void aPlaybackAddonPlaysWhatMelometaFinds();
 };
 
 void CapabilitiesTest::matrixWithEveryConditionMet_data()
@@ -303,6 +305,22 @@ void CapabilitiesTest::melometaFindsMusicButPlaysNone()
     CapabilityInputs switchedOff = readyInputs(SourceMode::Addons);
     switchedOff.melometaEnabled = false;
     expectOnly(switchedOff, {QStringLiteral("offerPlaybackSource")});
+}
+
+void CapabilitiesTest::aPlaybackAddonPlaysWhatMelometaFinds()
+{
+    CapabilityInputs inputs = readyInputs(SourceMode::Addons);
+    inputs.melometaEnabled = false;
+    inputs.playbackAddonReady = true;
+    expectOnly(inputs, {QStringLiteral("streamRemoteSongs"), QStringLiteral("prepareUpcomingSongs")});
+
+    inputs.connectivity.online = false;
+    expectOnly(inputs, {});
+
+    // It lends nothing to the other sources.
+    CapabilityInputs offline = readyInputs(SourceMode::LocalOnly);
+    offline.playbackAddonReady = true;
+    expectOnly(offline, {});
 }
 
 QTEST_GUILESS_MAIN(CapabilitiesTest)

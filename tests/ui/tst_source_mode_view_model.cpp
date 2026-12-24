@@ -162,7 +162,7 @@ void SourceModeViewModelTest::theCardInUseTurnsOffWhereAddonsAreOffered()
 void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
 {
     start(true);
-    lmp::ui::AddonsViewModel addons(m_fixture->modes);
+    lmp::ui::AddonsViewModel addons(m_fixture->modes, m_fixture->addons);
     QVERIFY(addons.paused());
     QVERIFY(!addons.melometaOn());
     QCOMPARE(addons.pausedText(), QStringLiteral("Paused while Offline is in use"));

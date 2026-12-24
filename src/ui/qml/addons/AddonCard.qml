@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // One addon: its mark, name and what it does, or why it is paused, and its
-// switch. Paused, the card is greyed out.
+// switch, with Move up and Remove for one the user added. Paused, the card is
+// greyed out; it can still be moved and removed.
 Rectangle {
     id: card
 
@@ -13,9 +14,13 @@ Rectangle {
     // Why the addon does nothing now; empty while it can be used.
     property string pausedText: ""
     property bool checked: false
+    property bool removable: false
+    property bool canMoveUp: false
     readonly property bool paused: pausedText !== ""
 
     signal changeRequested(bool value)
+    signal moveUpRequested()
+    signal removeRequested()
 
     implicitHeight: row.implicitHeight + 2 * 18
     radius: 12
@@ -67,6 +72,24 @@ Rectangle {
                 font.pixelSize: 12
                 color: SettingsStyle.description
                 wrapMode: Text.Wrap
+            }
+        }
+
+        RowLayout {
+            visible: card.removable
+            spacing: 4
+
+            IconButton {
+                visible: card.canMoveUp
+                iconName: "arrow-up"
+                Accessible.name: qsTr("Move %1 up").arg(card.title)
+                onClicked: card.moveUpRequested()
+            }
+
+            IconButton {
+                iconName: "trash"
+                Accessible.name: qsTr("Remove %1").arg(card.title)
+                onClicked: card.removeRequested()
             }
         }
 

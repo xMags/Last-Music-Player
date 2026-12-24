@@ -12,6 +12,8 @@
 #include "TempLibrary.h"
 #include "core/account/AccountSessionState.h"
 #include "core/account/SecretStore.h"
+#include "core/addon/AddonClient.h"
+#include "core/addon/AddonList.h"
 #include "core/db/AccountRepository.h"
 #include "core/mode/ModeService.h"
 #include "core/provider/ProviderClient.h"
@@ -31,6 +33,8 @@ public:
         : accounts(library.database())
         , provider(session.transport)
         , modes({session.settings, session.secrets, session.service, provider, accounts, session.gate, addonsOffered})
+        , addonClient(session.transport)
+        , addons({session.settings, session.secrets, addonClient, session.gate})
     {
     }
 
@@ -119,6 +123,8 @@ public:
     core::db::AccountRepository accounts;
     core::provider::ProviderClient provider;
     core::mode::ModeService modes;
+    core::addon::AddonClient addonClient;
+    core::addon::AddonList addons;
 };
 
 } // namespace lmp::test

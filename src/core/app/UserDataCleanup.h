@@ -18,6 +18,10 @@ class AccountSessionService;
 class SecretStore;
 } // namespace lmp::core::account
 
+namespace lmp::core::addon {
+class AddonList;
+}
+
 namespace lmp::core::db {
 class TrackRepository;
 }
@@ -33,8 +37,8 @@ namespace lmp::core {
 // (a second clean-up is refused), the scan and any sign-in stop, the player
 // forgets its song and queue, and once every running data operation has
 // finished (at most 30 seconds; otherwise it stops and changes nothing) it
-// removes the signed-in session and the API key, returns to songs on this PC,
-// deletes the saved playback state, clears the library database, removes the
+// removes the signed-in session, the API key and the addons, returns to songs
+// on this PC, deletes the saved playback state, clears the library database, removes the
 // cover cache and resets every setting. Music files are never touched.
 // Admissions reopen at the end, however it ended.
 //
@@ -62,6 +66,7 @@ public:
         account::SecretStore& secrets;
         account::AccountSessionService& session;
         mode::ModeService& mode;
+        addon::AddonList& addons;
         // The saved playback state file and the cover cache folder.
         QString stateFile;
         QString coverFolder;

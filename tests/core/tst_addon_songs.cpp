@@ -1,0 +1,109 @@
+#include <QTest>
+
+#include "core/addon/AddonContract.h"
+#include "core/addon/AddonSongMatch.h"
+
+using lmp::core::Track;
+using lmp::core::addon::AddonSong;
+
+// What the app sends to and reads from an addon, and which songs it takes.
+class AddonSongsTest : public QObject {
+    Q_OBJECT
+
+private slots:
+    void addressesAreHomeOrSecure_data();
+    void addressesAreHomeOrSecure();
+    void readsAManifest();
+    void readsSongsAndSkipsBrokenOnes();
+    void onlyTheSameRecordingMatches_data();
+    void onlyTheSameRecordingMatches();
+};
+
+void AddonSongsTest::addressesAreHomeOrSecure_data()
+{
+    QTest::addColumn<QString>("typed");
+    QTest::addColumn<QString>("address");
+    QTest::newRow("this PC") << "http://127.0.0.1:4680/" << "http://127.0.0.1:4680";
+    QTest::newRow("no scheme at home") << " 192.168.1.5:4680 " << "http://192.168.1.5:4680";
+    QTest::newRow("no scheme elsewhere") << "addon.example.test" << "https://addon.example.test";
+    QTest::newRow("under a path") << "https://example.test/addon//" << "https://example.test/addon";
+    QTest::newRow("plain http elsewhere") << "http://addon.example.test" << "";
+    QTest::newRow("password") << "https://me:secret@example.test" << "";
+    QTest::newRow("query") << "https://example.test?a=b" << "";
+    QTest::newRow("other scheme") << "ftp://127.0.0.1" << "";
+    QTest::newRow("nothing") << "  / " << "";
+}
+
+void AddonSongsTest::addressesAreHomeOrSecure()
+{
+    QFETCH(const QString, typed);
+    QFETCH(const QString, address);
+    QCOMPARE(lmp::core::addon::addonAddress(typed).value_or(QString()), address);
+}
+
+void AddonSongsTest::readsAManifest()
+{
+    const auto manifest = lmp::core::addon::parseManifest(
+        R"({"name":" Some  addon ","contract":1,"capabilities":["match","prepare","stream"]})");
+    QVERIFY(manifest.has_value());
+    QCOMPARE(manifest->name, QStringLiteral("Some addon"));
+    QCOMPARE(manifest->contract, 1);
+    QVERIFY(manifest->playsSongs);
+
+    QVERIFY(!lmp::core::addon::parseManifest(R"({"contract":1,"capabilities":["match"]})")->playsSongs);
+    QVERIFY(!lmp::core::addon::parseManifest("<html></html>").has_value());
+}
+
+void AddonSongsTest::readsSongsAndSkipsBrokenOnes()
+{
+    const auto songs = lmp::core::addon::parseSongs(
+        R"({"candidates":[{"id":"","title":"No id"},{"id":"a","title":"Song","artist":"Artist","durationMs":1000},7]})");
+    QVERIFY(songs.has_value());
+    QCOMPARE(songs->size(), 1);
+    QCOMPARE(songs->first().durationMs, 1000);
+    QVERIFY(lmp::core::addon::parseSongs(R"({"candidates":[]})")->isEmpty());
+    QVERIFY(!lmp::core::addon::parseSongs("{}").has_value());
+}
+
+void AddonSongsTest::onlyTheSameRecordingMatches_data()
+{
+    QTest::addColumn<QString>("wantedTitle");
+    QTest::addColumn<QString>("title");
+    QTest::addColumn<QString>("artist");
+    QTest::addColumn<int>("seconds");
+    QTest::addColumn<bool>("matches");
+    QTest::newRow("same") << "Blue Sky" << "Blue Sky" << "Example Artist" << 200 << true;
+    QTest::newRow("upload title") << "Blue Sky" << "Example Artist - Blue Sky (Official Video)" << "ExampleArtistVEVO"
+                                  << 204 << true;
+    QTest::newRow("length not known") << "Blue Sky" << "Blue Sky" << "Example Artist" << 0 << true;
+    QTest::newRow("other length") << "Blue Sky" << "Blue Sky" << "Example Artist" << 260 << false;
+    QTest::newRow("other artist") << "Blue Sky" << "Blue Sky" << "Somebody Else" << 200 << false;
+    QTest::newRow("other song") << "Blue Sky" << "Red Sky" << "Example Artist" << 200 << false;
+    QTest::newRow("longer name") << "Blue" << "Blue Sky" << "Example Artist" << 0 << false;
+    QTest::newRow("quoted, with a word more") << "Blue Sky" << "Example Artist 'Blue Sky' Clip" << "A Label" << 203 << true;
+    QTest::newRow("sound track note") << "Blue Sky" << "Blue Sky (From \"Film\") MV" << "Example Artist" << 0 << true;
+    QTest::newRow("credits behind a bar") << "Blue Sky" << "Blue Sky | Some Film | Example Artist" << "A Label" << 0 << true;
+    QTest::newRow("edited") << "Blue Sky" << "Blue Sky (Radio Edit)" << "Example Artist" << 0 << false;
+    QTest::newRow("live") << "Blue Sky" << "Blue Sky (Live)" << "Example Artist" << 200 << false;
+    QTest::newRow("cover") << "Blue Sky" << "Example Artist - Blue Sky (Cover)" << "Somebody Else" << 200 << false;
+    QTest::newRow("live wanted") << "Blue Sky (Live)" << "Blue Sky [Live]" << "Example Artist" << 200 << true;
+    QTest::newRow("studio for live") << "Blue Sky (Live)" << "Blue Sky" << "Example Artist" << 200 << false;
+}
+
+void AddonSongsTest::onlyTheSameRecordingMatches()
+{
+    QFETCH(const QString, wantedTitle);
+    QFETCH(const QString, title);
+    QFETCH(const QString, artist);
+    QFETCH(const int, seconds);
+    QFETCH(const bool, matches);
+    Track wanted;
+    wanted.title = wantedTitle;
+    wanted.artist = QStringLiteral("Example Artist");
+    wanted.durationSeconds = 200;
+    const AddonSong song{QStringLiteral("id"), title, artist, seconds * 1000};
+    QCOMPARE(!lmp::core::addon::matchingSongs(wanted, {song}).isEmpty(), matches);
+}
+
+QTEST_GUILESS_MAIN(AddonSongsTest)
+#include "tst_addon_songs.moc"

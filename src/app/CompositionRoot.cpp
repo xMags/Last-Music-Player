@@ -199,7 +199,10 @@ CompositionRoot::CompositionRoot()
                          .now = {}})
     , m_streamCache(m_paths.streamCacheFolder(), m_userDataGate, m_streamDownloader)
     , m_providerResolver({.remote = m_remote, .mode = m_mode, .cache = m_streamCache, .tracks = m_tracks})
-    , m_resolver(m_localResolver, m_accountResolver, m_providerResolver, m_mode)
+    , m_addonClient(m_http)
+    , m_addonList({.settings = m_settings, .secrets = m_secrets, .client = m_addonClient, .gate = m_userDataGate})
+    , m_addonResolver({.addons = m_addonList, .client = m_addonClient, .mode = m_mode, .tracks = m_tracks})
+    , m_resolver(m_localResolver, m_accountResolver, m_providerResolver, m_addonResolver, m_mode)
     , m_downloads({.settings = m_settings,
                    .gate = m_userDataGate,
                    .fetcher = m_downloadFetcher,
@@ -240,6 +243,7 @@ CompositionRoot::CompositionRoot()
                      .clock = m_clock},
                     m_paths)
     , m_prefetcher({.player = m_player, .remote = m_remote, .mode = m_mode, .cache = m_streamCache})
+    , m_addonPreparer(m_player, m_mode, m_addonResolver)
     , m_mediaBridge({.player = m_player, .controls = m_mediaControls, .settings = m_settings, .clock = m_clock})
     , m_pictureDisk(m_paths.pictureCacheFolder())
     , m_artwork({.client = m_accountClient,
@@ -349,7 +353,7 @@ CompositionRoot::CompositionRoot()
                 .serverChoice = m_accountServerChoice,
                 .links = m_externalLinks,
                 .library = m_databaseOpen ? &m_library : nullptr})
-    , m_addons(m_mode)
+    , m_addons(m_mode, m_addonList)
     , m_firstRun({.settings = m_settings,
                   .mode = m_mode,
                   .navigator = m_navigator})
@@ -671,6 +675,7 @@ CompositionRoot::CompositionRoot()
                  .secrets = m_secrets,
                  .session = m_session,
                  .mode = m_mode,
+                 .addons = m_addonList,
                  .stateFile = m_paths.stateFile(),
                  .coverFolder = m_paths.thumbsFolder(),
                  .pictureFolder = m_paths.pictureCacheFolder()})
@@ -1088,6 +1093,17 @@ CompositionRoot::CompositionRoot()
     // leaves the sidebar then.
     m_sidebar.setShowsOffline(!core::mode::keepsLibraryOnThisPc(m_mode.mode()));
     m_sidebar.setShowsAddons(m_mode.addonsOffered());
+    const auto followPlaybackAddons = [this]() {
+        const bool couldPlay = m_mode.playbackAddonReady();
+        m_mode.setPlaybackAddonReady(m_addonList.canPlay());
+        if (couldPlay && !m_mode.playbackAddonReady() && m_mode.mode() == core::mode::SourceMode::Addons) {
+            removeUnplayableSongs();
+        }
+    };
+    followPlaybackAddons();
+    QObject::connect(&m_addonList, &core::addon::AddonList::changed, &m_addonList, followPlaybackAddons);
+    QObject::connect(&m_addons, &ui::AddonsViewModel::removeFailed, &m_toasts,
+                     [this](const QString& message) { (void)m_toasts.show(message, true); });
     if (m_mode.capabilities().discoverMusic) {
         m_melometa.songList().warmUp();
     }
@@ -1357,6 +1373,11 @@ void CompositionRoot::leaveOldSource()
     // Pages behind the current one, and search results, showed the old source.
     m_navigator.startOver();
     m_search.reloadForSource();
+    removeUnplayableSongs();
+}
+
+void CompositionRoot::removeUnplayableSongs()
+{
     // Songs only the old source could play would fail when reached. Remote
     // sources play each other's songs from their links, so only a switch to
     // this PC's files leaves any behind.

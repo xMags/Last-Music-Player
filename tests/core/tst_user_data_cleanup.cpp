@@ -94,6 +94,7 @@ std::unique_ptr<UserDataCleanup> UserDataCleanupTest::makeCleanup(std::chrono::m
                                                                     .secrets = m_modes->session.secrets,
                                                                     .session = m_modes->session.service,
                                                                     .mode = m_modes->modes,
+                                                                    .addons = m_modes->addons,
                                                                     .stateFile = m_stateFile,
                                                                     .coverFolder = m_covers,
                                                                     .idleTimeout = timeout});

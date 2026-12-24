@@ -1,0 +1,195 @@
+#include "core/addon/AddonTrackSourceResolver.h"
+
+#include "core/addon/AddonList.h"
+#include "core/addon/AddonSongMatch.h"
+#include "core/db/TrackRepository.h"
+#include "core/mode/ModeService.h"
+#include "core/model/CatalogSourceKey.h"
+#include "core/playback/PlayerController.h"
+
+#include <QPromise>
+#include <QStringList>
+
+#include <algorithm>
+#include <utility>
+
+namespace lmp::core::addon {
+
+namespace {
+
+// Songs remembered at most; a forgotten one is only searched for again.
+constexpr qsizetype kMaxRemembered = 1000;
+
+} // namespace
+
+// One song being looked for, passed along from answer to answer.
+struct AddonTrackSourceResolver::Search {
+    Track track;
+    QString key;
+    Purpose purpose = Purpose::Play;
+    mode::RemoteScope scope;
+    // Addons not asked yet, and the one being tried with its songs.
+    QList<AddonConnection> waiting;
+    AddonConnection addon;
+    QStringList songIds;
+    Failure failure = Failure::of(FailureKind::NotFound, QStringLiteral("no addon has the song"));
+    QPromise<Result<TrackSource>> answer;
+};
+
+AddonTrackSourceResolver::AddonTrackSourceResolver(Dependencies dependencies)
+    : m_deps(dependencies)
+{
+}
+
+AddonTrackSourceResolver::~AddonTrackSourceResolver() = default;
+
+QFuture<Result<TrackSource>> AddonTrackSourceResolver::resolve(const Track& track)
+{
+    return startSearch(track, Purpose::Play);
+}
+
+QFuture<Result<TrackSource>> AddonTrackSourceResolver::refresh(const Track& track)
+{
+    m_found.remove(catalogSourceKey(track));
+    return startSearch(track, Purpose::Play);
+}
+
+void AddonTrackSourceResolver::prepare(const Track& track)
+{
+    const QString key = catalogSourceKey(track);
+    if (key.isEmpty() || m_prepared.contains(key)) {
+        return;
+    }
+    if (m_prepared.size() >= kMaxRemembered) {
+        m_prepared.clear();
+    }
+    m_prepared.insert(key);
+    startSearch(track, Purpose::Prepare).then(&m_context, [this, key](const Result<TrackSource>& prepared) {
+        if (!prepared) {
+            m_prepared.remove(key);
+        }
+    });
+}
+
+QFuture<Result<TrackSource>> AddonTrackSourceResolver::startSearch(const Track& track, Purpose purpose)
+{
+    const auto search = std::make_shared<Search>();
+    search->track = track;
+    search->key = catalogSourceKey(track);
+    search->purpose = purpose;
+    search->scope = m_deps.mode.captureScope();
+    search->waiting = m_deps.addons.connections();
+    search->answer.start();
+    if (search->waiting.isEmpty()) {
+        search->failure = Failure::of(FailureKind::NotAvailable, QStringLiteral("no playback addon"));
+    }
+    startWithRemembered(*search);
+    tryNextSong(search);
+    return search->answer.future();
+}
+
+void AddonTrackSourceResolver::startWithRemembered(Search& search) const
+{
+    const auto found = m_found.constFind(search.key);
+    if (found == m_found.constEnd()) {
+        return;
+    }
+    const auto addon =
+        std::find_if(search.waiting.cbegin(), search.waiting.cend(),
+                     [&found](const AddonConnection& connection) { return connection.addonId == found->addonId; });
+    if (addon != search.waiting.cend()) {
+        search.addon = *addon;
+        search.songIds = {found->songId};
+    }
+}
+
+void AddonTrackSourceResolver::askNextAddon(const std::shared_ptr<Search>& search)
+{
+    if (search->waiting.isEmpty()) {
+        search->answer.addResult(search->failure);
+        search->answer.finish();
+        return;
+    }
+    search->addon = search->waiting.takeFirst();
+    m_deps.client.findSongs(search->addon, search->track)
+        .then(&m_context, [this, search](const Result<QList<AddonSong>>& songs) {
+            if (!songs) {
+                search->failure = songs.failure();
+                askNextAddon(search);
+                return;
+            }
+            for (const AddonSong& song : matchingSongs(search->track, songs.value()).mid(0, MaxSongsPerAddon)) {
+                search->songIds.append(song.id);
+            }
+            tryNextSong(search);
+        });
+}
+
+void AddonTrackSourceResolver::tryNextSong(const std::shared_ptr<Search>& search)
+{
+    if (!m_deps.mode.isCurrent(search->scope)) {
+        search->answer.addResult(Failure::of(FailureKind::Cancelled, QStringLiteral("the music source changed")));
+        search->answer.finish();
+        return;
+    }
+    if (search->songIds.isEmpty()) {
+        askNextAddon(search);
+        return;
+    }
+    const QString songId = search->songIds.takeFirst();
+    QFuture<Result<void>> tried = search->purpose == Purpose::Play
+        ? m_deps.client.checkStream(search->addon, songId)
+        : m_deps.client.prepare(search->addon, songId);
+    tried.then(&m_context, [this, search, songId](const Result<void>& works) {
+        if (works) {
+            finish(*search, songId);
+            return;
+        }
+        search->failure = works.failure();
+        tryNextSong(search);
+    });
+}
+
+void AddonTrackSourceResolver::finish(Search& search, const QString& songId)
+{
+    if (m_found.size() >= kMaxRemembered) {
+        m_found.clear();
+    }
+    if (!search.key.isEmpty()) {
+        m_found.insert(search.key, {search.addon.addonId, songId});
+    }
+    if (search.purpose == Purpose::Play && !search.key.isEmpty()) {
+        // Without its row the song still plays, only uncounted.
+        [[maybe_unused]] const Result<qint64> kept = m_deps.tracks.upsertRemoteTrack(search.track, search.key);
+    }
+    search.answer.addResult(TrackSource(AddonClient::streamUrl(search.addon, songId)));
+    search.answer.finish();
+}
+
+AddonSongPreparer::AddonSongPreparer(PlayerController& player, const mode::ModeService& mode,
+                                     AddonTrackSourceResolver& resolver, QObject* parent)
+    : QObject(parent)
+    , m_player(player)
+    , m_mode(mode)
+    , m_resolver(resolver)
+{
+    // Once the song plays, so its own search is not slowed down.
+    connect(&m_player, &PlayerController::stateChanged, this, &AddonSongPreparer::prepareUpcoming);
+    connect(&m_player, &PlayerController::queueChanged, this, &AddonSongPreparer::prepareUpcoming);
+}
+
+void AddonSongPreparer::prepareUpcoming()
+{
+    if (!m_mode.capabilities().prepareUpcomingSongs || m_player.state() != PlayerController::State::Playing) {
+        return;
+    }
+    const QList<QueueEntry> upcoming = m_player.visibleQueue();
+    for (qsizetype index = 0; index < upcoming.size() && index < Lookahead; ++index) {
+        const Track& track = upcoming.at(index).track;
+        if (track.isRemote() && !track.offline) {
+            m_resolver.prepare(track);
+        }
+    }
+}
+
+} // namespace lmp::core::addon

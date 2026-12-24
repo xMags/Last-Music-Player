@@ -1,0 +1,54 @@
+#pragma once
+
+#include <QByteArray>
+#include <QList>
+#include <QString>
+#include <QtGlobal>
+
+#include <optional>
+
+namespace lmp::core {
+struct Track;
+}
+
+// What playback addons and the app say to each other
+// (docs/PLAYBACK_ADDONS.md).
+namespace lmp::core::addon {
+
+// The only version of the contract this app speaks.
+inline constexpr int ContractVersion = 1;
+
+struct AddonManifest {
+    QString name;
+    int contract = 0;
+    // The addon finds songs and streams them.
+    bool playsSongs = false;
+};
+
+// A song an addon offers for the one asked for. Only a guess: the app
+// decides (matchingSongs).
+struct AddonSong {
+    QString id;
+    QString title;
+    QString artist;
+    // 0 when not known.
+    qint64 durationMs = 0;
+};
+
+// The address requests are built from, out of what the user typed: without
+// trailing slashes, and with http:// for a home network or https:// for
+// anywhere else when no scheme was typed. Nothing when it is not an address,
+// carries a name, password, query or fragment, or is plain http to a host
+// outside the home network, where the key could be read on the way.
+[[nodiscard]] std::optional<QString> addonAddress(const QString& typed);
+
+// Nothing when the answer is not a manifest.
+[[nodiscard]] std::optional<AddonManifest> parseManifest(const QByteArray& body);
+
+// The body that asks for `track`.
+[[nodiscard]] QByteArray matchRequest(const Track& track);
+// The songs in a match answer, in the addon's order; nothing when it is not
+// one.
+[[nodiscard]] std::optional<QList<AddonSong>> parseSongs(const QByteArray& body);
+
+} // namespace lmp::core::addon

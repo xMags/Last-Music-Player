@@ -1,0 +1,238 @@
+#include <QTest>
+
+#include <memory>
+
+#include "ModeServiceFixture.h"
+#include "core/addon/AddonTrackSourceResolver.h"
+#include "core/db/TrackRepository.h"
+
+using lmp::core::FailureKind;
+using lmp::core::Result;
+using lmp::core::Track;
+using lmp::core::TrackSource;
+using lmp::core::addon::AddOutcome;
+using lmp::core::mode::SourceMode;
+using lmp::test::FakeHttpTransport;
+using lmp::test::ModeServiceFixture;
+
+namespace {
+
+const QString kManifest = QStringLiteral("/manifest");
+const QString kMatch = QStringLiteral("/v1/match");
+const QString kFirst = QStringLiteral("http://127.0.0.1:4680");
+const QString kSecond = QStringLiteral("https://second.example.test");
+
+Track song()
+{
+    Track track;
+    track.title = QStringLiteral("Blue Sky");
+    track.artist = QStringLiteral("Example Artist");
+    track.sourceKind = QStringLiteral("remote");
+    track.origin = QStringLiteral("melometa");
+    track.sourceUrl = QStringLiteral("https://example.test/recording/1");
+    return track;
+}
+
+FakeHttpTransport::Outcome offers(const QByteArray& id)
+{
+    return FakeHttpTransport::ok(R"({"candidates":[{"id":")" + id + R"(","title":"Blue Sky","artist":"Example Artist"}]})");
+}
+
+} // namespace
+
+// The list of playback addons, and playing songs through them.
+class AddonPlaybackTest : public QObject {
+    Q_OBJECT
+
+private slots:
+    void init();
+    void keepsAnAddonWithItsKeyOutsideTheSettings();
+    void refusesWhatIsNotAWorkingAddon();
+    void addingAnAddressAgainReplacesItsKey();
+    void playsTheMatchingSongAndRemembersIt();
+    void asksTheNextAddonWhenOneFails();
+    void refreshSearchesAgain();
+    void withoutAnAddonNothingPlays();
+    void preparesASongOnce();
+
+private:
+    [[nodiscard]] AddOutcome add(const QString& address, const QString& key = QStringLiteral("key a"));
+    [[nodiscard]] Result<TrackSource> resolve() { return finished(m_resolver->resolve(song())); }
+    [[nodiscard]] static Result<TrackSource> finished(QFuture<Result<TrackSource>> future)
+    {
+        return ModeServiceFixture::outcomeOf(std::move(future))
+            .value_or(lmp::core::Failure::of(FailureKind::Unknown, QStringLiteral("never finished")));
+    }
+    [[nodiscard]] FakeHttpTransport& transport() { return m_modes->session.transport; }
+
+    std::unique_ptr<ModeServiceFixture> m_modes;
+    std::unique_ptr<lmp::core::db::TrackRepository> m_tracks;
+    std::unique_ptr<lmp::core::addon::AddonTrackSourceResolver> m_resolver;
+};
+
+void AddonPlaybackTest::init()
+{
+    m_resolver.reset();
+    m_tracks.reset();
+    m_modes = std::make_unique<ModeServiceFixture>(true);
+    (void)m_modes->modes.start();
+    QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
+    m_tracks = std::make_unique<lmp::core::db::TrackRepository>(m_modes->library.database());
+    m_resolver = std::make_unique<lmp::core::addon::AddonTrackSourceResolver>(
+        lmp::core::addon::AddonTrackSourceResolver::Dependencies{
+            m_modes->addons, m_modes->addonClient, m_modes->modes, *m_tracks});
+}
+
+AddOutcome AddonPlaybackTest::add(const QString& address, const QString& key)
+{
+    transport().script(kManifest, FakeHttpTransport::ok(
+        R"({"name":"Example addon","contract":1,"capabilities":["match","stream"]})"));
+    // A search without a title is refused, with a key that is accepted.
+    transport().script(kMatch, FakeHttpTransport::failed(FailureKind::InvalidResponse, 400));
+    return ModeServiceFixture::outcomeOf(m_modes->addons.add(address, key)).value_or(AddOutcome::Busy);
+}
+
+void AddonPlaybackTest::keepsAnAddonWithItsKeyOutsideTheSettings()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    QVERIFY(m_modes->addons.canPlay());
+    QVERIFY(transport().requests.first().header("Authorization").isEmpty());
+    const QString stored = m_modes->session.settings.string(lmp::core::settings::keys::PlaybackAddons);
+    QVERIFY(stored.contains(kFirst));
+    QVERIFY(!stored.contains(QStringLiteral("key a")));
+
+    // Another start reads the same list.
+    const lmp::core::addon::AddonList again({m_modes->session.settings, m_modes->session.secrets,
+                                             m_modes->addonClient, m_modes->session.gate});
+    QCOMPARE(again.addons(), m_modes->addons.addons());
+    QCOMPARE(again.connections().first().key, QStringLiteral("key a"));
+
+    m_modes->addons.setEnabled(again.addons().first().id, false);
+    QVERIFY(!m_modes->addons.canPlay());
+    QVERIFY(m_modes->addons.connections().isEmpty());
+
+    QVERIFY(m_modes->addons.removeAll());
+    QVERIFY(m_modes->addons.addons().isEmpty());
+    QVERIFY(m_modes->session.credentials.values.isEmpty());
+}
+
+void AddonPlaybackTest::refusesWhatIsNotAWorkingAddon()
+{
+    const auto outcome = [this](const QString& address, const QString& key) {
+        return ModeServiceFixture::outcomeOf(m_modes->addons.add(address, key)).value_or(AddOutcome::Busy);
+    };
+    const QString key = QStringLiteral("key");
+    QCOMPARE(outcome(QStringLiteral("http://far.example.test"), key), AddOutcome::InvalidAddress);
+    QCOMPARE(outcome(kFirst, QStringLiteral(" ")), AddOutcome::MissingKey);
+    QVERIFY(transport().requests.isEmpty());
+
+    transport().script(kManifest, FakeHttpTransport::failed(FailureKind::Network));
+    QCOMPARE(outcome(kFirst, key), AddOutcome::Unreachable);
+    transport().script(kManifest, FakeHttpTransport::ok("<html></html>"));
+    QCOMPARE(outcome(kFirst, key), AddOutcome::NotAnAddon);
+    transport().script(kManifest, FakeHttpTransport::ok(R"({"contract":2,"capabilities":["match","stream"]})"));
+    QCOMPARE(outcome(kFirst, key), AddOutcome::Unsupported);
+    transport().script(kManifest, FakeHttpTransport::ok(R"({"contract":1,"capabilities":["match","stream"]})"));
+    transport().script(kMatch, FakeHttpTransport::failed(FailureKind::Unauthorized, 401));
+    QCOMPARE(outcome(kFirst, key), AddOutcome::WrongKey);
+    QVERIFY(m_modes->addons.addons().isEmpty());
+    QVERIFY(m_modes->session.credentials.values.isEmpty());
+}
+
+void AddonPlaybackTest::addingAnAddressAgainReplacesItsKey()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    QCOMPARE(add(kSecond), AddOutcome::Added);
+    QCOMPARE(add(kFirst + QLatin1Char('/'), QStringLiteral("new key")), AddOutcome::Added);
+    QCOMPARE(m_modes->addons.connections().size(), 2);
+    QCOMPARE(m_modes->addons.connections().first().key, QStringLiteral("new key"));
+
+    m_modes->addons.moveUp(m_modes->addons.addons().last().id);
+    QCOMPARE(m_modes->addons.connections().first().baseUrl, kSecond);
+}
+
+void AddonPlaybackTest::playsTheMatchingSongAndRemembersIt()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    transport().requests.clear();
+    transport().script(kMatch, offers("a/1"));
+    transport().script(QStringLiteral("/v1/stream/a/1"), FakeHttpTransport::ok({}));
+    const Result<TrackSource> source = resolve();
+    QVERIFY(source.isOk());
+    QCOMPARE(source.value().url.toString(QUrl::FullyEncoded),
+             QStringLiteral("http://127.0.0.1:4680/v1/stream/a%2F1?access_token=key%20a"));
+    QVERIFY(transport().requests.last().headersOnly);
+
+    // The second time nothing is searched for.
+    transport().script(QStringLiteral("/v1/stream/a/1"), FakeHttpTransport::ok({}));
+    QVERIFY(resolve().isOk());
+    QCOMPARE(transport().requestCount(kMatch), 1);
+}
+
+void AddonPlaybackTest::asksTheNextAddonWhenOneFails()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    QCOMPARE(add(kSecond), AddOutcome::Added);
+    transport().script(kMatch, offers("broken"));
+    transport().script(QStringLiteral("/v1/stream/broken"), FakeHttpTransport::failed(FailureKind::Server, 502));
+    transport().script(kMatch, offers("works"));
+    transport().script(QStringLiteral("/v1/stream/works"), FakeHttpTransport::ok({}));
+    const Result<TrackSource> source = resolve();
+    QVERIFY(source.isOk());
+    QCOMPARE(source.value().url.host(), QUrl(kSecond).host());
+
+    // Neither has another song.
+    Track other = song();
+    other.title = QStringLiteral("Red Sky");
+    other.sourceUrl += QStringLiteral("2");
+    transport().script(kMatch, offers("a"));
+    transport().script(kMatch, offers("b"));
+    QCOMPARE(finished(m_resolver->resolve(other)).failure().kind, FailureKind::NotFound);
+}
+
+void AddonPlaybackTest::refreshSearchesAgain()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    for (const QByteArray& id : {QByteArrayLiteral("a"), QByteArrayLiteral("b")}) {
+        transport().script(kMatch, offers(id));
+        transport().script(QStringLiteral("/v1/stream/") + QString::fromLatin1(id), FakeHttpTransport::ok({}));
+    }
+    QVERIFY(resolve().isOk());
+    const Result<TrackSource> source = finished(m_resolver->refresh(song()));
+    QVERIFY(source.isOk());
+    QCOMPARE(source.value().url.path(), QStringLiteral("/v1/stream/b"));
+}
+
+void AddonPlaybackTest::withoutAnAddonNothingPlays()
+{
+    QCOMPARE(resolve().failure().kind, FailureKind::NotAvailable);
+
+    // An answer for a source that is no longer in use is dropped.
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    QFuture<Result<TrackSource>> pending = m_resolver->resolve(song());
+    QVERIFY(m_modes->modes.setMode(SourceMode::LocalOnly));
+    QVERIFY(transport().answer(kMatch, offers("a")));
+    QCOMPARE(finished(pending).failure().kind, FailureKind::Cancelled);
+}
+
+void AddonPlaybackTest::preparesASongOnce()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    const QString path = QStringLiteral("/v1/prepare/a");
+    transport().script(kMatch, offers("a"));
+    transport().script(path, FakeHttpTransport::ok({}, 202));
+    m_resolver->prepare(song());
+    QTRY_COMPARE(transport().requestCount(path), 1);
+    m_resolver->prepare(song());
+    QCoreApplication::processEvents();
+    QCOMPARE(transport().requestCount(path), 1);
+
+    // Playing it then needs no search.
+    const int searches = transport().requestCount(kMatch);
+    transport().script(QStringLiteral("/v1/stream/a"), FakeHttpTransport::ok({}));
+    QVERIFY(resolve().isOk());
+    QCOMPARE(transport().requestCount(kMatch), searches);
+}
+
+QTEST_GUILESS_MAIN(AddonPlaybackTest)
+#include "tst_addon_playback.moc"

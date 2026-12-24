@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
@@ -14,11 +15,12 @@ T.Popup {
     property string description: ""
     property string confirmLabel: qsTr("OK")
     property string cancelLabel: qsTr("Cancel")
-    // A second answer beside the confirm button; none when empty.
-    property string alternativeLabel: ""
+    // More than one answer: a button for each, the first the main one, in
+    // place of the confirm button.
+    property list<string> choices: []
 
     signal confirmed()
-    signal alternativeChosen()
+    signal choiceMade(int index)
 
     parent: T.Overlay.overlay
     anchors.centerIn: parent
@@ -33,7 +35,10 @@ T.Popup {
     focus: true
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
 
-    onOpened: confirmButton.forceActiveFocus(Qt.TabFocusReason)
+    onOpened: {
+        const main = choices.length > 0 ? choiceButtons.itemAt(0) : confirmButton
+        main.forceActiveFocus(Qt.TabFocusReason)
+    }
 
     T.Overlay.modal: Rectangle {
         color: Theme.scrim
@@ -108,8 +113,34 @@ T.Popup {
                 wrapMode: Text.Wrap
             }
 
-            RowLayout {
+            ColumnLayout {
+                Layout.fillWidth: true
                 Layout.topMargin: 20
+                visible: dialog.choices.length > 0
+                spacing: 8
+
+                Repeater {
+                    id: choiceButtons
+
+                    model: dialog.choices
+
+                    AppButton {
+                        required property int index
+                        required property string modelData
+
+                        Layout.fillWidth: true
+                        variant: index === 0 ? AppButton.Accent : AppButton.Standard
+                        text: modelData
+                        onClicked: {
+                            dialog.close()
+                            dialog.choiceMade(index)
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.topMargin: dialog.choices.length > 0 ? 14 : 20
                 Layout.alignment: Qt.AlignRight
                 spacing: 10
 
@@ -120,19 +151,10 @@ T.Popup {
                 }
 
                 AppButton {
-                    Layout.minimumWidth: 86
-                    visible: dialog.alternativeLabel !== ""
-                    text: dialog.alternativeLabel
-                    onClicked: {
-                        dialog.close()
-                        dialog.alternativeChosen()
-                    }
-                }
-
-                AppButton {
                     id: confirmButton
 
                     Layout.minimumWidth: 86
+                    visible: dialog.choices.length === 0
                     variant: AppButton.Accent
                     text: dialog.confirmLabel
                     onClicked: {

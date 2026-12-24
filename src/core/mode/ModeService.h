@@ -132,6 +132,10 @@ public:
     [[nodiscard]] bool melometaEnabled() const;
     void setMelometaEnabled(bool enabled);
 
+    // Whether the user has a playback addon switched on.
+    [[nodiscard]] bool playbackAddonReady() const { return m_playbackAddonReady; }
+    void setPlaybackAddonReady(bool ready);
+
     // The saved base address, as the user typed it; empty when none.
     [[nodiscard]] QString providerBaseUrl() const;
     [[nodiscard]] QStringList providerCapabilities() const { return m_providerCapabilities; }
@@ -196,6 +200,7 @@ private:
 
     SourceMode m_mode = SourceMode::LocalOnly;
     bool m_providerConfigured = false;
+    bool m_playbackAddonReady = false;
     QStringList m_providerCapabilities;
     std::optional<QStringList> m_accountServerFeatures;
     Connectivity m_connectivity;
