@@ -159,6 +159,8 @@ qt_add_library(lmp_core STATIC
     catalog/CollectionSourceKey.h
     catalog/ContentLanguageController.cpp
     catalog/ContentLanguageController.h
+    catalog/CountryNames.cpp
+    catalog/CountryNames.h
     catalog/ContentLanguages.cpp
     catalog/ContentLanguages.h
     catalog/MusicGenres.cpp
