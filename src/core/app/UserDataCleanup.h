@@ -5,6 +5,7 @@
 #include <QTimer>
 
 #include <chrono>
+#include <functional>
 
 namespace lmp::core {
 class LibraryScanner;
@@ -39,7 +40,7 @@ namespace lmp::core {
 // finished (at most 30 seconds; otherwise it stops and changes nothing) it
 // removes the signed-in session, the API key and the addons, returns to songs
 // on this PC, deletes the saved playback state, clears the library database, removes the
-// cover cache and resets every setting. Music files are never touched.
+// cover cache and Melometa's lists and resets every setting. Music files are never touched.
 // Admissions reopen at the end, however it ended.
 //
 // GUI thread only.
@@ -72,6 +73,8 @@ public:
         QString coverFolder;
         // Pictures kept from the network (covers, artist photos); may be empty.
         QString pictureFolder;
+        // Deletes Melometa's lists, false when some are left; may be empty.
+        std::function<bool()> removeLists = {};
         // How long running operations may take to finish (the current app's 30 seconds).
         std::chrono::milliseconds idleTimeout{std::chrono::seconds(30)};
     };

@@ -42,7 +42,8 @@ bool AppDataReset::eraseLocalData()
     // The player keeps its own copy of autoplay.
     m_deps.player.setAutoplay(m_deps.settings.boolean(settings::keys::Autoplay, true));
     m_deps.artwork.clear();
-    return m_deps.streamCache.clear();
+    const bool listsRemoved = m_deps.removeLists();
+    return m_deps.streamCache.clear() && listsRemoved;
 }
 
 } // namespace lmp::core

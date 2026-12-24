@@ -43,6 +43,9 @@ public:
     // nothing, unless the service did not answer.
     void find(const QStringList& artists);
     void clear();
+    // The song list was replaced: the next find() looks again, also for the
+    // same favourites. What is shown stays until then.
+    void lookAgain();
 
     // Empty while there are none.
     [[nodiscard]] const catalog::Shelf& shelf() const { return m_shelf; }

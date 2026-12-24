@@ -287,7 +287,8 @@ CompositionRoot::CompositionRoot()
                        .mode = m_mode,
                        .followed = m_followedArtists,
                        .gate = m_userDataGate})
-    , m_homeCountry(m_settings, m_http)
+    , m_listsAddress(core::melometa::listsAddress())
+    , m_homeCountry(m_settings, m_http, m_listsAddress)
     , m_melometa({.transport = m_http,
                   .clock = m_clock,
                   .userAgent = publicUserAgent(),
@@ -296,6 +297,18 @@ CompositionRoot::CompositionRoot()
                   .homeCountry = [this]() { return m_homeCountry.wanted(); },
                   .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/melometa"),
                   .languages = core::melometa::wikipediaLanguages(QLocale::system().name())})
+    , m_listsDownload({.transport = m_http,
+                       .clock = m_clock,
+                       .gate = m_userDataGate,
+                       .userAgent = publicUserAgent(),
+                       .address = m_listsAddress,
+                       .paths = {.songList = m_paths.songListFile(),
+                                 .dailyLists = m_paths.dailyListsFile(),
+                                 .record = m_paths.listsRecordFile()},
+                       .allowed = [this]() { return m_mode.capabilities().discoverMusic; },
+                       .online = [this]() { return m_network.online(); },
+                       .metered = [this]() { return m_network.metered(); },
+                       .homeCountry = [this]() { return m_homeCountry.wanted(); }})
     , m_foundDetails(m_database)
     , m_missingDetails({.details = m_foundDetails,
                         .covers = m_artworkCache,
@@ -664,7 +677,8 @@ CompositionRoot::CompositionRoot()
                     .actions = m_trackActions,
                     .player = m_player,
                     .trackMenu = m_trackMenu,
-                    .navigator = m_navigator})
+                    .navigator = m_navigator,
+                    .fetchCountry = [this](const QString& code) { return m_listsDownload.fetchCountry(code); }})
     , m_localSearch(m_library, m_groups)
     , m_search({.source = m_localSearch,
                 .library = m_library,
@@ -702,14 +716,21 @@ CompositionRoot::CompositionRoot()
                  .addons = m_addonList,
                  .stateFile = m_paths.stateFile(),
                  .coverFolder = m_paths.thumbsFolder(),
-                 .pictureFolder = m_paths.pictureCacheFolder()})
+                 .pictureFolder = m_paths.pictureCacheFolder(),
+                 .removeLists = [this]() { return m_listsDownload.removeAll(); }})
     , m_dataSettings(m_cleanup, m_toasts)
     , m_appDataReset({.signOut = m_signOut,
                       .session = m_session,
                       .player = m_player,
                       .settings = m_settings,
                       .streamCache = m_streamCache,
-                      .artwork = m_artwork})
+                      .artwork = m_artwork,
+                      .removeLists =
+                          [this]() {
+                              const bool removed = m_listsDownload.removeAll();
+                              m_listsDownload.update();
+                              return removed;
+                          }})
     , m_dataPrivacy({.client = m_accountClient, .session = m_session, .sync = m_sync, .reset = m_appDataReset})
     , m_placementKeeper(m_windowPlacement, m_settings)
     , m_closeToTray(m_tray,
@@ -1157,6 +1178,7 @@ CompositionRoot::CompositionRoot()
                              refreshLibraryViewsSoon();
                          }
                      });
+    startListsDownload();
     // Covers for the user's own files: after a scan, and as soon as Melometa
     // may look them up.
     const auto findMissingDetails = [this]() { m_missingDetails.update(); };
@@ -1174,6 +1196,27 @@ CompositionRoot::CompositionRoot()
     // The last song comes back into the player bar once the state file is
     // read (on the file's worker); the first Play opens it.
     m_persistence.restoreAtLaunch();
+}
+
+void CompositionRoot::startListsDownload()
+{
+    const auto update = [this]() { m_listsDownload.update(); };
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_listsDownload, update);
+    QObject::connect(&m_network, &platform::windows::WindowsNetworkStatus::changed, &m_listsDownload, update);
+    QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_listsDownload, update);
+
+    QObject::connect(&m_listsDownload, &core::melometa::ListsDownload::homeListsChanged, &m_home,
+                     &ui::HomeViewModel::refresh);
+    QObject::connect(&m_listsDownload, &core::melometa::ListsDownload::homeListsChanged, &m_worldPages,
+                     &ui::WorldPagesViewModel::refresh);
+    QObject::connect(&m_listsDownload, &core::melometa::ListsDownload::countryListsChanged, &m_worldPages,
+                     &ui::WorldPagesViewModel::refresh);
+    QObject::connect(&m_listsDownload, &core::melometa::ListsDownload::songListChanged, &m_home, [this]() {
+        m_melometa.songList().warmUp();
+        m_melometa.similarSongs().lookAgain();
+        m_home.refresh();
+    });
+    m_listsDownload.update();
 }
 
 void CompositionRoot::showWelcomeForReview()

@@ -53,10 +53,12 @@ private:
     std::unique_ptr<lmp::core::LibraryScanner> m_scanner;
     QString m_stateFile;
     QString m_covers;
+    int m_listsRemoved = 0;
 };
 
 void UserDataCleanupTest::init()
 {
+    m_listsRemoved = 0;
     m_player = std::make_unique<PlayerFixture>();
     QVERIFY(m_player->ok());
     m_modes = std::make_unique<lmp::test::ModeServiceFixture>();
@@ -97,6 +99,11 @@ std::unique_ptr<UserDataCleanup> UserDataCleanupTest::makeCleanup(std::chrono::m
                                                                     .addons = m_modes->addons,
                                                                     .stateFile = m_stateFile,
                                                                     .coverFolder = m_covers,
+                                                                    .removeLists =
+                                                                        [this]() {
+                                                                            ++m_listsRemoved;
+                                                                            return true;
+                                                                        },
                                                                     .idleTimeout = timeout});
 }
 
@@ -132,6 +139,7 @@ void UserDataCleanupTest::cleanUpRemovesEverything()
     QVERIFY(!m_modes->session.settings.contains(lmp::core::settings::keys::MusicLibraryPath));
     QVERIFY(!QFile::exists(m_stateFile));
     QVERIFY(!QDir(m_covers).exists());
+    QCOMPARE(m_listsRemoved, 1);
     QVERIFY(!m_controller->currentTrack().has_value());
     QCOMPARE(m_modes->modes.mode(), lmp::core::mode::SourceMode::LocalOnly);
     // Admissions are open again.

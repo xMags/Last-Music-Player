@@ -93,6 +93,9 @@ void UserDataCleanup::clearEverything()
             failed.append(tr("the picture cache"));
         }
     }
+    if (m_parts.removeLists && !m_parts.removeLists()) {
+        failed.append(tr("the music lists"));
+    }
     // Last, as the current app does: the steps above may write settings.
     if (!m_parts.settings.reset()) {
         failed.append(tr("the settings"));
