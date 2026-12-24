@@ -63,6 +63,11 @@ QFuture<Result<void>> AddonClient::checkKey(const AddonConnection& connection)
             if (!response && response.failure().httpStatus == kStatusBadRequest) {
                 return Result<void>::success();
             }
+            if (!response && response.failure().kind == FailureKind::Forbidden) {
+                Failure refused = response.failure();
+                refused.kind = FailureKind::Unauthorized;
+                return refused;
+            }
             return withoutBody(response);
         });
 }
