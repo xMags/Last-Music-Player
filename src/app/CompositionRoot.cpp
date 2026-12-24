@@ -367,7 +367,7 @@ CompositionRoot::CompositionRoot()
                  .collections = m_collectionActions,
                  .actions = m_trackActions})
     , m_playerBar(m_player, &m_connectSync, &m_trackActions)
-    , m_playbackNotices(m_player, m_toasts)
+    , m_playbackNotices(m_player, m_mode, m_toasts)
     , m_fullscreen(m_player, m_settings, m_layout, m_toasts)
     , m_queueRail(m_player, m_library, m_toasts, &m_connectSync)
     , m_ambient(m_player)
@@ -854,6 +854,9 @@ CompositionRoot::CompositionRoot()
                      [this](const QString& message) { (void)m_toasts.show(message, true); });
     QObject::connect(&m_trackActions, &core::TrackActions::playbackSourceNeeded, &m_source,
                      &ui::SourceModeViewModel::playbackSourceNeeded);
+    QObject::connect(&m_playbackNotices, &ui::PlaybackNoticeToasts::playbackSourceNeeded, &m_source,
+                     &ui::SourceModeViewModel::playbackSourceNeeded);
+    m_player.setPlaybackSourceOffered([this]() { return m_mode.capabilities().offerPlaybackSource; });
     m_collectionEditor.setLinkImporter(&m_linkImport);
     QObject::connect(&m_linkImport, &core::LinkImportService::imported, &m_collectionActions,
                      [this](const QString& kind) {
@@ -966,6 +969,7 @@ CompositionRoot::CompositionRoot()
     updateConnect();
     // A queue row's menu also offers the song menu's items.
     m_queueRail.setTrackMenu(&m_trackMenu);
+    m_queueRail.setTrackActions(&m_trackActions);
     // Discord presence follows its setting and the player.
     m_presence.setEnabled(m_settings.boolean(core::settings::keys::DiscordPresence, false));
     m_presenceVisibilityTimer.setSingleShot(true);

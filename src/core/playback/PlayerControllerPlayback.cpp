@@ -103,7 +103,11 @@ void PlayerController::handleResolved(RequestScope::Token token, const Result<Tr
         if (PlaybackSourceRouter::isRemote(*m_current)) {
             noticeResolveFailure(source.failure());
         }
-        handleTrackFailure();
+        if (waitsForSource(source.failure())) {
+            pauseOnFailedStream();
+            return;
+        }
+        handleTrackFailure(source.failure().kind);
         return;
     }
     setAudioFormat(std::nullopt);
@@ -175,7 +179,7 @@ void PlayerController::replayCurrent()
     m_audio->play(); // after the end, play starts from the beginning
 }
 
-void PlayerController::handleTrackFailure()
+void PlayerController::handleTrackFailure(FailureKind reason)
 {
     m_wantsPlay = false;
     observeHistory(false);
@@ -188,7 +192,7 @@ void PlayerController::handleTrackFailure()
     if (!m_brokenTracks.skipAfterFailure()) {
         setStoppedAfterBrokenTracks(true);
         if (PlaybackSourceRouter::isRemote(*m_current)) {
-            emit playbackNotice(PlaybackNotice::RemoteFailuresStopped, *m_current);
+            emit playbackNotice(PlaybackNotice::RemoteFailuresStopped, *m_current, reason);
         }
         return;
     }
@@ -320,7 +324,7 @@ void PlayerController::onAudioError(quint64 loadId)
         recoverStream();
         return;
     }
-    handleTrackFailure();
+    handleTrackFailure(FailureKind::Unknown);
 }
 
 void PlayerController::observeHistory(bool playing)

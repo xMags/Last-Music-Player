@@ -35,6 +35,7 @@ private slots:
     void accountSongsWaitForAccountSync();
     void openingPagesIsReported();
     void songsThatOnlyCanBeFoundAskForASource();
+    void songsWithoutASourceStayOutOfTheList();
     void melometaOpensOnlyThePagesItNames();
     void anAddonsOwnSongHasOnlyLibraryPages();
 
@@ -206,6 +207,19 @@ void TrackActionsTest::songsThatOnlyCanBeFoundAskForASource()
     QCOMPARE(lastOpenedTitle(m_player->audio), QStringLiteral("One"));
     QVERIFY(m_actions->playAllNext({remoteSong(), local}));
     QCOMPARE(needed.count(), 7);
+}
+
+void TrackActionsTest::songsWithoutASourceStayOutOfTheList()
+{
+    QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
+    const Track one = m_player->song(QStringLiteral("One"));
+    const Track two = m_player->song(QStringLiteral("Two"));
+    QVERIFY(m_actions->play(one, {one, remoteSong(), two}));
+    QCOMPARE(visibleTitles(*m_controller), QStringList{QStringLiteral("Two")});
+
+    m_modes->modes.setPlaybackAddonReady(true);
+    QVERIFY(m_actions->play(one, {one, remoteSong(), two}));
+    QCOMPARE(m_controller->visibleQueue().size(), 2);
 }
 
 void TrackActionsTest::melometaOpensOnlyThePagesItNames()

@@ -61,6 +61,7 @@ private slots:
     void clearEmptiesTheList();
     void autoplayStatusSaysWhenItIsOff();
     void idlePanelListsSixRecentPlaysAndPlaysThem();
+    void aRecentOnlineSongAsksForASource();
 
 private:
     void makeViewModel();
@@ -338,6 +339,36 @@ void QueueRailViewModelTest::idlePanelListsSixRecentPlaysAndPlaysThem()
     m_rail->playRecent(9);
     settle();
     QCOMPARE(m_player->currentTrack()->title, QStringLiteral("h"));
+}
+
+void QueueRailViewModelTest::aRecentOnlineSongAsksForASource()
+{
+    Track online;
+    online.title = QStringLiteral("Online");
+    online.sourceKind = QStringLiteral("remote");
+    online.origin = QStringLiteral("melometa");
+    online.sourceTag = online.origin;
+    online.sourceUrl = QStringLiteral("https://music.example.test/1");
+    QVERIFY(m_fixture->library.connection().exec("UPDATE ActiveAccountContext SET RemoteMode='Addons';").isOk());
+    const QString key = lmp::core::catalogSourceKey(online);
+    QVERIFY(m_fixture->tracks.upsertRemoteTrack(online, key).isOk());
+    QVERIFY(m_fixture->tracks.recordPlayback(key, 1).isOk());
+    lmp::test::ModeServiceFixture modes;
+    (void)modes.modes.start();
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    lmp::core::db::CollectionRepository collections(m_fixture->library.database());
+    lmp::core::db::GroupQueries groups(m_fixture->library.database());
+    lmp::core::UserDataOperationGate gate;
+    lmp::core::TrackActions actions({*m_player, m_fixture->tracks, collections, groups, modes.modes, gate});
+    QSignalSpy needed(&actions, &lmp::core::TrackActions::playbackSourceNeeded);
+    makeViewModel();
+    m_rail->setTrackActions(&actions);
+    QCOMPARE(m_rail->recent()->count(), 1);
+
+    m_rail->playRecent(0);
+    settle();
+    QCOMPARE(needed.count(), 1);
+    QVERIFY(!m_player->currentTrack());
 }
 
 QTEST_GUILESS_MAIN(QueueRailViewModelTest)

@@ -4,6 +4,7 @@
 #include "core/playback/PlayerController.h"
 
 #include "core/playback/PlaybackClock.h"
+#include "core/playback/PlaybackSourceRouter.h"
 #include "core/playback/TrackSourceResolver.h"
 
 #include <QFuture>
@@ -30,15 +31,21 @@ void PlayerController::noticeResolveFailure(const Failure& failure)
 {
     switch (failure.kind) {
     case FailureKind::NotAvailable:
-        emit playbackNotice(PlaybackNotice::NeedsMusicSource, *m_current);
+        emit playbackNotice(PlaybackNotice::NeedsMusicSource, *m_current, failure.kind);
         return;
     case FailureKind::Cancelled:
         // The source changed under the request; nothing to tell.
         return;
     default:
-        emit playbackNotice(PlaybackNotice::NoPlayableSource, *m_current);
+        emit playbackNotice(PlaybackNotice::NoPlayableSource, *m_current, failure.kind);
         return;
     }
+}
+
+bool PlayerController::waitsForSource(const Failure& failure) const
+{
+    return failure.kind == FailureKind::NotAvailable && PlaybackSourceRouter::isRemote(*m_current) && m_sourceOffered
+        && m_sourceOffered();
 }
 
 void PlayerController::recoverStream()

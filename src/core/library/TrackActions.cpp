@@ -63,7 +63,12 @@ bool TrackActions::canPlay(const Track& track) const
 
 bool TrackActions::needsPlaybackSource(const Track& track) const
 {
-    return track.isRemote() && !track.unavailable && !canPlay(track) && m_mode.capabilities().offerPlaybackSource;
+    return track.isRemote() && !track.unavailable && !canPlay(track) && asksForPlaybackSource();
+}
+
+bool TrackActions::asksForPlaybackSource() const
+{
+    return m_mode.capabilities().offerPlaybackSource;
 }
 
 void TrackActions::reportUnplayable(const QList<Track>& tracks)
@@ -175,7 +180,8 @@ bool TrackActions::play(const Track& track, const QList<Track>& context)
     if (context.isEmpty()) {
         m_player.playTrack(track);
     } else {
-        m_player.playInContext(track, context);
+        // Songs that wait for a source would interrupt the list.
+        m_player.playInContext(track, asksForPlaybackSource() ? playable(context) : context);
     }
     return true;
 }

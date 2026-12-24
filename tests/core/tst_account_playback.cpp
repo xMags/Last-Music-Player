@@ -141,6 +141,7 @@ private slots:
     void aDownloadedFilePlaysFromDisk();
     void aDownloadedAccountSongStaysTheAccountSong();
     void resolveFailuresAreAnnounced();
+    void aSongWaitsWhileASourceIsOffered();
     void remoteFailuresInARowStopWithANotice();
     void failedStreamIsFetchedAgainWhereItStopped();
     void streamRecoveryIsLimitedPerWindow();
@@ -365,6 +366,36 @@ void AccountPlaybackTest::resolveFailuresAreAnnounced()
     player->playTrack(fixture.song(QStringLiteral("a")));
     settle();
     QCOMPARE(notices.count(), 2);
+}
+
+void AccountPlaybackTest::aSongWaitsWhileASourceIsOffered()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    bool offered = true;
+    player->setPlaybackSourceOffered([&offered]() { return offered; });
+    QSignalSpy notices(player.get(), &PlayerController::playbackNotice);
+    const Track online = remoteSong(QStringLiteral("r1"));
+    fixture.resolver.broken.insert(online.sourceUrl);
+    fixture.resolver.brokenKind = FailureKind::NotAvailable;
+
+    player->playInContext(online, {online, fixture.song(QStringLiteral("a"))});
+    settle();
+    fixture.clock.advance(1000);
+    settle();
+    QCOMPARE(notices.count(), 1);
+    QCOMPARE(notices.last().at(0).value<Notice>(), Notice::NeedsMusicSource);
+    QCOMPARE(notices.last().at(2).value<FailureKind>(), FailureKind::NotAvailable);
+    QCOMPARE(player->state(), PlayerController::State::Paused);
+    QCOMPARE(player->currentTrack()->title, QStringLiteral("r1"));
+
+    // Once the source is there, Play goes on with the song.
+    offered = false;
+    fixture.resolver.broken.clear();
+    player->togglePlay();
+    settle();
+    QVERIFY(!fixture.audio.opens.isEmpty());
 }
 
 void AccountPlaybackTest::remoteFailuresInARowStopWithANotice()

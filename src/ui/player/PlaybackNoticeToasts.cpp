@@ -1,17 +1,49 @@
 #include "ui/player/PlaybackNoticeToasts.h"
 
+#include "core/mode/ModeService.h"
 #include "ui/toasts/ToastQueue.h"
 
 namespace lmp::ui {
 
-PlaybackNoticeToasts::PlaybackNoticeToasts(core::PlayerController& player, ToastQueue& toasts, QObject* parent)
+PlaybackNoticeToasts::PlaybackNoticeToasts(core::PlayerController& player, const core::mode::ModeService& mode,
+                                           ToastQueue& toasts, QObject* parent)
     : QObject(parent)
+    , m_mode(mode)
     , m_toasts(toasts)
 {
     connect(&player, &core::PlayerController::playbackNotice, this,
-            [this](core::PlayerController::PlaybackNotice notice, const core::Track& track) {
-                m_toasts.show(text(notice, track.title), true);
+            [this](core::PlayerController::PlaybackNotice notice, const core::Track& track, core::FailureKind reason) {
+                show(notice, track.title, reason);
             });
+}
+
+void PlaybackNoticeToasts::show(core::PlayerController::PlaybackNotice notice, const QString& title,
+                                core::FailureKind reason)
+{
+    using Notice = core::PlayerController::PlaybackNotice;
+    if (notice == Notice::NeedsMusicSource && m_mode.capabilities().offerPlaybackSource) {
+        emit playbackSourceNeeded();
+        return;
+    }
+    const bool fromAddon = m_mode.mode() == core::mode::SourceMode::Addons && notice != Notice::RemoteFailuresStopped;
+    m_toasts.show(fromAddon ? addonText(reason, title) : text(notice, title), true);
+}
+
+QString PlaybackNoticeToasts::addonText(core::FailureKind reason, const QString& title)
+{
+    switch (reason) {
+    case core::FailureKind::NotAvailable:
+        return tr("The key of your playback addon is missing. Add the addon again.");
+    case core::FailureKind::Unauthorized:
+    case core::FailureKind::Forbidden:
+        return tr("Your playback addon doesn't accept its key any more. Add the addon again with a new key.");
+    case core::FailureKind::Network:
+    case core::FailureKind::Timeout:
+    case core::FailureKind::Server:
+        return tr("Your playback addon didn't answer. Check that it is running.");
+    default:
+        return text(core::PlayerController::PlaybackNotice::NoPlayableSource, title);
+    }
 }
 
 QString PlaybackNoticeToasts::text(core::PlayerController::PlaybackNotice notice, const QString& title)
