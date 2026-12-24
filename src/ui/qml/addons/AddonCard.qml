@@ -151,6 +151,9 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            // Takes all the room a taller card beside this one makes, so the
+            // name and the switch stay at the top.
+            Layout.maximumHeight: Number.POSITIVE_INFINITY
             spacing: 8
 
             Flow {
