@@ -94,7 +94,7 @@ Item {
         width: 560
         visible: wall.visible && opacity > 0
         opacity: Math.max(0, Math.min(1, (card.roomyWidth - card.width) / card.shadeInWidth))
-        rotation: card.LayoutMirroring.enabled ? 180 : 0
+        rotation: Direction.mirrored ? 180 : 0
         radius: face.radius
         gradient: Gradient {
             orientation: Gradient.Horizontal

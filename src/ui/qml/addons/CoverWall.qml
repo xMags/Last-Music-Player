@@ -16,7 +16,6 @@ Item {
     property color fill
     property real radius: 0
 
-    readonly property bool mirrored: LayoutMirroring.enabled
     readonly property int tileCount: 24
     readonly property int tileColumns: 6
     readonly property int tileSpacing: 12
@@ -83,7 +82,7 @@ Item {
                 anchors.topMargin: -136
                 anchors.rightMargin: -70
                 width: wall.tilesWidth
-                rotation: wall.mirrored ? 14 : -14
+                rotation: Direction.mirrored ? 14 : -14
                 active: wall.visible && Screen.devicePixelRatio > 0
                 sourceComponent: Grid {
                     columns: wall.tileColumns
@@ -100,7 +99,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            rotation: wall.mirrored ? 180 : 0
+            rotation: Direction.mirrored ? 180 : 0
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: wall.fill }
