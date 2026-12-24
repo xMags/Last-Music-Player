@@ -7,7 +7,8 @@ namespace lmp::core {
 QString queueTrackIdentity(const Track& track)
 {
     if (track.isRemote()) {
-        return track.remoteId.isEmpty() ? QString() : QLatin1StringView("remote|") + track.remoteId;
+        const QString& id = track.remoteId.isEmpty() ? track.sourceUrl : track.remoteId;
+        return id.isEmpty() ? QString() : QLatin1StringView("remote|") + id;
     }
     return track.filePath.isEmpty() ? QString() : QLatin1StringView("local|") + track.filePath;
 }
