@@ -406,6 +406,14 @@ lmp_add_test(tst_daily_lists
     SOURCES core/tst_daily_lists.cpp core/DailyListsFixture.h
     LIBS lmp_core)
 
+lmp_add_test(tst_lists_index
+    SOURCES core/tst_lists_index.cpp
+    LIBS lmp_core)
+
+lmp_add_test(tst_lists_download
+    SOURCES core/tst_lists_download.cpp core/DailyListsFixture.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/SongListFixture.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_paced_transport
     SOURCES core/tst_paced_transport.cpp core/FakeHttpTransport.h core/FakePlaybackClock.h
     LIBS lmp_core)

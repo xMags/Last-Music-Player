@@ -113,6 +113,14 @@ qt_add_library(lmp_core STATIC
     melometa/DailyLists.h
     melometa/HomeCountry.cpp
     melometa/HomeCountry.h
+    melometa/InstalledLists.cpp
+    melometa/InstalledLists.h
+    melometa/ListsAddress.cpp
+    melometa/ListsAddress.h
+    melometa/ListsDownload.cpp
+    melometa/ListsDownload.h
+    melometa/ListsIndex.cpp
+    melometa/ListsIndex.h
     melometa/MelometaAlbums.cpp
     melometa/MelometaAlbums.h
     melometa/MelometaClient.cpp
