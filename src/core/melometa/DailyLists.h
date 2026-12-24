@@ -67,6 +67,9 @@ struct DailyLists {
 // left out; a file without any entry is a failure.
 [[nodiscard]] Result<DailyLists> parseDailyLists(const QByteArray& payload);
 
+// Where one country's lists are, beside the world's: "daily-in.json".
+[[nodiscard]] QString countryListsPath(const QString& dailyLists, const QString& country);
+
 // The lists on this PC: the world's in one file ("daily.json") and those of
 // each country it names in another beside it ("daily-in.json", the first three
 // lists in the same form). load() and the destructor are the GUI thread's; the
@@ -100,7 +103,6 @@ private:
     // Worker thread only.
     [[nodiscard]] Result<DailyLists> listsFor(const QString& country);
     [[nodiscard]] static Result<DailyLists> read(ReadFile& file);
-    [[nodiscard]] QString countryPath(const QString& country) const;
 
     const std::function<QString()> m_wantedCountry;
     // Both belong to the worker thread.
