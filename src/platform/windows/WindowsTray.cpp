@@ -3,6 +3,9 @@
 #include <windows.h>
 #include <shellapi.h>
 
+#include <QCoreApplication>
+#include <QVariant>
+
 #include <iterator>
 #include <string>
 
@@ -181,8 +184,12 @@ void WindowsTray::showMenu()
     AppendMenuW(menu, MF_STRING, MenuQuit, tr("Quit").toStdWString().c_str());
     // Needed so the menu closes when the user clicks elsewhere.
     SetForegroundWindow(windowOf(m_window));
+    // Read as a property: this library does without Qt Gui.
+    const bool rightToLeft = QCoreApplication::instance()->property("layoutDirection").toInt() == Qt::RightToLeft;
+    const UINT direction = rightToLeft ? TPM_LAYOUTRTL : 0;
     const UINT command = static_cast<UINT>(
-        TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_RETURNCMD | TPM_NONOTIFY, point.x, point.y, 0, windowOf(m_window), nullptr));
+        TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_RETURNCMD | TPM_NONOTIFY | direction, point.x, point.y, 0,
+                       windowOf(m_window), nullptr));
     DestroyMenu(menu);
     switch (command) {
     case MenuShow:
