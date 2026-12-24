@@ -26,6 +26,9 @@ set_source_files_properties(qml/settings/SettingsStyle.qml PROPERTIES QT_QML_SIN
 # The Addons page's own colours.
 set_source_files_properties(qml/addons/AddonsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
+# Whether the app reads from right to left, asked in one place.
+set_source_files_properties(qml/shell/Direction.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 # Every QML file of the module. File names are unique: each is a type name.
 set(LMP_UI_QML_FILES
     qml/Main.qml
@@ -225,6 +228,7 @@ set(LMP_UI_QML_FILES
     qml/settings/ThemeTile.qml
     qml/shell/BrandMark.qml
     qml/shell/ContentPanel.qml
+    qml/shell/Direction.qml
     qml/shell/FirstRunPage.qml
     qml/shell/GlassSurface.qml
     qml/shell/InViewWatch.qml
