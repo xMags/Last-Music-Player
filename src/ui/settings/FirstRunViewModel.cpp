@@ -11,12 +11,12 @@ namespace lmp::ui {
 
 namespace keys = core::settings::keys;
 
-FirstRunViewModel::FirstRunViewModel(core::SettingsStore& settings, const core::mode::ModeService& mode,
-                                     Navigator& navigator, QObject* parent)
+FirstRunViewModel::FirstRunViewModel(const Parts& parts, QObject* parent)
     : QObject(parent)
-    , m_settings(settings)
-    , m_mode(mode)
-    , m_navigator(navigator)
+    , m_settings(parts.settings)
+    , m_mode(parts.mode)
+    , m_navigator(parts.navigator)
+    , m_offersMelometa(parts.offersMelometa)
 {
     connect(&m_mode, &core::mode::ModeService::changed, this, &FirstRunViewModel::onModeChanged);
 }
@@ -27,6 +27,10 @@ void FirstRunViewModel::decide(const core::mode::SourceChoiceInputs& inputs)
     if (show && !inputs.choiceSeenStored) {
         // Shown but not finished yet: a launch that ends here shows it again.
         m_settings.setBoolean(keys::SourceChoiceSeen, false);
+        if (m_offersMelometa) {
+            // Picked for the user; if that fails, Offline stays picked.
+            [[maybe_unused]] const bool picked = m_mode.setMode(core::mode::SourceMode::Melometa);
+        }
     }
     if (show == m_shown) {
         return;
@@ -51,7 +55,8 @@ void FirstRunViewModel::onModeChanged()
         return;
     }
     const core::mode::SourceMode mode = m_mode.mode();
-    if (mode == core::mode::SourceMode::LocalOnly) {
+    // "Continue" ends the page for these.
+    if (core::mode::keepsLibraryOnThisPc(mode)) {
         return;
     }
     finish();

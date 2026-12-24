@@ -174,8 +174,7 @@ QVariantList SourceModeViewModel::cards() const
     setState(apiKey, current == SourceMode::ApiKey, providerReady, true,
              providerReady ? tr("Provider configured") : tr("No provider configured"), providerReady);
 
-    // Kept while it is in use, so its card is never missing then.
-    if (!m_offersMelometa && current != SourceMode::Melometa) {
+    if (!melometaShown()) {
         return {offline, account, apiKey};
     }
 
@@ -189,6 +188,12 @@ QVariantList SourceModeViewModel::cards() const
 bool SourceModeViewModel::libraryOnThisPc() const
 {
     return core::mode::keepsLibraryOnThisPc(m_mode.mode());
+}
+
+bool SourceModeViewModel::melometaShown() const
+{
+    // Kept while it is in use, so its card is never missing then.
+    return m_offersMelometa || m_mode.mode() == SourceMode::Melometa;
 }
 
 bool SourceModeViewModel::apiKeyShown() const

@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // The one-time "Choose your music source" page, shown before the shell on a
-// first run (App.firstRun). It uses the Settings source cards: Offline stays
-// with "Continue", API key switches and opens Settings for its form, and
+// first run (App.firstRun). It uses the Settings source cards: Melometa
+// and Offline go on with "Continue", API key switches and opens Settings for its form, and
 // Account opens the browser sign-in, whose success switches and goes on.
 Item {
     id: page
@@ -74,6 +74,16 @@ Item {
 
             SourceModeCards {
                 Layout.fillWidth: true
+            }
+
+            AppText {
+                Layout.fillWidth: true
+                visible: App.source.melometaShown
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("Melometa sends your searches to MusicBrainz, ListenBrainz and related services.")
+                font: Theme.modalDescription
+                color: Theme.fgSecondary
+                wrapMode: Text.Wrap
             }
 
             AppButton {

@@ -68,6 +68,19 @@ SettingsSection {
     }
 
     SettingsRow {
+        shown: App.source.melometaShown
+        title: qsTr("Music information in Melometa")
+        iconName: "browse"
+        description: qsTr("From MusicBrainz, ListenBrainz, the Cover Art Archive and Wikipedia")
+
+        SettingsButton {
+            text: qsTr("Open MusicBrainz")
+            trailingIconName: "open"
+            onClicked: Qt.openUrlExternally("https://musicbrainz.org")
+        }
+    }
+
+    SettingsRow {
         title: qsTr("Licenses and credits")
         iconName: "scroll"
         description: qsTr("The open-source parts this app is built with")
