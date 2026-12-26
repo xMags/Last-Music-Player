@@ -3,20 +3,24 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// A heading over tiles in rows of four, two when narrow. Tiles take their
-// width from `tileWidth`.
+// A heading over a TileGrid.
 Column {
     id: root
 
     required property string title
     property string linkText: ""
-    property alias model: tiles.model
-    property alias delegate: tiles.delegate
+    property alias model: grid.model
+    property alias delegate: grid.delegate
+    property alias rowLimit: grid.rowLimit
 
-    readonly property int tileSpacing: 12
-    readonly property real tileWidth: (width - tileSpacing * (grid.columns - 1)) / grid.columns
+    readonly property alias tileWidth: grid.tileWidth
+    readonly property alias hasMore: grid.hasMore
 
     signal linkClicked()
+
+    function shows(index: int): bool {
+        return grid.shows(index)
+    }
 
     spacing: 12
 
@@ -27,15 +31,9 @@ Column {
         onLinkClicked: root.linkClicked()
     }
 
-    Grid {
+    TileGrid {
         id: grid
 
         width: parent.width
-        columns: root.width < 660 ? 2 : 4
-        spacing: root.tileSpacing
-
-        Repeater {
-            id: tiles
-        }
     }
 }

@@ -140,6 +140,8 @@ Item {
                     : App.navigator.currentKind === Route.Charts ? chartsPage
                     : App.navigator.currentKind === Route.AroundTheWorld ? aroundTheWorldPage
                     : App.navigator.currentKind === Route.Country ? countryPage
+                    : App.navigator.currentKind === Route.Moods ? moodsPage
+                    : App.navigator.currentKind === Route.Genres ? genresPage
                     : App.navigator.currentKind === Route.Collection ? (host.showsArtist() ? artistPage : collectionPage)
                     : host.showsCatalog() ? catalogPage
                     : host.showsCatalogArtist() ? catalogArtistPage
@@ -188,6 +190,26 @@ Item {
         id: countryPage
 
         CountryPage {}
+    }
+
+    Component {
+        id: moodsPage
+
+        MusicCategoriesPage {
+            title: qsTr("Moods")
+            categories: App.home.worldMoods
+            onOpened: index => App.home.openMood(index)
+        }
+    }
+
+    Component {
+        id: genresPage
+
+        MusicCategoriesPage {
+            title: qsTr("Genres")
+            categories: App.home.worldGenres
+            onOpened: index => App.home.openGenre(index)
+        }
     }
 
     Component {

@@ -55,6 +55,8 @@ set(LMP_UI_QML_FILES
     qml/world/CountryCard.qml
     qml/world/CountryPage.qml
     qml/world/DecadeTile.qml
+    qml/world/MusicCategoriesPage.qml
+    qml/world/TileGrid.qml
     qml/world/TileSection.qml
     qml/world/WorldPageHeader.qml
     qml/world/WorldTopSongs.qml

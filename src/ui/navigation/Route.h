@@ -48,6 +48,9 @@ public:
         // Every country with music lists of its own, and one country.
         AroundTheWorld,
         Country,
+        // Every mood and every genre of Home.
+        Moods,
+        Genres,
         // A collection of the local library: params "kind" (album, artist,
         // genre, playlist, system or mix), "key" and "title".
         Collection,

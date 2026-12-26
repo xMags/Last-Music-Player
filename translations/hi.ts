@@ -2964,6 +2964,13 @@
     </message>
 </context>
 <context>
+    <name>MusicCategoriesPage</name>
+    <message>
+        <source>This list is not available right now.</source>
+        <translation>यह लिस्ट अभी उपलब्ध नहीं है।</translation>
+    </message>
+</context>
+<context>
     <name>OfflineCollections</name>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -3092,6 +3099,17 @@
     <message>
         <source>Cancel download %1</source>
         <translation>%1 का डाउनलोड रद्द करें</translation>
+    </message>
+</context>
+<context>
+    <name>PageHost</name>
+    <message>
+        <source>Moods</source>
+        <translation>मूड</translation>
+    </message>
+    <message>
+        <source>Genres</source>
+        <translation>जॉनर</translation>
     </message>
 </context>
 <context>
@@ -6679,6 +6697,14 @@
     <message>
         <source>Around the world</source>
         <translation>दुनिया भर से</translation>
+    </message>
+    <message>
+        <source>Moods</source>
+        <translation>मूड</translation>
+    </message>
+    <message>
+        <source>Genres</source>
+        <translation>जॉनर</translation>
     </message>
 </context>
 <context>

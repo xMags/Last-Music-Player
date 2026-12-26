@@ -840,6 +840,10 @@ void HomeViewModel::seeAll(const QString& shelf)
                                                                                                : QStringLiteral("explore")}}));
     } else if (shelf == WorldHome::Countries) {
         m_navigator.push(Route(Route::Kind::AroundTheWorld));
+    } else if (shelf == WorldHome::Moods) {
+        m_navigator.push(Route(Route::Kind::Moods));
+    } else if (shelf == WorldHome::Genres) {
+        m_navigator.push(Route(Route::Kind::Genres));
     } else if (m_feed != nullptr || m_world != nullptr || m_addonHome != nullptr) {
         m_navigator.push(catalog_routes::routeForShelf(shelf));
     }
