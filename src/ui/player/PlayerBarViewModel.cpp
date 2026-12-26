@@ -384,19 +384,13 @@ QString PlayerBarViewModel::seekLabelAt(qreal ratio) const
     if (!hasTrack() || total <= 0) {
         return {};
     }
-    return formatTime(std::clamp<qreal>(ratio, 0, 1) * total);
+    return core::clockText(std::clamp<qreal>(ratio, 0, 1) * total);
 }
 
 QString PlayerBarViewModel::volumeLabelAt(qreal ratio) const
 {
     // The value a press there sets, rounded to the slider's step of 1.
     return QStringLiteral("%1%").arg(qRound(std::clamp<qreal>(ratio, 0, 1) * 100));
-}
-
-QString PlayerBarViewModel::formatTime(qreal seconds)
-{
-    const qint64 safe = std::isfinite(seconds) ? static_cast<qint64>(std::floor(std::max<qreal>(0, seconds))) : 0;
-    return QStringLiteral("%1:%2").arg(safe / 60).arg(safe % 60, 2, 10, QLatin1Char('0'));
 }
 
 } // namespace lmp::ui
