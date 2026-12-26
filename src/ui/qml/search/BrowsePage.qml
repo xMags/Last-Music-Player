@@ -208,19 +208,24 @@ Item {
             spacing: 26
 
             // grid-template-columns: auto minmax(0, 1fr); gap 32px. The top
-            // result keeps its own width; the songs take the rest.
-            Row {
+            // result keeps its own width; the songs take the rest, or a row
+            // of their own where that is too little to show their names.
+            Grid {
                 id: topRow
 
                 readonly property bool hasTop: App.search.topKind !== ""
-                readonly property real topWidth: hasTop ? topCard.implicitWidth : 0
+                readonly property real gap: hasTop ? 32 : 0
+                readonly property real besideTop: width - gap - (hasTop ? topCard.implicitWidth : 0)
+                readonly property bool stacked: hasTop && besideTop < 400
 
                 width: parent.width
-                spacing: hasTop ? 32 : 0
+                columns: stacked ? 1 : 2
+                columnSpacing: gap
+                rowSpacing: 26
                 visible: App.search.topSongs.count > 0 || hasTop
 
                 Column {
-                    width: topRow.topWidth
+                    width: topRow.stacked ? topRow.width : topCard.implicitWidth
                     visible: topRow.hasTop
 
                     SearchSectionHead {
@@ -233,13 +238,13 @@ Item {
                         id: topCard
 
                         width: parent.width
-                        height: Math.max(implicitHeight, topSongs.height)
+                        height: topRow.stacked ? implicitHeight : Math.max(implicitHeight, topSongs.height)
                         onClicked: App.search.openTop()
                     }
                 }
 
                 Column {
-                    width: topRow.width - topRow.topWidth - topRow.spacing
+                    width: topRow.stacked ? topRow.width : topRow.besideTop
 
                     SearchSectionHead {
                         width: parent.width
