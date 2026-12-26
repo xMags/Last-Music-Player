@@ -3,6 +3,7 @@
 #include "core/model/DisplayTitle.h"
 #include "core/playback/PlayerController.h"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -149,9 +150,9 @@ void LyricsViewModel::showTimedLyrics()
     setState(fits ? QStringLiteral("synced") : QStringLiteral("plain"));
     followPosition();
 
-    const qint64 playingMs = playingLengthMs(m_player);
-    if (!fits && playingMs != m_askedLengthMs) {
-        askForLength(playingMs);
+    const qint64 lengthMs = songLengthMs();
+    if (!fits && lengthMs != m_askedLengthMs) {
+        askForLength(lengthMs);
     }
 }
 
@@ -169,7 +170,25 @@ void LyricsViewModel::onDurationChanged()
 
 bool LyricsViewModel::timesFit() const
 {
-    return lyrics::lengthsAgree(m_result.durationMs, playingLengthMs(m_player));
+    return countsSongTime() || lyrics::lengthsAgree(m_result.durationMs, playingLengthMs(m_player));
+}
+
+bool LyricsViewModel::countsSongTime() const
+{
+    return !m_timeline.isWhole() && lyrics::lengthsAgree(m_result.durationMs, songLengthMs());
+}
+
+qint64 LyricsViewModel::songLengthMs() const
+{
+    return std::max<qint64>(0, playingLengthMs(m_player) - m_timeline.skippedMs());
+}
+
+void LyricsViewModel::setTimeline(const core::addon::SongTimeline& timeline)
+{
+    m_timeline = timeline;
+    if (!m_result.synced.isEmpty()) {
+        showTimedLyrics();
+    }
 }
 
 void LyricsViewModel::askForLength(qint64 lengthMs)
@@ -198,7 +217,8 @@ void LyricsViewModel::followPosition()
         return;
     }
     const double seconds = m_player.positionSeconds();
-    const qint64 positionMs = std::isfinite(seconds) ? std::llround(seconds * 1000.0) : 0;
+    const qint64 playedMs = std::isfinite(seconds) ? std::llround(seconds * 1000.0) : 0;
+    const qint64 positionMs = countsSongTime() ? m_timeline.songTime(playedMs) : playedMs;
     const int index = lyrics::activeLineIndex(m_result.synced, positionMs + LeadMs);
     if (index != m_activeLine) {
         m_activeLine = index;
@@ -211,7 +231,8 @@ void LyricsViewModel::seekToLine(int index)
     if (m_state != QLatin1StringView("synced") || index < 0 || index >= m_result.synced.size()) {
         return;
     }
-    m_player.seek(static_cast<double>(m_result.synced.at(index).timeMs) / 1000.0);
+    const qint64 lineMs = m_result.synced.at(index).timeMs;
+    m_player.seek(static_cast<double>(countsSongTime() ? m_timeline.recordingTime(lineMs) : lineMs) / 1000.0);
 }
 
 void LyricsViewModel::retry()

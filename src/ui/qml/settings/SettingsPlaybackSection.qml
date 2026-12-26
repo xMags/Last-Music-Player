@@ -1,8 +1,8 @@
 import QtQuick
 import LastMusicPlayer
 
-// Playback: Autoplay, gapless playback, the output device and what closing
-// the window does.
+// Playback: Autoplay, gapless playback, talking in videos, the
+// output device and what closing the window does.
 SettingsSection {
     title: qsTr("Playback")
 
@@ -21,6 +21,15 @@ SettingsSection {
         description: qsTr("Remove silence between consecutive tracks.")
         checked: App.settings.gapless
         onChangeRequested: value => App.settings.gapless = value
+    }
+
+    SettingsSwitchRow {
+        title: qsTr("Skip talking in videos")
+        iconName: "skip-fwd"
+        description: qsTr("Go straight to the music when a song plays from a video.")
+        shown: App.capabilities.skipTalking
+        checked: App.settings.skipTalking
+        onChangeRequested: value => App.settings.skipTalking = value
     }
 
     SettingsSelectRow {

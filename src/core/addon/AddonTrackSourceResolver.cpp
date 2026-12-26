@@ -67,6 +67,15 @@ QFuture<Result<QUrl>> AddonTrackSourceResolver::downloadUrl(const Track& track)
     });
 }
 
+std::optional<AddonSongIdentity> AddonTrackSourceResolver::playedAs(const Track& track) const
+{
+    const auto found = m_found.constFind(catalogSourceKey(track));
+    if (found != m_found.constEnd()) {
+        return AddonSongIdentity{.addonId = found->addonId, .songId = found->songId};
+    }
+    return addonSongIdentity(track);
+}
+
 void AddonTrackSourceResolver::prepare(const Track& track)
 {
     const QString key = catalogSourceKey(track);

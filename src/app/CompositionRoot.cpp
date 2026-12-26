@@ -328,6 +328,12 @@ CompositionRoot::CompositionRoot()
                       .pages = m_addonPages,
                       .today = [] { return QDate::currentDate(); },
                       .library = [this]() { return m_library.loadTracks(); }})
+    , m_songSkipper({.player = m_player,
+                     .mode = m_mode,
+                     .addons = m_addonList,
+                     .client = m_addonClient,
+                     .playedAs = [this](const core::Track& track) { return m_addonResolver.playedAs(track); },
+                     .isOn = [this]() { return m_settings.boolean(core::settings::keys::SkipTalking, true); }})
     , m_addonLyrics({.addons = m_addonList,
                      .client = m_addonClient,
                      .builtIn = [this](const core::lyrics::LyricsQuery& query) { return m_melometa.lyrics().find(query); },
@@ -1101,6 +1107,8 @@ CompositionRoot::CompositionRoot()
                      [this]() { m_share.refresh(); });
     // Another account, key or mode asks in another scope.
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_lyrics, [this]() { m_lyrics.reload(); });
+    QObject::connect(&m_songSkipper, &core::addon::SongSkipper::timelineChanged, &m_lyrics,
+                     [this]() { m_lyrics.setTimeline(m_songSkipper.timeline()); });
     QObject::connect(&m_session, &core::account::AccountSessionService::ownerChanged, &m_lyrics,
                      [this]() { m_lyrics.reload(); });
     QObject::connect(&m_trackActions, &core::TrackActions::artistRequested, &m_catalogArtist,

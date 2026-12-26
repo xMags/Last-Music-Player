@@ -76,6 +76,7 @@
 #include "core/addon/AddonTrackSourceResolver.h"
 #include "core/addon/HomeLists.h"
 #include "core/addon/PersonalRows.h"
+#include "core/addon/SongSkipper.h"
 #include "core/playback/PlaybackSourceRouter.h"
 #include "core/playback/PlayerController.h"
 #include "core/presence/PresenceService.h"
@@ -361,6 +362,7 @@ private:
     core::addon::HomeLists m_homeLists;
     core::addon::AddonRadio m_addonRadio;
     core::addon::PersonalRows m_personalRows;
+    core::addon::SongSkipper m_songSkipper;
     core::addon::AddonLyricsFinder m_addonLyrics;
     core::melometa::ListsDownload m_listsDownload;
     // Covers and album names for music files that lack them, from Melometa.

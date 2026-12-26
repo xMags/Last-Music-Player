@@ -33,6 +33,7 @@ private slots:
     void timesOfAnotherVersionAreReplaced();
     void timesAreLeftOutWhenNoVersionFits();
     void newWordsShowAlsoWhenTheirTimesDoNotFit();
+    void linesKeepToTheSongInAVideoWithTalking();
 
 private:
     [[nodiscard]] std::unique_ptr<LyricsViewModel> makeViewModel(std::optional<LyricsResult> saved, bool fetchesOnline,
@@ -205,6 +206,31 @@ void LyricsViewModelTest::newWordsShowAlsoWhenTheirTimesDoNotFit()
     settle();
     QTRY_COMPARE(shown, QStringLiteral("Third version"));
     QCOMPARE(lyrics.state(), QStringLiteral("plain"));
+}
+
+void LyricsViewModelTest::linesKeepToTheSongInAVideoWithTalking()
+{
+    LyricsResult album = timedLyrics(QStringLiteral("First"), 200000);
+    album.synced.append({10000, QStringLiteral("Second")});
+    m_versions = {album};
+    LyricsViewModel lyrics(*m_player, *m_lengthAwareService);
+    play(QStringLiteral("Sung"));
+    // The video talks for 40 seconds before the song.
+    lyrics.setTimeline(lmp::core::addon::SongTimeline({{0, 40000}}));
+    m_fixture->audio.start(240.0);
+    settle();
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("synced"));
+
+    m_fixture->audio.position(45.0);
+    QCOMPARE(lyrics.activeLine(), 0);
+    m_fixture->audio.position(51.0);
+    QCOMPARE(lyrics.activeLine(), 1);
+    lyrics.seekToLine(1);
+    QCOMPARE(m_fixture->audio.seeks.last(), 50.0);
+
+    // Without it, times of the album fit no video.
+    lyrics.setTimeline({});
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("plain"));
 }
 
 QTEST_GUILESS_MAIN(LyricsViewModelTest)
