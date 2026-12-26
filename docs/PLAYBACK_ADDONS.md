@@ -144,8 +144,9 @@ A live station is sent without an end and without `Content-Length`, as MP3 or AA
 
 ## `GET /v1/download/{id}`
 
-The same audio, for keeping. The addon may take its time to send the best sound it has. The
-app saves it with the song's name, cover and lyrics.
+The same song, for keeping. The addon may take its time to send the best sound it has. The
+app saves it with the song's name, cover and lyrics inside, which MP4, MP3, FLAC, Ogg, Opus
+and WAV files have room for. A WebM file plays, but holds none of them.
 
 ## `GET /v1/skips/{id}`
 
