@@ -8,10 +8,11 @@
 namespace lmp::platform::windows {
 
 // One running copy, enforced with a named mutex; the running copy's window
-// is found by its title. Both names are part of the installed identity. The
-// second copy does not show that window itself: it posts the activation
-// message, and the running copy restores its own window (Qt would otherwise
-// still take a window shown from outside as hidden).
+// is found by a mark, or else by its title. The mutex name and the title are
+// part of the installed identity. The second copy does not show that window
+// itself: it posts the activation message, and the running copy restores its
+// own window (Qt would otherwise still take a window shown from outside as
+// hidden).
 class WindowsSingleInstance final : public ISingleInstance {
 public:
     WindowsSingleInstance(QString mutexName, QString windowTitle);
@@ -26,10 +27,10 @@ public:
     // The registered message a second copy posts to the running copy's
     // window (WindowsActivationRequests); 0 when it could not be registered.
     [[nodiscard]] static unsigned int activationMessage();
-    // Marks the running copy's main window, so a second copy finds that
-    // window and not another one with the same title (a folder of that name
-    // open in Explorer).
-    static void markMainWindow(quintptr window);
+    // Marks this copy's main window, so a second copy finds that window and
+    // not another one with the same title (a folder of that name open in
+    // Explorer), nor that of a copy with another mutex name.
+    void markMainWindow(quintptr window) const;
 
 private:
     QString m_mutexName;

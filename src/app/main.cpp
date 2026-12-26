@@ -13,6 +13,7 @@
 #include <QString>
 #include <QStringList>
 #include <QTimer>
+#include <QWindow>
 #include <QtQml/qqmlextensionplugin.h>
 
 #include "app/CompositionRoot.h"
@@ -126,6 +127,9 @@ int runApp(int argc, char* argv[], LaunchCommand& command)
     engine.loadFromModule("LastMusicPlayer", "Main");
     if (!root.showMainWindow(engine)) {
         return 1;
+    }
+    if (auto* window = qobject_cast<QWindow*>(engine.rootObjects().constFirst())) {
+        singleInstance.markMainWindow(static_cast<quintptr>(window->winId()));
     }
 
 #ifndef NDEBUG

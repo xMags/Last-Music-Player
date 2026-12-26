@@ -13,27 +13,30 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcSingleInstance, "lmp.platform.singleinstance")
 
-// The property the running copy sets on its main window.
-constexpr wchar_t MainWindowProperty[] = L"LastMusicPlayer.MainWindow";
+struct MarkedWindowSearch {
+    std::wstring property;
+    HWND window = nullptr;
+};
 
-BOOL CALLBACK findMarkedWindow(HWND window, LPARAM found)
+// The property a running copy sets on its main window. It holds the copy's own
+// name, as copies with other data folders can run at the same time.
+std::wstring mainWindowProperty(const QString& mutexName)
 {
-    if (GetPropW(window, MainWindowProperty) == nullptr) {
+    const QString property = QStringLiteral("LastMusicPlayer.MainWindow.") + mutexName;
+    return property.toStdWString();
+}
+
+BOOL CALLBACK findMarkedWindow(HWND window, LPARAM parameter)
+{
+    auto* search = reinterpret_cast<MarkedWindowSearch*>(parameter);
+    if (GetPropW(window, search->property.c_str()) == nullptr) {
         return TRUE;
     }
-    *reinterpret_cast<HWND*>(found) = window;
+    search->window = window;
     return FALSE;
 }
 
 } // namespace
-
-void WindowsSingleInstance::markMainWindow(quintptr window)
-{
-    // Any non-null value marks it; the property goes with the window.
-    if (window != 0) {
-        SetPropW(reinterpret_cast<HWND>(window), MainWindowProperty, reinterpret_cast<HANDLE>(1));
-    }
-}
 
 WindowsSingleInstance::WindowsSingleInstance(QString mutexName, QString windowTitle)
     : m_mutexName(std::move(mutexName))
@@ -70,6 +73,15 @@ bool WindowsSingleInstance::tryAcquire()
     return true;
 }
 
+void WindowsSingleInstance::markMainWindow(quintptr window) const
+{
+    // Any non-null value marks it; the property goes with the window.
+    const std::wstring property = mainWindowProperty(m_mutexName);
+    if (!SetPropW(reinterpret_cast<HWND>(window), property.c_str(), reinterpret_cast<HANDLE>(1))) {
+        qCWarning(lcSingleInstance) << "Could not mark the main window, error" << GetLastError();
+    }
+}
+
 unsigned int WindowsSingleInstance::activationMessage()
 {
     static const UINT message = RegisterWindowMessageW(L"LastMusicPlayer.Activate");
@@ -80,8 +92,9 @@ void WindowsSingleInstance::activateExistingWindow()
 {
     // The marked window; a copy that does not mark it (an earlier version) is
     // found by its title.
-    HWND window = nullptr;
-    EnumWindows(&findMarkedWindow, reinterpret_cast<LPARAM>(&window));
+    MarkedWindowSearch search{mainWindowProperty(m_mutexName)};
+    EnumWindows(&findMarkedWindow, reinterpret_cast<LPARAM>(&search));
+    HWND window = search.window;
     if (window == nullptr) {
         const std::wstring title = m_windowTitle.toStdWString();
         window = FindWindowW(nullptr, title.c_str());
