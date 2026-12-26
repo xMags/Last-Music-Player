@@ -88,6 +88,7 @@ void MotionTest::durationsMatchReference()
     QCOMPARE(motion.bubbleScale(), 160);
     QCOMPARE(motion.switchToggle(), 160);
     QCOMPARE(motion.popupOpen(), 120);
+    QCOMPARE(motion.skeletonFade(), 240);
     QCOMPARE(motion.chevronTurn(), 150);
     QCOMPARE(motion.searchCommitDelay(), 350);
     QCOMPARE(motion.menuItemFade(), 80);

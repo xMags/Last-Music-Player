@@ -122,7 +122,7 @@ Item {
             SkeletonGrid {
                 width: parent.width
                 visible: App.stations.loading
-                count: 12
+                rowCount: 3
             }
 
             EmptyState {

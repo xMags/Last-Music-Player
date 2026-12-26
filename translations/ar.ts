@@ -4832,21 +4832,6 @@
     </message>
 </context>
 <context>
-    <name>TrackListView</name>
-    <message>
-        <source>ALBUM</source>
-        <translation>الألبوم</translation>
-    </message>
-    <message>
-        <source>TIME</source>
-        <translation>المدة</translation>
-    </message>
-    <message>
-        <source>TITLE</source>
-        <translation>العنوان</translation>
-    </message>
-</context>
-<context>
     <name>TrackMenu</name>
     <message>
         <source>Play now</source>
@@ -4942,6 +4927,21 @@
     <message>
         <source>Add to Liked Songs</source>
         <translation>إضافة إلى الأغاني المفضلة</translation>
+    </message>
+</context>
+<context>
+    <name>TrackTableHead</name>
+    <message>
+        <source>ALBUM</source>
+        <translation>الألبوم</translation>
+    </message>
+    <message>
+        <source>TIME</source>
+        <translation>المدة</translation>
+    </message>
+    <message>
+        <source>TITLE</source>
+        <translation>العنوان</translation>
     </message>
 </context>
 <context>

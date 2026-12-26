@@ -54,11 +54,13 @@ set(LMP_UI_QML_FILES
     qml/broadcasts/StationsPage.qml
     qml/world/AroundTheWorldPage.qml
     qml/world/CountryCard.qml
+    qml/world/CountryCardSkeletons.qml
     qml/world/CountryPage.qml
     qml/world/DecadeTile.qml
     qml/world/MusicCategoriesPage.qml
     qml/world/TileGrid.qml
     qml/world/TileSection.qml
+    qml/world/TileSkeletons.qml
     qml/world/WorldPageHeader.qml
     qml/world/WorldTopSongs.qml
     qml/cards/ShelfArrow.qml
@@ -99,8 +101,13 @@ set(LMP_UI_QML_FILES
     qml/controls/SearchField.qml
     qml/controls/SegmentedControl.qml
     qml/controls/Skeleton.qml
+    qml/controls/SkeletonCard.qml
     qml/controls/SkeletonGlyph.qml
     qml/controls/SkeletonGrid.qml
+    qml/controls/SkeletonGroup.qml
+    qml/controls/SkeletonLine.qml
+    qml/controls/SkeletonRow.qml
+    qml/controls/SkeletonRowList.qml
     qml/controls/SkeletonRows.qml
     qml/controls/SkeletonSweep.qml
     qml/controls/SliderBubble.qml
@@ -263,6 +270,7 @@ set(LMP_UI_QML_FILES
     qml/tracks/TrackNumberCell.qml
     qml/tracks/TrackListView.qml
     qml/tracks/TrackRow.qml
+    qml/tracks/TrackTableHead.qml
     qml/tracks/TrackTile.qml)
 
 qt_add_qml_module(lmp_ui

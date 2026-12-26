@@ -136,11 +136,12 @@ Column {
         SkeletonRows {
             width: parent.width
             rows: 3
+            heading: true
         }
 
         SkeletonGrid {
             width: parent.width
-            count: 6
+            rowCount: 1
         }
     }
 }

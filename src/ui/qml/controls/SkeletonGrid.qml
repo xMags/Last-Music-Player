@@ -1,64 +1,48 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import LastMusicPlayer
 
-// Placeholder cards while a grid loads (styles.css 746-750; the grid is
-// .catalog-grid, views.css 1027-1031): as many 150px-or-wider columns as fit,
-// 20px apart, rows 28px apart. Each card is a square cover and two lines,
-// under one sweep. `round` draws round covers, as artist cards have.
+// Cards on their way, in whole rows. The sizes are CardGrid's; a page whose
+// grid has others sets them here too, so that every card comes in exactly
+// where its placeholder stands. `round` is for artists.
 Item {
     id: root
 
-    property int count: 8
+    property int rowCount: 2
     property bool round: false
+    // False for covers alone (charts).
+    property bool hasText: true
+    property int minimumCardWidth: 160
+    property int columnGap: 20
+    property int rowGap: 24
+
+    readonly property int columns:
+        Math.max(1, Math.floor((width + columnGap) / (minimumCardWidth + columnGap)))
+    readonly property real cardWidth: (width - (columns - 1) * columnGap) / columns
 
     implicitWidth: 760
-    implicitHeight: grid.implicitHeight
+    implicitHeight: cards.implicitHeight
 
-    GridLayout {
-        id: grid
+    SkeletonGroup {
+        anchors.fill: parent
 
-        width: root.width
-        columns: Math.max(1, Math.floor((root.width + 20) / (150 + 20)))
-        columnSpacing: 20
-        rowSpacing: 28
+        Grid {
+            id: cards
 
-        Repeater {
-            model: root.count
+            columns: root.columns
+            columnSpacing: root.columnGap
+            rowSpacing: root.rowGap
 
-            Column {
-                id: card
+            Repeater {
+                model: root.columns * root.rowCount
 
-                Layout.fillWidth: true
-                Layout.preferredWidth: 150
-                Layout.alignment: Qt.AlignTop
-                bottomPadding: 8
-
-                Skeleton {
-                    width: card.width
-                    height: card.width
-                    radius: root.round ? width / 2 : Theme.radiusXl
-                    glyph: root.round ? "person" : "note"
+                SkeletonCard {
+                    width: root.cardWidth
+                    round: root.round
+                    hasText: root.hasText
                 }
-                // The title 14 px under the cover, the subtitle 9 px under it.
-                Item { width: 1; height: 14 }
-                Skeleton { anchors.left: parent.left; width: card.width * 0.76; height: 12; radius: 6; strong: true }
-                Item { width: 1; height: 9 }
-                Skeleton { anchors.left: parent.left; width: card.width * 0.52; height: 10; radius: 5 }
             }
         }
     }
-
-    SkeletonSweep {
-        anchors.fill: parent
-    }
-
-    // Content replacing the skeleton cascades in, as a page opening does.
-    onVisibleChanged: {
-        if (!visible)
-            App.cascade.restart()
-    }
-    Component.onDestruction: App.cascade.restart()
 }

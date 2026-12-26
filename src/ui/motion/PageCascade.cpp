@@ -28,6 +28,11 @@ void PageCascade::restart()
     m_next = 0;
 }
 
+void PageCascade::finish()
+{
+    m_startedAt = -1;
+}
+
 int PageCascade::nextIndex()
 {
     if (m_startedAt < 0 || m_next >= Limit || m_now() - m_startedAt > WindowMs) {

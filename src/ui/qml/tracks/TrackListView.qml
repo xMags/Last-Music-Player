@@ -19,8 +19,8 @@ Item {
     property bool grid: false
     // A release table (catalog.ts releaseCollection): RELEASED and SONGS
     // for ALBUM and TIME, and no heart.
-    property string albumHeading: qsTr("ALBUM")
-    property string timeHeading: qsTr("TIME")
+    property string albumHeading: ""
+    property string timeHeading: ""
     property bool likes: true
     // Release rows: a "More" button in the heart's place.
     property bool moreButtons: false
@@ -233,66 +233,12 @@ Item {
                     sourceComponent: root.header
                 }
 
-                // The table's heading row, with the table's top corners.
-                Item {
+                TrackTableHead {
                     width: parent.width
                     height: list.count > 0 ? root.headHeight : 0
                     visible: list.count > 0
-
-                    // Rounded at the top only: the lower corners fall
-                    // outside the clip.
-                    Item {
-                        anchors.fill: parent
-                        clip: true
-
-                        Rectangle {
-                            width: parent.width
-                            height: parent.height + 12
-                            radius: 12
-                            color: Theme.surfaceAlt
-                            border.width: 1
-                            border.color: Theme.stroke
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        x: 1
-                        width: parent.width - 2
-                        height: 1
-                        color: Theme.divider
-                    }
-
-                    // padding: 12px 20px; the rows' columns: 40px 1fr 200px
-                    // 60px 40px, 16px apart (the last one has no heading).
-                    Row {
-                        x: Direction.place(20, width, parent.width)
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 16
-
-                        TableHeading { width: 40; text: "#"; horizontalAlignment: Text.AlignHCenter }
-                        TableHeading {
-                            width: list.rowWidth - 2 * 20 - (40 + 16) - (albumHeading.visible ? 200 + 16 : 0)
-                                - (60 + 16) - 40 - (albumHeading.visible ? 0 : timeHeading.width - 60)
-                            text: qsTr("TITLE")
-                        }
-                        // A translation wider than the time column takes the
-                        // rest from the heading before it.
-                        TableHeading {
-                            id: albumHeading
-
-                            width: 200 + 60 - timeHeading.width
-                            visible: list.rowWidth >= 560
-                            text: root.albumHeading
-                        }
-                        TableHeading {
-                            id: timeHeading
-
-                            width: Math.max(60, Math.ceil(implicitWidth))
-                            text: root.timeHeading
-                            horizontalAlignment: Text.AlignRight
-                        }
-                    }
+                    albumTitle: root.albumHeading
+                    timeTitle: root.timeHeading
                 }
             }
 

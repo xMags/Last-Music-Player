@@ -11,27 +11,24 @@ import LastMusicPlayer
 Column {
     id: status
 
-    spacing: 12
+    // One of the three below shows at a time.
     bottomPadding: 32
 
-    // Nothing to show yet: three shelves of placeholders.
-    Repeater {
-        model: App.home.catalogSkeleton ? 3 : 0
+    // Nothing to show yet: three shelves of placeholders, as far apart as
+    // Home's sections.
+    Column {
+        width: parent.width
+        visible: App.home.catalogSkeleton
+        spacing: 32
 
-        Column {
-            width: status.width
-            spacing: 14
+        Repeater {
+            model: App.home.catalogSkeleton ? 3 : 0
 
-            Skeleton {
-                anchors.left: parent.left
-                width: 180
-                height: 20
-                strong: true
-            }
-
-            SkeletonGrid {
+            Shelf {
                 width: status.width
-                count: 6
+                pending: true
+                titlePending: true
+                cardWidth: 184
             }
         }
     }

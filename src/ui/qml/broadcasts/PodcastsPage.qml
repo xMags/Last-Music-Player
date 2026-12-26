@@ -97,7 +97,7 @@ Item {
             SkeletonGrid {
                 width: parent.width
                 visible: App.podcasts.loading
-                count: 12
+                rowCount: 3
             }
 
             ErrorState {

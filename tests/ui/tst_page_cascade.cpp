@@ -29,6 +29,17 @@ private slots:
         QCOMPARE(cascade.nextIndex(), 0);
     }
 
+    void aPageThatIsLoadingDoesNotCascade()
+    {
+        PageCascade cascade([]() { return qint64(0); });
+        cascade.restart();
+        QCOMPARE(cascade.nextIndex(), 0);
+        cascade.finish();
+        QCOMPARE(cascade.nextIndex(), -1);
+        cascade.restart();
+        QCOMPARE(cascade.nextIndex(), 0);
+    }
+
     void itemsMadeLaterDoNotCascade()
     {
         qint64 now = 0;

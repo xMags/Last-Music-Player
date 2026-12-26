@@ -4768,21 +4768,6 @@
     </message>
 </context>
 <context>
-    <name>TrackListView</name>
-    <message>
-        <source>ALBUM</source>
-        <translation>एल्बम</translation>
-    </message>
-    <message>
-        <source>TIME</source>
-        <translation>समय</translation>
-    </message>
-    <message>
-        <source>TITLE</source>
-        <translation>टाइटल</translation>
-    </message>
-</context>
-<context>
     <name>TrackMenu</name>
     <message>
         <source>Play now</source>
@@ -4878,6 +4863,21 @@
     <message>
         <source>Add to Liked Songs</source>
         <translation>लाइक किए गानों में जोड़ें</translation>
+    </message>
+</context>
+<context>
+    <name>TrackTableHead</name>
+    <message>
+        <source>ALBUM</source>
+        <translation>एल्बम</translation>
+    </message>
+    <message>
+        <source>TIME</source>
+        <translation>समय</translation>
+    </message>
+    <message>
+        <source>TITLE</source>
+        <translation>टाइटल</translation>
     </message>
 </context>
 <context>

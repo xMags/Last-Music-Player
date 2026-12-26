@@ -12,13 +12,26 @@ RowLayout {
     // .section-pill: a small label right after the title (catalogue pages).
     property string pill: ""
     property string linkText: ""
+    // The section's name is not known yet either.
+    property bool pending: false
     default property alias trailing: trailingSlot.data
 
     signal linkClicked()
 
     spacing: 14
 
+    SkeletonLine {
+        Layout.fillWidth: true
+        visible: header.pending && header.title === ""
+        font: Theme.sectionTitle
+        lineHeight: Theme.lineHeightSectionTitle
+        lineHeightMode: Text.FixedHeight
+        barWidth: 200
+        strong: true
+    }
+
     AppText {
+        visible: header.title !== "" || !header.pending
         // Whole pixels, rounded up: the layout snaps widths down, and a title
         // a fraction of a pixel short of its text would elide ("Your mix…").
         Layout.minimumWidth: 0

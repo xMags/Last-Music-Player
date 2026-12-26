@@ -24,8 +24,14 @@ Column {
     // False keeps the cards unbuilt and shows skeleton cards in their place,
     // at the same height; a page sets it while the shelf waits its turn.
     property bool cardsBuilt: true
+    // The cards are still being asked for: skeleton cards hold their places.
+    property bool pending: false
+    // So is the shelf's name; it has a heading all the same.
+    property bool titlePending: false
     // The skeleton cards are round (artist shelves).
     property bool skeletonRound: false
+    // Their text is centred, as Card.centred.
+    property bool skeletonCentred: skeletonRound
     property int cardWidth: 156
     property int cardSpacing: 20
     // A card's height: the cover, 12px, then two lines of text.
@@ -46,7 +52,8 @@ Column {
     SectionHeader {
         pill: shelf.pill
         width: shelf.width
-        visible: shelf.title !== "" || shelf.linkText !== ""
+        visible: shelf.title !== "" || shelf.linkText !== "" || shelf.titlePending
+        pending: shelf.titlePending
         title: shelf.title
         linkText: shelf.linkText
         onLinkClicked: shelf.linkClicked()
@@ -65,12 +72,14 @@ Column {
         Loader {
             width: parent.width
             height: parent.height
-            active: !shelf.cardsBuilt
+            active: shelf.pending || !shelf.cardsBuilt
             sourceComponent: ShelfSkeleton {
                 cardWidth: shelf.cardWidth
                 cardHeight: shelf.cardHeight
                 cardSpacing: shelf.cardSpacing
                 round: shelf.skeletonRound
+                centred: shelf.skeletonCentred
+                loading: shelf.pending
             }
         }
 
@@ -85,7 +94,7 @@ Column {
             ListView {
                 id: row
 
-                model: shelf.cardsBuilt ? shelf.model : null
+                model: shelf.cardsBuilt && !shelf.pending ? shelf.model : null
                 y: shelf.overhang
                 width: parent.width
                 height: viewport.height

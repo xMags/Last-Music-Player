@@ -4768,21 +4768,6 @@
     </message>
 </context>
 <context>
-    <name>TrackListView</name>
-    <message>
-        <source>ALBUM</source>
-        <translation>ÁLBUM</translation>
-    </message>
-    <message>
-        <source>TIME</source>
-        <translation>DURACIÓN</translation>
-    </message>
-    <message>
-        <source>TITLE</source>
-        <translation>TÍTULO</translation>
-    </message>
-</context>
-<context>
     <name>TrackMenu</name>
     <message>
         <source>Play now</source>
@@ -4878,6 +4863,21 @@
     <message>
         <source>Add to Liked Songs</source>
         <translation>Agregar a favoritas</translation>
+    </message>
+</context>
+<context>
+    <name>TrackTableHead</name>
+    <message>
+        <source>ALBUM</source>
+        <translation>ÁLBUM</translation>
+    </message>
+    <message>
+        <source>TIME</source>
+        <translation>DURACIÓN</translation>
+    </message>
+    <message>
+        <source>TITLE</source>
+        <translation>TÍTULO</translation>
     </message>
 </context>
 <context>
