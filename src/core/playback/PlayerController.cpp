@@ -24,6 +24,7 @@ PlayerController::PlayerController(PlayerControllerServices services, QueueEngin
     , m_queue(std::move(queue))
 {
     m_brokenSkipTimer = m_clock.createTimer([this]() { skipBrokenTrack(); });
+    m_reconnectTimer = m_clock.createTimer([this]() { recoverStream(); });
 
     QueueEngine restored = m_queue.withRepeatMode(m_preferences.repeatMode());
     if (restored.state().shuffle != (m_preferences.shuffle() == Shuffle::On)) {
@@ -60,6 +61,7 @@ void PlayerController::setSink(IPlaybackSink* sink, SinkHandover handover)
     const bool wasPlaying = m_state == State::Playing || (m_state == State::Loading && m_wantsPlay);
     const bool hadSource = m_audioLoadId != 0 || m_state == State::Loading;
     m_loads.invalidate();
+    m_reconnectTimer->stop();
     disconnectAudio();
     setAudioFormat(std::nullopt);
     if (m_audioLoadId != 0) {
@@ -232,6 +234,10 @@ void PlayerController::togglePlay()
     if (m_audioLoadId == 0) {
         return; // applied when the source opens
     }
+    if (m_wantsPlay && m_state == State::Paused && playsStation()) {
+        rejoinStation();
+        return;
+    }
     if (m_wantsPlay) {
         m_audio->play();
     } else {
@@ -246,7 +252,7 @@ void PlayerController::next()
 
 void PlayerController::previous()
 {
-    if (m_current && m_position > PreviousRestartSeconds) {
+    if (m_current && m_position > PreviousRestartSeconds && !playsStation()) {
         seek(0.0);
         return;
     }
@@ -261,7 +267,7 @@ void PlayerController::previous()
 
 void PlayerController::seek(double seconds)
 {
-    if (!m_current || !std::isfinite(seconds)) {
+    if (!m_current || !std::isfinite(seconds) || playsStation()) {
         return;
     }
     const double limit = m_duration > 0.0 ? m_duration : std::max(0.0, seconds);
@@ -310,7 +316,7 @@ void PlayerController::restore(const QueueEngine& queue, const Track& track, dou
     m_skipTrigger = AdvanceTrigger::Automatic;
     emit currentTrackChanged();
     setDuration(std::max(0.0, track.durationSeconds));
-    setPosition(std::max(0.0, startAtSeconds));
+    setPosition(playsStation() ? 0.0 : std::max(0.0, startAtSeconds));
 }
 
 void PlayerController::takeOver(const Track& track, const QList<Track>& upcoming, Shuffle shuffle,
@@ -383,6 +389,7 @@ void PlayerController::reset()
 {
     // A load still on its way must not bring a song back.
     m_loads.invalidate();
+    m_reconnectTimer->stop();
     m_audio->stop();
     m_history.clear();
     m_backHistory.clear();

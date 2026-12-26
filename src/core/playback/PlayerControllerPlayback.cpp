@@ -44,6 +44,7 @@ void PlayerController::load(const Track& track, double startAtSeconds, bool auto
         emit sinkRefused(track);
     }
     m_brokenSkipTimer->stop();
+    m_reconnectTimer->stop();
     setStoppedAfterBrokenTracks(false);
 
     // Silence the previous song while the new one resolves. Its id is
@@ -68,7 +69,7 @@ void PlayerController::load(const Track& track, double startAtSeconds, bool auto
     m_history.begin(track);
     setState(State::Loading);
     emit currentTrackChanged();
-    setPosition(std::max(0.0, startAtSeconds));
+    setPosition(startPointOf(track, startAtSeconds));
     setDuration(std::max(0.0, track.durationSeconds));
 
     // May run at once when the answer is ready; everything above is in
@@ -252,6 +253,10 @@ void PlayerController::onAudioState(quint64 loadId, platform::IAudioPlayer::Stat
         observeHistory(true);
         return;
     case AudioState::Ended:
+        if (playsStation()) {
+            recoverStream(); // it dropped out
+            return;
+        }
         handleEnded();
         return;
     case AudioState::Error:
@@ -302,7 +307,7 @@ void PlayerController::onAudioFormat(quint64 loadId, const platform::AudioFormat
 
 void PlayerController::onAudioDuration(quint64 loadId, double seconds)
 {
-    if (loadId == 0 || loadId != m_audioLoadId) {
+    if (loadId == 0 || loadId != m_audioLoadId || playsStation()) {
         return;
     }
     setDuration(std::max(0.0, seconds));

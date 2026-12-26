@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "TempLibrary.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/db/TrackRepository.h"
 #include "core/model/Track.h"
 #include "core/playback/LastTrackIdentity.h"
@@ -43,6 +44,8 @@ private slots:
     void clearedAtTheEnd();
     void zeroIsNotWrittenOverZero();
     void eachSongKeepsItsOwnPoint();
+    void saysWhereToGoOn();
+    void aStationHasNoPoint();
 
 private:
     [[nodiscard]] double stored(const Track& track);
@@ -163,6 +166,30 @@ void ResumePositionTrackerTest::eachSongKeepsItsOwnPoint()
     m_tracker->observe(other, 105.0, 300.0); // another song: written at once
     QCOMPARE(stored(other), 105.0);
     QCOMPARE(stored(m_song), 100.0);
+}
+
+void ResumePositionTrackerTest::saysWhereToGoOn()
+{
+    QCOMPARE(m_tracker->pointOf(m_song), 0.0);
+    m_tracker->saveNow(m_song, 90.0, 300.0);
+    QCOMPARE(m_tracker->pointOf(m_song), 90.0);
+    // Shorter than it was: the point is past its end.
+    Track shorter = m_song;
+    shorter.durationSeconds = 100.0;
+    QCOMPARE(m_tracker->pointOf(shorter), 0.0);
+}
+
+void ResumePositionTrackerTest::aStationHasNoPoint()
+{
+    using lmp::core::addon::AddonSongKind;
+    Track station;
+    station.title = QStringLiteral("Radio One");
+    station.sourceKind = QStringLiteral("remote");
+    station.sourceUrl =
+        lmp::core::addon::addonSongSourceUrl({QStringLiteral("a"), QStringLiteral("s"), AddonSongKind::Station});
+    QVERIFY(m_tracks->upsertRemoteTrack(station, lmp::core::legacyCatalogSourceKey(station)).isOk());
+    m_tracker->saveNow(station, 900.0, 0.0);
+    QCOMPARE(m_tracker->pointOf(station), 0.0);
 }
 
 QTEST_GUILESS_MAIN(ResumePositionTrackerTest)

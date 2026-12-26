@@ -60,7 +60,7 @@ class PlayerBarViewModel : public QObject {
     Q_PROPERTY(qreal elapsedSeconds READ elapsedSeconds NOTIFY positionChanged FINAL)
     Q_PROPERTY(qreal totalSeconds READ totalSeconds NOTIFY positionChanged FINAL)
     Q_PROPERTY(QString elapsedText READ elapsedText NOTIFY positionChanged FINAL)
-    // Empty until the length is known.
+    // Empty until the length is known; "Live" for a radio station.
     Q_PROPERTY(QString totalText READ totalText NOTIFY positionChanged FINAL)
     // Where the song is, for screen readers: "1:05 of 3:41", or only the
     // position while the length is not known.
@@ -104,7 +104,7 @@ public:
     [[nodiscard]] qreal elapsedSeconds() const;
     [[nodiscard]] qreal totalSeconds() const;
     [[nodiscard]] QString elapsedText() const { return core::clockText(elapsedSeconds()); }
-    [[nodiscard]] QString totalText() const { return core::songLengthText(totalSeconds()); }
+    [[nodiscard]] QString totalText() const;
     [[nodiscard]] QString seekText() const;
     [[nodiscard]] qreal progress() const;
     [[nodiscard]] int volume() const;
@@ -138,9 +138,6 @@ public:
     Q_INVOKABLE QString seekLabelAt(qreal ratio) const;
     // What the volume bubble shows at a point along the bar: "62%".
     Q_INVOKABLE QString volumeLabelAt(qreal ratio) const;
-
-    // m:ss, as the design writes a time in a song; the start, and anything
-    // before it, is 0:00.
 
 signals:
     void trackChanged();
