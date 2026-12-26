@@ -5,7 +5,7 @@
 Set-StrictMode -Version Latest
 
 # The Qt kit this project is built with: Qt 6.10.3 with the text and resize
-# fixes from the qt-fixes patches, built shared (see README.md). Override the
+# fixes from the qt-fixes patches, built shared (see docs/BUILDING.md). Override the
 # location by setting LMP_QT_ROOT before running any tool script.
 $script:DefaultQtRoot = 'C:\Qt\6.10.3-fixes'
 # Written into a kit built with the fixes; a kit without it is stock Qt.
@@ -18,7 +18,7 @@ function Get-RepoRoot {
 function Get-QtRoot {
     $qtRoot = if ($env:LMP_QT_ROOT) { $env:LMP_QT_ROOT } else { $script:DefaultQtRoot }
     if (-not (Test-Path -LiteralPath (Join-Path $qtRoot 'bin\qmake.exe'))) {
-        throw "Qt was not found at '$qtRoot'. Build the patched kit there (README.md) or set LMP_QT_ROOT."
+        throw "Qt was not found at '$qtRoot'. Build the patched kit there (docs/BUILDING.md) or set LMP_QT_ROOT."
     }
     if (-not (Test-Path -LiteralPath (Join-Path $qtRoot $script:QtFixesMarkerName))) {
         Write-Warning "$qtRoot is not built with the Qt fixes: text will draw heavier and less clear than in release builds."
