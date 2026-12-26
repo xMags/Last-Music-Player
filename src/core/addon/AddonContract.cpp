@@ -57,6 +57,26 @@ std::optional<QString> addonAddress(const QString& typed)
     return secure || atHome ? std::optional(address) : std::nullopt;
 }
 
+std::optional<AddonLink> addonLink(const QString& typed)
+{
+    constexpr QLatin1StringView ending{"/manifest.json"};
+    const QString trimmed = typed.trimmed();
+    if (!trimmed.endsWith(ending)) {
+        return std::nullopt;
+    }
+    const std::optional<QString> withKey = addonAddress(trimmed.chopped(ending.size()));
+    if (!withKey || QUrl(*withKey).path().isEmpty()) {
+        return std::nullopt;
+    }
+
+    const qsizetype slash = withKey->lastIndexOf(QLatin1Char('/'));
+    const std::optional<QString> address = addonAddress(withKey->first(slash));
+    if (!address) {
+        return std::nullopt;
+    }
+    return AddonLink{*address, QUrl::fromPercentEncoding(withKey->sliced(slash + 1).toUtf8())};
+}
+
 std::optional<AddonManifest> parseManifest(const QByteArray& body)
 {
     const QJsonObject root = QJsonDocument::fromJson(body).object();

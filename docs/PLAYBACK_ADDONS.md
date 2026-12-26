@@ -1,9 +1,9 @@
 # Playback addons
 
 A playback addon is a small server that plays the songs the app finds. Anyone can
-write one and run it at home. You add it on the **Addons** page with its address and
-key. This document is version 1 of what the two say to each other; an addon and the app
-must speak the same version.
+write one and run it at home. You add it on the **Addons** page with its link, or with its
+address and key. This document is version 1 of what the two say to each other; an addon
+and the app must speak the same version.
 
 ## Address and key
 
@@ -19,6 +19,18 @@ Authorization: Bearer <key>
 The audio player can't send headers, so stream addresses carry it as
 `?access_token=<key>` instead. The addon must accept both, and answer `401` to a wrong
 key before it looks at anything else in the request.
+
+### A link that holds both
+
+An addon may give people one link instead:
+
+```
+https://music.example.com/<key>/manifest.json
+```
+
+The app takes off `/manifest.json`. The last part of what is left is the key, and
+everything before it is the address. From then on it makes the same calls as with an
+address and a key; it never asks for the link itself.
 
 ## `GET /manifest`
 

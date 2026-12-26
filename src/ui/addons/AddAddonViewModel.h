@@ -13,8 +13,9 @@ class ModeService;
 namespace lmp::ui {
 
 // The dialog that adds a playback addon (App.addons.adding), step by step:
-// its address, then its key once something answered there, then done. It
-// also gives an addon already in the list another key, starting at that step.
+// its address, then its key once something answered there, then done. A link
+// that holds both goes straight to done. It also gives an addon already in
+// the list another key, starting at that step.
 //
 // GUI thread only.
 class AddAddonViewModel final : public QObject {
@@ -50,7 +51,8 @@ public:
 
     Q_INVOKABLE void start();
     Q_INVOKABLE void startKeyChange(const QString& addonId);
-    Q_INVOKABLE void lookUp(const QString& address);
+    // Asks what answers at this address, or adds the addon this link leads to.
+    Q_INVOKABLE void lookUp(const QString& addressOrLink);
     // Adds the addon with this key, or gives it the key.
     Q_INVOKABLE void submitKey(const QString& key);
     // To the address again.
@@ -66,9 +68,12 @@ signals:
 private:
     void reset(Step step);
     void beginAsking();
+    void addFromLink(const core::addon::AddonLink& link);
+    void finishLink(core::addon::AddOutcome outcome);
     void finishAdding(core::addon::AddOutcome outcome);
     void finishKeyChange(core::addon::AddOutcome outcome);
     void fail(core::addon::AddOutcome outcome);
+    void showError(const QString& text);
     [[nodiscard]] static QString failureText(core::addon::AddOutcome outcome);
 
     core::mode::ModeService& m_mode;

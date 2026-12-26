@@ -6,9 +6,10 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // Adds a playback addon in three steps (App.addons.adding): its address,
-// then the addon found there and its key, then that it is ready. Opened with
-// openForKey it gives an addon already in the list another key instead. A
-// step fades into the next while the dialog grows or shrinks to it.
+// then the addon found there and its key, then that it is ready. A link holds
+// the key too, so it skips the second step. Opened with openForKey it gives
+// an addon already in the list another key instead. A step fades into the
+// next while the dialog grows or shrinks to it.
 T.Popup {
     id: dialog
 
@@ -76,6 +77,8 @@ T.Popup {
         swap.stop()
         dialog.adding.cancel()
         dialog.changedAddonId = ""
+        // A link holds a key too.
+        addressField.text = ""
         keyField.text = ""
     }
 
@@ -249,9 +252,9 @@ T.Popup {
 
                     Layout.fillWidth: true
                     Layout.topMargin: 22
-                    label: qsTr("Address")
+                    label: qsTr("Link or address")
                     placeholderText: "http://127.0.0.1:4680"
-                    hint: qsTr("You'll find it in your addon, next to its key.")
+                    hint: qsTr("Paste your addon's link, or type its address. Only add one you run yourself or trust.")
                     error: addressStep.visible ? dialog.adding.error : ""
                     readOnly: dialog.adding.busy
                     inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase

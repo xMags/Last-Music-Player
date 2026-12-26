@@ -52,6 +52,8 @@ private slots:
     void addressesAreShownWithoutTheirScheme();
     void coversComeOnlyWhileMelometaFindsMusic();
     void addsAnAddonStepByStep();
+    void aLinkAddsTheAddonAtOnce();
+    void aRefusedLinkStaysAtTheFirstStep();
     void backKeepsNothingUnderWay();
     void aClosedDialogIgnoresTheAnswer();
     void changesAKey();
@@ -198,6 +200,34 @@ void AddonsViewModelTest::addsAnAddonStepByStep()
     QVERIFY(adding().error().isEmpty());
     QTRY_COMPARE(adding().step(), Step::Done);
     QCOMPARE(m_page->playbackAddons()->rowCount(), 1);
+}
+
+void AddonsViewModelTest::aLinkAddsTheAddonAtOnce()
+{
+    adding().start();
+    transport().script(kManifest, manifest());
+    transport().script(kMatch, keyAccepted());
+    adding().lookUp(QStringLiteral("http://127.0.0.1:4680/link-key/manifest.json"));
+    QTRY_COMPARE(adding().step(), Step::Done);
+    QCOMPARE(adding().addonName(), QStringLiteral("Example"));
+
+    const auto connections = m_modes->addons.connections();
+    QCOMPARE(connections.size(), 1);
+    QCOMPARE(connections.first().baseUrl, QStringLiteral("http://127.0.0.1:4680"));
+    QCOMPARE(connections.first().key, QStringLiteral("link-key"));
+}
+
+void AddonsViewModelTest::aRefusedLinkStaysAtTheFirstStep()
+{
+    adding().start();
+    transport().script(kManifest, manifest());
+    transport().script(kMatch, FakeHttpTransport::failed(FailureKind::Unauthorized, 401));
+    adding().lookUp(QStringLiteral("http://127.0.0.1:4680/old-key/manifest.json"));
+    QTRY_VERIFY(!adding().error().isEmpty());
+    QCOMPARE(adding().step(), Step::Address);
+    QVERIFY(!adding().busy());
+    QVERIFY(adding().addonName().isEmpty());
+    QCOMPARE(m_page->playbackAddons()->rowCount(), 0);
 }
 
 void AddonsViewModelTest::backKeepsNothingUnderWay()
