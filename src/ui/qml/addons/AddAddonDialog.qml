@@ -253,7 +253,7 @@ T.Popup {
                     Layout.fillWidth: true
                     Layout.topMargin: 22
                     label: qsTr("Link or address")
-                    placeholderText: "http://127.0.0.1:4680"
+                    placeholderText: "http://127.0.0.1:26800"
                     hint: qsTr("Paste your addon's link, or type its address. Only add one you run yourself or trust.")
                     error: addressStep.visible ? dialog.adding.error : ""
                     readOnly: dialog.adding.busy
