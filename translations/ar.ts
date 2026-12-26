@@ -78,12 +78,12 @@
         <translation>يشغّل الأغاني التي تعثر عليها.</translation>
     </message>
     <message>
-        <source>Address</source>
-        <translation>العنوان</translation>
+        <source>Link or address</source>
+        <translation>الرابط أو العنوان</translation>
     </message>
     <message>
-        <source>You&apos;ll find it in your addon, next to its key.</source>
-        <translation>ستجده في ملحقك بجانب مفتاحه.</translation>
+        <source>Paste your addon&apos;s link, or type its address. Only add one you run yourself or trust.</source>
+        <translation>الصق رابط ملحقك أو اكتب عنوانه. لا تضف إلا ملحقًا تديره بنفسك أو تثق به.</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -5276,8 +5276,12 @@
 <context>
     <name>lmp::ui::AddAddonViewModel</name>
     <message>
-        <source>Enter the addon&apos;s address. Outside your home network it must start with https://.</source>
-        <translation>أدخل عنوان الملحق. خارج شبكتك المنزلية، يجب أن يبدأ العنوان بـ ⁦https://⁩.</translation>
+        <source>The addon didn&apos;t accept this link. Ask for a new one.</source>
+        <translation>لم يقبل الملحق هذا الرابط. اطلب رابطًا جديدًا.</translation>
+    </message>
+    <message>
+        <source>Enter the addon&apos;s link or address. Outside your home network it must start with https://.</source>
+        <translation>أدخل رابط الملحق أو عنوانه. خارج شبكتك المنزلية، يجب أن يبدأ بـ ⁦https://⁩.</translation>
     </message>
     <message>
         <source>Enter the addon&apos;s key.</source>

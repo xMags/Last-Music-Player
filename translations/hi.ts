@@ -78,12 +78,12 @@
         <translation>यह आपके खोजे हुए गाने चलाता है।</translation>
     </message>
     <message>
-        <source>Address</source>
-        <translation>पता</translation>
+        <source>Link or address</source>
+        <translation>लिंक या पता</translation>
     </message>
     <message>
-        <source>You&apos;ll find it in your addon, next to its key.</source>
-        <translation>यह आपको आपके ऐड-ऑन में उसकी कुंजी के पास मिलेगा।</translation>
+        <source>Paste your addon&apos;s link, or type its address. Only add one you run yourself or trust.</source>
+        <translation>अपने ऐड-ऑन का लिंक पेस्ट करें या उसका पता लिखें। सिर्फ़ वही ऐड-ऑन जोड़ें जिसे आप खुद चलाते हैं या जिस पर आपको भरोसा है।</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -5200,8 +5200,12 @@
 <context>
     <name>lmp::ui::AddAddonViewModel</name>
     <message>
-        <source>Enter the addon&apos;s address. Outside your home network it must start with https://.</source>
-        <translation>ऐड-ऑन का पता डालें। आपके घर के नेटवर्क के बाहर का पता https:// से शुरू होना चाहिए।</translation>
+        <source>The addon didn&apos;t accept this link. Ask for a new one.</source>
+        <translation>ऐड-ऑन ने यह लिंक स्वीकार नहीं किया। नया लिंक माँगें।</translation>
+    </message>
+    <message>
+        <source>Enter the addon&apos;s link or address. Outside your home network it must start with https://.</source>
+        <translation>ऐड-ऑन का लिंक या पता डालें। आपके घर के नेटवर्क के बाहर यह https:// से शुरू होना चाहिए।</translation>
     </message>
     <message>
         <source>Enter the addon&apos;s key.</source>

@@ -13,6 +13,8 @@ class AddonSongsTest : public QObject {
 private slots:
     void addressesAreHomeOrSecure_data();
     void addressesAreHomeOrSecure();
+    void linksHoldAnAddressAndAKey_data();
+    void linksHoldAnAddressAndAKey();
     void readsAManifest();
     void readsSongsAndSkipsBrokenOnes();
     void onlyTheSameRecordingMatches_data();
@@ -39,6 +41,36 @@ void AddonSongsTest::addressesAreHomeOrSecure()
     QFETCH(const QString, typed);
     QFETCH(const QString, address);
     QCOMPARE(lmp::core::addon::addonAddress(typed).value_or(QString()), address);
+}
+
+void AddonSongsTest::linksHoldAnAddressAndAKey_data()
+{
+    QTest::addColumn<QString>("typed");
+    QTest::addColumn<QString>("address");
+    QTest::addColumn<QString>("key");
+    QTest::newRow("this PC") << " http://127.0.0.1:4680/KEY/manifest.json " << "http://127.0.0.1:4680" << "KEY";
+    QTest::newRow("no scheme") << "addon.example.test/KEY/manifest.json" << "https://addon.example.test" << "KEY";
+    QTest::newRow("under a path") << "https://example.test/addon/KEY/manifest.json" << "https://example.test/addon"
+                                  << "KEY";
+    QTest::newRow("encoded key") << "https://example.test/a%2Fb/manifest.json" << "https://example.test" << "a/b";
+    QTest::newRow("no key") << "https://example.test/manifest.json" << "" << "";
+    QTest::newRow("empty key") << "https://example.test//manifest.json" << "" << "";
+    QTest::newRow("plain http elsewhere") << "http://example.test/KEY/manifest.json" << "" << "";
+    QTest::newRow("only an address") << "https://example.test/addon" << "" << "";
+    QTest::newRow("only the ending") << "/manifest.json" << "" << "";
+}
+
+void AddonSongsTest::linksHoldAnAddressAndAKey()
+{
+    QFETCH(const QString, typed);
+    QFETCH(const QString, address);
+    QFETCH(const QString, key);
+    const auto link = lmp::core::addon::addonLink(typed);
+    QCOMPARE(link.has_value(), !address.isEmpty());
+    if (link) {
+        QCOMPARE(link->address, address);
+        QCOMPARE(link->key, key);
+    }
 }
 
 void AddonSongsTest::readsAManifest()

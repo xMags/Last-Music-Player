@@ -4,6 +4,7 @@
 #include "ui/addons/PlaybackAddonModel.h"
 
 #include <algorithm>
+#include <optional>
 
 namespace lmp::ui {
 
@@ -42,19 +43,35 @@ void AddAddonViewModel::startKeyChange(const QString& addonId)
     reset(Step::Key);
 }
 
-void AddAddonViewModel::lookUp(const QString& address)
+void AddAddonViewModel::lookUp(const QString& addressOrLink)
 {
     if (m_busy) {
         return;
     }
     beginAsking();
-    m_addons.lookUp(address).then(this, [this](const core::addon::AddonLookup& lookup) {
+    if (const std::optional<core::addon::AddonLink> link = core::addon::addonLink(addressOrLink)) {
+        addFromLink(*link);
+        return;
+    }
+    m_addons.lookUp(addressOrLink).then(this, [this](const core::addon::AddonLookup& lookup) {
         if (lookup.problem) {
             fail(*lookup.problem);
             return;
         }
         m_addon = lookup.addon;
         reset(Step::Key);
+    });
+}
+
+void AddAddonViewModel::addFromLink(const core::addon::AddonLink& link)
+{
+    m_addons.lookUp(link.address).then(this, [this, key = link.key](const core::addon::AddonLookup& lookup) {
+        if (lookup.problem) {
+            fail(*lookup.problem);
+            return;
+        }
+        m_addon = lookup.addon;
+        m_addons.add(m_addon, key).then(this, [this](AddOutcome outcome) { finishLink(outcome); });
     });
 }
 
@@ -121,6 +138,24 @@ void AddAddonViewModel::finishAdding(AddOutcome outcome)
     reset(Step::Done);
 }
 
+void AddAddonViewModel::finishLink(AddOutcome outcome)
+{
+    if (outcome == AddOutcome::Added) {
+        reset(Step::Done);
+        return;
+    }
+    if (outcome == AddOutcome::Cancelled) {
+        return;
+    }
+    // Still at the first step, which knows no addon yet.
+    m_addon = {};
+    if (outcome == AddOutcome::WrongKey) {
+        showError(tr("The addon didn't accept this link. Ask for a new one."));
+        return;
+    }
+    fail(outcome);
+}
+
 void AddAddonViewModel::finishKeyChange(AddOutcome outcome)
 {
     if (outcome != AddOutcome::Added) {
@@ -137,8 +172,13 @@ void AddAddonViewModel::fail(AddOutcome outcome)
     if (outcome == AddOutcome::Cancelled) {
         return;
     }
+    showError(failureText(outcome));
+}
+
+void AddAddonViewModel::showError(const QString& text)
+{
     m_busy = false;
-    m_error = failureText(outcome);
+    m_error = text;
     emit changed();
 }
 
@@ -149,7 +189,7 @@ QString AddAddonViewModel::failureText(AddOutcome outcome)
     case AddOutcome::Cancelled:
         break;
     case AddOutcome::InvalidAddress:
-        return tr("Enter the addon's address. Outside your home network it must start with https://.");
+        return tr("Enter the addon's link or address. Outside your home network it must start with https://.");
     case AddOutcome::MissingKey:
         return tr("Enter the addon's key.");
     case AddOutcome::Unreachable:

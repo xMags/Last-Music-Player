@@ -47,6 +47,17 @@ struct AddonSong {
 // outside the home network, where the key could be read on the way.
 [[nodiscard]] std::optional<QString> addonAddress(const QString& typed);
 
+// An addon's address and key in one, as its page may give them:
+// <address>/<key>/manifest.json.
+struct AddonLink {
+    // As addonAddress() returns it.
+    QString address;
+    QString key;
+};
+
+// Nothing when what the user typed is not such a link.
+[[nodiscard]] std::optional<AddonLink> addonLink(const QString& typed);
+
 // Nothing when the answer is not a manifest.
 [[nodiscard]] std::optional<AddonManifest> parseManifest(const QByteArray& body);
 

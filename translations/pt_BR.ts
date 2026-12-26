@@ -78,12 +78,12 @@
         <translation>Ele toca as músicas que você encontrar.</translation>
     </message>
     <message>
-        <source>Address</source>
-        <translation>Endereço</translation>
+        <source>Link or address</source>
+        <translation>Link ou endereço</translation>
     </message>
     <message>
-        <source>You&apos;ll find it in your addon, next to its key.</source>
-        <translation>Você encontra o endereço no seu complemento, ao lado da chave.</translation>
+        <source>Paste your addon&apos;s link, or type its address. Only add one you run yourself or trust.</source>
+        <translation>Cole o link do seu complemento ou digite o endereço dele. Só adicione um complemento seu ou em que você confie.</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -5200,8 +5200,12 @@
 <context>
     <name>lmp::ui::AddAddonViewModel</name>
     <message>
-        <source>Enter the addon&apos;s address. Outside your home network it must start with https://.</source>
-        <translation>Digite o endereço do complemento. Fora da sua rede doméstica, ele precisa começar com https://.</translation>
+        <source>The addon didn&apos;t accept this link. Ask for a new one.</source>
+        <translation>O complemento não aceitou este link. Peça um novo.</translation>
+    </message>
+    <message>
+        <source>Enter the addon&apos;s link or address. Outside your home network it must start with https://.</source>
+        <translation>Digite o link ou o endereço do complemento. Fora da sua rede doméstica, ele precisa começar com https://.</translation>
     </message>
     <message>
         <source>Enter the addon&apos;s key.</source>
