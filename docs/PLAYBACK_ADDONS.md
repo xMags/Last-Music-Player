@@ -129,7 +129,8 @@ An empty list means the addon doesn't have the song. The app then asks the next 
 ## `POST /v1/prepare/{id}`
 
 Asks for a song to be made ready, usually the next in the queue. Answered with any `2xx`
-at once.
+at once. The app asks for the next two songs each time a song starts, so the same one comes
+more than once.
 
 ## `GET /v1/stream/{id}`
 

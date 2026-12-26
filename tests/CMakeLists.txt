@@ -446,7 +446,7 @@ lmp_add_test(tst_addon_songs
     LIBS lmp_core)
 
 lmp_add_test(tst_addon_playback
-    SOURCES core/tst_addon_playback.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
+    SOURCES core/tst_addon_playback.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_core)
 
 lmp_add_test(tst_addon_home

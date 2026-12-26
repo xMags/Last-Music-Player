@@ -3,14 +3,17 @@
 #include <memory>
 
 #include "ModeServiceFixture.h"
+#include "PlayerFixture.h"
 #include "core/addon/AddonSongIdentity.h"
 #include "core/addon/AddonTrackSourceResolver.h"
 #include "core/db/TrackRepository.h"
 
 using lmp::core::FailureKind;
 using lmp::core::Result;
+using lmp::core::Shuffle;
 using lmp::core::Track;
 using lmp::core::TrackSource;
+using lmp::core::addon::AddonSongPreparer;
 using lmp::core::addon::AddOutcome;
 using lmp::core::mode::SourceMode;
 using lmp::test::FakeHttpTransport;
@@ -57,6 +60,7 @@ private slots:
     void withoutAnAddonNothingPlays();
     void anAddonThatStopsWorkingSaysWhy();
     void preparesASongOnce();
+    void eachSongPreparesTheNextOnesAgain();
     void aSongOutlivesItsAddon();
     void anEpisodePlaysOnlyFromItsOwnAddon();
     void copiesComeFromAnAddonThatAllowsThem();
@@ -274,11 +278,51 @@ void AddonPlaybackTest::preparesASongOnce()
     QCoreApplication::processEvents();
     QCOMPARE(transport().requestCount(path), 1);
 
+    // Its addon may have lost it by the time it comes up again.
+    m_resolver->forgetPrepared();
+    m_resolver->prepare(song());
+    QTRY_COMPARE(transport().requestCount(path), 2);
+
     // Playing it then needs no search.
     const int searches = transport().requestCount(kMatch);
     transport().script(QStringLiteral("/v1/stream/a"), FakeHttpTransport::ok({}));
     QVERIFY(resolve().isOk());
     QCOMPARE(transport().requestCount(kMatch), searches);
+}
+
+void AddonPlaybackTest::eachSongPreparesTheNextOnesAgain()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    m_modes->modes.setPlaybackAddonReady(true);
+    PlayerFixture fixture;
+    const auto player = fixture.makeController();
+    const AddonSongPreparer preparer(*player, m_modes->modes, *m_resolver);
+
+    QList<Track> songs;
+    for (const char* const id : {"s0", "s1", "s2", "s3"}) {
+        Track track = song();
+        track.title = QString::fromLatin1(id);
+        track.sourceUrl = lmp::core::addon::addonSongSourceUrl({m_modes->addons.addons().first().id, track.title});
+        transport().script(QStringLiteral("/v1/prepare/") + track.title, FakeHttpTransport::ok({}, 202));
+        songs.append(track);
+    }
+    const auto timesPrepared = [this](const char* id) {
+        return transport().requestCount(QStringLiteral("/v1/prepare/") + QString::fromLatin1(id));
+    };
+
+    player->playInContext(songs.first(), songs, Shuffle::Off);
+    settle();
+    fixture.audio.start();
+    QTRY_COMPARE(timesPrepared("s2"), 1);
+    QCOMPARE(timesPrepared("s1"), 1);
+    QCOMPARE(timesPrepared("s3"), 0);
+
+    player->next();
+    settle();
+    fixture.audio.start();
+    QTRY_COMPARE(timesPrepared("s2"), 2);
+    QTRY_VERIFY(timesPrepared("s3") > 0);
+    QCOMPARE(timesPrepared("s0"), 0);
 }
 
 void AddonPlaybackTest::aSongOutlivesItsAddon()

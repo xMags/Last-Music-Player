@@ -218,8 +218,16 @@ AddonSongPreparer::AddonSongPreparer(PlayerController& player, const mode::ModeS
     , m_resolver(resolver)
 {
     // Once the song plays, so its own search is not slowed down.
-    connect(&m_player, &PlayerController::stateChanged, this, &AddonSongPreparer::prepareUpcoming);
+    connect(&m_player, &PlayerController::stateChanged, this, &AddonSongPreparer::onStateChanged);
     connect(&m_player, &PlayerController::queueChanged, this, &AddonSongPreparer::prepareUpcoming);
+}
+
+void AddonSongPreparer::onStateChanged()
+{
+    if (m_player.state() == PlayerController::State::Playing) {
+        m_resolver.forgetPrepared();
+        prepareUpcoming();
+    }
 }
 
 void AddonSongPreparer::prepareUpcoming()

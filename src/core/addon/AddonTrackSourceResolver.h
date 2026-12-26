@@ -64,8 +64,13 @@ public:
     // The addon's song that plays as `track`; nothing before one was found.
     [[nodiscard]] std::optional<AddonSongIdentity> playedAs(const Track& track) const;
 
-    // Finds the song and has its addon get it ready, once per song.
+    // Finds the song and has its addon get it ready, once per song until
+    // forgetPrepared.
     void prepare(const Track& track);
+
+    // Addons keep a prepared song only for a while, so each is prepared
+    // again when it comes up anew.
+    void forgetPrepared() { m_prepared.clear(); }
 
 private:
     enum class Purpose { Play, Prepare, Download };
@@ -104,6 +109,7 @@ public:
                       QObject* parent = nullptr);
 
 private:
+    void onStateChanged();
     void prepareUpcoming();
 
     PlayerController& m_player;
