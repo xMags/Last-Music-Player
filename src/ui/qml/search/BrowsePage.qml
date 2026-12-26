@@ -6,11 +6,11 @@ import LastMusicPlayer
 
 // Browse (views/search.ts): the search bar at the top with its Ctrl+K hint.
 // With no query: the recent searches as chips (the current app's) and the
-// category tiles, four across. While searching with nothing to show yet,
-// "Searching"; with no hits, why. With hits: the top result card and the
-// first four songs side by side, the artists, albums and playlists as card
-// rows, and every song in the saved List / Grid layout with a sort. The
-// page scrolls in the content panel.
+// category tiles, four across. With no hits: why. With hits: the top result
+// card and the first four songs side by side, the artists, albums and
+// playlists as card rows, and every song in the saved List / Grid layout with
+// a sort. What is still being looked for has placeholders where it will
+// stand. The page scrolls in the content panel.
 Item {
     id: page
 
@@ -136,14 +136,6 @@ Item {
             }
         }
 
-        // Waiting for the first answer, or nothing found.
-        // Searching with nothing on screen yet: rows of placeholders.
-        SkeletonRows {
-            width: parent.width
-            visible: App.search.state === "searching"
-            rows: 8
-        }
-
         // .search-desktop-status (views.css 123-134): no results, or the
         // search failed. Padded 72px 20px; a 40px accent icon, the title
         // 16px below it at 17px, the text 6px below (14px/1.4, at most
@@ -201,10 +193,10 @@ Item {
             }
         }
 
-        // The results.
+        // The results, and the placeholders of those on their way.
         Column {
             width: parent.width
-            visible: App.search.state === "results"
+            visible: App.search.state === "results" || App.search.state === "searching"
             spacing: 26
 
             // grid-template-columns: auto minmax(0, 1fr); gap 32px. The top
@@ -213,7 +205,7 @@ Item {
             Grid {
                 id: topRow
 
-                readonly property bool hasTop: App.search.topKind !== ""
+                readonly property bool hasTop: App.search.topKind !== "" || App.search.topPending
                 readonly property real gap: hasTop ? 32 : 0
                 readonly property real besideTop: width - gap - (hasTop ? topCard.implicitWidth : 0)
                 readonly property bool stacked: hasTop && besideTop < 400
@@ -222,7 +214,7 @@ Item {
                 columns: stacked ? 1 : 2
                 columnSpacing: gap
                 rowSpacing: 26
-                visible: App.search.topSongs.count > 0 || hasTop
+                visible: topSongs.count > 0 || hasTop
 
                 Column {
                     width: topRow.stacked ? topRow.width : topCard.implicitWidth
@@ -256,6 +248,7 @@ Item {
 
                         width: parent.width
                         model: App.search.topSongs
+                        placeholders: App.search.songsPending ? App.search.topSongCount - App.search.topSongs.count : 0
                         list: "top"
                         menu: menus
                     }
@@ -274,8 +267,9 @@ Item {
                     id: row
 
                     required property var modelData
-                    // "loading" or "failed" while there is no album to show yet.
-                    readonly property string waiting: row.modelData.key === "albums" ? App.search.albumsState : ""
+                    // "loading" or "failed" while there is nothing to show yet.
+                    readonly property string waiting: row.modelData.key === "albums" ? App.search.albumsState
+                        : row.modelData.key === "artists" ? App.search.artistsState : ""
 
                     width: content.width
                     visible: row.modelData.cards.count > 0 || row.waiting !== ""
@@ -315,7 +309,10 @@ Item {
                     Shelf {
                         width: parent.width
                         visible: row.waiting !== "failed"
-                        cardsBuilt: row.waiting !== "loading"
+                        pending: row.waiting === "loading"
+                        skeletonRound: row.modelData.key === "artists"
+                        // CollectionCard centres only the Library's artists.
+                        skeletonCentred: false
                         model: row.modelData.cards
                         cardWidth: 168
 
@@ -440,11 +437,14 @@ Item {
         }
     }
 
-    // A short song table (at most sixty rows): the rounded surface with rows.
+    // A short song table (at most sixty rows): the rounded surface with rows,
+    // and placeholders after them for the songs still to come.
     component SongTable: Rectangle {
         id: table
 
         property alias model: rows.model
+        property int placeholders: 0
+        readonly property int count: rows.count + table.placeholders
         property string list: ""
         // The page's song menu.
         required property TrackMenus menu
@@ -473,7 +473,7 @@ Item {
 
                     width: column.width
                     roundTop: songRow.index === 0
-                    roundBottom: songRow.index === rows.count - 1
+                    roundBottom: songRow.index === table.count - 1
                     onClicked: App.search.playSong(table.list, songRow.index)
                     onLikeRequested: App.search.likeSong(table.list, songRow.index)
                     onMenuRequested: (at, fromKeyboard) => {
@@ -481,6 +481,12 @@ Item {
                         table.menu.open(songRow, at.x, at.y, fromKeyboard)
                     }
                 }
+            }
+
+            SkeletonRowList {
+                width: column.width
+                visible: table.placeholders > 0
+                rows: table.placeholders
             }
         }
     }

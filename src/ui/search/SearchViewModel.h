@@ -45,6 +45,7 @@ namespace lmp::ui {
 
 class Navigator;
 class TrackMenuController;
+struct CoverSource;
 
 // Browse and search (`App.search`; views/search.ts with the current app's
 // recent searches). With no query: the recent searches and the category
@@ -75,6 +76,10 @@ class SearchViewModel : public QObject {
     Q_PROPERTY(lmp::ui::CollectionCardModel* categories READ categories CONSTANT FINAL)
     // The top result: "song", "artist", "album" or "" (none).
     Q_PROPERTY(QString topKind READ topKind NOTIFY resultsChanged FINAL)
+    // Still being asked for: the top result, and more songs. The page keeps
+    // their places, so that nothing moves when they come.
+    Q_PROPERTY(bool topPending READ topPending NOTIFY resultsChanged FINAL)
+    Q_PROPERTY(bool songsPending READ songsPending NOTIFY resultsChanged FINAL)
     Q_PROPERTY(QString topTitle READ topTitle NOTIFY resultsChanged FINAL)
     // What the top result is ("Song", "Artist", "Album", "Single", ...) and
     // who made it ("Pritam"); the card joins them into one line.
@@ -85,6 +90,8 @@ class SearchViewModel : public QObject {
     Q_PROPERTY(QUrl topArtworkUrl READ topArtworkUrl NOTIFY resultsChanged FINAL)
     Q_PROPERTY(QString topArtworkId READ topArtworkId NOTIFY resultsChanged FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* topSongs READ topSongs CONSTANT FINAL)
+    // How many of them there are at most.
+    Q_PROPERTY(int topSongCount MEMBER TopSongCount CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* songs READ songs CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* artists READ artists CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* albums READ albums CONSTANT FINAL)
@@ -93,6 +100,8 @@ class SearchViewModel : public QObject {
     // Music videos, and live radio stations by that name.
     Q_PROPERTY(lmp::ui::TrackListModel* videos READ videos CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* stations READ stations CONSTANT FINAL)
+    // "loading" while no artist is shown and they are still asked for, else empty.
+    Q_PROPERTY(QString artistsState READ artistsState NOTIFY resultsChanged FINAL)
     // While no album is shown: "loading" while the album service is asked,
     // "failed" when it did not answer (retryAlbums() asks again), else empty.
     Q_PROPERTY(QString albumsState READ albumsState NOTIFY resultsChanged FINAL)
@@ -134,6 +143,8 @@ public:
     // and how long a query must stay before it joins the recent searches.
     static constexpr int TypingDelayMs = 350;
     static constexpr int RecentDwellMs = 2000;
+    // How long the last results stay while a new search has found nothing yet.
+    static constexpr int PatienceMs = 1500;
     static constexpr int TopSongCount = 4;
     static constexpr int CategoryTileCount = 8;
     // As many videos, and as many stations, as a section shows.
@@ -149,6 +160,8 @@ public:
     [[nodiscard]] QStringList recentSearches() const { return m_recent; }
     [[nodiscard]] CollectionCardModel* categories() { return &m_categories; }
     [[nodiscard]] QString topKind() const { return m_topKind; }
+    [[nodiscard]] bool topPending() const { return m_topPending; }
+    [[nodiscard]] bool songsPending() const { return m_songsPending; }
     [[nodiscard]] QString topTitle() const { return m_topTitle; }
     [[nodiscard]] QString topPill() const { return m_topPill; }
     [[nodiscard]] QString topDetail() const { return m_topDetail; }
@@ -163,6 +176,7 @@ public:
     [[nodiscard]] CollectionCardModel* podcasts() { return &m_podcasts; }
     [[nodiscard]] TrackListModel* videos() { return &m_videos; }
     [[nodiscard]] TrackListModel* stations() { return &m_stations; }
+    [[nodiscard]] QString artistsState() const { return m_artistsState; }
     [[nodiscard]] QString albumsState() const { return m_albumsState; }
     Q_INVOKABLE void retryAlbums();
     [[nodiscard]] int songSort() const { return m_songSort; }
@@ -205,11 +219,30 @@ signals:
     void focusRequested(bool atEnd);
 
 private:
+    // What the addons found so far, and what the library has.
+    struct AddonAnswer {
+        QString query;
+        SearchHits local;
+        core::catalog::OnlineResults results;
+    };
+
     void refreshAccountLanding(const core::home::HomeLibrary& library);
+    void startSearch(quint64 generation, const QString& query);
+    // A page of placeholders: nothing of this search is known yet.
+    void showWaiting();
     void applyOnline(quint64 generation, const QString& query, const core::catalog::SearchAll& found);
-    void showFound(const QString& query, const core::catalog::SearchAll& found);
+    void noteShown(const QString& query);
+    // The lists; `ownPlaylists` come before the ones found.
+    void showFound(const core::catalog::SearchAll& found, const QList<CollectionCardModel::Card>& ownPlaylists = {});
+    void showTop(const core::catalog::SearchAll& found);
+    void showTopSong(const core::Track& song, const CoverSource& cover);
+    void clearTop();
+    void clearPending();
     void searchAddons(quint64 generation, const QString& query);
-    void applyAddons(const QString& query, const SearchHits& local, const core::catalog::OnlineResults& results);
+    void takeAddonAnswer(const AddonAnswer& answer);
+    void endPatience();
+    void applyAddons(const AddonAnswer& answer);
+    void showAddonState(const core::catalog::OnlineResults& results);
     // What only addons find, apart from the songs; none for another search.
     void showExtras(const core::catalog::OnlineResults& results);
     // Local hits first, then the provider's songs they do not already hold.
@@ -233,10 +266,16 @@ private:
 
     QTimer m_typing;
     QTimer m_dwell;
+    // Runs while the last results stay for a new search of the addons.
+    QTimer m_patience;
+    std::optional<AddonAnswer> m_heldAnswer;
     QString m_query;
     QString m_state = QStringLiteral("landing");
     QString m_errorText;
     quint64 m_generation = 0;
+    // The search that was answered last, and the one the top result is of.
+    quint64 m_answeredGeneration = 0;
+    quint64 m_topGeneration = 0;
     QString m_shownQuery;
     QStringList m_recent;
     CollectionCardModel m_categories;
@@ -247,7 +286,10 @@ private:
     std::function<QFuture<core::Result<QList<core::Track>>>(const QString&)> m_remoteSongs;
     core::catalog::OnlineSearch* m_addonSearch = nullptr;
     std::function<bool()> m_addonsInUse;
+    QString m_artistsState;
     QString m_albumsState;
+    bool m_topPending = false;
+    bool m_songsPending = false;
     // The cards of an online search, by group, and its top card.
     QHash<QString, QList<core::catalog::CatalogItem>> m_onlineCards;
     std::optional<core::catalog::CatalogItem> m_onlineTop;

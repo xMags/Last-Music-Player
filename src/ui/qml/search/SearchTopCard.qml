@@ -7,9 +7,12 @@ import LastMusicPlayer
 // line saying what it is under it ("Playlist", "Album · Pritam", "Song ·
 // Atif Aslam"), all centred. A song's Like sits in the panel's top-right
 // corner so the title stays centred. A song plays; anything else opens. The
-// cover answers the pointer anywhere on the panel (CardFrame).
+// cover answers the pointer anywhere on the panel (CardFrame). While the top
+// result is still being looked for, placeholders stand on the same panel.
 T.AbstractButton {
     id: card
+
+    readonly property bool pending: App.search.topPending
 
     // --top-cover; the panel is 240px wide inside 14px of padding and a 1px
     // border, wider than the cover so the text has room.
@@ -21,6 +24,7 @@ T.AbstractButton {
 
     implicitWidth: textWidth + 2 * (panelPadding + 1)
     implicitHeight: coverSize + 8 + titleText.implicitHeight + lineText.implicitHeight + 2 * (panelPadding + 1)
+    enabled: !card.pending
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     Accessible.name: App.search.topKind === "song" ? qsTr("Play %1").arg(App.search.topTitle)
@@ -29,6 +33,7 @@ T.AbstractButton {
     HoverHandler {
         id: pointer
 
+        enabled: card.enabled
         cursorShape: Qt.PointingHandCursor
     }
 
@@ -97,14 +102,37 @@ T.AbstractButton {
                         radius: cover.radius
                         source: App.search.topArtworkUrl
                         artworkId: App.search.topArtworkId
+                        pending: card.pending
                     }
                 }
+            }
+
+            SkeletonLine {
+                width: parent.width
+                visible: card.pending
+                horizontalAlignment: Text.AlignHCenter
+                font: titleText.font
+                lineHeight: titleText.lineHeight
+                lineHeightMode: titleText.lineHeightMode
+                barWidth: 150
+                strong: true
+            }
+
+            SkeletonLine {
+                width: parent.width
+                visible: card.pending
+                horizontalAlignment: Text.AlignHCenter
+                font: lineText.font
+                lineHeight: lineText.lineHeight
+                lineHeightMode: lineText.lineHeightMode
+                barWidth: 100
             }
 
             AppText {
                 id: titleText
 
                 width: parent.width
+                visible: !card.pending
                 horizontalAlignment: Text.AlignHCenter
                 text: App.search.topTitle
                 font: Theme.searchTopTitle
@@ -118,6 +146,7 @@ T.AbstractButton {
                 id: lineText
 
                 width: parent.width
+                visible: !card.pending
                 horizontalAlignment: Text.AlignHCenter
                 text: Direction.parts(card.line)
                 font: Theme.searchTopKind

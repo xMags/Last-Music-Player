@@ -11,6 +11,7 @@
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
 #include "../core/SongListFixture.h"
+#include "core/catalog/OnlineSearch.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/LibraryQueries.h"
@@ -28,6 +29,11 @@
 #include "ui/tracks/TrackMenuController.h"
 
 using lmp::core::Track;
+using lmp::core::catalog::CatalogItem;
+using lmp::core::catalog::OnlineResults;
+using lmp::core::catalog::OnlineSearch;
+using lmp::core::catalog::Progress;
+using lmp::core::catalog::ResourceType;
 using lmp::ui::Navigator;
 using lmp::ui::Route;
 using lmp::ui::SearchHits;
@@ -74,6 +80,62 @@ private:
     SlowSource& m_slow;
 };
 
+// The addons' search: says what the test tells it to, when it tells it to.
+class FakeOnlineSearch final : public OnlineSearch {
+public:
+    void start(const QString& query, OnResults onResults) override
+    {
+        asked = query;
+        m_onResults = std::move(onResults);
+    }
+    void cancel() override { m_onResults = {}; }
+    void retryAlbums() override {}
+
+    void answer(const OnlineResults& results) { m_onResults(results); }
+
+    QString asked;
+
+private:
+    OnResults m_onResults;
+};
+
+CatalogItem online(ResourceType type, const QString& title)
+{
+    CatalogItem item;
+    item.type = type;
+    item.title = title;
+    item.catalogId = title;
+    return item;
+}
+
+Track onlineSong(const QString& title)
+{
+    Track song;
+    song.title = title;
+    song.artist = QStringLiteral("Somebody");
+    song.sourceTag = QStringLiteral("provider");
+    song.sourceUrl = QStringLiteral("https://songs.test/") + title;
+    return song;
+}
+
+// All that was asked for has been answered.
+OnlineResults finished(OnlineResults results)
+{
+    results.songs = Progress::Done;
+    results.artists = Progress::Done;
+    results.albums = Progress::Done;
+    return results;
+}
+
+OnlineResults withSongs(const QStringList& titles)
+{
+    OnlineResults results;
+    for (const QString& title : titles) {
+        results.found.songs.append(onlineSong(title));
+    }
+    return results;
+}
+
 } // namespace
 
 // Browse and search: the landing, typing delay, grouped results, the top
@@ -94,8 +156,15 @@ private slots:
     void cardsOpenTheirPages();
     void providerSongsJoinLocalResults();
     void melometaSongsFollowTheLibrarys();
+    void theLastResultsStayUntilSomethingIsFound();
+    void placeholdersFollowWhenNothingIsFoundForLong();
+    void whatIsStillAskedForKeepsItsPlace();
+    void theTopResultStaysOnceShown();
+    void ownPlaylistsComeWithTheFoundOnes();
 
 private:
+    // A view model that searches the addons through m_online.
+    [[nodiscard]] std::unique_ptr<SearchViewModel> makeAddonSearch();
     void addSong(const QString& title, const QString& artist, const QString& album, const QString& genre);
     void type(const QString& query);
 
@@ -113,6 +182,7 @@ private:
     std::unique_ptr<lmp::ui::TrackMenuController> m_menu;
     std::unique_ptr<Navigator> m_navigator;
     std::unique_ptr<SearchViewModel> m_search;
+    FakeOnlineSearch m_online;
 };
 
 void SearchViewModelTest::init()
@@ -390,6 +460,138 @@ void SearchViewModelTest::melometaSongsFollowTheLibrarys()
         }
     }
     QTRY_COMPARE(search.state(), QStringLiteral("error"));
+}
+
+std::unique_ptr<SearchViewModel> SearchViewModelTest::makeAddonSearch()
+{
+    return std::make_unique<SearchViewModel>(SearchViewModel::Parts{
+        *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
+        {}, nullptr, {}, {}, {}, &m_online, [] { return true; }});
+}
+
+void SearchViewModelTest::theLastResultsStayUntilSomethingIsFound()
+{
+    const std::unique_ptr<SearchViewModel> search = makeAddonSearch();
+    search->setQuery(QStringLiteral("first"));
+    search->searchNow();
+    QCOMPARE(search->state(), QStringLiteral("searching"));
+    m_online.answer(finished(withSongs({QStringLiteral("One")})));
+    QCOMPARE(search->state(), QStringLiteral("results"));
+    QCOMPARE(search->topTitle(), QStringLiteral("One"));
+
+    search->setQuery(QStringLiteral("second"));
+    search->searchNow();
+    m_online.answer({});
+    QCOMPARE(search->state(), QStringLiteral("results"));
+    QCOMPARE(search->topTitle(), QStringLiteral("One"));
+    QVERIFY(!search->topPending());
+
+    m_online.answer(finished(withSongs({QStringLiteral("Two")})));
+    QCOMPARE(search->topTitle(), QStringLiteral("Two"));
+    QCOMPARE(search->songs()->count(), 1);
+    // Nothing is left to come and clear them.
+    QTest::qWait(SearchViewModel::PatienceMs + 100);
+    QCOMPARE(search->topTitle(), QStringLiteral("Two"));
+}
+
+void SearchViewModelTest::placeholdersFollowWhenNothingIsFoundForLong()
+{
+    const std::unique_ptr<SearchViewModel> search = makeAddonSearch();
+    search->setQuery(QStringLiteral("first"));
+    search->searchNow();
+    m_online.answer(finished(withSongs({QStringLiteral("One")})));
+
+    search->setQuery(QStringLiteral("second"));
+    search->searchNow();
+    QTRY_COMPARE_WITH_TIMEOUT(search->state(), QStringLiteral("searching"), 2 * SearchViewModel::PatienceMs);
+    QCOMPARE(search->songs()->count(), 0);
+    QCOMPARE(search->topKind(), QString());
+    QVERIFY(search->topPending());
+    QVERIFY(search->songsPending());
+    QCOMPARE(search->artistsState(), QStringLiteral("loading"));
+    QCOMPARE(search->albumsState(), QStringLiteral("loading"));
+
+    m_online.answer(finished({}));
+    QCOMPARE(search->state(), QStringLiteral("empty"));
+    QVERIFY(!search->topPending());
+}
+
+void SearchViewModelTest::whatIsStillAskedForKeepsItsPlace()
+{
+    const std::unique_ptr<SearchViewModel> search = makeAddonSearch();
+    search->setQuery(QStringLiteral("query"));
+    search->searchNow();
+
+    OnlineResults results = withSongs({QStringLiteral("One")});
+    m_online.answer(results);
+    QCOMPARE(search->state(), QStringLiteral("results"));
+    QVERIFY(search->topPending());
+    QVERIFY(search->songsPending());
+    QCOMPARE(search->artistsState(), QStringLiteral("loading"));
+
+    results.songs = Progress::Done;
+    results.artists = Progress::Done;
+    results.found.artists.append(online(ResourceType::Artist, QStringLiteral("Somebody")));
+    m_online.answer(results);
+    QVERIFY(!search->songsPending());
+    QCOMPARE(search->artistsState(), QString());
+    QCOMPARE(search->artists()->count(), 1);
+    QCOMPARE(search->albumsState(), QStringLiteral("loading"));
+
+    results.albums = Progress::Failed;
+    m_online.answer(results);
+    QCOMPARE(search->albumsState(), QStringLiteral("failed"));
+    QVERIFY(!search->topPending());
+    QCOMPARE(search->topTitle(), QStringLiteral("One"));
+}
+
+void SearchViewModelTest::theTopResultStaysOnceShown()
+{
+    const std::unique_ptr<SearchViewModel> search = makeAddonSearch();
+    search->setQuery(QStringLiteral("query"));
+    search->searchNow();
+
+    OnlineResults results = withSongs({QStringLiteral("One")});
+    results.found.artists.append(online(ResourceType::Artist, QStringLiteral("Somebody")));
+    results.found.topKind = QStringLiteral("artist");
+    results.found.topItem = results.found.artists.constFirst();
+    m_online.answer(results);
+    QCOMPARE(search->topTitle(), QStringLiteral("Somebody"));
+    QVERIFY(!search->topPending());
+
+    results.found.albums.append(online(ResourceType::Album, QStringLiteral("query")));
+    results.found.topKind = QStringLiteral("album");
+    results.found.topItem = results.found.albums.constFirst();
+    m_online.answer(finished(results));
+    QCOMPARE(search->topKind(), QStringLiteral("artist"));
+    QCOMPARE(search->topTitle(), QStringLiteral("Somebody"));
+
+    // The next search has one of its own.
+    search->setQuery(QStringLiteral("other"));
+    search->searchNow();
+    m_online.answer(finished(results));
+    QCOMPARE(search->topKind(), QStringLiteral("album"));
+}
+
+void SearchViewModelTest::ownPlaylistsComeWithTheFoundOnes()
+{
+    QVERIFY(m_collections->createPlaylist(QStringLiteral("Night rides")));
+    const std::unique_ptr<SearchViewModel> search = makeAddonSearch();
+    search->setQuery(QStringLiteral("night"));
+    search->searchNow();
+    // Not before the others: they would move aside for them.
+    QCOMPARE(search->playlists()->count(), 0);
+
+    OnlineResults results = withSongs({QStringLiteral("One")});
+    results.found.playlists.append(online(ResourceType::Playlist, QStringLiteral("Night time")));
+    m_online.answer(results);
+    QCOMPARE(search->playlists()->count(), 2);
+    QCOMPARE(search->playlists()->cardAt(0).title, QStringLiteral("Night rides"));
+
+    const QSignalSpy resets(search->playlists(), &QAbstractItemModel::modelReset);
+    m_online.answer(finished(results));
+    QCOMPARE(search->playlists()->count(), 2);
+    QCOMPARE(resets.count(), 0);
 }
 
 QTEST_MAIN(SearchViewModelTest)

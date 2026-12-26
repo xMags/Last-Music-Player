@@ -61,6 +61,19 @@ QList<CollectionCardModel::Card> cardsOf(const QList<core::catalog::CatalogItem>
     return cards;
 }
 
+[[nodiscard]] bool isWaiting(const core::catalog::OnlineResults& results)
+{
+    using core::catalog::Progress;
+
+    return results.songs == Progress::Waiting || results.artists == Progress::Waiting
+        || results.albums == Progress::Waiting;
+}
+
+[[nodiscard]] bool hasFindings(const core::catalog::OnlineResults& results)
+{
+    return !results.found.songs.isEmpty() || !results.found.artists.isEmpty() || !results.found.albums.isEmpty();
+}
+
 } // namespace
 
 SearchViewModel::SearchViewModel(Parts parts, QObject* parent)
@@ -103,6 +116,9 @@ SearchViewModel::SearchViewModel(Parts parts, QObject* parent)
             emit resultsChanged();
         }
     });
+    m_patience.setSingleShot(true);
+    m_patience.setInterval(PatienceMs);
+    connect(&m_patience, &QTimer::timeout, this, &SearchViewModel::endPatience);
     m_recent = core::RecentSearchStore::load(m_settings);
 }
 
@@ -117,6 +133,7 @@ void SearchViewModel::setQuery(const QString& query)
         // Back to the landing at once; any answer still on its way is stale.
         m_typing.stop();
         m_dwell.stop();
+        m_patience.stop();
         ++m_generation;
         if (m_addonSearch != nullptr) {
             m_addonSearch->cancel();
@@ -146,13 +163,10 @@ void SearchViewModel::run()
         return;
     }
     const quint64 generation = ++m_generation;
+    m_patience.stop();
+    m_heldAnswer.reset();
     if (m_addonSearch != nullptr) {
         m_addonSearch->cancel();
-    }
-    // The last results stay on screen until this search answers.
-    if (m_state == QLatin1StringView("landing") || m_state == QLatin1StringView("empty")
-        || m_state == QLatin1StringView("error")) {
-        setState(QStringLiteral("searching"));
     }
     if (m_catalog != nullptr && m_online && m_online() && m_shareCode) {
         if (const std::optional<QString> code = m_shareCode(query)) {
@@ -161,11 +175,21 @@ void SearchViewModel::run()
             return;
         }
     }
+    startSearch(generation, query);
+    // The last results stay on screen until this search answers.
+    if (m_answeredGeneration != generation && m_state != QLatin1StringView("results")) {
+        showWaiting();
+    }
+}
+
+void SearchViewModel::startSearch(quint64 generation, const QString& query)
+{
     if (m_catalog != nullptr && m_online && m_online()) {
         m_catalog->searchAll(query).then(this, [this, generation, query](const core::Result<core::catalog::SearchAll>& found) {
             if (generation != m_generation) {
                 return;
             }
+            m_answeredGeneration = generation;
             if (!found) {
                 // "Search unavailable" with why and Retry, not "No results".
                 m_shownQuery = query;
@@ -193,8 +217,24 @@ void SearchViewModel::run()
     });
 }
 
+void SearchViewModel::showWaiting()
+{
+    showExtras({});
+    showFound({});
+    clearTop();
+    m_topPending = true;
+    m_songsPending = true;
+    m_artistsState = QStringLiteral("loading");
+    m_albumsState = QStringLiteral("loading");
+    emit resultsChanged();
+    setState(QStringLiteral("searching"));
+}
+
 void SearchViewModel::searchAddons(quint64 generation, const QString& query)
 {
+    if (m_state == QLatin1StringView("results")) {
+        m_patience.start();
+    }
     QPointer<SearchViewModel> self(this);
     m_source.search(query, [self, generation, query](const SearchHits& local) {
         if (!self || generation != self->m_generation) {
@@ -203,17 +243,40 @@ void SearchViewModel::searchAddons(quint64 generation, const QString& query)
         // A newer search cancels this one, so its results are always current.
         self->m_addonSearch->start(query, [self, query, local](const core::catalog::OnlineResults& results) {
             if (self) {
-                self->applyAddons(query, local, results);
+                self->takeAddonAnswer({.query = query, .local = local, .results = results});
             }
         });
     });
 }
 
-void SearchViewModel::applyAddons(const QString& query, const SearchHits& local,
-                                    const core::catalog::OnlineResults& results)
+// The last search's results stay until this one has something to show in
+// their place, so that the page changes once.
+void SearchViewModel::takeAddonAnswer(const AddonAnswer& answer)
+{
+    if (m_patience.isActive() && isWaiting(answer.results) && !hasFindings(answer.results)) {
+        m_heldAnswer = answer;
+        return;
+    }
+    m_patience.stop();
+    m_heldAnswer.reset();
+    applyAddons(answer);
+}
+
+void SearchViewModel::endPatience()
+{
+    if (const std::optional<AddonAnswer> answer = std::exchange(m_heldAnswer, std::nullopt)) {
+        applyAddons(*answer);
+    } else {
+        showWaiting();
+    }
+}
+
+void SearchViewModel::applyAddons(const AddonAnswer& answer)
 {
     using core::catalog::Progress;
 
+    const core::catalog::OnlineResults& results = answer.results;
+    m_answeredGeneration = m_generation;
     core::catalog::SearchAll shown = results.found;
     const std::function<bool(const core::Track&)> isLiked = m_actions.likedLookup();
     for (core::Track& song : shown.songs) {
@@ -221,34 +284,52 @@ void SearchViewModel::applyAddons(const QString& query, const SearchHits& local,
     }
     // A song saved from an earlier search is in the library too.
     QSet<QString> inLibrary;
-    for (const core::Track& song : local.songs) {
+    for (const core::Track& song : answer.local.songs) {
         inLibrary.insert(core::catalogSourceKey(song));
     }
     shown.songs.removeIf([&inLibrary](const core::Track& song) { return inLibrary.contains(core::catalogSourceKey(song)); });
-    shown.songs = local.songs + shown.songs;
+    shown.songs = answer.local.songs + shown.songs;
     if (!shown.topItem) {
         shown.topKind = shown.songs.isEmpty() ? QString() : QStringLiteral("song");
         shown.topSongIndex = shown.songs.isEmpty() ? -1 : 0;
     }
 
+    // The library's own playlists come first, as its songs do.
+    QList<CollectionCardModel::Card> ownPlaylists;
+    for (const core::Track& playlist : answer.local.playlists) {
+        ownPlaylists.append({.kind = QStringLiteral("playlist"),
+                             .key = playlist.sourceUrl,
+                             .title = playlist.title,
+                             .subtitle = songCount(playlist.trackCount)});
+    }
+    noteShown(answer.query);
+    showExtras(results);
+    showFound(shown, ownPlaylists);
+
+    m_songsPending = results.songs == Progress::Waiting;
+    m_artistsState = shown.artists.isEmpty() && results.artists == Progress::Waiting ? QStringLiteral("loading") : QString();
     m_albumsState.clear();
     if (shown.albums.isEmpty() && results.albums != Progress::Done) {
         m_albumsState = results.albums == Progress::Waiting ? QStringLiteral("loading") : QStringLiteral("failed");
     }
-    // The library's own playlists come first, as its songs do.
-    QList<CollectionCardModel::Card> playlists;
-    for (const core::Track& playlist : local.playlists) {
-        playlists.append({.kind = QStringLiteral("playlist"),
-                          .key = playlist.sourceUrl,
-                          .title = playlist.title,
-                          .subtitle = songCount(playlist.trackCount)});
+    // Shown once it is certain, and then it stays: later answers of the same
+    // search never put another thing in its place.
+    const bool isTopKnown = !results.found.topKind.isEmpty() || !isWaiting(results);
+    if (m_topGeneration != m_generation) {
+        clearTop();
+        if (isTopKnown) {
+            showTop(shown);
+            m_topGeneration = m_generation;
+        }
     }
-    showExtras(results);
-    showFound(query, shown);
-    for (int row = 0; row < m_playlists.count(); ++row) {
-        playlists.append(m_playlists.cardAt(row));
-    }
-    m_playlists.setCards(std::move(playlists));
+    m_topPending = !isTopKnown;
+    emit resultsChanged();
+    showAddonState(results);
+}
+
+void SearchViewModel::showAddonState(const core::catalog::OnlineResults& results)
+{
+    using core::catalog::Progress;
 
     const bool found = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0
         || m_videos.count() > 0 || m_podcasts.count() > 0 || m_stations.count() > 0;
@@ -308,6 +389,7 @@ void SearchViewModel::apply(quint64 generation, const QString& query, SearchHits
     if (generation != m_generation) {
         return;
     }
+    m_answeredGeneration = generation;
     m_shownQuery = query;
     m_dwell.start();
     showExtras({});
@@ -391,12 +473,9 @@ void SearchViewModel::apply(quint64 generation, const QString& query, SearchHits
     // The top result: an artist or album named exactly as searched, else the
     // first song (the reference's comes from its server). An online search's
     // results go with it: they are not this search's.
-    m_topKind.clear();
-    m_topSong.reset();
-    m_topKey.clear();
-    m_onlineTop.reset();
+    clearTop();
     m_onlineCards.clear();
-    m_albumsState.clear();
+    clearPending();
     auto takeTop = [this, &query](const QList<CollectionCardModel::Card>& cards, const QString& kind,
                                   const QString& label) {
         for (const CollectionCardModel::Card& card : cards) {
@@ -416,13 +495,7 @@ void SearchViewModel::apply(quint64 generation, const QString& query, SearchHits
     if (!takeTop(artists, QStringLiteral("artist"), tr("Artist"))
         && !takeTop(albums, QStringLiteral("album"), tr("Album")) && !m_hits.isEmpty()) {
         const core::Track& song = m_hits.constFirst();
-        m_topKind = QStringLiteral("song");
-        m_topSong = song;
-        m_topTitle = core::displayTitle(song.title);
-        m_topPill = tr("Song");
-        m_topDetail = core::text::shownText(song.artist);
-        m_topArtworkUrl = CoverSource::forLibraryTrack(song).displayUrl();
-        m_topArtworkId = CoverSource::placeholderIdFor(song);
+        showTopSong(song, CoverSource::forLibraryTrack(song));
     }
 
     m_artists.setCards(std::move(artists));
@@ -441,71 +514,107 @@ void SearchViewModel::applyOnline(quint64 generation, const QString& query, cons
     if (generation != m_generation) {
         return;
     }
-    m_albumsState.clear();
+    m_answeredGeneration = generation;
+    clearPending();
+    noteShown(query);
     showExtras({});
-    showFound(query, found);
+    showFound(found);
+    clearTop();
+    showTop(found);
+    emit resultsChanged();
     const bool any = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0;
     setState(any ? QStringLiteral("results") : QStringLiteral("empty"));
 }
 
-void SearchViewModel::showFound(const QString& query, const core::catalog::SearchAll& found)
+void SearchViewModel::noteShown(const QString& query)
 {
     // More results of the search on screen do not make it a new one.
     if (m_shownQuery != query || !m_dwell.isActive()) {
         m_dwell.start();
     }
     m_shownQuery = query;
+}
+
+void SearchViewModel::showFound(const core::catalog::SearchAll& found,
+                                const QList<CollectionCardModel::Card>& ownPlaylists)
+{
     m_hits = found.songs;
     m_onlineCards = {{QStringLiteral("artists"), found.artists},
                      {QStringLiteral("albums"), found.albums},
                      {QStringLiteral("playlists"), found.playlists}};
     m_artists.setCards(cardsOf(found.artists, Shape::Round));
     m_albums.setCards(cardsOf(found.albums, Shape::Square));
-    m_playlists.setCards(cardsOf(found.playlists, Shape::Square));
-
-    // The service's own top result.
-    m_topKind.clear();
-    m_topSong.reset();
-    m_topKey.clear();
-    m_onlineTop.reset();
-    if (found.topKind == QLatin1StringView("song") && found.topSongIndex >= 0 && found.topSongIndex < m_hits.size()) {
-        const core::Track& song = m_hits.at(found.topSongIndex);
-        m_topKind = QStringLiteral("song");
-        m_topSong = song;
-        m_topTitle = core::displayTitle(song.title);
-        m_topPill = tr("Song");
-        m_topDetail = core::text::shownText(song.artist);
-        m_topArtworkUrl = CoverSource::forTrack(song).displayUrl();
-        m_topArtworkId = CoverSource::placeholderIdFor(song);
-    } else if (found.topItem) {
-        const core::catalog::CatalogItem& item = *found.topItem;
-        core::Track cover;
-        cover.artworkUrl = item.artworkUrl;
-        cover.sourceKind = QStringLiteral("remote");
-        m_onlineTop = item;
-        m_topKind = found.topKind;
-        m_topKey = item.catalogId;
-        m_topTitle = item.title;
-        // topDetail: "Artist"; a single or EP names its own kind first
-        // ("Single · Artist"); otherwise "Album" or "Playlist", then who.
-        if (found.topKind == QLatin1StringView("artist")) {
-            m_topPill = tr("Artist");
-            m_topDetail.clear();
-        } else if (item.releaseKind != core::catalog::ReleaseKind::None && !item.subtitle.isEmpty()) {
-            QStringList parts = item.subtitle.split(QStringLiteral(" · "));
-            m_topPill = parts.takeFirst();
-            m_topDetail = parts.join(QStringLiteral(" · "));
-        } else {
-            m_topPill = found.topKind == QLatin1StringView("album") ? tr("Album") : tr("Playlist");
-            m_topDetail = item.subtitle;
-        }
-        m_topArtworkUrl = CoverSource::forTrack(cover).displayUrl();
-        m_topArtworkId = found.topKind + QLatin1Char(':') + item.title;
-    }
+    m_playlists.setCards(ownPlaylists + cardsOf(found.playlists, Shape::Square));
     m_topSongs.setTracks(m_hits.mid(0, TopSongCount));
     showSongs();
     followPlayer();
-    emit resultsChanged();
+}
+
+void SearchViewModel::clearTop()
+{
+    m_topKind.clear();
+    m_topTitle.clear();
+    m_topPill.clear();
+    m_topDetail.clear();
+    m_topArtworkUrl.clear();
+    m_topArtworkId.clear();
+    m_topSong.reset();
+    m_topKey.clear();
+    m_onlineTop.reset();
+}
+
+void SearchViewModel::clearPending()
+{
+    m_topPending = false;
+    m_songsPending = false;
+    m_artistsState.clear();
+    m_albumsState.clear();
+}
+
+// The service's own top result.
+void SearchViewModel::showTop(const core::catalog::SearchAll& found)
+{
+    if (found.topKind == QLatin1StringView("song") && found.topSongIndex >= 0 && found.topSongIndex < found.songs.size()) {
+        const core::Track& song = found.songs.at(found.topSongIndex);
+        showTopSong(song, CoverSource::forTrack(song));
+        return;
+    }
+    if (!found.topItem) {
+        return;
+    }
+    const core::catalog::CatalogItem& item = *found.topItem;
+    core::Track cover;
+    cover.artworkUrl = item.artworkUrl;
+    cover.sourceKind = QStringLiteral("remote");
+    m_onlineTop = item;
+    m_topKind = found.topKind;
+    m_topKey = item.catalogId;
+    m_topTitle = item.title;
+    m_topArtworkUrl = CoverSource::forTrack(cover).displayUrl();
+    m_topArtworkId = found.topKind + QLatin1Char(':') + item.title;
+    // topDetail: "Artist"; a single or EP names its own kind first
+    // ("Single · Artist"); otherwise "Album" or "Playlist", then who.
+    if (found.topKind == QLatin1StringView("artist")) {
+        m_topPill = tr("Artist");
+    } else if (item.releaseKind != core::catalog::ReleaseKind::None && !item.subtitle.isEmpty()) {
+        QStringList parts = item.subtitle.split(QStringLiteral(" · "));
+        m_topPill = parts.takeFirst();
+        m_topDetail = parts.join(QStringLiteral(" · "));
+    } else {
+        m_topPill = found.topKind == QLatin1StringView("album") ? tr("Album") : tr("Playlist");
+        m_topDetail = item.subtitle;
+    }
+}
+
+void SearchViewModel::showTopSong(const core::Track& song, const CoverSource& cover)
+{
+    m_topKind = QStringLiteral("song");
+    m_topSong = song;
+    m_topTitle = core::displayTitle(song.title);
+    m_topPill = tr("Song");
+    m_topDetail = core::text::shownText(song.artist);
+    m_topArtworkUrl = cover.displayUrl();
+    m_topArtworkId = CoverSource::placeholderIdFor(song);
 }
 
 QStringList SearchViewModel::songSorts() const
