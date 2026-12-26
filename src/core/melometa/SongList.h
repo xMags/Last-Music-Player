@@ -4,11 +4,14 @@
 #include "core/melometa/WordIndex.h"
 
 #include <QByteArray>
-#include <QHash>
+#include <QByteArrayView>
 #include <QList>
 #include <QString>
+#include <QtGlobal>
 
+#include <array>
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 namespace lmp::core::melometa {
@@ -77,19 +80,28 @@ public:
 private:
     static constexpr qint32 None = -1;
 
+    // The list holds hundreds of thousands of ids and names. Each as a string
+    // of its own took ten times the memory of the file's text, so ids are
+    // kept as their bytes and names in one text (m_names).
+    //
+    // A UUID's bytes; all zero is none.
+    using Id = std::array<char, 16>;
+    // Where a name starts in m_names.
+    using NameStart = quint32;
+
     struct Credit {
-        QByteArray id;
-        QString name;
+        Id id{};
+        NameStart name = 0;
         bool alone = false;
     };
     struct Album {
-        QByteArray releaseId;
-        QString coverId;
-        QString title;
+        Id releaseId{};
+        NameStart coverId = 0;
+        NameStart title = 0;
     };
     struct Song {
-        QByteArray id;
-        QString title;
+        Id id{};
+        NameStart title = 0;
         qint32 credit = None;
         qint32 album = None;
         qint32 listeners = 0;
@@ -104,16 +116,35 @@ private:
     };
     class Reader;
 
+    [[nodiscard]] static std::optional<Id> readId(QByteArrayView text);
+    [[nodiscard]] static QString idText(const Id& id);
+
+    [[nodiscard]] NameStart keepName(QByteArrayView name);
+    [[nodiscard]] QString nameAt(NameStart start) const;
+
     void buildIndexes();
+    void collectArtistsAndAlbums();
+    void orderSongsByArtist();
+
+    // Null for None.
+    [[nodiscard]] const Credit* creditAt(qint32 line) const;
+    [[nodiscard]] const Album* albumAt(qint32 line) const;
+    [[nodiscard]] QString creditName(qint32 line) const;
+    // The artist of a song in m_songsByArtist.
+    [[nodiscard]] const Id& artistOf(quint32 song) const;
     [[nodiscard]] ListedSong listed(const Song& song) const;
+
+    // Every name as UTF-8, each ended by a line break, which no name holds.
+    QByteArray m_names;
 
     std::vector<Credit> m_credits;
     std::vector<Album> m_albumLines;
     std::vector<Song> m_songs;
     std::vector<Named> m_artists;
     std::vector<Named> m_albums;
-    // Positions in m_songs by artist id, in list order.
-    QHash<QByteArray, std::vector<quint32>> m_songsByArtist;
+    // Positions in m_songs of the songs with an artist, by the artist's id
+    // and then in list order.
+    std::vector<quint32> m_songsByArtist;
     WordIndex m_songIndex;
     WordIndex m_artistIndex;
     WordIndex m_albumIndex;

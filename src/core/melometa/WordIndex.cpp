@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <numeric>
+#include <ranges>
 #include <utility>
 
 namespace lmp::core::melometa {
@@ -75,36 +76,80 @@ QStringList searchWords(const QString& text)
     return comparableText(closedUp).split(QLatin1Char(' '), Qt::SkipEmptyParts);
 }
 
-WordIndex::WordIndex(const std::vector<Entry>& entries)
+WordIndex::WordIndex(std::size_t count, const std::function<Entry(std::size_t)>& entryAt)
 {
-    QHash<QString, std::vector<quint32>> entriesByWord;
-    m_nameWordCounts.reserve(entries.size());
-    m_listeners.reserve(entries.size());
-    std::size_t postingCount = 0;
-    for (std::size_t at = 0; at < entries.size(); ++at) {
-        const Entry& entry = entries[at];
+    struct Posting {
+        quint32 word = 0;
+        quint32 entry = 0;
+    };
+    // Words are numbered as they are first seen, then put in order.
+    QHash<QString, quint32> numbers;
+    std::vector<quint32> lastHolders;
+    std::vector<Posting> postings;
+    m_nameWordCounts.reserve(count);
+    m_listeners.reserve(count);
+
+    for (std::size_t at = 0; at < count; ++at) {
+        const Entry entry = entryAt(at);
         const quint32 id = static_cast<quint32>(at);
         for (const QString& word : entry.nameWords + entry.otherWords) {
-            std::vector<quint32>& holders = entriesByWord[word];
-            if (holders.empty() || holders.back() != id) {
-                holders.push_back(id);
-                ++postingCount;
+            const auto known = numbers.constFind(word);
+            const bool isNew = known == numbers.constEnd();
+            const quint32 number = isNew ? static_cast<quint32>(numbers.size()) : *known;
+            if (isNew) {
+                numbers.insert(word, number);
+                lastHolders.push_back(id);
+            } else if (std::exchange(lastHolders[number], id) == id) {
+                continue;
             }
+            postings.push_back({number, id});
         }
         m_nameWordCounts.push_back(static_cast<quint32>(entry.nameWords.size()));
         m_listeners.push_back(entry.listeners);
     }
 
-    m_words.assign(entriesByWord.keyBegin(), entriesByWord.keyEnd());
-    std::sort(m_words.begin(), m_words.end());
-    m_starts.reserve(m_words.size() + 1);
-    m_postings.reserve(postingCount);
-    for (const QString& word : m_words) {
-        const std::vector<quint32>& holders = entriesByWord[word];
-        m_starts.push_back(static_cast<quint32>(m_postings.size()));
-        m_postings.insert(m_postings.end(), holders.begin(), holders.end());
+    std::vector<QString> sorted(numbers.keyBegin(), numbers.keyEnd());
+    std::sort(sorted.begin(), sorted.end());
+    keepWords(sorted);
+
+    std::vector<quint32> places(sorted.size());
+    for (std::size_t place = 0; place < sorted.size(); ++place) {
+        places[numbers.value(sorted[place])] = static_cast<quint32>(place);
     }
-    m_starts.push_back(static_cast<quint32>(m_postings.size()));
+
+    // How many entries hold each word gives where its postings start; filling
+    // them in entry order keeps every word's entries in order.
+    m_starts.assign(sorted.size() + 1, 0);
+    for (const Posting& posting : postings) {
+        ++m_starts[places[posting.word] + 1];
+    }
+    std::partial_sum(m_starts.begin(), m_starts.end(), m_starts.begin());
+    std::vector<quint32> next = m_starts;
+    m_postings.resize(postings.size());
+    for (const Posting& posting : postings) {
+        m_postings[next[places[posting.word]]++] = posting.entry;
+    }
+}
+
+void WordIndex::keepWords(const std::vector<QString>& sorted)
+{
+    qsizetype letterCount = 0;
+    for (const QString& word : sorted) {
+        letterCount += word.size();
+    }
+
+    m_letters.reserve(letterCount);
+    m_wordStarts.reserve(sorted.size() + 1);
+    for (const QString& word : sorted) {
+        m_wordStarts.push_back(static_cast<quint32>(m_letters.size()));
+        m_letters.append(word);
+    }
+    m_wordStarts.push_back(static_cast<quint32>(m_letters.size()));
+}
+
+QStringView WordIndex::wordAt(std::size_t word) const
+{
+    return QStringView(m_letters).sliced(m_wordStarts[word], m_wordStarts[word + 1] - m_wordStarts[word]);
 }
 
 std::vector<WordIndex::Match> WordIndex::search(const QString& query, std::size_t limit) const
@@ -166,20 +211,23 @@ std::vector<WordIndex::Match> WordIndex::search(const QString& query, std::size_
 std::vector<WordIndex::Candidate> WordIndex::candidatesFor(const QString& word, bool stillTyping) const
 {
     std::vector<Candidate> candidates;
-    for (auto at = std::lower_bound(m_words.begin(), m_words.end(), word); at != m_words.end(); ++at) {
-        const bool exact = *at == word;
-        if (!exact && !(stillTyping && at->startsWith(word))) {
+    const auto allWords = std::views::iota(std::size_t{0}, wordCount());
+    const auto first = std::ranges::lower_bound(allWords, QStringView(word), {},
+                                                [this](std::size_t at) { return wordAt(at); });
+    for (std::size_t at = static_cast<std::size_t>(first - allWords.begin()); at < wordCount(); ++at) {
+        const bool exact = wordAt(at) == word;
+        if (!exact && !(stillTyping && wordAt(at).startsWith(word))) {
             break;
         }
-        candidates.push_back({static_cast<std::size_t>(at - m_words.begin()), exact ? kExact : kPrefix});
+        candidates.push_back({at, exact ? kExact : kPrefix});
     }
 
     if (word.size() < kShortestWordWithTypo || word.size() > kLongestWordWithTypo) {
         return candidates;
     }
     const int mostTypos = word.size() < kShortestWordWithTwoTypos ? 1 : 2;
-    for (std::size_t at = 0; at < m_words.size(); ++at) {
-        const QString& known = m_words[at];
+    for (std::size_t at = 0; at < wordCount(); ++at) {
+        const QStringView known = wordAt(at);
         if (known.size() > kLongestWordWithTypo || std::abs(known.size() - word.size()) > mostTypos) {
             continue;
         }

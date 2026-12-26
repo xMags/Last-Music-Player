@@ -4,12 +4,15 @@
 
 #include <QByteArrayView>
 #include <QCryptographicHash>
+#include <QHash>
 #include <QUuid>
 #include <QtEndian>
 
 #include <algorithm>
+#include <iterator>
 #include <limits>
 #include <optional>
+#include <ranges>
 #include <utility>
 
 namespace lmp::core::melometa {
@@ -18,33 +21,14 @@ namespace {
 
 constexpr QByteArrayView kSignature{"melometa-songs"};
 constexpr QByteArrayView kVersion{"1"};
-constexpr qsizetype kIdBytes = 16;
 constexpr qsizetype kChecksumBytes = 32;
 // qCompress starts its data with the unpacked size, big-endian.
 constexpr qsizetype kSizeBytes = 4;
+constexpr char kNameEnd = '\n';
 
 [[nodiscard]] Failure damaged(const QString& detail)
 {
     return Failure::of(FailureKind::InvalidResponse, QStringLiteral("song list: ") + detail);
-}
-
-// "" stays "": not every line has an id. Nothing when it is not an id.
-[[nodiscard]] std::optional<QByteArray> idBytes(QByteArrayView text)
-{
-    if (text.isEmpty()) {
-        return QByteArray();
-    }
-    const auto decoded = QByteArray::fromBase64Encoding(
-        text.toByteArray(), QByteArray::Base64UrlEncoding | QByteArray::AbortOnBase64DecodingErrors);
-    if (!decoded || decoded.decoded.size() != kIdBytes) {
-        return std::nullopt;
-    }
-    return decoded.decoded;
-}
-
-[[nodiscard]] QString idText(const QByteArray& bytes)
-{
-    return bytes.isEmpty() ? QString() : QUuid::fromRfc4122(bytes).toString(QUuid::WithoutBraces);
 }
 
 } // namespace
@@ -78,7 +62,6 @@ public:
     }
 
     [[nodiscard]] QByteArrayView field(std::size_t at) const { return m_fields[at]; }
-    [[nodiscard]] QString text(std::size_t at) const { return QString::fromUtf8(m_fields[at]); }
 
     // A whole number from `lowest` up to, not including, `end`.
     [[nodiscard]] std::optional<qint32> number(std::size_t at, qint32 lowest, qint64 end) const
@@ -124,23 +107,27 @@ Result<SongList> SongList::read(const QByteArray& packed)
     }
 
     SongList list;
+    list.m_names.reserve(text.size());
+    list.m_credits.reserve(static_cast<std::size_t>(*credits));
     for (qint32 line = 0; line < *credits; ++line) {
-        const std::optional<QByteArray> id = reader.next(3) ? idBytes(reader.field(0)) : std::nullopt;
+        const std::optional<Id> id = reader.next(3) ? readId(reader.field(0)) : std::nullopt;
         if (!id) {
             return damaged(QStringLiteral("artist line %1").arg(line));
         }
-        list.m_credits.push_back({*id, reader.text(1), reader.field(2) == QByteArrayView("1")});
+        list.m_credits.push_back({*id, list.keepName(reader.field(1)), reader.field(2) == QByteArrayView("1")});
     }
+    list.m_albumLines.reserve(static_cast<std::size_t>(*albums));
     for (qint32 line = 0; line < *albums; ++line) {
-        const std::optional<QByteArray> id = reader.next(3) ? idBytes(reader.field(0)) : std::nullopt;
+        const std::optional<Id> id = reader.next(3) ? readId(reader.field(0)) : std::nullopt;
         if (!id) {
             return damaged(QStringLiteral("album line %1").arg(line));
         }
-        list.m_albumLines.push_back({*id, reader.text(1), reader.text(2)});
+        list.m_albumLines.push_back({*id, list.keepName(reader.field(1)), list.keepName(reader.field(2))});
     }
+    list.m_songs.reserve(static_cast<std::size_t>(*songs));
     for (qint32 line = 0; line < *songs; ++line) {
-        const std::optional<QByteArray> id = reader.next(5) ? idBytes(reader.field(0)) : std::nullopt;
-        if (!id || id->isEmpty()) {
+        const std::optional<Id> id = reader.next(5) ? readId(reader.field(0)) : std::nullopt;
+        if (!id || *id == Id{}) {
             return damaged(QStringLiteral("song line %1").arg(line));
         }
         const std::optional<qint32> credit = reader.number(1, None, *credits);
@@ -149,63 +136,107 @@ Result<SongList> SongList::read(const QByteArray& packed)
         if (!credit || !album || !listeners) {
             return damaged(QStringLiteral("song line %1").arg(line));
         }
-        list.m_songs.push_back({*id, reader.text(4), *credit, *album, *listeners});
+        list.m_songs.push_back({*id, list.keepName(reader.field(4)), *credit, *album, *listeners});
     }
+    list.m_names.squeeze();
     list.buildIndexes();
     return list;
 }
 
+// "" is none: not every line has an id. Nothing when it is not an id.
+std::optional<SongList::Id> SongList::readId(QByteArrayView text)
+{
+    Id id{};
+    if (text.isEmpty()) {
+        return id;
+    }
+    const auto decoded = QByteArray::fromBase64Encoding(
+        text.toByteArray(), QByteArray::Base64UrlEncoding | QByteArray::AbortOnBase64DecodingErrors);
+    if (!decoded || decoded.decoded.size() != static_cast<qsizetype>(id.size())) {
+        return std::nullopt;
+    }
+    std::ranges::copy(decoded.decoded, id.begin());
+    return id;
+}
+
+QString SongList::idText(const Id& id)
+{
+    if (id == Id{}) {
+        return {};
+    }
+    return QUuid::fromRfc4122(QByteArrayView(id.data(), std::ssize(id))).toString(QUuid::WithoutBraces);
+}
+
+SongList::NameStart SongList::keepName(QByteArrayView name)
+{
+    const NameStart start = static_cast<NameStart>(m_names.size());
+    m_names.append(name).append(kNameEnd);
+    return start;
+}
+
+QString SongList::nameAt(NameStart start) const
+{
+    const QByteArrayView rest = QByteArrayView(m_names).sliced(start);
+    return QString::fromUtf8(rest.first(rest.indexOf(kNameEnd)));
+}
+
 void SongList::buildIndexes()
 {
-    QHash<QByteArray, std::size_t> artistById;
-    QHash<qint32, std::size_t> albumByLine;
-    std::vector<WordIndex::Entry> songEntries;
-    songEntries.reserve(m_songs.size());
+    collectArtistsAndAlbums();
+    orderSongsByArtist();
 
-    for (std::size_t at = 0; at < m_songs.size(); ++at) {
+    m_songIndex = WordIndex(m_songs.size(), [this](std::size_t at) {
         const Song& song = m_songs[at];
-        const Credit* credit = song.credit == None ? nullptr : &m_credits[static_cast<std::size_t>(song.credit)];
-        songEntries.push_back({searchWords(song.title), searchWords(credit ? credit->name : QString()), song.listeners});
+        return WordIndex::Entry{searchWords(nameAt(song.title)), searchWords(creditName(song.credit)), song.listeners};
+    });
+    m_artistIndex = WordIndex(m_artists.size(), [this](std::size_t at) {
+        const Named& artist = m_artists[at];
+        return WordIndex::Entry{searchWords(creditName(artist.line)), {}, artist.listeners};
+    });
+    m_albumIndex = WordIndex(m_albums.size(), [this](std::size_t at) {
+        const Named& album = m_albums[at];
+        return WordIndex::Entry{searchWords(nameAt(albumAt(album.line)->title)), searchWords(creditName(album.credit)),
+                                album.listeners};
+    });
+}
 
-        if (credit != nullptr && !credit->id.isEmpty()) {
-            m_songsByArtist[credit->id].push_back(static_cast<quint32>(at));
+void SongList::collectArtistsAndAlbums()
+{
+    QHash<QByteArrayView, std::size_t> artistById;
+    QHash<qint32, std::size_t> albumByLine;
+    for (const Song& song : m_songs) {
+        if (const Credit* credit = creditAt(song.credit); credit != nullptr && credit->id != Id{}) {
+            const QByteArrayView id(credit->id.data(), std::ssize(credit->id));
             // Named by a credit of their own, not by "A feat. B".
-            const auto known = artistById.constFind(credit->id);
-            if (known != artistById.constEnd()) {
+            if (const auto known = artistById.constFind(id); known != artistById.constEnd()) {
                 m_artists[*known].listeners += song.listeners;
             } else if (credit->alone) {
-                artistById.insert(credit->id, m_artists.size());
+                artistById.insert(id, m_artists.size());
                 m_artists.push_back({song.credit, None, song.listeners});
             }
         }
-        if (song.album != None) {
-            const auto known = albumByLine.constFind(song.album);
-            if (known != albumByLine.constEnd()) {
-                m_albums[*known].listeners += song.listeners;
-            } else {
-                albumByLine.insert(song.album, m_albums.size());
-                m_albums.push_back({song.album, song.credit, song.listeners});
-            }
+        if (song.album == None) {
+            continue;
+        }
+        if (const auto known = albumByLine.constFind(song.album); known != albumByLine.constEnd()) {
+            m_albums[*known].listeners += song.listeners;
+        } else {
+            albumByLine.insert(song.album, m_albums.size());
+            m_albums.push_back({song.album, song.credit, song.listeners});
         }
     }
-    m_songIndex = WordIndex(songEntries);
+}
 
-    std::vector<WordIndex::Entry> artistEntries;
-    artistEntries.reserve(m_artists.size());
-    for (const Named& artist : m_artists) {
-        artistEntries.push_back(
-            {searchWords(m_credits[static_cast<std::size_t>(artist.line)].name), {}, artist.listeners});
+void SongList::orderSongsByArtist()
+{
+    m_songsByArtist.reserve(m_songs.size());
+    for (std::size_t at = 0; at < m_songs.size(); ++at) {
+        const Credit* credit = creditAt(m_songs[at].credit);
+        if (credit != nullptr && credit->id != Id{}) {
+            m_songsByArtist.push_back(static_cast<quint32>(at));
+        }
     }
-    m_artistIndex = WordIndex(artistEntries);
-
-    std::vector<WordIndex::Entry> albumEntries;
-    albumEntries.reserve(m_albums.size());
-    for (const Named& album : m_albums) {
-        const QString maker = album.credit == None ? QString() : m_credits[static_cast<std::size_t>(album.credit)].name;
-        albumEntries.push_back({searchWords(m_albumLines[static_cast<std::size_t>(album.line)].title),
-                                searchWords(maker), album.listeners});
-    }
-    m_albumIndex = WordIndex(albumEntries);
+    std::ranges::stable_sort(m_songsByArtist, {}, [this](quint32 song) { return artistOf(song); });
 }
 
 QList<ListedSong> SongList::findSongs(const QString& query, std::size_t limit) const
@@ -224,8 +255,7 @@ QList<ListedArtist> SongList::findArtists(const QString& query, std::size_t limi
     QList<ListedArtist> found;
     for (const WordIndex::Match& match : m_artistIndex.search(query, limit)) {
         const Named& artist = m_artists[match.entry];
-        const Credit& credit = m_credits[static_cast<std::size_t>(artist.line)];
-        found.append({idText(credit.id), credit.name, artist.listeners});
+        found.append({idText(creditAt(artist.line)->id), creditName(artist.line), artist.listeners});
     }
     return found;
 }
@@ -235,44 +265,63 @@ QList<ListedAlbum> SongList::findAlbums(const QString& query, std::size_t limit)
     QList<ListedAlbum> found;
     for (const WordIndex::Match& match : m_albumIndex.search(query, limit)) {
         const Named& entry = m_albums[match.entry];
-        const Album& album = m_albumLines[static_cast<std::size_t>(entry.line)];
-        const QString releaseId = idText(album.releaseId);
-        const Credit maker = entry.credit == None ? Credit{} : m_credits[static_cast<std::size_t>(entry.credit)];
-        found.append({releaseId, album.title, idText(maker.id), maker.name, releaseCoverUrl(releaseId, album.coverId),
-                      entry.listeners});
+        const Album* album = albumAt(entry.line);
+        const Credit* maker = creditAt(entry.credit);
+        const QString releaseId = idText(album->releaseId);
+        found.append({releaseId, nameAt(album->title), maker ? idText(maker->id) : QString(), creditName(entry.credit),
+                      releaseCoverUrl(releaseId, nameAt(album->coverId)), entry.listeners});
     }
     return found;
 }
 
 QList<ListedSong> SongList::songsBy(const QString& artistId, std::size_t limit) const
 {
+    Id wanted{};
+    std::ranges::copy(QUuid::fromString(artistId).toRfc4122(), wanted.begin());
+    const auto theirs = std::ranges::equal_range(m_songsByArtist, wanted, {},
+                                                 [this](quint32 song) { return artistOf(song); });
     QList<ListedSong> songs;
-    const auto found = m_songsByArtist.constFind(QUuid::fromString(artistId).toRfc4122());
-    if (found == m_songsByArtist.constEnd()) {
-        return songs;
-    }
-    for (std::size_t at = 0; at < std::min(limit, found->size()); ++at) {
-        songs.append(listed(m_songs[(*found)[at]]));
+    for (const quint32 at : theirs | std::views::take(limit)) {
+        songs.append(listed(m_songs[at]));
     }
     return songs;
+}
+
+const SongList::Credit* SongList::creditAt(qint32 line) const
+{
+    return line == None ? nullptr : &m_credits[static_cast<std::size_t>(line)];
+}
+
+const SongList::Album* SongList::albumAt(qint32 line) const
+{
+    return line == None ? nullptr : &m_albumLines[static_cast<std::size_t>(line)];
+}
+
+QString SongList::creditName(qint32 line) const
+{
+    const Credit* credit = creditAt(line);
+    return credit == nullptr ? QString() : nameAt(credit->name);
+}
+
+const SongList::Id& SongList::artistOf(quint32 song) const
+{
+    return creditAt(m_songs[song].credit)->id;
 }
 
 ListedSong SongList::listed(const Song& song) const
 {
     ListedSong result;
     result.recordingId = idText(song.id);
-    result.title = song.title;
+    result.title = nameAt(song.title);
     result.listeners = song.listeners;
-    if (song.credit != None) {
-        const Credit& credit = m_credits[static_cast<std::size_t>(song.credit)];
-        result.artistId = idText(credit.id);
-        result.artistName = credit.name;
+    if (const Credit* credit = creditAt(song.credit)) {
+        result.artistId = idText(credit->id);
+        result.artistName = nameAt(credit->name);
     }
-    if (song.album != None) {
-        const Album& album = m_albumLines[static_cast<std::size_t>(song.album)];
-        result.albumReleaseId = idText(album.releaseId);
-        result.albumTitle = album.title;
-        result.coverUrl = releaseCoverUrl(result.albumReleaseId, album.coverId);
+    if (const Album* album = albumAt(song.album)) {
+        result.albumReleaseId = idText(album->releaseId);
+        result.albumTitle = nameAt(album->title);
+        result.coverUrl = releaseCoverUrl(result.albumReleaseId, nameAt(album->coverId));
     }
     return result;
 }

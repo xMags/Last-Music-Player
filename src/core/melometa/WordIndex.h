@@ -2,9 +2,11 @@
 
 #include <QString>
 #include <QStringList>
+#include <QStringView>
 #include <QtGlobal>
 
 #include <cstddef>
+#include <functional>
 #include <vector>
 
 namespace lmp::core::melometa {
@@ -37,7 +39,9 @@ public:
     };
 
     WordIndex() = default;
-    explicit WordIndex(const std::vector<Entry>& entries);
+    // Asks `entryAt` for each of the `count` entries once, in order, so that
+    // they are never all in memory together.
+    WordIndex(std::size_t count, const std::function<Entry(std::size_t)>& entryAt);
 
     // The best matches, best first. Entries that miss too many of the
     // query's words are left out.
@@ -51,8 +55,15 @@ private:
 
     [[nodiscard]] std::vector<Candidate> candidatesFor(const QString& word, bool stillTyping) const;
 
-    // Every distinct word, sorted.
-    std::vector<QString> m_words;
+    [[nodiscard]] std::size_t wordCount() const { return m_wordStarts.empty() ? 0 : m_wordStarts.size() - 1; }
+    [[nodiscard]] QStringView wordAt(std::size_t word) const;
+    void keepWords(const std::vector<QString>& sorted);
+
+    // Every distinct word, sorted, in one text: a string of its own for each
+    // would take several times the memory. Word w is
+    // m_letters[m_wordStarts[w] .. m_wordStarts[w + 1]].
+    QString m_letters;
+    std::vector<quint32> m_wordStarts;
     // The entries holding word w are m_postings[m_starts[w] .. m_starts[w + 1]].
     std::vector<quint32> m_starts;
     std::vector<quint32> m_postings;
