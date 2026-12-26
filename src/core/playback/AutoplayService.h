@@ -47,13 +47,17 @@ struct AutoplaySource {
     std::function<QFuture<Result<QList<Track>>>(const QString& query)> search;
     // Songs played lately, which autoplay does not bring back.
     std::function<QList<Track>()> history;
+    // Whether `related` can be asked about the song; when unset, about any
+    // song with a link.
+    std::function<bool(const Track& seed)> knowsRelated = {};
 };
 
 // Autoplay: while it is on and repeat is off, a queue with two songs or
 // fewer to go is topped up with up to 20 related songs (a search for the
 // artist, or the title, when there are none). Songs already queued, played
 // lately, or added earlier in this run are left out. When the queue had run
-// out, playback goes on with the first new song. A request started for an
+// out, playback goes on with the first new song. A podcast's episode and a
+// radio station are not followed by songs. A request started for an
 // older queue, or before autoplay or repeat changed, is dropped (an epoch).
 //
 // "Start mix" plays a song alone; autoplay fills the queue after it, or,

@@ -32,9 +32,12 @@ class CatalogService;
 }
 namespace addon {
 class AddonHomeRows;
+struct AddonHomeRow;
+class AddonPages;
+class PersonalRows;
 }
 namespace melometa {
-class DailyListsStore;
+class DailyListsSource;
 class SimilarSongs;
 class MelometaPages;
 }
@@ -116,14 +119,17 @@ public:
             providerAlbum = {};
         // Lists the sections of the artists Melometa knows.
         core::melometa::MelometaPages* melometa = nullptr;
-        // While `melometaOn` says so: albums are saved on this PC, and Home's
+        // While `addonsInUse` says so: albums are saved on this PC, and Home's
         // shelves in full come from the day's lists.
         core::SavedAlbums* savedAlbums = nullptr;
-        core::melometa::DailyListsStore* dailyLists = nullptr;
+        core::melometa::DailyListsSource* dailyLists = nullptr;
         core::melometa::SimilarSongs* similarSongs = nullptr;
-        std::function<bool()> melometaOn = {};
+        std::function<bool()> addonsInUse = {};
         // Home's rows of the user's playback addons, in full.
         core::addon::AddonHomeRows* addonRows = nullptr;
+        core::addon::PersonalRows* personalRows = nullptr;
+        // Lists the sections of the artists an addon knows.
+        core::addon::AddonPages* addonPages = nullptr;
     };
 
     // Everything in `parts` outlives this object.
@@ -201,11 +207,13 @@ private:
     // Whether Save keeps the album on this PC (else on the account).
     [[nodiscard]] bool savesHere() const;
     void toggleSaveHere();
-    // One of Melometa's daily lists in full.
+    // One of the day's lists in full.
     void loadDailyList(const Route& route);
     void showDailyList(const core::catalog::Shelf& shelf, const QString& eyebrow);
     // A playback addon's Home row in full.
-    void showAddonRow(const QString& key);
+    void showAddonRow(const std::optional<core::addon::AddonHomeRow>& row);
+    // The playlists behind one of a playback addon's mood or genre tiles.
+    void loadAddonMood(const QString& key);
     // Opens `item`'s own page.
     void openRelease(const core::catalog::CatalogItem& item);
     void showItems(QList<core::catalog::CatalogItem> items);
@@ -243,10 +251,12 @@ private:
         m_providerAlbum;
     core::melometa::MelometaPages* m_melometa = nullptr;
     core::SavedAlbums* m_savedAlbums = nullptr;
-    core::melometa::DailyListsStore* m_dailyLists = nullptr;
+    core::melometa::DailyListsSource* m_dailyLists = nullptr;
     core::melometa::SimilarSongs* m_similarSongs = nullptr;
-    std::function<bool()> m_melometaOn;
+    std::function<bool()> m_addonsInUse;
     core::addon::AddonHomeRows* m_addonRows = nullptr;
+    core::addon::PersonalRows* m_personalRows = nullptr;
+    core::addon::AddonPages* m_addonPages = nullptr;
     QString m_sourceUrl;
     bool m_showsCards = false;
     bool m_saving = false;

@@ -1,4 +1,5 @@
 #include "ui/downloads/OfflineViewModel.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/app/PerfLog.h"
 
 #include "core/downloads/DownloadManager.h"
@@ -45,6 +46,13 @@ namespace {
         return QObject::tr("%1 MB/s").arg(rate / Megabyte, 0, 'f', 1);
     }
     return QObject::tr("%1 KB/s").arg(std::max(1, static_cast<int>(rate / Kilobyte + 0.5)));
+}
+
+[[nodiscard]] bool isDownloadable(const core::Track& track)
+{
+    // A radio station has no end.
+    return track.isRemote() && track.sourceUrl.startsWith(QLatin1StringView("http"))
+        && !core::addon::isStation(track);
 }
 
 [[nodiscard]] QString songCount(int count)
@@ -311,8 +319,7 @@ QVariantMap OfflineViewModel::playingMark(const QString& address) const
 
 QString OfflineViewModel::songDownloadState(const core::Track& track) const
 {
-    if (!m_canDownload || !m_canDownload() || !m_stableKey || !track.isRemote() || track.unavailable
-        || !track.sourceUrl.startsWith(QLatin1StringView("http"))) {
+    if (!m_canDownload || !m_canDownload() || !m_stableKey || !isDownloadable(track) || track.unavailable) {
         return {};
     }
     const QString key = core::track_keys::downloadMatchKey(m_stableKey(track));
@@ -1059,11 +1066,11 @@ bool OfflineViewModel::downloadTracks(const QString& title, const QString& subti
     }
     QList<core::DownloadTrackRequest> requests;
     for (const core::Track& track : tracks) {
-        if (!track.isRemote() || !track.sourceUrl.startsWith(QLatin1StringView("http"))) {
+        if (!isDownloadable(track)) {
             continue;
         }
         requests.append({m_stableKey(track), track.sourceUrl, track.sourceTag, track.title, track.artist, track.album,
-                         track.artworkUrl});
+                         track.artworkUrl, track.durationSeconds});
     }
     if (requests.isEmpty()) {
         m_toasts.show(tr("This has no songs that can be downloaded."));

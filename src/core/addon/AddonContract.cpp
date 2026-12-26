@@ -117,12 +117,17 @@ std::optional<AddonManifest> parseManifest(const QByteArray& body, const QString
     manifest.contract = root.value(QLatin1StringView("contract")).toInt();
     manifest.playsSongs =
         capabilities.contains(QStringLiteral("match")) && capabilities.contains(QStringLiteral("stream"));
-    manifest.offersHome = capabilities.contains(QStringLiteral("home"));
+    manifest.abilities = abilitiesFrom(capabilities);
     manifest.logoUrl = logoUrlOf(root, baseUrl);
     return manifest;
 }
 
 QByteArray matchRequest(const Track& track)
+{
+    return QJsonDocument(songDetails(track)).toJson(QJsonDocument::Compact);
+}
+
+QJsonObject songDetails(const Track& track)
 {
     QJsonObject song{{QStringLiteral("title"), track.title}};
     if (!track.artist.isEmpty()) {
@@ -137,7 +142,7 @@ QByteArray matchRequest(const Track& track)
     if (track.sourceTag == melometa::MelometaTag && melometa::isMusicBrainzId(track.catalogId)) {
         song.insert(QStringLiteral("musicBrainzId"), track.catalogId);
     }
-    return QJsonDocument(song).toJson(QJsonDocument::Compact);
+    return song;
 }
 
 std::optional<QList<AddonSong>> parseSongs(const QByteArray& body)

@@ -103,7 +103,7 @@ QString AddonsViewModelTest::addAddon(int number)
     transport().script(kMatch, keyAccepted());
     const QString address = QStringLiteral("https://addon%1.example.test").arg(number);
     const auto outcome = ModeServiceFixture::outcomeOf(
-        m_modes->addons.add({QStringLiteral("Example"), address, true}, QStringLiteral("key")));
+        m_modes->addons.add({QStringLiteral("Example"), address, lmp::core::addon::AddonAbility::HomeRows, {}}, QStringLiteral("key")));
     return outcome == AddOutcome::Added ? m_modes->addons.addons().last().id : QString();
 }
 
@@ -111,7 +111,8 @@ void AddonsViewModelTest::cardsSayHowTheAddonsAre()
 {
     const QString id = addAddon(1);
     QCOMPARE(status(0), Status::Unknown);
-    QVERIFY(card(0, PlaybackAddonModel::OffersHomeRole).toBool());
+    QCOMPARE(card(0, PlaybackAddonModel::AbilitiesRole).toStringList(),
+             QStringList({QStringLiteral("Plays songs"), QStringLiteral("Home")}));
 
     m_page->openPage();
     QVERIFY(transport().answer(kManifest, FakeHttpTransport::failed(FailureKind::Network)));
@@ -208,7 +209,7 @@ void AddonsViewModelTest::addsAnAddonStepByStep()
     QTRY_COMPARE(adding().step(), Step::Key);
     QCOMPARE(adding().addonName(), QStringLiteral("Example"));
     QCOMPARE(adding().addonAddress(), QStringLiteral("127.0.0.1:4680"));
-    QVERIFY(adding().addonOffersHome());
+    QCOMPARE(adding().addonAbilities().size(), 2);
     QCOMPARE(adding().addonLogo(), PlaybackAddonModel::shownLogo(QStringLiteral("http://127.0.0.1:4680/logo.svg")));
 
     adding().submitKey(QString());

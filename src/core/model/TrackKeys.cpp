@@ -132,6 +132,9 @@ QList<RemoteScopeKeyParts> localOnlyDownloadScopes(const QString& ownerId, const
         provider.cachePartition = providerPartition;
         scopes.append(provider);
     }
+    RemoteScopeKeyParts addons;
+    addons.mode = mode::SourceMode::Addons;
+    scopes.append(addons);
     return scopes;
 }
 
@@ -146,7 +149,7 @@ QString downloadStableKey(const RemoteScopeKeyParts& scope, const Track& track)
     if (foldCaseAscii(track.sourceKind) != QLatin1StringView("remote")) {
         return trackKey;
     }
-    if (mode::keepsLibraryOnThisPc(scope.mode)) {
+    if (scope.mode == mode::SourceMode::LocalOnly) {
         return {};
     }
     const QString durable = durableScopeKey(scope);

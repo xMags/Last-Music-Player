@@ -5,6 +5,7 @@
 #include "core/remote/TrackJson.h"
 
 #include "core/account/AccountLibraryEditor.h"
+#include "core/addon/AddonItemIdentity.h"
 #include "core/addon/AddonSongIdentity.h"
 
 #include <algorithm>
@@ -114,12 +115,14 @@ TrackActions::PageSource TrackActions::artistPageSource(const Track& track) cons
     if (track.origin == QLatin1StringView("account")) {
         return PageSource::Catalogue;
     }
-    const mode::Capabilities capabilities = m_mode.capabilities();
-    if (capabilities.discoverMusic) {
+    if (m_mode.mode() == mode::SourceMode::Addons) {
         const QString& primary = track.primaryArtistCatalogId;
-        return melometaKnows(track, primary.isEmpty() ? track.artistCatalogId : primary) ? PageSource::Provider
-                                                                                         : PageSource::Library;
+        const bool hasPage = addon::isAddonSong(track)
+            ? m_mode.playbackAddonOffers(addon::AddonAbility::Pages) && addon::addonArtistOf(track).has_value()
+            : m_mode.melometaInUse() && melometaKnows(track, primary.isEmpty() ? track.artistCatalogId : primary);
+        return hasPage ? PageSource::Provider : PageSource::Library;
     }
+    const mode::Capabilities capabilities = m_mode.capabilities();
     return track.isRemote() && !addon::isAddonSong(track) && !capabilities.browseCatalogue
             && capabilities.openOnlineArtistPages
         ? PageSource::Provider
@@ -131,10 +134,13 @@ TrackActions::PageSource TrackActions::albumPageSource(const Track& track) const
     if (track.origin == QLatin1StringView("account")) {
         return PageSource::Catalogue;
     }
-    const mode::Capabilities capabilities = m_mode.capabilities();
-    if (capabilities.discoverMusic) {
-        return melometaKnows(track, track.albumCatalogId) ? PageSource::Provider : PageSource::Library;
+    if (m_mode.mode() == mode::SourceMode::Addons) {
+        const bool hasPage = addon::isAddonSong(track)
+            ? m_mode.playbackAddonOffers(addon::AddonAbility::Pages) && addon::addonAlbumOf(track).has_value()
+            : m_mode.melometaInUse() && melometaKnows(track, track.albumCatalogId);
+        return hasPage ? PageSource::Provider : PageSource::Library;
     }
+    const mode::Capabilities capabilities = m_mode.capabilities();
     return track.isRemote() && !addon::isAddonSong(track) && !capabilities.browseCatalogue
             && capabilities.openOnlineAlbumPages && !track.album.trimmed().isEmpty()
         ? PageSource::Provider

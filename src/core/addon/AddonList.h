@@ -29,8 +29,8 @@ struct PlaybackAddon {
     QString name;
     QString baseUrl;
     bool enabled = true;
-    // It has rows of songs for Home.
-    bool offersHome = false;
+    // What it offers besides playing songs, as it last said.
+    AddonAbilities abilities;
     // The logo its manifest names; empty when it has none.
     QString logoUrl;
 
@@ -60,7 +60,7 @@ struct FoundAddon {
     // The address's host when the addon doesn't say its name.
     QString name;
     QString baseUrl;
-    bool offersHome = false;
+    AddonAbilities abilities;
     QString logoUrl;
 };
 
@@ -105,6 +105,12 @@ public:
     [[nodiscard]] bool canPlay() const;
     // Those switched on whose key can be read, in order.
     [[nodiscard]] QList<AddonConnection> connections() const;
+    // Those of them that have all of these abilities.
+    [[nodiscard]] QList<AddonConnection> connections(AddonAbilities needed) const;
+    // Nothing for one that is not in the list.
+    [[nodiscard]] AddonAbilities abilitiesOf(const QString& id) const;
+    // Everything those switched on offer together.
+    [[nodiscard]] AddonAbilities abilities() const;
 
     // Asks the address what it is; sends no key.
     [[nodiscard]] QFuture<AddonLookup> lookUp(const QString& address);
@@ -122,9 +128,8 @@ public:
     // Removes every addon and key; false when some stayed.
     [[nodiscard]] bool removeAll();
     void setEnabled(const QString& id, bool enabled);
-    // The addon was asked again what it can do, or for its logo.
-    void setOffersHome(const QString& id, bool offersHome);
-    void setLogoUrl(const QString& id, const QString& logoUrl);
+    // The addon said again what it offers.
+    void setManifest(const QString& id, const AddonManifest& manifest);
     void moveUp(const QString& id);
     void moveDown(const QString& id);
 
@@ -137,6 +142,7 @@ private:
                                                   const std::function<AddOutcome()>& store);
     [[nodiscard]] AddOutcome keep(const FoundAddon& found, const QString& key);
     [[nodiscard]] AddOutcome storeKey(const QString& id, const QString& key);
+    [[nodiscard]] std::optional<AddonConnection> connectionTo(const PlaybackAddon& addon) const;
     void edit(const QString& id, const std::function<void(PlaybackAddon&)>& change);
     void move(const QString& id, qsizetype distance);
     [[nodiscard]] qsizetype indexOf(const QString& id) const;

@@ -24,7 +24,7 @@ namespace lmp::ui {
 class Navigator;
 class TrackMenuController;
 
-// Melometa's pages behind Home's countries (App.world): "Around the world"
+// The pages behind Home's countries (App.world): "Around the world"
 // with every country, and one country's artists, songs and new releases.
 // Follows the navigator; a page returned to shows what it held at once.
 //
@@ -50,7 +50,7 @@ public:
     static constexpr int TopSongLimit = 5;
 
     struct Parts {
-        core::melometa::DailyListsStore& lists;
+        core::melometa::DailyListsSource& lists;
         core::TrackActions& actions;
         core::PlayerController& player;
         TrackMenuController& trackMenu;
@@ -104,7 +104,7 @@ private:
     void followPlayer();
     void seeAll(const QString& shelf);
 
-    core::melometa::DailyListsStore& m_lists;
+    core::melometa::DailyListsSource& m_lists;
     core::TrackActions& m_actions;
     core::PlayerController& m_player;
     TrackMenuController& m_trackMenu;

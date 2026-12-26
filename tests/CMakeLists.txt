@@ -437,6 +437,22 @@ lmp_add_test(tst_addon_home
     SOURCES core/tst_addon_home.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_core)
 
+lmp_add_test(tst_addon_answers
+    SOURCES core/tst_addon_answers.cpp
+    LIBS lmp_core)
+
+lmp_add_test(tst_addon_sources
+    SOURCES core/tst_addon_sources.cpp core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_core)
+
+lmp_add_test(tst_home_lists
+    SOURCES core/tst_home_lists.cpp core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_core)
+
+lmp_add_test(tst_personal_rows
+    SOURCES core/tst_personal_rows.cpp core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_addon_adding
     SOURCES core/tst_addon_adding.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_core)

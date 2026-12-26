@@ -1,5 +1,7 @@
 #include "core/playback/AutoplayService.h"
 
+#include "core/addon/AddonSongIdentity.h"
+#include "core/library/SameSong.h"
 #include "core/playback/QueueTrackIdentity.h"
 #include "core/playback/QueueTrackLists.h"
 
@@ -36,15 +38,16 @@ void AutoplayService::contextReplaced()
 QList<Track> AutoplayService::fresh(const QList<Track>& candidates, const Track& seed) const
 {
     // Rebuilt after every wait, so a song queued meanwhile is not added again.
-    QSet<QString> existing = m_seen;
-    existing.insert(queueTrackIdentity(seed));
-    for (const Track& track : m_queue.queuedTracks()) {
-        existing.insert(queueTrackIdentity(track));
-    }
+    QList<Track> known = m_queue.queuedTracks();
+    known.append(seed);
     if (m_source.history) {
-        for (const Track& track : m_source.history()) {
-            existing.insert(queueTrackIdentity(track));
-        }
+        known.append(m_source.history());
+    }
+    QSet<QString> existing = m_seen;
+    QSet<QString> existingNames;
+    for (const Track& track : std::as_const(known)) {
+        existing.insert(queueTrackIdentity(track));
+        existingNames.insert(songNameKey(track.title, track.artist));
     }
     QList<Track> result;
     for (const Track& track : uniqueQueueTracks(candidates)) {
@@ -54,7 +57,12 @@ QList<Track> AutoplayService::fresh(const QList<Track>& candidates, const Track&
         const bool playable = !track.unavailable
             && (!track.catalogId.isEmpty() || !track.sourceUrl.isEmpty() || !track.streamUrl.isEmpty());
         const QString identity = queueTrackIdentity(track);
-        if (playable && !identity.isEmpty() && !existing.contains(identity)) {
+        // Every addon has its own id for a song, so ids alone would bring back
+        // one that was just played from elsewhere.
+        const QString name = songNameKey(track.title, track.artist);
+        const bool isKnownByName = addon::isAddonSong(track) && existingNames.contains(name);
+        if (playable && !identity.isEmpty() && !existing.contains(identity) && !isKnownByName) {
+            existingNames.insert(name);
             result.append(track);
         }
     }
@@ -77,7 +85,8 @@ void AutoplayService::gather(const Track& seed, std::function<bool()> stillWante
             done(found ? fresh(found.value(), seed) : QList<Track>());
         });
     };
-    if (seed.sourceUrl.isEmpty() || !m_source.related) {
+    const bool knowsRelated = m_source.knowsRelated ? m_source.knowsRelated(seed) : !seed.sourceUrl.isEmpty();
+    if (!knowsRelated || !m_source.related) {
         bySearch();
         return;
     }
@@ -99,6 +108,9 @@ void AutoplayService::extensionWanted(bool queueEnded)
 {
     const std::optional<Track> seed = m_queue.currentTrack();
     if (!seed || !m_queue.autoplay() || !m_queue.repeatOff()) {
+        return;
+    }
+    if (addon::isEpisode(*seed) || addon::isStation(*seed)) {
         return;
     }
     if (m_inFlight && *m_inFlight == m_epoch) {

@@ -45,6 +45,8 @@ struct LyricsQuery {
     qint64 durationMs = 0;
     QString sourceUrl;
     QString sourceReference;
+    // An addon's song as this app names it: only that addon can use its id.
+    QString addonSongUrl;
 };
 
 // "artist=...&title=..." for /v1/music/lyrics, every value percent-encoded.

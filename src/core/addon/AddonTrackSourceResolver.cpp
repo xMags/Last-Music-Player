@@ -57,6 +57,16 @@ QFuture<Result<TrackSource>> AddonTrackSourceResolver::refresh(const Track& trac
     return startSearch(track, Purpose::Play);
 }
 
+QFuture<Result<QUrl>> AddonTrackSourceResolver::downloadUrl(const Track& track)
+{
+    return startSearch(track, Purpose::Download).then([](const Result<TrackSource>& found) -> Result<QUrl> {
+        if (!found) {
+            return found.failure();
+        }
+        return found.value().url;
+    });
+}
+
 void AddonTrackSourceResolver::prepare(const Track& track)
 {
     const QString key = catalogSourceKey(track);
@@ -81,12 +91,18 @@ QFuture<Result<TrackSource>> AddonTrackSourceResolver::startSearch(const Track& 
     search->key = catalogSourceKey(track);
     search->purpose = purpose;
     search->scope = m_deps.mode.captureScope();
-    search->waiting = m_deps.addons.connections();
+    search->waiting = m_deps.addons.connections(
+        purpose == Purpose::Download ? AddonAbilities(AddonAbility::Download) : AddonAbilities());
     search->answer.start();
     if (search->waiting.isEmpty()) {
         search->failure = Failure::of(FailureKind::NotAvailable, QStringLiteral("no playback addon"));
     }
     startWithKnownSong(*search);
+    if (isEpisode(track) || isStation(track)) {
+        // Others can only find songs, and one of the same name is not it.
+        search->waiting.clear();
+        search->failure = Failure::of(FailureKind::NotFound, QStringLiteral("its addon is not in use"));
+    }
     tryNextSong(search);
     return search->answer.future();
 }
@@ -146,9 +162,9 @@ void AddonTrackSourceResolver::tryNextSong(const std::shared_ptr<Search>& search
         return;
     }
     const QString songId = search->songIds.takeFirst();
-    QFuture<Result<void>> tried = search->purpose == Purpose::Play
-        ? m_deps.client.checkStream(search->addon, songId)
-        : m_deps.client.prepare(search->addon, songId);
+    QFuture<Result<void>> tried = search->purpose == Purpose::Prepare
+        ? m_deps.client.prepare(search->addon, songId)
+        : m_deps.client.checkStream(search->addon, songId);
     tried.then(&m_context, [this, search, songId](const Result<void>& works) {
         if (works) {
             finish(*search, songId);
@@ -179,7 +195,9 @@ void AddonTrackSourceResolver::finish(Search& search, const QString& songId)
         // Without its row the song still plays, only uncounted.
         [[maybe_unused]] const Result<qint64> kept = m_deps.tracks.upsertRemoteTrack(search.track, search.key);
     }
-    search.answer.addResult(TrackSource(AddonClient::streamUrl(search.addon, songId)));
+    search.answer.addResult(TrackSource(search.purpose == Purpose::Download
+                                            ? AddonClient::downloadUrl(search.addon, songId)
+                                            : AddonClient::streamUrl(search.addon, songId)));
     search.answer.finish();
 }
 

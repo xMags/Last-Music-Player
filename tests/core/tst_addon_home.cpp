@@ -147,7 +147,6 @@ private slots:
     void asksAgainAfterAWhile();
     void rowsLeaveWithTheirAddon();
     void anotherSourceAsksAndShowsNothing();
-    void findsOutAboutAnOlderAddon();
     void playsARowsSongWithoutASearch();
     void aRowsSongIsSearchedForWhenItsAddonFails();
     void worksOverRealHttp();
@@ -168,7 +167,7 @@ private:
         return ModeServiceFixture::outcomeOf(m_resolver->resolve(track))
             .value_or(lmp::core::Failure::of(FailureKind::Unknown, QStringLiteral("never finished")));
     }
-    [[nodiscard]] Track rowSong() const { return m_rows->rows().first().songs.first(); }
+    [[nodiscard]] Track rowSong() const { return m_rows->rows().first().shelf.items.first().track.value(); }
 
     std::unique_ptr<ModeServiceFixture> m_modes;
     FakePlaybackClock m_clock;
@@ -204,11 +203,11 @@ void AddonHomeTest::readsRowsWithinTheirLimits()
 {
     const QByteArray songs = numbered(60, [](const QByteArray& id) { return songJson(id); });
     const auto rows = parseHomeRows(
-        rowsJson(numbered(8, [&songs](const QByteArray& id) { return rowJson(id, "Row " + id, songs); })), kHost);
+        rowsJson(numbered(25, [&songs](const QByteArray& id) { return rowJson(id, "Row " + id, songs); })), kHost);
     QVERIFY(rows.has_value());
     QCOMPARE(rows->size(), lmp::core::addon::MaxRows);
     QCOMPARE(rows->first().title, QStringLiteral("Row 1"));
-    QCOMPARE(rows->first().songs.size(), lmp::core::addon::MaxSongsPerRow);
+    QCOMPARE(rows->first().songs.size(), lmp::core::addon::MaxPerRow);
 
     const auto one = parseHomeRows(
         rowsJson(rowJson("r", " Long " + QByteArray(500, 't'),
@@ -293,9 +292,12 @@ void AddonHomeTest::aSongsIdentityHoldsNoAddressAndLasts()
     QCOMPARE(m_modes->library.text("SELECT SourceUrl FROM Tracks WHERE Provider='addon';"), song.sourceUrl);
     QCOMPARE(m_modes->library.text("SELECT ArtworkUrl FROM Tracks WHERE Provider='addon';"), QString::fromLatin1(cover));
 
-    Track other = song;
-    other.origin = QStringLiteral("melometa");
-    QVERIFY(!lmp::core::addon::addonSongIdentity(other).has_value());
+    // Its link is enough, wherever it was kept.
+    Track kept;
+    kept.sourceUrl = song.sourceUrl;
+    QCOMPARE(lmp::core::addon::addonSongIdentity(kept), std::optional(identity));
+    kept.sourceUrl = QStringLiteral("https://elsewhere.example.test/x.addon.invalid/a");
+    QVERIFY(!lmp::core::addon::isAddonSong(kept));
 }
 
 void AddonHomeTest::showsRowsInTheAddonsOrder()
@@ -415,40 +417,6 @@ void AddonHomeTest::anotherSourceAsksAndShowsNothing()
     QCOMPARE(transport().requests.size(), asked);
 }
 
-void AddonHomeTest::findsOutAboutAnOlderAddon()
-{
-    // Saved before addons could have rows.
-    QCOMPARE(add(kFirst, "First", kPlain), AddOutcome::Added);
-    const QString settingsKey = QString(lmp::core::settings::keys::PlaybackAddons);
-    QString stored = m_modes->session.settings.string(settingsKey);
-    QVERIFY(stored.contains(QStringLiteral(R"("offersHome":false,)")) || stored.contains(QStringLiteral(R"(,"offersHome":false)")));
-    stored.remove(QStringLiteral(R"("offersHome":false,)")).remove(QStringLiteral(R"(,"offersHome":false)"));
-    m_modes->session.settings.setString(settingsKey, stored);
-    lmp::core::addon::AddonList addons(
-        {m_modes->session.settings, m_modes->session.secrets, m_modes->addonClient, m_modes->session.gate});
-    QCOMPARE(addons.addons().size(), 1);
-    QVERIFY(addons.addons().first().enabled);
-    transport().requests.clear();
-    AddonHomeRows rows({addons, m_modes->addonClient, m_modes->modes, m_clock});
-
-    // The fixture's own rows object asked too, when the addon was added.
-    while (transport().answer(kManifest, FakeHttpTransport::failed(FailureKind::Network))) {
-    }
-    rows.load();
-    QCOMPARE(transport().requestCount(kManifest), 1);
-    QVERIFY(transport().requests.first().header("Authorization").isEmpty());
-    QCOMPARE(transport().requestCount(kHome), 0);
-    transport().script(kHome, FakeHttpTransport::ok(rowsJson(rowJson("a", "Row", songJson("a")))));
-    QVERIFY(transport().answer(kManifest, FakeHttpTransport::ok(manifest("First", kWithHome))));
-    QTRY_COMPARE(rows.rows().size(), 1);
-    QVERIFY(addons.addons().first().offersHome);
-
-    // One without rows is left alone from then on.
-    addons.setOffersHome(addons.addons().first().id, false);
-    rows.load();
-    QCOMPARE(transport().requestCount(kManifest), 1);
-}
-
 void AddonHomeTest::playsARowsSongWithoutASearch()
 {
     QCOMPARE(add(kSecond, "Second", kPlain), AddOutcome::Added);
@@ -522,7 +490,7 @@ void AddonHomeTest::worksOverRealHttp()
     QCOMPARE(ModeServiceFixture::outcomeOf(addons.add(server.address(), QStringLiteral("key-a"))),
              std::optional(AddOutcome::Added));
     QTRY_COMPARE(rows.rows().size(), 1);
-    const Track song = rows.rows().first().songs.first();
+    const Track song = rows.rows().first().shelf.items.first().track.value();
     QCOMPARE(song.artworkUrl, QString::fromLatin1(cover));
 
     const std::optional<Result<TrackSource>> source = ModeServiceFixture::outcomeOf(resolver.resolve(song));

@@ -313,15 +313,15 @@ T.Popup {
                         anchors.rightMargin: 18
                         spacing: 10
 
-                        Ability {
-                            Layout.fillWidth: true
-                            text: qsTr("Plays the songs you find")
-                        }
+                        Repeater {
+                            model: dialog.adding.addonAbilities
 
-                        Ability {
-                            Layout.fillWidth: true
-                            visible: dialog.adding.addonOffersHome
-                            text: qsTr("Adds its own rows to Home")
+                            Ability {
+                                required property string modelData
+
+                                Layout.fillWidth: true
+                                text: modelData
+                            }
                         }
                     }
                 }

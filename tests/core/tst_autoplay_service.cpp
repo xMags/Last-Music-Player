@@ -1,3 +1,4 @@
+#include "core/addon/AddonSongIdentity.h"
 #include "core/playback/AutoplayService.h"
 #include "core/playback/QueueTrackIdentity.h"
 
@@ -131,6 +132,9 @@ private slots:
     void staleAnswersAreDropped();
     void oneRequestAtATime();
     void mixWithAutoplayOffAddsOnce();
+    void anAddonsSongsAreKnownByName();
+    void nothingFollowsAnEpisodeOrAStation();
+    void theSourceSaysWhatItKnowsRelatedSongsOf();
 };
 
 void AutoplayServiceTest::topsUpNearTheEnd()
@@ -304,6 +308,70 @@ void AutoplayServiceTest::mixWithAutoplayOffAddsOnce()
     QTRY_COMPARE(fake.searchCalls, 1);
     FakeSource::answer(fake.searchPending, songs({}));
     QTRY_COMPARE(nothing.count(), 1);
+}
+
+void AutoplayServiceTest::anAddonsSongsAreKnownByName()
+{
+    FakeQueue queue;
+    FakeSource fake;
+    core::AutoplayService autoplay(queue, fake.source());
+    queue.current = song(QStringLiteral("seed"));
+    queue.queued = {*queue.current};
+    autoplay.extensionWanted(false);
+
+    // Its ids say nothing about songs from elsewhere, nor about its own twins.
+    const auto offered = [](const QString& id, const QString& name) {
+        core::Track track = song(name);
+        track.catalogId.clear();
+        track.origin = core::addon::AddonOrigin;
+        track.sourceUrl = core::addon::addonSongSourceUrl({QStringLiteral("addon-1"), id});
+        return track;
+    };
+    FakeSource::answer(fake.relatedPending,
+                       QList<core::Track>{offered(QStringLiteral("1"), QStringLiteral("seed")),
+                                          offered(QStringLiteral("2"), QStringLiteral("new")),
+                                          offered(QStringLiteral("3"), QStringLiteral("new"))});
+    QTRY_COMPARE(queue.appends, 1);
+    QCOMPARE(titles(queue.appended), QStringList{QStringLiteral("Song new")});
+}
+
+void AutoplayServiceTest::nothingFollowsAnEpisodeOrAStation()
+{
+    using core::addon::AddonSongKind;
+    for (const AddonSongKind kind : {AddonSongKind::Episode, AddonSongKind::Station}) {
+        FakeQueue queue;
+        FakeSource fake;
+        core::AutoplayService autoplay(queue, fake.source());
+        queue.current = song(QStringLiteral("seed"));
+        queue.current->sourceUrl =
+            core::addon::addonSongSourceUrl({QStringLiteral("addon-1"), QStringLiteral("e"), kind});
+        autoplay.extensionWanted(true);
+        QCOMPARE(fake.relatedCalls + fake.searchCalls, 0);
+        QVERIFY(!autoplay.loading());
+    }
+}
+
+void AutoplayServiceTest::theSourceSaysWhatItKnowsRelatedSongsOf()
+{
+    FakeQueue queue;
+    FakeSource fake;
+    core::AutoplaySource source = fake.source();
+    source.knowsRelated = [](const core::Track& track) { return track.title != QLatin1StringView("Song unknown"); };
+    core::AutoplayService autoplay(queue, source);
+    queue.current = song(QStringLiteral("unknown"));
+    autoplay.extensionWanted(false);
+    QCOMPARE(fake.relatedCalls, 0);
+    QCOMPARE(fake.searchCalls, 1);
+    FakeSource::answer(fake.searchPending, songs({}));
+
+    // A song without an address of its own can still have some.
+    FakeQueue other;
+    core::AutoplayService another(other, source);
+    other.current = song(QStringLiteral("known"));
+    other.current->sourceUrl.clear();
+    another.extensionWanted(false);
+    QCOMPARE(fake.relatedCalls, 1);
+    FakeSource::answer(fake.relatedPending, songs({}));
 }
 
 QTEST_GUILESS_MAIN(AutoplayServiceTest)

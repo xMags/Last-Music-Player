@@ -9,6 +9,8 @@
 
 #include "core/account/AccountSessionService.h"
 #include "core/account/MusicSyncService.h"
+#include "core/addon/AddonHomeRows.h"
+#include "core/addon/PersonalRows.h"
 #include "core/db/LibraryQueries.h"
 #include "core/home/HomeLayout.h"
 #include "core/mode/ModeService.h"
@@ -71,7 +73,6 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
             if (!accountHome()) {
                 m_feed->reset();
             }
-            m_refreshSoon.start();
         });
         // A new library may bring a new layout, mixes and shelves, and plays
         // made on other devices.
@@ -93,22 +94,33 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
             if (!worldHome()) {
                 m_world->reset();
             }
-            m_refreshSoon.start();
         });
     }
     if (parts.addonRows != nullptr && m_mode != nullptr) {
-        m_addonHome = new AddonHome(*parts.addonRows, m_actions, ShelfLength, this);
+        m_addonRows = parts.addonRows;
+        m_addonHome = new AddonHome([this]() { return m_addonRows->rows(); }, m_actions, ShelfLength, this);
+        connect(m_addonRows, &core::addon::AddonHomeRows::changed, m_addonHome, &AddonHome::readRows);
         connect(m_addonHome, &AddonHome::changed, this, [this]() {
-            followPlayer();
-            readSections();
-            emit contentChanged();
+            // The lists hold the addons' rows of the app's own categories.
+            if (m_world != nullptr) {
+                m_world->refresh();
+            }
+            showAddonSongs();
         });
-        connect(m_mode, &core::mode::ModeService::changed, &m_refreshSoon, qOverload<>(&QTimer::start));
+    }
+    if (parts.personalRows != nullptr && m_mode != nullptr) {
+        m_personalRows = parts.personalRows;
+        m_personalHome = new AddonHome([this]() { return m_personalRows->rows(); }, m_actions, ShelfLength, this);
+        connect(m_personalRows, &core::addon::PersonalRows::changed, m_personalHome, &AddonHome::readRows);
+        connect(m_personalHome, &AddonHome::changed, this, &HomeViewModel::showAddonSongs);
     }
     connect(&m_mixService, &core::HomeMixService::mixesChanged, this, &HomeViewModel::readMixes);
     m_refreshSoon.setSingleShot(true);
     m_refreshSoon.setInterval(0);
     connect(&m_refreshSoon, &QTimer::timeout, this, &HomeViewModel::refresh);
+    if (m_mode != nullptr) {
+        connect(m_mode, &core::mode::ModeService::changed, &m_refreshSoon, qOverload<>(&QTimer::start));
+    }
     connect(&parts.scanner, &core::LibraryScanner::finished, &m_refreshSoon, qOverload<>(&QTimer::start));
     connect(&parts.scanner, &core::LibraryScanner::pruned, &m_refreshSoon, qOverload<>(&QTimer::start));
     connect(&parts.collections, &core::CollectionActions::playlistsChanged, this, &HomeViewModel::readQuickTiles);
@@ -203,12 +215,7 @@ void HomeViewModel::refresh()
     if (accountHome()) {
         m_feed->load();
     }
-    if (worldHome()) {
-        m_world->load(favouriteArtists());
-    }
-    if (m_addonHome != nullptr) {
-        m_addonHome->load();
-    }
+    loadFromAddons();
     readQuickTiles();
     followPlayer();
     readSections();
@@ -319,13 +326,50 @@ bool HomeViewModel::worldHome() const
     return m_world != nullptr && m_mode->capabilities().discoverMusic;
 }
 
-QStringList HomeViewModel::favouriteArtists()
+bool HomeViewModel::addonHome() const
 {
-    core::db::TrackQuery liked;
-    liked.filter = QStringLiteral("Liked");
-    liked.sort = QStringLiteral("DateAdded");
-    liked.limit = LikedSongsWeighed;
-    return core::melometa::favouriteArtists(m_library.loadTrackPage(liked).tracks, m_library.loadMostPlayedTracks());
+    return m_mode != nullptr && m_mode->mode() == core::mode::SourceMode::Addons;
+}
+
+void HomeViewModel::loadFromAddons()
+{
+    if (m_addonRows != nullptr) {
+        m_addonRows->load();
+    }
+    if (!addonHome()) {
+        if (m_personalRows != nullptr) {
+            m_personalRows->clear();
+        }
+        return;
+    }
+    const core::addon::ListenerTaste taste = readTaste();
+    if (worldHome()) {
+        // Only Melometa knows songs like theirs.
+        m_world->load(m_mode->melometaInUse() ? taste.artists : QStringList());
+    }
+    if (m_personalRows != nullptr) {
+        m_personalRows->load(taste);
+    }
+}
+
+core::addon::ListenerTaste HomeViewModel::readTaste()
+{
+    core::db::TrackQuery newestLiked;
+    newestLiked.filter = QStringLiteral("Liked");
+    newestLiked.sort = QStringLiteral("DateAdded");
+    newestLiked.limit = LikedSongsWeighed;
+    const QList<core::Track> liked = m_library.loadTrackPage(newestLiked).tracks;
+    const QList<core::Track> played = m_library.loadMostPlayedTracks();
+    return {.lastPlayed = m_hero,
+            .artists = core::melometa::favouriteArtists(liked, played),
+            .songs = liked.isEmpty() ? played.mid(0, LikedSongsWeighed) : liked};
+}
+
+void HomeViewModel::showAddonSongs()
+{
+    followPlayer();
+    readSections();
+    emit contentChanged();
 }
 
 TrackListModel* HomeViewModel::worldSongs()
@@ -336,6 +380,11 @@ TrackListModel* HomeViewModel::worldSongs()
 WorldCountryPicker* HomeViewModel::worldCountry()
 {
     return m_world != nullptr ? m_world->country() : nullptr;
+}
+
+CollectionCardModel* HomeViewModel::worldMoods()
+{
+    return m_world != nullptr ? m_world->moods() : nullptr;
 }
 
 CollectionCardModel* HomeViewModel::worldGenres()
@@ -360,20 +409,28 @@ QList<TrackListModel*> HomeViewModel::songShelves()
         shelves.append(m_world->topSongs());
     }
     if (m_addonHome != nullptr) {
-        shelves.append(m_addonHome->shelves());
+        shelves.append(m_addonHome->songShelves());
+    }
+    if (m_personalHome != nullptr) {
+        shelves.append(m_personalHome->songShelves());
     }
     return shelves;
 }
 
 TrackListModel* HomeViewModel::addonSongs(const QString& key)
 {
-    return m_addonHome != nullptr ? m_addonHome->songs(key) : nullptr;
+    for (const AddonHome* home : {m_addonHome, m_personalHome}) {
+        if (TrackListModel* songs = home != nullptr ? home->songs(key) : nullptr) {
+            return songs;
+        }
+    }
+    return nullptr;
 }
 
 bool HomeViewModel::empty() const
 {
     // Music from elsewhere fills Home without a library.
-    const bool filled = worldHome() || (m_addonHome != nullptr && !m_addonHome->shelves().isEmpty());
+    const bool filled = worldHome() || (m_addonHome != nullptr && !m_addonHome->isEmpty());
     return m_empty && !(filled && m_sections.count() > 0);
 }
 
@@ -406,6 +463,11 @@ CatalogCardModel* HomeViewModel::catalogShelf(const QString& key)
 {
     if (m_world != nullptr) {
         if (CatalogCardModel* cards = m_world->cards(key)) {
+            return cards;
+        }
+    }
+    for (const AddonHome* home : {m_addonHome, m_personalHome}) {
+        if (CatalogCardModel* cards = home != nullptr ? home->cards(key) : nullptr) {
             return cards;
         }
     }
@@ -609,6 +671,13 @@ void HomeViewModel::readSections()
             {.key = QStringLiteral("listenAgain"), .title = tr("Listen Again"), .tier = tier, .capability = local,
              .kind = QStringLiteral("songs"), .link = true});
     }
+    if (m_personalHome != nullptr) {
+        QList<Section> personal = m_personalHome->sections();
+        if (!personal.isEmpty() && m_mixCards.count() + m_listenAgain.count() == 0) {
+            personal.first().tier = tr("For you");
+        }
+        sections.append(personal);
+    }
     sections.append(online);
     // From your library.
     tier = tr("From your library");
@@ -705,6 +774,13 @@ void HomeViewModel::likeSong(const QString& shelf, int row)
     if (model != nullptr && row >= 0 && row < model->count()) {
         // The heart follows likedChanged; a refused like leaves it as it was.
         [[maybe_unused]] const std::optional<bool> liked = m_actions.toggleLike(model->trackAt(row));
+    }
+}
+
+void HomeViewModel::openMood(int row)
+{
+    if (m_world != nullptr && row >= 0 && row < m_world->moods()->count()) {
+        m_navigator.push(catalog_routes::routeForShelf(m_world->moods()->cardAt(row).key));
     }
 }
 
@@ -805,7 +881,8 @@ void HomeViewModel::prepareMixMenu(int row)
     }
     m_menuKind = QStringLiteral("mix");
     m_menuKey = id;
-    m_menuTitle = core::HomeMixBuilder::blank(id).title;
+    const std::optional<core::HomeMix> mix = m_mixService.mix(id);
+    m_menuTitle = mix ? mix->title : QString();
     // home.ts openMixMenu: Play now, Play next, Add to queue, Shuffle,
     // Download, then Share.
     const bool songs = !tracksOf(m_menuKind, id).isEmpty();

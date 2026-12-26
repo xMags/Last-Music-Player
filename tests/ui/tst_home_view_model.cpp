@@ -14,6 +14,9 @@
 #include "../core/PlayerFixture.h"
 #include "core/account/MusicSyncService.h"
 #include "core/addon/AddonHomeRows.h"
+#include "core/addon/AddonPages.h"
+#include "core/addon/AddonRadio.h"
+#include "core/addon/PersonalRows.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/db/AccountOutboxRepository.h"
@@ -70,6 +73,7 @@ private slots:
     void everyCountryHasAPage();
     void playbackAddonsBringTheirRows();
     void aCountrysPageWaitsForItsLists();
+    void musicChosenForTheListenerComesFirst();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& genre);
@@ -725,6 +729,74 @@ void HomeViewModelTest::playbackAddonsBringTheirRows()
     m_modes->addons.setEnabled(m_modes->addons.addons().first().id, false);
     QVERIFY(home.addonSongs(key) == nullptr);
     QCOMPARE(home.sections()->count(), keys.size() - 1);
+}
+
+void HomeViewModelTest::musicChosenForTheListenerComesFirst()
+{
+    namespace addon = lmp::core::addon;
+    using lmp::test::FakeHttpTransport;
+    FakeHttpTransport& network = m_modes->session.transport;
+    addon::AddonRadio radio({.addons = m_modes->addons, .client = m_modes->addonClient, .country = [] { return QString(); }});
+    addon::AddonPages pages({.addons = m_modes->addons, .client = m_modes->addonClient, .country = [] { return QString(); }});
+    addon::PersonalRows personal({.addons = m_modes->addons,
+                                  .radio = radio,
+                                  .pages = pages,
+                                  .today = [this] { return m_today; },
+                                  .library = [] { return QList<Track>(); }});
+    connect(&personal, &addon::PersonalRows::mixesChanged, m_mixes.get(),
+            [this, &personal] { m_mixes->setPersonalMixes(personal.mixes()); });
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
+    network.script(QStringLiteral("/v1/match"), FakeHttpTransport::failed(lmp::core::FailureKind::InvalidResponse, 400));
+    QVERIFY(lmp::test::ModeServiceFixture::outcomeOf(
+                m_modes->addons.add(addon::FoundAddon{QStringLiteral("Attic"), QStringLiteral("http://127.0.0.1:4680"),
+                                                      addon::AddonAbility::Radio, {}},
+                                    QStringLiteral("key")))
+                .has_value());
+    for (const QString& title : {QStringLiteral("Mine"), QStringLiteral("Mine too")}) {
+        addSong(title, QStringLiteral("Somebody"), QStringLiteral("Pop"));
+        play(title, static_cast<quint64>(m_added));
+    }
+
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .mode = &m_modes->modes,
+                        .personalRows = &personal});
+    home.refresh();
+    const QByteArray songs =
+        R"({"songs":[{"id":"a","title":"Song A","artists":["One"]},{"id":"b","title":"Song B","artists":["Two"]}]})";
+    const QString path = QStringLiteral("/v1/radio");
+    while (network.waitingCount(path) > 0) {
+        QVERIFY(network.answer(path, FakeHttpTransport::ok(songs)));
+        QCoreApplication::processEvents();
+    }
+
+    const QString key = QStringLiteral("personal:similar-songs");
+    QStringList keys;
+    for (int row = 0; row < home.sections()->count(); ++row) {
+        keys.append(home.sections()->index(row).data(lmp::ui::HomeSectionListModel::KeyRole).toString());
+    }
+    QCOMPARE(keys.indexOf(key), keys.indexOf(QStringLiteral("listenAgain")) + 1);
+    QCOMPARE(home.addonSongs(key)->count(), 2);
+    QCOMPARE(home.sections()->index(static_cast<int>(keys.indexOf(key))).data(lmp::ui::HomeSectionListModel::TitleRole).toString(),
+             QStringLiteral("More like Mine too"));
+
+    // The mix made for them stands before the library's, and opens.
+    const lmp::core::HomeMix first = m_mixes->mixes().first();
+    QCOMPARE(first.id, QStringLiteral("personal:discovery"));
+    QVERIFY(m_mixes->mixes().size() > 1);
+    QCOMPARE(m_mixes->mix(first.id)->tracks.size(), 2);
+
+    // Another source knows none of it.
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::LocalOnly));
+    QTRY_VERIFY(home.addonSongs(key) == nullptr);
+    QVERIFY(m_mixes->mixes().first().id != QLatin1StringView("personal:discovery"));
 }
 
 QTEST_MAIN(HomeViewModelTest)

@@ -53,6 +53,11 @@ qt_add_library(lmp_core STATIC
     account/ScopedCredentialStore.h
     account/SecretStore.cpp
     account/SecretStore.h
+    addon/AddonAbility.cpp
+    addon/AddonAbility.h
+    addon/AddonAnswers.cpp
+    addon/AddonAnswers.h
+    addon/AddonAsk.h
     addon/AddonClient.cpp
     addon/AddonClient.h
     addon/AddonContract.cpp
@@ -61,8 +66,24 @@ qt_add_library(lmp_core STATIC
     addon/AddonHomeAnswer.h
     addon/AddonHomeRows.cpp
     addon/AddonHomeRows.h
+    addon/AddonImport.cpp
+    addon/AddonImport.h
+    addon/AddonItemIdentity.cpp
+    addon/AddonItemIdentity.h
+    addon/AddonItems.cpp
+    addon/AddonItems.h
     addon/AddonList.cpp
     addon/AddonList.h
+    addon/AddonLyricsFinder.cpp
+    addon/AddonLyricsFinder.h
+    addon/AddonManifests.cpp
+    addon/AddonManifests.h
+    addon/AddonPages.cpp
+    addon/AddonPages.h
+    addon/AddonRadio.cpp
+    addon/AddonRadio.h
+    addon/AddonSearch.cpp
+    addon/AddonSearch.h
     addon/AddonSongIdentity.cpp
     addon/AddonSongIdentity.h
     addon/AddonSongMatch.cpp
@@ -71,6 +92,10 @@ qt_add_library(lmp_core STATIC
     addon/AddonStatusCheck.h
     addon/AddonTrackSourceResolver.cpp
     addon/AddonTrackSourceResolver.h
+    addon/HomeLists.cpp
+    addon/HomeLists.h
+    addon/PersonalRows.cpp
+    addon/PersonalRows.h
     account/WelcomeModel.cpp
     account/WelcomeModel.h
     app/AppIdentity.cpp
@@ -165,6 +190,7 @@ qt_add_library(lmp_core STATIC
     catalog/ContentLanguages.h
     catalog/MusicGenres.cpp
     catalog/MusicGenres.h
+    catalog/OnlineSearch.h
     home/HomeLayout.cpp
     home/HomeLayout.h
     home/HomeModel.cpp

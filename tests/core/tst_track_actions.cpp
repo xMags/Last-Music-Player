@@ -37,7 +37,7 @@ private slots:
     void songsThatOnlyCanBeFoundAskForASource();
     void songsWithoutASourceStayOutOfTheList();
     void melometaOpensOnlyThePagesItNames();
-    void anAddonsOwnSongHasOnlyLibraryPages();
+    void anAddonsOwnSongOpensItsPages();
 
 private:
     [[nodiscard]] Track remoteSong() const;
@@ -251,11 +251,14 @@ void TrackActionsTest::melometaOpensOnlyThePagesItNames()
     QVERIFY(m_actions->canOpenAlbum(m_player->song(QStringLiteral("One"))));
 }
 
-void TrackActionsTest::anAddonsOwnSongHasOnlyLibraryPages()
+void TrackActionsTest::anAddonsOwnSongOpensItsPages()
 {
     QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
+    using Source = TrackActions::PageSource;
+    using lmp::core::addon::AddonAbility;
     Track offered = remoteSong();
     offered.origin = lmp::core::addon::AddonOrigin;
+    offered.sourceUrl = lmp::core::addon::addonSongSourceUrl({QStringLiteral("addon-1"), QStringLiteral("a")});
     offered.album = QStringLiteral("Daylight");
     QVERIFY(!m_actions->canOpenArtist(offered));
     QVERIFY(!m_actions->canOpenAlbum(offered));
@@ -263,6 +266,13 @@ void TrackActionsTest::anAddonsOwnSongHasOnlyLibraryPages()
     offered.rowId = 7;
     QVERIFY(m_actions->canOpenArtist(offered));
     QVERIFY(m_actions->canOpenAlbum(offered));
+
+    // An addon with pages opens the artist by name, the album only by its id.
+    m_modes->modes.setPlaybackAddonReady(true, AddonAbility::Search | AddonAbility::Pages);
+    QCOMPARE(m_actions->artistPageSource(offered), Source::Provider);
+    QCOMPARE(m_actions->albumPageSource(offered), Source::Library);
+    offered.albumCatalogId = QStringLiteral("b");
+    QCOMPARE(m_actions->albumPageSource(offered), Source::Provider);
 
     // The library shows such songs only while addons are in use.
     QVERIFY(m_modes->modes.setMode(SourceMode::LocalOnly));

@@ -142,7 +142,8 @@ db::TrackRepository::DownloadedTrack DownloadLibraryIndex::downloadedFor(const D
         song.likeSource = db::TrackRepository::LikeSource::Account;
         // "Account:<owner>"; a key with run counters ("Account:3:7") names none.
         song.accountId = scope.size() == 2 ? scope.at(1) : QString();
-    } else if (kind == mode::sourceModeName(mode::SourceMode::ApiKey)) {
+    } else if (kind == mode::sourceModeName(mode::SourceMode::ApiKey)
+               || kind == mode::sourceModeName(mode::SourceMode::Addons)) {
         song.likeSource = db::TrackRepository::LikeSource::Provider;
     }
     return song;

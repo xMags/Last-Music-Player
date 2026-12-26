@@ -121,7 +121,7 @@ void AddonStatusCheck::ask(const AddonConnection& connection)
             show(id, AddonStatus::Checking);
         }
     });
-    m_deps.client.manifest(connection.baseUrl)
+    m_deps.client.manifest(connection)
         .then(this, [this, connection, question](const Result<AddonManifest>& manifest) {
             if (!isUnderWay(connection.addonId, question)) {
                 return;
@@ -131,7 +131,7 @@ void AddonStatusCheck::ask(const AddonConnection& connection)
                 return;
             }
             checkKey(connection, question);
-            m_deps.addons.setLogoUrl(connection.addonId, manifest.value().logoUrl);
+            m_deps.addons.setManifest(connection.addonId, manifest.value());
         });
 }
 

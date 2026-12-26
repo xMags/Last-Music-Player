@@ -61,6 +61,9 @@ const std::array kRows{
     Row{"lowQualityOnThisConnection", &Capabilities::lowQualityOnThisConnection, {false, false, true}},
     Row{"createShareLinks", &Capabilities::createShareLinks, {false, false, true}},
     Row{"controlOtherDevices", &Capabilities::controlOtherDevices, {false, false, true}},
+    Row{"playPodcasts", &Capabilities::playPodcasts, {false, false, false}},
+    Row{"playStations", &Capabilities::playStations, {false, false, false}},
+    Row{"skipTalking", &Capabilities::skipTalking, {false, false, false}},
 };
 
 constexpr std::array kModes{SourceMode::LocalOnly, SourceMode::ApiKey, SourceMode::Account};
@@ -141,6 +144,8 @@ private slots:
     void providerCapabilitiesOnlyCountInApiKeyMode();
     void melometaFindsMusicButPlaysNone();
     void aPlaybackAddonPlaysWhatMelometaFinds();
+    void aPlaybackAddonOffersWhatItNames_data();
+    void aPlaybackAddonOffersWhatItNames();
 };
 
 void CapabilitiesTest::matrixWithEveryConditionMet_data()
@@ -329,6 +334,51 @@ void CapabilitiesTest::aPlaybackAddonPlaysWhatMelometaFinds()
     // It lends nothing to the other sources.
     CapabilityInputs offline = readyInputs(SourceMode::LocalOnly);
     offline.playbackAddonReady = true;
+    expectOnly(offline, {});
+}
+
+void CapabilitiesTest::aPlaybackAddonOffersWhatItNames_data()
+{
+    using lmp::core::addon::AddonAbility;
+    QTest::addColumn<AddonAbility>("ability");
+    QTest::addColumn<QStringList>("features");
+    const auto row = [](const char* name, AddonAbility ability, const QStringList& features) {
+        QTest::newRow(name) << ability << features;
+    };
+    row("search", AddonAbility::Search, {QStringLiteral("discoverMusic"), QStringLiteral("searchOnline")});
+    row("pages", AddonAbility::Pages,
+        {QStringLiteral("discoverMusic"), QStringLiteral("openOnlineArtistPages"),
+         QStringLiteral("openOnlineAlbumPages"), QStringLiteral("loadArtistPictures")});
+    row("radio", AddonAbility::Radio, {QStringLiteral("playRadio")});
+    row("home", AddonAbility::HomeRows, {QStringLiteral("discoverMusic")});
+    row("moods", AddonAbility::Moods, {QStringLiteral("discoverMusic")});
+    row("import", AddonAbility::Import, {QStringLiteral("importFromLink")});
+    row("lyrics", AddonAbility::Lyrics, {QStringLiteral("showLyrics")});
+    row("download", AddonAbility::Download, {QStringLiteral("downloadSongs")});
+    row("skips", AddonAbility::Skips, {QStringLiteral("skipTalking")});
+    row("podcasts", AddonAbility::Podcasts, {QStringLiteral("playPodcasts")});
+    row("stations", AddonAbility::Stations, {QStringLiteral("playStations")});
+}
+
+void CapabilitiesTest::aPlaybackAddonOffersWhatItNames()
+{
+    QFETCH(const lmp::core::addon::AddonAbility, ability);
+    QFETCH(const QStringList, features);
+    CapabilityInputs inputs = readyInputs(SourceMode::Addons);
+    inputs.melometaEnabled = false;
+    inputs.playbackAddonReady = true;
+    inputs.addonAbilities = ability;
+    QSet<QString> expected(features.begin(), features.end());
+    expected.insert(QStringLiteral("streamRemoteSongs"));
+    expected.insert(QStringLiteral("prepareUpcomingSongs"));
+    expectOnly(inputs, expected);
+
+    // Not while it is switched off, and not for the other sources.
+    inputs.playbackAddonReady = false;
+    expectOnly(inputs, {QStringLiteral("offerPlaybackSource")});
+    CapabilityInputs offline = readyInputs(SourceMode::LocalOnly);
+    offline.playbackAddonReady = true;
+    offline.addonAbilities = ability;
     expectOnly(offline, {});
 }
 

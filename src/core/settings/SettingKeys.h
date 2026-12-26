@@ -89,7 +89,7 @@ inline constexpr QLatin1StringView MelometaLocation{"MelometaLocation"};
 // lack them, while Melometa is in use. Added by this version.
 inline constexpr QLatin1StringView FindMissingDetails{"FindMissingDetails"};
 // string, default "". The playback addons, a JSON array of {id, name,
-// address, enabled, offersHome} in the order they are asked; their keys are
+// address, enabled, abilities, logo} in the order they are asked; their keys are
 // in the credential store. Added by this version.
 inline constexpr QLatin1StringView PlaybackAddons{"PlaybackAddons"};
 // string, newline-separated, with backslash and newline escaped. Default "".

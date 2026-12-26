@@ -41,6 +41,7 @@
 #include <optional>
 #include <utility>
 
+#include "core/addon/AddonImport.h"
 #include "core/addon/AddonSongIdentity.h"
 #include "core/app/AppIdentity.h"
 #include "core/async/Result.h"
@@ -102,6 +103,7 @@ Q_LOGGING_CATEGORY(lcComposition, "lmp.app.composition")
     track.sourceKind = QStringLiteral("remote");
     track.sourceUrl = item.sourceUrl;
     track.sourceTag = item.provider;
+    track.durationSeconds = item.durationSeconds;
     return track;
 }
 
@@ -212,12 +214,10 @@ CompositionRoot::CompositionRoot()
                    .defaultFolder = m_paths.offlineFolder(),
                    .resolve =
                        [this](const core::DownloadItem& item) {
-                           core::Track track;
-                           track.sourceKind = QStringLiteral("remote");
-                           track.sourceUrl = item.sourceUrl;
-                           track.sourceTag = item.provider;
-                           track.title = item.title;
-                           track.artist = item.artist;
+                           const core::Track track = downloadedSong(item);
+                           if (usesAddons()) {
+                               return m_addonResolver.downloadUrl(track);
+                           }
                            return m_resolver.refresh(track).then([](const core::Result<core::TrackSource>& source) -> core::Result<QUrl> {
                                if (!source) {
                                    return source.failure();
@@ -246,7 +246,17 @@ CompositionRoot::CompositionRoot()
                     m_paths)
     , m_prefetcher({.player = m_player, .remote = m_remote, .mode = m_mode, .cache = m_streamCache})
     , m_addonPreparer(m_player, m_mode, m_addonResolver)
-    , m_addonHomeRows({.addons = m_addonList, .client = m_addonClient, .mode = m_mode, .clock = m_clock})
+    , m_addonManifests({.addons = m_addonList, .client = m_addonClient, .mode = m_mode, .clock = m_clock})
+    , m_addonHomeRows({.addons = m_addonList,
+                       .client = m_addonClient,
+                       .mode = m_mode,
+                       .clock = m_clock,
+                       .audience =
+                           [this]() {
+                               return core::addon::AddonAudience{
+                                   .country = m_homeCountry.wanted(),
+                                   .language = QLocale().name().section(QLatin1Char('_'), 0, 0)};
+                           }})
     , m_mediaBridge({.player = m_player, .controls = m_mediaControls, .settings = m_settings, .clock = m_clock})
     , m_pictureDisk(m_paths.pictureCacheFolder())
     , m_artwork({.client = m_accountClient,
@@ -298,6 +308,30 @@ CompositionRoot::CompositionRoot()
                   .homeCountry = [this]() { return m_homeCountry.wanted(); },
                   .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/melometa"),
                   .languages = core::melometa::wikipediaLanguages(QLocale::system().name())})
+    , m_addonSearch({.addons = m_addonList,
+                     .client = m_addonClient,
+                     .fallback = m_melometa.search(),
+                     .fallbackOn = [this]() { return m_mode.melometaInUse(); },
+                     .country = [this]() { return m_homeCountry.wanted(); }})
+    , m_addonPages({.addons = m_addonList,
+                    .client = m_addonClient,
+                    .country = [this]() { return m_homeCountry.wanted(); }})
+    , m_homeLists({.melometa = m_melometa.dailyLists(),
+                   .melometaOn = [this]() { return m_mode.melometaInUse(); },
+                   .addons = m_addonHomeRows,
+                   .country = [this]() { return m_homeCountry.wanted(); }})
+    , m_addonRadio({.addons = m_addonList,
+                    .client = m_addonClient,
+                    .country = [this]() { return m_homeCountry.wanted(); }})
+    , m_personalRows({.addons = m_addonList,
+                      .radio = m_addonRadio,
+                      .pages = m_addonPages,
+                      .today = [] { return QDate::currentDate(); },
+                      .library = [this]() { return m_library.loadTracks(); }})
+    , m_addonLyrics({.addons = m_addonList,
+                     .client = m_addonClient,
+                     .builtIn = [this](const core::lyrics::LyricsQuery& query) { return m_melometa.lyrics().find(query); },
+                     .builtInOn = [this]() { return m_mode.melometaInUse(); }})
     , m_listsDownload({.transport = m_http,
                        .clock = m_clock,
                        .gate = m_userDataGate,
@@ -306,7 +340,7 @@ CompositionRoot::CompositionRoot()
                        .paths = {.songList = m_paths.songListFile(),
                                  .dailyLists = m_paths.dailyListsFile(),
                                  .record = m_paths.listsRecordFile()},
-                       .allowed = [this]() { return m_mode.capabilities().discoverMusic && sourceChosen(); },
+                       .allowed = [this]() { return m_mode.melometaInUse() && sourceChosen(); },
                        .online = [this]() { return m_network.online(); },
                        .metered = [this]() { return m_network.metered(); },
                        .homeCountry = [this]() { return m_homeCountry.wanted(); }})
@@ -435,6 +469,9 @@ CompositionRoot::CompositionRoot()
                            },
                        .providerArtist =
                            [this](const core::account::LibraryArtistIdentity& identity) {
+                               if (core::addon::AddonPages::isAddons(identity)) {
+                                   return m_addonPages.artist(identity);
+                               }
                                return m_remote.artistDetail(identity).then(
                                    [identity](const core::Result<QByteArray>& answer) -> core::Result<core::catalog::Detail> {
                                        if (!answer) {
@@ -455,9 +492,8 @@ CompositionRoot::CompositionRoot()
                        .melometa = &m_melometa.pages()})
     , m_lyricsService(
           [this](const core::lyrics::LyricsQuery& query) {
-              return m_mode.capabilities().discoverMusic
-                  ? m_melometa.lyrics().find(query)
-                  : m_remote.lyrics(query).then(&core::lyrics::readLyricsAnswer);
+              return usesAddons() ? m_addonLyrics.find(query)
+                                  : m_remote.lyrics(query).then(&core::lyrics::readLyricsAnswer);
           },
           [this]() { return m_mode.capabilities().showLyrics ? m_remote.scopeKey() : QString(); })
     , m_pendingExtras(m_paths.downloadExtrasFolder())
@@ -468,7 +504,6 @@ CompositionRoot::CompositionRoot()
                                 // An account cover link loads only in Account mode.
                                 const bool coverReachable = core::net::accountCoverLinkPath(item.artworkUrl).isEmpty()
                                     || m_mode.accountSelected();
-                                // Melometa's lyrics are shown, never written into files.
                                 return m_mode.capabilities().downloadSongs && m_network.online()
                                     && m_lyricsService.available() && coverReachable;
                             },
@@ -497,7 +532,9 @@ CompositionRoot::CompositionRoot()
     , m_autoplay(m_autoplayQueue,
                  {.related =
                       [this](const core::Track& seed) {
-                          return m_remote.related(seed).then(&core::catalog::parseProviderTrackListResult);
+                          return usesAddons()
+                              ? m_addonRadio.like(seed)
+                              : m_remote.related(seed).then(&core::catalog::parseProviderTrackListResult);
                       },
                   .search =
                       [this](const QString& query) {
@@ -506,7 +543,9 @@ CompositionRoot::CompositionRoot()
                               return QtFuture::makeReadyValueFuture(core::Result<QList<core::Track>>(
                                   core::Failure::of(core::FailureKind::NotAvailable, QStringLiteral("No mixes here."))));
                           }
-                          return m_remote.search(query).then(&core::catalog::parseProviderTrackListResult);
+                          return usesAddons()
+                              ? m_addonRadio.search(query)
+                              : m_remote.search(query).then(&core::catalog::parseProviderTrackListResult);
                       },
                   .history =
                       [this]() {
@@ -515,13 +554,23 @@ CompositionRoot::CompositionRoot()
                               recent += account->history;
                           }
                           return recent;
+                      },
+                  .knowsRelated =
+                      [this](const core::Track& seed) {
+                          // Addons go by a song's name when it has no link.
+                          return usesAddons() ? m_mode.capabilities().playRadio : !seed.sourceUrl.isEmpty();
                       }})
     , m_linkImport({.remote = m_remote,
                     .tracks = m_tracks,
                     .collections = m_collections,
                     .gate = m_userDataGate,
                     .accountEditor = &m_accountEditor,
-                    .toAccount = [this]() { return m_mode.capabilities().editServerPlaylists; }})
+                    .toAccount = [this]() { return m_mode.capabilities().editServerPlaylists; },
+                    .fromAddons =
+                        [this](const QString& link) {
+                            return core::addon::importFromAddons(&m_addonList, m_addonList, m_addonClient, link);
+                        },
+                    .usesAddons = [this]() { return usesAddons(); }})
     , m_savedAlbums(m_linkImport, m_collections, m_collectionActions)
     , m_lyrics(m_player, m_lyricsService,
                [this](const core::Track& track) {
@@ -636,10 +685,12 @@ CompositionRoot::CompositionRoot()
                          },
                      .melometa = &m_melometa.pages(),
                      .savedAlbums = &m_savedAlbums,
-                     .dailyLists = &m_melometa.dailyLists(),
+                     .dailyLists = &m_homeLists,
                      .similarSongs = &m_melometa.similarSongs(),
-                     .melometaOn = [this]() { return m_mode.capabilities().discoverMusic; },
-                     .addonRows = &m_addonHomeRows})
+                     .addonsInUse = [this]() { return usesAddons(); },
+                     .addonRows = &m_addonHomeRows,
+                     .personalRows = &m_personalRows,
+                     .addonPages = &m_addonPages})
     , m_collectionEditor(m_collectionActions, m_navigator, m_toasts)
     , m_catalogItemMenu({.catalog = m_catalog,
                          .actions = m_trackActions,
@@ -669,17 +720,18 @@ CompositionRoot::CompositionRoot()
               .mode = &m_mode,
               .sync = &m_sync,
               .session = &m_session,
-              .dailyLists = &m_melometa.dailyLists(),
+              .dailyLists = &m_homeLists,
               .homeCountry = &m_homeCountry,
               .similarSongs = &m_melometa.similarSongs(),
               .addonRows = &m_addonHomeRows,
+              .personalRows = &m_personalRows,
               .share = &m_share,
               .download =
                   [this](const QString& title, const QString& subtitle, const QString& artwork,
                          const QList<core::Track>& tracks) {
                       return m_offline.downloadTracks(title, subtitle, artwork, tracks);
                   }})
-    , m_worldPages({.lists = m_melometa.dailyLists(),
+    , m_worldPages({.lists = m_homeLists,
                     .actions = m_trackActions,
                     .player = m_player,
                     .trackMenu = m_trackMenu,
@@ -709,8 +761,8 @@ CompositionRoot::CompositionRoot()
                         }
                         return m_remote.search(query).then(&core::catalog::parseProviderTrackListResult);
                     },
-                .melometa = &m_melometa.search(),
-                .melometaOn = [this]() { return m_mode.capabilities().discoverMusic; }})
+                .addonSearch = &m_addonSearch,
+                .addonsInUse = [this]() { return usesAddons(); }})
     , m_cleanup({.gate = m_userDataGate,
                  .scanner = m_scanner,
                  .player = m_player,
@@ -839,6 +891,8 @@ CompositionRoot::CompositionRoot()
     // In Account mode the mixes come from the account library, read as the
     // reference client's home model reads it.
     m_homeMixes.setAccountSource([this]() { return accountHomeLibrary(); });
+    QObject::connect(&m_personalRows, &core::addon::PersonalRows::mixesChanged, &m_homeMixes,
+                     [this]() { m_homeMixes.setPersonalMixes(m_personalRows.mixes()); });
     // A song menu's Go to album: an account song's album comes from the
     // catalogue (the library's own albums open in the library otherwise).
     QObject::connect(&m_trackActions, &core::TrackActions::albumRequested, &m_catalogPage, [this](const core::Track& track) {
@@ -919,10 +973,14 @@ CompositionRoot::CompositionRoot()
         if (!m_mode.capabilities().downloadSongs || !track.isRemote() || !track.sourceUrl.startsWith(QLatin1StringView("http"))) {
             return;
         }
+        // An episode is long and mostly heard once; a station has no end.
+        if (core::addon::isEpisode(track) || core::addon::isStation(track)) {
+            return;
+        }
         const QString key = core::track_keys::downloadStableKey(m_remote.scopeKeyParts(), track);
         (void)m_downloads.enqueue(track.title, reason, track.artworkUrl,
                                   {{key, track.sourceUrl, track.sourceTag, track.title, track.artist, track.album,
-                                    track.artworkUrl}});
+                                    track.artworkUrl, track.durationSeconds}});
     };
     QObject::connect(&m_trackActions, &core::TrackActions::songLiked, &m_downloads, [this, autoDownload](const core::Track& track) {
         if (m_downloads.snapshot().autoDownloadLiked) {
@@ -1145,41 +1203,37 @@ CompositionRoot::CompositionRoot()
     // the library holds.
     QObject::connect(&m_sync, &core::account::MusicSyncService::libraryChanged, &m_sync,
                      [this]() { refreshLibraryViewsSoon(); });
-    // Library lists the downloads while the source is this PC, so Offline
-    // leaves the sidebar then.
-    m_sidebar.setShowsOffline(!core::mode::keepsLibraryOnThisPc(m_mode.mode()));
     m_sidebar.setShowsAddons(m_mode.addonsOffered());
     const auto followPlaybackAddons = [this]() {
         const bool couldPlay = m_mode.playbackAddonReady();
-        m_mode.setPlaybackAddonReady(m_addonList.canPlay());
+        m_mode.setPlaybackAddonReady(m_addonList.canPlay(), m_addonList.abilities());
         if (couldPlay && !m_mode.playbackAddonReady() && m_mode.mode() == core::mode::SourceMode::Addons) {
             removeUnplayableSongs();
         }
     };
     followPlaybackAddons();
     QObject::connect(&m_addonList, &core::addon::AddonList::changed, &m_addonList, followPlaybackAddons);
+    QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_addonHomeRows,
+                     &core::addon::AddonHomeRows::followAudience);
+    m_addonManifests.refresh();
     QObject::connect(&m_addons, &ui::AddonsViewModel::removeFailed, &m_toasts,
                      [this](const QString& message) { (void)m_toasts.show(message, true); });
-    if (m_mode.capabilities().discoverMusic) {
+    if (m_mode.melometaInUse()) {
         m_melometa.songList().warmUp();
     }
+    // Before the old source's pages are left: Library stays the only page once
+    // the history starts over.
+    followOfflinePage();
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_sidebar, [this]() { followOfflinePage(); });
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_mode,
-                     [this, shown = m_mode.mode(), discovering = m_mode.capabilities().discoverMusic]() mutable {
-                         const bool discovers = m_mode.capabilities().discoverMusic;
+                     [this, shown = m_mode.mode(), discovering = m_mode.melometaInUse()]() mutable {
+                         const bool discovers = m_mode.melometaInUse();
                          if (m_mode.mode() != shown || discovers != discovering) {
                              shown = m_mode.mode();
                              discovering = discovers;
-                             const bool thisPc = core::mode::keepsLibraryOnThisPc(shown);
-                             m_sidebar.setShowsOffline(!thisPc);
                              // Likes made in the other mode reach the
                              // downloads' rows.
                              m_downloadIndex.reindex();
-                             // The Offline page gives way to Library, which
-                             // now lists the downloads (and stays the only
-                             // page once the history starts over).
-                             if (thisPc && m_navigator.currentKind() == static_cast<int>(ui::Route::Kind::Offline)) {
-                                 m_navigator.openView(static_cast<int>(ui::Route::Kind::Library));
-                             }
                              if (discovers) {
                                  m_melometa.songList().warmUp();
                              } else {
@@ -1217,6 +1271,21 @@ CompositionRoot::CompositionRoot()
     m_persistence.restoreAtLaunch();
 }
 
+bool CompositionRoot::usesAddons() const
+{
+    return m_mode.mode() == core::mode::SourceMode::Addons;
+}
+
+void CompositionRoot::followOfflinePage()
+{
+    const bool isShown =
+        !core::mode::keepsLibraryOnThisPc(m_mode.mode()) || m_mode.capabilities().downloadSongs;
+    m_sidebar.setShowsOffline(isShown);
+    if (!isShown && m_navigator.currentKind() == static_cast<int>(ui::Route::Kind::Offline)) {
+        m_navigator.openView(static_cast<int>(ui::Route::Kind::Library));
+    }
+}
+
 void CompositionRoot::startListsDownload()
 {
     const auto update = [this]() { m_listsDownload.update(); };
@@ -1251,6 +1320,9 @@ CompositionRoot::providerAlbumDetail(const core::account::LibraryArtistIdentity&
 {
     if (core::melometa::isMelometa(identity)) {
         return m_melometa.pages().album(identity);
+    }
+    if (core::addon::AddonPages::isAddons(identity)) {
+        return m_addonPages.list(identity, artist);
     }
     return m_remote.albumDetail(identity, artist)
         .then([identity](const core::Result<QByteArray>& answer) -> core::Result<core::catalog::Detail> {

@@ -49,7 +49,11 @@ LyricsQuery lyricsQueryFor(const Track& track)
         query.durationMs = std::llround(track.durationSeconds * 1000.0);
     }
     // An addon song's address means nothing to anyone else.
-    if (isWebLink(track.sourceUrl) && !addon::isAddonSong(track)) {
+    if (addon::isAddonSong(track)) {
+        query.addonSongUrl = track.sourceUrl;
+        return query;
+    }
+    if (isWebLink(track.sourceUrl)) {
         query.sourceUrl = track.sourceUrl.trimmed();
         query.sourceReference = track.sourceReference.trimmed();
     }

@@ -79,7 +79,7 @@ QString AddonStatusTest::addAddon(int number)
     transport().script(kMatch, keyAccepted());
     const QString address = QStringLiteral("https://addon%1.example.test").arg(number);
     const auto outcome = ModeServiceFixture::outcomeOf(
-        m_modes->addons.add({QStringLiteral("Example"), address, false}, QStringLiteral("key")));
+        m_modes->addons.add({QStringLiteral("Example"), address, {}, {}}, QStringLiteral("key")));
     return outcome == AddOutcome::Added ? m_modes->addons.addons().last().id : QString();
 }
 

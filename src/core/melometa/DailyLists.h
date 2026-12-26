@@ -40,12 +40,17 @@ struct DailyLists {
     catalog::Shelf topSongs;
     // These are the whole world's, whichever country the first three are of.
     catalog::Shelf popularAlbums;
+    // Only addons have these.
+    QList<catalog::Shelf> moods;
     QList<catalog::Shelf> genres;
     QList<catalog::Shelf> decades;
     // The best known first: the ones Home has room for lead.
     QList<Country> countries;
     // The country whose artists the first three hold; empty for the world's.
     QString country;
+
+    // Lists that hold nothing yet, with the names the app gives them.
+    [[nodiscard]] static DailyLists named();
 
     [[nodiscard]] QStringList countryCodes() const;
 
@@ -70,27 +75,45 @@ struct DailyLists {
 // Where one country's lists are, beside the world's: "daily-in.json".
 [[nodiscard]] QString countryListsPath(const QString& dailyLists, const QString& country);
 
+// Where Home and its pages take the lists from. Futures may finish on another
+// thread: continue them with a context object.
+class DailyListsSource {
+public:
+    virtual ~DailyListsSource() = default;
+
+    // Home's: those of the listener's country, or the world's for each list
+    // the country has none of.
+    [[nodiscard]] virtual QFuture<Result<DailyLists>> load() = 0;
+    // One country's, by its code; empty for the whole world.
+    // DailyLists::country says whose they are.
+    [[nodiscard]] virtual QFuture<Result<DailyLists>> load(const QString& country) = 0;
+
+protected:
+    DailyListsSource() = default;
+    DailyListsSource(const DailyListsSource&) = default;
+    DailyListsSource& operator=(const DailyListsSource&) = default;
+};
+
 // The lists on this PC: the world's in one file ("daily.json") and those of
 // each country it names in another beside it ("daily-in.json", the first three
 // lists in the same form). load() and the destructor are the GUI thread's; the
 // files are read on this object's one worker thread, again only when they were
 // replaced. Futures finish there: continue them with a context object.
-class DailyListsStore {
+class DailyListsStore final : public DailyListsSource {
 public:
     static constexpr qint64 MaxFileBytes = 4LL * 1024 * 1024;
 
     // `wantedCountry` is asked at each load(); empty for the whole world.
     explicit DailyListsStore(QString filePath, std::function<QString()> wantedCountry = {});
-    ~DailyListsStore();
+    ~DailyListsStore() override;
 
     DailyListsStore(const DailyListsStore&) = delete;
     DailyListsStore& operator=(const DailyListsStore&) = delete;
 
     // NotFound while there is no file yet. A country without lists gets the
     // world's.
-    [[nodiscard]] QFuture<Result<DailyLists>> load();
-    // Those of one country, by its code; empty for the whole world.
-    [[nodiscard]] QFuture<Result<DailyLists>> load(const QString& country);
+    [[nodiscard]] QFuture<Result<DailyLists>> load() override;
+    [[nodiscard]] QFuture<Result<DailyLists>> load(const QString& country) override;
 
 private:
     // A file and what was last read from it. Worker thread only.

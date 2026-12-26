@@ -17,7 +17,7 @@ class PlaybackAddonModel : public KeyedListModel {
     QML_UNCREATABLE("Provided by App.addons")
 
 public:
-    enum Role { AddonIdRole = Qt::UserRole + 1, NameRole, AddressRole, EnabledRole, OffersHomeRole, LogoRole, StatusRole };
+    enum Role { AddonIdRole = Qt::UserRole + 1, NameRole, AddressRole, EnabledRole, AbilitiesRole, LogoRole, StatusRole };
 
     enum class Status {
         // Switched off, or paused with the others.
