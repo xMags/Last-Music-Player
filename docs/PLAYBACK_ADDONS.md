@@ -1,22 +1,33 @@
 # Playback addons
 
-A playback addon is a small server that plays the songs the app finds. Anyone can
-write one and run it at home. You add it on the **Addons** page with its link, or with its
+A playback addon is a small server that plays the songs the app finds. It can do more: fill
+Home, answer searches, or offer podcasts and live radio. Anyone can write one and run it at
+home. You add it on the **Addons** page with its link, or with its
 address and key. This document is version 1 of what the two say to each other; an addon
 and the app must speak the same version.
+
+- [Address and key](#address-and-key)
+- [What the addon is](#get-manifest)
+- Playing: [match](#post-v1match), [prepare](#post-v1prepareid), [stream](#get-v1streamid),
+  [download](#get-v1downloadid), [skips](#get-v1skipsid)
+- Finding: [search](#get-v1search), [pages](#pages), [podcasts](#get-v1podcasts),
+  [stations](#get-v1stations)
+- Browsing: [home](#get-v1home), [moods](#get-v1moods), [radio](#post-v1radio)
+- For the library: [import](#post-v1import), [lyrics](#post-v1lyrics)
+- [Songs, albums and the rest](#songs-albums-and-the-rest), [errors](#errors)
 
 ## Address and key
 
 The address starts with `https://`, or `http://` when the addon runs on the same PC or
 home network. The app never follows a redirect.
 
-Every call except `/manifest` carries the key:
+Every call carries the key:
 
 ```
 Authorization: Bearer <key>
 ```
 
-The audio player can't send headers, so stream addresses carry it as
+The audio player can't send headers, so stream and download addresses carry it as
 `?access_token=<key>` instead. The addon must accept both, and answer `401` to a wrong
 key before it looks at anything else in the request.
 
@@ -34,19 +45,39 @@ address and a key; it never asks for the link itself.
 
 ## `GET /manifest`
 
-Says what the addon is. Sent without the key.
+Says what the addon is. It must also answer without the key, because the app asks once
+before anybody typed one. Asked with a key, it may name only what that key can use.
 
 ```json
 {
   "name": "Example addon",
   "contract": 1,
-  "capabilities": ["match", "prepare", "stream"],
+  "capabilities": ["match", "prepare", "stream", "search", "pages"],
   "logo": "/logo.svg"
 }
 ```
 
-`match` and `stream` are required; `home` says the addon has rows for the app's Home. The
-app waits up to 10 seconds.
+`match` and `stream` are required. An addon with only these two and `prepare` plays songs,
+and the app finds them elsewhere. Everything else is optional, and the app never makes a call
+whose name isn't there:
+
+| Capability | What the app uses it for | Calls |
+| --- | --- | --- |
+| `match`, `prepare`, `stream` | Playing any song | The calls with these names |
+| `download` | Keeping songs for Offline | `/v1/download/{id}` |
+| `skips` | Passing over talking in videos | `/v1/skips/{id}` |
+| `search` | The Browse page | `/v1/search` |
+| `pages` | Artist, album and playlist pages | `/v1/artists/{id}`, `/v1/albums/{id}`, `/v1/playlists/{id}` |
+| `podcasts` | The Podcasts page, and podcasts in a search | `/v1/podcasts`, `/v1/podcasts/{id}` |
+| `stations` | The Live radio page | `/v1/stations` |
+| `home` | Rows on Home | `/v1/home` |
+| `moods` | Moods, genres and decades on Home | `/v1/moods`, `/v1/moods/{id}` |
+| `radio` | Start mix, Keep playing and the listener's own mixes | `/v1/radio` |
+| `import` | Import from link | `/v1/import` |
+| `lyrics` | Lyrics, when there are none with times | `/v1/lyrics` |
+
+The app asks for the manifest again when it starts and every 15 minutes, so something
+switched on or off shows without adding the addon again. It waits up to 10 seconds.
 
 `logo` is optional and shown on the addon's card. An addon without one gets a drawing.
 
@@ -55,9 +86,15 @@ app waits up to 10 seconds.
 - Use a square PNG, JPEG, WebP or SVG picture of at least 256 by 256 pixels.
 - The app keeps the picture, so give a changed one a new address, such as `/logo.svg?v=2`.
 
+### Several addons
+
+People can add several addons and put them in an order. The app asks them from the top: the
+next one is asked when the one before has nothing or can't be reached.
+
 ## `POST /v1/match`
 
-Finds a song. Only `title` is always sent.
+Finds a song that came from somewhere else. Only `title` is always sent. A song the addon
+itself offered, in a search or on Home, is streamed by its `id` without this call.
 
 ```json
 {
@@ -103,37 +140,261 @@ requests must work, or the song can't be skipped through.
 The app first asks for the headers only: any `2xx` means the song plays, anything else
 makes it try the next candidate. It waits up to 30 seconds.
 
-## `GET /v1/home`
+A live station is sent without an end and without `Content-Length`, as MP3 or AAC.
 
-Optional: rows for the app's Home, such as recently added music or playlists. Asked only
-when the manifest names `home`. The app waits up to 10 seconds, and shows no rows when the
-call fails.
+## `GET /v1/download/{id}`
+
+The same audio, for keeping. The addon may take its time to send the best sound it has. The
+app saves it with the song's name, cover and lyrics.
+
+## `GET /v1/skips/{id}`
+
+The parts of a video that aren't the song, such as talking before it. The app jumps over
+them, and shifts the lyrics to fit.
+
+```json
+{ "skips": [{ "startMs": 0, "endMs": 21800 }] }
+```
+
+## `GET /v1/search`
+
+| Parameter | Meaning |
+| --- | --- |
+| `q` | What the listener typed |
+| `country` | Two letters, such as `in`: the listener's music region. Left out for the whole world |
 
 ```json
 {
-  "rows": [
+  "top": "artists",
+  "songs": [{ "id": "abc", "title": "Example Song", "artists": ["Example Artist"] }],
+  "videos": [],
+  "albums": [],
+  "artists": [{ "id": "a1", "name": "Example Artist" }],
+  "playlists": [],
+  "podcasts": []
+}
+```
+
+- `songs` is required, even when it is empty. The others may be left out.
+- Every list holds the best first; the app reads 60 of each.
+- `top` names the list whose first entry is the best match of all: `songs`, `artists`,
+  `albums` or `playlists`. Leave it out when nothing stands out.
+- Put videos in `videos`, not between the songs. The app shows them further down.
+
+The app waits up to 15 seconds.
+
+## Pages
+
+`GET /v1/artists/{id}`, `/v1/albums/{id}` and `/v1/playlists/{id}` give what a page shows. Each
+takes `country`. The app waits up to 20 seconds.
+
+An artist:
+
+```json
+{
+  "id": "a1",
+  "name": "Example Artist",
+  "artworkUrl": "https://example.com/artist.jpg",
+  "description": "A few sentences about them.",
+  "songs": [],
+  "albums": [],
+  "singles": [],
+  "videos": [],
+  "playlists": [],
+  "similarArtists": []
+}
+```
+
+An album or a playlist, with its songs in order:
+
+```json
+{
+  "id": "b1",
+  "title": "Example Album",
+  "artists": ["Example Artist"],
+  "year": 2024,
+  "description": "A few sentences about it.",
+  "songs": []
+}
+```
+
+The app reads the first 100 entries of each list on an artist's page, and up to 5,000 songs of
+an album or a playlist.
+
+## `GET /v1/podcasts`
+
+Popular shows. Takes `country`.
+
+```json
+{ "podcasts": [{ "id": "p1", "title": "Example Show", "author": "Example Host" }] }
+```
+
+`GET /v1/podcasts/{id}` is a show with its episodes, the newest first:
+
+```json
+{
+  "id": "p1",
+  "title": "Example Show",
+  "author": "Example Host",
+  "description": "What it is about.",
+  "episodes": [
     {
-      "id": "recently-added",
-      "title": "Recently added",
-      "songs": [
-        {
-          "id": "abc",
-          "title": "Example Song",
-          "artists": ["Example Artist"],
-          "album": "Example Album",
-          "durationMs": 213000,
-          "artworkUrl": "https://addon.example.com/covers/abc.jpg"
-        }
-      ]
+      "id": "e1",
+      "title": "The first one",
+      "podcast": "Example Show",
+      "podcastId": "p1",
+      "publishedOn": "2026-05-04",
+      "durationMs": 3600000
     }
   ]
 }
 ```
 
-- The app reads the first 6 rows and the first 50 songs of each. A row without a title or
-  songs is left out.
+An episode is streamed and downloaded by its `id`, as a song is. The app goes on where the
+listener stopped, so `Range` has to work for it too.
+
+## `GET /v1/stations`
+
+Live radio, the most popular first. Takes `country` for a country's stations, or `q` to look
+for a name everywhere. The app reads the first 200.
+
+```json
+{ "stations": [{ "id": "s1", "name": "Example FM", "country": "IN", "tags": ["pop"] }] }
+```
+
+A station is streamed by its `id`. When it stops sending, the app connects again.
+
+## `GET /v1/home`
+
+Rows for the app's Home. Takes `country`. The app waits up to 10 seconds, and shows no rows
+when the call fails.
+
+```json
+{
+  "rows": [
+    { "id": "top", "category": "top-songs", "title": "Top songs", "country": "IN", "songs": [] },
+    { "id": "stars", "category": "popular-artists", "title": "Popular artists", "artists": [] },
+    { "id": "recently-added", "title": "Recently added", "songs": [] }
+  ]
+}
+```
+
+- A row holds one list: `songs`, `albums`, `artists`, `playlists` or `countries`.
 - A row keeps its `id` from one answer to the next.
-- A song needs `id`, `title` and one artist. The app streams it from `/v1/stream/{id}`
-  without asking `/v1/match`, so its `id` must keep working.
+- `country` says whose list it is. Leave it out when it is the whole world's, and also when a
+  country has no list of its own and gets the world's instead.
+- The app reads the first 20 rows and 50 entries of each. A row without a title or entries is
+  left out.
+
+`category` says what a row is. The app then shows it once, under its own title and in its usual
+place, even when several addons have it: the addon that is higher in the list fills it. A row
+without a category is the addon's own, and is shown under its `title`.
+
+| Category | Holds |
+| --- | --- |
+| `top-songs` | Songs people listen to most now |
+| `new-releases` | New albums and singles |
+| `popular-artists` | Artists people listen to most now |
+| `popular-albums` | Albums people listen to most now |
+| `countries` | Codes of countries with lists of their own, as `["IN", "US"]`. The app asks for them with `country` |
+
+## `GET /v1/moods`
+
+Tiles that lead to playlists. Takes `country`, and `language` for the titles, such as `hi`.
+
+```json
+{
+  "moods": [{ "id": "chill", "title": "Chill", "color": "#a4c5ff" }],
+  "genres": [],
+  "decades": []
+}
+```
+
+`GET /v1/moods/{id}` is what is behind a tile:
+
+```json
+{ "title": "Chill", "rows": [{ "title": "Featured", "playlists": [] }] }
+```
+
+## `POST /v1/radio`
+
+Songs that go with something, best 25 to 50. The app sends one of `songId`, `artistId`,
+`albumId` and `playlistId` when it came from this addon, and the details of a song as for
+`/v1/match`.
+
+```json
+{ "songId": "abc", "title": "Example Song", "artists": ["Example Artist"] }
+```
+
+```json
+{ "songs": [] }
+```
+
+The app calls it when a queue runs out, for **Start mix**, and for the listener's own mixes on
+Home. Those are put together on the PC: a request names one song or one artist, never what
+else somebody listens to.
+
+## `POST /v1/import`
+
+Reads the playlist or album behind an address, to keep it in the library.
+
+```json
+{ "url": "https://example.com/playlist/1" }
+```
+
+The answer is the same as for a playlist's page, with up to 5,000 songs in order. Answer `400`
+when the addon can't read such links, and `404` when the list is private or gone; the app tells
+the listener which it was. It waits up to 3 minutes.
+
+## `POST /v1/lyrics`
+
+Takes the same as `/v1/match`, and `songId` when the song came from this addon.
+
+```json
+{ "text": "First line\nSecond line", "source": "Example Lyrics" }
+```
+
+The app shows `source` below the text. It asks only when it found no lyrics with times. Answer
+`404` when there are none.
+
+## Songs, albums and the rest
+
+Everything is looked up by `id`, a text of up to 200 characters that means something only to
+this addon. It must keep working, because the app stores it with liked songs and playlists.
+Leave out what isn't known.
+
+```json
+{
+  "id": "abc",
+  "title": "Example Song",
+  "artists": ["Example Artist"],
+  "artistId": "a1",
+  "album": "Example Album",
+  "albumId": "b1",
+  "durationMs": 213000,
+  "artworkUrl": "https://addon.example.com/covers/abc.jpg"
+}
+```
+
+| Kind | Required | Optional |
+| --- | --- | --- |
+| Song | `id`, `title`, `artists` | `artistId` (the first artist's), `album`, `albumId`, `durationMs`, `artworkUrl` |
+| Album | `id`, `title` | `artists`, `kind` (`album`, `single` or `ep`), `year`, `artworkUrl` |
+| Artist | `id`, `name` | `artworkUrl` |
+| Playlist | `id`, `title` | `owner`, `songCount`, `artworkUrl` |
+| Podcast | `id`, `title` | `author`, `artworkUrl` |
+| Episode | `id`, `title`, `podcast` | `podcastId`, `publishedOn`, `durationMs`, `artworkUrl` |
+| Station | `id`, `name` | `country`, `tags`, `artworkUrl` |
+
+- An entry without what is required is left out.
 - `artworkUrl` must open without the key, because the app stores it. It is on the addon's
   own host or starts with `https://`.
+- `artistId` and `albumId` are what makes **Go to artist** and **Go to album** open a page.
+
+## Errors
+
+| Status | What the app does |
+| --- | --- |
+| `401` | Asks the next addon, and says on the Addons page that the key no longer works |
+| `404` | Takes it that there is nothing |
+| Any other | Asks the next addon |
