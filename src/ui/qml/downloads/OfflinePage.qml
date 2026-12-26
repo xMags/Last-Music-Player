@@ -30,13 +30,10 @@ Item {
         Column {
             id: head
 
-            // The card grid already keeps the gutters as its margins.
-            readonly property bool inGrid: parent !== null && parent.parent === cardsView
-            readonly property real inner: width - leftPadding - rightPadding
+            // The songs and the cards both keep the gutters as their margins.
+            readonly property real inner: page.width - page.gutter - page.rightGutter
 
-            width: inGrid ? cardsView.width : songs.width
-            leftPadding: inGrid ? 0 : Direction.mirrored ? page.rightGutter : page.gutter
-            rightPadding: inGrid ? 0 : Direction.mirrored ? page.gutter : page.rightGutter
+            width: inner
             spacing: 0
 
             // An opened card: the header Library's collections use, and the
