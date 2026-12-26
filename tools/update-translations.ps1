@@ -63,7 +63,7 @@ function Get-TextFiles {
 function Update-TextFiles {
     $collector = Join-Path (Get-QtRoot) 'bin\lupdate.exe'
     if (-not (Test-Path -LiteralPath $collector)) {
-        throw 'The Qt kit has no lupdate.exe. Build it with the qttools module (README.md).'
+        throw 'The Qt kit has no lupdate.exe. Build it with the qttools module (docs/BUILDING.md).'
     }
     foreach ($file in Get-TextFiles) {
         # No line numbers, which would change with every edit of the code, and

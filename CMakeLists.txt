@@ -20,7 +20,7 @@ find_package(Qt6LinguistTools QUIET)
 if(NOT Qt6LinguistTools_FOUND)
     message(FATAL_ERROR
         "The Qt kit has no Linguist tools (lrelease), which the app's texts need. "
-        "Build the kit with the qttools module, as README.md describes, or use a stock Qt 6.10.3 kit.")
+        "Build the kit with the qttools module, as docs/BUILDING.md describes, or use a stock Qt 6.10.3 kit.")
 endif()
 
 # MSBuild compiles the files of one project one after another unless /MP is
