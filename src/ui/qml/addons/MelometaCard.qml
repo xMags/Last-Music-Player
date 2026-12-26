@@ -116,31 +116,21 @@ Item {
         spacing: 18
 
         Item {
-            Layout.preferredWidth: 64
-            Layout.preferredHeight: 64
+            Layout.preferredWidth: logo.size
+            Layout.preferredHeight: logo.size
 
             AppRectangularShadow {
                 anchors.fill: parent
                 offset.y: 8
                 blur: 20
-                radius: tile.radius
+                radius: logo.radius
                 color: Qt.rgba(0, 0, 0, 0.28)
             }
 
-            DiagonalGradient {
-                id: tile
+            MelometaLogo {
+                id: logo
 
-                anchors.fill: parent
-                radius: 18
-                startColor: card.quiet ? AddonsStyle.globeQuietStart : AddonsStyle.globeStart
-                endColor: card.quiet ? AddonsStyle.globeQuietEnd : AddonsStyle.globeEnd
-            }
-
-            Icon {
-                anchors.centerIn: parent
-                name: "globe"
-                size: 34
-                color: "white"
+                quiet: card.quiet
             }
         }
 
