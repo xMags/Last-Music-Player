@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/model/SingleRelease.h"
 
 namespace lmp::ui {
@@ -87,7 +88,8 @@ QList<MenuItemListModel::Item> TrackMenuBuilder::songMenu(const core::Track& tra
     }
     if (abilities.album && !core::looksLikeSingle(track)) {
         items.append({.id = QString(Album),
-                      .label = MenuTexts::tr("Go to album"),
+                      .label = core::addon::isEpisode(track) ? MenuTexts::tr("Go to podcast")
+                                                             : MenuTexts::tr("Go to album"),
                       .iconName = QStringLiteral("album"),
                       .separatorBefore = !abilities.artist});
     }

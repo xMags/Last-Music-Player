@@ -11,7 +11,8 @@ Item {
     // Pages that scroll themselves (long lists) fill the panel; they keep
     // and restore their own position (ScrollMemory).
     function scrollsItself(kind: int): bool {
-        return kind === Route.Library || kind === Route.Offline || (kind === Route.Collection && !host.showsArtist())
+        return kind === Route.Library || kind === Route.Offline || kind === Route.Podcasts || kind === Route.Stations
+            || (kind === Route.Collection && !host.showsArtist())
             || host.showsCatalog()
     }
 
@@ -134,6 +135,8 @@ Item {
                     : App.navigator.currentKind === Route.Addons ? addonsPage
                     : App.navigator.currentKind === Route.Library ? libraryPage
                     : App.navigator.currentKind === Route.Offline ? offlinePage
+                    : App.navigator.currentKind === Route.Podcasts ? podcastsPage
+                    : App.navigator.currentKind === Route.Stations ? stationsPage
                     : App.navigator.currentKind === Route.Charts ? chartsPage
                     : App.navigator.currentKind === Route.AroundTheWorld ? aroundTheWorldPage
                     : App.navigator.currentKind === Route.Country ? countryPage
@@ -185,6 +188,18 @@ Item {
         id: countryPage
 
         CountryPage {}
+    }
+
+    Component {
+        id: podcastsPage
+
+        PodcastsPage {}
+    }
+
+    Component {
+        id: stationsPage
+
+        StationsPage {}
     }
 
     Component {

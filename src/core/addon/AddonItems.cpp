@@ -4,6 +4,7 @@
 #include "core/addon/AddonItemIdentity.h"
 #include "core/addon/AddonSongIdentity.h"
 #include "core/catalog/CatalogParser.h"
+#include "core/catalog/ContentLanguages.h"
 #include "core/model/SongLength.h"
 
 #include <QLatin1StringView>
@@ -104,6 +105,7 @@ void setLength(Track& track, double seconds)
         return std::nullopt;
     }
     episode->album = podcast;
+    episode->albumCatalogId = object.value(QLatin1StringView("podcastId")).toString().left(kMaxIdLength);
     episode->dateAdded = object.value(QLatin1StringView("publishedOn")).toString().left(10);
     setLength(*episode, secondsOf(object));
     return episode;
@@ -114,7 +116,7 @@ void setLength(Track& track, double seconds)
     const QString name = textOf(object.value(QLatin1StringView("name")), MaxTextLength);
     const QStringList tags = namesOf(object.value(QLatin1StringView("tags")), kMaxStationTags);
     const QString country = textOf(object.value(QLatin1StringView("country")), MaxTextLength);
-    const QString about = tags.isEmpty() ? country : tags.join(QStringLiteral(", "));
+    const QString about = tags.isEmpty() ? catalog::regionDisplayName(country) : tags.join(QStringLiteral(", "));
     return trackOf(object, host, AddonSongKind::Station, name, about.isEmpty() ? name : about);
 }
 

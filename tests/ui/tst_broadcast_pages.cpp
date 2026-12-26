@@ -1,0 +1,307 @@
+#include <QSignalSpy>
+#include <QTest>
+
+#include <memory>
+
+#include "../core/AddonsFixture.h"
+#include "../core/InlineDatabaseReadRunner.h"
+#include "../core/PlayerFixture.h"
+#include "core/addon/AddonBroadcasts.h"
+#include "core/addon/AddonSongIdentity.h"
+#include "core/db/CollectionRepository.h"
+#include "core/db/DatabaseReader.h"
+#include "core/db/GroupQueries.h"
+#include "core/db/TrackRepository.h"
+#include "core/library/TrackActions.h"
+#include "core/model/CatalogSourceKey.h"
+#include "ui/broadcasts/PodcastsViewModel.h"
+#include "ui/broadcasts/StationsViewModel.h"
+#include "ui/navigation/Navigator.h"
+#include "ui/tracks/TrackMenuBuilder.h"
+#include "ui/tracks/TrackMenuController.h"
+
+using lmp::core::Track;
+using lmp::core::addon::AddonAbility;
+using lmp::core::addon::AddonSongKind;
+using lmp::test::AddonsFixture;
+using lmp::test::FakeHttpTransport;
+using lmp::ui::PodcastsViewModel;
+using lmp::ui::Route;
+using lmp::ui::StationsViewModel;
+
+namespace {
+
+const QString kPodcasts = QStringLiteral("/v1/podcasts");
+const QString kStations = QStringLiteral("/v1/stations");
+
+FakeHttpTransport::Outcome podcasts(const QByteArray& id, const QByteArray& title)
+{
+    return FakeHttpTransport::ok(R"({"podcasts":[{"id":")" + id + R"(","title":")" + title + R"(","author":"Someone"}]})");
+}
+
+FakeHttpTransport::Outcome stations(const QByteArray& entries)
+{
+    return FakeHttpTransport::ok(R"({"stations":[)" + entries + "]}");
+}
+
+} // namespace
+
+// The Podcasts and Live radio pages, over addons on a fake network.
+class BroadcastPagesTest : public QObject {
+    Q_OBJECT
+
+private slots:
+    void init();
+    void cleanup();
+
+    void popularPodcastsComeFromTheFirstAddonWithAny();
+    void startedEpisodesAreGoneOnWith();
+    void podcastsThatCannotBeReachedAreSaid();
+    void stationsOfACountryThenByName();
+    void anOlderAnswerIsDropped();
+    void playedStationsComeBack();
+    void menusOfferOnlyWhatFits();
+
+private:
+    [[nodiscard]] FakeHttpTransport& transport() { return m_addons->transport(); }
+    void open(Route::Kind kind) { m_navigator->push(Route(kind)); }
+    // As a song that was listened to and stopped at `seconds`.
+    void keepAsPlayed(const Track& track, quint64 order, double seconds);
+    [[nodiscard]] QStringList menuOf(const Track& track);
+
+    std::unique_ptr<AddonsFixture> m_addons;
+    std::unique_ptr<PlayerFixture> m_playback;
+    std::unique_ptr<lmp::core::PlayerController> m_player;
+    std::unique_ptr<lmp::core::db::DatabaseReader> m_reader;
+    std::unique_ptr<lmp::core::db::TrackRepository> m_tracks;
+    std::unique_ptr<lmp::core::db::CollectionRepository> m_collections;
+    std::unique_ptr<lmp::core::db::GroupQueries> m_groups;
+    std::unique_ptr<lmp::core::UserDataOperationGate> m_gate;
+    std::unique_ptr<lmp::core::TrackActions> m_actions;
+    std::unique_ptr<lmp::ui::TrackMenuController> m_menu;
+    std::unique_ptr<lmp::ui::Navigator> m_navigator;
+    std::unique_ptr<lmp::core::addon::AddonBroadcasts> m_broadcasts;
+    std::unique_ptr<PodcastsViewModel> m_podcasts;
+    std::unique_ptr<StationsViewModel> m_stations;
+    QString m_first;
+    QString m_second;
+};
+
+void BroadcastPagesTest::init()
+{
+    const lmp::core::addon::AddonAbilities both = AddonAbility::Podcasts | AddonAbility::Stations;
+    m_addons = std::make_unique<AddonsFixture>();
+    m_first = m_addons->add(QStringLiteral("one.example.test"), both);
+    m_second = m_addons->add(QStringLiteral("two.example.test"), both);
+    m_addons->modes.setPlaybackAddonReady(true, both);
+
+    m_playback = std::make_unique<PlayerFixture>();
+    lmp::core::db::Database& database = m_addons->library.database();
+    m_player = m_playback->makeController();
+    m_reader = std::make_unique<lmp::core::db::DatabaseReader>(
+        std::make_unique<lmp::test::InlineDatabaseReadRunner>(database));
+    m_tracks = std::make_unique<lmp::core::db::TrackRepository>(database);
+    m_collections = std::make_unique<lmp::core::db::CollectionRepository>(database);
+    m_groups = std::make_unique<lmp::core::db::GroupQueries>(database);
+    m_gate = std::make_unique<lmp::core::UserDataOperationGate>();
+    m_actions = std::make_unique<lmp::core::TrackActions>(lmp::core::TrackActions::Dependencies{
+        *m_player, *m_tracks, *m_collections, *m_groups, m_addons->modes, *m_gate});
+    m_menu = std::make_unique<lmp::ui::TrackMenuController>(*m_actions);
+    m_navigator = std::make_unique<lmp::ui::Navigator>();
+    m_broadcasts = std::make_unique<lmp::core::addon::AddonBroadcasts>(m_addons->addons, m_addons->addonClient);
+
+    const auto india = [] { return QStringLiteral("in"); };
+    m_podcasts = std::make_unique<PodcastsViewModel>(PodcastsViewModel::Parts{
+        *m_broadcasts, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
+    m_stations = std::make_unique<StationsViewModel>(StationsViewModel::Parts{
+        *m_broadcasts, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
+}
+
+void BroadcastPagesTest::cleanup()
+{
+    m_stations.reset();
+    m_podcasts.reset();
+    m_broadcasts.reset();
+    m_navigator.reset();
+    m_menu.reset();
+    m_actions.reset();
+    m_gate.reset();
+    m_groups.reset();
+    m_collections.reset();
+    m_tracks.reset();
+    m_reader.reset();
+    m_player.reset();
+    m_playback.reset();
+    m_addons.reset();
+}
+
+void BroadcastPagesTest::keepAsPlayed(const Track& track, quint64 order, double seconds)
+{
+    const QString key = lmp::core::catalogSourceKey(track);
+    QVERIFY(m_tracks->upsertRemoteTrack(track, key).isOk());
+    QVERIFY(m_tracks->recordPlayback(key, order).isOk());
+    QVERIFY(m_tracks->recordPlaybackPosition(key, seconds).isOk());
+}
+
+QStringList BroadcastPagesTest::menuOf(const Track& track)
+{
+    m_menu->prepare(track, {track});
+    QStringList ids;
+    const lmp::ui::MenuItemListModel& items = *m_menu->menu();
+    for (int row = 0; row < items.rowCount(); ++row) {
+        ids.append(items.data(items.index(row), lmp::ui::MenuItemListModel::ItemIdRole).toString());
+    }
+    return ids;
+}
+
+void BroadcastPagesTest::popularPodcastsComeFromTheFirstAddonWithAny()
+{
+    transport().script(kPodcasts, FakeHttpTransport::ok(R"({"podcasts":[]})"));
+    transport().script(kPodcasts, podcasts("p1", "Daily Talk"));
+    open(Route::Kind::Podcasts);
+    QTRY_COMPARE(m_podcasts->popular()->count(), 1);
+    QCOMPARE(m_addons->hostsAsked(kPodcasts), QStringList({QStringLiteral("one.example.test"), QStringLiteral("two.example.test")}));
+    QCOMPARE(m_addons->lastQuery(), QByteArray("country=in"));
+    QVERIFY(m_podcasts->error().isEmpty());
+    QVERIFY(!m_podcasts->loading());
+
+    m_podcasts->openPopular(0);
+    QVERIFY(m_navigator->current().kind() != Route::Kind::Podcasts);
+}
+
+void BroadcastPagesTest::startedEpisodesAreGoneOnWith()
+{
+    Track first = AddonsFixture::addonSong(m_first, QStringLiteral("e1"), AddonSongKind::Episode);
+    first.title = QStringLiteral("First");
+    first.durationSeconds = 3600.0;
+    Track second = AddonsFixture::addonSong(m_first, QStringLiteral("e2"), AddonSongKind::Episode);
+    second.title = QStringLiteral("Second");
+    second.durationSeconds = 3600.0;
+    Track done = AddonsFixture::addonSong(m_first, QStringLiteral("e3"), AddonSongKind::Episode);
+    done.durationSeconds = 3600.0;
+    Track song = AddonsFixture::addonSong(m_first, QStringLiteral("s1"));
+    song.durationSeconds = 300.0;
+    keepAsPlayed(first, 1, 900.0);
+    keepAsPlayed(second, 2, 1800.0);
+    keepAsPlayed(done, 3, 0.0);
+    keepAsPlayed(song, 4, 60.0);
+
+    open(Route::Kind::Podcasts);
+    QTRY_COMPARE(m_podcasts->startedEpisodes().size(), 2);
+    const QVariantMap newest = m_podcasts->startedEpisodes().first().toMap();
+    QCOMPARE(newest.value(QStringLiteral("title")).toString(), QStringLiteral("Second"));
+    QCOMPARE(newest.value(QStringLiteral("progress")).toDouble(), 0.5);
+    QVERIFY(newest.value(QStringLiteral("leftText")).toString().contains(QStringLiteral("30")));
+    QVERIFY(!newest.value(QStringLiteral("playing")).toBool());
+
+    m_podcasts->playEpisode(0);
+    settle();
+    QCOMPARE(m_player->currentTrack()->title, QStringLiteral("Second"));
+    QVERIFY(m_podcasts->startedEpisodes().first().toMap().value(QStringLiteral("playing")).toBool());
+}
+
+void BroadcastPagesTest::podcastsThatCannotBeReachedAreSaid()
+{
+    open(Route::Kind::Podcasts);
+    QVERIFY(m_podcasts->loading());
+    // Neither addon.
+    for (int addon = 0; addon < 2; ++addon) {
+        QTRY_COMPARE(transport().waitingCount(kPodcasts), 1);
+        QVERIFY(transport().answer(kPodcasts, FakeHttpTransport::failed(lmp::core::FailureKind::Network)));
+    }
+    QTRY_VERIFY(!m_podcasts->error().isEmpty());
+
+    transport().script(kPodcasts, podcasts("p1", "Daily Talk"));
+    m_podcasts->refresh();
+    QTRY_COMPARE(m_podcasts->popular()->count(), 1);
+    QVERIFY(m_podcasts->error().isEmpty());
+}
+
+void BroadcastPagesTest::stationsOfACountryThenByName()
+{
+    transport().script(kStations, stations(R"({"id":"st-1","name":"Radio One","country":"IN"})"));
+    open(Route::Kind::Stations);
+    QTRY_COMPARE(m_stations->found()->count(), 1);
+    QCOMPARE(m_addons->lastQuery(), QByteArray("country=in"));
+    QCOMPARE(m_stations->countryName(), QStringLiteral("India"));
+    QCOMPARE(m_stations->heading(), QStringLiteral("Popular in India"));
+    // A country is written as its name.
+    QCOMPARE(m_stations->found()->trackAt(0).artist, QStringLiteral("India"));
+
+    // A name is looked for everywhere.
+    transport().script(kStations, stations(R"({"id":"st-2","name":"Jazz FM","country":"GB"})"));
+    m_stations->find(QStringLiteral(" jazz "));
+    QTRY_COMPARE(m_stations->found()->count(), 1);
+    QCOMPARE(m_addons->lastQuery(), QByteArray("q=jazz"));
+    QCOMPARE(m_stations->heading(), QStringLiteral("Stations named \"jazz\""));
+
+    transport().script(kStations, stations({}));
+    transport().script(kStations, stations({}));
+    m_stations->find(QStringLiteral("zzz"));
+    QTRY_VERIFY(!m_stations->error().isEmpty());
+    QCOMPARE(m_stations->found()->count(), 0);
+
+    // Another country ends the search.
+    m_stations->setCountrySearch(QStringLiteral("germ"));
+    QCOMPARE(m_stations->countryChoices().size(), 1);
+    transport().script(kStations, stations(R"({"id":"st-3","name":"Radio Drei","tags":["pop"]})"));
+    m_stations->chooseCountry(m_stations->countryChoices().first().toMap().value(QStringLiteral("code")).toString());
+    QTRY_COMPARE(m_stations->found()->count(), 1);
+    QVERIFY(m_stations->name().isEmpty());
+    QCOMPARE(m_addons->lastQuery(), QByteArray("country=de"));
+
+    m_stations->play(m_stations->found(), 0);
+    settle();
+    QCOMPARE(m_player->currentTrack()->title, QStringLiteral("Radio Drei"));
+}
+
+void BroadcastPagesTest::anOlderAnswerIsDropped()
+{
+    open(Route::Kind::Stations);
+    m_stations->find(QStringLiteral("jazz"));
+    QCOMPARE(transport().requestCount(kStations), 2);
+    QVERIFY(transport().answer(kStations, stations(R"({"id":"st-1","name":"Radio One"})")));
+    settle();
+    QCOMPARE(m_stations->found()->count(), 0);
+    QVERIFY(transport().answer(kStations, stations(R"({"id":"st-2","name":"Jazz FM"})")));
+    QTRY_COMPARE(m_stations->found()->count(), 1);
+    QCOMPARE(m_stations->found()->trackAt(0).title, QStringLiteral("Jazz FM"));
+}
+
+void BroadcastPagesTest::playedStationsComeBack()
+{
+    keepAsPlayed(AddonsFixture::addonSong(m_first, QStringLiteral("st-1"), AddonSongKind::Station), 1, 0.0);
+    keepAsPlayed(AddonsFixture::addonSong(m_first, QStringLiteral("s1")), 2, 0.0);
+    open(Route::Kind::Stations);
+    QTRY_COMPARE(m_stations->recent()->count(), 1);
+}
+
+void BroadcastPagesTest::menusOfferOnlyWhatFits()
+{
+    using lmp::ui::TrackMenuBuilder;
+    m_addons->modes.setPlaybackAddonReady(true, AddonAbility::Radio | AddonAbility::Pages | AddonAbility::Podcasts);
+    Track song = AddonsFixture::addonSong(m_first, QStringLiteral("s1"));
+    const QStringList songMenu = menuOf(song);
+    QVERIFY(songMenu.contains(QString(TrackMenuBuilder::Mix)));
+    QVERIFY(songMenu.contains(QString(TrackMenuBuilder::Artist)));
+
+    // Also not once it is in the library.
+    Track station = AddonsFixture::addonSong(m_first, QStringLiteral("st-1"), AddonSongKind::Station);
+    station.rowId = 7;
+    const QStringList stationMenu = menuOf(station);
+    QVERIFY(stationMenu.contains(QString(TrackMenuBuilder::Like)));
+    for (const QLatin1StringView item : {TrackMenuBuilder::Mix, TrackMenuBuilder::Artist, TrackMenuBuilder::Album}) {
+        QVERIFY2(!stationMenu.contains(QString(item)), item.data());
+    }
+
+    Track episode = AddonsFixture::addonSong(m_first, QStringLiteral("e1"), AddonSongKind::Episode);
+    episode.album = QStringLiteral("Daily Talk");
+    episode.albumCatalogId = QStringLiteral("p1");
+    const QStringList episodeMenu = menuOf(episode);
+    QVERIFY(episodeMenu.contains(QString(TrackMenuBuilder::Album)));
+    QVERIFY(!episodeMenu.contains(QString(TrackMenuBuilder::Mix)));
+    QVERIFY(!episodeMenu.contains(QString(TrackMenuBuilder::Artist)));
+}
+
+QTEST_GUILESS_MAIN(BroadcastPagesTest)
+#include "tst_broadcast_pages.moc"

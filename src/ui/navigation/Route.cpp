@@ -19,6 +19,8 @@ bool Route::isMainView() const
     case Kind::Settings:
     case Kind::Offline:
     case Kind::Addons:
+    case Kind::Podcasts:
+    case Kind::Stations:
         return true;
     default:
         return false;

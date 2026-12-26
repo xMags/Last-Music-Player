@@ -68,7 +68,7 @@ std::optional<account::LibraryArtistIdentity> addonArtistOf(const Track& song)
 {
     const std::optional<AddonSongIdentity> identity = addonSongIdentity(song);
     const QString name = firstArtistOf(song);
-    if (!identity || name.isEmpty()) {
+    if (!identity || identity->kind != AddonSongKind::Song || name.isEmpty()) {
         return std::nullopt;
     }
     return addonPageIdentity({identity->addonId, AddonItemKind::Artist, song.artistCatalogId}, name);
@@ -80,7 +80,9 @@ std::optional<account::LibraryArtistIdentity> addonAlbumOf(const Track& song)
     if (!identity || song.albumCatalogId.isEmpty()) {
         return std::nullopt;
     }
-    return addonPageIdentity({identity->addonId, AddonItemKind::Album, song.albumCatalogId}, song.album);
+    const AddonItemKind kind =
+        identity->kind == AddonSongKind::Episode ? AddonItemKind::Podcast : AddonItemKind::Album;
+    return addonPageIdentity({identity->addonId, kind, song.albumCatalogId}, song.album);
 }
 
 } // namespace lmp::core::addon

@@ -57,6 +57,30 @@ const std::vector<IconEntry>& solidIcons()
             {"M4 6h5a1.5 1.5 0 0 1 1.5 1.5V13H2V8a2 2 0 0 1 2-2Z M2 14.5H9A1.5 1.5 0 0 1 10.5 16V22H4a2 2 0 0 1-2-2Z M12 13.500h4.500A1.5 1.5 0 0 1 18 15v5a2 2 0 0 1-2 2H12Z M15 2h5.500A1.5 1.5 0 0 1 22 3.500V9a1.500 1.500 0 0 1-1.500 1.500H15A1.500 1.500 0 0 1 13.500 9V3.500A1.500 1.500 0 0 1 15 2Z",
              IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
          }},
+        {"nav-podcasts",
+         {
+            {"M12 2.500a3 3 0 0 0-3 3V11.500a3 3 0 0 0 6 0V5.500a3 3 0 0 0-3-3Z M5 10.500v1a7 7 0 0 0 14 0v-1 M12 18.500V21.500 M8.500 21.500h7",
+             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-podcasts-active",
+         {
+            {"M12 1.500A4 4 0 0 0 8 5.500V11.500a4 4 0 0 0 8 0V5.500A4 4 0 0 0 12 1.500Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M5 10.500v1a7 7 0 0 0 14 0v-1 M12 18.500V21.500 M8.500 21.500h7",
+             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-stations",
+         {
+            {"M4.500 8.500H19.500A2 2 0 0 1 21.500 10.500V18.500A2 2 0 0 1 19.500 20.500H4.500A2 2 0 0 1 2.500 18.500V10.500A2 2 0 0 1 4.500 8.500Z M6.500 8.500L16.500 3.500 M6 14.500A2 2 0 1 0 10 14.500A2 2 0 1 0 6 14.500Z M14 12.500h3.500 M14 16.500h3.500",
+             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-stations-active",
+         {
+            {"M4.500 7.500H19.500A3 3 0 0 1 22.500 10.500V18.500A3 3 0 0 1 19.500 21.500H4.500A3 3 0 0 1 1.500 18.500V10.500A3 3 0 0 1 4.500 7.500Z M5.250 14.500A2.750 2.750 0 1 0 10.750 14.500A2.750 2.750 0 1 0 5.250 14.500Z M13.500 11.500V13.500H18V11.500Z M13.500 15.500V17.500H18V15.500Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M6.500 7.500L16.500 3",
+             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"nav-offline",
          {
             {"M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3zm-5.55-8h-2.9v3H8l4 4 4-4h-2.55z",

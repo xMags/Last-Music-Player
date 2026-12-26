@@ -6,6 +6,8 @@
 
 #include "core/mode/Capabilities.h"
 #include "ui/addons/AddonsViewModel.h"
+#include "ui/broadcasts/PodcastsViewModel.h"
+#include "ui/broadcasts/StationsViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/shell/ProfileViewModel.h"
 #include "ui/shell/ShellLayoutViewModel.h"
@@ -112,6 +114,9 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::HomeViewModel* home READ home CONSTANT FINAL)
     // Melometa's countries.
     Q_PROPERTY(lmp::ui::WorldPagesViewModel* world READ world CONSTANT FINAL)
+    // What the user's addons offer besides songs.
+    Q_PROPERTY(lmp::ui::PodcastsViewModel* podcasts READ podcasts CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::StationsViewModel* stations READ stations CONSTANT FINAL)
     // Browse and search.
     Q_PROPERTY(lmp::ui::SearchViewModel* search READ search CONSTANT FINAL)
     // The Settings Data card.
@@ -161,6 +166,8 @@ public:
         SettingsAboutViewModel* settingsAbout = nullptr;
         AddonsViewModel* addons = nullptr;
         WorldPagesViewModel* world = nullptr;
+        PodcastsViewModel* podcasts = nullptr;
+        StationsViewModel* stations = nullptr;
         SourceModeViewModel* source = nullptr;
         FirstRunViewModel* firstRun = nullptr;
         ProfileViewModel* profile = nullptr;
@@ -215,6 +222,8 @@ public:
     [[nodiscard]] SettingsViewModel* settings() const { return m_parts.settings; }
     [[nodiscard]] AddonsViewModel* addons() const { return m_parts.addons; }
     [[nodiscard]] WorldPagesViewModel* world() const { return m_parts.world; }
+    [[nodiscard]] PodcastsViewModel* podcasts() const { return m_parts.podcasts; }
+    [[nodiscard]] StationsViewModel* stations() const { return m_parts.stations; }
     [[nodiscard]] AppLanguageViewModel* language() const { return m_parts.language; }
     [[nodiscard]] SettingsAboutViewModel* settingsAbout() const { return m_parts.settingsAbout; }
     [[nodiscard]] SourceModeViewModel* source() const { return m_parts.source; }
