@@ -104,6 +104,10 @@ Item {
 
         anchors.fill: parent
         readonly property bool pageScrollsItself: host.scrollsItself(App.navigator.currentKind)
+        // The page's height. A taller page counts at once, a shorter one only
+        // when it stays so: while rows take the place of their placeholders
+        // the page is short for a moment, and the scroller would lose its place.
+        property real settledHeight: 0
 
         contentWidth: width
         contentHeight: page.height
@@ -117,11 +121,18 @@ Item {
 
         WheelScroll { flickable: scroller }
 
+        Timer {
+            id: shrink
+
+            interval: 50
+            onTriggered: scroller.settledHeight = content.implicitHeight
+        }
+
         Item {
             id: page
 
             width: scroller.width
-            height: scroller.pageScrollsItself ? scroller.height : Math.max(scroller.height, content.implicitHeight)
+            height: scroller.pageScrollsItself ? scroller.height : Math.max(scroller.height, scroller.settledHeight)
             transform: Translate { id: rise }
 
             // The page of the current route; routes whose page a later part
@@ -131,6 +142,12 @@ Item {
 
                 width: parent.width
                 height: scroller.pageScrollsItself ? parent.height : implicitHeight
+                onImplicitHeightChanged: {
+                    if (content.implicitHeight > scroller.settledHeight)
+                        scroller.settledHeight = content.implicitHeight
+                    else
+                        shrink.restart()
+                }
                 sourceComponent: App.navigator.currentKind === Route.Home ? homePage
                     : App.navigator.currentKind === Route.Browse ? browsePage
                     : App.navigator.currentKind === Route.Settings ? settingsPage
