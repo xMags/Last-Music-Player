@@ -85,7 +85,8 @@ function Add-Translations {
 
     $language = $File.BaseName
     $document = Read-TextFile $File.FullName
-    $known = @{}
+    # "Videos" and "VIDEOS" are two texts.
+    $known = [hashtable]::new([StringComparer]::Ordinal)
     foreach ($message in $document.SelectNodes("//message[not(translation/@type='unfinished')]")) {
         $known[(Get-MessageKey $message)] = @(Get-Forms $message)
     }
@@ -158,7 +159,7 @@ function Set-Forms {
 
 # Text to language to its empty translation, as -Import reads it.
 function Get-MissingTexts {
-    $missing = [ordered]@{}
+    $missing = [System.Collections.Specialized.OrderedDictionary]::new([StringComparer]::Ordinal)
     foreach ($file in Get-TextFiles) {
         foreach ($message in Get-MissingMessages (Read-TextFile $file.FullName)) {
             $text = $message.SelectSingleNode('source').InnerText
