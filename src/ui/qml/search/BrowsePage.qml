@@ -416,25 +416,23 @@ Item {
                     menu: menus
                 }
 
-                Flow {
+                CardRows {
+                    id: songCards
+
                     width: parent.width
                     visible: App.settings.trackView !== "list"
-                    spacing: 20
+                    model: App.settings.trackView !== "list" ? App.search.songs : null
 
-                    Repeater {
-                        model: App.settings.trackView !== "list" ? App.search.songs : null
+                    delegate: TrackTile {
+                        id: songTile
 
-                        TrackTile {
-                            id: songTile
+                        required property int index
 
-                            required property int index
-
-                            width: 160
-                            onClicked: App.search.playSong("all", songTile.index)
-                            onMenuRequested: (at, fromKeyboard) => {
-                                App.search.prepareSongMenu("all", songTile.index)
-                                menus.open(songTile, at.x, at.y, fromKeyboard)
-                            }
+                        width: songCards.cardWidth
+                        onClicked: App.search.playSong("all", songTile.index)
+                        onMenuRequested: (at, fromKeyboard) => {
+                            App.search.prepareSongMenu("all", songTile.index)
+                            menus.open(songTile, at.x, at.y, fromKeyboard)
                         }
                     }
                 }

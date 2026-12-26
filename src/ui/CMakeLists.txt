@@ -40,6 +40,7 @@ set(LMP_UI_QML_FILES
     qml/motion/SharedCover.qml
     qml/cards/CountPill.qml
     qml/cards/CardGrid.qml
+    qml/cards/CardRows.qml
     qml/cards/EmptyState.qml
     qml/cards/ErrorState.qml
     qml/cards/LinkButton.qml

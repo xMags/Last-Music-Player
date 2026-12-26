@@ -17,8 +17,6 @@ Column {
     readonly property real gutter: Theme.contentGutter
     readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
     readonly property real inner: width - gutter - rightGutter
-    readonly property int columns: Math.max(1, Math.floor((inner + 20) / (160 + 20)))
-    readonly property real cardSize: (inner - (columns - 1) * 20) / columns
 
     leftPadding: Direction.mirrored ? rightGutter : gutter
     rightPadding: Direction.mirrored ? gutter : rightGutter
@@ -76,29 +74,27 @@ Column {
     // margin-top: 8px.
     Item { width: 1; height: 8 }
 
-    Flow {
+    CardRows {
+        id: chartCards
+
         width: page.inner
-        spacing: 20
+        model: page.charts
 
-        Repeater {
-            model: page.charts
+        delegate: ChartCard {
+            id: chartCard
 
-            ChartCard {
-                id: chartCard
+            required property int index
+            required artSource
+            required artworkUrl
+            required name
+            required family
+            required kindLabel
+            required kindColor
+            required cardSubtitle
 
-                required property int index
-                required artSource
-                required artworkUrl
-                required name
-                required family
-                required kindLabel
-                required kindColor
-                required cardSubtitle
-
-                width: page.cardSize
-                height: page.cardSize
-                onClicked: App.home.openChart(page.rowKey, chartCard.index)
-            }
+            width: chartCards.cardWidth
+            height: chartCards.cardWidth
+            onClicked: App.home.openChart(page.rowKey, chartCard.index)
         }
     }
 }
