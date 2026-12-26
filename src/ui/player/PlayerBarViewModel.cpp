@@ -1,5 +1,6 @@
 #include "ui/player/PlayerBarViewModel.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/model/DisplayTitle.h"
 
 #include "core/app/AppIdentity.h"
@@ -207,6 +208,13 @@ qreal PlayerBarViewModel::totalSeconds() const
 {
     const double seconds = remote() ? m_connect->remote().durationSeconds : m_player.durationSeconds();
     return std::isfinite(seconds) ? std::max(0.0, seconds) : 0.0;
+}
+
+QString PlayerBarViewModel::totalText() const
+{
+    const core::Track* track = shownTrack();
+    const bool isLive = track != nullptr && core::addon::isStation(*track);
+    return isLive ? tr("Live") : core::songLengthText(totalSeconds());
 }
 
 qreal PlayerBarViewModel::progress() const

@@ -1,4 +1,5 @@
 #include "core/library/HomeMixService.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/app/PerfLog.h"
 #include "core/model/CatalogSourceKey.h"
 #include <algorithm>
@@ -26,8 +27,8 @@ HomeMixInputs HomeMixService::readInputs()
     db::TrackQuery seed;
     seed.sort = QStringLiteral("DateAdded");
     seed.limit = HomeMixBuilder::CatalogSeedSize;
-    inputs.catalog = m_library.loadTrackPage(seed).tracks;
-    inputs.recentHistory = m_library.loadHistoryTracks();
+    inputs.catalog = addon::onlySongs(m_library.loadTrackPage(seed).tracks);
+    inputs.recentHistory = addon::onlySongs(m_library.loadHistoryTracks());
     for (const db::PlaybackStat& stat : m_library.loadPlaybackStats()) {
         const QString key = homeHistoryKey(stat.track);
         if (key.isEmpty()) {

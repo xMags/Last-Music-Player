@@ -10,6 +10,7 @@
 #include "core/account/AccountSessionService.h"
 #include "core/account/MusicSyncService.h"
 #include "core/addon/AddonHomeRows.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/addon/PersonalRows.h"
 #include "core/db/LibraryQueries.h"
 #include "core/home/HomeLayout.h"
@@ -358,8 +359,8 @@ core::addon::ListenerTaste HomeViewModel::readTaste()
     newestLiked.filter = QStringLiteral("Liked");
     newestLiked.sort = QStringLiteral("DateAdded");
     newestLiked.limit = LikedSongsWeighed;
-    const QList<core::Track> liked = m_library.loadTrackPage(newestLiked).tracks;
-    const QList<core::Track> played = m_library.loadMostPlayedTracks();
+    const QList<core::Track> liked = core::addon::onlySongs(m_library.loadTrackPage(newestLiked).tracks);
+    const QList<core::Track> played = core::addon::onlySongs(m_library.loadMostPlayedTracks());
     return {.lastPlayed = m_hero,
             .artists = core::melometa::favouriteArtists(liked, played),
             .songs = liked.isEmpty() ? played.mid(0, LikedSongsWeighed) : liked};

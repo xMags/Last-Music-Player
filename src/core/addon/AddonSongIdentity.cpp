@@ -77,6 +77,12 @@ bool isEpisode(const Track& track)
     return isOfKind(track, AddonSongKind::Episode);
 }
 
+QList<Track> onlySongs(QList<Track> tracks)
+{
+    tracks.removeIf([](const Track& track) { return isEpisode(track) || isStation(track); });
+    return tracks;
+}
+
 QString addonUrl(const QString& addonId, const QString& encodedPath)
 {
     return kScheme + addonId + kHostEnd + encodedPath;

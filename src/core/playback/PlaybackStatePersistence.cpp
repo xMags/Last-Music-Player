@@ -1,5 +1,6 @@
 #include "core/playback/PlaybackStatePersistence.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/app/AppPaths.h"
 #include "core/db/LibraryQueries.h"
 #include "core/playback/LastTrackIdentity.h"
@@ -40,9 +41,15 @@ PlaybackStatePersistence::PlaybackStatePersistence(PlaybackStatePersistenceServi
     connect(&player, &PlayerController::positionChanged, this, &PlaybackStatePersistence::onPositionChanged);
     connect(&player, &PlayerController::trackLeft, this, &PlaybackStatePersistence::onTrackLeft);
     connect(&player, &PlayerController::trackEnded, this, &PlaybackStatePersistence::onTrackEnded);
+    // A song starts over; a podcast goes on.
+    player.setStartPoint(
+        [this](const Track& track) { return addon::isEpisode(track) ? m_resume.pointOf(track) : 0.0; });
 }
 
-PlaybackStatePersistence::~PlaybackStatePersistence() = default;
+PlaybackStatePersistence::~PlaybackStatePersistence()
+{
+    m_services.player.setStartPoint({});
+}
 
 void PlaybackStatePersistence::restoreAtLaunch()
 {

@@ -3,12 +3,15 @@
 
 #include "core/playback/PlayerController.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/playback/PlaybackClock.h"
 #include "core/playback/PlaybackSourceRouter.h"
 #include "core/playback/TrackSourceResolver.h"
 
 #include <QFuture>
 #include <QString>
+
+#include <algorithm>
 
 namespace lmp::core {
 
@@ -37,7 +40,8 @@ void PlayerController::noticeResolveFailure(const Failure& failure)
         // The source changed under the request; nothing to tell.
         return;
     default:
-        emit playbackNotice(PlaybackNotice::NoPlayableSource, *m_current, failure.kind);
+        emit playbackNotice(playsStation() ? PlaybackNotice::StationStopped : PlaybackNotice::NoPlayableSource,
+                            *m_current, failure.kind);
         return;
     }
 }
@@ -56,6 +60,9 @@ void PlayerController::recoverStream()
     }
     m_lastStreamRecoveryMs = now;
     if (m_streamRecoveries >= StreamRecoveryAttempts) {
+        if (playsStation()) {
+            emit playbackNotice(PlaybackNotice::StationStopped, *m_current, FailureKind::Unknown);
+        }
         pauseOnFailedStream();
         return;
     }
@@ -66,7 +73,7 @@ void PlayerController::recoverStream()
     m_audioLoadId = 0;
     observeHistory(false);
     setState(State::Loading);
-    const double resumeAt = resumeTarget(m_position, m_duration);
+    const double resumeAt = playsStation() ? 0.0 : resumeTarget(m_position, m_duration);
     const RequestScope::Token token = m_loads.next();
     m_resolver->refresh(*m_current)
         .then(this, [this, token, resumeAt](Result<TrackSource> source) { handleRecovered(token, source, resumeAt); })
@@ -81,6 +88,9 @@ void PlayerController::handleRecovered(RequestScope::Token token, const Result<T
     if (!m_loads.isCurrent(token) || !m_current) {
         return; // a newer load started
     }
+    if (!source && reconnectsLater()) {
+        return;
+    }
     if (!source) {
         // The song was playing a moment ago: stay on it so the user can try
         // again, rather than moving on.
@@ -92,6 +102,38 @@ void PlayerController::handleRecovered(RequestScope::Token token, const Result<T
     m_declaredFormat = source.value().format;
     m_audioLoadId = m_audio->open(source.value().url, m_wantsPlay, resumeAt);
     applyVolume();
+}
+
+bool PlayerController::playsStation() const
+{
+    return m_current && addon::isStation(*m_current);
+}
+
+double PlayerController::startPointOf(const Track& track, double askedSeconds) const
+{
+    if (addon::isStation(track)) {
+        return 0.0;
+    }
+    const bool fromItsStart = askedSeconds <= 0.0;
+    return std::max(0.0, fromItsStart && m_startPoint ? m_startPoint(track) : askedSeconds);
+}
+
+void PlayerController::rejoinStation()
+{
+    // What it held back while paused is old by now.
+    m_audioLoadId = 0;
+    m_audio->stop();
+    setPosition(0.0);
+    reopenCurrent(true);
+}
+
+bool PlayerController::reconnectsLater()
+{
+    if (!playsStation() || m_streamRecoveries >= StreamRecoveryAttempts) {
+        return false;
+    }
+    m_reconnectTimer->start(StationReconnectDelay);
+    return true;
 }
 
 void PlayerController::pauseOnFailedStream()

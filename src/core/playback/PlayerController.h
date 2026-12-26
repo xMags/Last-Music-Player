@@ -50,6 +50,8 @@ public:
         NoPlayableSource,
         // Several songs in a row could not be played; playback stopped.
         RemoteFailuresStopped,
+        // A radio station stopped sending and did not come back.
+        StationStopped,
     };
     Q_ENUM(PlaybackNotice)
 
@@ -62,6 +64,8 @@ public:
     // playback pauses on the song.
     static constexpr int StreamRecoveryAttempts = 3;
     static constexpr qint64 StreamRecoveryWindowMs = 20000;
+    // A radio station that dropped out gets this long before the next try.
+    static constexpr std::chrono::milliseconds StationReconnectDelay{3000};
 
     // `queue` is the starting queue; the saved shuffle and repeat replace its own.
     PlayerController(PlayerControllerServices services, QueueEngine queue,
@@ -190,6 +194,10 @@ public:
     // instead of being skipped as a broken one. Without it none waits.
     void setPlaybackSourceOffered(std::function<bool()> offered) { m_sourceOffered = std::move(offered); }
 
+    // Where a track asked for from its start begins instead, in seconds: a
+    // podcast goes on where it was left. Without it everything starts at 0.
+    void setStartPoint(std::function<double(const Track&)> startPoint) { m_startPoint = std::move(startPoint); }
+
 signals:
     void currentTrackChanged();
     void trackDetailsChanged(); // updateTrackDetails() ran; the songs are the same
@@ -248,6 +256,11 @@ private:
     void recoverStream();
     void handleRecovered(RequestScope::Token token, const Result<TrackSource>& source, double resumeAt);
     void pauseOnFailedStream();
+    // Radio stations: they have no length and no place to go back to.
+    [[nodiscard]] bool playsStation() const;
+    [[nodiscard]] double startPointOf(const Track& track, double askedSeconds) const;
+    void rejoinStation();
+    [[nodiscard]] bool reconnectsLater();
     void observeHistory(bool playing);
     void applyVolume();
     void setState(State state);
@@ -273,7 +286,9 @@ private:
     PlaybackBackHistory m_backHistory;
     BrokenTrackGuard m_brokenTracks;
     std::function<bool()> m_sourceOffered;
+    std::function<double(const Track&)> m_startPoint;
     std::unique_ptr<PlaybackTimer> m_brokenSkipTimer;
+    std::unique_ptr<PlaybackTimer> m_reconnectTimer;
     RequestScope m_loads;
     QueueEngine m_queue;
 

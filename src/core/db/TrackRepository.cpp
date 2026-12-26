@@ -398,6 +398,16 @@ Result<void> TrackRepository::recordPlaybackPosition(const QString& sourceKey, d
     return statement.value().run();
 }
 
+double TrackRepository::playbackPosition(const QString& sourceKey)
+{
+    auto statement = m_connection.prepare("SELECT COALESCE(LastPositionSeconds,0) FROM Tracks WHERE SourceKey=?;");
+    if (!statement) {
+        return 0.0;
+    }
+    statement.value().bindText(1, sourceKey);
+    return statement.value().step().valueOr(false) ? statement.value().columnDouble(0) : 0.0;
+}
+
 Result<void> TrackRepository::mergePlaybackStats(const QString& sourceKey, quint32 playCount, quint64 lastPlayedOrder)
 {
     if (sourceKey.isEmpty() || (playCount == 0 && lastPlayedOrder == 0)) {

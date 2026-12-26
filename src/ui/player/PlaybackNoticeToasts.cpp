@@ -25,7 +25,8 @@ void PlaybackNoticeToasts::show(core::PlayerController::PlaybackNotice notice, c
         emit playbackSourceNeeded();
         return;
     }
-    const bool fromAddon = m_mode.mode() == core::mode::SourceMode::Addons && notice != Notice::RemoteFailuresStopped;
+    const bool isAboutAddon = notice != Notice::RemoteFailuresStopped && notice != Notice::StationStopped;
+    const bool fromAddon = m_mode.mode() == core::mode::SourceMode::Addons && isAboutAddon;
     m_toasts.show(fromAddon ? addonText(reason, title) : text(notice, title), true);
 }
 
@@ -57,6 +58,8 @@ QString PlaybackNoticeToasts::text(core::PlayerController::PlaybackNotice notice
                                : tr("No playable source for \"%1\".").arg(title);
     case Notice::RemoteFailuresStopped:
         return tr("Could not play the next few tracks. Playback stopped.");
+    case Notice::StationStopped:
+        return tr("%1 stopped sending. Press Play to try again.").arg(title);
     }
     return {};
 }

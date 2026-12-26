@@ -1,5 +1,6 @@
 #include "core/playback/ResumePositionTracker.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/db/TrackRepository.h"
 #include "core/playback/LastTrackIdentity.h"
 #include "core/playback/ResumePositionPolicy.h"
@@ -40,9 +41,15 @@ void ResumePositionTracker::clear(const Track& track)
     write(key, 0.0);
 }
 
+double ResumePositionTracker::pointOf(const Track& track) const
+{
+    const double stored = m_tracks.playbackPosition(legacyCatalogSourceKey(track));
+    return canResumeFrom(stored, track.durationSeconds) ? stored : 0.0;
+}
+
 void ResumePositionTracker::persist(const Track& track, double positionSeconds, double durationSeconds, bool force)
 {
-    if (!std::isfinite(positionSeconds) || !std::isfinite(durationSeconds)) {
+    if (!std::isfinite(positionSeconds) || !std::isfinite(durationSeconds) || addon::isStation(track)) {
         return;
     }
     const QString key = legacyCatalogSourceKey(track);
