@@ -1,5 +1,7 @@
 #include "ui/addons/PlaybackAddonModel.h"
 
+#include "ui/player/CoverSource.h"
+
 namespace lmp::ui {
 
 void PlaybackAddonModel::show(const QList<Card>& cards)
@@ -29,6 +31,8 @@ QVariant PlaybackAddonModel::data(const QModelIndex& index, int role) const
         return card.addon.enabled;
     case OffersHomeRole:
         return card.addon.offersHome;
+    case LogoRole:
+        return shownLogo(card.addon.logoUrl);
     case StatusRole:
         return QVariant::fromValue(card.status);
     default:
@@ -43,12 +47,21 @@ QHash<int, QByteArray> PlaybackAddonModel::roleNames() const
             {AddressRole, "address"},
             {EnabledRole, "switchedOn"},
             {OffersHomeRole, "offersHome"},
+            {LogoRole, "logo"},
             {StatusRole, "status"}};
 }
 
 QString PlaybackAddonModel::shownAddress(const QString& baseUrl)
 {
     return baseUrl.section(QStringLiteral("://"), 1);
+}
+
+QUrl PlaybackAddonModel::shownLogo(const QString& logoUrl)
+{
+    if (logoUrl.isEmpty()) {
+        return {};
+    }
+    return CoverSource{.kind = CoverSource::Kind::Remote, .path = {}, .url = QUrl(logoUrl)}.displayUrl();
 }
 
 } // namespace lmp::ui

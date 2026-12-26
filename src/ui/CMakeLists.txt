@@ -175,6 +175,7 @@ set(LMP_UI_QML_FILES
     qml/addons/AddonCard.qml
     qml/addons/AddonConnection.qml
     qml/addons/AddonField.qml
+    qml/addons/AddonLogo.qml
     qml/addons/AddonStatusLine.qml
     qml/addons/AddonsPage.qml
     qml/addons/AddonsPausedBanner.qml

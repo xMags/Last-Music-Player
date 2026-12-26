@@ -49,6 +49,7 @@ private slots:
     void aMissingKeyIsAWrongKey();
     void answersForRemovedAddonsAreDropped();
     void nothingMoreIsSentOnceInactive();
+    void answersBringTheLogoUpToDate();
 
 private:
     // Adds an addon with a made-up address, without asking it.
@@ -240,6 +241,34 @@ void AddonStatusTest::nothingMoreIsSentOnceInactive()
     // The question that was dropped is asked again.
     m_check->setActive(true);
     QCOMPARE(asked(), 2);
+}
+
+void AddonStatusTest::answersBringTheLogoUpToDate()
+{
+    const auto logo = [this]() { return m_modes->addons.addons().first().logoUrl; };
+    const auto answerWith = [this](const QByteArray& logoField) {
+        return transport().answer(kManifest, FakeHttpTransport::ok(
+            R"({"name":"Example","contract":1,"capabilities":["match","stream"])" + logoField + "}"));
+    };
+    QVERIFY(logo().isEmpty());
+
+    m_check->setActive(true);
+    QVERIFY(answerWith(R"(,"logo":"/logo.svg")"));
+    QTRY_COMPARE(logo(), QStringLiteral("https://addon1.example.test/logo.svg"));
+    // The changed list doesn't ask the addon a second time.
+    QTRY_COMPARE(transport().waitingCount(kMatch), 1);
+    QCOMPARE(asked(), 1);
+    QVERIFY(transport().answer(kMatch, keyAccepted()));
+    QTRY_COMPARE(m_check->status(m_id), AddonStatus::Ready);
+
+    // Out of reach, it keeps the logo it had; it goes when the addon drops it.
+    m_check->askAgain(m_id);
+    QVERIFY(transport().answer(kManifest, FakeHttpTransport::failed(FailureKind::Network)));
+    QTRY_COMPARE(m_check->status(m_id), AddonStatus::Unreachable);
+    QVERIFY(!logo().isEmpty());
+    m_check->askAgain(m_id);
+    QVERIFY(answerWith({}));
+    QTRY_VERIFY(logo().isEmpty());
 }
 
 QTEST_GUILESS_MAIN(AddonStatusTest)

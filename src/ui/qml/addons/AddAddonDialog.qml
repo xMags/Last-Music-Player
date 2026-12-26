@@ -212,6 +212,7 @@ T.Popup {
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
             addonName: dialog.adding.addonName
+            logo: dialog.adding.addonLogo
             found: dialog.shownStep !== AddAddonViewModel.Address
             connected: dialog.shownStep === AddAddonViewModel.Done
         }

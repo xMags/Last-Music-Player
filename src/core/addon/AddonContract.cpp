@@ -20,6 +20,8 @@ namespace {
 constexpr qsizetype kMaxNameLength = 60;
 constexpr qsizetype kMaxSongs = 10;
 constexpr qsizetype kMaxSongIdLength = 200;
+constexpr qsizetype kMaxPictureUrlLength = 2048;
+constexpr int kHttpPort = 80;
 constexpr QLatin1StringView kSchemeMark{"://"};
 
 [[nodiscard]] QString withScheme(const QString& address)
@@ -30,6 +32,19 @@ constexpr QLatin1StringView kSchemeMark{"://"};
     const QString host = QUrl(QStringLiteral("http://") + address).host();
     const QString scheme = net::isLocalNetworkHost(host) ? QStringLiteral("http://") : QStringLiteral("https://");
     return scheme + address;
+}
+
+[[nodiscard]] bool isOnHost(const QUrl& url, const QUrl& host)
+{
+    return url.scheme() == host.scheme() && url.host() == host.host() && url.port(kHttpPort) == host.port(kHttpPort);
+}
+
+// A logo is a path on the addon or a full address.
+[[nodiscard]] QString logoUrlOf(const QJsonObject& manifest, const QString& baseUrl)
+{
+    const QString logo = manifest.value(QLatin1StringView("logo")).toString();
+    const QString url = logo.startsWith(QLatin1Char('/')) ? baseUrl + logo : logo;
+    return mayFetchPicture(url, baseUrl) ? url : QString();
 }
 
 } // namespace
@@ -77,7 +92,19 @@ std::optional<AddonLink> addonLink(const QString& typed)
     return AddonLink{*address, QUrl::fromPercentEncoding(withKey->sliced(slash + 1).toUtf8())};
 }
 
-std::optional<AddonManifest> parseManifest(const QByteArray& body)
+bool mayFetchPicture(const QString& pictureUrl, const QString& baseUrl)
+{
+    if (pictureUrl.isEmpty() || pictureUrl.size() > kMaxPictureUrlLength) {
+        return false;
+    }
+    const QUrl url(pictureUrl, QUrl::StrictMode);
+    if (!url.isValid() || url.host().isEmpty() || !url.userInfo().isEmpty()) {
+        return false;
+    }
+    return url.scheme() == QLatin1StringView("https") || isOnHost(url, QUrl(baseUrl));
+}
+
+std::optional<AddonManifest> parseManifest(const QByteArray& body, const QString& baseUrl)
 {
     const QJsonObject root = QJsonDocument::fromJson(body).object();
     if (!root.value(QLatin1StringView("contract")).isDouble()) {
@@ -91,6 +118,7 @@ std::optional<AddonManifest> parseManifest(const QByteArray& body)
     manifest.playsSongs =
         capabilities.contains(QStringLiteral("match")) && capabilities.contains(QStringLiteral("stream"));
     manifest.offersHome = capabilities.contains(QStringLiteral("home"));
+    manifest.logoUrl = logoUrlOf(root, baseUrl);
     return manifest;
 }
 

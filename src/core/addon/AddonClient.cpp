@@ -45,13 +45,14 @@ QFuture<Result<AddonManifest>> AddonClient::manifest(const QString& baseUrl)
     request.headers = {{"Accept", "application/json"}};
     request.timeout = ManifestTimeout;
     request.maxResponseBytes = kMaxAnswerBytes;
-    return m_transport.send(request).then([](const Result<net::HttpResponse>& response) -> Result<AddonManifest> {
-        if (!response) {
-            return response.failure();
-        }
-        const std::optional<AddonManifest> manifest = parseManifest(response.value().body);
-        return manifest ? Result<AddonManifest>(*manifest) : unreadable(QStringLiteral("manifest"));
-    });
+    return m_transport.send(request).then(
+        [baseUrl](const Result<net::HttpResponse>& response) -> Result<AddonManifest> {
+            if (!response) {
+                return response.failure();
+            }
+            const std::optional<AddonManifest> manifest = parseManifest(response.value().body, baseUrl);
+            return manifest ? Result<AddonManifest>(*manifest) : unreadable(QStringLiteral("manifest"));
+        });
 }
 
 QFuture<Result<void>> AddonClient::checkKey(const AddonConnection& connection)

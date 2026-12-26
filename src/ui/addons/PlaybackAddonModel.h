@@ -5,6 +5,7 @@
 
 #include <QList>
 #include <QString>
+#include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
 namespace lmp::ui {
@@ -16,7 +17,7 @@ class PlaybackAddonModel : public KeyedListModel {
     QML_UNCREATABLE("Provided by App.addons")
 
 public:
-    enum Role { AddonIdRole = Qt::UserRole + 1, NameRole, AddressRole, EnabledRole, OffersHomeRole, StatusRole };
+    enum Role { AddonIdRole = Qt::UserRole + 1, NameRole, AddressRole, EnabledRole, OffersHomeRole, LogoRole, StatusRole };
 
     enum class Status {
         // Switched off, or paused with the others.
@@ -47,6 +48,8 @@ public:
 
     // An addon's address as it is shown: without "http://" or "https://".
     [[nodiscard]] static QString shownAddress(const QString& baseUrl);
+    // What an image shows for an addon's logo; empty when it has none.
+    [[nodiscard]] static QUrl shownLogo(const QString& logoUrl);
 
 private:
     QList<Card> m_cards;

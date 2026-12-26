@@ -75,6 +75,7 @@ class ArtworkImageProviderTest : public QObject {
 private slots:
     void remoteCoversUseTheProvider();
     void decodeScalesDownOnly();
+    void decodeDrawsAnSvg();
     void decodeKeepsDetailLikeAFullSizeReduction();
     void responseDeliversTheDecodedPicture();
     void responseReportsAFailure();
@@ -113,6 +114,16 @@ void ArtworkImageProviderTest::decodeScalesDownOnly()
     QCOMPARE(ArtworkImageProvider::decode(bytes, QSize(2000, 2000)).size(), QSize(800, 400));
     QCOMPARE(ArtworkImageProvider::decode(bytes, QSize()).size(), QSize(800, 400));
     QVERIFY(ArtworkImageProvider::decode("not a picture", QSize(10, 10)).isNull());
+}
+
+void ArtworkImageProviderTest::decodeDrawsAnSvg()
+{
+    const QImage logo = ArtworkImageProvider::decode(
+        R"(<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><circle cx="256" cy="256" r="200" fill="#f00"/></svg>)",
+        QSize(128, 128));
+    QCOMPARE(logo.size(), QSize(128, 128));
+    QCOMPARE(logo.pixelColor(64, 64), QColor(Qt::red));
+    QCOMPARE(logo.pixelColor(0, 0).alpha(), 0);
 }
 
 void ArtworkImageProviderTest::decodeKeepsDetailLikeAFullSizeReduction()

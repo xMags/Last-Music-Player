@@ -1,5 +1,6 @@
 #include "core/addon/AddonHomeAnswer.h"
 
+#include "core/addon/AddonContract.h"
 #include "core/addon/AddonSongIdentity.h"
 #include "core/model/SongLength.h"
 
@@ -9,7 +10,6 @@
 #include <QLatin1StringView>
 #include <QSet>
 #include <QStringList>
-#include <QUrl>
 
 #include <chrono>
 
@@ -21,9 +21,7 @@ constexpr qsizetype kMaxIdLength = 200;
 constexpr qsizetype kMaxRowTitleLength = 80;
 constexpr qsizetype kMaxTextLength = 300;
 constexpr qsizetype kMaxArtists = 10;
-constexpr qsizetype kMaxArtworkUrlLength = 2048;
 constexpr std::chrono::milliseconds kLongestSong{std::chrono::hours(24)};
-constexpr int kHttpPort = 80;
 
 [[nodiscard]] QString textOf(const QJsonValue& value, qsizetype maxLength)
 {
@@ -55,23 +53,10 @@ constexpr int kHttpPort = 80;
     return length > 0 && length <= static_cast<double>(kLongestSong.count()) ? length / 1000.0 : 0;
 }
 
-[[nodiscard]] bool isOnHost(const QUrl& url, const QUrl& host)
+[[nodiscard]] QString artworkUrlOf(const QJsonObject& song, const QString& baseUrl)
 {
-    return url.scheme() == host.scheme() && url.host() == host.host() && url.port(kHttpPort) == host.port(kHttpPort);
-}
-
-// Empty unless the cover is secure or on the addon's own host.
-[[nodiscard]] QString artworkUrlOf(const QJsonObject& song, const QUrl& host)
-{
-    const QString text = song.value(QLatin1StringView("artworkUrl")).toString();
-    if (text.isEmpty() || text.size() > kMaxArtworkUrlLength) {
-        return {};
-    }
-    const QUrl url(text, QUrl::StrictMode);
-    if (!url.isValid() || url.host().isEmpty() || !url.userInfo().isEmpty()) {
-        return {};
-    }
-    return url.scheme() == QLatin1StringView("https") || isOnHost(url, host) ? text : QString();
+    const QString url = song.value(QLatin1StringView("artworkUrl")).toString();
+    return mayFetchPicture(url, baseUrl) ? url : QString();
 }
 
 [[nodiscard]] std::optional<Track> songOf(const QJsonObject& object, const AddonHost& host)
@@ -86,7 +71,7 @@ constexpr int kHttpPort = 80;
     song.album = textOf(object.value(QLatin1StringView("album")), kMaxTextLength);
     song.durationSeconds = secondsOf(object);
     song.durationText = songLengthText(song.durationSeconds);
-    song.artworkUrl = artworkUrlOf(object, QUrl(host.baseUrl));
+    song.artworkUrl = artworkUrlOf(object, host.baseUrl);
     song.sourceKind = QStringLiteral("remote");
     song.origin = AddonOrigin;
     song.sourceUrl = addonSongSourceUrl({host.addonId, id});

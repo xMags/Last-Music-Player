@@ -18,9 +18,9 @@ const QString kManifest = QStringLiteral("/manifest");
 const QString kMatch = QStringLiteral("/v1/match");
 const QString kAddress = QStringLiteral("http://127.0.0.1:4680");
 const QString kKey = QStringLiteral("key a");
-const FoundAddon kFound{QStringLiteral("Example addon"), kAddress, true};
+const FoundAddon kFound{QStringLiteral("Example addon"), kAddress, true, kAddress + QStringLiteral("/logo.svg")};
 
-FakeHttpTransport::Outcome manifest(const QByteArray& body = R"({"name":"Example addon","contract":1,"capabilities":["match","stream","home"]})")
+FakeHttpTransport::Outcome manifest(const QByteArray& body = R"({"name":"Example addon","contract":1,"capabilities":["match","stream","home"],"logo":"/logo.svg"})")
 {
     return FakeHttpTransport::ok(body);
 }
@@ -94,6 +94,7 @@ void AddonAddingTest::lookUpFindsTheAddonWithoutAKey()
     QCOMPARE(lookup->addon.name, kFound.name);
     QCOMPARE(lookup->addon.baseUrl, kAddress);
     QVERIFY(lookup->addon.offersHome);
+    QCOMPARE(lookup->addon.logoUrl, kFound.logoUrl);
     QCOMPARE(transport().requests.size(), 1);
     QVERIFY(transport().requests.first().header("Authorization").isEmpty());
     QVERIFY(nothingKept());
