@@ -39,6 +39,9 @@ QString downloadExtensionForMediaType(QStringView mediaType)
     if (has("mp4") || has("m4a")) {
         return QStringLiteral(".m4a");
     }
+    if (has("webm")) {
+        return QStringLiteral(".webm");
+    }
     if (has("ogg")) {
         return QStringLiteral(".ogg");
     }

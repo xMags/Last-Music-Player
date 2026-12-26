@@ -80,6 +80,7 @@ void DownloadPolicyTest::everyStateExtensionAndStop()
     QCOMPARE(downloadExtensionForMediaType(QStringLiteral("audio/x-m4a")), QStringLiteral(".m4a"));
     QCOMPARE(downloadExtensionForMediaType(QStringLiteral("audio/ogg")), QStringLiteral(".ogg"));
     QCOMPARE(downloadExtensionForMediaType(QStringLiteral("audio/opus")), QStringLiteral(".opus"));
+    QCOMPARE(downloadExtensionForMediaType(QStringLiteral("audio/webm; codecs=opus")), QStringLiteral(".webm"));
     QCOMPARE(downloadExtensionForMediaType(QStringLiteral("audio/wav")), QStringLiteral(".wav"));
     // Earlier rules win: an Ogg container holding Opus is ".ogg".
     QCOMPARE(downloadExtensionForMediaType(QStringLiteral("audio/ogg; codecs=opus")), QStringLiteral(".ogg"));
