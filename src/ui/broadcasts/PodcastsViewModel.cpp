@@ -42,6 +42,7 @@ void PodcastsViewModel::readStarted()
 {
     readStartedEpisodes(m_parts.reader, StartedLimit).then(this, [this](const QList<core::Track>& episodes) {
         m_started = episodes;
+        m_isReady = true;
         emit changed();
     });
 }

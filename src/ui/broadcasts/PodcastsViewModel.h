@@ -39,6 +39,8 @@ class PodcastsViewModel final : public QObject {
     // leftText ("12 min left") and playing.
     Q_PROPERTY(QVariantList startedEpisodes READ startedEpisodes NOTIFY changed FINAL)
     Q_PROPERTY(lmp::ui::CatalogCardModel* popular READ popular CONSTANT FINAL)
+    // Whether startedEpisodes was read: what stands under them waits for it.
+    Q_PROPERTY(bool ready READ ready NOTIFY changed FINAL)
     // Nothing to show yet.
     Q_PROPERTY(bool loading READ loading NOTIFY changed FINAL)
     // Why there are no popular shows; empty otherwise.
@@ -63,6 +65,7 @@ public:
 
     [[nodiscard]] QVariantList startedEpisodes() const;
     [[nodiscard]] CatalogCardModel* popular() { return &m_popular; }
+    [[nodiscard]] bool ready() const { return m_isReady; }
     [[nodiscard]] bool loading() const { return m_isAsking && m_popular.count() == 0; }
     [[nodiscard]] QString error() const { return m_error; }
 
@@ -88,6 +91,7 @@ private:
     // An answer to an older question is dropped.
     std::uint64_t m_request = 0;
     bool m_isAsking = false;
+    bool m_isReady = false;
 };
 
 } // namespace lmp::ui

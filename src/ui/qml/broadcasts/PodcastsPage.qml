@@ -15,6 +15,7 @@ Item {
         id: shows
 
         anchors.fill: parent
+        pending: App.podcasts.loading
         model: App.podcasts.popular
 
         header: Column {
@@ -84,19 +85,19 @@ Item {
 
             SectionHeader {
                 width: parent.width
-                visible: App.podcasts.error === ""
+                visible: App.podcasts.ready && App.podcasts.error === ""
                 title: qsTr("Popular")
             }
 
             Item {
                 width: 1
                 height: 16
-                visible: App.podcasts.loading
+                visible: App.podcasts.ready && App.podcasts.loading
             }
 
             SkeletonGrid {
                 width: parent.width
-                visible: App.podcasts.loading
+                visible: App.podcasts.ready && App.podcasts.loading
                 rowCount: 3
             }
 

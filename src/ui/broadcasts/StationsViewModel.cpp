@@ -129,6 +129,8 @@ void StationsViewModel::readRecent()
     readPlayedStations(m_parts.reader, RecentLimit).then(this, [this](const QList<core::Track>& stations) {
         m_recent.setTracks(stations);
         followPlayer();
+        m_isReady = true;
+        emit changed();
     });
 }
 

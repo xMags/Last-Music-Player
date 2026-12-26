@@ -41,6 +41,8 @@ class StationsViewModel final : public QObject {
     Q_PROPERTY(QString name READ name NOTIFY changed FINAL)
     // What `found` holds: "Popular in India", say.
     Q_PROPERTY(QString heading READ heading NOTIFY changed FINAL)
+    // Whether `recent` was read: what stands under it waits for it.
+    Q_PROPERTY(bool ready READ ready NOTIFY changed FINAL)
     Q_PROPERTY(bool loading READ loading NOTIFY changed FINAL)
     // Why `found` is empty; empty otherwise.
     Q_PROPERTY(QString error READ error NOTIFY changed FINAL)
@@ -71,6 +73,7 @@ public:
     [[nodiscard]] TrackListModel* found() { return &m_found; }
     [[nodiscard]] QString name() const { return m_name; }
     [[nodiscard]] QString heading() const;
+    [[nodiscard]] bool ready() const { return m_isReady; }
     [[nodiscard]] bool loading() const { return m_isAsking && m_found.count() == 0; }
     [[nodiscard]] QString error() const { return m_error; }
     [[nodiscard]] QString countryName() const;
@@ -111,6 +114,7 @@ private:
     // An answer to an older question is dropped.
     std::uint64_t m_request = 0;
     bool m_isAsking = false;
+    bool m_isReady = false;
 };
 
 } // namespace lmp::ui

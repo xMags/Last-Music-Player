@@ -22,6 +22,7 @@ Item {
         id: grid
 
         anchors.fill: parent
+        pending: App.stations.loading
         model: App.stations.found
 
         header: Column {
@@ -109,19 +110,19 @@ Item {
 
             SectionHeader {
                 width: parent.width
-                visible: App.stations.error === ""
+                visible: App.stations.ready && App.stations.error === ""
                 title: App.stations.heading
             }
 
             Item {
                 width: 1
                 height: 16
-                visible: App.stations.loading
+                visible: App.stations.ready && App.stations.loading
             }
 
             SkeletonGrid {
                 width: parent.width
-                visible: App.stations.loading
+                visible: App.stations.ready && App.stations.loading
                 rowCount: 3
             }
 
