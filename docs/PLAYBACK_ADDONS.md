@@ -133,7 +133,7 @@ at once.
 
 ## `GET /v1/stream/{id}`
 
-Sends the audio in a form Windows plays, such as MP3, M4A or WebM with Opus. An MP4 or
+Sends the audio in a form Windows plays, such as MP3, M4A, FLAC or WebM with Opus. An MP4 or
 M4A file must not be fragmented: Windows ends those as soon as they start. `Range`
 requests must work, or the song can't be skipped through.
 
