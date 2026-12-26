@@ -116,7 +116,6 @@ void AddonAnswersTest::otherAnswersAreNoSearch()
         QVERIFY(!addon::parseMoodPage(body, kHost));
         QVERIFY(!addon::parseLyricsText(body));
         QVERIFY(!addon::parseSkips(body));
-        QVERIFY(!addon::parseSuggestions(body));
     }
 }
 

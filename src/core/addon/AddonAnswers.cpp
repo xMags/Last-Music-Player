@@ -17,7 +17,6 @@ namespace lmp::core::addon {
 namespace {
 
 constexpr qsizetype kMaxFound = 60;
-constexpr qsizetype kMaxSuggestions = 10;
 constexpr qsizetype kMaxOnPage = 100;
 // The most an import may bring.
 constexpr qsizetype kMaxListSongs = 5000;
@@ -130,22 +129,6 @@ std::optional<AddonFindings> parseSearch(const QByteArray& body, const AddonHost
     findings.found.topSongIndex = top.songIndex;
     findings.found.topItem = std::move(top.item);
     return findings;
-}
-
-std::optional<QStringList> parseSuggestions(const QByteArray& body)
-{
-    const QJsonValue entries = rootOf(body).value(QLatin1StringView("suggestions"));
-    if (!entries.isArray()) {
-        return std::nullopt;
-    }
-    QStringList suggestions;
-    for (const QJsonValue& entry : entries.toArray()) {
-        const QString suggestion = textOf(entry, MaxTextLength);
-        if (!suggestion.isEmpty() && !suggestions.contains(suggestion) && suggestions.size() < kMaxSuggestions) {
-            suggestions.append(suggestion);
-        }
-    }
-    return suggestions;
 }
 
 std::optional<catalog::Detail> parseArtistPage(const QByteArray& body, const AddonHost& host)
