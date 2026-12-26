@@ -66,6 +66,9 @@ class CatalogArtistViewModel final : public QObject {
     QML_UNCREATABLE("Provided by App.catalogArtist")
 
     Q_PROPERTY(bool loading READ loading NOTIFY changed FINAL)
+    // Still to come: the picture, and the details and the description.
+    Q_PROPERTY(bool photoPending READ photoPending NOTIFY changed FINAL)
+    Q_PROPERTY(bool textPending READ textPending NOTIFY changed FINAL)
     Q_PROPERTY(QString error READ error NOTIFY changed FINAL)
     Q_PROPERTY(QString name READ name NOTIFY changed FINAL)
     // The hero's details (renderDetail's metadata): year, first genre,
@@ -128,6 +131,8 @@ public:
     [[nodiscard]] static bool handles(const Route& route);
 
     [[nodiscard]] bool loading() const { return m_loading; }
+    [[nodiscard]] bool photoPending() const { return m_loading || m_photoToCome; }
+    [[nodiscard]] bool textPending() const { return m_loading || m_textToCome; }
     [[nodiscard]] QString error() const { return m_error; }
     [[nodiscard]] QString name() const { return m_detail ? m_detail->item.title : m_pendingName; }
     [[nodiscard]] QString subtitle() const { return m_detail ? m_detail->item.subtitle : QString(); }
@@ -217,6 +222,8 @@ private:
     QString m_articleUrl;
     QString m_photoCredit;
     QString m_releasesState;
+    bool m_photoToCome = false;
+    bool m_textToCome = false;
     bool m_followBusy = false;
 };
 

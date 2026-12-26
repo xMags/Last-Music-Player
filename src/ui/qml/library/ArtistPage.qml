@@ -15,6 +15,10 @@ Item {
     // App.localArtist or App.catalogArtist; their properties are named alike.
     property var model: App.localArtist
     readonly property bool catalogue: page.model === App.catalogArtist
+    // The page is on its way, and placeholders stand for its parts.
+    readonly property bool pending: page.catalogue && page.model.loading
+    // Top songs shown until "Show all".
+    readonly property int shownSongs: 5
     readonly property real gutter: Theme.contentGutter
     // The right side also keeps the scrollbar lane (scrollbar-gutter: stable).
     readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
@@ -51,7 +55,6 @@ Item {
             coverStyle: "image"
             artworkUrl: page.model.artworkUrl
             artworkId: page.model.artworkId
-            artworkPending: page.catalogue && page.model.loading
             onBackClicked: App.navigator.back()
             onPlayClicked: page.model.play()
             onShuffleClicked: page.model.shuffle()
@@ -63,12 +66,6 @@ Item {
             onFollowClicked: page.model.toggleFollow()
         }
 
-        SkeletonRows {
-            width: parent.width
-            visible: page.catalogue && page.model.loading
-            rows: 5
-        }
-
         ErrorState {
             width: parent.width
             visible: page.catalogue && page.model.error !== ""
@@ -78,17 +75,28 @@ Item {
 
         SectionHeader {
             width: parent.width
-            visible: page.model.topSongs.count > 0
+            visible: page.pending || page.model.topSongs.count > 0
             title: qsTr("Top songs")
             pill: page.catalogue ? qsTr("Trending") : ""
             linkText: page.model.hasMore ? (page.model.showingAll ? qsTr("Show less") : qsTr("Show all")) : ""
             onLinkClicked: page.model.showingAll = !page.model.showingAll
         }
 
-        Item { width: 1; height: 8 }
+        Item {
+            width: 1
+            height: 8
+            visible: page.pending || page.model.topSongs.count > 0
+        }
+
+        SkeletonRows {
+            width: parent.width
+            visible: page.pending
+            rows: page.shownSongs
+        }
 
         Rectangle {
             width: parent.width
+            visible: page.model.topSongs.count > 0
             height: songs.implicitHeight
             radius: 12
             color: Theme.surface
@@ -123,18 +131,22 @@ Item {
             }
         }
 
-        Item { width: 1; height: 32 }
+        Item {
+            width: 1
+            height: 32
+            visible: page.pending || page.model.topSongs.count > 0
+        }
 
         // The albums while they are still coming, or why they are not here.
         Column {
             width: parent.width
-            visible: page.catalogue && !page.model.loading && page.model.releasesState !== ""
+            visible: page.pending || (page.catalogue && page.model.releasesState !== "")
 
             Shelf {
                 width: parent.width
-                visible: page.catalogue && page.model.releasesState === "loading"
+                visible: page.pending || (page.catalogue && page.model.releasesState === "loading")
                 title: qsTr("Albums")
-                cardsBuilt: false
+                pending: visible
             }
 
             SectionHeader {

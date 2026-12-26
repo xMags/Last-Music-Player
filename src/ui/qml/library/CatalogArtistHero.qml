@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
@@ -15,6 +17,7 @@ Column {
 
     signal backClicked()
 
+    readonly property real descriptionLineHeight: 13.5 * 1.55
     readonly property real artSize: Math.max(180, Math.min(260, width * 0.28))
     readonly property real gap: Math.max(20, Math.min(48, width * 0.04))
 
@@ -48,7 +51,7 @@ Column {
                 radius: width / 2
                 source: hero.model.artworkUrl
                 artworkId: hero.model.artworkId
-                pending: hero.model.loading
+                pending: hero.model.photoPending
             }
         }
 
@@ -90,6 +93,14 @@ Column {
                 elide: Text.ElideRight
             }
 
+            SkeletonLine {
+                width: parent.width
+                visible: hero.model.textPending && hero.model.info === ""
+                topPadding: 9
+                font: Theme.catalogHeroMeta
+                barWidth: 150
+            }
+
             AppText {
                 width: parent.width
                 visible: hero.model.info !== ""
@@ -98,6 +109,27 @@ Column {
                 font: Theme.catalogHeroMeta
                 color: Theme.fgTertiary
                 elide: Text.ElideRight
+            }
+
+            // The three lines the description takes at first.
+            Column {
+                width: Math.min(760, parent.width)
+                visible: hero.model.textPending && hero.model.description === ""
+                topPadding: 14
+
+                Repeater {
+                    model: [1, 1, 0.6]
+
+                    SkeletonLine {
+                        required property real modelData
+
+                        width: parent.width
+                        font: Theme.collectionDescription
+                        lineHeight: hero.descriptionLineHeight
+                        lineHeightMode: Text.FixedHeight
+                        barWidth: width * modelData
+                    }
+                }
             }
 
             // .catalog-description: 14px above, at most 760px, 13.5px at
@@ -113,7 +145,7 @@ Column {
                 topPadding: 14
                 text: hero.model.description
                 font: Theme.collectionDescription
-                lineHeight: 13.5 * 1.55
+                lineHeight: hero.descriptionLineHeight
                 lineHeightMode: Text.FixedHeight
                 color: Theme.fgSecondary
                 wrapMode: Text.Wrap
@@ -178,6 +210,20 @@ Column {
             Row {
                 anchors.left: parent.left
                 spacing: 10
+
+                // Play, Shuffle and Follow.
+                Repeater {
+                    model: hero.model.loading ? [92, 40, 108] : []
+
+                    Skeleton {
+                        required property int modelData
+
+                        width: modelData
+                        height: 40
+                        radius: 20
+                        sweep: true
+                    }
+                }
 
                 PlayPill {
                     visible: hero.model.topSongs.count > 0

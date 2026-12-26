@@ -111,6 +111,8 @@ void CatalogArtistViewModel::load(const Route& route, bool force)
     m_articleUrl.clear();
     m_photoCredit.clear();
     m_releasesState.clear();
+    m_photoToCome = false;
+    m_textToCome = false;
     readSections();
     emit changed();
     m_fromMelometa = m_melometa != nullptr && core::melometa::isMelometa(target.identity);
@@ -168,6 +170,8 @@ void CatalogArtistViewModel::showMelometa(const core::Result<core::melometa::Art
                                                     : QString();
     m_articleUrl = page.value().articleUrl;
     m_photoCredit = page.value().photoCredit;
+    m_photoToCome = page.value().isPhotoToCome;
+    m_textToCome = page.value().isTextToCome;
     show({page.value().detail, target});
 }
 

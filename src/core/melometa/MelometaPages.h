@@ -29,6 +29,9 @@ struct ArtistPage {
     QString photoCredit;
     // The albums and singles.
     Progress releases = Progress::Waiting;
+    // Still being asked for: the picture, and the genres and description.
+    bool isPhotoToCome = false;
+    bool isTextToCome = false;
 };
 
 // Artist and album pages from the free databases.

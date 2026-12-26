@@ -80,6 +80,9 @@ struct MelometaPages::OpenArtist {
     QList<catalog::CatalogItem> similar;
     Article article;
     Photo photo;
+    // Until it is there, or known not to be.
+    bool isArticleToCome = true;
+    bool isPhotoToCome = true;
 };
 
 MelometaPages::MelometaPages(SongListStore& list, MelometaClient& client, QStringList languages, QObject* parent)
@@ -149,9 +152,12 @@ void MelometaPages::addFacts(const Answer& answer)
     m_artist->facts = facts ? Progress::Done : Progress::Failed;
     if (facts) {
         m_artist->known = facts.value();
-        if (!m_artist->known.wikidataId.isEmpty()) {
-            ask(m_client.artistSources(m_artist->known.wikidataId, m_languages), &MelometaPages::addSources);
-        }
+    }
+    const bool hasSources = !m_artist->known.wikidataId.isEmpty();
+    m_artist->isPhotoToCome = hasSources;
+    m_artist->isArticleToCome = hasSources;
+    if (hasSources) {
+        ask(m_client.artistSources(m_artist->known.wikidataId, m_languages), &MelometaPages::addSources);
     }
     reportArtist();
 }
@@ -182,34 +188,36 @@ void MelometaPages::addSources(const Answer& answer)
         ? parseArtistSources(answer.value().body, m_artist->known.wikidataId, m_languages)
         : answer.failure();
     // The picture and the words are extras: without them the page is whole.
-    if (!sources) {
-        return;
-    }
-    if (!sources.value().photoFile.isEmpty()) {
+    m_artist->isPhotoToCome = sources && !sources.value().photoFile.isEmpty();
+    m_artist->isArticleToCome = sources && !sources.value().articleTitle.isEmpty();
+    if (m_artist->isPhotoToCome) {
         ask(m_client.photo(sources.value().photoFile), &MelometaPages::addPhoto);
     }
-    if (!sources.value().articleTitle.isEmpty()) {
+    if (m_artist->isArticleToCome) {
         ask(m_client.article(sources.value().articleLanguage, sources.value().articleTitle),
             &MelometaPages::addArticle);
     }
+    reportArtist();
 }
 
 void MelometaPages::addArticle(const Answer& answer)
 {
     const Result<Article> article = answer ? parseArticle(answer.value().body) : answer.failure();
+    m_artist->isArticleToCome = false;
     if (article) {
         m_artist->article = article.value();
-        reportArtist();
     }
+    reportArtist();
 }
 
 void MelometaPages::addPhoto(const Answer& answer)
 {
     const Result<Photo> photo = answer ? parsePhoto(answer.value().body) : answer.failure();
+    m_artist->isPhotoToCome = false;
     if (photo) {
         m_artist->photo = photo.value();
-        reportArtist();
     }
+    reportArtist();
 }
 
 void MelometaPages::reportArtist()
@@ -224,6 +232,7 @@ void MelometaPages::reportArtist()
     // A copy: the callback may open another artist.
     const OnArtist onArtist = artist.onArtist;
     if (!hasContent) {
+        closeArtist();
         onArtist(Failure::of(FailureKind::Network, QStringLiteral("no service answered about the artist")));
         return;
     }
@@ -241,6 +250,8 @@ void MelometaPages::reportArtist()
                                .join(QStringLiteral(", "));
     }
     page.releases = artist.releases;
+    page.isPhotoToCome = artist.isPhotoToCome;
+    page.isTextToCome = artist.isArticleToCome;
     for (const catalog::Shelf& shelf : {songShelf(artist.topSongs),
                                         releaseShelf(artist.releaseGroups, catalog::ArtistSection::Albums),
                                         releaseShelf(artist.releaseGroups, catalog::ArtistSection::Singles),
