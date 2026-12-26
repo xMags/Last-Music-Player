@@ -483,7 +483,9 @@ void CatalogParserTest::searchAllIsRead()
              "{'provider':'tag-a','resourceType':'album','catalogId':'x7','name':'Bad id'},"
              "{'provider':'tag-b','catalogId':'r1','name':'Stream Album','releaseType':'album'}],"
              "'playlists':[{'provider':'tag-a','resourceType':'playlist','catalogId':'pl.abc','name':'Editorial'},"
-             "{'provider':'tag-b','catalogId':'XPabcdefghij12','title':'External'}]}"),
+             "{'provider':'tag-b','catalogId':'XPabcdefghij12','title':'External'},"
+             "{'provider':'server','resourceType':'playlist','catalogId':'list-1','title':'Hosted','curatorName':'Someone'},"
+             "{'provider':'server','resourceType':'album','catalogId':'album-1','title':'Not a playlist'}]}"),
         testTags());
     QCOMPARE(found.songs.size(), 2);
     QCOMPARE(found.topKind, QStringLiteral("song"));
@@ -493,8 +495,12 @@ void CatalogParserTest::searchAllIsRead()
     QCOMPARE(found.albums.size(), 2);
     QCOMPARE(found.albums.at(0).releaseKind, catalog::ReleaseKind::Single);
     QVERIFY(found.albums.at(1).collectionTarget.has_value());
-    QCOMPARE(found.playlists.size(), 2);
+    QCOMPARE(found.playlists.size(), 3);
     QCOMPARE(found.playlists.at(1).externalPlaylistId, QStringLiteral("XPabcdefghij12"));
+    const catalog::CatalogItem& hosted = found.playlists.at(2);
+    QCOMPARE(hosted.catalogId, QStringLiteral("list-1"));
+    QCOMPARE(hosted.subtitle, QStringLiteral("Someone"));
+    QVERIFY(hosted.externalPlaylistId.isEmpty());
     // A top song that is not among the songs, or an unusable top card, is none.
     const catalog::SearchAll lost = catalog::parseSearchAll(
         json("{'songs':[],'top':{'kind':'song','item':{'id':'tag-b:zz','provider':'tag-b','title':'Gone','sourceUrl':'https://music.example.test/z'}}}"),

@@ -641,7 +641,11 @@ namespace {
     if (tags.isCatalogTag(values::text(raw, "provider"))) {
         return searchCatalogueItem(raw, ResourceType::Playlist, tags);
     }
-    return parseExternalPlaylistItem(raw, tags);
+    if (tags.isStreamTag(values::text(raw, "provider"))) {
+        return parseExternalPlaylistItem(raw, tags);
+    }
+    // A server's own playlist opens by its id, as one on Home does.
+    return values::itemType(raw) == ResourceType::Playlist ? parseCatalogItem(raw, tags) : std::nullopt;
 }
 
 template <typename Read>
