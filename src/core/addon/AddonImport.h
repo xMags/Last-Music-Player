@@ -18,4 +18,7 @@ class AddonList;
 [[nodiscard]] QFuture<Result<ImportedCollection>> importFromAddons(QObject* context, const AddonList& addons,
                                                                    AddonClient& client, const QString& link);
 
+// What the listener reads when that failed.
+[[nodiscard]] QString importFailureText(const Failure& failure);
+
 } // namespace lmp::core::addon

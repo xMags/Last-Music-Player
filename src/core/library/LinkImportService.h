@@ -98,6 +98,8 @@ public:
     explicit LinkImportService(Dependencies dependencies, QObject* parent = nullptr);
 
     [[nodiscard]] QFuture<Result<ImportOutcome>> importLink(const QString& link);
+    // Addons read the links now, not the account or the provider.
+    [[nodiscard]] bool asksAddons() const { return m_deps.usesAddons && m_deps.usesAddons(); }
 
     // The import's store step (for tests): writes the songs and the album or
     // playlist and lists them.
