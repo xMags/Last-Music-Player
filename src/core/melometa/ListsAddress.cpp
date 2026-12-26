@@ -9,7 +9,7 @@ namespace lmp::core::melometa {
 
 namespace {
 
-// Made and published every day by https://github.com/xMags/melometa-lists.
+// Made and published every day by https://github.com/xMags/Melometa.
 constexpr QLatin1StringView kListsAddress{"https://melometa-lists.melometa.workers.dev/"};
 
 } // namespace
