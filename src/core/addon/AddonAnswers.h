@@ -8,7 +8,6 @@
 #include <QByteArray>
 #include <QList>
 #include <QString>
-#include <QStringList>
 #include <QtGlobal>
 
 #include <optional>
@@ -27,7 +26,6 @@ struct AddonFindings {
 };
 
 [[nodiscard]] std::optional<AddonFindings> parseSearch(const QByteArray& body, const AddonHost& host);
-[[nodiscard]] std::optional<QStringList> parseSuggestions(const QByteArray& body);
 
 // The artist, their songs, and sections named as ArtistSection does, with
 // "videos" and "playlists" after them.

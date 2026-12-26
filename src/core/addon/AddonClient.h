@@ -11,7 +11,6 @@
 #include <QFuture>
 #include <QList>
 #include <QString>
-#include <QStringList>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -56,7 +55,6 @@ public:
     static constexpr std::chrono::milliseconds ManifestTimeout{std::chrono::seconds(10)};
     static constexpr std::chrono::milliseconds HomeTimeout{std::chrono::seconds(10)};
     static constexpr std::chrono::milliseconds SearchTimeout{std::chrono::seconds(15)};
-    static constexpr std::chrono::milliseconds SuggestTimeout{std::chrono::seconds(3)};
     static constexpr std::chrono::milliseconds PageTimeout{std::chrono::seconds(20)};
     // An addon reads a long playlist page by page.
     static constexpr std::chrono::milliseconds ImportTimeout{std::chrono::minutes(3)};
@@ -81,8 +79,6 @@ public:
 
     [[nodiscard]] QFuture<Result<AddonFindings>> search(const AddonConnection& connection, const QString& query,
                                                         const QString& country);
-    [[nodiscard]] QFuture<Result<QStringList>> suggest(const AddonConnection& connection, const QString& typed,
-                                                       const QString& country);
     // The page of an artist, album, playlist or podcast.
     [[nodiscard]] QFuture<Result<catalog::Detail>> page(const AddonConnection& connection, AddonItemKind kind,
                                                         const QString& id, const QString& country);

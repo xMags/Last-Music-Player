@@ -215,16 +215,6 @@ QFuture<Result<AddonFindings>> AddonClient::search(const AddonConnection& connec
         [host = hostOf(connection)](const QByteArray& body) { return parseSearch(body, host); });
 }
 
-QFuture<Result<QStringList>> AddonClient::suggest(const AddonConnection& connection, const QString& typed,
-                                                  const QString& country)
-{
-    QUrlQuery parameters = countryQuery(country);
-    addValue(parameters, QStringLiteral("q"), typed);
-    return readAs<QStringList>(
-        get(connection, QStringLiteral("/v1/suggest"), parameters, {SuggestTimeout, kMaxAnswerBytes}),
-        QStringLiteral("suggestions"), &parseSuggestions);
-}
-
 QFuture<Result<catalog::Detail>> AddonClient::page(const AddonConnection& connection, AddonItemKind kind,
                                                    const QString& id, const QString& country)
 {
