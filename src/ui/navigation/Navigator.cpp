@@ -170,6 +170,10 @@ QString Navigator::titleFor(Route::Kind kind)
         return tr("Offline");
     case Route::Kind::Addons:
         return tr("Addons");
+    case Route::Kind::Podcasts:
+        return tr("Podcasts");
+    case Route::Kind::Stations:
+        return tr("Live radio");
     case Route::Kind::CatalogDetail:
     case Route::Kind::SourceAlbum:
         return tr("Album");

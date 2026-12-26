@@ -64,6 +64,7 @@
 #include "core/playback/ProviderTrackSourceResolver.h"
 #include "core/playback/StreamCache.h"
 #include "core/playback/PlayerAutoplayQueue.h"
+#include "core/addon/AddonBroadcasts.h"
 #include "core/addon/AddonClient.h"
 #include "core/addon/AddonHomeRows.h"
 #include "core/addon/AddonList.h"
@@ -131,6 +132,8 @@
 #include "ui/search/SearchSource.h"
 #include "ui/search/SearchViewModel.h"
 #include "ui/library/AccountArtistsViewModel.h"
+#include "ui/broadcasts/PodcastsViewModel.h"
+#include "ui/broadcasts/StationsViewModel.h"
 #include "ui/catalog/CatalogArtistViewModel.h"
 #include "ui/downloads/OfflineArtistPhotos.h"
 #include "ui/downloads/OfflineViewModel.h"
@@ -237,7 +240,8 @@ private:
     [[nodiscard]] bool usesAddons() const;
     // Library lists the downloads while it is kept on this PC. Offline stays
     // then only where songs can still be downloaded.
-    void followOfflinePage();
+    // Which main views the music source offers.
+    void followShownViews();
     void startListsDownload();
     // Every view that shows the library reads it again.
     void refreshLibraryViews();
@@ -361,6 +365,7 @@ private:
     core::addon::AddonPages m_addonPages;
     core::addon::HomeLists m_homeLists;
     core::addon::AddonRadio m_addonRadio;
+    core::addon::AddonBroadcasts m_addonBroadcasts;
     core::addon::PersonalRows m_personalRows;
     core::addon::SongSkipper m_songSkipper;
     core::addon::AddonLyricsFinder m_addonLyrics;
@@ -447,6 +452,8 @@ private:
     ui::CatalogItemMenu m_catalogItemMenu;
     ui::HomeViewModel m_home;
     ui::WorldPagesViewModel m_worldPages;
+    ui::PodcastsViewModel m_podcasts;
+    ui::StationsViewModel m_stations;
     // Browse and search (the local library; remote sources join in P08 and P09).
     ui::LocalSearchSource m_localSearch;
     ui::SearchViewModel m_search;

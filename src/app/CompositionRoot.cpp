@@ -323,6 +323,7 @@ CompositionRoot::CompositionRoot()
     , m_addonRadio({.addons = m_addonList,
                     .client = m_addonClient,
                     .country = [this]() { return m_homeCountry.wanted(); }})
+    , m_addonBroadcasts(m_addonList, m_addonClient)
     , m_personalRows({.addons = m_addonList,
                       .radio = m_addonRadio,
                       .pages = m_addonPages,
@@ -743,6 +744,20 @@ CompositionRoot::CompositionRoot()
                     .trackMenu = m_trackMenu,
                     .navigator = m_navigator,
                     .fetchCountry = [this](const QString& code) { return m_listsDownload.fetchCountry(code); }})
+    , m_podcasts({.broadcasts = m_addonBroadcasts,
+                  .reader = m_reader,
+                  .actions = m_trackActions,
+                  .player = m_player,
+                  .trackMenu = m_trackMenu,
+                  .navigator = m_navigator,
+                  .country = [this]() { return m_homeCountry.wanted(); }})
+    , m_stations({.broadcasts = m_addonBroadcasts,
+                  .reader = m_reader,
+                  .actions = m_trackActions,
+                  .player = m_player,
+                  .trackMenu = m_trackMenu,
+                  .navigator = m_navigator,
+                  .country = [this]() { return m_homeCountry.wanted(); }})
     , m_localSearch(m_library, m_groups)
     , m_search({.source = m_localSearch,
                 .library = m_library,
@@ -848,6 +863,8 @@ CompositionRoot::CompositionRoot()
           .settingsAbout = &m_settingsAbout,
           .addons = &m_addons,
           .world = &m_worldPages,
+          .podcasts = &m_podcasts,
+          .stations = &m_stations,
           .source = &m_source,
           .firstRun = &m_firstRun,
           .profile = &m_profile,
@@ -1211,7 +1228,6 @@ CompositionRoot::CompositionRoot()
     // the library holds.
     QObject::connect(&m_sync, &core::account::MusicSyncService::libraryChanged, &m_sync,
                      [this]() { refreshLibraryViewsSoon(); });
-    m_sidebar.setShowsAddons(m_mode.addonsOffered());
     const auto followPlaybackAddons = [this]() {
         const bool couldPlay = m_mode.playbackAddonReady();
         m_mode.setPlaybackAddonReady(m_addonList.canPlay(), m_addonList.abilities());
@@ -1221,6 +1237,10 @@ CompositionRoot::CompositionRoot()
     };
     followPlaybackAddons();
     QObject::connect(&m_addonList, &core::addon::AddonList::changed, &m_addonList, followPlaybackAddons);
+    QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_podcasts,
+                     &ui::PodcastsViewModel::refresh);
+    QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_stations,
+                     &ui::StationsViewModel::refresh);
     QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_addonHomeRows,
                      &core::addon::AddonHomeRows::followAudience);
     m_addonManifests.refresh();
@@ -1231,8 +1251,8 @@ CompositionRoot::CompositionRoot()
     }
     // Before the old source's pages are left: Library stays the only page once
     // the history starts over.
-    followOfflinePage();
-    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_sidebar, [this]() { followOfflinePage(); });
+    followShownViews();
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_sidebar, [this]() { followShownViews(); });
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_mode,
                      [this, shown = m_mode.mode(), discovering = m_mode.melometaInUse()]() mutable {
                          const bool discovers = m_mode.melometaInUse();
@@ -1284,13 +1304,26 @@ bool CompositionRoot::usesAddons() const
     return m_mode.mode() == core::mode::SourceMode::Addons;
 }
 
-void CompositionRoot::followOfflinePage()
+void CompositionRoot::followShownViews()
 {
-    const bool isShown =
-        !core::mode::keepsLibraryOnThisPc(m_mode.mode()) || m_mode.capabilities().downloadSongs;
-    m_sidebar.setShowsOffline(isShown);
-    if (!isShown && m_navigator.currentKind() == static_cast<int>(ui::Route::Kind::Offline)) {
+    const core::mode::Capabilities capabilities = m_mode.capabilities();
+    const ui::SidebarViewModel::ShownViews shown{
+        .offline = !core::mode::keepsLibraryOnThisPc(m_mode.mode()) || capabilities.downloadSongs,
+        .addons = m_mode.addonsOffered(),
+        .podcasts = capabilities.playPodcasts,
+        .stations = capabilities.playStations,
+    };
+    m_sidebar.setShownViews(shown);
+
+    // A page that is gone from the sidebar closes.
+    const int open = m_navigator.currentKind();
+    if (!shown.offline && open == static_cast<int>(ui::Route::Kind::Offline)) {
         m_navigator.openView(static_cast<int>(ui::Route::Kind::Library));
+    }
+    const bool isPodcasts = !shown.podcasts && open == static_cast<int>(ui::Route::Kind::Podcasts);
+    const bool isStations = !shown.stations && open == static_cast<int>(ui::Route::Kind::Stations);
+    if (isPodcasts || isStations) {
+        m_navigator.openView(static_cast<int>(ui::Route::Kind::Home));
     }
 }
 
@@ -1432,6 +1465,8 @@ void CompositionRoot::showViewForReview(const QString& view)
         : view == QLatin1StringView("settings")                                     ? std::optional(ui::Route::Kind::Settings)
         : view == QLatin1StringView("offline")                                      ? std::optional(ui::Route::Kind::Offline)
         : view == QLatin1StringView("addons")                                       ? std::optional(ui::Route::Kind::Addons)
+        : view == QLatin1StringView("podcasts")                                     ? std::optional(ui::Route::Kind::Podcasts)
+        : view == QLatin1StringView("stations")                                     ? std::optional(ui::Route::Kind::Stations)
         : view == QLatin1StringView("browse")                                       ? std::optional(ui::Route::Kind::Browse)
                                                                                     : std::nullopt;
     if (kind) {

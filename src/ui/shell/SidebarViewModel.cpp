@@ -11,18 +11,24 @@ namespace lmp::ui {
 
 namespace {
 
-QList<SidebarNavListModel::Item> mainViews(bool showsOffline, bool showsAddons)
+QList<SidebarNavListModel::Item> mainViews(const SidebarViewModel::ShownViews& shown)
 {
     QList<SidebarNavListModel::Item> views{
         {static_cast<int>(Route::Kind::Home), Navigator::tr("Home"), QStringLiteral("home")},
         {static_cast<int>(Route::Kind::Browse), Navigator::tr("Browse"), QStringLiteral("browse")},
         {static_cast<int>(Route::Kind::Library), Navigator::tr("Library"), QStringLiteral("library")},
     };
-    if (showsOffline) {
+    if (shown.podcasts) {
+        views.append({static_cast<int>(Route::Kind::Podcasts), Navigator::tr("Podcasts"), QStringLiteral("podcasts")});
+    }
+    if (shown.stations) {
+        views.append({static_cast<int>(Route::Kind::Stations), Navigator::tr("Live radio"), QStringLiteral("stations")});
+    }
+    if (shown.offline) {
         // The Windows app's Offline page: the songs downloaded on this PC.
         views.append({static_cast<int>(Route::Kind::Offline), Navigator::tr("Offline"), QStringLiteral("download")});
     }
-    if (showsAddons) {
+    if (shown.addons) {
         views.append({static_cast<int>(Route::Kind::Addons), Navigator::tr("Addons"), QStringLiteral("addons")});
     }
     views.append({static_cast<int>(Route::Kind::Settings), Navigator::tr("Settings"), QStringLiteral("settings")});
@@ -36,7 +42,7 @@ SidebarViewModel::SidebarViewModel(Parts parts, QObject* parent)
     , m_navigator(parts.navigator)
     , m_reader(parts.reader)
     , m_actions(parts.actions)
-    , m_navItems(mainViews(m_showsOffline, m_showsAddons))
+    , m_navItems(mainViews({}))
     , m_activeKind(static_cast<int>(Route::Kind::Home))
 {
     connect(&m_navigator, &Navigator::currentChanged, this, &SidebarViewModel::followNavigator);
@@ -48,19 +54,12 @@ SidebarViewModel::SidebarViewModel(Parts parts, QObject* parent)
     followNavigator();
 }
 
-void SidebarViewModel::setShowsOffline(bool shows)
+void SidebarViewModel::setShownViews(const ShownViews& shown)
 {
-    if (m_showsOffline == shows) {
-        return;
+    if (shown != m_shownViews) {
+        m_shownViews = shown;
+        m_navItems.setItems(mainViews(shown));
     }
-    m_showsOffline = shows;
-    m_navItems.setItems(mainViews(m_showsOffline, m_showsAddons));
-}
-
-void SidebarViewModel::setShowsAddons(bool shows)
-{
-    m_showsAddons = shows;
-    m_navItems.setItems(mainViews(m_showsOffline, m_showsAddons));
 }
 
 void SidebarViewModel::refreshPlaylists()

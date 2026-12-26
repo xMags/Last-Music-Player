@@ -32,7 +32,8 @@ struct AddonItemIdentity {
 [[nodiscard]] std::optional<AddonItemIdentity> addonItemOfUrl(const QString& sourceUrl);
 
 // The pages of an addon's song: its first artist, and its album. The artist
-// is known at least by name; the album only when the addon named it.
+// is known at least by name; the album only when the addon named it. For an
+// episode the album is its podcast, and nobody is its artist, nor a station's.
 [[nodiscard]] std::optional<account::LibraryArtistIdentity> addonArtistOf(const Track& song);
 [[nodiscard]] std::optional<account::LibraryArtistIdentity> addonAlbumOf(const Track& song);
 

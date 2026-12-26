@@ -82,7 +82,8 @@ void TrackActions::reportUnplayable(const QList<Track>& tracks)
 
 bool TrackActions::canStartMix(const Track& track) const
 {
-    return canPlay(track) && track.isRemote() && m_mode.capabilities().playRadio;
+    const bool isBroadcast = addon::isEpisode(track) || addon::isStation(track);
+    return canPlay(track) && track.isRemote() && !isBroadcast && m_mode.capabilities().playRadio;
 }
 
 void TrackActions::startMix(const Track& track)
@@ -135,8 +136,10 @@ TrackActions::PageSource TrackActions::albumPageSource(const Track& track) const
         return PageSource::Catalogue;
     }
     if (m_mode.mode() == mode::SourceMode::Addons) {
+        const addon::AddonAbility needed =
+            addon::isEpisode(track) ? addon::AddonAbility::Podcasts : addon::AddonAbility::Pages;
         const bool hasPage = addon::isAddonSong(track)
-            ? m_mode.playbackAddonOffers(addon::AddonAbility::Pages) && addon::addonAlbumOf(track).has_value()
+            ? m_mode.playbackAddonOffers(needed) && addon::addonAlbumOf(track).has_value()
             : m_mode.melometaInUse() && melometaKnows(track, track.albumCatalogId);
         return hasPage ? PageSource::Provider : PageSource::Library;
     }
@@ -159,6 +162,10 @@ bool TrackActions::canOpenAlbum(const Track& track) const
 
 bool TrackActions::libraryHasPageOf(const Track& track) const
 {
+    // Neither is part of anybody's music.
+    if (addon::isEpisode(track) || addon::isStation(track)) {
+        return false;
+    }
     if (addon::isAddonSong(track)) {
         return m_mode.mode() == mode::SourceMode::Addons && track.rowId > 0;
     }

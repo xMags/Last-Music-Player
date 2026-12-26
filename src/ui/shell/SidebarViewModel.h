@@ -50,6 +50,18 @@ public:
         core::TrackActions& actions;
     };
 
+    // The main views beside Home, Browse, Library and Settings.
+    struct ShownViews {
+        // While the music source is this PC, Library lists the downloads and
+        // Offline is left out (Settings still opens it).
+        bool offline = true;
+        bool addons = false;
+        bool podcasts = false;
+        bool stations = false;
+
+        friend bool operator==(const ShownViews&, const ShownViews&) = default;
+    };
+
     // More playlists than this never reach the sidebar; Library lists them all.
     static constexpr int PlaylistLimit = 50;
     // How many of a playlist's first songs its sidebar cover is looked for in.
@@ -62,13 +74,7 @@ public:
     [[nodiscard]] SidebarPlaylistListModel* playlists() { return &m_playlists; }
     [[nodiscard]] int activeKind() const { return m_activeKind; }
 
-
-    // Whether Offline is among the main views. While the music source is
-    // this PC, Library lists the downloads and Offline is left out (Settings
-    // still opens it).
-    void setShowsOffline(bool shows);
-    // Whether Addons is among them.
-    void setShowsAddons(bool shows);
+    void setShownViews(const ShownViews& shown);
 
     Q_INVOKABLE void openView(int kind);
     Q_INVOKABLE void openPlaylist(int row);
@@ -94,8 +100,7 @@ private:
     Navigator& m_navigator;
     core::db::DatabaseReader& m_reader;
     core::TrackActions& m_actions;
-    bool m_showsOffline = true;
-    bool m_showsAddons = false;
+    ShownViews m_shownViews;
     SidebarNavListModel m_navItems;
     SidebarPlaylistListModel m_playlists;
     int m_activeKind;

@@ -47,6 +47,10 @@ set(LMP_UI_QML_FILES
     qml/cards/Shelf.qml
     qml/cards/ShelfSkeleton.qml
     qml/cards/CatalogShelf.qml
+    qml/broadcasts/BroadcastGrid.qml
+    qml/broadcasts/EpisodeCard.qml
+    qml/broadcasts/PodcastsPage.qml
+    qml/broadcasts/StationsPage.qml
     qml/world/AroundTheWorldPage.qml
     qml/world/CountryCard.qml
     qml/world/CountryPage.qml
@@ -282,6 +286,12 @@ qt_add_qml_module(lmp_ui
         icons/IconSet.h
         catalog/ArtistSectionListModel.cpp
         catalog/ArtistSectionListModel.h
+        broadcasts/PlayedBroadcasts.cpp
+        broadcasts/PlayedBroadcasts.h
+        broadcasts/PodcastsViewModel.cpp
+        broadcasts/PodcastsViewModel.h
+        broadcasts/StationsViewModel.cpp
+        broadcasts/StationsViewModel.h
         catalog/CatalogArtistViewModel.cpp
         catalog/CatalogArtistViewModel.h
         catalog/SingleSongLookup.cpp

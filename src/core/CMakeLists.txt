@@ -58,6 +58,8 @@ qt_add_library(lmp_core STATIC
     addon/AddonAnswers.cpp
     addon/AddonAnswers.h
     addon/AddonAsk.h
+    addon/AddonBroadcasts.cpp
+    addon/AddonBroadcasts.h
     addon/AddonClient.cpp
     addon/AddonClient.h
     addon/AddonContract.cpp
