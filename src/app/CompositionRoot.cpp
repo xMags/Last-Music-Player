@@ -335,6 +335,16 @@ CompositionRoot::CompositionRoot()
                      .client = m_addonClient,
                      .playedAs = [this](const core::Track& track) { return m_addonResolver.playedAs(track); },
                      .isOn = [this]() { return m_settings.boolean(core::settings::keys::SkipTalking, true); }})
+    , m_loudnessFinder({.sources = m_resolver,
+                        .downloader = m_streamDownloader,
+                        .reader = m_loudnessReader,
+                        .mayFetch =
+                            [this]() {
+                                return !m_network.metered()
+                                    && !m_settings.boolean(core::settings::keys::DataSaver, false);
+                            }})
+    , m_evenVolume(m_player, m_loudnessFinder,
+                   [this]() { return m_settings.boolean(core::settings::keys::EvenVolume, false); })
     , m_addonLyrics({.addons = m_addonList,
                      .client = m_addonClient,
                      .builtIn = [this](const core::lyrics::LyricsQuery& query) { return m_melometa.lyrics().find(query); },
@@ -1069,6 +1079,9 @@ CompositionRoot::CompositionRoot()
         if (cardSetting) {
             updatePresence();
             return;
+        }
+        if (key.isEmpty() || key == keys::EvenVolume) {
+            m_evenVolume.refresh();
         }
         if (key.isEmpty() || key == keys::DiscordPresence) {
             m_presence.setEnabled(m_settings.boolean(keys::DiscordPresence, false));

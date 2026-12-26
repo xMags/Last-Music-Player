@@ -18,6 +18,8 @@ qt_add_library(lmp_platform_windows STATIC
     WindowsExternalLinks.h
     WindowsFolderPicker.cpp
     WindowsFolderPicker.h
+    WindowsLoudnessReader.cpp
+    WindowsLoudnessReader.h
     WindowsMediaControls.cpp
     WindowsMediaControls.h
     WindowsNetworkStatus.cpp
@@ -41,7 +43,7 @@ qt_add_library(lmp_platform_windows STATIC
 
 target_link_libraries(lmp_platform_windows
     PUBLIC lmp_core Qt6::Core
-    PRIVATE comctl32 user32 shell32 ole32 dwmapi advapi32 dnsapi windowsapp)
+    PRIVATE comctl32 user32 shell32 ole32 dwmapi advapi32 dnsapi mfplat mfreadwrite mfuuid windowsapp)
 
 target_compile_definitions(lmp_platform_windows PRIVATE
     WIN32_LEAN_AND_MEAN

@@ -1,7 +1,7 @@
 import QtQuick
 import LastMusicPlayer
 
-// Playback: Autoplay, gapless playback, talking in videos, the
+// Playback: Autoplay, gapless playback, even volume, talking in videos, the
 // output device and what closing the window does.
 SettingsSection {
     title: qsTr("Playback")
@@ -21,6 +21,14 @@ SettingsSection {
         description: qsTr("Remove silence between consecutive tracks.")
         checked: App.settings.gapless
         onChangeRequested: value => App.settings.gapless = value
+    }
+
+    SettingsSwitchRow {
+        title: qsTr("Even volume")
+        iconName: "volume"
+        description: qsTr("Play loud and quiet songs at about the same level.")
+        checked: App.settings.evenVolume
+        onChangeRequested: value => App.settings.evenVolume = value
     }
 
     SettingsSwitchRow {

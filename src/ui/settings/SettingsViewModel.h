@@ -44,6 +44,8 @@ class SettingsViewModel : public QObject {
     // Kept and saved like every other choice; the audio side has no gap
     // removal yet, as in earlier versions.
     Q_PROPERTY(bool gapless READ gapless WRITE setGapless NOTIFY preferencesChanged FINAL)
+    // Loud and quiet songs at about the same level (core/playback/EvenVolume).
+    Q_PROPERTY(bool evenVolume READ evenVolume WRITE setEvenVolume NOTIFY preferencesChanged FINAL)
     // Pass over talking in videos (core/addon/SongSkipper).
     Q_PROPERTY(bool skipTalking READ skipTalking WRITE setSkipTalking NOTIFY preferencesChanged FINAL)
     // Lower-quality streams for songs that are not cached, in Account mode
@@ -95,6 +97,8 @@ public:
     void setAutoplay(bool autoplay);
     [[nodiscard]] bool gapless() const;
     void setGapless(bool gapless);
+    [[nodiscard]] bool evenVolume() const;
+    void setEvenVolume(bool enabled);
     [[nodiscard]] bool skipTalking() const;
     void setSkipTalking(bool enabled);
     [[nodiscard]] bool dataSaver() const;

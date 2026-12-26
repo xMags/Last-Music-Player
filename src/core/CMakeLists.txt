@@ -400,6 +400,8 @@ qt_add_library(lmp_core STATIC
     playback/MediaControlsBridge.h
     playback/MediaControlsThrottle.cpp
     playback/MediaControlsThrottle.h
+    playback/LoudnessMeter.cpp
+    playback/LoudnessMeter.h
     playback/PlaybackBackHistory.cpp
     playback/AudioQuality.cpp
     playback/AudioQuality.h
@@ -426,11 +428,15 @@ qt_add_library(lmp_core STATIC
     playback/AutoplayService.h
     playback/PlayerAutoplayQueue.cpp
     playback/PlayerAutoplayQueue.h
+    playback/EvenVolume.cpp
+    playback/EvenVolume.h
     playback/HttpStreamDownloader.cpp
     playback/IPlaybackSink.h
     playback/HttpStreamDownloader.h
     playback/ProviderTrackSourceResolver.cpp
     playback/ProviderTrackSourceResolver.h
+    playback/SongLoudnessFinder.cpp
+    playback/SongLoudnessFinder.h
     playback/StreamCache.cpp
     playback/StreamCache.h
     playback/PlayerController.cpp
@@ -495,6 +501,7 @@ qt_add_library(lmp_core STATIC
     ../platform/ICredentialStore.h
     ../platform/IExternalLinks.h
     ../platform/IFolderPicker.h
+    ../platform/ILoudnessReader.h
     ../platform/IWindowPlacement.h
     ../platform/IMediaControls.h
     ../platform/INetworkStatus.h
