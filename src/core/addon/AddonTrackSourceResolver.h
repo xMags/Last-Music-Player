@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/addon/AddonClient.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/playback/TrackSourceResolver.h"
 
 #include <QHash>
@@ -9,6 +10,7 @@
 #include <QString>
 
 #include <memory>
+#include <optional>
 
 namespace lmp::core {
 class PlayerController;
@@ -58,6 +60,9 @@ public:
 
     // The address of a copy to keep, from an addon that allows it.
     [[nodiscard]] QFuture<Result<QUrl>> downloadUrl(const Track& track);
+
+    // The addon's song that plays as `track`; nothing before one was found.
+    [[nodiscard]] std::optional<AddonSongIdentity> playedAs(const Track& track) const;
 
     // Finds the song and has its addon get it ready, once per song.
     void prepare(const Track& track);

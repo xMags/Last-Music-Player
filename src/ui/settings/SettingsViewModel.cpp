@@ -262,6 +262,16 @@ void SettingsViewModel::setGapless(bool gapless)
     m_settings.setBoolean(keys::Gapless, gapless);
 }
 
+bool SettingsViewModel::skipTalking() const
+{
+    return m_settings.boolean(keys::SkipTalking, true);
+}
+
+void SettingsViewModel::setSkipTalking(bool enabled)
+{
+    m_settings.setBoolean(keys::SkipTalking, enabled);
+}
+
 bool SettingsViewModel::dataSaver() const
 {
     return m_settings.boolean(keys::DataSaver, false);

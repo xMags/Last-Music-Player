@@ -12,6 +12,7 @@
 #include <functional>
 #include <optional>
 
+#include "core/addon/SongTimeline.h"
 #include "core/lyrics/LyricsService.h"
 
 namespace lmp::core {
@@ -26,7 +27,8 @@ namespace lmp::ui {
 // lines follow playback with a 400 ms lead, so a line lights as it starts;
 // clicking one seeks there. Lines timed for a version of another length than
 // the one playing are shown without their times while the right version is
-// asked for. A failed request is remembered for the song
+// asked for. In a video with talking around the song, the lines keep to the
+// song. A failed request is remembered for the song
 // until Retry; another song asks afresh.
 //
 // Lives on the GUI thread; answers for a song no longer playing are dropped.
@@ -75,6 +77,8 @@ public:
     Q_INVOKABLE void retry();
     // Asks again for the playing song: the account or key changed.
     void reload();
+    // Which parts of the playing recording are the song.
+    void setTimeline(const core::addon::SongTimeline& timeline);
 
 signals:
     void changed();
@@ -89,6 +93,9 @@ private:
     void showTimedLyrics();
     void onDurationChanged();
     [[nodiscard]] bool timesFit() const;
+    // The lines are timed for the song alone, not for the whole recording.
+    [[nodiscard]] bool countsSongTime() const;
+    [[nodiscard]] qint64 songLengthMs() const;
     void askForLength(qint64 lengthMs);
     // Nothing can be asked for: "unavailable", or "missing" in a source that
     // never asks online.
@@ -108,6 +115,7 @@ private:
     QString m_songTitle;
     QString m_state = QStringLiteral("idle");
     core::lyrics::LyricsResult m_result;
+    core::addon::SongTimeline m_timeline;
     int m_activeLine = -1;
     // The playing length last asked for; 0 when none was.
     qint64 m_askedLengthMs = 0;

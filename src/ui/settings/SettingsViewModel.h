@@ -44,6 +44,8 @@ class SettingsViewModel : public QObject {
     // Kept and saved like every other choice; the audio side has no gap
     // removal yet, as in earlier versions.
     Q_PROPERTY(bool gapless READ gapless WRITE setGapless NOTIFY preferencesChanged FINAL)
+    // Pass over talking in videos (core/addon/SongSkipper).
+    Q_PROPERTY(bool skipTalking READ skipTalking WRITE setSkipTalking NOTIFY preferencesChanged FINAL)
     // Lower-quality streams for songs that are not cached, in Account mode
     // (the DataSaver setting, synced with the account).
     Q_PROPERTY(bool dataSaver READ dataSaver WRITE setDataSaver NOTIFY preferencesChanged FINAL)
@@ -93,6 +95,8 @@ public:
     void setAutoplay(bool autoplay);
     [[nodiscard]] bool gapless() const;
     void setGapless(bool gapless);
+    [[nodiscard]] bool skipTalking() const;
+    void setSkipTalking(bool enabled);
     [[nodiscard]] bool dataSaver() const;
     void setDataSaver(bool enabled);
     [[nodiscard]] bool discordPresence() const;
