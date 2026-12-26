@@ -18,10 +18,10 @@ QtObject {
     // The same card switched off or paused.
     readonly property color melometaQuiet: Theme.dark ? "#3A3F41" : "#666C6F"
     readonly property color melometaInk: Theme.highContrast ? Theme.fg : "#FFFFFF"
-    readonly property color globeStart: "#2FD0E6"
-    readonly property color globeEnd: "#0086A8"
-    readonly property color globeQuietStart: "#A3A9AB"
-    readonly property color globeQuietEnd: "#7B8184"
+    readonly property color logoStart: "#7C8CFF"
+    readonly property color logoEnd: "#4326C9"
+    readonly property color logoQuietStart: "#A3A9AB"
+    readonly property color logoQuietEnd: "#7B8184"
 
     readonly property int cardRadius: 18
 }
