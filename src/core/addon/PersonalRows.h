@@ -72,6 +72,8 @@ public:
     void clear();
 
     [[nodiscard]] QList<AddonHomeRow> rows() const;
+    // The same with those that are still to come in their places.
+    [[nodiscard]] QList<AddonHomeRow> rowsAndPlaces() const;
     [[nodiscard]] std::optional<AddonHomeRow> row(const QString& key) const;
     [[nodiscard]] QList<HomeMix> mixes() const;
 
@@ -97,11 +99,17 @@ private:
     void showSimilarSongs(const Track& song, const QList<Track>& songs);
     void addArtistMix(const QString& artist, const QList<Track>& songs);
     void mixDiscoveries();
-    [[nodiscard]] bool isAsked(Step::Kind kind) const;
+    // Whether a question of the kind waits its turn.
+    [[nodiscard]] bool isPlanned(Step::Kind kind) const;
+    // The same, or it is out.
+    [[nodiscard]] bool isToCome(Step::Kind kind) const;
+    // The song whose similar songs are still being looked for.
+    [[nodiscard]] std::optional<Track> songAskedAbout() const;
 
     Dependencies m_deps;
     QList<Step> m_steps;
-    bool m_isAsking = false;
+    // The question that is out.
+    std::optional<Step> m_asked;
     // An answer to a question from before clear() is dropped.
     std::uint64_t m_request = 0;
 

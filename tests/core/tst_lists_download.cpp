@@ -219,7 +219,10 @@ void ListsDownloadTest::anEmptyPcGetsEveryList()
 {
     QSignalSpy homeLists(m_download.get(), &ListsDownload::homeListsChanged);
     QSignalSpy songList(m_download.get(), &ListsDownload::songListChanged);
+    QSignalSpy bringing(m_download.get(), &ListsDownload::bringingHomeListsChanged);
+    QVERIFY(!m_download->isBringingHomeLists());
     m_download->update();
+    QVERIFY(m_download->isBringingHomeLists());
     answerIndex();
     // Only the country Home shows, and the song list after these.
     QCOMPARE(m_network->requests.size(), 3);
@@ -239,6 +242,9 @@ void ListsDownloadTest::anEmptyPcGetsEveryList()
     QCOMPARE(homeLists.count(), 0);
     QVERIFY(m_network->answer(m_indiaPath, FakeHttpTransport::ok(m_india)));
     QTRY_COMPARE(homeLists.count(), 1);
+    // The song list does not count.
+    QVERIFY(!m_download->isBringingHomeLists());
+    QCOMPARE(bringing.count(), 2);
 
     QCOMPARE(m_network->requestCount(m_songsPath), 1);
     QVERIFY(m_network->answer(m_songsPath, FakeHttpTransport::ok(m_songs)));
@@ -399,6 +405,7 @@ void ListsDownloadTest::failuresMakeItWaitLonger()
         QTRY_COMPARE(m_network->waitingCount(kIndex), 1);
         QCOMPARE(m_network->requestCount(kIndex), asked);
         QVERIFY(m_network->answer(kIndex, FakeHttpTransport::failed(FailureKind::Network)));
+        QTRY_VERIFY(!m_download->isBringingHomeLists());
         // Other changes don't make it ask sooner.
         m_download->update();
         m_clock->advance(wait - 1);

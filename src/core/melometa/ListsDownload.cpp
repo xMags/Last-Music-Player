@@ -109,6 +109,7 @@ void ListsDownload::stop()
     m_hasIndex = false;
     m_homeListsNew = false;
     finishWaiting();
+    followHomeLists();
 }
 
 void ListsDownload::checkInstalled()
@@ -119,6 +120,7 @@ void ListsDownload::checkInstalled()
         return;
     }
     m_asking = true;
+    followHomeLists();
     whenDone(QtConcurrent::run(&m_worker, [this, reading]() { return m_files.check(); }),
              [this](const QHash<QString, QByteArray>& checksums) {
                  m_installed = checksums;
@@ -140,6 +142,7 @@ void ListsDownload::onIndex(const Answer& answer)
         qCWarning(melometaLog) << "The lists index could not be used:" << index.failure().detail;
         retryLater();
         finishWaiting();
+        followHomeLists();
         return;
     }
 
@@ -150,6 +153,7 @@ void ListsDownload::onIndex(const Answer& answer)
     fetchMissing();
     forgetFailuresWhenDone();
     finishWaiting();
+    followHomeLists();
 }
 
 void ListsDownload::fetchMissing()
@@ -223,6 +227,7 @@ void ListsDownload::onInstalled(const Wanted& wanted, const Result<void>& instal
     forgetFailuresWhenDone();
     announce(wanted.path);
     finishWaiting();
+    followHomeLists();
 }
 
 void ListsDownload::onFileFailed(const Wanted& wanted, const Failure& failure)
@@ -237,6 +242,7 @@ void ListsDownload::onFileFailed(const Wanted& wanted, const Failure& failure)
     fetchMissing();
     announceHomeLists();
     finishWaiting();
+    followHomeLists();
 }
 
 void ListsDownload::cancelSongList()
@@ -285,13 +291,29 @@ void ListsDownload::announce(const QString& path)
 void ListsDownload::announceHomeLists()
 {
     // Together, so that Home changes once.
-    const QList<QString> underway = m_active.keys();
-    const bool moreToCome =
-        std::any_of(underway.cbegin(), underway.cend(), [this](const QString& path) { return isHomeList(path); });
-    if (m_homeListsNew && !moreToCome) {
+    if (m_homeListsNew && !isHomeListUnderway()) {
         m_homeListsNew = false;
         emit homeListsChanged();
     }
+}
+
+bool ListsDownload::isBringingHomeLists() const
+{
+    return m_asking || isHomeListUnderway();
+}
+
+void ListsDownload::followHomeLists()
+{
+    if (isBringingHomeLists() != m_toldOfHomeLists) {
+        m_toldOfHomeLists = !m_toldOfHomeLists;
+        emit bringingHomeListsChanged();
+    }
+}
+
+bool ListsDownload::isHomeListUnderway() const
+{
+    return std::any_of(m_active.keyBegin(), m_active.keyEnd(),
+                       [this](const QString& path) { return isHomeList(path); });
 }
 
 void ListsDownload::finishWaiting()

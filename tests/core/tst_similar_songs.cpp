@@ -127,7 +127,9 @@ void SimilarSongsTest::movesOnWhenAnArtistHasFewAlikes()
     m_similar->find({QStringLiteral("Unlisted"), QStringLiteral("Asha Rao"), kFan});
     answerWhenAsked(FakeHttpTransport::ok("[]"));
     answerWhenAsked(FakeHttpTransport::ok(bands(5)));
+    QVERIFY(m_similar->isLooking());
     QTRY_COMPARE(m_similar->shelf().title, QStringLiteral("Because you like Mira Sol"));
+    QVERIFY(!m_similar->isLooking());
 }
 
 void SimilarSongsTest::staysEmptyWithoutFavourites()
@@ -141,8 +143,9 @@ void SimilarSongsTest::staysEmptyWithoutFavourites()
 void SimilarSongsTest::asksAgainAfterAFailure()
 {
     m_similar->find({kFan});
+    QVERIFY(m_similar->isLooking());
     answerWhenAsked(FakeHttpTransport::failed(FailureKind::Network));
-    QTest::qWait(20);
+    QTRY_VERIFY(!m_similar->isLooking());
     QVERIFY(m_similar->shelf().items.isEmpty());
 
     m_similar->find({kFan});

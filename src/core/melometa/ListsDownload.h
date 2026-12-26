@@ -87,11 +87,17 @@ public:
     // had now; at once when there is nothing to bring.
     [[nodiscard]] QFuture<void> fetchCountry(const QString& code);
 
+    // Whether what Home shows may be replaced soon: the index is being asked
+    // for, or one of Home's lists is on its way.
+    [[nodiscard]] bool isBringingHomeLists() const;
+
     // Stops and deletes every list on this PC; update() starts over. False
     // when a file could not be deleted.
     [[nodiscard]] bool removeAll();
 
 signals:
+    // isBringingHomeLists() is another.
+    void bringingHomeListsChanged();
     // What Home shows was replaced, all of it that is new.
     void homeListsChanged();
     // The lists of a country the user opened were replaced.
@@ -127,10 +133,13 @@ private:
     void forgetFailuresWhenDone();
     void announce(const QString& path);
     void announceHomeLists();
+    // Tells of isBringingHomeLists() when it became another.
+    void followHomeLists();
     void finishWaiting();
 
     [[nodiscard]] QString countryPath(const QString& code) const;
     [[nodiscard]] bool isHomeList(const QString& path) const;
+    [[nodiscard]] bool isHomeListUnderway() const;
     [[nodiscard]] QFuture<Answer> send(const QString& path, qint64 maxBytes, std::chrono::milliseconds timeout);
 
     // Calls `then` with the future's value unless this was stopped meanwhile.
@@ -159,6 +168,8 @@ private:
     bool m_asking = false;
     bool m_hasIndex = false;
     bool m_homeListsNew = false;
+    // isBringingHomeLists() as last told.
+    bool m_toldOfHomeLists = false;
     // Last, so that its work is over before the rest goes.
     QThreadPool m_worker;
 };

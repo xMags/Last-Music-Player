@@ -75,6 +75,7 @@ void SimilarSongs::find(const QStringList& artists)
     ++m_request;
     m_artists = artists;
     m_asking = -1;
+    m_isLooking = true;
     askAboutNext();
 }
 
@@ -91,6 +92,7 @@ void SimilarSongs::lookAgain()
     m_answer.cancel();
     ++m_request;
     m_artists.clear();
+    m_isLooking = false;
 }
 
 void SimilarSongs::askAboutNext()
@@ -125,6 +127,8 @@ void SimilarSongs::askWhoIsLike(const QString& artistId)
         if (!answer) {
             // Asked again at the next find().
             m_artists.clear();
+            m_isLooking = false;
+            emit changed();
             return;
         }
         const Result<QList<catalog::CatalogItem>> similar = parseSimilarArtists(answer.value().body, MostSongs);
@@ -160,8 +164,9 @@ void SimilarSongs::findSongs(const QList<catalog::CatalogItem>& artists)
 void SimilarSongs::show(catalog::Shelf shelf)
 {
     const bool wasEmpty = m_shelf.items.isEmpty();
+    const bool wasLooking = std::exchange(m_isLooking, false);
     m_shelf = std::move(shelf);
-    if (!wasEmpty || !m_shelf.items.isEmpty()) {
+    if (wasLooking || !wasEmpty || !m_shelf.items.isEmpty()) {
         emit changed();
     }
 }

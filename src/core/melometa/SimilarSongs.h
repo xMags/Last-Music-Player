@@ -49,8 +49,10 @@ public:
 
     // Empty while there are none.
     [[nodiscard]] const catalog::Shelf& shelf() const { return m_shelf; }
+    [[nodiscard]] bool isLooking() const { return m_isLooking; }
 
 signals:
+    // Other songs, or the search for them is over.
     void changed();
 
 private:
@@ -63,6 +65,7 @@ private:
     MelometaClient& m_client;
     QStringList m_artists;
     qsizetype m_asking = -1;
+    bool m_isLooking = false;
     // Answers to an earlier find() are dropped.
     std::uint64_t m_request = 0;
     MelometaClient::Answer m_answer;

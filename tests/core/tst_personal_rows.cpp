@@ -84,6 +84,7 @@ private slots:
     void mixesMusicOfAFavouriteArtist();
     void findsNewSongsOnly();
     void showsWhatFavouritesBroughtOutLately();
+    void whatIsLookedForHasItsPlace();
     void asksOneQuestionAfterAnother();
     void asksOncePerDay();
     void asksOnlyWhatTheAddonOffers();
@@ -181,6 +182,37 @@ void PersonalRowsTest::showsWhatFavouritesBroughtOutLately()
     transport().script(kArtist, artistPage({album("Old", 2019), album("Last year", 2025), album("New", 2026)}));
     m_rows->load({.lastPlayed = {}, .artists = {QStringLiteral("One")}, .songs = {}});
     QTRY_VERIFY(!m_rows->rows().isEmpty() && m_rows->rows().first().shelf.items.size() == 2);
+}
+
+void PersonalRowsTest::whatIsLookedForHasItsPlace()
+{
+    QVERIFY(!m_addons->add(kHost, AddonAbility::Radio | AddonAbility::Pages | AddonAbility::Search).isEmpty());
+    const auto places = [this] {
+        QStringList titles;
+        for (const lmp::core::addon::AddonHomeRow& row : m_rows->rowsAndPlaces()) {
+            titles.append(row.title + (row.isToCome ? QStringLiteral(" ...") : QString()));
+        }
+        return titles;
+    };
+    QSignalSpy changed(m_rows.get(), &PersonalRows::changed);
+    m_rows->load({.lastPlayed = song(QStringLiteral("Blue Sky")), .artists = {QStringLiteral("One")}, .songs = {}});
+    QCOMPARE(places(), (QStringList{QStringLiteral("More like Blue Sky ..."), QStringLiteral("New from artists you love ...")}));
+    QVERIFY(m_rows->rows().isEmpty());
+
+    QVERIFY(transport().answer(kRadio, songs({"Next"})));
+    QTRY_COMPARE(places(), (QStringList{QStringLiteral("More like Blue Sky"), QStringLiteral("New from artists you love ...")}));
+
+    // Nothing new from anybody: the place goes, and Home hears of it.
+    transport().script(kSearch, theArtist());
+    transport().script(kArtist, artistPage({album("Old", 2019)}));
+    transport().script(kRadio, songs({}));
+    changed.clear();
+    while (transport().waitingCount(kSearch) > 0) {
+        QVERIFY(transport().answer(kSearch, theArtist()));
+        QCoreApplication::processEvents();
+    }
+    QTRY_COMPARE(places(), QStringList{QStringLiteral("More like Blue Sky")});
+    QVERIFY(!changed.isEmpty());
 }
 
 void PersonalRowsTest::asksOneQuestionAfterAnother()
