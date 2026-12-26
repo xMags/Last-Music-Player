@@ -9,6 +9,10 @@ Column {
 
     required property string title
     required property TrackListModel songs
+    // The songs are still being asked for: placeholder rows hold their places.
+    property bool pending: false
+    // As many as Home and a country's page show.
+    readonly property int pendingRows: 5
 
     signal allRequested()
     signal songClicked(int index)
@@ -20,12 +24,19 @@ Column {
     SectionHeader {
         width: parent.width
         title: root.title
-        linkText: qsTr("See all ›")
+        linkText: root.pending ? "" : qsTr("See all ›")
         onLinkClicked: root.allRequested()
+    }
+
+    SkeletonRows {
+        width: parent.width
+        visible: root.pending
+        rows: root.pendingRows
     }
 
     Rectangle {
         width: parent.width
+        visible: !root.pending
         height: rows.implicitHeight
         radius: 12
         color: Theme.surface

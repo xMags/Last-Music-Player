@@ -29,9 +29,16 @@ Column {
 
     CompactEmptyState {
         width: page.inner
-        visible: page.categories.count === 0
+        visible: page.categories.count === 0 && !App.home.worldLoading
         compact: false
         text: qsTr("This list is not available right now.")
+    }
+
+    TileSkeletons {
+        width: page.inner
+        visible: page.categories.count === 0 && App.home.worldLoading
+        columns: grid.columns
+        rowCount: 4
     }
 
     TileGrid {

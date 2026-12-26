@@ -13,6 +13,7 @@
 
 #include "core/model/Track.h"
 #include "ui/catalog/CatalogCardModel.h"
+#include "ui/catalog/CatalogRoutes.h"
 #include "ui/catalog/SingleSongLookup.h"
 #include "ui/home/CountryCardModel.h"
 #include "ui/home/HomeCatalogFeed.h"
@@ -109,6 +110,8 @@ class HomeViewModel : public QObject {
     // The menu of a mix card or a shortcut tile (Home's own items).
     Q_PROPERTY(lmp::ui::MenuItemListModel* cardMenu READ cardMenu CONSTANT FINAL)
     Q_PROPERTY(bool empty READ empty NOTIFY contentChanged FINAL)
+    // The world's lists are still being asked for, and there are none yet.
+    Q_PROPERTY(bool worldLoading READ worldLoading NOTIFY contentChanged FINAL)
     // The catalogue tiers (Account mode): loading, a failure with nothing
     // shown, the skeleton while nothing is shown, an older copy shown after a
     // failed refresh, and the region's name.
@@ -141,6 +144,8 @@ public:
         core::melometa::DailyListsSource* dailyLists = nullptr;
         core::melometa::HomeCountry* homeCountry = nullptr;
         core::melometa::SimilarSongs* similarSongs = nullptr;
+        // Whether the lists are being downloaded; without it they never are.
+        std::function<bool()> listsToCome = {};
         // The rows of the user's playback addons, shown in Addons mode.
         core::addon::AddonHomeRows* addonRows = nullptr;
         // What those addons know for the listener's own songs and artists.
@@ -186,14 +191,20 @@ public:
     [[nodiscard]] HomeSectionListModel* sections() { return &m_sections; }
     [[nodiscard]] MenuItemListModel* cardMenu() { return &m_cardMenu; }
     [[nodiscard]] bool empty() const;
+    [[nodiscard]] bool worldLoading() const;
     [[nodiscard]] bool catalogLoading() const;
     [[nodiscard]] QString catalogError() const;
     [[nodiscard]] bool catalogSkeleton() const;
     [[nodiscard]] bool catalogCached() const;
     [[nodiscard]] QString regionName() const;
 
-    // Reads every section again (the page opens, the library changed).
+    // The page opens: everything is read again and stands in its usual order.
+    Q_INVOKABLE void open();
+    // Reads every section again (the library changed). What the page shows
+    // already keeps its place; what is new follows it.
     Q_INVOKABLE void refresh();
+    // The download of the first lists started or ended.
+    void followListsDownload();
     // The part of the day, from the clock (the page checks it now and then).
     Q_INVOKABLE void refreshGreeting();
 
@@ -253,6 +264,8 @@ private:
     void readMixes();
     void readQuickTiles();
     void readSections();
+    // The addons' rows and the world's lists.
+    [[nodiscard]] QList<HomeSectionListModel::Section> onlineSections();
     // The play history: the hero song, Listen Again and Most Played.
     void loadHistory();
     // A play reached the history (here or, synced, on another device): the
@@ -263,6 +276,10 @@ private:
     [[nodiscard]] bool worldHome() const;
     [[nodiscard]] bool addonHome() const;
     [[nodiscard]] core::addon::ListenerTaste readTaste();
+    // A mood's, a genre's or a decade's page.
+    void openTile(const CollectionCardModel::Card& tile);
+    // What the page of all of a shelf can show before its list has come.
+    [[nodiscard]] catalog_routes::ShelfLook lookOf(const QString& shelf);
     void loadFromAddons();
     // Home shows other songs of the addons than before.
     void showAddonSongs();
@@ -312,6 +329,9 @@ private:
     HomeSectionListModel m_sections;
     MenuItemListModel m_cardMenu;
     bool m_empty = false;
+    // The online sections and the mixes as they stand on the page, by key.
+    QStringList m_onlineOrder;
+    QStringList m_mixOrder;
     // What cardMenu acts on: a mix id, or a tile's collection.
     QString m_menuKind;
     QString m_menuKey;

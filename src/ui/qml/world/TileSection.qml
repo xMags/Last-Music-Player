@@ -12,6 +12,12 @@ Column {
     property alias model: grid.model
     property alias delegate: grid.delegate
     property alias rowLimit: grid.rowLimit
+    // The tiles are still being asked for: `skeleton` holds their places.
+    property bool pending: false
+    property Component skeleton: TileSkeletons {
+        columns: root.columns
+        rowCount: Math.max(1, root.rowLimit)
+    }
 
     readonly property alias columns: grid.columns
     readonly property alias tileWidth: grid.tileWidth
@@ -32,9 +38,17 @@ Column {
         onLinkClicked: root.linkClicked()
     }
 
+    Loader {
+        width: parent.width
+        active: root.pending
+        visible: active
+        sourceComponent: root.skeleton
+    }
+
     TileGrid {
         id: grid
 
         width: parent.width
+        visible: !root.pending
     }
 }

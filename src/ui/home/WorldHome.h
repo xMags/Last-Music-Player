@@ -15,6 +15,7 @@
 #include <QStringList>
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 
 namespace lmp::core {
@@ -54,6 +55,8 @@ public:
         core::melometa::SimilarSongs& similarSongs;
         // Knows which songs are liked.
         core::TrackActions& actions;
+        // Whether the first lists of this PC are being downloaded.
+        std::function<bool()> listsToCome = {};
     };
 
     // Everything in `parts` outlives this object.
@@ -68,8 +71,13 @@ public:
     // Forgets everything (another music source).
     void reset();
 
-    // The sections that have something to show, in Home's order.
+    // The sections that have something to show, in Home's order; while there
+    // is nothing yet but lists are to come, the places of those they fill.
     [[nodiscard]] QList<HomeSectionListModel::Section> sections() const;
+    // The lists are being read, and there is nothing yet.
+    [[nodiscard]] bool isReading() const { return m_isReading && isEmpty(); }
+    // The same, or they are still being downloaded.
+    [[nodiscard]] bool isLoading() const;
     // The cards of a "catalog" section; null for another key.
     [[nodiscard]] CatalogCardModel* cards(const QString& key);
     [[nodiscard]] TrackListModel* topSongs() { return &m_topSongs; }
@@ -86,14 +94,21 @@ private:
     void readLists();
     void show(const core::melometa::DailyLists& lists);
     void showSimilarSongs();
+    // No list has anything; songs like the listener's own do not count.
+    [[nodiscard]] bool isEmpty() const;
+    // The lists name it themselves, once they are here.
+    [[nodiscard]] QString topSongsTitle() const;
 
     core::melometa::DailyListsSource& m_lists;
     core::melometa::HomeCountry& m_wantedCountry;
     core::melometa::SimilarSongs& m_similarSongs;
     core::TrackActions& m_actions;
+    const std::function<bool()> m_listsToCome;
     std::uint64_t m_request = 0;
+    bool m_isReading = false;
     // Between load() and reset(): Home is the addons'.
     bool m_active = false;
+    // Named before the lists are here, for the places they will take.
     QString m_newReleasesTitle;
     QString m_popularArtistsTitle;
     QString m_topSongsTitle;

@@ -27,7 +27,7 @@ Item {
 
     Component.onCompleted: {
         App.home.refreshGreeting()
-        App.home.refresh()
+        App.home.open()
     }
     Component.onDestruction: App.home.leave()
 

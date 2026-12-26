@@ -39,6 +39,13 @@ Column {
         text: App.world.error
     }
 
+    CountryCardSkeletons {
+        width: page.inner
+        visible: App.world.loading
+        columns: page.columns
+        spacing: page.spacingBetween
+    }
+
     Grid {
         width: page.inner
         columns: page.columns

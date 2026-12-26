@@ -3,10 +3,12 @@
 #include "core/async/Result.h"
 #include "core/melometa/DailyLists.h"
 #include "ui/catalog/CatalogCardModel.h"
+#include "ui/catalog/CatalogRoutes.h"
 #include "ui/home/CountryCardModel.h"
 #include "ui/tracks/TrackListModel.h"
 
 #include <QFuture>
+#include <QHash>
 #include <QObject>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
@@ -42,6 +44,8 @@ class WorldPagesViewModel final : public QObject {
     Q_PROPERTY(lmp::ui::TrackListModel* topSongs READ topSongs CONSTANT FINAL)
     // Empty for a country without any.
     Q_PROPERTY(lmp::ui::CatalogCardModel* newReleases READ newReleases CONSTANT FINAL)
+    // The open page's lists are still on their way and it has nothing yet.
+    Q_PROPERTY(bool loading READ loading NOTIFY changed FINAL)
     // Why the page has nothing to show; empty otherwise.
     Q_PROPERTY(QString error READ error NOTIFY changed FINAL)
 
@@ -68,6 +72,7 @@ public:
     [[nodiscard]] CatalogCardModel* popularArtists() { return &m_popularArtists; }
     [[nodiscard]] TrackListModel* topSongs() { return &m_topSongs; }
     [[nodiscard]] CatalogCardModel* newReleases() { return &m_newReleases; }
+    [[nodiscard]] bool loading() const { return m_loading; }
     [[nodiscard]] QString error() const { return m_error; }
 
     // The lists were replaced: the open page reads them again.
@@ -100,7 +105,8 @@ private:
     void showCountries(const core::melometa::DailyLists& lists);
     // An empty one clears the page.
     void showCountry(const core::melometa::DailyLists& lists);
-    void setError(const QString& error);
+    // The page shows what it has, or why it has nothing.
+    void finishLoading(const QString& error = {});
     void followPlayer();
     void seeAll(const QString& shelf);
 
@@ -113,7 +119,10 @@ private:
     // Answers for a page since left are dropped.
     std::uint64_t m_request = 0;
     QString m_code;
+    bool m_loading = false;
     QString m_error;
+    // How the open country's lists look in full, by their ids.
+    QHash<QString, catalog_routes::ShelfLook> m_looks;
     CountryCardModel m_countries;
     CatalogCardModel m_popularArtists;
     TrackListModel m_topSongs;

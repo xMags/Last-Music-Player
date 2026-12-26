@@ -22,7 +22,7 @@ class HomeSectionListModel : public KeyedListModel {
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
 
 public:
-    enum Role { KeyRole = Qt::UserRole + 1, TitleRole, TierRole, CapabilityRole, KindRole, LinkRole };
+    enum Role { KeyRole = Qt::UserRole + 1, TitleRole, TierRole, CapabilityRole, KindRole, LinkRole, PendingRole };
     Q_ENUM(Role)
 
     struct Section {
@@ -42,6 +42,8 @@ public:
         QString kind;
         // The section offers "See all".
         bool link = false;
+        // What it holds is still being asked for: placeholders keep its place.
+        bool pending = false;
         friend bool operator==(const Section&, const Section&) = default;
     };
 
@@ -54,6 +56,8 @@ public:
 
     // Replaces the list only when it changed, so QML keeps its sections.
     void setSections(QList<Section> sections);
+    // Empty for a section that is not there.
+    [[nodiscard]] QString titleOf(const QString& key) const;
 
 signals:
     void countChanged();

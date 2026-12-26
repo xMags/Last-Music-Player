@@ -56,6 +56,9 @@ void WorldPagesViewModel::followNavigator()
 
 void WorldPagesViewModel::readCountries()
 {
+    m_loading = m_countries.count() == 0;
+    m_error.clear();
+    emit changed();
     m_lists.load(QString()).then(this, [this, request = m_request](const Lists& lists) {
         if (request != m_request) {
             return;
@@ -63,7 +66,7 @@ void WorldPagesViewModel::readCountries()
         if (lists) {
             showCountries(lists.value());
         }
-        setError(lists ? QString() : tr("The countries are not available right now."));
+        finishLoading(lists ? QString() : tr("The countries are not available right now."));
     });
 }
 
@@ -90,8 +93,10 @@ void WorldPagesViewModel::readCountry(const QString& code)
     if (code != m_code) {
         m_code = code;
         showCountry({});
-        setError({});
     }
+    m_loading = m_popularArtists.count() == 0 && m_topSongs.count() == 0;
+    m_error.clear();
+    emit changed();
     const QString wanted = code == HomeCountry::Worldwide ? QString() : code;
     QFuture<void> fetched = m_fetchCountry ? m_fetchCountry(wanted) : QtFuture::makeReadyVoidFuture();
     if (fetched.isFinished()) {
@@ -119,7 +124,7 @@ void WorldPagesViewModel::showStoredCountry(const QString& country, Missing miss
             showCountry(lists.value());
         }
         if (found || missing == Missing::IsAnError) {
-            setError(found ? QString() : tr("This country's music is not available right now."));
+            finishLoading(found ? QString() : tr("This country's music is not available right now."));
         }
     });
 }
@@ -129,11 +134,16 @@ void WorldPagesViewModel::showCountry(const DailyLists& lists)
     m_popularArtists.setItems(lists.popularArtists.items.mid(0, CardLimit));
     m_topSongs.setTracks(m_actions.withLikes(songsOf(lists.topSongs, TopSongLimit)));
     m_newReleases.setItems(lists.newReleases.items.mid(0, CardLimit));
+    m_looks.clear();
+    for (const core::catalog::Shelf& shelf : {lists.popularArtists, lists.topSongs, lists.newReleases}) {
+        m_looks.insert(shelf.id, {.title = shelf.title, .type = shelf.type});
+    }
     followPlayer();
 }
 
-void WorldPagesViewModel::setError(const QString& error)
+void WorldPagesViewModel::finishLoading(const QString& error)
 {
+    m_loading = false;
     m_error = error;
     emit changed();
 }
@@ -201,7 +211,7 @@ void WorldPagesViewModel::seeAllReleases()
 
 void WorldPagesViewModel::seeAll(const QString& shelf)
 {
-    m_navigator.push(catalog_routes::routeForCountryShelf(shelf, m_code));
+    m_navigator.push(catalog_routes::routeForCountryShelf(shelf, m_code, m_looks.value(shelf)));
 }
 
 } // namespace lmp::ui

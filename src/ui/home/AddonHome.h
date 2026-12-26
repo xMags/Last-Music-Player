@@ -41,7 +41,7 @@ public:
     // The rows are others now; changed() follows.
     void readRows();
 
-    // The rows as sections, in Home's order.
+    // The rows as sections, in Home's order; those still to come as places.
     [[nodiscard]] QList<HomeSectionListModel::Section> sections() const;
     // The songs of a row; null for another key and for a row of cards.
     [[nodiscard]] TrackListModel* songs(const QString& key) const { return m_shelves.value(key).songs; }

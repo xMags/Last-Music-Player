@@ -16,6 +16,8 @@ Column {
     required property string tier
     required property string kind
     required property bool link
+    // Its content is still being asked for (HomeSectionListModel::Section).
+    required property bool pending
     // The page: menus open in its coordinates.
     required property Item page
     required property StagedBuild stage
@@ -27,12 +29,17 @@ Column {
         : key === "mostPlayed" ? App.home.mostPlayed
         : key === "liked" ? App.home.liked
         : key === "recentlyAdded" ? App.home.recentlyAdded
+        : section.pending ? null
         : App.home.addonSongs(key)
+    readonly property CatalogCardModel cardModel:
+        section.kind === "catalog" && !section.pending ? App.home.catalogShelf(section.key) : null
 
     // Rows of moods and of genres, and how many decades; the rest are behind
     // "See all".
     readonly property int categoryRows: 2
     readonly property int decadeCount: 4
+    // As many as Home has at most (WorldHome::CountryLimit).
+    readonly property int countryCount: 8
 
     // This section's turn in the staged build (0 until it has one).
     property int ticket: 0
@@ -164,13 +171,17 @@ Column {
                 width: section.width
                 title: section.title
                 linkText: section.link ? qsTr("See all ›") : ""
-                cards: App.home.catalogShelf(section.key)
+                cards: section.cardModel
                 cardsBuilt: section.cardsBuilt
+                pending: section.pending
+                titlePending: section.pending && section.title === ""
+                skeletonRound: section.pending ? section.key === "popular-artists"
+                                               : section.cardModel?.leadsWithRound ?? false
                 onLinkClicked: App.home.seeAll(section.key)
                 onCardClicked: index => App.home.playCatalogCard(section.key, index)
                 // The card's menu (openCatalogItemMenu); a song's is the song menu.
                 onCardMenuRequested: (index, card, at, fromKeyboard) => {
-                    if (!App.catalogItemMenu.prepare(App.home.catalogShelf(section.key), index))
+                    if (!App.catalogItemMenu.prepare(section.cardModel, index))
                         return
                     const place = card.mapToItem(section.page, at.x, at.y)
                     section.itemMenu.openAt(place.x, place.y)
@@ -190,6 +201,7 @@ Column {
             bottomPadding: 32
             title: section.title
             songs: App.home.worldSongs
+            pending: section.pending
             onAllRequested: App.home.seeAll(section.key)
             onSongClicked: index => App.home.playSong(section.key, index)
             onLikeRequested: index => App.home.likeSong(section.key, index)
@@ -209,8 +221,14 @@ Column {
             width: section.width
             bottomPadding: 32
             title: section.title
-            linkText: qsTr("See all ›")
+            linkText: section.link ? qsTr("See all ›") : ""
             model: App.home.worldCountries
+            pending: section.pending
+            skeleton: CountryCardSkeletons {
+                columns: countries.columns
+                spacing: 12
+                rowCount: section.countryCount / countries.columns
+            }
             onLinkClicked: App.home.seeAll(section.key)
 
             delegate: CountryCard {
@@ -236,6 +254,7 @@ Column {
             linkText: moods.hasMore ? qsTr("See all ›") : ""
             rowLimit: section.categoryRows
             model: App.home.worldMoods
+            pending: section.pending
             onLinkClicked: App.home.seeAll(section.key)
 
             delegate: CategoryTile {
@@ -262,6 +281,7 @@ Column {
             linkText: genres.hasMore ? qsTr("See all ›") : ""
             rowLimit: section.categoryRows
             model: App.home.worldGenres
+            pending: section.pending
             onLinkClicked: App.home.seeAll(section.key)
 
             delegate: CategoryTile {
@@ -288,6 +308,7 @@ Column {
             linkText: decades.hasMore ? qsTr("See all ›") : ""
             rowLimit: section.decadeCount / decades.columns
             model: App.home.worldDecades
+            pending: section.pending
             onLinkClicked: App.home.seeAll(section.key)
 
             delegate: DecadeTile {
@@ -344,9 +365,10 @@ Column {
             Shelf {
                 width: section.width
                 title: section.title
-                linkText: qsTr("See all ›")
+                linkText: section.link ? qsTr("See all ›") : ""
                 model: section.shelfModel
                 cardsBuilt: section.cardsBuilt
+                pending: section.pending
                 cardWidth: 184
                 // Listen Again's cards carry when each song was played.
                 cardHeight: cardWidth + 12 + 22 + 18 + (section.key === "listenAgain" ? 2 + 16 : 0)

@@ -1,5 +1,6 @@
 #include "ui/home/HomeListModels.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace lmp::ui {
@@ -33,6 +34,8 @@ QVariant HomeSectionListModel::data(const QModelIndex& index, int role) const
         return section.kind;
     case LinkRole:
         return section.link;
+    case PendingRole:
+        return section.pending;
     default:
         return {};
     }
@@ -45,7 +48,8 @@ QHash<int, QByteArray> HomeSectionListModel::roleNames() const
             {TierRole, "tier"},
             {CapabilityRole, "capability"},
             {KindRole, "kind"},
-            {LinkRole, "link"}};
+            {LinkRole, "link"},
+            {PendingRole, "pending"}};
 }
 
 void HomeSectionListModel::setSections(QList<Section> sections)
@@ -58,6 +62,13 @@ void HomeSectionListModel::setSections(QList<Section> sections)
     if (count() != before) {
         emit countChanged();
     }
+}
+
+QString HomeSectionListModel::titleOf(const QString& key) const
+{
+    const auto found = std::find_if(m_sections.cbegin(), m_sections.cend(),
+                                    [&key](const Section& section) { return section.key == key; });
+    return found == m_sections.cend() ? QString() : found->title;
 }
 
 HomeMixListModel::HomeMixListModel(QObject* parent)

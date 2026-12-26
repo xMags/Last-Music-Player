@@ -37,11 +37,11 @@ QList<HomeSectionListModel::Section> AddonHome::sections() const
 {
     QList<HomeSectionListModel::Section> sections;
     for (const core::addon::AddonHomeRow& row : m_rows()) {
-        const Models models = m_shelves.value(row.key);
-        if (models.songs != nullptr || models.cards != nullptr) {
-            const QString kind = models.songs != nullptr ? QStringLiteral("songs") : QStringLiteral("catalog");
+        if (row.isToCome || m_shelves.contains(row.key)) {
+            const bool holdsSongs = row.shelf.type == core::catalog::ResourceType::Song;
             sections.append({.key = row.key, .title = row.title, .tier = {}, .capability = QStringLiteral("addons"),
-                             .kind = kind, .link = true});
+                             .kind = holdsSongs ? QStringLiteral("songs") : QStringLiteral("catalog"),
+                             .link = !row.isToCome, .pending = row.isToCome});
         }
     }
     return sections;
@@ -62,6 +62,9 @@ void AddonHome::readRows()
 {
     QHash<QString, Models> gone = std::exchange(m_shelves, {});
     for (const core::addon::AddonHomeRow& row : m_rows()) {
+        if (row.isToCome) {
+            continue;
+        }
         const Models models = modelsFor(row, gone.value(row.key));
         m_shelves.insert(row.key, models);
         Models& left = gone[row.key];

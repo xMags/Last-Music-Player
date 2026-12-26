@@ -740,6 +740,7 @@ CompositionRoot::CompositionRoot()
               .dailyLists = &m_homeLists,
               .homeCountry = &m_homeCountry,
               .similarSongs = &m_melometa.similarSongs(),
+              .listsToCome = [this]() { return m_listsDownload.isBringingHomeLists(); },
               .addonRows = &m_addonHomeRows,
               .personalRows = &m_personalRows,
               .share = &m_share,
@@ -1350,6 +1351,8 @@ void CompositionRoot::startListsDownload()
     // Home asks for the country again.
     QObject::connect(&m_firstRun, &ui::FirstRunViewModel::shownChanged, &m_home, &ui::HomeViewModel::refresh);
 
+    QObject::connect(&m_listsDownload, &core::melometa::ListsDownload::bringingHomeListsChanged, &m_home,
+                     &ui::HomeViewModel::followListsDownload);
     QObject::connect(&m_listsDownload, &core::melometa::ListsDownload::homeListsChanged, &m_home,
                      &ui::HomeViewModel::refresh);
     QObject::connect(&m_listsDownload, &core::melometa::ListsDownload::homeListsChanged, &m_worldPages,

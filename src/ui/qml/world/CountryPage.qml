@@ -43,7 +43,9 @@ Item {
             id: artists
 
             width: parent.width
-            visible: artists.cards.count > 0
+            visible: artists.pending || artists.cards.count > 0
+            pending: App.world.loading
+            skeletonRound: true
             title: qsTr("Popular artists")
             linkText: qsTr("See all ›")
             cards: App.world.popularArtists
@@ -57,7 +59,8 @@ Item {
             id: topSongs
 
             width: parent.width
-            visible: topSongs.songs.count > 0
+            visible: topSongs.pending || topSongs.songs.count > 0
+            pending: App.world.loading
             title: qsTr("Top songs")
             songs: App.world.topSongs
             onAllRequested: App.world.seeAllSongs()
@@ -73,7 +76,8 @@ Item {
             id: releases
 
             width: parent.width
-            visible: releases.cards.count > 0
+            visible: releases.pending || releases.cards.count > 0
+            pending: App.world.loading
             title: qsTr("New releases")
             linkText: qsTr("See all ›")
             cards: App.world.newReleases

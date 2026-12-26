@@ -2,9 +2,12 @@
 #include <QPromise>
 #include <QSignalSpy>
 #include <QString>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <memory>
+#include <utility>
+#include <vector>
 
 #include "../core/CatalogFixtures.h"
 #include "../core/DailyListsFixture.h"
@@ -75,6 +78,10 @@ private slots:
     void playbackAddonsBringTheirRows();
     void aCountrysPageWaitsForItsLists();
     void musicChosenForTheListenerComesFirst();
+    void whatIsToComeHasItsPlace();
+    void nothingIsToComeForGood();
+    void whatComesLateFollowsWhatIsThere();
+    void lateMixesFollowTheOnesOnThePage();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& genre);
@@ -569,16 +576,20 @@ void HomeViewModelTest::aCountrysPageWaitsForItsLists()
     m_navigator->push(lmp::ui::catalog_routes::routeForCountry(QStringLiteral("in")));
     QTest::qWait(100);
     QVERIFY(world.error().isEmpty());
+    QVERIFY(world.loading());
     QCOMPARE(world.topSongs()->count(), 0);
 
     QVERIFY(write(QStringLiteral("daily-in.json"), lmp::test::countryListsJson()));
     fetched.finish();
     QTRY_COMPARE(world.topSongs()->count(), 1);
     QVERIFY(world.error().isEmpty());
+    QVERIFY(!world.loading());
 
     // They came to nothing.
     m_navigator->push(lmp::ui::catalog_routes::routeForCountry(QStringLiteral("br")));
+    QVERIFY(world.loading());
     QTRY_VERIFY(!world.error().isEmpty());
+    QVERIFY(!world.loading());
 }
 
 void HomeViewModelTest::melometaShowsTheWorldsMusic()
@@ -617,7 +628,8 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
 
     // An empty library no longer means an empty Home.
     home.refresh();
-    QTRY_COMPARE(home.sections()->count(), 7);
+    QTRY_VERIFY(!home.worldLoading());
+    QCOMPARE(home.sections()->count(), 7);
     QVERIFY(!home.empty());
     QCOMPARE(home.catalogShelf(QStringLiteral("popular-artists"))->count(), 1);
     QCOMPARE(home.worldSongs()->count(), 5);
@@ -806,6 +818,223 @@ void HomeViewModelTest::musicChosenForTheListenerComesFirst()
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::LocalOnly));
     QTRY_VERIFY(home.addonSongs(key) == nullptr);
     QVERIFY(m_mixes->mixes().first().id != QLatin1StringView("personal:discovery"));
+}
+
+namespace {
+
+// Lists that come when the test says so.
+class HeldLists final : public lmp::core::melometa::DailyListsSource {
+public:
+    using Lists = lmp::core::Result<lmp::core::melometa::DailyLists>;
+
+    [[nodiscard]] QFuture<Lists> load() override
+    {
+        QPromise<Lists>& answer = m_asked.emplace_back();
+        answer.start();
+        return answer.future();
+    }
+    [[nodiscard]] QFuture<Lists> load(const QString&) override { return load(); }
+
+    void answer(const Lists& lists)
+    {
+        for (QPromise<Lists>& asked : std::exchange(m_asked, {})) {
+            asked.addResult(lists);
+            asked.finish();
+        }
+    }
+
+private:
+    std::vector<QPromise<Lists>> m_asked;
+};
+
+[[nodiscard]] lmp::core::catalog::CatalogItem albumCard(const QString& title)
+{
+    lmp::core::catalog::CatalogItem item;
+    item.type = lmp::core::catalog::ResourceType::Album;
+    item.catalogId = title;
+    item.title = title;
+    return item;
+}
+
+// Melometa's part of Home and what it reads.
+struct WorldParts {
+    explicit WorldParts(lmp::core::SettingsStore& settings)
+        : country(settings, network)
+        , songList(folder.filePath(QStringLiteral("songs.bin")))
+        , client({.musicBrainz = network, .listenBrainz = network, .wikimedia = network, .lrclib = network})
+        , similar(songList, client)
+    {
+    }
+
+    const QTemporaryDir folder;
+    lmp::test::FakeHttpTransport network;
+    lmp::core::melometa::HomeCountry country;
+    HeldLists lists;
+    lmp::core::melometa::SongListStore songList;
+    lmp::core::melometa::MelometaClient client;
+    lmp::core::melometa::SimilarSongs similar;
+};
+
+} // namespace
+
+void HomeViewModelTest::whatIsToComeHasItsPlace()
+{
+    WorldParts parts(m_player->settings);
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .mode = &m_modes->modes,
+                        .dailyLists = &parts.lists,
+                        .homeCountry = &parts.country,
+                        .similarSongs = &parts.similar});
+    home.open();
+    lmp::ui::HomeSectionListModel* sections = home.sections();
+    const auto rowOf = [sections](const QString& key) {
+        for (int row = 0; row < sections->count(); ++row) {
+            if (sections->index(row).data(lmp::ui::HomeSectionListModel::KeyRole).toString() == key) {
+                return row;
+            }
+        }
+        return -1;
+    };
+    const auto isPending = [sections](int row) {
+        return sections->index(row).data(lmp::ui::HomeSectionListModel::PendingRole).toBool();
+    };
+    // Every list has its place and its name, and the page is not called empty.
+    QCOMPARE(sections->count(), 7);
+    QVERIFY(!home.empty());
+    QVERIFY(home.worldLoading());
+    const int releases = rowOf(QStringLiteral("new-releases"));
+    QVERIFY(releases >= 0 && isPending(releases));
+    QCOMPARE(sections->index(releases).data(lmp::ui::HomeSectionListModel::TitleRole).toString(),
+             QStringLiteral("New releases"));
+
+    // The list takes that place; those that did not come give theirs up.
+    QSignalSpy inserted(sections, &QAbstractItemModel::rowsInserted);
+    QSignalSpy resets(sections, &QAbstractItemModel::modelReset);
+    lmp::core::melometa::DailyLists lists = lmp::core::melometa::DailyLists::named();
+    lists.newReleases.items = {albumCard(QStringLiteral("One"))};
+    lists.popularAlbums.items = {albumCard(QStringLiteral("Two"))};
+    parts.lists.answer(lists);
+    QTRY_COMPARE(sections->count(), 2);
+    QVERIFY(!isPending(0) && !isPending(1));
+    QCOMPARE(rowOf(QStringLiteral("new-releases")), 0);
+    QCOMPARE(inserted.count() + resets.count(), 0);
+    QVERIFY(!home.worldLoading());
+
+    // Read again, what is there stays.
+    home.refresh();
+    QCOMPARE(sections->count(), 2);
+    QVERIFY(!isPending(0));
+}
+
+void HomeViewModelTest::nothingIsToComeForGood()
+{
+    WorldParts parts(m_player->settings);
+    bool isDownloading = true;
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .mode = &m_modes->modes,
+                        .dailyLists = &parts.lists,
+                        .homeCountry = &parts.country,
+                        .similarSongs = &parts.similar,
+                        .listsToCome = [&isDownloading] { return isDownloading; }});
+    home.open();
+    parts.lists.answer(lmp::core::Failure::of(lmp::core::FailureKind::NotFound));
+    QTest::qWait(20);
+    // None on this PC yet, but they are being downloaded.
+    QCOMPARE(home.sections()->count(), 7);
+
+    isDownloading = false;
+    home.followListsDownload();
+    QCOMPARE(home.sections()->count(), 0);
+    QVERIFY(home.empty());
+}
+
+void HomeViewModelTest::whatComesLateFollowsWhatIsThere()
+{
+    WorldParts parts(m_player->settings);
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
+    FakePlaybackClock clock;
+    lmp::core::addon::AddonHomeRows rows({m_modes->addons, m_modes->addonClient, m_modes->modes, clock});
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .mode = &m_modes->modes,
+                        .dailyLists = &parts.lists,
+                        .homeCountry = &parts.country,
+                        .similarSongs = &parts.similar,
+                        .addonRows = &rows});
+    const auto titles = [&home] {
+        QStringList titles;
+        for (int row = 0; row < home.sections()->count(); ++row) {
+            titles.append(home.sections()->index(row).data(lmp::ui::HomeSectionListModel::TitleRole).toString());
+        }
+        return titles;
+    };
+    lmp::core::melometa::DailyLists lists = lmp::core::melometa::DailyLists::named();
+    lists.newReleases.items = {albumCard(QStringLiteral("One"))};
+    home.open();
+    parts.lists.answer(lists);
+    QTRY_COMPARE(titles(), QStringList{QStringLiteral("New releases")});
+
+    using lmp::test::FakeHttpTransport;
+    FakeHttpTransport& network = m_modes->session.transport;
+    network.script(QStringLiteral("/manifest"), FakeHttpTransport::ok(
+        R"({"name":"Attic","contract":1,"capabilities":["match","stream","home"]})"));
+    network.script(QStringLiteral("/v1/match"), FakeHttpTransport::failed(lmp::core::FailureKind::InvalidResponse, 400));
+    network.script(QStringLiteral("/v1/home"), FakeHttpTransport::ok(
+        R"({"rows":[{"id":"new","title":"New here","songs":[{"id":"a","title":"Blue Sky","artists":["One"]}]}]})"));
+    QVERIFY(lmp::test::ModeServiceFixture::outcomeOf(
+                m_modes->addons.add(QStringLiteral("http://127.0.0.1:4680"), QStringLiteral("key"))).has_value());
+    QTRY_COMPARE(titles(), (QStringList{QStringLiteral("New releases"), QStringLiteral("New here")}));
+    parts.lists.answer(lists);
+    QCOMPARE(titles(), (QStringList{QStringLiteral("New releases"), QStringLiteral("New here")}));
+
+    // The next visit has them in their usual order.
+    home.open();
+    QCOMPARE(titles(), (QStringList{QStringLiteral("New here"), QStringLiteral("New releases")}));
+}
+
+void HomeViewModelTest::lateMixesFollowTheOnesOnThePage()
+{
+    addSong(QStringLiteral("One"), QStringLiteral("Night Owls"), QStringLiteral("Rock"));
+    m_home->open();
+    const QString first = m_home->mixes()->idAt(0);
+    const int count = m_home->mixes()->count();
+
+    lmp::core::HomeMix discovery;
+    discovery.id = QStringLiteral("personal:discovery");
+    discovery.title = QStringLiteral("Discovery Mix");
+    discovery.tracks = {m_player->song(QStringLiteral("New"))};
+    m_mixes->setPersonalMixes({discovery});
+    QCOMPARE(m_home->mixes()->count(), count + 1);
+    QCOMPARE(m_home->mixes()->idAt(0), first);
+    QCOMPARE(m_home->mixes()->idAt(count), discovery.id);
+
+    m_home->open();
+    QCOMPARE(m_home->mixes()->idAt(0), discovery.id);
 }
 
 QTEST_MAIN(HomeViewModelTest)

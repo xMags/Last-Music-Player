@@ -44,6 +44,41 @@ constexpr int ChartSeeAllMin = 4;
 
 constexpr auto kGreetingCheck = std::chrono::minutes(1);
 
+[[nodiscard]] QString keyOf(const HomeSectionListModel::Section& section)
+{
+    return section.key;
+}
+
+[[nodiscard]] QString keyOf(const HomeMixListModel::Card& mix)
+{
+    return mix.id;
+}
+
+template <typename Item>
+[[nodiscard]] QStringList keysOf(const QList<Item>& items)
+{
+    QStringList keys;
+    for (const Item& item : items) {
+        keys.append(keyOf(item));
+    }
+    return keys;
+}
+
+// The items the page shows already, in the order they stand in there, then
+// the new ones: what comes late pushes nothing aside.
+template <typename Item>
+[[nodiscard]] QList<Item> withPlacesKept(QList<Item> items, const QStringList& shown)
+{
+    const auto placeOf = [&shown](const Item& item) {
+        const qsizetype place = shown.indexOf(keyOf(item));
+        return place < 0 ? shown.size() : place;
+    };
+    std::stable_sort(items.begin(), items.end(), [&placeOf](const Item& left, const Item& right) {
+        return placeOf(left) < placeOf(right);
+    });
+    return items;
+}
+
 } // namespace
 
 HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
@@ -84,7 +119,8 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
         m_world = new WorldHome({.lists = *parts.dailyLists,
                                  .country = *parts.homeCountry,
                                  .similarSongs = *parts.similarSongs,
-                                 .actions = m_actions},
+                                 .actions = m_actions,
+                                 .listsToCome = std::move(parts.listsToCome)},
                                 this);
         connect(m_world, &WorldHome::changed, this, [this]() {
             followPlayer();
@@ -111,7 +147,8 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
     }
     if (parts.personalRows != nullptr && m_mode != nullptr) {
         m_personalRows = parts.personalRows;
-        m_personalHome = new AddonHome([this]() { return m_personalRows->rows(); }, m_actions, ShelfLength, this);
+        m_personalHome =
+            new AddonHome([this]() { return m_personalRows->rowsAndPlaces(); }, m_actions, ShelfLength, this);
         connect(m_personalRows, &core::addon::PersonalRows::changed, m_personalHome, &AddonHome::readRows);
         connect(m_personalHome, &AddonHome::changed, this, &HomeViewModel::showAddonSongs);
     }
@@ -196,6 +233,22 @@ bool HomeViewModel::heroHasRadio() const
     return m_hero && m_actions.canStartMix(*m_hero);
 }
 
+void HomeViewModel::open()
+{
+    // Back finds the page as it was left.
+    if (!m_navigator.returning()) {
+        m_onlineOrder.clear();
+        m_mixOrder.clear();
+    }
+    refresh();
+}
+
+void HomeViewModel::followListsDownload()
+{
+    readSections();
+    emit contentChanged();
+}
+
 void HomeViewModel::refresh()
 {
     core::PerfScope perf("home refreshed");
@@ -268,6 +321,9 @@ void HomeViewModel::readMixes()
                       .colorEnd = QColor::fromRgba(mix.colorEnd),
                       .empty = mix.tracks.isEmpty()});
     }
+    // Mixes made for the listener lead, but come late.
+    cards = withPlacesKept(std::move(cards), m_mixOrder);
+    m_mixOrder = keysOf(cards);
     // No songs in any mix: the row is left out (home.ts hasMixes).
     m_mixCards.setCards(anySongs ? std::move(cards) : QList<HomeMixListModel::Card>{});
     readSections();
@@ -433,6 +489,11 @@ bool HomeViewModel::empty() const
     // Music from elsewhere fills Home without a library.
     const bool filled = worldHome() || (m_addonHome != nullptr && !m_addonHome->isEmpty());
     return m_empty && !(filled && m_sections.count() > 0);
+}
+
+bool HomeViewModel::worldLoading() const
+{
+    return m_world != nullptr && m_world->isLoading();
 }
 
 bool HomeViewModel::catalogLoading() const
@@ -648,11 +709,7 @@ void HomeViewModel::readSections()
     }
     QList<Section> sections;
     const QString local = QStringLiteral("local");
-    // The addons' rows come before the world's: they hold the user's own music.
-    QList<Section> online = m_addonHome != nullptr ? m_addonHome->sections() : QList<Section>();
-    if (worldHome()) {
-        online.append(m_world->sections());
-    }
+    const QList<Section> online = onlineSections();
     if (m_empty) {
         m_sections.setSections(online);
         return;
@@ -700,6 +757,24 @@ void HomeViewModel::readSections()
              .kind = QStringLiteral("songs"), .link = true});
     }
     m_sections.setSections(std::move(sections));
+}
+
+QList<HomeSectionListModel::Section> HomeViewModel::onlineSections()
+{
+    using Section = HomeSectionListModel::Section;
+    const bool isWorldHome = worldHome();
+    // The addons' rows wait for the lists, so that all of them come in at once.
+    if (isWorldHome && m_world->isReading()) {
+        return m_world->sections();
+    }
+    // They come before the world's: they hold the user's own music.
+    QList<Section> sections = m_addonHome != nullptr ? m_addonHome->sections() : QList<Section>();
+    if (isWorldHome) {
+        sections.append(m_world->sections());
+    }
+    sections = withPlacesKept(std::move(sections), m_onlineOrder);
+    m_onlineOrder = keysOf(sections);
+    return sections;
 }
 
 void HomeViewModel::followPlayer()
@@ -781,22 +856,27 @@ void HomeViewModel::likeSong(const QString& shelf, int row)
 void HomeViewModel::openMood(int row)
 {
     if (m_world != nullptr && row >= 0 && row < m_world->moods()->count()) {
-        m_navigator.push(catalog_routes::routeForShelf(m_world->moods()->cardAt(row).key));
+        openTile(m_world->moods()->cardAt(row));
     }
 }
 
 void HomeViewModel::openGenre(int row)
 {
     if (m_world != nullptr && row >= 0 && row < m_world->genres()->count()) {
-        m_navigator.push(catalog_routes::routeForShelf(m_world->genres()->cardAt(row).key));
+        openTile(m_world->genres()->cardAt(row));
     }
 }
 
 void HomeViewModel::openDecade(int row)
 {
     if (m_world != nullptr && row >= 0 && row < m_world->decades()->count()) {
-        m_navigator.push(catalog_routes::routeForShelf(m_world->decades()->cardAt(row).key));
+        openTile(m_world->decades()->cardAt(row));
     }
+}
+
+void HomeViewModel::openTile(const CollectionCardModel::Card& tile)
+{
+    m_navigator.push(catalog_routes::routeForShelf(tile.key, {.title = tile.title}));
 }
 
 void HomeViewModel::openCountry(int row)
@@ -847,8 +927,17 @@ void HomeViewModel::seeAll(const QString& shelf)
     } else if (shelf == WorldHome::Decades) {
         m_navigator.push(Route(Route::Kind::Decades));
     } else if (m_feed != nullptr || m_world != nullptr || m_addonHome != nullptr) {
-        m_navigator.push(catalog_routes::routeForShelf(shelf));
+        m_navigator.push(catalog_routes::routeForShelf(shelf, lookOf(shelf)));
     }
+}
+
+catalog_routes::ShelfLook HomeViewModel::lookOf(const QString& shelf)
+{
+    CatalogCardModel* cards = catalogShelf(shelf);
+    const core::catalog::CatalogItem* first = cards != nullptr ? cards->itemAt(0) : nullptr;
+    // The account's shelves go by other names on their pages.
+    return {.title = addonHome() ? m_sections.titleOf(shelf) : QString(),
+            .type = first != nullptr ? first->type : core::catalog::ResourceType::Song};
 }
 
 QList<core::Track> HomeViewModel::tracksOf(const QString& kind, const QString& key)
