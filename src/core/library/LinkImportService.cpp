@@ -126,7 +126,7 @@ QFuture<Result<ImportOutcome>> LinkImportService::importLink(const QString& link
                   })
             .unwrap();
     }
-    if (m_deps.usesAddons && m_deps.usesAddons()) {
+    if (asksAddons()) {
         return m_deps.fromAddons(trimmed).then(
             this, [this](const Result<ImportedCollection>& collection) -> Result<ImportOutcome> {
                 if (!collection) {

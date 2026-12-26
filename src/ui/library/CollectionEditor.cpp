@@ -4,6 +4,7 @@
 
 #include <utility>
 
+#include "core/addon/AddonImport.h"
 #include "core/library/CollectionActions.h"
 #include "core/net/UserMessages.h"
 #include "ui/navigation/Navigator.h"
@@ -194,9 +195,7 @@ bool CollectionEditor::submitPrompt(const QString& value)
         m_importer->importLink(value).then(this, [this](const core::Result<core::ImportOutcome>& outcome) {
             m_promptBusy = false;
             if (!outcome) {
-                m_promptError = outcome.failure().kind == core::FailureKind::NotAvailable
-                    ? tr("Importing needs a connected music source.")
-                    : core::net::userMessageOr(outcome.failure(), tr("That link could not be imported."));
+                m_promptError = importFailureText(outcome.failure());
                 emit promptChanged();
                 emit promptSettled(m_promptError);
                 return;
@@ -272,6 +271,17 @@ void CollectionEditor::leaveDeleted(const QString& kind, const QString& key)
     } else {
         m_navigator.openView(static_cast<int>(Route::Kind::Library));
     }
+}
+
+QString CollectionEditor::importFailureText(const core::Failure& failure) const
+{
+    if (m_importer->asksAddons()) {
+        return core::addon::importFailureText(failure);
+    }
+    if (failure.kind == core::FailureKind::NotAvailable) {
+        return tr("Importing needs a connected music source.");
+    }
+    return core::net::userMessageOr(failure, tr("That link could not be imported."));
 }
 
 } // namespace lmp::ui

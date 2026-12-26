@@ -106,6 +106,7 @@ private slots:
     void lyricsPreferTheBuiltInSource();
     void lyricsComeFromAnAddonOtherwise();
     void aListComesFromTheFirstAddonThatReadsIt();
+    void aListThatCannotBeReadIsExplained();
     void manifestsFollowTheKey();
     void manifestsAreAskedAgainLater();
 
@@ -443,6 +444,31 @@ void AddonSourcesTest::aListComesFromTheFirstAddonThatReadsIt()
     QCOMPARE(list.value().sourceUrl, link);
     QCOMPARE(list.value().tracks.size(), 182);
     QCOMPARE(list.value().tracks.last().title, QStringLiteral("Song 181"));
+}
+
+void AddonSourcesTest::aListThatCannotBeReadIsExplained()
+{
+    const QString kImport = QStringLiteral("/v1/import");
+    const auto textAfter = [this, kImport](int firstStatus, int secondStatus) {
+        const auto refusal = [](int status) {
+            const FailureKind kind = status == 404 ? FailureKind::NotFound
+                : status == 400                    ? FailureKind::InvalidResponse
+                                                   : FailureKind::Server;
+            return FakeHttpTransport::failed(kind, status);
+        };
+        transport().script(kImport, refusal(firstStatus));
+        transport().script(kImport, refusal(secondStatus));
+        const auto list = settled(lmp::core::addon::importFromAddons(this, m_addons->addons, m_addons->addonClient,
+                                                                     QStringLiteral("https://music.example.test/list")));
+        return list ? QString() : lmp::core::addon::importFailureText(list.failure());
+    };
+    QVERIFY(!m_addons->add(kFirst, AddonAbility::Import).isEmpty());
+    QVERIFY(!m_addons->add(kSecond, AddonAbility::Import).isEmpty());
+
+    QVERIFY(textAfter(404, 400).contains(QStringLiteral("private")));
+    QVERIFY(textAfter(400, 404).contains(QStringLiteral("private")));
+    QVERIFY(textAfter(400, 400).contains(QStringLiteral("None of your addons")));
+    QVERIFY(textAfter(502, 400).contains(QStringLiteral("later")));
 }
 
 void AddonSourcesTest::manifestsFollowTheKey()

@@ -6,11 +6,9 @@
 
 namespace lmp::core {
 class CollectionActions;
-}
-
-namespace lmp::core {
 class LinkImportService;
-}
+struct Failure;
+} // namespace lmp::core
 
 namespace lmp::ui {
 
@@ -102,6 +100,7 @@ private:
     enum class Pending { None, CreatePlaylist, CreateAlbum, Rename, Delete, ImportLink };
 
     void leaveDeleted(const QString& kind, const QString& key);
+    [[nodiscard]] QString importFailureText(const core::Failure& failure) const;
 
     core::CollectionActions& m_actions;
     Navigator& m_navigator;
