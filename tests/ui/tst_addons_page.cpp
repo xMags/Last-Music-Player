@@ -1,11 +1,13 @@
 #include <QQmlComponent>
 #include <QQmlEngine>
+#include <QQuickImageProvider>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegularExpression>
 #include <QTest>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include <algorithm>
 #include <memory>
 
 #include "../core/ModeServiceFixture.h"
@@ -46,7 +48,8 @@ Window {
 
 FakeHttpTransport::Outcome manifest()
 {
-    return FakeHttpTransport::ok(R"({"name":"Example","contract":1,"capabilities":["match","stream","home"]})");
+    return FakeHttpTransport::ok(
+        R"({"name":"Example","contract":1,"capabilities":["match","stream","home"],"logo":"/logo.svg"})");
 }
 
 FakeHttpTransport::Outcome keyAccepted()
@@ -71,6 +74,36 @@ QQuickItem* findText(QQuickItem* root, const QString& text)
     return nullptr;
 }
 
+// Whether the picture of the addon with this name is showing, not a drawing.
+bool showsLogo(const QQuickItem* root, const QString& addonName)
+{
+    if (!root->isVisible()) {
+        return false;
+    }
+    if (root->property("artworkId").toString() == addonName && root->property("loaded").toBool()) {
+        return true;
+    }
+    const QList<QQuickItem*> children = root->childItems();
+    return std::any_of(children.cbegin(), children.cend(),
+                       [&addonName](const QQuickItem* child) { return showsLogo(child, addonName); });
+}
+
+// Has a picture for every address.
+class AnyPictureProvider : public QQuickImageProvider {
+public:
+    AnyPictureProvider()
+        : QQuickImageProvider(QQuickImageProvider::Image)
+    {
+    }
+    QImage requestImage(const QString&, QSize* size, const QSize&) override
+    {
+        QImage picture(64, 64, QImage::Format_RGB32);
+        picture.fill(Qt::red);
+        *size = picture.size();
+        return picture;
+    }
+};
+
 QPoint centreOf(const QQuickItem* item)
 {
     return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
@@ -86,6 +119,7 @@ private slots:
     void init();
     void cleanup();
     void theKeyboardAddsAnAddon();
+    void theAddonsLogoShowsInTheDialogAndOnItsCard();
     void escapeEndsTheRequest();
     void backReturnsToTheAddress();
     void theCardsFitTheirWidth();
@@ -143,6 +177,7 @@ void AddonsPageTest::init()
     lmp::ui::AppRoot::registerInstance(m_app.get());
     m_engine = std::make_unique<QQmlEngine>();
     // The engine takes ownership of the providers.
+    m_engine->addImageProvider(QStringLiteral("artwork"), std::make_unique<AnyPictureProvider>().release());
     m_engine->addImageProvider(QStringLiteral("icon"), std::make_unique<lmp::ui::IconImageProvider>().release());
     m_engine->addImageProvider(QString(lmp::ui::PlaceholderArtImageProvider::ProviderId),
                                std::make_unique<lmp::ui::PlaceholderArtImageProvider>().release());
@@ -196,6 +231,31 @@ void AddonsPageTest::theKeyboardAddsAnAddon()
     QTest::keyClick(m_window.get(), Qt::Key_Space);
     QTRY_VERIFY(!find(QStringLiteral("Example is ready")));
     QVERIFY(find(QStringLiteral("Add another")));
+}
+
+void AddonsPageTest::theAddonsLogoShowsInTheDialogAndOnItsCard()
+{
+    // One without a logo keeps its drawing.
+    addAddon(1);
+    QTRY_VERIFY(find(QStringLiteral("Addon 1")));
+    QVERIFY(!showsLogo(m_window->contentItem(), QStringLiteral("Addon 1")));
+
+    click(QStringLiteral("Add another"));
+    QTRY_VERIFY(isTyping());
+    transport().script(kManifest, manifest());
+    type("127.0.0.1:4680");
+    QTest::keyClick(m_window.get(), Qt::Key_Return);
+    QTRY_VERIFY(find(QStringLiteral("Add addon")));
+    QTRY_VERIFY(showsLogo(m_window->contentItem(), QStringLiteral("Example")));
+
+    transport().script(kMatch, keyAccepted());
+    type("abc");
+    QTest::keyClick(m_window.get(), Qt::Key_Return);
+    QTRY_VERIFY(find(QStringLiteral("Example is ready")));
+    QTest::keyClick(m_window.get(), Qt::Key_Space);
+    QTRY_VERIFY(!find(QStringLiteral("Example is ready")));
+    QTRY_VERIFY(showsLogo(m_window->contentItem(), QStringLiteral("Example")));
+    QVERIFY(!showsLogo(m_window->contentItem(), QStringLiteral("Addon 1")));
 }
 
 void AddonsPageTest::escapeEndsTheRequest()

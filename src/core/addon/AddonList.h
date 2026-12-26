@@ -31,6 +31,8 @@ struct PlaybackAddon {
     bool enabled = true;
     // It has rows of songs for Home.
     bool offersHome = false;
+    // The logo its manifest names; empty when it has none.
+    QString logoUrl;
 
     friend bool operator==(const PlaybackAddon&, const PlaybackAddon&) = default;
 };
@@ -59,6 +61,7 @@ struct FoundAddon {
     QString name;
     QString baseUrl;
     bool offersHome = false;
+    QString logoUrl;
 };
 
 struct AddonLookup {
@@ -119,8 +122,9 @@ public:
     // Removes every addon and key; false when some stayed.
     [[nodiscard]] bool removeAll();
     void setEnabled(const QString& id, bool enabled);
-    // The addon was asked again what it can do.
+    // The addon was asked again what it can do, or for its logo.
     void setOffersHome(const QString& id, bool offersHome);
+    void setLogoUrl(const QString& id, const QString& logoUrl);
     void moveUp(const QString& id);
     void moveDown(const QString& id);
 
@@ -133,6 +137,7 @@ private:
                                                   const std::function<AddOutcome()>& store);
     [[nodiscard]] AddOutcome keep(const FoundAddon& found, const QString& key);
     [[nodiscard]] AddOutcome storeKey(const QString& id, const QString& key);
+    void edit(const QString& id, const std::function<void(PlaybackAddon&)>& change);
     void move(const QString& id, qsizetype distance);
     [[nodiscard]] qsizetype indexOf(const QString& id) const;
     void load();

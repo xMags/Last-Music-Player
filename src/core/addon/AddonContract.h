@@ -25,6 +25,8 @@ struct AddonManifest {
     bool playsSongs = false;
     // The addon has rows of songs for Home.
     bool offersHome = false;
+    // Where its logo is; empty when it has none this app may fetch.
+    QString logoUrl;
 
     // It speaks this app's version and plays songs.
     [[nodiscard]] bool worksHere() const { return contract == ContractVersion && playsSongs; }
@@ -58,8 +60,12 @@ struct AddonLink {
 // Nothing when what the user typed is not such a link.
 [[nodiscard]] std::optional<AddonLink> addonLink(const QString& typed);
 
-// Nothing when the answer is not a manifest.
-[[nodiscard]] std::optional<AddonManifest> parseManifest(const QByteArray& body);
+// Whether a picture an addon names may be fetched: over https, or from the
+// addon's own host.
+[[nodiscard]] bool mayFetchPicture(const QString& pictureUrl, const QString& baseUrl);
+
+// The manifest of the addon at `baseUrl`. Nothing when the answer is not one.
+[[nodiscard]] std::optional<AddonManifest> parseManifest(const QByteArray& body, const QString& baseUrl);
 
 // The body that asks for `track`.
 [[nodiscard]] QByteArray matchRequest(const Track& track);

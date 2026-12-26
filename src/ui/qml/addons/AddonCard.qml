@@ -5,7 +5,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// A playback addon: its drawn picture, name, address and how it is, its
+// A playback addon: its logo, name, address and how it is, its
 // switch, what it does, and a menu for the rest. Paused, the card is grey
 // and its switch rests; the menu still works.
 Rectangle {
@@ -15,6 +15,7 @@ Rectangle {
     required property string address
     required property int status
     required property bool offersHome
+    required property url logo
     property bool checked: false
     property bool paused: false
     // The app asks this one for a song before the others.
@@ -80,16 +81,16 @@ Rectangle {
                     visible: !card.paused
                     offset.y: 6
                     blur: 16
-                    radius: art.radius
+                    radius: picture.radius
                     color: Qt.rgba(0, 0, 0, 0.16)
                 }
 
-                ArtTile {
-                    id: art
+                AddonLogo {
+                    id: picture
 
                     anchors.fill: parent
-                    radius: AddonsStyle.cardRadius
-                    artworkId: card.title
+                    source: card.logo
+                    addonName: card.title
                     opacity: card.paused ? 0.55 : 1
                     layer.enabled: card.paused
                     layer.effect: MultiEffect {

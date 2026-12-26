@@ -40,12 +40,20 @@ Says what the addon is. Sent without the key.
 {
   "name": "Example addon",
   "contract": 1,
-  "capabilities": ["match", "prepare", "stream"]
+  "capabilities": ["match", "prepare", "stream"],
+  "logo": "/logo.svg"
 }
 ```
 
 `match` and `stream` are required; `home` says the addon has rows for the app's Home. The
 app waits up to 10 seconds.
+
+`logo` is optional and shown on the addon's card. An addon without one gets a drawing.
+
+- It is a path on the addon, added to its address, or a full address that starts with
+  `https://`. It must open without the key.
+- Use a square PNG, JPEG, WebP or SVG picture of at least 256 by 256 pixels.
+- The app keeps the picture, so give a changed one a new address, such as `/logo.svg?v=2`.
 
 ## `POST /v1/match`
 

@@ -26,6 +26,7 @@ constexpr QLatin1StringView kName{"name"};
 constexpr QLatin1StringView kAddress{"address"};
 constexpr QLatin1StringView kEnabled{"enabled"};
 constexpr QLatin1StringView kOffersHome{"offersHome"};
+constexpr QLatin1StringView kLogo{"logo"};
 
 [[nodiscard]] QFuture<AddOutcome> ready(AddOutcome outcome)
 {
@@ -58,11 +59,12 @@ constexpr QLatin1StringView kOffersHome{"offersHome"};
             && (failure.httpStatus != 0 || failure.kind == FailureKind::InvalidResponse);
         return {{}, answered ? AddOutcome::NotAnAddon : AddOutcome::Unreachable};
     }
-    if (!manifest.value().worksHere()) {
+    const AddonManifest& found = manifest.value();
+    if (!found.worksHere()) {
         return {{}, AddOutcome::Unsupported};
     }
-    const QString& name = manifest.value().name;
-    return {{name.isEmpty() ? QUrl(baseUrl).host() : name, baseUrl, manifest.value().offersHome}, std::nullopt};
+    const QString name = found.name.isEmpty() ? QUrl(baseUrl).host() : found.name;
+    return {{name, baseUrl, found.offersHome, found.logoUrl}, std::nullopt};
 }
 
 } // namespace
@@ -185,6 +187,7 @@ AddOutcome AddonList::keep(const FoundAddon& found, const QString& key)
     addon->name = found.name;
     addon->enabled = true;
     addon->offersHome = found.offersHome;
+    addon->logoUrl = found.logoUrl;
 
     if (!m_deps.secrets.writeAddonKey(addon->id, key)) {
         return AddOutcome::StorageFailed;
@@ -227,24 +230,17 @@ bool AddonList::removeAll()
 
 void AddonList::setEnabled(const QString& id, bool enabled)
 {
-    const qsizetype index = indexOf(id);
-    if (index < 0 || m_addons.at(index).enabled == enabled) {
-        return;
-    }
-    QList<PlaybackAddon> addons = m_addons;
-    addons[index].enabled = enabled;
-    [[maybe_unused]] const bool saved = save(addons);
+    edit(id, [enabled](PlaybackAddon& addon) { addon.enabled = enabled; });
 }
 
 void AddonList::setOffersHome(const QString& id, bool offersHome)
 {
-    const qsizetype index = indexOf(id);
-    if (index < 0 || m_addons.at(index).offersHome == offersHome) {
-        return;
-    }
-    QList<PlaybackAddon> addons = m_addons;
-    addons[index].offersHome = offersHome;
-    [[maybe_unused]] const bool saved = save(addons);
+    edit(id, [offersHome](PlaybackAddon& addon) { addon.offersHome = offersHome; });
+}
+
+void AddonList::setLogoUrl(const QString& id, const QString& logoUrl)
+{
+    edit(id, [&logoUrl](PlaybackAddon& addon) { addon.logoUrl = logoUrl; });
 }
 
 void AddonList::moveUp(const QString& id)
@@ -255,6 +251,19 @@ void AddonList::moveUp(const QString& id)
 void AddonList::moveDown(const QString& id)
 {
     move(id, 1);
+}
+
+void AddonList::edit(const QString& id, const std::function<void(PlaybackAddon&)>& change)
+{
+    const qsizetype index = indexOf(id);
+    if (index < 0) {
+        return;
+    }
+    QList<PlaybackAddon> addons = m_addons;
+    change(addons[index]);
+    if (addons != m_addons) {
+        [[maybe_unused]] const bool saved = save(addons);
+    }
 }
 
 void AddonList::move(const QString& id, qsizetype distance)
@@ -287,7 +296,7 @@ void AddonList::load()
             continue;
         }
         m_addons.append({id, object.value(kName).toString(), *address, object.value(kEnabled).toBool(true),
-                         object.value(kOffersHome).toBool()});
+                         object.value(kOffersHome).toBool(), object.value(kLogo).toString()});
     }
 }
 
@@ -299,7 +308,8 @@ bool AddonList::save(const QList<PlaybackAddon>& addons)
                                   {kName, addon.name},
                                   {kAddress, addon.baseUrl},
                                   {kEnabled, addon.enabled},
-                                  {kOffersHome, addon.offersHome}});
+                                  {kOffersHome, addon.offersHome},
+                                  {kLogo, addon.logoUrl}});
     }
     const QByteArray text = QJsonDocument(stored).toJson(QJsonDocument::Compact);
     if (!m_deps.settings.trySetString(keys::PlaybackAddons, QString::fromUtf8(text))) {

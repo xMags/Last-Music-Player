@@ -30,7 +30,7 @@ const QString kMatch = QStringLiteral("/v1/match");
 
 FakeHttpTransport::Outcome manifest()
 {
-    return FakeHttpTransport::ok(R"({"name":"Example","contract":1,"capabilities":["match","stream","home"]})");
+    return FakeHttpTransport::ok(R"({"name":"Example","contract":1,"capabilities":["match","stream","home"],"logo":"/logo.svg"})");
 }
 
 FakeHttpTransport::Outcome keyAccepted()
@@ -47,6 +47,7 @@ class AddonsViewModelTest : public QObject {
 private slots:
     void init();
     void cardsSayHowTheAddonsAre();
+    void cardsShowTheAddonsLogo();
     void aClosedPageAsksNothing();
     void offlineShowsEveryAddonOffAndAsksNothing();
     void addressesAreShownWithoutTheirScheme();
@@ -123,6 +124,23 @@ void AddonsViewModelTest::cardsSayHowTheAddonsAre()
     QCOMPARE(status(0), Status::Off);
 }
 
+void AddonsViewModelTest::cardsShowTheAddonsLogo()
+{
+    addAddon(1);
+    QVERIFY(card(0, PlaybackAddonModel::LogoRole).toUrl().isEmpty());
+
+    // An addon added before it had a logo gets it once the page is open.
+    const QUrl logo = PlaybackAddonModel::shownLogo(QStringLiteral("https://addon1.example.test/logo.svg"));
+    QVERIFY(!logo.isEmpty());
+    m_page->openPage();
+    QVERIFY(transport().answer(kManifest, manifest()));
+    QTRY_COMPARE(card(0, PlaybackAddonModel::LogoRole).toUrl(), logo);
+
+    // Still there while the addons are paused.
+    QVERIFY(m_modes->modes.setMode(SourceMode::LocalOnly));
+    QCOMPARE(card(0, PlaybackAddonModel::LogoRole).toUrl(), logo);
+}
+
 void AddonsViewModelTest::aClosedPageAsksNothing()
 {
     addAddon(1);
@@ -191,6 +209,7 @@ void AddonsViewModelTest::addsAnAddonStepByStep()
     QCOMPARE(adding().addonName(), QStringLiteral("Example"));
     QCOMPARE(adding().addonAddress(), QStringLiteral("127.0.0.1:4680"));
     QVERIFY(adding().addonOffersHome());
+    QCOMPARE(adding().addonLogo(), PlaybackAddonModel::shownLogo(QStringLiteral("http://127.0.0.1:4680/logo.svg")));
 
     adding().submitKey(QString());
     QTRY_VERIFY(!adding().error().isEmpty());

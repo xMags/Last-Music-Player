@@ -4,6 +4,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
 namespace lmp::core::mode {
@@ -33,6 +34,7 @@ class AddAddonViewModel final : public QObject {
     Q_PROPERTY(QString addonName READ addonName NOTIFY changed FINAL)
     Q_PROPERTY(QString addonAddress READ addonAddress NOTIFY changed FINAL)
     Q_PROPERTY(bool addonOffersHome READ addonOffersHome NOTIFY changed FINAL)
+    Q_PROPERTY(QUrl addonLogo READ addonLogo NOTIFY changed FINAL)
 
 public:
     enum class Step { Address, Key, Done };
@@ -48,6 +50,7 @@ public:
     [[nodiscard]] QString addonName() const { return m_addon.name; }
     [[nodiscard]] QString addonAddress() const;
     [[nodiscard]] bool addonOffersHome() const { return m_addon.offersHome; }
+    [[nodiscard]] QUrl addonLogo() const;
 
     Q_INVOKABLE void start();
     Q_INVOKABLE void startKeyChange(const QString& addonId);

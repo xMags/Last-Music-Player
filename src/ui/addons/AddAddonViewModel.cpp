@@ -23,6 +23,11 @@ QString AddAddonViewModel::addonAddress() const
     return PlaybackAddonModel::shownAddress(m_addon.baseUrl);
 }
 
+QUrl AddAddonViewModel::addonLogo() const
+{
+    return PlaybackAddonModel::shownLogo(m_addon.logoUrl);
+}
+
 void AddAddonViewModel::start()
 {
     m_changedAddonId.clear();
@@ -39,7 +44,7 @@ void AddAddonViewModel::startKeyChange(const QString& addonId)
         return;
     }
     m_changedAddonId = addonId;
-    m_addon = {addon->name, addon->baseUrl, addon->offersHome};
+    m_addon = {addon->name, addon->baseUrl, addon->offersHome, addon->logoUrl};
     reset(Step::Key);
 }
 

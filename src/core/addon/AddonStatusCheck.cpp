@@ -131,6 +131,7 @@ void AddonStatusCheck::ask(const AddonConnection& connection)
                 return;
             }
             checkKey(connection, question);
+            m_deps.addons.setLogoUrl(connection.addonId, manifest.value().logoUrl);
         });
 }
 

@@ -10,8 +10,9 @@ import LastMusicPlayer
 Item {
     id: connection
 
-    // The addon found; its name picks its picture.
+    // The addon found.
     property string addonName: ""
+    property url logo
     property bool found: false
     property bool connected: false
 
@@ -118,11 +119,11 @@ Item {
                 color: Qt.rgba(0, 0, 0, 0.18)
             }
 
-            ArtTile {
+            AddonLogo {
                 anchors.fill: parent
                 visible: connection.found
-                radius: AddonsStyle.cardRadius
-                artworkId: connection.addonName
+                source: connection.logo
+                addonName: connection.addonName
             }
         }
     }

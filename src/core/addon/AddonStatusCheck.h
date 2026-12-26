@@ -27,6 +27,7 @@ enum class AddonStatus {
 };
 
 // Whether the addons that are switched on answer, for a page that shows it.
+// Their answers also bring the list's logos up to date.
 // Asks only while active: when it becomes so and when the list changes, each
 // addon at most once every MinimumInterval, unless its key changed. Becoming
 // inactive ends every question at once: an answer still to come is dropped
