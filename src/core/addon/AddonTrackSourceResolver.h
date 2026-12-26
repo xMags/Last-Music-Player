@@ -29,8 +29,8 @@ class AddonList;
 // it. What played a song is remembered until the app closes, so playing it
 // again skips the search. The song is kept in the library's songs, as other
 // remote songs are, so its plays are counted; the stream address is not.
-// A song from an addon's own Home row plays from that addon without a search,
-// and is searched for like any other when that fails.
+// An addon's own song plays from that addon without a search, and is searched
+// for like any other when that fails; an episode or a station is not.
 //
 // Failures: NotAvailable without an addon; NotFound when none has the song;
 // Cancelled when the source changed meanwhile; else the last addon's.
@@ -56,11 +56,14 @@ public:
     // Searches again: the remembered song just stopped working.
     [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override;
 
+    // The address of a copy to keep, from an addon that allows it.
+    [[nodiscard]] QFuture<Result<QUrl>> downloadUrl(const Track& track);
+
     // Finds the song and has its addon get it ready, once per song.
     void prepare(const Track& track);
 
 private:
-    enum class Purpose { Play, Prepare };
+    enum class Purpose { Play, Prepare, Download };
     struct Search;
     struct FoundSong {
         QString addonId;

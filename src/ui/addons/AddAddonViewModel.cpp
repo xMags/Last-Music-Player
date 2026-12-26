@@ -1,5 +1,7 @@
 #include "ui/addons/AddAddonViewModel.h"
 
+#include "ui/addons/AddonAbilityTexts.h"
+
 #include "core/mode/ModeService.h"
 #include "ui/addons/PlaybackAddonModel.h"
 
@@ -23,6 +25,11 @@ QString AddAddonViewModel::addonAddress() const
     return PlaybackAddonModel::shownAddress(m_addon.baseUrl);
 }
 
+QStringList AddAddonViewModel::addonAbilities() const
+{
+    return addonAbilitySentences(m_addon.abilities);
+}
+
 QUrl AddAddonViewModel::addonLogo() const
 {
     return PlaybackAddonModel::shownLogo(m_addon.logoUrl);
@@ -44,7 +51,7 @@ void AddAddonViewModel::startKeyChange(const QString& addonId)
         return;
     }
     m_changedAddonId = addonId;
-    m_addon = {addon->name, addon->baseUrl, addon->offersHome, addon->logoUrl};
+    m_addon = {addon->name, addon->baseUrl, addon->abilities, addon->logoUrl};
     reset(Step::Key);
 }
 

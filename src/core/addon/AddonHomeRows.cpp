@@ -1,5 +1,6 @@
 #include "core/addon/AddonHomeRows.h"
 
+#include "core/addon/AddonItems.h"
 #include "core/mode/ModeService.h"
 #include "core/playback/PlaybackClock.h"
 
@@ -7,6 +8,7 @@
 #include <QUrl>
 
 #include <algorithm>
+#include <utility>
 
 namespace lmp::core::addon {
 
@@ -32,6 +34,22 @@ void nameTwins(QList<AddonHomeRow>& rows, const QHash<QString, QString>& address
     }
 }
 
+[[nodiscard]] bool hasRows(const PlaybackAddon& addon)
+{
+    return addon.enabled && (addon.abilities.testFlag(AddonAbility::HomeRows) || addon.abilities.testFlag(AddonAbility::Moods));
+}
+
+// A row's one list, whatever it holds.
+[[nodiscard]] catalog::Shelf shelfOf(const AddonRow& row, const QString& key)
+{
+    catalog::Shelf shelf;
+    shelf.id = key;
+    shelf.title = row.title;
+    shelf.type = row.songs.isEmpty() ? row.cardType : catalog::ResourceType::Song;
+    shelf.items = row.songs.isEmpty() ? row.cards : songCards(row.songs);
+    return shelf;
+}
+
 } // namespace
 
 AddonHomeRows::AddonHomeRows(Dependencies dependencies, QObject* parent)
@@ -42,19 +60,36 @@ AddonHomeRows::AddonHomeRows(Dependencies dependencies, QObject* parent)
     connect(&m_deps.mode, &mode::ModeService::changed, this, &AddonHomeRows::followMode);
 }
 
-void AddonHomeRows::load()
+void AddonHomeRows::followAudience()
 {
-    ask(Ask::WhenOld);
+    emit changed();
+    load();
+}
+
+void AddonHomeRows::load(const QString& country)
+{
+    ask(country, Ask::WhenOld);
+}
+
+bool AddonHomeRows::isWaiting(const QString& country) const
+{
+    return std::any_of(m_known.keyValueBegin(), m_known.keyValueEnd(), [&country](const auto& entry) {
+        return entry.first.second == country && entry.second.answersToCome > 0;
+    });
 }
 
 QList<AddonHomeRow> AddonHomeRows::rows() const
 {
     QList<AddonHomeRow> rows;
     QHash<QString, QString> addressOfRow;
+    const QString country = audience().country;
     for (const PlaybackAddon& addon : m_deps.addons.addons()) {
-        for (const AddonRow& row : m_known.value(addon.id).rows) {
+        for (const AddonRow& row : m_known.value({addon.id, country}).rows) {
+            if (!row.category.isEmpty()) {
+                continue;
+            }
             const QString key = KeyPrefix + addon.id + QLatin1Char(':') + row.id;
-            rows.append({key, row.title, addon.name, row.songs});
+            rows.append({key, row.title, addon.name, shelfOf(row, key)});
             addressOfRow.insert(key, addon.baseUrl);
         }
     }
@@ -70,19 +105,69 @@ std::optional<AddonHomeRow> AddonHomeRows::row(const QString& key) const
     return found == all.cend() ? std::nullopt : std::optional(*found);
 }
 
-void AddonHomeRows::ask(Ask when)
+std::optional<AddonRow> AddonHomeRows::category(QLatin1StringView category, catalog::ResourceType type,
+                                                const QString& country) const
+{
+    const auto isWanted = [category, type](const AddonRow& row) {
+        const bool holdsType = type == catalog::ResourceType::Song ? !row.songs.isEmpty()
+            : type == catalog::ResourceType::Unknown               ? !row.countries.isEmpty()
+                                                                   : row.cardType == type;
+        return row.category == category && holdsType;
+    };
+    for (const PlaybackAddon& addon : m_deps.addons.addons()) {
+        const QList<AddonRow> rows = m_known.value({addon.id, country}).rows;
+        const auto found = std::find_if(rows.cbegin(), rows.cend(), isWanted);
+        if (found != rows.cend()) {
+            return *found;
+        }
+    }
+    return std::nullopt;
+}
+
+QList<catalog::Shelf> AddonHomeRows::tiles(QList<AddonMood> AddonMoods::*kind) const
+{
+    const QString country = audience().country;
+    for (const PlaybackAddon& addon : m_deps.addons.addons()) {
+        const AddonMoods moods = m_known.value({addon.id, country}).moods;
+        const QList<AddonMood>& found = moods.*kind;
+        if (found.isEmpty()) {
+            continue;
+        }
+        QList<catalog::Shelf> tiles;
+        for (const AddonMood& mood : found) {
+            catalog::Shelf tile;
+            tile.id = TilePrefix + addon.id + QLatin1Char(':') + mood.id;
+            tile.title = mood.title;
+            tile.type = catalog::ResourceType::Playlist;
+            tiles.append(std::move(tile));
+        }
+        return tiles;
+    }
+    return {};
+}
+
+QFuture<Result<AddonMoodPage>> AddonHomeRows::moodPage(const QString& tileId)
+{
+    const QString address = tileId.mid(TilePrefix.size());
+    const QString addonId = address.section(QLatin1Char(':'), 0, 0);
+    const QString moodId = address.section(QLatin1Char(':'), 1);
+    for (const AddonConnection& connection : m_deps.addons.connections(AddonAbility::Moods)) {
+        if (connection.addonId == addonId) {
+            return m_deps.client.moodPage(connection, moodId, audience());
+        }
+    }
+    return QtFuture::makeReadyValueFuture(
+        Result<AddonMoodPage>(Failure::of(FailureKind::NotFound, QStringLiteral("the addon is gone"))));
+}
+
+void AddonHomeRows::ask(const QString& country, Ask when)
 {
     if (!inUse()) {
         return;
     }
     QSet<QString> due;
     for (const PlaybackAddon& addon : m_deps.addons.addons()) {
-        if (!addon.enabled) {
-            continue;
-        }
-        if (!addon.offersHome) {
-            askWhetherItHasRows(addon);
-        } else if (when == Ask::Now || isOld(m_known.value(addon.id).rowsAskedAt)) {
+        if (hasRows(addon) && (when == Ask::Now || isOld({addon.id, country}))) {
             due.insert(addon.id);
         }
     }
@@ -91,63 +176,66 @@ void AddonHomeRows::ask(Ask when)
     }
     for (const AddonConnection& connection : m_deps.addons.connections()) {
         if (due.contains(connection.addonId)) {
-            askForRows(connection);
+            askAddon(connection, country);
         }
     }
 }
 
-void AddonHomeRows::askForRows(const AddonConnection& connection)
+void AddonHomeRows::askAddon(const AddonConnection& connection, const QString& country)
 {
+    const AddonAbilities abilities = m_deps.addons.abilitiesOf(connection.addonId);
+    const AddonAudience listeners = audience();
+    // Only Home has tiles, not a country's page.
+    const bool wantsMoods = abilities.testFlag(AddonAbility::Moods) && country == listeners.country;
+    const bool wantsRows = abilities.testFlag(AddonAbility::HomeRows);
+    const Key key{connection.addonId, country};
     const std::uint64_t request = ++m_lastRequest;
-    Known& known = m_known[connection.addonId];
-    known.rowsAskedAt = m_deps.clock.nowMilliseconds();
+    Known& known = m_known[key];
+    known.askedAt = m_deps.clock.nowMilliseconds();
     known.request = request;
-    m_deps.client.homeRows(connection).then(
-        this, [this, addonId = connection.addonId, request](const Result<QList<AddonRow>>& rows) {
-            takeRows(addonId, request, rows);
+    known.answersToCome = (wantsRows ? 1 : 0) + (wantsMoods ? 1 : 0);
+
+    if (wantsRows) {
+        m_deps.client.homeRows(connection, country)
+            .then(this, [this, key, request](const Result<QList<AddonRow>>& rows) {
+                if (Known* answered = takeAnswer(key, request)) {
+                    answered->rows = rows.valueOr({});
+                    emit changed();
+                }
+            });
+    }
+    if (wantsMoods) {
+        m_deps.client.moods(connection, listeners).then(this, [this, key, request](const Result<AddonMoods>& moods) {
+            if (Known* answered = takeAnswer(key, request)) {
+                answered->moods = moods.valueOr({});
+                emit changed();
+            }
         });
+    }
 }
 
-void AddonHomeRows::takeRows(const QString& addonId, std::uint64_t request, const Result<QList<AddonRow>>& rows)
+AddonHomeRows::Known* AddonHomeRows::takeAnswer(const Key& key, std::uint64_t request)
 {
-    const auto known = m_known.find(addonId);
+    const auto known = m_known.find(key);
     if (known == m_known.end() || known->request != request) {
-        return;
+        return nullptr;
     }
-    known->rows = rows.valueOr({});
-    emit changed();
-}
-
-void AddonHomeRows::askWhetherItHasRows(const PlaybackAddon& addon)
-{
-    Known& known = m_known[addon.id];
-    if (known.manifestRead || !isOld(known.manifestAskedAt)) {
-        return;
-    }
-    known.manifestAskedAt = m_deps.clock.nowMilliseconds();
-    m_deps.client.manifest(addon.baseUrl).then(this, [this, id = addon.id](const Result<AddonManifest>& manifest) {
-        const auto asked = m_known.find(id);
-        if (asked == m_known.end() || !manifest) {
-            return;
-        }
-        asked->manifestRead = true;
-        // The list then changes, and its rows are asked for.
-        m_deps.addons.setOffersHome(id, manifest.value().offersHome);
-    });
+    --known->answersToCome;
+    return &known.value();
 }
 
 void AddonHomeRows::followList()
 {
-    QSet<QString> switchedOn;
+    QSet<QString> asked;
     for (const PlaybackAddon& addon : m_deps.addons.addons()) {
-        if (addon.enabled) {
-            switchedOn.insert(addon.id);
+        if (hasRows(addon)) {
+            asked.insert(addon.id);
         }
     }
-    m_known.removeIf([&switchedOn](const QHash<QString, Known>::iterator& entry) { return !switchedOn.contains(entry.key()); });
+    m_known.removeIf([&asked](const QHash<Key, Known>::iterator& entry) { return !asked.contains(entry.key().first); });
     // Also after a mere change of order.
     emit changed();
-    ask(Ask::Now);
+    ask(audience().country, Ask::Now);
 }
 
 void AddonHomeRows::followMode()
@@ -164,10 +252,11 @@ bool AddonHomeRows::inUse() const
     return m_deps.mode.mode() == mode::SourceMode::Addons;
 }
 
-bool AddonHomeRows::isOld(std::uint64_t askedAt) const
+bool AddonHomeRows::isOld(const Key& key) const
 {
+    const auto known = m_known.constFind(key);
     const auto interval = static_cast<std::uint64_t>(RefreshInterval.count());
-    return askedAt == 0 || m_deps.clock.nowMilliseconds() - askedAt >= interval;
+    return known == m_known.cend() || m_deps.clock.nowMilliseconds() - known->askedAt >= interval;
 }
 
 } // namespace lmp::core::addon

@@ -193,9 +193,15 @@ void HomeMixService::fillFromRemote(const QStringList& topArtists)
     }
 }
 
+void HomeMixService::setPersonalMixes(QList<HomeMix> mixes)
+{
+    m_personalMixes = std::move(mixes);
+    emit mixesChanged();
+}
+
 std::optional<HomeMix> HomeMixService::mix(const QString& id) const
 {
-    for (const HomeMix& mix : m_mixes) {
+    for (const HomeMix& mix : mixes()) {
         if (mix.id == id) {
             return mix;
         }

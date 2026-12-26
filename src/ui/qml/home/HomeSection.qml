@@ -71,6 +71,7 @@ Column {
             : section.kind === "charts" ? chartsSection
             : section.kind === "songList" ? worldSongsSection
             : section.kind === "countries" ? worldCountriesSection
+            : section.kind === "moods" ? worldMoodsSection
             : section.kind === "genres" ? worldGenresSection
             : section.kind === "decades" ? worldDecadesSection
             : section.kind === "status" ? statusSection
@@ -214,6 +215,28 @@ Column {
 
                 width: countries.tileWidth
                 onClicked: App.home.openCountry(country.index)
+            }
+        }
+    }
+
+    Component {
+        id: worldMoodsSection
+
+        TileSection {
+            id: moods
+
+            width: section.width
+            bottomPadding: 32
+            title: section.title
+            model: App.home.worldMoods
+
+            delegate: CategoryTile {
+                id: mood
+
+                required property int index
+
+                width: moods.tileWidth
+                onClicked: App.home.openMood(mood.index)
             }
         }
     }

@@ -67,8 +67,15 @@
 #include "core/addon/AddonClient.h"
 #include "core/addon/AddonHomeRows.h"
 #include "core/addon/AddonList.h"
+#include "core/addon/AddonLyricsFinder.h"
+#include "core/addon/AddonManifests.h"
+#include "core/addon/AddonPages.h"
+#include "core/addon/AddonRadio.h"
+#include "core/addon/AddonSearch.h"
 #include "core/addon/AddonStatusCheck.h"
 #include "core/addon/AddonTrackSourceResolver.h"
+#include "core/addon/HomeLists.h"
+#include "core/addon/PersonalRows.h"
 #include "core/playback/PlaybackSourceRouter.h"
 #include "core/playback/PlayerController.h"
 #include "core/presence/PresenceService.h"
@@ -225,6 +232,11 @@ private:
     // source there, Melometa asks nobody online.
     [[nodiscard]] bool sourceChosen() const { return !m_firstRun.shown(); }
     // Keeps Melometa's lists up to date, and has the views show new ones.
+    // Whether songs, pages and Home come from the user's addons.
+    [[nodiscard]] bool usesAddons() const;
+    // Library lists the downloads while it is kept on this PC. Offline stays
+    // then only where songs can still be downloaded.
+    void followOfflinePage();
     void startListsDownload();
     // Every view that shows the library reads it again.
     void refreshLibraryViews();
@@ -316,6 +328,7 @@ private:
     core::PlaybackStatePersistence m_persistence;
     core::ProviderStreamPrefetcher m_prefetcher;
     core::addon::AddonSongPreparer m_addonPreparer;
+    core::addon::AddonManifests m_addonManifests;
     core::addon::AddonHomeRows m_addonHomeRows;
     core::MediaControlsBridge m_mediaBridge;
     // Pictures on disk between runs; before the service that posts to it.
@@ -342,6 +355,13 @@ private:
     const QUrl m_listsAddress;
     core::melometa::HomeCountry m_homeCountry;
     core::melometa::MelometaSource m_melometa;
+    // What the user's addons find comes before Melometa's.
+    core::addon::AddonSearch m_addonSearch;
+    core::addon::AddonPages m_addonPages;
+    core::addon::HomeLists m_homeLists;
+    core::addon::AddonRadio m_addonRadio;
+    core::addon::PersonalRows m_personalRows;
+    core::addon::AddonLyricsFinder m_addonLyrics;
     core::melometa::ListsDownload m_listsDownload;
     // Covers and album names for music files that lack them, from Melometa.
     core::db::FoundDetailsRepository m_foundDetails;

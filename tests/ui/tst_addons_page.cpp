@@ -203,7 +203,7 @@ void AddonsPageTest::addAddon(int number)
     transport().script(kMatch, keyAccepted());
     const QString address = QStringLiteral("https://addon%1.example.test").arg(number);
     QCOMPARE(ModeServiceFixture::outcomeOf(m_modes->addons.add(
-                 {QStringLiteral("Addon %1").arg(number), address, false}, QStringLiteral("key"))),
+                 {QStringLiteral("Addon %1").arg(number), address, {}, {}}, QStringLiteral("key"))),
              AddOutcome::Added);
 }
 
@@ -215,7 +215,7 @@ void AddonsPageTest::theKeyboardAddsAnAddon()
     type("127.0.0.1:4680");
     QTest::keyClick(m_window.get(), Qt::Key_Return);
     QTRY_VERIFY(find(QStringLiteral("Add addon")));
-    QVERIFY(find(QStringLiteral("Adds its own rows to Home")));
+    QVERIFY(find(QStringLiteral("Fills Home with charts, moods and genres")));
 
     // Without a key the step says so, until something is typed.
     const QString missing = QStringLiteral("Enter the addon's key.");

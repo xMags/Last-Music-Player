@@ -2,6 +2,8 @@
 
 #include "core/addon/AddonHomeRows.h"
 #include "core/library/TrackActions.h"
+#include "ui/catalog/CatalogCardModel.h"
+#include "ui/home/WorldSongs.h"
 #include "ui/tracks/TrackListModel.h"
 
 #include <algorithm>
@@ -23,54 +25,76 @@ namespace {
 
 } // namespace
 
-AddonHome::AddonHome(core::addon::AddonHomeRows& rows, core::TrackActions& actions, qsizetype shelfLength,
-                     QObject* parent)
+AddonHome::AddonHome(Rows rows, core::TrackActions& actions, qsizetype shelfLength, QObject* parent)
     : QObject(parent)
-    , m_rows(rows)
+    , m_rows(std::move(rows))
     , m_actions(actions)
     , m_shelfLength(shelfLength)
 {
-    connect(&m_rows, &core::addon::AddonHomeRows::changed, this, &AddonHome::readRows);
-}
-
-void AddonHome::load()
-{
-    m_rows.load();
 }
 
 QList<HomeSectionListModel::Section> AddonHome::sections() const
 {
     QList<HomeSectionListModel::Section> sections;
-    for (const core::addon::AddonHomeRow& row : m_rows.rows()) {
-        if (m_shelves.contains(row.key)) {
+    for (const core::addon::AddonHomeRow& row : m_rows()) {
+        const Models models = m_shelves.value(row.key);
+        if (models.songs != nullptr || models.cards != nullptr) {
+            const QString kind = models.songs != nullptr ? QStringLiteral("songs") : QStringLiteral("catalog");
             sections.append({.key = row.key, .title = row.title, .tier = {}, .capability = QStringLiteral("addons"),
-                             .kind = QStringLiteral("songs"), .link = true});
+                             .kind = kind, .link = true});
         }
     }
     return sections;
 }
 
+QList<TrackListModel*> AddonHome::songShelves() const
+{
+    QList<TrackListModel*> shelves;
+    for (const Models& models : m_shelves) {
+        if (models.songs != nullptr) {
+            shelves.append(models.songs);
+        }
+    }
+    return shelves;
+}
+
 void AddonHome::readRows()
 {
-    QHash<QString, TrackListModel*> gone = std::exchange(m_shelves, {});
-    for (const core::addon::AddonHomeRow& row : m_rows.rows()) {
-        TrackListModel* shelf = gone.take(row.key);
-        if (shelf == nullptr) {
-            shelf = new TrackListModel(this);
-        }
-        // Only when its songs changed: a reset scrolls the shelf back to its
-        // start.
-        const QList<core::Track> songs = row.songs.mid(0, m_shelfLength);
-        if (!showsSameSongs(shelf->tracks(), songs)) {
-            shelf->setTracks(m_actions.withLikes(songs));
-        }
-        m_shelves.insert(row.key, shelf);
+    QHash<QString, Models> gone = std::exchange(m_shelves, {});
+    for (const core::addon::AddonHomeRow& row : m_rows()) {
+        const Models models = modelsFor(row, gone.value(row.key));
+        m_shelves.insert(row.key, models);
+        Models& left = gone[row.key];
+        left.songs = left.songs == models.songs ? nullptr : left.songs;
+        left.cards = left.cards == models.cards ? nullptr : left.cards;
     }
     // Home lets go of the shelves in its answer to changed().
     emit changed();
-    for (TrackListModel* shelf : std::as_const(gone)) {
-        shelf->deleteLater();
+    for (const Models& models : std::as_const(gone)) {
+        if (models.songs != nullptr) {
+            models.songs->deleteLater();
+        }
+        if (models.cards != nullptr) {
+            models.cards->deleteLater();
+        }
     }
+}
+
+AddonHome::Models AddonHome::modelsFor(const core::addon::AddonHomeRow& row, const Models& shown)
+{
+    if (row.shelf.type != core::catalog::ResourceType::Song) {
+        CatalogCardModel* cards = shown.cards != nullptr ? shown.cards : new CatalogCardModel(this);
+        cards->setItems(row.shelf.items.mid(0, m_shelfLength));
+        return {.songs = nullptr, .cards = cards};
+    }
+    TrackListModel* shelf = shown.songs != nullptr ? shown.songs : new TrackListModel(this);
+    // Only when its songs changed: a reset scrolls the shelf back to its
+    // start.
+    const QList<core::Track> songs = songsOf(row.shelf, m_shelfLength);
+    if (!showsSameSongs(shelf->tracks(), songs)) {
+        shelf->setTracks(m_actions.withLikes(songs));
+    }
+    return {.songs = shelf, .cards = nullptr};
 }
 
 } // namespace lmp::ui

@@ -49,6 +49,11 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool addonPlays = addons && inputs.playbackAddonReady;
     // Finds music in public databases; plays none of it.
     const bool melometa = addons && inputs.melometaEnabled;
+    const auto addonHas = [addonPlays, &inputs](addon::AddonAbility ability) {
+        return addonPlays && inputs.addonAbilities.testFlag(ability);
+    };
+    const bool addonSearch = addonHas(addon::AddonAbility::Search);
+    const bool addonPages = addonHas(addon::AddonAbility::Pages);
     // Background sync and the history offer need a session the service has
     // just confirmed; an offline one would only record failures.
     const bool accountValidated = account && inputs.conditions.sessionState == AccountSessionState::Validated;
@@ -63,34 +68,38 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool accountSearch = account && (offers(core::account::features::Search) || catalogue);
 
     Capabilities result;
-    result.discoverMusic = melometa;
-    result.searchOnline = provider || accountSearch || melometa;
+    result.discoverMusic = melometa || addonSearch || addonPages || addonHas(addon::AddonAbility::HomeRows)
+        || addonHas(addon::AddonAbility::Moods);
+    result.searchOnline = provider || accountSearch || melometa || addonSearch;
     result.browseCatalogue = catalogue;
     // A chosen server's catalogue is its own library, with no regions to pick.
     result.chooseRegion = catalogue && !inputs.accountServerFeatures;
     result.showCatalogueHome = catalogue;
     result.showOnlineMixes = provider || accountSearch;
-    result.showLyrics = provider || (account && offers(core::account::features::Lyrics)) || melometa;
+    result.showLyrics = provider || (account && offers(core::account::features::Lyrics)) || melometa
+        || addonHas(addon::AddonAbility::Lyrics);
     result.lookUpMissingDetails = melometa && online && !inputs.connectivity.metered;
     // Without a network a stream can only fail; downloaded songs still play.
     // Radio asks for related songs and falls back to search.
-    result.playRadio = (provider || (account && (offers(core::account::features::Related) || accountSearch))) && online;
+    const bool accountRadio = account && (offers(core::account::features::Related) || accountSearch);
+    result.playRadio = (provider || accountRadio || addonHas(addon::AddonAbility::Radio)) && online;
     result.streamRemoteSongs = (remote || addonPlays) && online;
     result.prefetchUpcomingSongs = provider && online;
     result.prepareUpcomingSongs = addonPlays && online;
-    result.downloadSongs = remote;
+    result.downloadSongs = remote || addonHas(addon::AddonAbility::Download);
     result.castToDevices = account;
     result.createShareLinks = account && offers(core::account::features::Shares);
     // The account service always has these pages; a provider only when its
     // status answer lists them.
     result.openOnlineArtistPages =
-        catalogue || melometa
+        catalogue || melometa || addonPages
         || (provider && inputs.providerCapabilities.contains(provider::ArtistDetailCapability));
     result.openOnlineAlbumPages =
-        catalogue || melometa
+        catalogue || melometa || addonPages
         || (provider && inputs.providerCapabilities.contains(provider::AlbumDetailCapability));
-    result.loadArtistPictures = remote || melometa;
-    result.importFromLink = provider || (account && offers(core::account::features::Import));
+    result.loadArtistPictures = remote || melometa || addonPages;
+    result.importFromLink = provider || (account && offers(core::account::features::Import))
+        || addonHas(addon::AddonAbility::Import);
     result.followArtistsOnServer = account && offers(core::account::features::Artists);
     result.browseServerArtistList = account && offers(core::account::features::Artists);
     result.editServerPlaylists = account;
@@ -108,6 +117,9 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     // Also with Melometa off: its songs may be in the library.
     result.offerPlaybackSource = addons && !addonPlays;
     result.controlOtherDevices = accountValidated && online && offers(core::account::features::Connect);
+    result.playPodcasts = addonHas(addon::AddonAbility::Podcasts);
+    result.playStations = addonHas(addon::AddonAbility::Stations);
+    result.skipTalking = addonHas(addon::AddonAbility::Skips);
     return result;
 }
 

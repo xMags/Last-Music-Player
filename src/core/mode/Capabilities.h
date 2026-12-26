@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/account/AccountSessionState.h"
+#include "core/addon/AddonAbility.h"
 #include "core/mode/SourceMode.h"
 
 #include <QMetaType>
@@ -53,6 +54,9 @@ struct CapabilityInputs {
     bool melometaEnabled = true;
     // The user has a playback addon switched on; only read in Addons mode.
     bool playbackAddonReady = false;
+    // What the playback addons switched on offer together besides playing;
+    // only read while one is ready.
+    addon::AddonAbilities addonAbilities;
 };
 
 // What the user can do right now. Computed only by compute(); no other code
@@ -94,9 +98,12 @@ struct Capabilities {
     Q_PROPERTY(bool lowQualityOnThisConnection MEMBER lowQualityOnThisConnection FINAL)
     Q_PROPERTY(bool offerPlaybackSource MEMBER offerPlaybackSource FINAL)
     Q_PROPERTY(bool controlOtherDevices MEMBER controlOtherDevices FINAL)
+    Q_PROPERTY(bool playPodcasts MEMBER playPodcasts FINAL)
+    Q_PROPERTY(bool playStations MEMBER playStations FINAL)
+    Q_PROPERTY(bool skipTalking MEMBER skipTalking FINAL)
 
 public:
-    // Melometa's search, pages and Home lists.
+    // The addons' search, pages and Home lists, Melometa's among them.
     bool discoverMusic = false;
     // Search results from the provider or the account service, beside the
     // local ones.
@@ -161,6 +168,11 @@ public:
     // that plays, and move playback between them. Needs a confirmed session
     // and a network.
     bool controlOtherDevices = false;
+    bool playPodcasts = false;
+    // Live radio stations.
+    bool playStations = false;
+    // Skip the parts of a video that are no music.
+    bool skipTalking = false;
 
     [[nodiscard]] static Capabilities compute(const CapabilityInputs& inputs);
 

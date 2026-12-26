@@ -88,6 +88,10 @@ public:
         // says so.
         account::AccountLibraryEditor* accountEditor = nullptr;
         std::function<bool()> toAccount = {};
+        // Addons mode: what the addons find behind the link, used while
+        // `usesAddons` says so. Kept on this PC, as in API key mode.
+        std::function<QFuture<Result<ImportedCollection>>(const QString& link)> fromAddons = {};
+        std::function<bool()> usesAddons = {};
     };
 
     // Every dependency must outlive this object.
@@ -103,6 +107,8 @@ signals:
     void imported(const QString& kind, const QString& key);
 
 private:
+    [[nodiscard]] Result<ImportOutcome> keep(const ImportedCollection& collection);
+
     Dependencies m_deps;
 };
 

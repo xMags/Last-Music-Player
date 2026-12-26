@@ -25,7 +25,7 @@ constexpr QLatin1StringView kId{"id"};
 constexpr QLatin1StringView kName{"name"};
 constexpr QLatin1StringView kAddress{"address"};
 constexpr QLatin1StringView kEnabled{"enabled"};
-constexpr QLatin1StringView kOffersHome{"offersHome"};
+constexpr QLatin1StringView kAbilities{"abilities"};
 constexpr QLatin1StringView kLogo{"logo"};
 
 [[nodiscard]] QFuture<AddOutcome> ready(AddOutcome outcome)
@@ -64,7 +64,7 @@ constexpr QLatin1StringView kLogo{"logo"};
         return {{}, AddOutcome::Unsupported};
     }
     const QString name = found.name.isEmpty() ? QUrl(baseUrl).host() : found.name;
-    return {{name, baseUrl, found.offersHome, found.logoUrl}, std::nullopt};
+    return {{name, baseUrl, found.abilities, found.logoUrl}, std::nullopt};
 }
 
 } // namespace
@@ -83,17 +83,50 @@ bool AddonList::canPlay() const
 
 QList<AddonConnection> AddonList::connections() const
 {
+    return connections(AddonAbilities());
+}
+
+QList<AddonConnection> AddonList::connections(AddonAbilities needed) const
+{
     QList<AddonConnection> connections;
     for (const PlaybackAddon& addon : m_addons) {
-        if (!addon.enabled) {
+        if ((addon.abilities & needed) != needed) {
             continue;
         }
-        const Result<std::optional<QString>> key = m_deps.secrets.readAddonKey(addon.id);
-        if (key && key.value()) {
-            connections.append({addon.id, addon.baseUrl, *key.value()});
+        if (const std::optional<AddonConnection> connection = connectionTo(addon)) {
+            connections.append(*connection);
         }
     }
     return connections;
+}
+
+std::optional<AddonConnection> AddonList::connectionTo(const PlaybackAddon& addon) const
+{
+    if (!addon.enabled) {
+        return std::nullopt;
+    }
+    const Result<std::optional<QString>> key = m_deps.secrets.readAddonKey(addon.id);
+    if (!key || !key.value()) {
+        return std::nullopt;
+    }
+    return AddonConnection{addon.id, addon.baseUrl, *key.value()};
+}
+
+AddonAbilities AddonList::abilitiesOf(const QString& id) const
+{
+    const qsizetype index = indexOf(id);
+    return index < 0 ? AddonAbilities() : m_addons.at(index).abilities;
+}
+
+AddonAbilities AddonList::abilities() const
+{
+    AddonAbilities abilities;
+    for (const PlaybackAddon& addon : m_addons) {
+        if (addon.enabled) {
+            abilities |= addon.abilities;
+        }
+    }
+    return abilities;
 }
 
 QFuture<AddonLookup> AddonList::lookUp(const QString& address)
@@ -186,7 +219,7 @@ AddOutcome AddonList::keep(const FoundAddon& found, const QString& key)
     }
     addon->name = found.name;
     addon->enabled = true;
-    addon->offersHome = found.offersHome;
+    addon->abilities = found.abilities;
     addon->logoUrl = found.logoUrl;
 
     if (!m_deps.secrets.writeAddonKey(addon->id, key)) {
@@ -233,14 +266,12 @@ void AddonList::setEnabled(const QString& id, bool enabled)
     edit(id, [enabled](PlaybackAddon& addon) { addon.enabled = enabled; });
 }
 
-void AddonList::setOffersHome(const QString& id, bool offersHome)
+void AddonList::setManifest(const QString& id, const AddonManifest& manifest)
 {
-    edit(id, [offersHome](PlaybackAddon& addon) { addon.offersHome = offersHome; });
-}
-
-void AddonList::setLogoUrl(const QString& id, const QString& logoUrl)
-{
-    edit(id, [&logoUrl](PlaybackAddon& addon) { addon.logoUrl = logoUrl; });
+    edit(id, [&manifest](PlaybackAddon& addon) {
+        addon.abilities = manifest.abilities;
+        addon.logoUrl = manifest.logoUrl;
+    });
 }
 
 void AddonList::moveUp(const QString& id)
@@ -296,7 +327,7 @@ void AddonList::load()
             continue;
         }
         m_addons.append({id, object.value(kName).toString(), *address, object.value(kEnabled).toBool(true),
-                         object.value(kOffersHome).toBool(), object.value(kLogo).toString()});
+                         abilitiesFrom(object.value(kAbilities).toArray()), object.value(kLogo).toString()});
     }
 }
 
@@ -308,7 +339,7 @@ bool AddonList::save(const QList<PlaybackAddon>& addons)
                                   {kName, addon.name},
                                   {kAddress, addon.baseUrl},
                                   {kEnabled, addon.enabled},
-                                  {kOffersHome, addon.offersHome},
+                                  {kAbilities, abilityNames(addon.abilities)},
                                   {kLogo, addon.logoUrl}});
     }
     const QByteArray text = QJsonDocument(stored).toJson(QJsonDocument::Compact);

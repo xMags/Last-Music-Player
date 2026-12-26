@@ -48,13 +48,15 @@ class MusicSyncService;
 } // namespace lmp::core::account
 
 namespace lmp::core::melometa {
-class DailyListsStore;
+class DailyListsSource;
 class HomeCountry;
 class SimilarSongs;
 }
 
 namespace lmp::core::addon {
 class AddonHomeRows;
+class PersonalRows;
+struct ListenerTaste;
 }
 
 namespace lmp::ui {
@@ -100,6 +102,7 @@ class HomeViewModel : public QObject {
     Q_PROPERTY(lmp::ui::TrackListModel* worldSongs READ worldSongs CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::WorldCountryPicker* worldCountry READ worldCountry CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* worldGenres READ worldGenres CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::CollectionCardModel* worldMoods READ worldMoods CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* worldDecades READ worldDecades CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CountryCardModel* worldCountries READ worldCountries CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::HomeSectionListModel* sections READ sections CONSTANT FINAL)
@@ -135,11 +138,13 @@ public:
         core::account::MusicSyncService* sync = nullptr;
         core::account::AccountSessionService* session = nullptr;
         // Melometa's part, shown while it finds music; all or none.
-        core::melometa::DailyListsStore* dailyLists = nullptr;
+        core::melometa::DailyListsSource* dailyLists = nullptr;
         core::melometa::HomeCountry* homeCountry = nullptr;
         core::melometa::SimilarSongs* similarSongs = nullptr;
         // The rows of the user's playback addons, shown in Addons mode.
         core::addon::AddonHomeRows* addonRows = nullptr;
+        // What those addons know for the listener's own songs and artists.
+        core::addon::PersonalRows* personalRows = nullptr;
         // A card menu's Share (a list link) and Download; either may be
         // missing, and its item is left out then.
         ShareController* share = nullptr;
@@ -174,6 +179,7 @@ public:
     [[nodiscard]] TrackListModel* recentlyAdded() { return &m_recentlyAdded; }
     [[nodiscard]] TrackListModel* worldSongs();
     [[nodiscard]] WorldCountryPicker* worldCountry();
+    [[nodiscard]] CollectionCardModel* worldMoods();
     [[nodiscard]] CollectionCardModel* worldGenres();
     [[nodiscard]] CollectionCardModel* worldDecades();
     [[nodiscard]] CountryCardModel* worldCountries();
@@ -200,6 +206,7 @@ public:
     Q_INVOKABLE void playSong(const QString& shelf, int row);
     Q_INVOKABLE void prepareSongMenu(const QString& shelf, int row);
     Q_INVOKABLE void likeSong(const QString& shelf, int row);
+    Q_INVOKABLE void openMood(int row);
     Q_INVOKABLE void openGenre(int row);
     Q_INVOKABLE void openDecade(int row);
     Q_INVOKABLE void openCountry(int row);
@@ -254,7 +261,11 @@ private:
     void readAccountSections();
     [[nodiscard]] bool accountHome() const;
     [[nodiscard]] bool worldHome() const;
-    [[nodiscard]] QStringList favouriteArtists();
+    [[nodiscard]] bool addonHome() const;
+    [[nodiscard]] core::addon::ListenerTaste readTaste();
+    void loadFromAddons();
+    // Home shows other songs of the addons than before.
+    void showAddonSongs();
     void followPlayer();
     [[nodiscard]] QList<core::Track> tracksOf(const QString& kind, const QString& key);
     void openCollection(const QString& kind, const QString& key, const QString& title);
@@ -282,7 +293,10 @@ private:
     // Melometa's part of Home; null without its lists.
     WorldHome* m_world = nullptr;
     // The playback addons' part; null without their rows.
+    core::addon::AddonHomeRows* m_addonRows = nullptr;
     AddonHome* m_addonHome = nullptr;
+    core::addon::PersonalRows* m_personalRows = nullptr;
+    AddonHome* m_personalHome = nullptr;
     // The song of a single that was clicked; made with the feed.
     SingleSongLookup* m_singleSongs = nullptr;
 

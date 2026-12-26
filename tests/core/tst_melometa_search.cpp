@@ -48,7 +48,7 @@ private:
     std::unique_ptr<melometa::SongListStore> m_list;
     std::unique_ptr<melometa::MelometaClient> m_client;
     std::unique_ptr<melometa::MelometaSearch> m_search;
-    std::optional<melometa::MelometaResults> m_results;
+    std::optional<lmp::core::catalog::OnlineResults> m_results;
 };
 
 void MelometaSearchTest::init()
@@ -82,13 +82,13 @@ void MelometaSearchTest::writeList(const QList<lmp::test::FixtureSong>& songs) c
 
 void MelometaSearchTest::search(const QString& query)
 {
-    m_search->start(query, [this](const melometa::MelometaResults& results) { m_results = results; });
+    m_search->start(query, [this](const lmp::core::catalog::OnlineResults& results) { m_results = results; });
 }
 
 void MelometaSearchTest::listAnswersBeforeAnyoneIsAsked()
 {
     std::optional<qsizetype> askedBefore;
-    m_search->start(QStringLiteral("get luck"), [this, &askedBefore](const melometa::MelometaResults& results) {
+    m_search->start(QStringLiteral("get luck"), [this, &askedBefore](const lmp::core::catalog::OnlineResults& results) {
         askedBefore = askedBefore.value_or(m_network->requests.size());
         m_results = results;
     });

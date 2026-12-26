@@ -27,7 +27,7 @@ AddonsViewModel::AddonsViewModel(const Parts& parts, QObject* parent)
 
 bool AddonsViewModel::melometaOn() const
 {
-    return m_mode.capabilities().discoverMusic;
+    return m_mode.melometaInUse();
 }
 
 bool AddonsViewModel::paused() const

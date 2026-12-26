@@ -1,7 +1,10 @@
 #include "ui/catalog/CatalogPageViewModel.h"
 
+#include "core/addon/AddonItemIdentity.h"
 #include "core/account/AccountLibraryEditor.h"
 #include "core/addon/AddonHomeRows.h"
+#include "core/addon/AddonPages.h"
+#include "core/addon/PersonalRows.h"
 #include "core/catalog/CatalogPresentation.h"
 #include "core/catalog/CatalogService.h"
 #include "core/catalog/ChartArt.h"
@@ -60,6 +63,17 @@ namespace {
     return songs;
 }
 
+// What a list known by its source identity is.
+[[nodiscard]] QString listKindOf(const core::account::LibraryArtistIdentity& identity)
+{
+    using core::addon::AddonItemKind;
+    const std::optional<core::addon::AddonItemIdentity> item = core::addon::addonItemIdentity(identity);
+    if (item && item->kind == AddonItemKind::Playlist) {
+        return QStringLiteral("playlist");
+    }
+    return item && item->kind == AddonItemKind::Podcast ? QStringLiteral("podcast") : QStringLiteral("album");
+}
+
 // What one of Melometa's lists is of: a genre, a decade or a place.
 [[nodiscard]] QString dailyListEyebrow(const QString& id, const QString& country)
 {
@@ -92,8 +106,10 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     , m_savedAlbums(parts.savedAlbums)
     , m_dailyLists(parts.dailyLists)
     , m_similarSongs(parts.similarSongs)
-    , m_melometaOn(std::move(parts.melometaOn))
+    , m_addonsInUse(std::move(parts.addonsInUse))
     , m_addonRows(parts.addonRows)
+    , m_personalRows(parts.personalRows)
+    , m_addonPages(parts.addonPages)
     , m_download(std::move(parts.download))
     , m_singleSongs({.catalog = parts.catalog,
                      .providerAlbum =
@@ -321,22 +337,25 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     }
 
     if (route.kind() == Route::Kind::SourceAlbum) {
-        reset(QStringLiteral("album"));
+        const core::account::LibraryArtistIdentity identity = routes::identityFromRoute(route);
+        const QString kind = listKindOf(identity);
+        reset(kind);
         m_title = title;
         emit changed();
         const bool fromProvider = m_providerPages && m_providerPages() && m_providerAlbum;
-        (fromProvider ? m_providerAlbum(routes::identityFromRoute(route), route.param(QStringLiteral("artist")))
-                      : m_catalog.providerAlbum(routes::identityFromRoute(route), route.param(QStringLiteral("artist")),
-                                                force))
-            .then(this, [this, current](const core::Result<catalog::Detail>& result) {
+        (fromProvider ? m_providerAlbum(identity, route.param(QStringLiteral("artist")))
+                      : m_catalog.providerAlbum(identity, route.param(QStringLiteral("artist")), force))
+            .then(this, [this, current, kind](const core::Result<catalog::Detail>& result) {
                 if (!current()) {
                     return;
                 }
                 if (!result) {
-                    fail(tr("This album could not be loaded. Try again."));
+                    fail(kind == QLatin1StringView("album")         ? tr("This album could not be loaded. Try again.")
+                             : kind == QLatin1StringView("podcast") ? tr("This podcast could not be loaded. Try again.")
+                                                                    : tr("This playlist could not be loaded. Try again."));
                     return;
                 }
-                showDetail(result.value(), QStringLiteral("album"));
+                showDetail(result.value(), kind);
             });
         return;
     }
@@ -422,6 +441,8 @@ void CatalogPageViewModel::load(const Route& route, bool force)
         const QString artistId = route.param(QStringLiteral("catalogArtistId"));
         if (m_melometa != nullptr && core::melometa::isMelometa(identity)) {
             m_melometa->artistSection(identity, *section, m_title).then(this, show);
+        } else if (m_addonPages != nullptr && core::addon::AddonPages::isAddons(identity)) {
+            m_addonPages->artistSection(identity, *section, m_title).then(this, show);
         } else if (!artistId.isEmpty()) {
             // The catalogue's own sections page; the provider's arrive whole.
             m_artistId = artistId;
@@ -438,10 +459,18 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     m_shelfKey = route.param(QStringLiteral("key"));
     emit changed();
     if (m_addonRows != nullptr && m_shelfKey.startsWith(core::addon::AddonHomeRows::KeyPrefix)) {
-        showAddonRow(m_shelfKey);
+        showAddonRow(m_addonRows->row(m_shelfKey));
         return;
     }
-    if (m_dailyLists != nullptr && m_melometaOn && m_melometaOn()) {
+    if (m_personalRows != nullptr && m_shelfKey.startsWith(core::addon::PersonalRows::KeyPrefix)) {
+        showAddonRow(m_personalRows->row(m_shelfKey));
+        return;
+    }
+    if (m_addonRows != nullptr && m_shelfKey.startsWith(core::addon::AddonHomeRows::TilePrefix)) {
+        loadAddonMood(m_shelfKey);
+        return;
+    }
+    if (m_dailyLists != nullptr && m_addonsInUse && m_addonsInUse()) {
         loadDailyList(route);
         return;
     }
@@ -574,19 +603,44 @@ void CatalogPageViewModel::showDailyList(const catalog::Shelf& shelf, const QStr
     startPager(std::move(items), std::nullopt, false);
 }
 
-void CatalogPageViewModel::showAddonRow(const QString& key)
+void CatalogPageViewModel::showAddonRow(const std::optional<core::addon::AddonHomeRow>& row)
 {
-    const std::optional<core::addon::AddonHomeRow> row = m_addonRows->row(key);
     if (!row) {
         fail(tr("This list is not available right now."));
         return;
     }
-    m_loading = false;
+    showDailyList(row->shelf, row->addonName.toUpper());
     m_title = row->title;
-    m_eyebrow = row->addonName.toUpper();
-    m_shelfType = catalog::ResourceType::Song;
-    m_tracks.setTracks(m_actions.withLikes(row->songs));
     emit changed();
+}
+
+void CatalogPageViewModel::loadAddonMood(const QString& key)
+{
+    using core::addon::AddonMoodPage;
+
+    m_addonRows->moodPage(key).then(this, [this, request = m_request](const core::Result<AddonMoodPage>& page) {
+        if (request != m_request) {
+            return;
+        }
+        if (!page) {
+            fail(tr("This list could not be loaded. Try again."));
+            return;
+        }
+        // One grid: the rows of a mood page say little beside its title.
+        catalog::Shelf playlists;
+        playlists.title = page.value().title;
+        playlists.type = catalog::ResourceType::Playlist;
+        QSet<QString> shown;
+        for (const catalog::Shelf& row : page.value().rows) {
+            for (const catalog::CatalogItem& playlist : row.items) {
+                if (!shown.contains(playlist.catalogId)) {
+                    shown.insert(playlist.catalogId);
+                    playlists.items.append(playlist);
+                }
+            }
+        }
+        showDailyList(playlists, tr("PLAYLISTS"));
+    });
 }
 
 void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QString& kind)
@@ -595,7 +649,8 @@ void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QStri
     catalog::applyAlbumArtworkToTracks(shown);
     m_loading = false;
     m_kind = kind;
-    m_eyebrow = kind != QLatin1StringView("album")               ? tr("PLAYLIST")
+    m_eyebrow = kind == QLatin1StringView("podcast")             ? tr("PODCAST")
+        : kind != QLatin1StringView("album")                     ? tr("PLAYLIST")
         : shown.item.releaseKind == catalog::ReleaseKind::Single ? tr("SINGLE")
         : shown.item.releaseKind == catalog::ReleaseKind::Ep     ? tr("EP")
                                                                  : tr("ALBUM");
@@ -742,7 +797,8 @@ QString CatalogPageViewModel::info() const
         const int count = m_cards.count();
         if (m_shelfType == catalog::ResourceType::Artist) {
             parts.append(tr("%n artist(s)", nullptr, count));
-        } else if (m_shelfKey == QLatin1StringView("moods") || m_shelfKey == QLatin1StringView("biggestHits")) {
+        } else if (m_shelfType == catalog::ResourceType::Playlist || m_shelfKey == QLatin1StringView("moods")
+                   || m_shelfKey == QLatin1StringView("biggestHits")) {
             parts.append(tr("%n playlist(s)", nullptr, count));
         } else {
             parts.append(tr("%n release(s)", nullptr, count));
@@ -770,7 +826,7 @@ bool CatalogPageViewModel::saved() const
 
 bool CatalogPageViewModel::savesHere() const
 {
-    return m_savedAlbums != nullptr && m_melometaOn && m_melometaOn();
+    return m_savedAlbums != nullptr && m_addonsInUse && m_addonsInUse();
 }
 
 void CatalogPageViewModel::toggleSaveHere()
@@ -902,6 +958,10 @@ void CatalogPageViewModel::openAlbumOf(const core::Track& track)
 
 void CatalogPageViewModel::openProviderAlbumOf(const core::Track& track)
 {
+    if (const std::optional<core::account::LibraryArtistIdentity> album = core::addon::addonAlbumOf(track)) {
+        m_navigator.push(routes::routeForAlbumIdentity(*album, track.artist.trimmed()));
+        return;
+    }
     core::account::LibraryArtistIdentity identity;
     identity.catalogId = track.albumCatalogId.trimmed();
     identity.name = track.album.trimmed();

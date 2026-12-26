@@ -1,18 +1,22 @@
 #pragma once
 
+#include "core/addon/AddonClient.h"
 #include "core/addon/AddonHomeAnswer.h"
 #include "core/addon/AddonList.h"
 #include "core/async/Result.h"
-#include "core/model/Track.h"
+#include "core/catalog/CatalogModels.h"
 
+#include <QFuture>
 #include <QHash>
 #include <QLatin1StringView>
 #include <QList>
 #include <QObject>
+#include <QPair>
 #include <QString>
 
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <optional>
 
 namespace lmp::core {
@@ -24,20 +28,22 @@ class ModeService;
 
 namespace lmp::core::addon {
 
-// A row of songs an addon has for Home.
+// A row of an addon's own for Home: of songs, or of albums, artists or
+// playlists.
 struct AddonHomeRow {
     // Stays the same from one answer to the next.
     QString key;
     QString title;
     QString addonName;
-    QList<Track> songs;
+    catalog::Shelf shelf;
 };
 
-// The rows the user's addons have for Home, in Addons mode only: those of the
-// addons switched on, in the addons' order. Every addon is asked on its own,
-// so a slow or dead one holds up nothing and just has no rows. The rows are
-// kept in memory until the addon is switched off or removed, or another music
-// source comes into use.
+// What the user's addons have for Home, in Addons mode only: rows, and tiles
+// for moods, genres and decades. Rows in one of the app's categories are for
+// HomeLists; the others are shown as they come, in the addons' order. Every
+// addon is asked on its own, so a slow or dead one holds up nothing and just
+// has nothing. Answers are kept in memory until the addon is switched off or
+// removed, or another music source comes into use.
 //
 // GUI thread only.
 class AddonHomeRows final : public QObject {
@@ -49,54 +55,75 @@ public:
         AddonClient& client;
         mode::ModeService& mode;
         PlaybackClock& clock;
+        // Whose listeners Home is for; the whole world's without it.
+        std::function<AddonAudience()> audience = {};
     };
 
     static constexpr std::chrono::milliseconds RefreshInterval{std::chrono::minutes(15)};
-    // How every row's key starts; no other section of Home does.
+    // How every row's key starts, and every tile's; no other section of Home
+    // has either.
     static constexpr QLatin1StringView KeyPrefix{"addon:"};
+    static constexpr QLatin1StringView TilePrefix{"mood:"};
 
     // Every dependency must outlive this object.
     explicit AddonHomeRows(Dependencies dependencies, QObject* parent = nullptr);
 
-    // Asks the addons whose rows are older than RefreshInterval; changed()
-    // follows each answer.
-    void load();
+    // Asks the addons whose answers are older than RefreshInterval; changed()
+    // follows each new answer.
+    void load() { load(audience().country); }
+    // The same for the listeners of one country.
+    void load(const QString& country);
+    // Home is for the listeners of another country now.
+    void followAudience();
+    // Whether an addon has yet to answer.
+    [[nodiscard]] bool isWaiting(const QString& country) const;
 
     // Rows of two addons with the same title carry the addon's name in it.
     [[nodiscard]] QList<AddonHomeRow> rows() const;
     // Nothing when it is gone.
     [[nodiscard]] std::optional<AddonHomeRow> row(const QString& key) const;
 
+    // The highest addon's row of the category that holds entries of `type`.
+    [[nodiscard]] std::optional<AddonRow> category(QLatin1StringView category, catalog::ResourceType type,
+                                                   const QString& country) const;
+
+    // The highest addon's tiles of one kind: &AddonMoods::moods, ::genres or
+    // ::decades. Each is a shelf without entries whose id moodPage() opens.
+    [[nodiscard]] QList<catalog::Shelf> tiles(QList<AddonMood> AddonMoods::*kind) const;
+    [[nodiscard]] QFuture<Result<AddonMoodPage>> moodPage(const QString& tileId);
+
 signals:
     void changed();
 
 private:
-    enum class Ask { WhenOld, Now };
+    // The addon's id and the country it was asked for.
+    using Key = QPair<QString, QString>;
 
-    // What is known of one addon that is switched on.
     struct Known {
-        // On the clock; 0 when it was not asked.
-        std::uint64_t rowsAskedAt = 0;
-        std::uint64_t manifestAskedAt = 0;
-        // The addon said this run whether it has rows.
-        bool manifestRead = false;
+        // On the clock.
+        std::uint64_t askedAt = 0;
         // An answer to an earlier request is dropped.
         std::uint64_t request = 0;
+        int answersToCome = 0;
         QList<AddonRow> rows;
+        AddonMoods moods;
     };
 
-    void ask(Ask when);
-    void askForRows(const AddonConnection& connection);
-    void takeRows(const QString& addonId, std::uint64_t request, const Result<QList<AddonRow>>& rows);
-    void askWhetherItHasRows(const PlaybackAddon& addon);
+    enum class Ask { WhenOld, Now };
+
+    [[nodiscard]] AddonAudience audience() const { return m_deps.audience ? m_deps.audience() : AddonAudience{}; }
+    void ask(const QString& country, Ask when);
+    void askAddon(const AddonConnection& connection, const QString& country);
+    // The entry an answer is for, with one answer less to come; null when a
+    // newer request replaced this one.
+    [[nodiscard]] Known* takeAnswer(const Key& key, std::uint64_t request);
     void followList();
     void followMode();
     [[nodiscard]] bool inUse() const;
-    [[nodiscard]] bool isOld(std::uint64_t askedAt) const;
+    [[nodiscard]] bool isOld(const Key& key) const;
 
     Dependencies m_deps;
-    // By the addon's id.
-    QHash<QString, Known> m_known;
+    QHash<Key, Known> m_known;
     std::uint64_t m_lastRequest = 0;
 };
 

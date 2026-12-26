@@ -261,7 +261,8 @@ Item {
                 model: [
                     { key: "artists", title: qsTr("ARTISTS"), cards: App.search.artists },
                     { key: "albums", title: qsTr("ALBUMS"), cards: App.search.albums },
-                    { key: "playlists", title: qsTr("PLAYLISTS"), cards: App.search.playlists }
+                    { key: "playlists", title: qsTr("PLAYLISTS"), cards: App.search.playlists },
+                    { key: "podcasts", title: qsTr("PODCASTS"), cards: App.search.podcasts }
                 ]
 
                 Column {
@@ -322,6 +323,41 @@ Item {
                             width: 168
                             onClicked: App.search.openCard(row.modelData.key, card.index)
                         }
+                    }
+                }
+            }
+
+            Repeater {
+                model: [
+                    { key: "videos", title: qsTr("VIDEOS"), songs: App.search.videos },
+                    { key: "stations", title: qsTr("LIVE RADIO"), songs: App.search.stations }
+                ]
+
+                Column {
+                    id: extra
+
+                    required property var modelData
+
+                    width: content.width
+                    visible: extra.modelData.songs.count > 0
+                    opacity: extraInView.inView ? 1 : 0
+
+                    InViewWatch {
+                        id: extraInView
+
+                        target: extra
+                    }
+
+                    SearchSectionHead {
+                        width: parent.width
+                        text: extra.modelData.title
+                    }
+
+                    SongTable {
+                        width: parent.width
+                        model: extra.modelData.songs
+                        list: extra.modelData.key
+                        menu: menus
                     }
                 }
             }

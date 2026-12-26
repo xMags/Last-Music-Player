@@ -55,8 +55,9 @@ struct RemoteScopeKeyParts {
 
 // The scopes whose finished downloads still play in LocalOnly mode, where
 // remote songs have no key of their own: the files are on this PC. The
-// account `ownerId` names (none while no account is known) and the saved
-// provider `providerPartition` names (none while none is set up).
+// account `ownerId` names (none while no account is known), the saved
+// provider `providerPartition` names (none while none is set up), and the
+// addons, also those removed since.
 [[nodiscard]] QList<RemoteScopeKeyParts> localOnlyDownloadScopes(const QString& ownerId,
                                                                  const QString& providerPartition);
 

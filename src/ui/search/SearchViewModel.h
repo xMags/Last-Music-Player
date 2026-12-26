@@ -12,6 +12,7 @@
 #include <optional>
 
 #include "core/catalog/CatalogParser.h"
+#include "core/catalog/OnlineSearch.h"
 #include "core/home/HomeModel.h"
 
 #include <QFuture>
@@ -39,10 +40,6 @@ namespace lmp::core::catalog {
 class CatalogService;
 }
 
-namespace lmp::core::melometa {
-class MelometaSearch;
-struct MelometaResults;
-} // namespace lmp::core::melometa
 
 namespace lmp::ui {
 
@@ -92,6 +89,10 @@ class SearchViewModel : public QObject {
     Q_PROPERTY(lmp::ui::CollectionCardModel* artists READ artists CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* albums READ albums CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* playlists READ playlists CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::CollectionCardModel* podcasts READ podcasts CONSTANT FINAL)
+    // Music videos, and live radio stations by that name.
+    Q_PROPERTY(lmp::ui::TrackListModel* videos READ videos CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::TrackListModel* stations READ stations CONSTANT FINAL)
     // While no album is shown: "loading" while the album service is asked,
     // "failed" when it did not answer (retryAlbums() asks again), else empty.
     Q_PROPERTY(QString albumsState READ albumsState NOTIFY resultsChanged FINAL)
@@ -123,10 +124,10 @@ public:
         // results once they come; nothing elsewhere. A failure keeps the
         // local results as they are.
         std::function<QFuture<core::Result<QList<core::Track>>>(const QString&)> remoteSongs = {};
-        // Melometa's search, used while `melometaOn` says so: the library's
-        // songs first, then what Melometa finds, as it finds it.
-        core::melometa::MelometaSearch* melometa = nullptr;
-        std::function<bool()> melometaOn = {};
+        // The addons' search, used while `addonsInUse` says so: the library's
+        // songs first, then what the addons find, as they find it.
+        core::catalog::OnlineSearch* addonSearch = nullptr;
+        std::function<bool()> addonsInUse = {};
     };
 
     // The pause after typing (views/search.ts and the current app: 350 ms)
@@ -135,6 +136,8 @@ public:
     static constexpr int RecentDwellMs = 2000;
     static constexpr int TopSongCount = 4;
     static constexpr int CategoryTileCount = 8;
+    // As many videos, and as many stations, as a section shows.
+    static constexpr int ExtrasShown = 6;
 
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit SearchViewModel(Parts parts, QObject* parent = nullptr);
@@ -157,6 +160,9 @@ public:
     [[nodiscard]] CollectionCardModel* artists() { return &m_artists; }
     [[nodiscard]] CollectionCardModel* albums() { return &m_albums; }
     [[nodiscard]] CollectionCardModel* playlists() { return &m_playlists; }
+    [[nodiscard]] CollectionCardModel* podcasts() { return &m_podcasts; }
+    [[nodiscard]] TrackListModel* videos() { return &m_videos; }
+    [[nodiscard]] TrackListModel* stations() { return &m_stations; }
     [[nodiscard]] QString albumsState() const { return m_albumsState; }
     Q_INVOKABLE void retryAlbums();
     [[nodiscard]] int songSort() const { return m_songSort; }
@@ -184,9 +190,9 @@ public:
     Q_INVOKABLE void openTop();
     // Likes or unlikes a song top result.
     Q_INVOKABLE void likeTop();
-    // A card of "artists", "albums" or "playlists".
+    // A card of "artists", "albums", "playlists" or "podcasts".
     Q_INVOKABLE void openCard(const QString& group, int row);
-    // A song of "top" (the first four) or "all".
+    // A song of "top" (the first four) or "all", or one of "videos" or "stations".
     Q_INVOKABLE void playSong(const QString& list, int row);
     Q_INVOKABLE void likeSong(const QString& list, int row);
     Q_INVOKABLE void prepareSongMenu(const QString& list, int row);
@@ -202,8 +208,10 @@ private:
     void refreshAccountLanding(const core::home::HomeLibrary& library);
     void applyOnline(quint64 generation, const QString& query, const core::catalog::SearchAll& found);
     void showFound(const QString& query, const core::catalog::SearchAll& found);
-    void searchMelometa(quint64 generation, const QString& query);
-    void applyMelometa(const QString& query, const SearchHits& local, const core::melometa::MelometaResults& results);
+    void searchAddons(quint64 generation, const QString& query);
+    void applyAddons(const QString& query, const SearchHits& local, const core::catalog::OnlineResults& results);
+    // What only addons find, apart from the songs; none for another search.
+    void showExtras(const core::catalog::OnlineResults& results);
     // Local hits first, then the provider's songs they do not already hold.
     void joinRemote(quint64 generation, const QString& query, const SearchHits& local);
     void run();
@@ -237,12 +245,13 @@ private:
     std::function<bool()> m_online;
     std::function<std::optional<QString>(const QString&)> m_shareCode;
     std::function<QFuture<core::Result<QList<core::Track>>>(const QString&)> m_remoteSongs;
-    core::melometa::MelometaSearch* m_melometa = nullptr;
-    std::function<bool()> m_melometaOn;
+    core::catalog::OnlineSearch* m_addonSearch = nullptr;
+    std::function<bool()> m_addonsInUse;
     QString m_albumsState;
     // The cards of an online search, by group, and its top card.
     QHash<QString, QList<core::catalog::CatalogItem>> m_onlineCards;
     std::optional<core::catalog::CatalogItem> m_onlineTop;
+    QList<core::catalog::CatalogItem> m_onlinePodcasts;
     QList<core::Track> m_hits;
     QString m_topKind;
     QString m_topTitle;
@@ -257,6 +266,9 @@ private:
     CollectionCardModel m_artists;
     CollectionCardModel m_albums;
     CollectionCardModel m_playlists;
+    CollectionCardModel m_podcasts;
+    TrackListModel m_videos;
+    TrackListModel m_stations;
     int m_songSort = 0;
 };
 

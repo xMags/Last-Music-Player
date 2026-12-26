@@ -5,6 +5,8 @@
 #include "ModeServiceFixture.h"
 
 using lmp::core::FailureKind;
+using lmp::core::addon::AddonAbilities;
+using lmp::core::addon::AddonAbility;
 using lmp::core::addon::AddOutcome;
 using lmp::core::addon::AddonLookup;
 using lmp::core::addon::FoundAddon;
@@ -18,7 +20,7 @@ const QString kManifest = QStringLiteral("/manifest");
 const QString kMatch = QStringLiteral("/v1/match");
 const QString kAddress = QStringLiteral("http://127.0.0.1:4680");
 const QString kKey = QStringLiteral("key a");
-const FoundAddon kFound{QStringLiteral("Example addon"), kAddress, true, kAddress + QStringLiteral("/logo.svg")};
+const FoundAddon kFound{QStringLiteral("Example addon"), kAddress, AddonAbility::HomeRows, kAddress + QStringLiteral("/logo.svg")};
 
 FakeHttpTransport::Outcome manifest(const QByteArray& body = R"({"name":"Example addon","contract":1,"capabilities":["match","stream","home"],"logo":"/logo.svg"})")
 {
@@ -93,7 +95,7 @@ void AddonAddingTest::lookUpFindsTheAddonWithoutAKey()
     QVERIFY(!lookup->problem);
     QCOMPARE(lookup->addon.name, kFound.name);
     QCOMPARE(lookup->addon.baseUrl, kAddress);
-    QVERIFY(lookup->addon.offersHome);
+    QCOMPARE(lookup->addon.abilities, AddonAbilities(AddonAbility::HomeRows));
     QCOMPARE(lookup->addon.logoUrl, kFound.logoUrl);
     QCOMPARE(transport().requests.size(), 1);
     QVERIFY(transport().requests.first().header("Authorization").isEmpty());
@@ -106,7 +108,7 @@ void AddonAddingTest::lookUpNamesAnAddonWithoutANameByItsHost()
     const auto lookup = ModeServiceFixture::outcomeOf(addons().lookUp(kAddress));
     QVERIFY(lookup);
     QCOMPARE(lookup->addon.name, QStringLiteral("127.0.0.1"));
-    QVERIFY(!lookup->addon.offersHome);
+    QVERIFY(!lookup->addon.abilities);
 }
 
 void AddonAddingTest::lookUpSaysWhatIsWrong()
@@ -134,7 +136,7 @@ void AddonAddingTest::addKeepsTheAddonOnceItTakesTheKey()
     QCOMPARE(transport().requests.last().header("Authorization"), QByteArrayLiteral("Bearer key a"));
     QCOMPARE(addons().addons().size(), 1);
     QCOMPARE(addons().addons().first().name, kFound.name);
-    QVERIFY(addons().addons().first().offersHome);
+    QCOMPARE(addons().addons().first().abilities, kFound.abilities);
     QCOMPARE(addons().connections().first().key, kKey);
 }
 
@@ -240,7 +242,7 @@ void AddonAddingTest::movesBothWays()
 {
     addExample();
     transport().script(kMatch, keyAccepted());
-    QCOMPARE(add({QStringLiteral("Second"), QStringLiteral("https://second.example.test"), false}), AddOutcome::Added);
+    QCOMPARE(add({QStringLiteral("Second"), QStringLiteral("https://second.example.test"), {}, {}}), AddOutcome::Added);
     const QString first = addons().addons().first().id;
 
     addons().moveUp(first);

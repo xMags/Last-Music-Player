@@ -27,9 +27,9 @@ class HomeCountry;
 
 namespace lmp::ui {
 
-// The part of Home that Melometa fills: songs like the listener's own, and
-// from its daily lists the new releases, popular artists and top songs of the
-// world or of one country, then the countries, albums, genres and decades.
+// The part of Home that the addons fill: songs like the listener's own, and
+// from their daily lists the new releases, popular artists and top songs of the
+// world or of one country, then the countries, albums, moods, genres and decades.
 // Empty until the lists are read, and while there are none.
 //
 // GUI thread only.
@@ -45,7 +45,7 @@ public:
     static constexpr QLatin1StringView Countries{"around-the-world"};
 
     struct Parts {
-        core::melometa::DailyListsStore& lists;
+        core::melometa::DailyListsSource& lists;
         core::melometa::HomeCountry& country;
         core::melometa::SimilarSongs& similarSongs;
         // Knows which songs are liked.
@@ -59,6 +59,8 @@ public:
     // and looks for songs like those of the listener's favourite artists;
     // changed() follows.
     void load(const QStringList& favouriteArtists);
+    // Reads the lists again, if they are shown.
+    void refresh();
     // Forgets everything (another music source).
     void reset();
 
@@ -67,6 +69,7 @@ public:
     // The cards of a "catalog" section; null for another key.
     [[nodiscard]] CatalogCardModel* cards(const QString& key);
     [[nodiscard]] TrackListModel* topSongs() { return &m_topSongs; }
+    [[nodiscard]] CollectionCardModel* moods() { return &m_moods; }
     [[nodiscard]] CollectionCardModel* genres() { return &m_genres; }
     [[nodiscard]] CollectionCardModel* decades() { return &m_decades; }
     [[nodiscard]] CountryCardModel* countries() { return &m_countries; }
@@ -80,12 +83,12 @@ private:
     void show(const core::melometa::DailyLists& lists);
     void showSimilarSongs();
 
-    core::melometa::DailyListsStore& m_lists;
+    core::melometa::DailyListsSource& m_lists;
     core::melometa::HomeCountry& m_wantedCountry;
     core::melometa::SimilarSongs& m_similarSongs;
     core::TrackActions& m_actions;
     std::uint64_t m_request = 0;
-    // Between load() and reset(): Home is Melometa's.
+    // Between load() and reset(): Home is the addons'.
     bool m_active = false;
     QString m_newReleasesTitle;
     QString m_popularArtistsTitle;
@@ -99,6 +102,7 @@ private:
     CatalogCardModel m_becauseYouLike;
     CatalogCardModel m_popularAlbums;
     CountryCardModel m_countries;
+    CollectionCardModel m_moods;
     CollectionCardModel m_genres;
     CollectionCardModel m_decades;
     WorldCountryPicker m_country;

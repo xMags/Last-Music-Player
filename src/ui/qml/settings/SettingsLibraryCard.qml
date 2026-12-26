@@ -142,7 +142,7 @@ SettingsSection {
     }
 
     SettingsSwitchRow {
-        shown: App.capabilities.discoverMusic
+        shown: App.addons.melometaOn
         title: qsTr("Find missing covers")
         iconName: "sparkle"
         description: qsTr("Looks up covers and album names online by artist, album and song. Your music files aren't changed.")

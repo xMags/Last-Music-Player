@@ -38,6 +38,7 @@ WorldHome::WorldHome(const Parts& parts, QObject* parent)
     , m_becauseYouLike(this)
     , m_popularAlbums(this)
     , m_countries(this)
+    , m_moods(this)
     , m_genres(this)
     , m_decades(this)
     , m_country(parts.country, this)
@@ -57,6 +58,13 @@ void WorldHome::load(const QStringList& favouriteArtists)
     readLists();
     m_wantedCountry.locate();
     m_similarSongs.find(favouriteArtists);
+}
+
+void WorldHome::refresh()
+{
+    if (m_active) {
+        readLists();
+    }
 }
 
 void WorldHome::readLists()
@@ -94,6 +102,7 @@ void WorldHome::show(const DailyLists& lists)
         countries.append(CountryCardModel::cardOf(country));
     }
     m_countries.setCards(std::move(countries));
+    m_moods.setCards(tilesOf(lists.moods, QStringLiteral("mood")));
     m_genres.setCards(tilesOf(lists.genres, QStringLiteral("genre")));
     m_decades.setCards(tilesOf(lists.decades, QStringLiteral("decade")));
     m_country.show(lists.country, lists.countryCodes());
@@ -122,6 +131,7 @@ QList<HomeSectionListModel::Section> WorldHome::sections() const
     add(m_countries.count(), Countries, tr("Around the world"), QStringLiteral("countries"), true);
     add(m_topSongs.count(), DailyLists::TopSongs, m_topSongsTitle, QStringLiteral("songList"), true);
     add(m_popularAlbums.count(), DailyLists::PopularAlbums, m_popularAlbumsTitle, cards, true);
+    add(m_moods.count(), QStringLiteral("moods"), tr("Moods"), QStringLiteral("moods"), false);
     add(m_genres.count(), QStringLiteral("genres"), tr("Genres"), QStringLiteral("genres"), false);
     add(m_decades.count(), QStringLiteral("decades"), tr("Decades"), QStringLiteral("decades"), false);
     return sections;

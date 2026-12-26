@@ -1,5 +1,7 @@
 #include "ui/addons/PlaybackAddonModel.h"
 
+#include "ui/addons/AddonAbilityTexts.h"
+
 #include "ui/player/CoverSource.h"
 
 namespace lmp::ui {
@@ -29,8 +31,8 @@ QVariant PlaybackAddonModel::data(const QModelIndex& index, int role) const
         return shownAddress(card.addon.baseUrl);
     case EnabledRole:
         return card.addon.enabled;
-    case OffersHomeRole:
-        return card.addon.offersHome;
+    case AbilitiesRole:
+        return addonAbilityNames(card.addon.abilities);
     case LogoRole:
         return shownLogo(card.addon.logoUrl);
     case StatusRole:
@@ -46,7 +48,7 @@ QHash<int, QByteArray> PlaybackAddonModel::roleNames() const
             {NameRole, "name"},
             {AddressRole, "address"},
             {EnabledRole, "switchedOn"},
-            {OffersHomeRole, "offersHome"},
+            {AbilitiesRole, "abilities"},
             {LogoRole, "logo"},
             {StatusRole, "status"}};
 }

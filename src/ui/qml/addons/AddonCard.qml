@@ -14,7 +14,7 @@ Rectangle {
     property string title: ""
     required property string address
     required property int status
-    required property bool offersHome
+    required property list<string> abilities
     required property url logo
     property bool checked: false
     property bool paused: false
@@ -162,8 +162,15 @@ Rectangle {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 8
 
-                Ability { text: qsTr("Plays songs") }
-                Ability { visible: card.offersHome; text: qsTr("Home rows") }
+                Repeater {
+                    model: card.abilities
+
+                    Ability {
+                        required property string modelData
+
+                        text: modelData
+                    }
+                }
             }
 
             AppText {

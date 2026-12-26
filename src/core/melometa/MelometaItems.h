@@ -2,6 +2,7 @@
 
 #include "core/account/LibraryArtistContract.h"
 #include "core/catalog/CatalogModels.h"
+#include "core/catalog/OnlineSearch.h"
 #include "core/melometa/SongList.h"
 #include "core/model/Track.h"
 
@@ -16,14 +17,7 @@ namespace lmp::core::melometa {
 // provider of an artist or album identity).
 inline constexpr QLatin1StringView MelometaTag{"melometa"};
 
-// How far one part of a search or a page is.
-enum class Progress {
-    // Still being asked for.
-    Waiting,
-    Done,
-    // The service did not answer; asking again may work.
-    Failed,
-};
+using catalog::Progress;
 
 [[nodiscard]] bool isMelometa(const account::LibraryArtistIdentity& identity);
 

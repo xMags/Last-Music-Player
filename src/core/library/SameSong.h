@@ -36,6 +36,8 @@ struct SongKey {
 // The first artist credited in "A, B feat. C": the others are often left out or
 // spelled differently elsewhere.
 [[nodiscard]] QString firstCreditedArtist(const QString& artist);
+// The song by its name alone, for songs whose ids differ from source to source.
+[[nodiscard]] QString songNameKey(const QString& title, const QString& artist);
 [[nodiscard]] SongKey songKey(const QString& title, const QString& artist);
 [[nodiscard]] bool sameSongKeys(const SongKey& a, const SongKey& b);
 [[nodiscard]] bool isSameSong(const SongIdentity& a, const SongIdentity& b);

@@ -18,7 +18,6 @@
 #include "core/library/RecentSearchStore.h"
 #include "core/library/TrackActions.h"
 #include "core/library/TrackSearchPolicy.h"
-#include "core/melometa/MelometaSearch.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/model/DisplayTitle.h"
 #include "core/playback/PlayerController.h"
@@ -40,6 +39,28 @@ QString songCount(qsizetype count)
     return SearchViewModel::tr("%n song(s)", nullptr, static_cast<int>(count));
 }
 
+enum class Shape { Square, Round };
+
+// What an online search found, as cards.
+QList<CollectionCardModel::Card> cardsOf(const QList<core::catalog::CatalogItem>& items, Shape shape)
+{
+    QList<CollectionCardModel::Card> cards;
+    for (const core::catalog::CatalogItem& item : items) {
+        core::Track cover;
+        cover.artworkUrl = item.artworkUrl;
+        cover.sourceKind = QStringLiteral("remote");
+        cards.append({.kind = QStringLiteral("catalog"),
+                      .key = item.catalogId,
+                      .title = item.title,
+                      .subtitle = item.subtitle,
+                      .artworkUrl = CoverSource::forTrack(cover).displayUrl(),
+                      // As the top result names it, so both draw the same placeholder.
+                      .artworkId = core::catalog::resourceTypeName(item.type) + QLatin1Char(':') + item.title,
+                      .round = shape == Shape::Round});
+    }
+    return cards;
+}
+
 } // namespace
 
 SearchViewModel::SearchViewModel(Parts parts, QObject* parent)
@@ -57,8 +78,8 @@ SearchViewModel::SearchViewModel(Parts parts, QObject* parent)
     , m_online(std::move(parts.online))
     , m_shareCode(std::move(parts.shareCode))
     , m_remoteSongs(std::move(parts.remoteSongs))
-    , m_melometa(parts.melometa)
-    , m_melometaOn(std::move(parts.melometaOn))
+    , m_addonSearch(parts.addonSearch)
+    , m_addonsInUse(std::move(parts.addonsInUse))
 {
     m_typing.setSingleShot(true);
     m_typing.setInterval(TypingDelayMs);
@@ -74,8 +95,9 @@ SearchViewModel::SearchViewModel(Parts parts, QObject* parent)
     });
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &SearchViewModel::followPlayer);
     connect(&m_actions, &core::TrackActions::likedChanged, this, [this](const QString& sourceKey, bool liked) {
-        m_topSongs.setLiked(sourceKey, liked);
-        m_songs.setLiked(sourceKey, liked);
+        for (TrackListModel* list : {&m_topSongs, &m_songs, &m_videos, &m_stations}) {
+            list->setLiked(sourceKey, liked);
+        }
         if (m_topSong && core::catalogSourceKey(*m_topSong) == sourceKey && m_topSong->liked != liked) {
             m_topSong->liked = liked;
             emit resultsChanged();
@@ -96,8 +118,8 @@ void SearchViewModel::setQuery(const QString& query)
         m_typing.stop();
         m_dwell.stop();
         ++m_generation;
-        if (m_melometa != nullptr) {
-            m_melometa->cancel();
+        if (m_addonSearch != nullptr) {
+            m_addonSearch->cancel();
         }
         m_shownQuery.clear();
         setState(QStringLiteral("landing"));
@@ -124,8 +146,8 @@ void SearchViewModel::run()
         return;
     }
     const quint64 generation = ++m_generation;
-    if (m_melometa != nullptr) {
-        m_melometa->cancel();
+    if (m_addonSearch != nullptr) {
+        m_addonSearch->cancel();
     }
     // The last results stay on screen until this search answers.
     if (m_state == QLatin1StringView("landing") || m_state == QLatin1StringView("empty")
@@ -155,8 +177,8 @@ void SearchViewModel::run()
         });
         return;
     }
-    if (m_melometa != nullptr && m_melometaOn && m_melometaOn()) {
-        searchMelometa(generation, query);
+    if (m_addonSearch != nullptr && m_addonsInUse && m_addonsInUse()) {
+        searchAddons(generation, query);
         return;
     }
     QPointer<SearchViewModel> self(this);
@@ -171,7 +193,7 @@ void SearchViewModel::run()
     });
 }
 
-void SearchViewModel::searchMelometa(quint64 generation, const QString& query)
+void SearchViewModel::searchAddons(quint64 generation, const QString& query)
 {
     QPointer<SearchViewModel> self(this);
     m_source.search(query, [self, generation, query](const SearchHits& local) {
@@ -179,18 +201,18 @@ void SearchViewModel::searchMelometa(quint64 generation, const QString& query)
             return;
         }
         // A newer search cancels this one, so its results are always current.
-        self->m_melometa->start(query, [self, query, local](const core::melometa::MelometaResults& results) {
+        self->m_addonSearch->start(query, [self, query, local](const core::catalog::OnlineResults& results) {
             if (self) {
-                self->applyMelometa(query, local, results);
+                self->applyAddons(query, local, results);
             }
         });
     });
 }
 
-void SearchViewModel::applyMelometa(const QString& query, const SearchHits& local,
-                                    const core::melometa::MelometaResults& results)
+void SearchViewModel::applyAddons(const QString& query, const SearchHits& local,
+                                    const core::catalog::OnlineResults& results)
 {
-    using core::melometa::Progress;
+    using core::catalog::Progress;
 
     core::catalog::SearchAll shown = results.found;
     const std::function<bool(const core::Track&)> isLiked = m_actions.likedLookup();
@@ -213,7 +235,7 @@ void SearchViewModel::applyMelometa(const QString& query, const SearchHits& loca
     if (shown.albums.isEmpty() && results.albums != Progress::Done) {
         m_albumsState = results.albums == Progress::Waiting ? QStringLiteral("loading") : QStringLiteral("failed");
     }
-    showFound(query, shown);
+    // The library's own playlists come first, as its songs do.
     QList<CollectionCardModel::Card> playlists;
     for (const core::Track& playlist : local.playlists) {
         playlists.append({.kind = QStringLiteral("playlist"),
@@ -221,9 +243,15 @@ void SearchViewModel::applyMelometa(const QString& query, const SearchHits& loca
                           .title = playlist.title,
                           .subtitle = songCount(playlist.trackCount)});
     }
+    showExtras(results);
+    showFound(query, shown);
+    for (int row = 0; row < m_playlists.count(); ++row) {
+        playlists.append(m_playlists.cardAt(row));
+    }
     m_playlists.setCards(std::move(playlists));
 
-    const bool found = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0;
+    const bool found = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0
+        || m_videos.count() > 0 || m_podcasts.count() > 0 || m_stations.count() > 0;
     const QList<Progress> parts{results.songs, results.artists, results.albums};
     if (found) {
         setState(QStringLiteral("results"));
@@ -237,10 +265,18 @@ void SearchViewModel::applyMelometa(const QString& query, const SearchHits& loca
     }
 }
 
+void SearchViewModel::showExtras(const core::catalog::OnlineResults& results)
+{
+    m_videos.setTracks(m_actions.withLikes(results.videos.mid(0, ExtrasShown)));
+    m_stations.setTracks(m_actions.withLikes(results.stations.mid(0, ExtrasShown)));
+    m_podcasts.setCards(cardsOf(results.podcasts, Shape::Square));
+    m_onlinePodcasts = results.podcasts;
+}
+
 void SearchViewModel::retryAlbums()
 {
-    if (m_melometa != nullptr) {
-        m_melometa->retryAlbums();
+    if (m_addonSearch != nullptr) {
+        m_addonSearch->retryAlbums();
     }
 }
 
@@ -274,6 +310,7 @@ void SearchViewModel::apply(quint64 generation, const QString& query, SearchHits
     }
     m_shownQuery = query;
     m_dwell.start();
+    showExtras({});
 
     QList<core::BrowseResultInput> inputs;
     for (const core::Track& song : hits.songs) {
@@ -405,6 +442,7 @@ void SearchViewModel::applyOnline(quint64 generation, const QString& query, cons
         return;
     }
     m_albumsState.clear();
+    showExtras({});
     showFound(query, found);
     const bool any = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0;
     setState(any ? QStringLiteral("results") : QStringLiteral("empty"));
@@ -418,29 +456,12 @@ void SearchViewModel::showFound(const QString& query, const core::catalog::Searc
     }
     m_shownQuery = query;
     m_hits = found.songs;
-    m_onlineCards.clear();
-    const auto cards = [this](const QString& group, const QList<core::catalog::CatalogItem>& items) {
-        m_onlineCards.insert(group, items);
-        QList<CollectionCardModel::Card> list;
-        for (const core::catalog::CatalogItem& item : items) {
-            core::Track cover;
-            cover.artworkUrl = item.artworkUrl;
-            cover.sourceKind = QStringLiteral("remote");
-            list.append({.kind = QStringLiteral("catalog"),
-                         .key = item.catalogId,
-                         .title = item.title,
-                         .subtitle = item.subtitle,
-                         .artworkUrl = CoverSource::forTrack(cover).displayUrl(),
-                         // As the top result names it, so both draw the same placeholder.
-                         .artworkId = core::catalog::resourceTypeName(item.type) + QLatin1Char(':') + item.title,
-                         // .catalog-card.artist .art is round.
-                         .round = group == QLatin1StringView("artists")});
-        }
-        return list;
-    };
-    m_artists.setCards(cards(QStringLiteral("artists"), found.artists));
-    m_albums.setCards(cards(QStringLiteral("albums"), found.albums));
-    m_playlists.setCards(cards(QStringLiteral("playlists"), found.playlists));
+    m_onlineCards = {{QStringLiteral("artists"), found.artists},
+                     {QStringLiteral("albums"), found.albums},
+                     {QStringLiteral("playlists"), found.playlists}};
+    m_artists.setCards(cardsOf(found.artists, Shape::Round));
+    m_albums.setCards(cardsOf(found.albums, Shape::Square));
+    m_playlists.setCards(cardsOf(found.playlists, Shape::Square));
 
     // The service's own top result.
     m_topKind.clear();
@@ -697,6 +718,7 @@ void SearchViewModel::openCard(const QString& group, int row)
     CollectionCardModel* model = group == QLatin1StringView("artists") ? &m_artists
         : group == QLatin1StringView("albums")                         ? &m_albums
         : group == QLatin1StringView("playlists")                      ? &m_playlists
+        : group == QLatin1StringView("podcasts")                       ? &m_podcasts
                                                                        : nullptr;
     if (model == nullptr || row < 0 || row >= model->count()) {
         return;
@@ -705,9 +727,12 @@ void SearchViewModel::openCard(const QString& group, int row)
     record(m_shownQuery);
     const CollectionCardModel::Card card = model->cardAt(row);
     if (card.kind == QLatin1StringView("catalog")) {
-        const QList<core::catalog::CatalogItem> items = m_onlineCards.value(group);
-        if (row < items.size()) {
-            if (const std::optional<Route> route = catalog_routes::routeForItem(items.at(row))) {
+        // The library's own cards come before the ones found online.
+        const QList<core::catalog::CatalogItem> items =
+            group == QLatin1StringView("podcasts") ? m_onlinePodcasts : m_onlineCards.value(group);
+        const qsizetype found = row - (model->count() - items.size());
+        if (found >= 0 && found < items.size()) {
+            if (const std::optional<Route> route = catalog_routes::routeForItem(items.at(found))) {
                 m_navigator.push(*route);
             }
         }
@@ -722,6 +747,12 @@ TrackListModel* SearchViewModel::listNamed(const QString& list)
 {
     if (list == QLatin1StringView("top")) {
         return &m_topSongs;
+    }
+    if (list == QLatin1StringView("videos")) {
+        return &m_videos;
+    }
+    if (list == QLatin1StringView("stations")) {
+        return &m_stations;
     }
     return list == QLatin1StringView("all") ? &m_songs : nullptr;
 }
@@ -765,8 +796,9 @@ void SearchViewModel::followPlayer()
 {
     const std::optional<core::Track>& current = m_player.currentTrack();
     const QString key = current ? core::catalogSourceKey(*current) : QString();
-    m_topSongs.setPlayingKey(key);
-    m_songs.setPlayingKey(key);
+    for (TrackListModel* list : {&m_topSongs, &m_songs, &m_videos, &m_stations}) {
+        list->setPlayingKey(key);
+    }
 }
 
 } // namespace lmp::ui

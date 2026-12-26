@@ -37,6 +37,9 @@ std::optional<Route> routeForItem(const catalog::CatalogItem& item)
                                                   {QStringLiteral("id"), item.catalogId},
                                                   {QStringLiteral("title"), item.title}});
     case catalog::ResourceType::Playlist:
+        if (item.collectionTarget) {
+            return routeForAlbumIdentity(*item.collectionTarget, {});
+        }
         if (!item.externalPlaylistId.isEmpty()) {
             return Route(Route::Kind::ExternalPlaylist,
                          {{QStringLiteral("id"), item.externalPlaylistId}, {QStringLiteral("title"), item.title}});

@@ -48,7 +48,7 @@ private slots:
     void downloadKeys();
     void downloadKeysOutliveRunCounters();
     void earlierDownloadKeysStillMatch();
-    void localOnlyFindsTheAccountAndProviderDownloads();
+    void localOnlyFindsEveryOnlineDownload();
 };
 
 void TrackKeysTest::scopeKeys()
@@ -72,11 +72,13 @@ void TrackKeysTest::downloadKeys()
     QCOMPARE(keys::downloadStableKey(scope(SourceMode::LocalOnly), localSong()), QStringLiteral("local|c:/music/song.mp3"));
     QCOMPARE(keys::downloadStableKey(scope(SourceMode::Account), localSong()), QStringLiteral("local|c:/music/song.mp3"));
     QVERIFY(keys::downloadStableKey(scope(SourceMode::LocalOnly), remoteSong()).isEmpty());
-    QVERIFY(keys::downloadStableKey(scope(SourceMode::Addons), remoteSong()).isEmpty());
     QCOMPARE(keys::downloadStableKey(scope(SourceMode::Account), remoteSong()),
              QStringLiteral("download|Account:owner-a\nremote|source-a|https://music.example.test/t/1"));
     QCOMPARE(keys::downloadStableKey(scope(SourceMode::ApiKey), remoteSong()),
              QStringLiteral("download|ApiKey:p1\nremote|source-a|https://music.example.test/t/1"));
+    // One scope for every addon: a download outlives the addon it came from.
+    QCOMPARE(keys::downloadStableKey(scope(SourceMode::Addons), remoteSong()),
+             QStringLiteral("download|Addons\nremote|source-a|https://music.example.test/t/1"));
 
     // No path and no address: the history key stands in, as before.
     Track bare = remoteSong();
@@ -130,19 +132,21 @@ void TrackKeysTest::earlierDownloadKeysStillMatch()
     QVERIFY(!keys::downloadInScope(todayAccount, QString()));
 }
 
-void TrackKeysTest::localOnlyFindsTheAccountAndProviderDownloads()
+void TrackKeysTest::localOnlyFindsEveryOnlineDownload()
 {
-    const QList<keys::RemoteScopeKeyParts> both = keys::localOnlyDownloadScopes(QStringLiteral("owner-a"), QStringLiteral("p1"));
-    QCOMPARE(both.size(), 2);
+    const QList<keys::RemoteScopeKeyParts> all = keys::localOnlyDownloadScopes(QStringLiteral("owner-a"), QStringLiteral("p1"));
+    QCOMPARE(all.size(), 3);
     // The keys they make are the ones the songs were downloaded under.
-    QCOMPARE(keys::downloadStableKey(both.at(0), remoteSong()),
+    QCOMPARE(keys::downloadStableKey(all.at(0), remoteSong()),
              keys::downloadStableKey(scope(SourceMode::Account), remoteSong()));
-    QCOMPARE(keys::downloadStableKey(both.at(1), remoteSong()),
+    QCOMPARE(keys::downloadStableKey(all.at(1), remoteSong()),
              keys::downloadStableKey(scope(SourceMode::ApiKey), remoteSong()));
+    QCOMPARE(keys::downloadStableKey(all.at(2), remoteSong()),
+             keys::downloadStableKey(scope(SourceMode::Addons), remoteSong()));
 
-    QCOMPARE(keys::localOnlyDownloadScopes(QString(), QStringLiteral("p1")).size(), 1);
-    QCOMPARE(keys::localOnlyDownloadScopes(QStringLiteral("owner-a"), QString()).size(), 1);
-    QVERIFY(keys::localOnlyDownloadScopes(QString(), QString()).isEmpty());
+    QCOMPARE(keys::localOnlyDownloadScopes(QString(), QStringLiteral("p1")).size(), 2);
+    QCOMPARE(keys::localOnlyDownloadScopes(QStringLiteral("owner-a"), QString()).size(), 2);
+    QCOMPARE(keys::localOnlyDownloadScopes(QString(), QString()).size(), 1);
 }
 
 QTEST_GUILESS_MAIN(TrackKeysTest)

@@ -118,7 +118,7 @@ struct PageFixture {
                     },
                 .savedAlbums = &savedAlbums,
                 .dailyLists = &dailyLists,
-                .melometaOn = [this] { return modes.modes.mode() == lmp::core::mode::SourceMode::Addons; },
+                .addonsInUse = [this] { return modes.modes.mode() == lmp::core::mode::SourceMode::Addons; },
                 .addonRows = &addonRows})
     {
     }

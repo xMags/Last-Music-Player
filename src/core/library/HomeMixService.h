@@ -67,7 +67,10 @@ public:
     // `force`), reading the library; emits mixesChanged when it did.
     void refresh(bool force = false);
 
-    [[nodiscard]] const QList<HomeMix>& mixes() const { return m_mixes; }
+    // Mixes made elsewhere, which come before the library's own.
+    void setPersonalMixes(QList<HomeMix> mixes);
+
+    [[nodiscard]] QList<HomeMix> mixes() const { return m_personalMixes + m_mixes; }
     [[nodiscard]] std::optional<HomeMix> mix(const QString& id) const;
 
 signals:
@@ -90,6 +93,7 @@ private:
     // library's own mixes).
     std::optional<home::HomeLibrary> m_derivedFrom;
     QList<HomeMix> m_mixes;
+    QList<HomeMix> m_personalMixes;
 };
 
 } // namespace lmp::core

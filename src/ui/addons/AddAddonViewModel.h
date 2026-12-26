@@ -33,7 +33,8 @@ class AddAddonViewModel final : public QObject {
     // The addon found, or whose key changes.
     Q_PROPERTY(QString addonName READ addonName NOTIFY changed FINAL)
     Q_PROPERTY(QString addonAddress READ addonAddress NOTIFY changed FINAL)
-    Q_PROPERTY(bool addonOffersHome READ addonOffersHome NOTIFY changed FINAL)
+    // What it can do, a short sentence each.
+    Q_PROPERTY(QStringList addonAbilities READ addonAbilities NOTIFY changed FINAL)
     Q_PROPERTY(QUrl addonLogo READ addonLogo NOTIFY changed FINAL)
 
 public:
@@ -49,7 +50,7 @@ public:
     [[nodiscard]] bool changesKey() const { return !m_changedAddonId.isEmpty(); }
     [[nodiscard]] QString addonName() const { return m_addon.name; }
     [[nodiscard]] QString addonAddress() const;
-    [[nodiscard]] bool addonOffersHome() const { return m_addon.offersHome; }
+    [[nodiscard]] QStringList addonAbilities() const;
     [[nodiscard]] QUrl addonLogo() const;
 
     Q_INVOKABLE void start();

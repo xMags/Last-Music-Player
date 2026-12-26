@@ -96,22 +96,27 @@ constexpr qsizetype kLeadingArtists = 3;
 
 using ReadItem = std::optional<catalog::CatalogItem> (*)(const QJsonObject&);
 
-[[nodiscard]] catalog::Shelf shelfOf(const QString& id, const QString& title, catalog::ResourceType type,
-                                     const QJsonValue& entries, ReadItem readItem)
+[[nodiscard]] catalog::Shelf emptyShelf(const QString& id, const QString& title, catalog::ResourceType type)
 {
     catalog::Shelf shelf;
     shelf.id = id;
     shelf.title = title;
     shelf.type = type;
+    return shelf;
+}
+
+[[nodiscard]] QList<catalog::CatalogItem> itemsOf(const QJsonValue& entries, ReadItem readItem)
+{
+    QList<catalog::CatalogItem> items;
     for (const QJsonValue& entry : entries.toArray()) {
-        if (shelf.items.size() >= kLongestList) {
+        if (items.size() >= kLongestList) {
             break;
         }
         if (std::optional<catalog::CatalogItem> item = readItem(entry.toObject())) {
-            shelf.items.append(std::move(*item));
+            items.append(std::move(*item));
         }
     }
-    return shelf;
+    return items;
 }
 
 // Song lists with names of their own: the genres and the decades.
@@ -125,8 +130,8 @@ using ReadItem = std::optional<catalog::CatalogItem> (*)(const QJsonObject&);
         if (id.isEmpty() || name.isEmpty() || groups.size() >= kMostGroups) {
             continue;
         }
-        catalog::Shelf group = shelfOf(idPrefix + id, name, catalog::ResourceType::Song,
-                                       object.value(QLatin1StringView("songs")), songIn);
+        catalog::Shelf group = emptyShelf(idPrefix + id, name, catalog::ResourceType::Song);
+        group.items = itemsOf(object.value(QLatin1StringView("songs")), songIn);
         if (!group.items.isEmpty()) {
             groups.append(std::move(group));
         }
@@ -146,14 +151,29 @@ using ReadItem = std::optional<catalog::CatalogItem> (*)(const QJsonObject&);
             continue;
         }
         known.insert(code);
-        const catalog::Shelf artists = shelfOf(code, {}, catalog::ResourceType::Artist,
-                                               object.value(QLatin1StringView("artists")), artistIn);
-        countries.append({.code = code, .artists = artists.items.mid(0, kLeadingArtists)});
+        const QList<catalog::CatalogItem> artists = itemsOf(object.value(QLatin1StringView("artists")), artistIn);
+        countries.append({.code = code, .artists = artists.mid(0, kLeadingArtists)});
     }
     return countries;
 }
 
 } // namespace
+
+DailyLists DailyLists::named()
+{
+    using catalog::ResourceType;
+
+    DailyLists lists;
+    lists.newReleases =
+        emptyShelf(NewReleases, QCoreApplication::translate("Melometa", "New releases"), ResourceType::Album);
+    lists.popularArtists =
+        emptyShelf(PopularArtists, QCoreApplication::translate("Melometa", "Popular artists"), ResourceType::Artist);
+    lists.topSongs =
+        emptyShelf(TopSongs, QCoreApplication::translate("Melometa", "Top songs worldwide"), ResourceType::Song);
+    lists.popularAlbums =
+        emptyShelf(PopularAlbums, QCoreApplication::translate("Melometa", "Popular albums"), ResourceType::Album);
+    return lists;
+}
 
 QStringList DailyLists::countryCodes() const
 {
@@ -187,17 +207,11 @@ Result<DailyLists> parseDailyLists(const QByteArray& payload)
     if (root.value(QLatin1StringView("format")).toInt() != kFormat) {
         return Failure::of(FailureKind::InvalidResponse, QStringLiteral("unknown daily lists format"));
     }
-    DailyLists lists;
-    lists.newReleases = shelfOf(DailyLists::NewReleases, QCoreApplication::translate("Melometa", "New releases"),
-                                catalog::ResourceType::Album, root.value(QLatin1StringView("newReleases")), releaseIn);
-    lists.popularArtists =
-        shelfOf(DailyLists::PopularArtists, QCoreApplication::translate("Melometa", "Popular artists"),
-                catalog::ResourceType::Artist, root.value(QLatin1StringView("artists")), artistIn);
-    lists.topSongs = shelfOf(DailyLists::TopSongs, QCoreApplication::translate("Melometa", "Top songs worldwide"),
-                             catalog::ResourceType::Song, root.value(QLatin1StringView("topSongs")), songIn);
-    lists.popularAlbums =
-        shelfOf(DailyLists::PopularAlbums, QCoreApplication::translate("Melometa", "Popular albums"),
-                catalog::ResourceType::Album, root.value(QLatin1StringView("albums")), releaseIn);
+    DailyLists lists = DailyLists::named();
+    lists.newReleases.items = itemsOf(root.value(QLatin1StringView("newReleases")), releaseIn);
+    lists.popularArtists.items = itemsOf(root.value(QLatin1StringView("artists")), artistIn);
+    lists.topSongs.items = itemsOf(root.value(QLatin1StringView("topSongs")), songIn);
+    lists.popularAlbums.items = itemsOf(root.value(QLatin1StringView("albums")), releaseIn);
     lists.genres = songGroupsOf(QStringLiteral("genre-"), root.value(QLatin1StringView("genres")));
     lists.decades = songGroupsOf(QStringLiteral("decade-"), root.value(QLatin1StringView("decades")));
     lists.countries = countriesOf(root.value(QLatin1StringView("countries")));

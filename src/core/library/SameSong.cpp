@@ -190,6 +190,11 @@ bool sameSongKeys(const SongKey& a, const SongKey& b)
     return a.artists.intersects(b.artists);
 }
 
+QString songNameKey(const QString& title, const QString& artist)
+{
+    return comparableText(title) + QLatin1Char('\n') + comparableText(firstCreditedArtist(artist));
+}
+
 bool isSameSong(const SongIdentity& a, const SongIdentity& b)
 {
     if (!a.id.isEmpty() && a.id == b.id) {

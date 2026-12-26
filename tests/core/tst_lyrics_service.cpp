@@ -1,3 +1,4 @@
+#include "core/addon/AddonSongIdentity.h"
 #include "core/lyrics/LyricsService.h"
 #include "core/lyrics/LrcText.h"
 
@@ -103,8 +104,11 @@ void LyricsServiceTest::queryNeverSendsLocalPaths()
     remote.sourceReference = QStringLiteral("ref-1");
     // A song from an addon has a link that only this app understands.
     lmp::core::Track fromAddon = remote;
-    fromAddon.origin = QStringLiteral("addon");
-    QVERIFY(lyrics::lyricsQueryFor(fromAddon).sourceUrl.isEmpty());
+    fromAddon.sourceUrl = lmp::core::addon::addonSongSourceUrl({QStringLiteral("addon-1"), QStringLiteral("a")});
+    const lyrics::LyricsQuery addonQuery = lyrics::lyricsQueryFor(fromAddon);
+    QVERIFY(addonQuery.sourceUrl.isEmpty());
+    QCOMPARE(addonQuery.addonSongUrl, fromAddon.sourceUrl);
+    QVERIFY(!lyrics::lyricsPathAndQuery(addonQuery).contains(QStringLiteral("addon")));
     const QString referenced = lyrics::lyricsPathAndQuery(lyrics::lyricsQueryFor(remote));
     QVERIFY(referenced.endsWith(QStringLiteral("&sourceRef=ref-1")));
     QVERIFY(!referenced.contains(QStringLiteral("sourceUrl")));

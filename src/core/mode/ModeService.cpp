@@ -152,12 +152,13 @@ void ModeService::setMelometaEnabled(bool enabled)
     emit changed();
 }
 
-void ModeService::setPlaybackAddonReady(bool ready)
+void ModeService::setPlaybackAddonReady(bool ready, addon::AddonAbilities abilities)
 {
-    if (ready == m_playbackAddonReady) {
+    if (ready == m_playbackAddonReady && abilities == m_addonAbilities) {
         return;
     }
     m_playbackAddonReady = ready;
+    m_addonAbilities = abilities;
     emit changed();
 }
 
@@ -349,7 +350,8 @@ Capabilities ModeService::capabilities() const
                                                   .accountServerFeatures = m_accountServerFeatures,
                                                   .connectivity = m_connectivity,
                                                   .melometaEnabled = melometaEnabled(),
-                                                  .playbackAddonReady = m_playbackAddonReady});
+                                                  .playbackAddonReady = m_playbackAddonReady,
+                                                  .addonAbilities = m_addonAbilities});
 }
 
 bool ModeService::isCurrent(const RemoteScope& scope) const

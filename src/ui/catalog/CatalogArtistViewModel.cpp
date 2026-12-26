@@ -2,6 +2,7 @@
 
 #include <optional>
 
+#include "core/addon/AddonItemIdentity.h"
 #include "core/catalog/CatalogPresentation.h"
 
 #include "core/account/AccountClient.h"
@@ -492,6 +493,14 @@ void CatalogArtistViewModel::share()
 
 void CatalogArtistViewModel::openArtistOf(const core::Track& track)
 {
+    if (const std::optional<core::account::LibraryArtistIdentity> artist = core::addon::addonArtistOf(track)) {
+        core::catalog::CatalogItem item;
+        item.type = core::catalog::ResourceType::Artist;
+        item.title = artist->name;
+        item.artistTarget = core::catalog::ArtistPageTarget{.identity = *artist, .catalogArtistId = {}};
+        m_navigator.push(*routes::routeForItem(item));
+        return;
+    }
     // The song's own artist identity (artistPageTargetForTrack); the loader
     // resolves a name to the catalogue's artist when it can.
     const QString name = !track.primaryArtistName.trimmed().isEmpty() ? track.primaryArtistName.trimmed()

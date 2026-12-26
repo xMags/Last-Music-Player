@@ -50,6 +50,9 @@ SidebarViewModel::SidebarViewModel(Parts parts, QObject* parent)
 
 void SidebarViewModel::setShowsOffline(bool shows)
 {
+    if (m_showsOffline == shows) {
+        return;
+    }
     m_showsOffline = shows;
     m_navItems.setItems(mainViews(m_showsOffline, m_showsAddons));
 }

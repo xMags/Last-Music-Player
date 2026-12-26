@@ -1,98 +1,68 @@
 #include "core/addon/AddonHomeAnswer.h"
 
-#include "core/addon/AddonContract.h"
-#include "core/addon/AddonSongIdentity.h"
-#include "core/model/SongLength.h"
-
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QLatin1StringView>
+#include <QRegularExpression>
 #include <QSet>
-#include <QStringList>
 
-#include <chrono>
+#include <algorithm>
+#include <array>
+#include <utility>
 
 namespace lmp::core::addon {
 
 namespace {
 
-constexpr qsizetype kMaxIdLength = 200;
-constexpr qsizetype kMaxRowTitleLength = 80;
-constexpr qsizetype kMaxTextLength = 300;
-constexpr qsizetype kMaxArtists = 10;
-constexpr std::chrono::milliseconds kLongestSong{std::chrono::hours(24)};
+constexpr std::array kCategories{categories::TopSongs, categories::NewReleases, categories::PopularArtists,
+                                 categories::PopularAlbums, categories::Countries};
+// There are about 250.
+constexpr qsizetype kMaxCountries = 300;
 
-[[nodiscard]] QString textOf(const QJsonValue& value, qsizetype maxLength)
+[[nodiscard]] QString categoryOf(const QJsonObject& row)
 {
-    return value.toString().simplified().left(maxLength).trimmed();
+    const QString category = row.value(QLatin1StringView("category")).toString();
+    return std::ranges::find(kCategories, category) != kCategories.end() ? category : QString();
 }
 
-// Ids are sent back as they came, so a long one is refused, not cut.
-[[nodiscard]] QString idOf(const QJsonObject& object)
+[[nodiscard]] QString countryCode(const QJsonValue& value)
 {
-    const QString id = object.value(QLatin1StringView("id")).toString();
-    return id.size() > kMaxIdLength || id.trimmed().isEmpty() ? QString() : id;
+    static const QRegularExpression pattern(QStringLiteral("^[a-z]{2}$"));
+    const QString code = value.toString().toLower();
+    return pattern.match(code).hasMatch() ? code : QString();
 }
 
-[[nodiscard]] QString artistsOf(const QJsonObject& song)
+[[nodiscard]] QStringList countriesOf(const QJsonValue& entries)
 {
-    QStringList artists;
-    for (const QJsonValue& entry : song.value(QLatin1StringView("artists")).toArray()) {
-        const QString artist = textOf(entry, kMaxTextLength);
-        if (!artist.isEmpty() && artists.size() < kMaxArtists) {
-            artists.append(artist);
+    QStringList countries;
+    for (const QJsonValue& entry : entries.toArray()) {
+        const QString code = countryCode(entry);
+        if (!code.isEmpty() && !countries.contains(code) && countries.size() < kMaxCountries) {
+            countries.append(code);
         }
     }
-    return artists.join(QStringLiteral(", ")).left(kMaxTextLength);
+    return countries;
 }
 
-[[nodiscard]] double secondsOf(const QJsonObject& song)
+// Reads the one list the row holds.
+void readList(AddonRow& row, const QJsonObject& object, const AddonHost& host)
 {
-    const double length = song.value(QLatin1StringView("durationMs")).toDouble();
-    return length > 0 && length <= static_cast<double>(kLongestSong.count()) ? length / 1000.0 : 0;
-}
+    using catalog::ResourceType;
 
-[[nodiscard]] QString artworkUrlOf(const QJsonObject& song, const QString& baseUrl)
-{
-    const QString url = song.value(QLatin1StringView("artworkUrl")).toString();
-    return mayFetchPicture(url, baseUrl) ? url : QString();
-}
+    row.songs = songsOf(object.value(QLatin1StringView("songs")), host, MaxPerRow);
+    row.countries = countriesOf(object.value(QLatin1StringView("countries")));
 
-[[nodiscard]] std::optional<Track> songOf(const QJsonObject& object, const AddonHost& host)
-{
-    const QString id = idOf(object);
-    Track song;
-    song.title = textOf(object.value(QLatin1StringView("title")), kMaxTextLength);
-    song.artist = artistsOf(object);
-    if (id.isEmpty() || song.title.isEmpty() || song.artist.isEmpty()) {
-        return std::nullopt;
-    }
-    song.album = textOf(object.value(QLatin1StringView("album")), kMaxTextLength);
-    song.durationSeconds = secondsOf(object);
-    song.durationText = songLengthText(song.durationSeconds);
-    song.artworkUrl = artworkUrlOf(object, host.baseUrl);
-    song.sourceKind = QStringLiteral("remote");
-    song.origin = AddonOrigin;
-    song.sourceUrl = addonSongSourceUrl({host.addonId, id});
-    return song;
-}
-
-[[nodiscard]] QList<Track> songsOf(const QJsonArray& entries, const AddonHost& host)
-{
-    QList<Track> songs;
-    QSet<QString> seen;
-    for (const QJsonValue& entry : entries) {
-        if (songs.size() == MaxSongsPerRow) {
-            break;
-        }
-        const std::optional<Track> song = songOf(entry.toObject(), host);
-        if (song && !seen.contains(song->sourceUrl)) {
-            seen.insert(song->sourceUrl);
-            songs.append(*song);
+    const std::array<std::pair<ResourceType, QList<catalog::CatalogItem>>, 3> cardLists{{
+        {ResourceType::Album, albumsOf(object.value(QLatin1StringView("albums")), host, MaxPerRow)},
+        {ResourceType::Artist, artistsOf(object.value(QLatin1StringView("artists")), host, MaxPerRow)},
+        {ResourceType::Playlist, playlistsOf(object.value(QLatin1StringView("playlists")), host, MaxPerRow)},
+    }};
+    for (const auto& [type, cards] : cardLists) {
+        if (!cards.isEmpty() && row.cards.isEmpty()) {
+            row.cardType = type;
+            row.cards = cards;
         }
     }
-    return songs;
 }
 
 } // namespace
@@ -112,12 +82,14 @@ std::optional<QList<AddonRow>> parseHomeRows(const QByteArray& body, const Addon
         const QJsonObject object = entry.toObject();
         AddonRow row;
         row.id = idOf(object);
-        row.title = textOf(object.value(QLatin1StringView("title")), kMaxRowTitleLength);
+        row.title = textOf(object.value(QLatin1StringView("title")), MaxTitleLength);
         if (row.id.isEmpty() || row.title.isEmpty() || seen.contains(row.id)) {
             continue;
         }
-        row.songs = songsOf(object.value(QLatin1StringView("songs")).toArray(), host);
-        if (!row.songs.isEmpty()) {
+        row.category = categoryOf(object);
+        row.country = countryCode(object.value(QLatin1StringView("country")));
+        readList(row, object, host);
+        if (!row.songs.isEmpty() || !row.cards.isEmpty() || !row.countries.isEmpty()) {
             seen.insert(row.id);
             rows.append(row);
         }

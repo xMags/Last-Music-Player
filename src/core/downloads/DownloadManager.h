@@ -30,6 +30,8 @@ struct DownloadTrackRequest {
     QString artist;
     QString album;
     QString artworkUrl;
+    // 0 when unknown.
+    double durationSeconds = 0;
 };
 
 struct DownloadItem {
@@ -53,6 +55,8 @@ struct DownloadItem {
     // Which round of extras (cover, lyrics, names) was written into the
     // finished file; 0 for none yet (DownloadExtrasService).
     int extrasVersion = 0;
+    // The song's length when it was queued, to find it again; 0 when unknown.
+    double durationSeconds = 0;
 };
 
 struct DownloadJob {

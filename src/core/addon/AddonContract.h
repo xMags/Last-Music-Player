@@ -1,6 +1,9 @@
 #pragma once
 
+#include "core/addon/AddonAbility.h"
+
 #include <QByteArray>
+#include <QJsonObject>
 #include <QList>
 #include <QString>
 #include <QtGlobal>
@@ -23,8 +26,8 @@ struct AddonManifest {
     int contract = 0;
     // The addon finds songs and streams them.
     bool playsSongs = false;
-    // The addon has rows of songs for Home.
-    bool offersHome = false;
+    // What else it offers to whoever asked.
+    AddonAbilities abilities;
     // Where its logo is; empty when it has none this app may fetch.
     QString logoUrl;
 
@@ -67,8 +70,9 @@ struct AddonLink {
 // The manifest of the addon at `baseUrl`. Nothing when the answer is not one.
 [[nodiscard]] std::optional<AddonManifest> parseManifest(const QByteArray& body, const QString& baseUrl);
 
-// The body that asks for `track`.
+// The body that asks for `track`, and the details it holds.
 [[nodiscard]] QByteArray matchRequest(const Track& track);
+[[nodiscard]] QJsonObject songDetails(const Track& track);
 // The songs in a match answer, in the addon's order; nothing when it is not
 // one.
 [[nodiscard]] std::optional<QList<AddonSong>> parseSongs(const QByteArray& body);

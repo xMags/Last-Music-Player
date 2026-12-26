@@ -274,6 +274,7 @@ bool DownloadManager::enqueue(const QString& title, const QString& subtitle, con
         item.artist = track.artist;
         item.album = track.album;
         item.artworkUrl = track.artworkUrl;
+        item.durationSeconds = track.durationSeconds;
         job.items.append(item);
     }
     if (job.items.isEmpty()) {
@@ -1091,6 +1092,7 @@ DownloadManager::LoadOutcome DownloadManager::readState(QList<DownloadJob>& jobs
             item.bytesTotal = jsonCount(source, QLatin1StringView("bytesTotal"));
             item.finishedAtUnix = static_cast<qint64>(jsonCount(source, QLatin1StringView("finishedAt")));
             item.extrasVersion = static_cast<int>(jsonCount(source, QLatin1StringView("extras")));
+            item.durationSeconds = source.value(QLatin1StringView("durationSeconds")).toDouble();
             if (!item.id.isEmpty()) {
                 job.items.append(item);
             }
@@ -1129,6 +1131,7 @@ void DownloadManager::save()
                 {QStringLiteral("bytesTotal"), static_cast<double>(item.bytesTotal)},
                 {QStringLiteral("finishedAt"), static_cast<double>(item.finishedAtUnix)},
                 {QStringLiteral("extras"), item.extrasVersion},
+                {QStringLiteral("durationSeconds"), item.durationSeconds},
             });
         }
         jobs.append(QJsonObject{{QStringLiteral("id"), source.id},

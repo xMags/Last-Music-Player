@@ -126,6 +126,15 @@ QFuture<Result<ImportOutcome>> LinkImportService::importLink(const QString& link
                   })
             .unwrap();
     }
+    if (m_deps.usesAddons && m_deps.usesAddons()) {
+        return m_deps.fromAddons(trimmed).then(
+            this, [this](const Result<ImportedCollection>& collection) -> Result<ImportOutcome> {
+                if (!collection) {
+                    return collection.failure();
+                }
+                return keep(collection.value());
+            });
+    }
     return m_deps.remote.importCollection(trimmed).then(
         this, [this, trimmed](const Result<QByteArray>& answer) -> Result<ImportOutcome> {
             if (!answer) {
@@ -135,12 +144,17 @@ QFuture<Result<ImportOutcome>> LinkImportService::importLink(const QString& link
             if (!collection) {
                 return Failure::of(FailureKind::NotFound, QStringLiteral("No songs were found at that link."));
             }
-            Result<ImportOutcome> outcome = store(*collection);
-            if (outcome) {
-                emit imported(outcome.value().kind, outcome.value().key);
-            }
-            return outcome;
+            return keep(*collection);
         });
+}
+
+Result<ImportOutcome> LinkImportService::keep(const ImportedCollection& collection)
+{
+    Result<ImportOutcome> outcome = store(collection);
+    if (outcome) {
+        emit imported(outcome.value().kind, outcome.value().key);
+    }
+    return outcome;
 }
 
 Result<ImportOutcome> LinkImportService::store(const ImportedCollection& collection)

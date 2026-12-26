@@ -390,6 +390,8 @@ qt_add_qml_module(lmp_ui
         cast/CastViewModel.h
         addons/AddAddonViewModel.cpp
         addons/AddAddonViewModel.h
+        addons/AddonAbilityTexts.cpp
+        addons/AddonAbilityTexts.h
         addons/AddonsViewModel.cpp
         addons/AddonsViewModel.h
         addons/PlaybackAddonModel.cpp
