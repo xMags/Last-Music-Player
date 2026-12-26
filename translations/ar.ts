@@ -94,14 +94,6 @@
         <translation>استمرار</translation>
     </message>
     <message>
-        <source>Plays the songs you find</source>
-        <translation>يشغّل الأغاني التي تعثر عليها</translation>
-    </message>
-    <message>
-        <source>Adds its own rows to Home</source>
-        <translation>يضيف صفوفه الخاصة إلى الرئيسية</translation>
-    </message>
-    <message>
         <source>Key</source>
         <translation>المفتاح</translation>
     </message>
@@ -135,6 +127,81 @@
     </message>
 </context>
 <context>
+    <name>AddonAbility</name>
+    <message>
+        <source>Plays songs</source>
+        <translation>يشغّل الأغاني</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>بحث</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>الرئيسية</translation>
+    </message>
+    <message>
+        <source>Similar songs</source>
+        <translation>أغانٍ مشابهة</translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation>كلمات الأغنية</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>التنزيلات</translation>
+    </message>
+    <message>
+        <source>Imports</source>
+        <translation>الاستيراد</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>البودكاست</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>الراديو المباشر</translation>
+    </message>
+    <message>
+        <source>Plays the songs you find</source>
+        <translation>يشغّل الأغاني التي تجدها</translation>
+    </message>
+    <message>
+        <source>Finds songs, albums, artists and playlists</source>
+        <translation>يعثر على الأغاني والألبومات والفنانين وقوائم التشغيل</translation>
+    </message>
+    <message>
+        <source>Fills Home with charts, moods and genres</source>
+        <translation>يملأ الصفحة الرئيسية بقوائم الأغاني الرائجة والأجواء والأنواع</translation>
+    </message>
+    <message>
+        <source>Plays similar songs when the queue ends</source>
+        <translation>يشغّل أغاني مشابهة عند انتهاء قائمة الانتظار</translation>
+    </message>
+    <message>
+        <source>Finds more lyrics</source>
+        <translation>يعثر على المزيد من كلمات الأغاني</translation>
+    </message>
+    <message>
+        <source>Downloads songs to this PC</source>
+        <translation>ينزّل الأغاني إلى هذا الكمبيوتر</translation>
+    </message>
+    <message>
+        <source>Imports playlists from a link</source>
+        <translation>يستورد قوائم التشغيل من رابط</translation>
+    </message>
+    <message>
+        <source>Plays podcasts</source>
+        <translation>يشغّل البودكاست</translation>
+    </message>
+    <message>
+        <source>Plays live radio stations</source>
+        <translation>يشغّل محطات الراديو المباشرة</translation>
+    </message>
+</context>
+<context>
     <name>AddonButton</name>
     <message>
         <source>Checking…</source>
@@ -143,14 +210,6 @@
 </context>
 <context>
     <name>AddonCard</name>
-    <message>
-        <source>Plays songs</source>
-        <translation>يشغّل الأغاني</translation>
-    </message>
-    <message>
-        <source>Home rows</source>
-        <translation>صفوف في الرئيسية</translation>
-    </message>
     <message>
         <source>Asked first</source>
         <translation>الخيار الأول</translation>
@@ -166,6 +225,21 @@
     <message>
         <source>More for %1</source>
         <translation>خيارات أخرى لـ %1</translation>
+    </message>
+</context>
+<context>
+    <name>AddonImport</name>
+    <message>
+        <source>That playlist is private or no longer there. Make it public, then try again.</source>
+        <translation>قائمة التشغيل هذه خاصة أو لم تعد موجودة. اجعلها عامة ثم حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>None of your addons can import from this link.</source>
+        <translation>لا يستطيع أي من ملحقاتك الاستيراد من هذا الرابط.</translation>
+    </message>
+    <message>
+        <source>Your addon could not read that link. Try again later.</source>
+        <translation>تعذّر على ملحقك قراءة هذا الرابط. حاول مرة أخرى لاحقًا.</translation>
     </message>
 </context>
 <context>
@@ -404,12 +478,24 @@
         <translation>قوائم التشغيل</translation>
     </message>
     <message>
+        <source>PODCASTS</source>
+        <translation>البودكاست</translation>
+    </message>
+    <message>
         <source>Albums aren&apos;t loading right now.</source>
         <translation>يتعذّر تحميل الألبومات حاليًا.</translation>
     </message>
     <message>
         <source>Try again</source>
         <translation>إعادة المحاولة</translation>
+    </message>
+    <message>
+        <source>VIDEOS</source>
+        <translation>مقاطع الفيديو</translation>
+    </message>
+    <message>
+        <source>LIVE RADIO</source>
+        <translation>الراديو المباشر</translation>
     </message>
     <message>
         <source>ALL SONGS</source>
@@ -452,6 +538,14 @@
     <message>
         <source>Singles &amp; EPs</source>
         <translation>الأغاني المنفردة والأسطوانات القصيرة</translation>
+    </message>
+    <message>
+        <source>Videos</source>
+        <translation>مقاطع الفيديو</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>قوائم التشغيل</translation>
     </message>
     <message>
         <source>Similar Artists</source>
@@ -1981,6 +2075,13 @@
     </message>
 </context>
 <context>
+    <name>EpisodeCard</name>
+    <message>
+        <source>Play %1</source>
+        <translation>تشغيل %1</translation>
+    </message>
+</context>
+<context>
     <name>ErrorState</name>
     <message>
         <source>Try again</source>
@@ -2857,6 +2958,30 @@
         <source>%1 &amp; more</source>
         <translation>%1 والمزيد</translation>
     </message>
+    <message>
+        <source>%1 Mix</source>
+        <translation>ميكس %1</translation>
+    </message>
+    <message>
+        <source>ARTIST MIX</source>
+        <translation>ميكس فنان</translation>
+    </message>
+    <message>
+        <source>Songs by %1 and similar artists.</source>
+        <translation>أغانٍ لـ %1 وفنانين مشابهين.</translation>
+    </message>
+    <message>
+        <source>Discovery Mix</source>
+        <translation>ميكس الاكتشاف</translation>
+    </message>
+    <message>
+        <source>DISCOVERY MIX</source>
+        <translation>ميكس الاكتشاف</translation>
+    </message>
+    <message>
+        <source>Songs you don&apos;t have yet, different every day.</source>
+        <translation>أغانٍ ليست لديك بعد، مختلفة كل يوم.</translation>
+    </message>
 </context>
 <context>
     <name>OfflineCollections</name>
@@ -2999,6 +3124,17 @@
     <message>
         <source>Cancel download %1</source>
         <translation>إلغاء تنزيل %1</translation>
+    </message>
+</context>
+<context>
+    <name>PersonalRows</name>
+    <message>
+        <source>New from artists you love</source>
+        <translation>جديد فنانيك المفضلين</translation>
+    </message>
+    <message>
+        <source>More like %1</source>
+        <translation>المزيد مثل %1</translation>
     </message>
 </context>
 <context>
@@ -3189,6 +3325,21 @@
     <message>
         <source>Create</source>
         <translation>إنشاء</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastsPage</name>
+    <message>
+        <source>Podcasts</source>
+        <translation>البودكاست</translation>
+    </message>
+    <message>
+        <source>Continue listening</source>
+        <translation>متابعة الاستماع</translation>
+    </message>
+    <message>
+        <source>Popular</source>
+        <translation>شائع</translation>
     </message>
 </context>
 <context>
@@ -4175,6 +4326,22 @@
         <translation>إزالة الصمت بين الأغاني المتتالية.</translation>
     </message>
     <message>
+        <source>Even volume</source>
+        <translation>صوت متوازن</translation>
+    </message>
+    <message>
+        <source>Play loud and quiet songs at about the same level.</source>
+        <translation>تشغيل الأغاني العالية والهادئة بمستوى متقارب.</translation>
+    </message>
+    <message>
+        <source>Skip talking in videos</source>
+        <translation>تخطي الكلام في مقاطع الفيديو</translation>
+    </message>
+    <message>
+        <source>Go straight to the music when a song plays from a video.</source>
+        <translation>الانتقال مباشرة إلى الموسيقى عند تشغيل أغنية من مقطع فيديو.</translation>
+    </message>
+    <message>
         <source>Output device</source>
         <translation>جهاز الإخراج</translation>
     </message>
@@ -4496,6 +4663,33 @@
     </message>
 </context>
 <context>
+    <name>StationsPage</name>
+    <message>
+        <source>Live radio</source>
+        <translation>الراديو المباشر</translation>
+    </message>
+    <message>
+        <source>Search stations</source>
+        <translation>البحث عن محطات</translation>
+    </message>
+    <message>
+        <source>Countries</source>
+        <translation>البلدان</translation>
+    </message>
+    <message>
+        <source>Country</source>
+        <translation>البلد</translation>
+    </message>
+    <message>
+        <source>Recently played</source>
+        <translation>شُغّلت مؤخرًا</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>إعادة المحاولة</translation>
+    </message>
+</context>
+<context>
     <name>StoredTexts</name>
     <message>
         <source>Unknown Artist</source>
@@ -4695,6 +4889,10 @@
     <message>
         <source>Go to artist</source>
         <translation>الانتقال إلى الفنان</translation>
+    </message>
+    <message>
+        <source>Go to podcast</source>
+        <translation>الانتقال إلى البودكاست</translation>
     </message>
     <message>
         <source>Go to album</source>
@@ -5545,6 +5743,10 @@
         <translation>تعذّر تحميل هذا الألبوم. حاول مرة أخرى.</translation>
     </message>
     <message>
+        <source>This podcast could not be loaded. Try again.</source>
+        <translation>تعذّر تحميل هذا البودكاست. حاول مرة أخرى.</translation>
+    </message>
+    <message>
         <source>This playlist could not be loaded. Try again.</source>
         <translation>تعذّر تحميل قائمة التشغيل هذه. حاول مرة أخرى.</translation>
     </message>
@@ -5615,6 +5817,10 @@
     <message>
         <source>FOR YOU</source>
         <translation>من أجلك</translation>
+    </message>
+    <message>
+        <source>PODCAST</source>
+        <translation>بودكاست</translation>
     </message>
     <message>
         <source>SINGLE</source>
@@ -6579,6 +6785,14 @@
         <translation>الملحقات</translation>
     </message>
     <message>
+        <source>Podcasts</source>
+        <translation>البودكاست</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>الراديو المباشر</translation>
+    </message>
+    <message>
         <source>Album</source>
         <translation>الألبوم</translation>
     </message>
@@ -6830,6 +7044,10 @@
         <source>Could not play the next few tracks. Playback stopped.</source>
         <translation>تعذّر تشغيل الأغاني القليلة التالية. توقف التشغيل.</translation>
     </message>
+    <message>
+        <source>%1 stopped sending. Press Play to try again.</source>
+        <translation>توقفت %1 عن البث. اضغط على تشغيل للمحاولة مرة أخرى.</translation>
+    </message>
 </context>
 <context>
     <name>lmp::ui::PlayerBarViewModel</name>
@@ -6846,8 +7064,30 @@
         <translation>ابحث عن شيء</translation>
     </message>
     <message>
+        <source>Live</source>
+        <translation>مباشر</translation>
+    </message>
+    <message>
         <source>%1 of %2</source>
         <translation>%1 من %2</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastsViewModel</name>
+    <message>
+        <source>Podcasts are not available right now.</source>
+        <translation>البودكاست غير متاح حاليًا.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min left</source>
+        <translation>
+            <numerusform>لم يتبقَّ شيء</numerusform>
+            <numerusform>بقيت دقيقة واحدة</numerusform>
+            <numerusform>بقيت دقيقتان</numerusform>
+            <numerusform>بقيت %n دقائق</numerusform>
+            <numerusform>بقيت %n دقيقة</numerusform>
+            <numerusform>بقيت %n دقيقة</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -7259,6 +7499,37 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::StationsViewModel</name>
+    <message>
+        <source>Worldwide</source>
+        <translation>عالميًا</translation>
+    </message>
+    <message>
+        <source>Stations named &quot;%1&quot;</source>
+        <translation>محطات باسم &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Popular worldwide</source>
+        <translation>رائج حول العالم</translation>
+    </message>
+    <message>
+        <source>Popular in %1</source>
+        <translation>رائج في %1</translation>
+    </message>
+    <message>
+        <source>No stations found for this country.</source>
+        <translation>لم يُعثر على محطات لهذا البلد.</translation>
+    </message>
+    <message>
+        <source>No stations by this name.</source>
+        <translation>لا توجد محطات بهذا الاسم.</translation>
+    </message>
+    <message>
+        <source>Live radio is not available right now.</source>
+        <translation>الراديو المباشر غير متاح حاليًا.</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::TrackListModel</name>
     <message>
         <source>This song no longer exists.</source>
@@ -7433,6 +7704,10 @@
     <message>
         <source>Around the world</source>
         <translation>حول العالم</translation>
+    </message>
+    <message>
+        <source>Moods</source>
+        <translation>الأجواء</translation>
     </message>
     <message>
         <source>Genres</source>
