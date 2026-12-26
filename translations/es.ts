@@ -94,14 +94,6 @@
         <translation>Continuar</translation>
     </message>
     <message>
-        <source>Plays the songs you find</source>
-        <translation>Reproduce las canciones que encuentres</translation>
-    </message>
-    <message>
-        <source>Adds its own rows to Home</source>
-        <translation>Agrega sus propias filas a Inicio</translation>
-    </message>
-    <message>
         <source>Key</source>
         <translation>Clave</translation>
     </message>
@@ -135,6 +127,81 @@
     </message>
 </context>
 <context>
+    <name>AddonAbility</name>
+    <message>
+        <source>Plays songs</source>
+        <translation>Reproduce canciones</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Buscar</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Inicio</translation>
+    </message>
+    <message>
+        <source>Similar songs</source>
+        <translation>Canciones similares</translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>Descargas</translation>
+    </message>
+    <message>
+        <source>Imports</source>
+        <translation>Importaciones</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>Pódcasts</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>Radio en directo</translation>
+    </message>
+    <message>
+        <source>Plays the songs you find</source>
+        <translation>Reproduce las canciones que encuentras</translation>
+    </message>
+    <message>
+        <source>Finds songs, albums, artists and playlists</source>
+        <translation>Encuentra canciones, álbumes, artistas y playlists</translation>
+    </message>
+    <message>
+        <source>Fills Home with charts, moods and genres</source>
+        <translation>Llena Inicio con listas de éxitos, estados de ánimo y géneros</translation>
+    </message>
+    <message>
+        <source>Plays similar songs when the queue ends</source>
+        <translation>Reproduce canciones similares cuando termina la cola</translation>
+    </message>
+    <message>
+        <source>Finds more lyrics</source>
+        <translation>Encuentra más letras</translation>
+    </message>
+    <message>
+        <source>Downloads songs to this PC</source>
+        <translation>Descarga canciones en este equipo</translation>
+    </message>
+    <message>
+        <source>Imports playlists from a link</source>
+        <translation>Importa playlists desde un enlace</translation>
+    </message>
+    <message>
+        <source>Plays podcasts</source>
+        <translation>Reproduce pódcasts</translation>
+    </message>
+    <message>
+        <source>Plays live radio stations</source>
+        <translation>Reproduce emisoras de radio en directo</translation>
+    </message>
+</context>
+<context>
     <name>AddonButton</name>
     <message>
         <source>Checking…</source>
@@ -143,14 +210,6 @@
 </context>
 <context>
     <name>AddonCard</name>
-    <message>
-        <source>Plays songs</source>
-        <translation>Reproduce canciones</translation>
-    </message>
-    <message>
-        <source>Home rows</source>
-        <translation>Filas en Inicio</translation>
-    </message>
     <message>
         <source>Asked first</source>
         <translation>Primera opción</translation>
@@ -166,6 +225,21 @@
     <message>
         <source>More for %1</source>
         <translation>Más opciones para %1</translation>
+    </message>
+</context>
+<context>
+    <name>AddonImport</name>
+    <message>
+        <source>That playlist is private or no longer there. Make it public, then try again.</source>
+        <translation>Esa playlist es privada o ya no existe. Hazla pública e inténtalo de nuevo.</translation>
+    </message>
+    <message>
+        <source>None of your addons can import from this link.</source>
+        <translation>Ninguno de tus complementos puede importar desde este enlace.</translation>
+    </message>
+    <message>
+        <source>Your addon could not read that link. Try again later.</source>
+        <translation>Tu complemento no pudo leer ese enlace. Inténtalo más tarde.</translation>
     </message>
 </context>
 <context>
@@ -404,12 +478,24 @@
         <translation>PLAYLISTS</translation>
     </message>
     <message>
+        <source>PODCASTS</source>
+        <translation>PÓDCASTS</translation>
+    </message>
+    <message>
         <source>Albums aren&apos;t loading right now.</source>
         <translation>Los álbumes no se pueden cargar en este momento.</translation>
     </message>
     <message>
         <source>Try again</source>
         <translation>Reintentar</translation>
+    </message>
+    <message>
+        <source>VIDEOS</source>
+        <translation>VÍDEOS</translation>
+    </message>
+    <message>
+        <source>LIVE RADIO</source>
+        <translation>RADIO EN DIRECTO</translation>
     </message>
     <message>
         <source>ALL SONGS</source>
@@ -452,6 +538,14 @@
     <message>
         <source>Singles &amp; EPs</source>
         <translation>Sencillos y EP</translation>
+    </message>
+    <message>
+        <source>Videos</source>
+        <translation>Vídeos</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Playlists</translation>
     </message>
     <message>
         <source>Similar Artists</source>
@@ -1969,6 +2063,13 @@
     </message>
 </context>
 <context>
+    <name>EpisodeCard</name>
+    <message>
+        <source>Play %1</source>
+        <translation>Reproducir %1</translation>
+    </message>
+</context>
+<context>
     <name>ErrorState</name>
     <message>
         <source>Try again</source>
@@ -2837,6 +2938,30 @@
         <source>%1 &amp; more</source>
         <translation>%1 y más</translation>
     </message>
+    <message>
+        <source>%1 Mix</source>
+        <translation>Mix de %1</translation>
+    </message>
+    <message>
+        <source>ARTIST MIX</source>
+        <translation>MIX DE ARTISTA</translation>
+    </message>
+    <message>
+        <source>Songs by %1 and similar artists.</source>
+        <translation>Canciones de %1 y artistas similares.</translation>
+    </message>
+    <message>
+        <source>Discovery Mix</source>
+        <translation>Mix de descubrimiento</translation>
+    </message>
+    <message>
+        <source>DISCOVERY MIX</source>
+        <translation>MIX DE DESCUBRIMIENTO</translation>
+    </message>
+    <message>
+        <source>Songs you don&apos;t have yet, different every day.</source>
+        <translation>Canciones que aún no tienes, distintas cada día.</translation>
+    </message>
 </context>
 <context>
     <name>OfflineCollections</name>
@@ -2967,6 +3092,17 @@
     <message>
         <source>Cancel download %1</source>
         <translation>Cancelar la descarga de %1</translation>
+    </message>
+</context>
+<context>
+    <name>PersonalRows</name>
+    <message>
+        <source>New from artists you love</source>
+        <translation>Novedades de artistas que te gustan</translation>
+    </message>
+    <message>
+        <source>More like %1</source>
+        <translation>Más como %1</translation>
     </message>
 </context>
 <context>
@@ -3145,6 +3281,21 @@
     <message>
         <source>Create</source>
         <translation>Crear</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastsPage</name>
+    <message>
+        <source>Podcasts</source>
+        <translation>Pódcasts</translation>
+    </message>
+    <message>
+        <source>Continue listening</source>
+        <translation>Seguir escuchando</translation>
+    </message>
+    <message>
+        <source>Popular</source>
+        <translation>Popular</translation>
     </message>
 </context>
 <context>
@@ -4115,6 +4266,22 @@
         <translation>Elimina el silencio entre canciones consecutivas.</translation>
     </message>
     <message>
+        <source>Even volume</source>
+        <translation>Volumen uniforme</translation>
+    </message>
+    <message>
+        <source>Play loud and quiet songs at about the same level.</source>
+        <translation>Reproduce canciones fuertes y suaves a un nivel parecido.</translation>
+    </message>
+    <message>
+        <source>Skip talking in videos</source>
+        <translation>Omitir las partes habladas en los vídeos</translation>
+    </message>
+    <message>
+        <source>Go straight to the music when a song plays from a video.</source>
+        <translation>Va directo a la música cuando una canción se reproduce desde un vídeo.</translation>
+    </message>
+    <message>
         <source>Output device</source>
         <translation>Dispositivo de salida</translation>
     </message>
@@ -4432,6 +4599,33 @@
     </message>
 </context>
 <context>
+    <name>StationsPage</name>
+    <message>
+        <source>Live radio</source>
+        <translation>Radio en directo</translation>
+    </message>
+    <message>
+        <source>Search stations</source>
+        <translation>Buscar emisoras</translation>
+    </message>
+    <message>
+        <source>Countries</source>
+        <translation>Países</translation>
+    </message>
+    <message>
+        <source>Country</source>
+        <translation>País</translation>
+    </message>
+    <message>
+        <source>Recently played</source>
+        <translation>ESCUCHADO HACE POCO</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Reintentar</translation>
+    </message>
+</context>
+<context>
     <name>StoredTexts</name>
     <message>
         <source>Unknown Artist</source>
@@ -4631,6 +4825,10 @@
     <message>
         <source>Go to artist</source>
         <translation>Ir al artista</translation>
+    </message>
+    <message>
+        <source>Go to podcast</source>
+        <translation>Ir al pódcast</translation>
     </message>
     <message>
         <source>Go to album</source>
@@ -5469,6 +5667,10 @@
         <translation>No se pudo cargar este álbum. Inténtalo de nuevo.</translation>
     </message>
     <message>
+        <source>This podcast could not be loaded. Try again.</source>
+        <translation>No se pudo cargar este pódcast. Inténtalo de nuevo.</translation>
+    </message>
+    <message>
         <source>This playlist could not be loaded. Try again.</source>
         <translation>No se pudo cargar esta playlist. Inténtalo de nuevo.</translation>
     </message>
@@ -5539,6 +5741,10 @@
     <message>
         <source>FOR YOU</source>
         <translation>PARA TI</translation>
+    </message>
+    <message>
+        <source>PODCAST</source>
+        <translation>PÓDCAST</translation>
     </message>
     <message>
         <source>SINGLE</source>
@@ -6439,6 +6645,14 @@
         <translation>Complementos</translation>
     </message>
     <message>
+        <source>Podcasts</source>
+        <translation>Pódcasts</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>Radio en directo</translation>
+    </message>
+    <message>
         <source>Album</source>
         <translation>Álbum</translation>
     </message>
@@ -6682,6 +6896,10 @@
         <source>Could not play the next few tracks. Playback stopped.</source>
         <translation>No se pudieron reproducir las siguientes canciones. Se detuvo la reproducción.</translation>
     </message>
+    <message>
+        <source>%1 stopped sending. Press Play to try again.</source>
+        <translation>%1 dejó de emitir. Pulsa Reproducir para intentarlo de nuevo.</translation>
+    </message>
 </context>
 <context>
     <name>lmp::ui::PlayerBarViewModel</name>
@@ -6698,8 +6916,26 @@
         <translation>Busca algo</translation>
     </message>
     <message>
+        <source>Live</source>
+        <translation>En directo</translation>
+    </message>
+    <message>
         <source>%1 of %2</source>
         <translation>%1 de %2</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastsViewModel</name>
+    <message>
+        <source>Podcasts are not available right now.</source>
+        <translation>Los pódcasts no están disponibles en este momento.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min left</source>
+        <translation>
+            <numerusform>Queda %n min</numerusform>
+            <numerusform>Quedan %n min</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -7103,6 +7339,37 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::StationsViewModel</name>
+    <message>
+        <source>Worldwide</source>
+        <translation>Mundial</translation>
+    </message>
+    <message>
+        <source>Stations named &quot;%1&quot;</source>
+        <translation>Emisoras llamadas «%1»</translation>
+    </message>
+    <message>
+        <source>Popular worldwide</source>
+        <translation>Populares en todo el mundo</translation>
+    </message>
+    <message>
+        <source>Popular in %1</source>
+        <translation>Populares en %1</translation>
+    </message>
+    <message>
+        <source>No stations found for this country.</source>
+        <translation>No se encontraron emisoras para este país.</translation>
+    </message>
+    <message>
+        <source>No stations by this name.</source>
+        <translation>No hay emisoras con ese nombre.</translation>
+    </message>
+    <message>
+        <source>Live radio is not available right now.</source>
+        <translation>La radio en directo no está disponible en este momento.</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::TrackListModel</name>
     <message>
         <source>This song no longer exists.</source>
@@ -7269,6 +7536,10 @@
     <message>
         <source>Around the world</source>
         <translation>Alrededor del mundo</translation>
+    </message>
+    <message>
+        <source>Moods</source>
+        <translation>Estados de ánimo</translation>
     </message>
     <message>
         <source>Genres</source>

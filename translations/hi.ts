@@ -94,14 +94,6 @@
         <translation>जारी रखें</translation>
     </message>
     <message>
-        <source>Plays the songs you find</source>
-        <translation>आपके खोजे हुए गाने चलाता है</translation>
-    </message>
-    <message>
-        <source>Adds its own rows to Home</source>
-        <translation>होम में अपनी पंक्तियां जोड़ता है</translation>
-    </message>
-    <message>
         <source>Key</source>
         <translation>कुंजी</translation>
     </message>
@@ -135,6 +127,81 @@
     </message>
 </context>
 <context>
+    <name>AddonAbility</name>
+    <message>
+        <source>Plays songs</source>
+        <translation>गाने चलाता है</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>खोजें</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>होम</translation>
+    </message>
+    <message>
+        <source>Similar songs</source>
+        <translation>मिलते-जुलते गाने</translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation>लिरिक्स</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>डाउनलोड</translation>
+    </message>
+    <message>
+        <source>Imports</source>
+        <translation>इंपोर्ट</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>लाइव रेडियो</translation>
+    </message>
+    <message>
+        <source>Plays the songs you find</source>
+        <translation>आपके खोजे हुए गाने चलाता है</translation>
+    </message>
+    <message>
+        <source>Finds songs, albums, artists and playlists</source>
+        <translation>गाने, एल्बम, आर्टिस्ट और प्लेलिस्ट खोजता है</translation>
+    </message>
+    <message>
+        <source>Fills Home with charts, moods and genres</source>
+        <translation>होम पर चार्ट, मूड और जॉनर दिखाता है</translation>
+    </message>
+    <message>
+        <source>Plays similar songs when the queue ends</source>
+        <translation>कतार खत्म होने पर मिलते-जुलते गाने चलाता है</translation>
+    </message>
+    <message>
+        <source>Finds more lyrics</source>
+        <translation>और लिरिक्स खोजता है</translation>
+    </message>
+    <message>
+        <source>Downloads songs to this PC</source>
+        <translation>इस PC पर गाने डाउनलोड करता है</translation>
+    </message>
+    <message>
+        <source>Imports playlists from a link</source>
+        <translation>लिंक से प्लेलिस्ट इंपोर्ट करता है</translation>
+    </message>
+    <message>
+        <source>Plays podcasts</source>
+        <translation>पॉडकास्ट चलाता है</translation>
+    </message>
+    <message>
+        <source>Plays live radio stations</source>
+        <translation>लाइव रेडियो स्टेशन चलाता है</translation>
+    </message>
+</context>
+<context>
     <name>AddonButton</name>
     <message>
         <source>Checking…</source>
@@ -143,14 +210,6 @@
 </context>
 <context>
     <name>AddonCard</name>
-    <message>
-        <source>Plays songs</source>
-        <translation>गाने चलाता है</translation>
-    </message>
-    <message>
-        <source>Home rows</source>
-        <translation>होम की पंक्तियां</translation>
-    </message>
     <message>
         <source>Asked first</source>
         <translation>पहले इससे पूछा जाता है</translation>
@@ -166,6 +225,21 @@
     <message>
         <source>More for %1</source>
         <translation>%1 के और विकल्प</translation>
+    </message>
+</context>
+<context>
+    <name>AddonImport</name>
+    <message>
+        <source>That playlist is private or no longer there. Make it public, then try again.</source>
+        <translation>वह प्लेलिस्ट निजी है या अब मौजूद नहीं है। उसे सार्वजनिक करें, फिर दोबारा कोशिश करें।</translation>
+    </message>
+    <message>
+        <source>None of your addons can import from this link.</source>
+        <translation>आपका कोई भी ऐड-ऑन इस लिंक से इंपोर्ट नहीं कर सकता।</translation>
+    </message>
+    <message>
+        <source>Your addon could not read that link. Try again later.</source>
+        <translation>आपका ऐड-ऑन वह लिंक नहीं पढ़ सका। बाद में दोबारा कोशिश करें।</translation>
     </message>
 </context>
 <context>
@@ -404,12 +478,24 @@
         <translation>प्लेलिस्ट</translation>
     </message>
     <message>
+        <source>PODCASTS</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
         <source>Albums aren&apos;t loading right now.</source>
         <translation>एल्बम अभी लोड नहीं हो रहे हैं।</translation>
     </message>
     <message>
         <source>Try again</source>
         <translation>फिर से कोशिश करें</translation>
+    </message>
+    <message>
+        <source>VIDEOS</source>
+        <translation>वीडियो</translation>
+    </message>
+    <message>
+        <source>LIVE RADIO</source>
+        <translation>लाइव रेडियो</translation>
     </message>
     <message>
         <source>ALL SONGS</source>
@@ -452,6 +538,14 @@
     <message>
         <source>Singles &amp; EPs</source>
         <translation>सिंगल और EP</translation>
+    </message>
+    <message>
+        <source>Videos</source>
+        <translation>वीडियो</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>प्लेलिस्ट</translation>
     </message>
     <message>
         <source>Similar Artists</source>
@@ -1969,6 +2063,13 @@
     </message>
 </context>
 <context>
+    <name>EpisodeCard</name>
+    <message>
+        <source>Play %1</source>
+        <translation>%1 चलाएं</translation>
+    </message>
+</context>
+<context>
     <name>ErrorState</name>
     <message>
         <source>Try again</source>
@@ -2837,6 +2938,30 @@
         <source>%1 &amp; more</source>
         <translation>%1 और अन्य</translation>
     </message>
+    <message>
+        <source>%1 Mix</source>
+        <translation>%1 मिक्स</translation>
+    </message>
+    <message>
+        <source>ARTIST MIX</source>
+        <translation>आर्टिस्ट मिक्स</translation>
+    </message>
+    <message>
+        <source>Songs by %1 and similar artists.</source>
+        <translation>%1 और मिलते-जुलते आर्टिस्ट के गाने।</translation>
+    </message>
+    <message>
+        <source>Discovery Mix</source>
+        <translation>डिस्कवरी मिक्स</translation>
+    </message>
+    <message>
+        <source>DISCOVERY MIX</source>
+        <translation>डिस्कवरी मिक्स</translation>
+    </message>
+    <message>
+        <source>Songs you don&apos;t have yet, different every day.</source>
+        <translation>ऐसे गाने जो आपके पास अभी नहीं हैं, हर दिन नए।</translation>
+    </message>
 </context>
 <context>
     <name>OfflineCollections</name>
@@ -2967,6 +3092,17 @@
     <message>
         <source>Cancel download %1</source>
         <translation>%1 का डाउनलोड रद्द करें</translation>
+    </message>
+</context>
+<context>
+    <name>PersonalRows</name>
+    <message>
+        <source>New from artists you love</source>
+        <translation>आपके पसंदीदा आर्टिस्ट के नए रिलीज़</translation>
+    </message>
+    <message>
+        <source>More like %1</source>
+        <translation>%1 जैसे और गाने</translation>
     </message>
 </context>
 <context>
@@ -3145,6 +3281,21 @@
     <message>
         <source>Create</source>
         <translation>बनाएं</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastsPage</name>
+    <message>
+        <source>Podcasts</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
+        <source>Continue listening</source>
+        <translation>सुनना जारी रखें</translation>
+    </message>
+    <message>
+        <source>Popular</source>
+        <translation>लोकप्रिय</translation>
     </message>
 </context>
 <context>
@@ -4115,6 +4266,22 @@
         <translation>एक के बाद एक चलने वाले गानों के बीच की खामोशी हटाएं।</translation>
     </message>
     <message>
+        <source>Even volume</source>
+        <translation>एक जैसा वॉल्यूम</translation>
+    </message>
+    <message>
+        <source>Play loud and quiet songs at about the same level.</source>
+        <translation>तेज़ और धीमे गाने लगभग एक ही स्तर पर चलाएं।</translation>
+    </message>
+    <message>
+        <source>Skip talking in videos</source>
+        <translation>वीडियो में बातचीत छोड़ें</translation>
+    </message>
+    <message>
+        <source>Go straight to the music when a song plays from a video.</source>
+        <translation>जब गाना किसी वीडियो से चले, तो सीधे संगीत पर जाएं।</translation>
+    </message>
+    <message>
         <source>Output device</source>
         <translation>आउटपुट डिवाइस</translation>
     </message>
@@ -4432,6 +4599,33 @@
     </message>
 </context>
 <context>
+    <name>StationsPage</name>
+    <message>
+        <source>Live radio</source>
+        <translation>लाइव रेडियो</translation>
+    </message>
+    <message>
+        <source>Search stations</source>
+        <translation>स्टेशन खोजें</translation>
+    </message>
+    <message>
+        <source>Countries</source>
+        <translation>देश</translation>
+    </message>
+    <message>
+        <source>Country</source>
+        <translation>देश</translation>
+    </message>
+    <message>
+        <source>Recently played</source>
+        <translation>हाल ही में चलाए गए</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>फिर से कोशिश करें</translation>
+    </message>
+</context>
+<context>
     <name>StoredTexts</name>
     <message>
         <source>Unknown Artist</source>
@@ -4631,6 +4825,10 @@
     <message>
         <source>Go to artist</source>
         <translation>आर्टिस्ट पर जाएं</translation>
+    </message>
+    <message>
+        <source>Go to podcast</source>
+        <translation>पॉडकास्ट पर जाएं</translation>
     </message>
     <message>
         <source>Go to album</source>
@@ -5469,6 +5667,10 @@
         <translation>यह एल्बम लोड नहीं हो सका। फिर से कोशिश करें।</translation>
     </message>
     <message>
+        <source>This podcast could not be loaded. Try again.</source>
+        <translation>यह पॉडकास्ट लोड नहीं हो सका। दोबारा कोशिश करें।</translation>
+    </message>
+    <message>
         <source>This playlist could not be loaded. Try again.</source>
         <translation>यह प्लेलिस्ट लोड नहीं हो सकी। फिर से कोशिश करें।</translation>
     </message>
@@ -5539,6 +5741,10 @@
     <message>
         <source>FOR YOU</source>
         <translation>आपके लिए</translation>
+    </message>
+    <message>
+        <source>PODCAST</source>
+        <translation>पॉडकास्ट</translation>
     </message>
     <message>
         <source>SINGLE</source>
@@ -6439,6 +6645,14 @@
         <translation>ऐड-ऑन</translation>
     </message>
     <message>
+        <source>Podcasts</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>लाइव रेडियो</translation>
+    </message>
+    <message>
         <source>Album</source>
         <translation>एल्बम</translation>
     </message>
@@ -6682,6 +6896,10 @@
         <source>Could not play the next few tracks. Playback stopped.</source>
         <translation>अगले कुछ गाने नहीं चल सके। प्लेबैक रुक गया।</translation>
     </message>
+    <message>
+        <source>%1 stopped sending. Press Play to try again.</source>
+        <translation>%1 का प्रसारण रुक गया। दोबारा कोशिश करने के लिए प्ले दबाएं।</translation>
+    </message>
 </context>
 <context>
     <name>lmp::ui::PlayerBarViewModel</name>
@@ -6698,8 +6916,26 @@
         <translation>कुछ खोजें</translation>
     </message>
     <message>
+        <source>Live</source>
+        <translation>लाइव</translation>
+    </message>
+    <message>
         <source>%1 of %2</source>
         <translation>%2 में से %1</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastsViewModel</name>
+    <message>
+        <source>Podcasts are not available right now.</source>
+        <translation>पॉडकास्ट अभी उपलब्ध नहीं हैं।</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min left</source>
+        <translation>
+            <numerusform>%n मिनट बाकी</numerusform>
+            <numerusform>%n मिनट बाकी</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -7103,6 +7339,37 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::StationsViewModel</name>
+    <message>
+        <source>Worldwide</source>
+        <translation>पूरी दुनिया</translation>
+    </message>
+    <message>
+        <source>Stations named &quot;%1&quot;</source>
+        <translation>&quot;%1&quot; नाम के स्टेशन</translation>
+    </message>
+    <message>
+        <source>Popular worldwide</source>
+        <translation>दुनिया भर में लोकप्रिय</translation>
+    </message>
+    <message>
+        <source>Popular in %1</source>
+        <translation>%1 में लोकप्रिय</translation>
+    </message>
+    <message>
+        <source>No stations found for this country.</source>
+        <translation>इस देश के लिए कोई स्टेशन नहीं मिला।</translation>
+    </message>
+    <message>
+        <source>No stations by this name.</source>
+        <translation>इस नाम का कोई स्टेशन नहीं है।</translation>
+    </message>
+    <message>
+        <source>Live radio is not available right now.</source>
+        <translation>लाइव रेडियो अभी उपलब्ध नहीं है।</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::TrackListModel</name>
     <message>
         <source>This song no longer exists.</source>
@@ -7269,6 +7536,10 @@
     <message>
         <source>Around the world</source>
         <translation>दुनिया भर से</translation>
+    </message>
+    <message>
+        <source>Moods</source>
+        <translation>मूड</translation>
     </message>
     <message>
         <source>Genres</source>
