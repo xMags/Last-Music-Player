@@ -3,6 +3,7 @@
 #include <QList>
 #include <QSet>
 #include <QString>
+#include <QStringList>
 
 namespace lmp::core {
 
@@ -36,6 +37,8 @@ struct SongKey {
 // The first artist credited in "A, B feat. C": the others are often left out or
 // spelled differently elsewhere.
 [[nodiscard]] QString firstCreditedArtist(const QString& artist);
+// Everyone credited in "A, B & C feat. D" except the guests.
+[[nodiscard]] QStringList mainArtists(const QString& artist);
 // The song by its name alone, for songs whose ids differ from source to source.
 [[nodiscard]] QString songNameKey(const QString& title, const QString& artist);
 [[nodiscard]] SongKey songKey(const QString& title, const QString& artist);

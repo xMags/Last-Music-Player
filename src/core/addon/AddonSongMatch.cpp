@@ -58,6 +58,15 @@ const Words& changedWords()
     return comparableText(text).remove(QLatin1Char(' '));
 }
 
+[[nodiscard]] Words mainArtistNames(const QString& artist)
+{
+    Words names;
+    for (const QString& name : mainArtists(artist)) {
+        names.insert(withoutSpaces(name));
+    }
+    return names;
+}
+
 // Chinese and Japanese are written without spaces, so a name there has no
 // word borders to look for.
 [[nodiscard]] bool isWrittenWithoutSpaces(const QString& name)
@@ -84,6 +93,7 @@ public:
         : m_key(songKey(track.title, track.artist))
         , m_name(m_key.name.isEmpty() ? comparableText(track.title) : m_key.name)
         , m_artist(withoutSpaces(firstCreditedArtist(track.artist)))
+        , m_mainArtists(mainArtistNames(track.artist))
         , m_titleWords(wordsOf(track.title))
         , m_artistWords(wordsOf(track.artist))
         , m_seconds(track.durationSeconds)
@@ -107,9 +117,18 @@ private:
         if (m_name.isEmpty() || m_artist.isEmpty()) {
             return false;
         }
+        return holdsName(song.title, m_name) && namesArtist(song);
+    }
+
+    [[nodiscard]] bool namesArtist(const AddonSong& song) const
+    {
         // Without spaces: channels run names together ("ExampleArtistVEVO").
-        return holdsName(song.title, m_name)
-            && (withoutSpaces(song.artist).contains(m_artist) || withoutSpaces(song.title).contains(m_artist));
+        if (withoutSpaces(song.artist).contains(m_artist) || withoutSpaces(song.title).contains(m_artist)) {
+            return true;
+        }
+        // Sources order the singers of a duet differently, or name only one of
+        // them. The whole name must agree: "Fire" is not "Example Fire".
+        return mainArtistNames(song.artist).intersects(m_mainArtists);
     }
 
     [[nodiscard]] bool isSameKind(const AddonSong& song) const
@@ -149,6 +168,7 @@ private:
     SongKey m_key;
     QString m_name;
     QString m_artist;
+    Words m_mainArtists;
     Words m_titleWords;
     Words m_artistWords;
     double m_seconds = 0;

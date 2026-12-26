@@ -1,7 +1,6 @@
 #include "core/library/SameSong.h"
 
 #include <QRegularExpression>
-#include <QStringList>
 
 #include <algorithm>
 
@@ -114,6 +113,24 @@ QString firstCreditedArtist(const QString& artist)
     QString first = artist;
     first.remove(others);
     return comparableText(first).isEmpty() ? artist : first;
+}
+
+QStringList mainArtists(const QString& artist)
+{
+    static const QRegularExpression guests(QStringLiteral(R"((?:\(|\s(?:feat|ft|featuring|with)\b).*$)"),
+                                           QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression separators(QStringLiteral(R"([,&;]|\sx\s)"),
+                                               QRegularExpression::CaseInsensitiveOption);
+    QString credits = artist;
+    credits.remove(guests);
+
+    QStringList names;
+    for (const QString& name : credits.split(separators)) {
+        if (!comparableText(name).isEmpty()) {
+            names.append(name.trimmed());
+        }
+    }
+    return names;
 }
 
 SongKey songKey(const QString& title, const QString& artist)

@@ -21,6 +21,8 @@ private slots:
     void readsSongsAndSkipsBrokenOnes();
     void onlyTheSameRecordingMatches_data();
     void onlyTheSameRecordingMatches();
+    void anyMainArtistMatches_data();
+    void anyMainArtistMatches();
 };
 
 void AddonSongsTest::addressesAreHomeOrSecure_data()
@@ -174,6 +176,35 @@ void AddonSongsTest::onlyTheSameRecordingMatches()
     wanted.artist = QStringLiteral("Example Artist");
     wanted.durationSeconds = 200;
     const AddonSong song{QStringLiteral("id"), title, artist, seconds * 1000};
+    QCOMPARE(!lmp::core::addon::matchingSongs(wanted, {song}).isEmpty(), matches);
+}
+
+void AddonSongsTest::anyMainArtistMatches_data()
+{
+    QTest::addColumn<QString>("wantedArtist");
+    QTest::addColumn<QString>("title");
+    QTest::addColumn<QString>("artist");
+    QTest::addColumn<bool>("matches");
+    QTest::newRow("only the second") << "First Singer & Second Singer" << "BLUE SKY" << "Second Singer" << true;
+    QTest::newRow("other order") << "First Singer & Second Singer" << "Blue Sky" << "Second Singer, First Singer" << true;
+    QTest::newRow("the second beside another") << "First Singer, Second Singer" << "Blue Sky" << "A Composer x Second Singer"
+                                               << true;
+    QTest::newRow("only a guest") << "First Singer feat. A Guest" << "Blue Sky" << "A Guest" << false;
+    QTest::newRow("part of another name") << "Earth, Wind & Fire" << "Blue Sky" << "Example Fire" << false;
+    QTest::newRow("somebody else") << "First Singer & Second Singer" << "Blue Sky" << "Somebody Else" << false;
+    QTest::newRow("other words") << "First Singer & Second Singer" << "Blue Sky Again" << "Second Singer" << false;
+}
+
+void AddonSongsTest::anyMainArtistMatches()
+{
+    QFETCH(const QString, wantedArtist);
+    QFETCH(const QString, title);
+    QFETCH(const QString, artist);
+    QFETCH(const bool, matches);
+    Track wanted;
+    wanted.title = QStringLiteral("Blue Sky");
+    wanted.artist = wantedArtist;
+    const AddonSong song{QStringLiteral("id"), title, artist, 342000};
     QCOMPARE(!lmp::core::addon::matchingSongs(wanted, {song}).isEmpty(), matches);
 }
 
