@@ -770,15 +770,9 @@ Item {
 
     function placeAt(offset: real) {
         if (App.offline.showsCards)
-            cardsPlace.start(offset)
+            cardsView.startAt(offset)
         else
             songs.startAt(offset)
-    }
-
-    StartPlace {
-        id: cardsPlace
-
-        flickable: cardsView
     }
 
     TrackListView {
@@ -800,47 +794,26 @@ Item {
         }
     }
 
-    GridView {
+    CardGrid {
         id: cardsView
-
-        readonly property int columns: Math.max(2, Math.floor(cardsView.width / 176))
 
         anchors.fill: parent
         anchors.leftMargin: page.gutter
         anchors.rightMargin: page.rightGutter
         visible: App.offline.showsCards
-        clip: true
-        header: top
-        cellWidth: cardsView.width / cardsView.columns
-        cellHeight: cardsView.cellWidth + 56
-        model: App.offline.cards
-
         // In the page's scroll lane at its right edge, clear of the panel's
         // rounded top corner, where the songs' bar is.
-        AppScrollBar.vertical: AppScrollBar {
-            parent: page
-            x: Direction.place(page.width - width, width, page.width)
-            height: page.height
-            laneTopMargin: Theme.radius2xl
-            onPressedChanged: {
-                if (pressed)
-                    cardsPlace.release()
-            }
-        }
+        scrollBarHost: page
+        scrollLaneTopMargin: Theme.radius2xl
+        header: top
+        model: App.offline.cards
 
         delegate: CollectionCard {
             required property int index
 
-            width: cardsView.cellWidth - 16
+            width: cardsView.cardWidth
             hasMenu: false
             onClicked: App.offline.openCard(index)
-        }
-
-        onMovementStarted: cardsPlace.release()
-
-        WheelScroll {
-            flickable: cardsView
-            onScrolled: cardsPlace.release()
         }
     }
 
