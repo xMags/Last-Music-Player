@@ -27,6 +27,14 @@ Item {
     readonly property color headingColor: fullscreen ? Theme.fullscreenText : Theme.fg
     readonly property color detailColor: fullscreen ? Theme.fullscreenSecondaryText : Theme.fgSecondary
 
+    // The synced lines; their placeholders stand in the same places.
+    readonly property int lineTextSize: fullscreen ? 26 : 14
+    readonly property real lineSpacing: fullscreen ? 1.35 : 1.7
+    readonly property int linePadding: fullscreen ? 16 : 10
+    readonly property int lineInset: fullscreen ? 10 : 8
+    // In full screen the first line starts in the middle.
+    readonly property real firstLineTop: fullscreen ? height / 2 - 30 : 4
+
     // Glides to the playing line, or goes straight to it: when the panel has
     // just opened or changed size there is nothing to glide from.
     function centreActive(glide: bool): void {
@@ -92,6 +100,56 @@ Item {
         }
     }
 
+    // Synced lines on their way: a bar in the place of each (.lm-skeleton-lyrics).
+    component PendingLines: SkeletonGroup {
+        id: pendingLines
+
+        implicitHeight: bars.implicitHeight
+        loading: false
+        swept: !panel.fullscreen
+        bandColor: Theme.surface
+
+        // As tall as a line of the lyrics.
+        AppText {
+            id: sample
+
+            visible: false
+            text: " "
+            font.family: Theme.body.family
+            font.pixelSize: panel.lineTextSize
+            lineHeight: panel.lineSpacing
+        }
+
+        Column {
+            id: bars
+
+            width: parent.width
+
+            Repeater {
+                // How much of the width each bar takes.
+                model: [0.86, 0.7, 0.8, 0.58, 0.74, 0.64]
+
+                Item {
+                    id: pendingLine
+
+                    required property real modelData
+
+                    width: bars.width
+                    height: sample.implicitHeight + panel.linePadding
+
+                    Skeleton {
+                        x: Direction.place(panel.lineInset, width, pendingLine.width)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: (pendingLine.width - 2 * panel.lineInset) * pendingLine.modelData
+                        height: Math.round(panel.lineTextSize * 0.75)
+                        radius: height / 2
+                        color: panel.fullscreen ? Theme.fullscreenSkeleton : Theme.skeleton
+                    }
+                }
+            }
+        }
+    }
+
     // What shows while there are no synced lines: the loading bars, the plain
     // lyrics or a centred notice. `minimum` is the room it fills at least,
     // so a notice is centred in it.
@@ -102,40 +160,13 @@ Item {
 
         implicitHeight: Math.max(body.minimum,
                                  panel.state === "plain" ? plainText.implicitHeight + 28
-                                 : panel.state === "loading" ? bars.y + bars.height
+                                 : panel.state === "loading" ? 0
                                  : notice.implicitHeight)
 
-        // Loading: a few soft bars (.lm-skeleton-lyrics).
-        Column {
-            id: bars
-
-            anchors.left: parent.left
-            anchors.right: parent.right
-            y: 8
-            spacing: 15
+        PendingLines {
+            y: panel.firstLineTop
+            width: parent.width
             visible: panel.state === "loading"
-
-            Repeater {
-                model: [1.0, 0.82, 0.94, 0.7, 0.88, 0.76]
-
-                Skeleton {
-                    id: bar
-
-                    required property real modelData
-
-                    anchors.left: parent.left
-                    width: body.width * bar.modelData
-                    height: panel.fullscreen ? 16 : 13
-                    radius: height / 2
-                }
-            }
-        }
-
-        // One band for the whole group of lines.
-        SkeletonSweep {
-            anchors.fill: bars
-            visible: bars.visible
-            bandColor: Theme.surface
         }
 
         // Plain lyrics.
@@ -232,7 +263,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         // Room above the first line and below the last, so either can sit
         // in the middle.
-        topMargin: panel.fullscreen ? height / 2 - 30 : 4
+        topMargin: panel.firstLineTop
         bottomMargin: panel.fullscreen ? height / 2 - 30 : 24
 
         onMovementStarted: panel.leaveToReader()
@@ -280,22 +311,22 @@ Item {
             }
 
             width: ListView.view.width
-            height: label.implicitHeight + (panel.fullscreen ? 16 : 10)
+            height: label.implicitHeight + panel.linePadding
             radius: panel.fullscreen ? 10 : 6
             color: hover.hovered ? (panel.fullscreen ? Theme.fullscreenRowHover : Theme.hover) : "transparent"
 
             AppText {
                 id: label
 
-                x: panel.fullscreen ? 10 : 8
+                x: panel.lineInset
                 width: parent.width - 2 * x
                 anchors.verticalCenter: parent.verticalCenter
                 text: line.modelData.length > 0 ? line.modelData : "…"
                 wrapMode: Text.Wrap
                 font.family: Theme.body.family
-                font.pixelSize: panel.fullscreen ? 26 : 14
+                font.pixelSize: panel.lineTextSize
                 font.weight: panel.fullscreen || line.active ? (panel.fullscreen ? Font.Bold : Font.DemiBold) : Font.Normal
-                lineHeight: panel.fullscreen ? 1.35 : 1.7
+                lineHeight: panel.lineSpacing
                 color: line.active ? panel.activeColor
                     : line.next ? (panel.fullscreen ? Qt.rgba(1, 1, 1, 0.58) : Theme.mixSrgb(Theme.fg, "transparent", 0.62))
                                 : panel.lineColor

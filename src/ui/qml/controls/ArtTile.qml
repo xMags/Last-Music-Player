@@ -32,6 +32,8 @@ Item {
     // The place of one thing after another, such as the playing song: each
     // cover gives way to the next.
     property bool successive: false
+    // Loading in the full-screen player's colours.
+    property bool onDark: false
 
     // Whose picture the tile shows, or is loading.
     property string shownArtworkId
@@ -125,7 +127,8 @@ Item {
 
     BoxShadow {
         anchors.fill: parent
-        visible: root.shadow
+        // A block of glass has none: it would show through.
+        visible: root.shadow && !(root.onDark && skeleton.visible)
         layers: root.shadowLayers
         radius: root.radius
     }
@@ -142,7 +145,7 @@ Item {
         anchors.fill: parent
         visible: !root.placeholderReady && !root.covered
         radius: root.radius
-        color: Theme.skeleton
+        color: root.onDark ? Theme.fullscreenSkeleton : Theme.skeleton
 
         // Built with the block: a tile that takes a placeholder's place has
         // its glyph from the first frame on, so that it does not blink.
@@ -152,6 +155,7 @@ Item {
             sourceComponent: SkeletonGlyph {
                 side: Math.min(root.width, root.height)
                 person: root.round
+                tint: root.onDark ? Theme.fullscreenSkeletonGlyph : Theme.skeletonGlyph
             }
         }
     }

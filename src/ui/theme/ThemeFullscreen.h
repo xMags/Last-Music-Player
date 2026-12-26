@@ -41,6 +41,9 @@ class ThemeFullscreen : public ThemeTypography {
     // The glass side panel.
     Q_PROPERTY(QColor fullscreenPanelFill READ fullscreenPanelFill CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenPanelBorder READ fullscreenPanelBorder CONSTANT FINAL)
+    // Loading placeholders, and the glyph on a cover's.
+    Q_PROPERTY(QColor fullscreenSkeleton READ fullscreenSkeleton CONSTANT FINAL)
+    Q_PROPERTY(QColor fullscreenSkeletonGlyph READ fullscreenSkeletonGlyph CONSTANT FINAL)
     // The backdrop without a cover runs from the accent fill to this colour.
     Q_PROPERTY(QColor fullscreenBackdropEnd READ fullscreenBackdropEnd CONSTANT FINAL)
     // Laid over the blurred cover: black at the share that brightness(0.42) removes.
@@ -91,6 +94,8 @@ public:
     [[nodiscard]] static QColor fullscreenTabActiveFill();
     [[nodiscard]] static QColor fullscreenPanelFill();
     [[nodiscard]] static QColor fullscreenPanelBorder();
+    [[nodiscard]] static QColor fullscreenSkeleton();
+    [[nodiscard]] static QColor fullscreenSkeletonGlyph();
     [[nodiscard]] static QColor fullscreenBackdropEnd();
     [[nodiscard]] static QColor fullscreenBackdropDim();
     [[nodiscard]] static QColor fullscreenCaptionGlyph();

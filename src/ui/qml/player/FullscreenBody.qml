@@ -36,6 +36,7 @@ Item {
             source: App.playerBar.artworkUrl
             artworkId: App.playerBar.artworkId
             successive: true
+            onDark: true
         }
 
         AppText {

@@ -44,6 +44,8 @@ Item {
     // Removed by a swipe: slides out. Undone after a while if the row stays
     // (the removal did not happen), so it can never be left off to the side.
     property bool dismissing: false
+    // In the full-screen player.
+    property bool onDark: false
     property color titleColor: Theme.fg
     property color subColor: Theme.fgTertiary
     property color hoverColor: Theme.hover
@@ -175,6 +177,7 @@ Item {
             radius: Theme.radiusMd
             source: row.artworkUrl
             artworkId: row.artworkId
+            onDark: row.onDark
         }
 
         Column {

@@ -131,6 +131,7 @@ Item {
             swiping: drag.swipedRow === row.index
             swipe: !row.swiping ? 0 : Direction.mirrored ? -drag.swipeOffset : drag.swipeOffset
             swipeArmed: row.swiping && drag.swipeArmed
+            onDark: root.onDark
             titleColor: root.titleColor
             subColor: root.subColor
             hoverColor: root.hoverColor
