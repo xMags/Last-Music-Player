@@ -51,10 +51,10 @@ Item {
             grid.startAt(offset)
     }
 
+    // The lists were read as the route changed (LibraryViewModel.followNavigator).
     Component.onCompleted: {
         if (App.library.tab === "songs" && App.capabilities.browseCatalogue)
             App.library.tab = "playlists"
-        App.library.refresh()
     }
 
     // The page heading and tabs, at the top of every tab's scrolling list:
