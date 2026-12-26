@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import LastMusicPlayer
 
@@ -142,6 +144,7 @@ Item {
                     : App.navigator.currentKind === Route.Country ? countryPage
                     : App.navigator.currentKind === Route.Moods ? moodsPage
                     : App.navigator.currentKind === Route.Genres ? genresPage
+                    : App.navigator.currentKind === Route.Decades ? decadesPage
                     : App.navigator.currentKind === Route.Collection ? (host.showsArtist() ? artistPage : collectionPage)
                     : host.showsCatalog() ? catalogPage
                     : host.showsCatalogArtist() ? catalogArtistPage
@@ -209,6 +212,26 @@ Item {
             title: qsTr("Genres")
             categories: App.home.worldGenres
             onOpened: index => App.home.openGenre(index)
+        }
+    }
+
+    Component {
+        id: decadesPage
+
+        MusicCategoriesPage {
+            id: decades
+
+            title: qsTr("Decades")
+            categories: App.home.worldDecades
+
+            delegate: DecadeTile {
+                id: decade
+
+                required property int index
+
+                width: decades.tileWidth
+                onClicked: App.home.openDecade(decade.index)
+            }
         }
     }
 

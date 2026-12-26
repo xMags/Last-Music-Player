@@ -3,13 +3,16 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// Every mood or every genre, of which Home shows two rows.
+// Every mood, genre or decade, of which Home shows the first few.
 Column {
     id: page
 
     required property string title
     required property CollectionCardModel categories
+    // The tile, when it is not a CategoryTile; it handles its own clicks.
+    property alias delegate: grid.delegate
 
+    readonly property alias tileWidth: grid.tileWidth
     readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
     readonly property real inner: width - leftPadding - rightPadding
 

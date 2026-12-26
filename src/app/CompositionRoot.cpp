@@ -1461,6 +1461,10 @@ void CompositionRoot::showViewForReview(const QString& view)
         m_navigator.push(ui::Route(ui::Route::Kind::Genres));
         return;
     }
+    if (view == QLatin1StringView("decades")) {
+        m_navigator.push(ui::Route(ui::Route::Kind::Decades));
+        return;
+    }
     if (view == QLatin1StringView("world")) {
         m_navigator.push(ui::Route(ui::Route::Kind::AroundTheWorld));
         return;

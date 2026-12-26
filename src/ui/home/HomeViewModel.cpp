@@ -844,6 +844,8 @@ void HomeViewModel::seeAll(const QString& shelf)
         m_navigator.push(Route(Route::Kind::Moods));
     } else if (shelf == WorldHome::Genres) {
         m_navigator.push(Route(Route::Kind::Genres));
+    } else if (shelf == WorldHome::Decades) {
+        m_navigator.push(Route(Route::Kind::Decades));
     } else if (m_feed != nullptr || m_world != nullptr || m_addonHome != nullptr) {
         m_navigator.push(catalog_routes::routeForShelf(shelf));
     }

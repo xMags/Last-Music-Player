@@ -198,6 +198,8 @@ QString Navigator::titleFor(Route::Kind kind)
         return tr("Moods");
     case Route::Kind::Genres:
         return tr("Genres");
+    case Route::Kind::Decades:
+        return tr("Decades");
     case Route::Kind::Collection:
         return tr("Collection");
     }

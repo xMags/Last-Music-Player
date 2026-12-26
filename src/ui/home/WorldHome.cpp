@@ -133,7 +133,7 @@ QList<HomeSectionListModel::Section> WorldHome::sections() const
     add(m_popularAlbums.count(), DailyLists::PopularAlbums, m_popularAlbumsTitle, cards, true);
     add(m_moods.count(), Moods, tr("Moods"), QStringLiteral("moods"), true);
     add(m_genres.count(), Genres, tr("Genres"), QStringLiteral("genres"), true);
-    add(m_decades.count(), QStringLiteral("decades"), tr("Decades"), QStringLiteral("decades"), false);
+    add(m_decades.count(), Decades, tr("Decades"), QStringLiteral("decades"), true);
     return sections;
 }
 

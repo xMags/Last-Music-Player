@@ -13,6 +13,7 @@ Column {
     property alias delegate: grid.delegate
     property alias rowLimit: grid.rowLimit
 
+    readonly property alias columns: grid.columns
     readonly property alias tileWidth: grid.tileWidth
     readonly property alias hasMore: grid.hasMore
 

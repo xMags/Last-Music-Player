@@ -29,8 +29,10 @@ Column {
         : key === "recentlyAdded" ? App.home.recentlyAdded
         : App.home.addonSongs(key)
 
-    // Rows of moods and of genres; the rest are behind "See all".
+    // Rows of moods and of genres, and how many decades; the rest are behind
+    // "See all".
     readonly property int categoryRows: 2
+    readonly property int decadeCount: 4
 
     // This section's turn in the staged build (0 until it has one).
     property int ticket: 0
@@ -283,13 +285,17 @@ Column {
             width: section.width
             bottomPadding: 32
             title: section.title
+            linkText: decades.hasMore ? qsTr("See all ›") : ""
+            rowLimit: section.decadeCount / decades.columns
             model: App.home.worldDecades
+            onLinkClicked: App.home.seeAll(section.key)
 
             delegate: DecadeTile {
                 id: decade
 
                 required property int index
 
+                visible: decades.shows(decade.index)
                 width: decades.tileWidth
                 onClicked: App.home.openDecade(decade.index)
             }

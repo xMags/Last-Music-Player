@@ -28,6 +28,7 @@ private slots:
         QTest::newRow("more than two narrow rows") << 500 << 11 << 2 << 4 << true;
         QTest::newRow("exactly two rows") << 1000 << 8 << 2 << 8 << false;
         QTest::newRow("less than two rows") << 1000 << 6 << 2 << 6 << false;
+        QTest::newRow("more than one wide row") << 1000 << 6 << 1 << 4 << true;
         QTest::newRow("no limit") << 1000 << 30 << 0 << 30 << false;
         QTest::newRow("nothing") << 1000 << 0 << 2 << 0 << false;
     }

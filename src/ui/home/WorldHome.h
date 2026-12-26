@@ -46,6 +46,7 @@ public:
     // Not "moods": the account's Home has a shelf of that name.
     static constexpr QLatin1StringView Moods{"all-moods"};
     static constexpr QLatin1StringView Genres{"all-genres"};
+    static constexpr QLatin1StringView Decades{"all-decades"};
 
     struct Parts {
         core::melometa::DailyListsSource& lists;

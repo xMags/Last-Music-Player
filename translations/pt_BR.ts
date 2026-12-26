@@ -3111,6 +3111,10 @@
         <source>Genres</source>
         <translation>Gêneros</translation>
     </message>
+    <message>
+        <source>Decades</source>
+        <translation>Décadas</translation>
+    </message>
 </context>
 <context>
     <name>PersonalRows</name>
@@ -6705,6 +6709,10 @@
     <message>
         <source>Genres</source>
         <translation>Gêneros</translation>
+    </message>
+    <message>
+        <source>Decades</source>
+        <translation>Décadas</translation>
     </message>
 </context>
 <context>

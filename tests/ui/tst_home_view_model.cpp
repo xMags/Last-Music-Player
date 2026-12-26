@@ -655,6 +655,8 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     QCOMPARE(m_navigator->current().kind(), Route::Kind::Genres);
     home.seeAll(lmp::ui::WorldHome::Moods);
     QCOMPARE(m_navigator->current().kind(), Route::Kind::Moods);
+    home.seeAll(lmp::ui::WorldHome::Decades);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Decades);
 
     // Another source has none of it.
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::LocalOnly));

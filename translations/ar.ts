@@ -3143,6 +3143,10 @@
         <source>Genres</source>
         <translation>الأنواع الموسيقية</translation>
     </message>
+    <message>
+        <source>Decades</source>
+        <translation>العقود الزمنية</translation>
+    </message>
 </context>
 <context>
     <name>PersonalRows</name>
@@ -6845,6 +6849,10 @@
     <message>
         <source>Genres</source>
         <translation>الأنواع الموسيقية</translation>
+    </message>
+    <message>
+        <source>Decades</source>
+        <translation>العقود الزمنية</translation>
     </message>
 </context>
 <context>
