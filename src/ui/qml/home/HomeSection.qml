@@ -29,6 +29,9 @@ Column {
         : key === "recentlyAdded" ? App.home.recentlyAdded
         : App.home.addonSongs(key)
 
+    // Rows of moods and of genres; the rest are behind "See all".
+    readonly property int categoryRows: 2
+
     // This section's turn in the staged build (0 until it has one).
     property int ticket: 0
     property bool cardsBuilt: false
@@ -228,13 +231,17 @@ Column {
             width: section.width
             bottomPadding: 32
             title: section.title
+            linkText: moods.hasMore ? qsTr("See all ›") : ""
+            rowLimit: section.categoryRows
             model: App.home.worldMoods
+            onLinkClicked: App.home.seeAll(section.key)
 
             delegate: CategoryTile {
                 id: mood
 
                 required property int index
 
+                visible: moods.shows(mood.index)
                 width: moods.tileWidth
                 onClicked: App.home.openMood(mood.index)
             }
@@ -250,13 +257,17 @@ Column {
             width: section.width
             bottomPadding: 32
             title: section.title
+            linkText: genres.hasMore ? qsTr("See all ›") : ""
+            rowLimit: section.categoryRows
             model: App.home.worldGenres
+            onLinkClicked: App.home.seeAll(section.key)
 
             delegate: CategoryTile {
                 id: genre
 
                 required property int index
 
+                visible: genres.shows(genre.index)
                 width: genres.tileWidth
                 onClicked: App.home.openGenre(genre.index)
             }

@@ -2984,6 +2984,13 @@
     </message>
 </context>
 <context>
+    <name>MusicCategoriesPage</name>
+    <message>
+        <source>This list is not available right now.</source>
+        <translation>هذه القائمة غير متاحة حاليًا.</translation>
+    </message>
+</context>
+<context>
     <name>OfflineCollections</name>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -3124,6 +3131,17 @@
     <message>
         <source>Cancel download %1</source>
         <translation>إلغاء تنزيل %1</translation>
+    </message>
+</context>
+<context>
+    <name>PageHost</name>
+    <message>
+        <source>Moods</source>
+        <translation>الأجواء</translation>
+    </message>
+    <message>
+        <source>Genres</source>
+        <translation>الأنواع الموسيقية</translation>
     </message>
 </context>
 <context>
@@ -6819,6 +6837,14 @@
     <message>
         <source>Around the world</source>
         <translation>حول العالم</translation>
+    </message>
+    <message>
+        <source>Moods</source>
+        <translation>الأجواء</translation>
+    </message>
+    <message>
+        <source>Genres</source>
+        <translation>الأنواع الموسيقية</translation>
     </message>
 </context>
 <context>

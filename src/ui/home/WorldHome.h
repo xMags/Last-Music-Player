@@ -43,6 +43,9 @@ public:
     static constexpr int CountryLimit = 8;
 
     static constexpr QLatin1StringView Countries{"around-the-world"};
+    // Not "moods": the account's Home has a shelf of that name.
+    static constexpr QLatin1StringView Moods{"all-moods"};
+    static constexpr QLatin1StringView Genres{"all-genres"};
 
     struct Parts {
         core::melometa::DailyListsSource& lists;

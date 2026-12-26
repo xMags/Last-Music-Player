@@ -35,6 +35,7 @@
 #include "core/melometa/SimilarSongs.h"
 #include "core/melometa/SongListStore.h"
 #include "ui/catalog/CatalogRoutes.h"
+#include "ui/home/WorldHome.h"
 #include "ui/home/WorldPagesViewModel.h"
 #include "core/model/CatalogSourceKey.h"
 #include "ui/home/HomeCatalogFeed.h"
@@ -648,6 +649,12 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     home.openDecade(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("decade-1980s"));
     QCOMPARE(home.catalogShelf(QStringLiteral("popular-albums"))->count(), 1);
+
+    // Home has room for some of them; each has a page with all.
+    home.seeAll(lmp::ui::WorldHome::Genres);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Genres);
+    home.seeAll(lmp::ui::WorldHome::Moods);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Moods);
 
     // Another source has none of it.
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::LocalOnly));

@@ -866,6 +866,10 @@ lmp_add_test(tst_app_text
     SOURCES ui/tst_app_text.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_tile_grid
+    SOURCES ui/tst_tile_grid.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_wheel_scroll
     SOURCES ui/tst_wheel_scroll.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)

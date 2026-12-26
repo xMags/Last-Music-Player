@@ -1,0 +1,49 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import LastMusicPlayer
+
+// Every mood or every genre, of which Home shows two rows.
+Column {
+    id: page
+
+    required property string title
+    required property CollectionCardModel categories
+
+    readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
+    readonly property real inner: width - leftPadding - rightPadding
+
+    signal opened(int index)
+
+    leftPadding: Direction.mirrored ? rightGutter : Theme.contentGutter
+    rightPadding: Direction.mirrored ? Theme.contentGutter : rightGutter
+    bottomPadding: 40
+
+    WorldPageHeader {
+        width: page.inner
+        title: page.title
+    }
+
+    CompactEmptyState {
+        width: page.inner
+        visible: page.categories.count === 0
+        compact: false
+        text: qsTr("This list is not available right now.")
+    }
+
+    TileGrid {
+        id: grid
+
+        width: page.inner
+        model: page.categories
+
+        delegate: CategoryTile {
+            id: category
+
+            required property int index
+
+            width: grid.tileWidth
+            onClicked: page.opened(category.index)
+        }
+    }
+}

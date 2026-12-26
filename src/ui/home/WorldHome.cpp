@@ -131,8 +131,8 @@ QList<HomeSectionListModel::Section> WorldHome::sections() const
     add(m_countries.count(), Countries, tr("Around the world"), QStringLiteral("countries"), true);
     add(m_topSongs.count(), DailyLists::TopSongs, m_topSongsTitle, QStringLiteral("songList"), true);
     add(m_popularAlbums.count(), DailyLists::PopularAlbums, m_popularAlbumsTitle, cards, true);
-    add(m_moods.count(), QStringLiteral("moods"), tr("Moods"), QStringLiteral("moods"), false);
-    add(m_genres.count(), QStringLiteral("genres"), tr("Genres"), QStringLiteral("genres"), false);
+    add(m_moods.count(), Moods, tr("Moods"), QStringLiteral("moods"), true);
+    add(m_genres.count(), Genres, tr("Genres"), QStringLiteral("genres"), true);
     add(m_decades.count(), QStringLiteral("decades"), tr("Decades"), QStringLiteral("decades"), false);
     return sections;
 }
