@@ -168,8 +168,8 @@ private:
         bool probing = false;
         // Where it is written on disk once fetched; empty: not written.
         QString diskKey;
-        // Read-only places looked in next, before the network: the covers the
-        // signed-in account keeps for its downloads, outside Account mode.
+        // Read-only places looked in next, before the network: see
+        // accountKeptScope() and homeNetworkScope().
         QStringList moreDiskKeys;
         // Only on disk: a miss fails instead of going to the network.
         bool diskOnly = false;
@@ -201,6 +201,10 @@ private:
     // covers (of its downloads) are read but never written; empty in
     // Account mode, while signed out, or without a disk cache.
     [[nodiscard]] QString accountKeptScope() const;
+    // In Account mode, the disk scope of the other modes for a picture in the
+    // home network, which the account service rarely reaches: an addon's logo
+    // shown before is still on this PC. Empty for any other picture.
+    [[nodiscard]] QString homeNetworkScope(const QString& artworkUrl) const;
     void probeDisk(const QString& key, quint64 id, const QString& diskKey);
     void onProbe(const QString& key, quint64 id, const std::optional<QByteArray>& bytes);
     void startRequests();

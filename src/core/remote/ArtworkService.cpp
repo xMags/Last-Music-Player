@@ -97,6 +97,8 @@ template <typename T>
     return coverLink.isEmpty() ? net::normalizeArtworkUrlForDisplay(artworkUrl) : coverLink;
 }
 
+const QString kOpenScope = QStringLiteral("open");
+
 [[nodiscard]] Failure notOnThisPc()
 {
     return Failure::of(FailureKind::NotFound, QStringLiteral("picture is not on this PC"));
@@ -168,7 +170,7 @@ QString ArtworkService::diskScope() const
         return {};
     }
     if (m_deps.mode.mode() != mode::SourceMode::Account) {
-        return QStringLiteral("open");
+        return kOpenScope;
     }
     // An account's pictures go through its session: they are its own.
     const QString owner = m_deps.session.profile().id;
@@ -182,6 +184,14 @@ QString ArtworkService::accountKeptScope() const
     }
     const QString owner = m_deps.session.profile().id;
     return owner.isEmpty() ? QString() : QStringLiteral("account|") + owner;
+}
+
+QString ArtworkService::homeNetworkScope(const QString& artworkUrl) const
+{
+    if (m_deps.disk == nullptr || m_deps.mode.mode() != mode::SourceMode::Account) {
+        return {};
+    }
+    return net::isLocalNetworkHost(QUrl(artworkUrl).host()) ? kOpenScope : QString();
 }
 
 QString ArtworkService::diskKey(const QString& artworkUrl, const QString& sourceUrl) const
@@ -332,8 +342,10 @@ QFuture<Result<QByteArray>> ArtworkService::fetch(const QString& artworkUrl, con
     if (!keptOnly) {
         request.diskKey = ArtworkDiskCache::fileKey(diskScope(), key);
     }
-    if (const QString kept = ArtworkDiskCache::fileKey(accountKept, key); !kept.isEmpty()) {
-        request.moreDiskKeys.append(kept);
+    for (const QString& scope : {accountKept, homeNetworkScope(normalized)}) {
+        if (const QString elsewhere = ArtworkDiskCache::fileKey(scope, key); !elsewhere.isEmpty()) {
+            request.moreDiskKeys.append(elsewhere);
+        }
     }
     QString firstProbe = request.diskKey;
     if (firstProbe.isEmpty() && !request.moreDiskKeys.isEmpty()) {

@@ -98,6 +98,7 @@ private slots:
     void melometasCoversShowAgainWithoutAConnection();
     void offlineAsksNobodyForACover();
     void anAccountsKeptCoversShowInOtherModesFromDiskOnly();
+    void picturesFromTheHomeNetworkStayAfterSigningIn();
     void keptPicturesSurviveTheMemoryCache();
 };
 
@@ -558,6 +559,27 @@ void ArtworkServiceTest::anAccountsKeptCoversShowInOtherModesFromDiskOnly()
     QTRY_VERIFY(missing.isFinished());
     QCOMPARE(missing.result().failure().kind, FailureKind::NotFound);
     QCOMPARE(fixture.modes.session.transport.requests.size(), sent);
+}
+
+void ArtworkServiceTest::picturesFromTheHomeNetworkStayAfterSigningIn()
+{
+    const QString logo = QStringLiteral("http://127.0.0.1:4680/logo.svg");
+    QTemporaryDir folder;
+    lmp::core::remote::ArtworkDiskCache disk(folder.path());
+    ArtworkFixture fixture(&disk);
+    (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    fixture.modes.session.transport.script(QStringLiteral("/logo.svg"), FakeHttpTransport::ok("logo"));
+    const QFuture<Result<QByteArray>> first = fixture.service.fetch(logo);
+    QTRY_VERIFY(first.isFinished());
+    QTRY_VERIFY(disk.read(fixture.service.diskKey(logo)).result().has_value());
+
+    QVERIFY(fixture.enterAccountMode());
+    settle();
+    const QFuture<Result<QByteArray>> shown = fixture.service.fetch(logo);
+    QTRY_VERIFY(shown.isFinished());
+    QCOMPARE(shown.result().value(), QByteArray("logo"));
+    QCOMPARE(fixture.artworkRequests(), 0);
 }
 
 void ArtworkServiceTest::keptPicturesSurviveTheMemoryCache()
