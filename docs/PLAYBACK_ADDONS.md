@@ -267,8 +267,8 @@ A station is streamed by its `id`. When it stops sending, the app connects again
 
 ## `GET /v1/home`
 
-Rows for the app's Home. Takes `country`. The app waits up to 10 seconds, and shows no rows
-when the call fails.
+Rows for the app's Home. Takes `country`. The app waits up to 10 seconds. When the call
+fails it keeps the rows of the answer before, if there was one.
 
 ```json
 {

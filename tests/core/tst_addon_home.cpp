@@ -144,6 +144,7 @@ private slots:
     void showsRowsInTheAddonsOrder();
     void twinTitlesNameTheirAddon();
     void aDeadAddonHasNoRows();
+    void aFailedRefreshKeepsTheRows();
     void asksAgainAfterAWhile();
     void rowsLeaveWithTheirAddon();
     void anotherSourceAsksAndShowsNothing();
@@ -346,6 +347,14 @@ void AddonHomeTest::twinTitlesNameTheirAddon()
 void AddonHomeTest::aDeadAddonHasNoRows()
 {
     QCOMPARE(add(kFirst), AddOutcome::Added);
+    QVERIFY(transport().answer(kHome, FakeHttpTransport::failed(FailureKind::Timeout)));
+    QTRY_VERIFY(!m_rows->isWaiting({}));
+    QVERIFY(m_rows->rows().isEmpty());
+}
+
+void AddonHomeTest::aFailedRefreshKeepsTheRows()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
     QVERIFY(answerHome(rowsJson(rowJson("a", "Row", songJson("a")))));
     QCOMPARE(m_rows->rows().size(), 1);
 
@@ -354,6 +363,13 @@ void AddonHomeTest::aDeadAddonHasNoRows()
     // Shown until the answer is there.
     QCOMPARE(m_rows->rows().size(), 1);
     QVERIFY(transport().answer(kHome, FakeHttpTransport::failed(FailureKind::Timeout)));
+    QTRY_VERIFY(!m_rows->isWaiting({}));
+    QCOMPARE(m_rows->rows().size(), 1);
+
+    // An answer without them takes them away.
+    m_clock.advance(static_cast<std::uint64_t>(AddonHomeRows::RefreshInterval.count()));
+    m_rows->load();
+    QVERIFY(answerHome(rowsJson({})));
     QTRY_VERIFY(m_rows->rows().isEmpty());
 }
 

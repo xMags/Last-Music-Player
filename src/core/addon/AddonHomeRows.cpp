@@ -199,7 +199,8 @@ void AddonHomeRows::askAddon(const AddonConnection& connection, const QString& c
         m_deps.client.homeRows(connection, country)
             .then(this, [this, key, request](const Result<QList<AddonRow>>& rows) {
                 if (Known* answered = takeAnswer(key, request)) {
-                    answered->rows = rows.valueOr({});
+                    // A failure keeps the rows of the answer before.
+                    answered->rows = rows.valueOr(std::move(answered->rows));
                     emit changed();
                 }
             });
@@ -207,7 +208,7 @@ void AddonHomeRows::askAddon(const AddonConnection& connection, const QString& c
     if (wantsMoods) {
         m_deps.client.moods(connection, listeners).then(this, [this, key, request](const Result<AddonMoods>& moods) {
             if (Known* answered = takeAnswer(key, request)) {
-                answered->moods = moods.valueOr({});
+                answered->moods = moods.valueOr(std::move(answered->moods));
                 emit changed();
             }
         });

@@ -36,14 +36,16 @@ struct AddonHomeRow {
     QString title;
     QString addonName;
     catalog::Shelf shelf;
+    // Its entries are still being looked for: the shelf has none yet.
+    bool isToCome = false;
 };
 
 // What the user's addons have for Home, in Addons mode only: rows, and tiles
 // for moods, genres and decades. Rows in one of the app's categories are for
 // HomeLists; the others are shown as they come, in the addons' order. Every
-// addon is asked on its own, so a slow or dead one holds up nothing and just
-// has nothing. Answers are kept in memory until the addon is switched off or
-// removed, or another music source comes into use.
+// addon is asked on its own, so a slow or dead one holds up nothing: it keeps
+// what it had, or has nothing. Answers are kept in memory until the addon is
+// switched off or removed, or another music source comes into use.
 //
 // GUI thread only.
 class AddonHomeRows final : public QObject {
