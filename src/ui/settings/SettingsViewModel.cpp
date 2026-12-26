@@ -262,6 +262,16 @@ void SettingsViewModel::setGapless(bool gapless)
     m_settings.setBoolean(keys::Gapless, gapless);
 }
 
+bool SettingsViewModel::evenVolume() const
+{
+    return m_settings.boolean(keys::EvenVolume, false);
+}
+
+void SettingsViewModel::setEvenVolume(bool enabled)
+{
+    m_settings.setBoolean(keys::EvenVolume, enabled);
+}
+
 bool SettingsViewModel::skipTalking() const
 {
     return m_settings.boolean(keys::SkipTalking, true);

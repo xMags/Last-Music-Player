@@ -26,6 +26,8 @@ inline constexpr QLatin1StringView Gapless{"Gapless"};
 inline constexpr QLatin1StringView DataSaver{"DataSaver"};
 // bool, default true. Keep playing related songs when the queue ends.
 inline constexpr QLatin1StringView Autoplay{"Autoplay"};
+// bool, default false. Play loud and quiet songs at about the same level.
+inline constexpr QLatin1StringView EvenVolume{"EvenVolume"};
 // bool, default true. Pass over talking in videos.
 inline constexpr QLatin1StringView SkipTalking{"SkipTalking"};
 // bool, default false.

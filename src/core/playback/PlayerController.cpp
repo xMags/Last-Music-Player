@@ -477,7 +477,18 @@ void PlayerController::shutdown()
 
 void PlayerController::applyVolume()
 {
-    m_audio->setVolume(m_muted ? 0.0 : m_volume);
+    // Another device has a volume of its own, which no song may move.
+    const double gain = m_sink == nullptr ? m_songGain : 1.0;
+    m_audio->setVolume(m_muted ? 0.0 : std::min(1.0, m_volume * gain));
+}
+
+void PlayerController::setSongGain(double gain)
+{
+    if (gain == m_songGain || !std::isfinite(gain) || gain < 0.0) {
+        return;
+    }
+    m_songGain = gain;
+    applyVolume();
 }
 
 void PlayerController::applyQueue(const QueueEngine& queue)

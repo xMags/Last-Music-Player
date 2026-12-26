@@ -305,6 +305,18 @@ lmp_add_test(tst_windows_audio_player
     SOURCES platform/tst_windows_audio_player.cpp
     LIBS lmp_platform_windows)
 
+lmp_add_test(tst_windows_loudness_reader
+    SOURCES platform/tst_windows_loudness_reader.cpp
+    LIBS lmp_platform_windows)
+
+lmp_add_test(tst_loudness_meter
+    SOURCES core/tst_loudness_meter.cpp
+    LIBS lmp_core)
+
+lmp_add_test(tst_even_volume
+    SOURCES core/tst_even_volume.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_playback_state_file
     SOURCES core/tst_playback_state_file.cpp
     LIBS lmp_core)

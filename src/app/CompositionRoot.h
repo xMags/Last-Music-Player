@@ -59,9 +59,11 @@
 #include "core/playback/AutoplayService.h"
 #include "core/playback/MediaControlsBridge.h"
 #include "core/playback/PlaybackClock.h"
+#include "core/playback/EvenVolume.h"
 #include "core/playback/HttpStreamDownloader.h"
 #include "core/playback/PlaybackStatePersistence.h"
 #include "core/playback/ProviderTrackSourceResolver.h"
+#include "core/playback/SongLoudnessFinder.h"
 #include "core/playback/StreamCache.h"
 #include "core/playback/PlayerAutoplayQueue.h"
 #include "core/addon/AddonBroadcasts.h"
@@ -110,6 +112,7 @@
 #include "platform/windows/WindowsCredentialStore.h"
 #include "platform/windows/WindowsExternalLinks.h"
 #include "platform/windows/WindowsFolderPicker.h"
+#include "platform/windows/WindowsLoudnessReader.h"
 #include "platform/windows/WindowsMediaControls.h"
 #include "platform/windows/WindowsNetworkStatus.h"
 #include "platform/windows/WindowsAudioOutputs.h"
@@ -368,6 +371,9 @@ private:
     core::addon::AddonBroadcasts m_addonBroadcasts;
     core::addon::PersonalRows m_personalRows;
     core::addon::SongSkipper m_songSkipper;
+    platform::windows::WindowsLoudnessReader m_loudnessReader;
+    core::SongLoudnessFinder m_loudnessFinder;
+    core::EvenVolume m_evenVolume;
     core::addon::AddonLyricsFinder m_addonLyrics;
     core::melometa::ListsDownload m_listsDownload;
     // Covers and album names for music files that lack them, from Melometa.

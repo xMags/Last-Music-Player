@@ -13,6 +13,7 @@ void resetPreferencesToDefaults(SettingsStore& store)
     store.setBoolean(keys::WindowsMediaControls, true);
     store.setBoolean(keys::Gapless, true);
     store.setBoolean(keys::Autoplay, true);
+    store.setBoolean(keys::EvenVolume, false);
     store.setBoolean(keys::SkipTalking, true);
     store.setBoolean(keys::DiscordPresence, false);
     store.setInteger(keys::CloseBehavior, 0);

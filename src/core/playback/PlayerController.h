@@ -171,6 +171,10 @@ public:
     // Clamped to 0 to 1; unmutes; saved once changes pause.
     void setVolume(double volume);
     void setMuted(bool muted); // never saved
+    // Multiplies the volume of what plays on this PC, up to full volume
+    // (EvenVolume). The volume shown and saved stays the listener's own.
+    void setSongGain(double gain);
+    [[nodiscard]] double songGain() const noexcept { return m_songGain; }
     // Saves what is still pending (the volume); called by the composition root.
     void shutdown();
 
@@ -302,6 +306,7 @@ private:
     // What the service said about the open stream, if it did.
     std::optional<platform::AudioFormat> m_declaredFormat;
     double m_volume = PlaybackPreferences::LaunchVolumeAfterSilence;
+    double m_songGain = 1.0;
     bool m_muted = false;
     bool m_wantsPlay = false;
     bool m_startedThisLoad = false;
