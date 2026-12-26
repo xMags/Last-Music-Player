@@ -107,7 +107,7 @@ QList<core::Track> CatalogCardModel::tracks() const
 }
 
 ChartCardModel::ChartCardModel(QObject* parent)
-    : QAbstractListModel(parent)
+    : KeyedListModel(parent)
 {
 }
 
@@ -181,16 +181,16 @@ const core::catalog::ChartDescriptor* ChartCardModel::chartAt(int row) const
     return row >= 0 && row < m_charts.size() ? &m_charts.at(row) : nullptr;
 }
 
-void ChartCardModel::setCharts(QList<core::catalog::ChartDescriptor> charts)
+void ChartCardModel::setCharts(const QList<core::catalog::ChartDescriptor>& charts)
 {
-    // The same charts again keep their cards (see CollectionCardModel).
     if (charts == m_charts) {
         return;
     }
     const bool countChange = charts.size() != m_charts.size();
-    beginResetModel();
-    m_charts = std::move(charts);
-    endResetModel();
+    replaceRows(m_charts, charts, [](const core::catalog::ChartDescriptor& chart) {
+        return core::catalog::chartKindName(chart.ref.kind) + QLatin1Char('|') + chart.ref.region + QLatin1Char('|')
+            + chart.ref.id;
+    });
     if (countChange) {
         emit countChanged();
     }

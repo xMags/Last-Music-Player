@@ -5,8 +5,13 @@
 
 #include "ui/catalog/CatalogCardModel.h"
 #include "ui/home/HomeListModels.h"
+#include "ui/library/CollectionCardModel.h"
 
+using lmp::core::catalog::ChartDescriptor;
+using lmp::core::catalog::ChartKind;
 using lmp::ui::CatalogCardModel;
+using lmp::ui::ChartCardModel;
+using lmp::ui::CollectionCardModel;
 using lmp::ui::HomeMixListModel;
 using lmp::ui::HomeSectionListModel;
 using Section = lmp::ui::HomeSectionListModel::Section;
@@ -41,6 +46,8 @@ private slots:
     void theSameListTellsNobody();
     void cardsSayWhenTheyChange();
     void mixCardsUpdateInPlace();
+    void collectionCardsUpdateInPlace();
+    void chartsUpdateInPlace();
 };
 
 void KeyedListModelTest::aChangedRowIsUpdatedInPlace()
@@ -126,6 +133,46 @@ void KeyedListModelTest::mixCardsUpdateInPlace()
     QCOMPARE(changed.count(), 1);
     QCOMPARE(changed.at(0).at(0).value<QModelIndex>().row(), 0);
     QCOMPARE(model.idAt(0), QStringLiteral("daily1"));
+}
+
+void KeyedListModelTest::collectionCardsUpdateInPlace()
+{
+    const auto album = [](const QString& key, const QString& cover) {
+        return CollectionCardModel::Card{.kind = QStringLiteral("album"), .key = key, .title = key, .subtitle = {},
+                                         .artworkUrl = QUrl(cover)};
+    };
+    const QString plain = QStringLiteral("https://covers.example.test/plain.jpg");
+    CollectionCardModel model;
+    model.setCards({album(QStringLiteral("a"), plain), album(QStringLiteral("b"), plain)});
+    QSignalSpy reset(&model, &QAbstractItemModel::modelReset);
+    QSignalSpy changed(&model, &QAbstractItemModel::dataChanged);
+
+    model.setCards({album(QStringLiteral("new"), plain), album(QStringLiteral("a"), plain),
+                    album(QStringLiteral("b"), QStringLiteral("https://covers.example.test/better.jpg"))});
+    QCOMPARE(reset.count(), 0);
+    QCOMPARE(model.count(), 3);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(changed.at(0).at(0).value<QModelIndex>().row(), 2);
+}
+
+void KeyedListModelTest::chartsUpdateInPlace()
+{
+    const auto chart = [](const QString& id, const QString& name) {
+        ChartDescriptor descriptor;
+        descriptor.ref.region = QStringLiteral("in");
+        descriptor.ref.kind = ChartKind::Genre;
+        descriptor.ref.id = id;
+        descriptor.name = name;
+        return descriptor;
+    };
+    ChartCardModel model;
+    model.setCharts({chart(QStringLiteral("pop"), QStringLiteral("Pop")),
+                     chart(QStringLiteral("rock"), QStringLiteral("Rock"))});
+    QSignalSpy reset(&model, &QAbstractItemModel::modelReset);
+    model.setCharts({chart(QStringLiteral("pop"), QStringLiteral("Pop hits")),
+                     chart(QStringLiteral("rock"), QStringLiteral("Rock"))});
+    QCOMPARE(reset.count(), 0);
+    QCOMPARE(model.chartAt(0)->name, QStringLiteral("Pop hits"));
 }
 
 QTEST_GUILESS_MAIN(KeyedListModelTest)

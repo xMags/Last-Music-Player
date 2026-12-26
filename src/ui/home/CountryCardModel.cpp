@@ -2,12 +2,10 @@
 
 #include "core/catalog/ContentLanguages.h"
 
-#include <utility>
-
 namespace lmp::ui {
 
 CountryCardModel::CountryCardModel(QObject* parent)
-    : QAbstractListModel(parent)
+    : KeyedListModel(parent)
 {
 }
 
@@ -59,14 +57,12 @@ QString CountryCardModel::codeAt(int row) const
     return row >= 0 && row < count() ? m_cards.at(row).code : QString();
 }
 
-void CountryCardModel::setCards(QList<Card> cards)
+void CountryCardModel::setCards(const QList<Card>& cards)
 {
     if (cards == m_cards) {
         return;
     }
-    beginResetModel();
-    m_cards = std::move(cards);
-    endResetModel();
+    replaceRows(m_cards, cards, [](const Card& card) { return card.code; });
     emit countChanged();
 }
 

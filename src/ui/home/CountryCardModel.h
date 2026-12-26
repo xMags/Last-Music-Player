@@ -1,8 +1,8 @@
 #pragma once
 
 #include "core/melometa/DailyLists.h"
+#include "ui/models/KeyedListModel.h"
 
-#include <QAbstractListModel>
 #include <QByteArray>
 #include <QHash>
 #include <QList>
@@ -16,7 +16,7 @@ namespace lmp::ui {
 // Countries as cards: the name, and the artists who lead there.
 //
 // GUI thread only.
-class CountryCardModel : public QAbstractListModel {
+class CountryCardModel : public KeyedListModel {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Provided by the pages")
@@ -54,7 +54,7 @@ public:
     // Empty for a row that is not there.
     [[nodiscard]] QString codeAt(int row) const;
 
-    void setCards(QList<Card> cards);
+    void setCards(const QList<Card>& cards);
 
 signals:
     void countChanged();

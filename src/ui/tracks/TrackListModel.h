@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QAbstractListModel>
 #include <QHash>
 #include <QList>
 #include <QSet>
@@ -10,6 +9,7 @@
 #include <memory>
 
 #include "core/model/Track.h"
+#include "ui/models/KeyedListModel.h"
 
 namespace lmp::ui {
 
@@ -37,7 +37,7 @@ protected:
 // row at a time with precise dataChanged signals.
 //
 // GUI thread only.
-class TrackListModel : public QAbstractListModel {
+class TrackListModel : public KeyedListModel {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Created by a page's view model")
@@ -88,7 +88,7 @@ public:
     [[nodiscard]] int count() const { return static_cast<int>(m_tracks.size()); }
     [[nodiscard]] int totalCount() const { return m_total; }
 
-    // Shows exactly these songs.
+    // Shows exactly these songs. Those shown already keep their rows.
     void setTracks(QList<core::Track> tracks);
     // Shows the source's songs, first page at once.
     void setSource(std::shared_ptr<TrackPageSource> source);
@@ -114,6 +114,8 @@ signals:
 private:
     void appendPage();
     void appendTracks(const QList<core::Track>& tracks);
+    void replaceTracks(const QList<core::Track>& tracks);
+    [[nodiscard]] bool sharesSongs(const QList<core::Track>& tracks) const;
     void reindex();
 
     QList<core::Track> m_tracks;

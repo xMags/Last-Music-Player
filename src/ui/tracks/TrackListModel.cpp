@@ -27,7 +27,7 @@ namespace {
 } // namespace
 
 TrackListModel::TrackListModel(QObject* parent)
-    : QAbstractListModel(parent)
+    : KeyedListModel(parent)
 {
 }
 
@@ -130,6 +130,12 @@ void TrackListModel::setTracks(QList<core::Track> tracks)
         emit countChanged();
         return;
     }
+    // A list that shares nothing with the one shown is another list, drawn
+    // from its start.
+    if (!m_source && sharesSongs(tracks)) {
+        replaceTracks(tracks);
+        return;
+    }
     beginResetModel();
     m_source.reset();
     m_selected.clear();
@@ -190,6 +196,26 @@ void TrackListModel::appendTracks(const QList<core::Track>& tracks)
         m_tracks.append(track);
     }
     endInsertRows();
+}
+
+void TrackListModel::replaceTracks(const QList<core::Track>& tracks)
+{
+    setSelectedRows({});
+    const QList<QString> before = m_keys;
+    replaceRows(m_tracks, tracks, &core::catalogSourceKey, [this] { reindex(); });
+    m_total = count();
+    if (m_keys != before) {
+        // The rows after one that came or went have another number.
+        emit dataChanged(index(0), index(count() - 1), {NumberRole});
+    }
+    emit countChanged();
+}
+
+bool TrackListModel::sharesSongs(const QList<core::Track>& tracks) const
+{
+    return std::any_of(tracks.cbegin(), tracks.cend(), [this](const core::Track& track) {
+        return m_rowsByKey.contains(core::catalogSourceKey(track));
+    });
 }
 
 void TrackListModel::reindex()

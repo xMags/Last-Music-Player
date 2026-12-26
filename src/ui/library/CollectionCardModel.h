@@ -1,11 +1,12 @@
 #pragma once
 
-#include <QAbstractListModel>
 #include <QColor>
 #include <QList>
 #include <QString>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
+
+#include "ui/models/KeyedListModel.h"
 
 namespace lmp::ui {
 
@@ -14,7 +15,7 @@ namespace lmp::ui {
 // playlist's gradient and icon, or a genre tile) and what it opens.
 //
 // GUI thread only.
-class CollectionCardModel : public QAbstractListModel {
+class CollectionCardModel : public KeyedListModel {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Created by a page's view model")
@@ -71,7 +72,8 @@ public:
     [[nodiscard]] int count() const { return static_cast<int>(m_cards.size()); }
     [[nodiscard]] Card cardAt(int row) const;
 
-    void setCards(QList<Card> cards);
+    // Cards that open the same thing as before keep their items in the views.
+    void setCards(const QList<Card>& cards);
 
 signals:
     void countChanged();

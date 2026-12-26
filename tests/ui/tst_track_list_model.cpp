@@ -71,6 +71,8 @@ private slots:
     void selectionMarksRowsAndClearsOnReplace();
     void rowsMoveOnlyWhenFullyLoaded();
     void aMoveTellsEverySelectedRow();
+    void songsThatStayKeepTheirRows();
+    void anotherListIsDrawnFromItsStart();
 };
 
 void TrackListModelTest::shortListShowsDisplayText()
@@ -233,6 +235,45 @@ void TrackListModelTest::aMoveTellsEverySelectedRow()
     QVERIFY(told.contains(4));
     QVERIFY(!model.data(model.index(0), TrackListModel::SelectedRole).toBool());
     QVERIFY(!model.data(model.index(4), TrackListModel::SelectedRole).toBool());
+}
+
+void TrackListModelTest::songsThatStayKeepTheirRows()
+{
+    TrackListModel model;
+    model.setTracks({song(1), song(2), song(3)});
+    model.setPlayingKey(lmp::core::catalogSourceKey(song(3)));
+    model.setSelectedRows({1});
+    QSignalSpy reset(&model, &QAbstractItemModel::modelReset);
+    QSignalSpy inserted(&model, &QAbstractItemModel::rowsInserted);
+    QSignalSpy removed(&model, &QAbstractItemModel::rowsRemoved);
+
+    // One comes first, one goes, one has a better cover.
+    Track better = song(3);
+    better.artworkUrl = QStringLiteral("https://covers.example.test/3.jpg");
+    model.setTracks({song(9), song(1), better});
+    QCOMPARE(reset.count(), 0);
+    QCOMPARE(inserted.count(), 1);
+    QCOMPARE(removed.count(), 1);
+    QCOMPARE(model.totalCount(), 3);
+    QCOMPARE(model.trackAt(2).artworkUrl, better.artworkUrl);
+    QCOMPARE(model.data(model.index(1), TrackListModel::NumberRole).toInt(), 2);
+    QVERIFY(model.data(model.index(2), TrackListModel::PlayingRole).toBool());
+    QVERIFY(!model.data(model.index(1), TrackListModel::SelectedRole).toBool());
+
+    // The songs are still found by their keys.
+    model.setLiked(lmp::core::catalogSourceKey(song(1)), true);
+    QVERIFY(model.trackAt(1).liked);
+}
+
+void TrackListModelTest::anotherListIsDrawnFromItsStart()
+{
+    TrackListModel model;
+    model.setTracks({song(1), song(2)});
+    QSignalSpy reset(&model, &QAbstractItemModel::modelReset);
+    model.setTracks({song(3), song(4)});
+    QCOMPARE(reset.count(), 1);
+    QCOMPARE(model.count(), 2);
+    QCOMPARE(model.trackAt(0).filePath, song(3).filePath);
 }
 
 QTEST_GUILESS_MAIN(TrackListModelTest)

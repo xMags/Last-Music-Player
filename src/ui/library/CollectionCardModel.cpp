@@ -1,12 +1,9 @@
 #include "ui/library/CollectionCardModel.h"
 
-#include <algorithm>
-#include <utility>
-
 namespace lmp::ui {
 
 CollectionCardModel::CollectionCardModel(QObject* parent)
-    : QAbstractListModel(parent)
+    : KeyedListModel(parent)
 {
 }
 
@@ -74,25 +71,12 @@ CollectionCardModel::Card CollectionCardModel::cardAt(int row) const
     return row >= 0 && row < count() ? m_cards.at(row) : Card{};
 }
 
-void CollectionCardModel::setCards(QList<Card> cards)
+void CollectionCardModel::setCards(const QList<Card>& cards)
 {
-    // The same cards again (a refresh that found nothing new) keep the
-    // views' items instead of all of them being made again.
     if (cards == m_cards) {
         return;
     }
-    // More cards after the same ones: the cards on screen stay as they are.
-    if (!m_cards.isEmpty() && cards.size() > m_cards.size()
-        && std::equal(m_cards.cbegin(), m_cards.cend(), cards.cbegin())) {
-        beginInsertRows({}, count(), static_cast<int>(cards.size()) - 1);
-        m_cards = std::move(cards);
-        endInsertRows();
-        emit countChanged();
-        return;
-    }
-    beginResetModel();
-    m_cards = std::move(cards);
-    endResetModel();
+    replaceRows(m_cards, cards, [](const Card& card) { return card.kind + QLatin1Char('|') + card.key; });
     emit countChanged();
 }
 

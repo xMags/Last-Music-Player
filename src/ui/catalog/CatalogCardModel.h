@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QAbstractListModel>
 #include <QList>
 #include <QtQml/qqmlregistration.h>
 
@@ -65,7 +64,7 @@ private:
 };
 
 // Chart descriptors as cards.
-class ChartCardModel : public QAbstractListModel {
+class ChartCardModel : public KeyedListModel {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Provided by the pages")
@@ -101,7 +100,7 @@ public:
     [[nodiscard]] int count() const { return static_cast<int>(m_charts.size()); }
 
     [[nodiscard]] const core::catalog::ChartDescriptor* chartAt(int row) const;
-    void setCharts(QList<core::catalog::ChartDescriptor> charts);
+    void setCharts(const QList<core::catalog::ChartDescriptor>& charts);
 
 signals:
     void countChanged();
