@@ -180,11 +180,20 @@ void TrackTest::sourceBadgeOnlyForRemoteLabels()
 void TrackTest::lengthIsEmptyUntilKnown()
 {
     QCOMPARE(songLengthText(125.9), QStringLiteral("2:05"));
-    QCOMPARE(songLengthText(3725), QStringLiteral("62:05"));
+    QCOMPARE(songLengthText(3599.9), QStringLiteral("59:59"));
+    QCOMPARE(songLengthText(3725), QStringLiteral("1:02:05"));
     QCOMPARE(songLengthText(0.0), QString());
     QCOMPARE(songLengthText(-5.0), QString());
     QCOMPARE(songLengthText(std::numeric_limits<double>::quiet_NaN()), QString());
     QCOMPARE(songLengthText(std::numeric_limits<double>::infinity()), QString());
+
+    using lmp::core::clockText;
+    QCOMPARE(clockText(0.0), QStringLiteral("0:00"));
+    QCOMPARE(clockText(59.9), QStringLiteral("0:59"));
+    QCOMPARE(clockText(61.0), QStringLiteral("1:01"));
+    QCOMPARE(clockText(36000.0), QStringLiteral("10:00:00"));
+    QCOMPARE(clockText(-5.0), QStringLiteral("0:00"));
+    QCOMPARE(clockText(std::numeric_limits<double>::quiet_NaN()), QStringLiteral("0:00"));
 
     Track track;
     QCOMPARE(songLengthText(track), QString());

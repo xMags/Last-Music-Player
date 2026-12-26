@@ -34,7 +34,6 @@ private slots:
     void cleanup();
 
     void startsIdleWithTheSavedVolume();
-    void formatsTimesAsMinutesAndSeconds();
     void theLengthShowsOnceItIsKnown();
     void showsTheSongThatPlays();
     void followsTheStateAndPosition();
@@ -94,16 +93,6 @@ void PlayerBarViewModelTest::startsIdleWithTheSavedVolume()
     QVERIFY(m_bar->artworkUrl().isEmpty());
     QCOMPARE(m_bar->elapsedText(), QStringLiteral("0:00"));
     QCOMPARE(m_bar->progress(), 0.0);
-}
-
-void PlayerBarViewModelTest::formatsTimesAsMinutesAndSeconds()
-{
-    QCOMPARE(PlayerBarViewModel::formatTime(0), QStringLiteral("0:00"));
-    QCOMPARE(PlayerBarViewModel::formatTime(59.9), QStringLiteral("0:59"));
-    QCOMPARE(PlayerBarViewModel::formatTime(61), QStringLiteral("1:01"));
-    QCOMPARE(PlayerBarViewModel::formatTime(3725), QStringLiteral("62:05"));
-    QCOMPARE(PlayerBarViewModel::formatTime(-5), QStringLiteral("0:00"));
-    QCOMPARE(PlayerBarViewModel::formatTime(std::numeric_limits<qreal>::quiet_NaN()), QStringLiteral("0:00"));
 }
 
 void PlayerBarViewModelTest::theLengthShowsOnceItIsKnown()

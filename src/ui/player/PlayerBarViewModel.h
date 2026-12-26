@@ -103,7 +103,7 @@ public:
     [[nodiscard]] int repeatMode() const;
     [[nodiscard]] qreal elapsedSeconds() const;
     [[nodiscard]] qreal totalSeconds() const;
-    [[nodiscard]] QString elapsedText() const { return formatTime(elapsedSeconds()); }
+    [[nodiscard]] QString elapsedText() const { return core::clockText(elapsedSeconds()); }
     [[nodiscard]] QString totalText() const { return core::songLengthText(totalSeconds()); }
     [[nodiscard]] QString seekText() const;
     [[nodiscard]] qreal progress() const;
@@ -141,7 +141,6 @@ public:
 
     // m:ss, as the design writes a time in a song; the start, and anything
     // before it, is 0:00.
-    [[nodiscard]] static QString formatTime(qreal seconds);
 
 signals:
     void trackChanged();
