@@ -133,6 +133,7 @@ Column {
                     shadowLayers: Theme.shadowHeroArt
                     source: App.home.heroArtworkUrl
                     artworkId: App.home.heroArtworkId
+                    successive: true
                 }
             }
 

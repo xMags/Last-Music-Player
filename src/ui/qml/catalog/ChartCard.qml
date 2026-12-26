@@ -56,6 +56,7 @@ T.AbstractButton {
                 anchors.fill: parent
                 visible: card.artworkUrl.toString() !== ""
                 source: card.artworkUrl
+                artworkId: "chart:" + card.name
                 radius: Theme.radius2xl
             }
         }

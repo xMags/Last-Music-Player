@@ -35,6 +35,7 @@ Item {
             shadowLayers: Theme.shadowFullscreenArt
             source: App.playerBar.artworkUrl
             artworkId: App.playerBar.artworkId
+            successive: true
         }
 
         AppText {

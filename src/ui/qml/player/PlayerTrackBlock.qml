@@ -66,6 +66,7 @@ RowLayout {
             radius: Theme.radiusMd
             source: App.playerBar.artworkUrl
             artworkId: App.playerBar.artworkId
+            successive: true
         }
     }
 

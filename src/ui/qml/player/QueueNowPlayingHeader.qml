@@ -41,6 +41,7 @@ ColumnLayout {
             shadowLayers: Theme.shadowCard
             source: App.playerBar.artworkUrl
             artworkId: App.playerBar.artworkId
+            successive: true
         }
     }
 

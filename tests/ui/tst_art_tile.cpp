@@ -280,6 +280,63 @@ private slots:
         QTRY_VERIFY(skeleton->isVisible());
     }
 
+    // A list hands its tiles on to other rows, setting the picture and whose
+    // it is in either order.
+    void anotherThingsPictureNeverStays_data()
+    {
+        QTest::addColumn<bool>("pictureFirst");
+        QTest::addColumn<bool>("successive");
+        QTest::newRow("picture first") << true << false;
+        QTest::newRow("owner first") << false << false;
+        QTest::newRow("successive, picture first") << true << true;
+        QTest::newRow("successive, owner first") << false << true;
+    }
+
+    void anotherThingsPictureNeverStays()
+    {
+        QFETCH(const bool, pictureFirst);
+        QFETCH(const bool, successive);
+        QQmlEngine engine;
+        auto* provider = new GatedProvider(); // the engine owns it
+        engine.addImageProvider(QStringLiteral("gated"), provider);
+        QQuickWindow window; // never shown
+        QQmlComponent component(&engine);
+        component.setData(TileQml, QUrl());
+        std::unique_ptr<QObject> object(component.create());
+        QVERIFY2(object, qPrintable(component.errorString()));
+        auto* tile = qobject_cast<QQuickItem*>(object.get());
+        QVERIFY(tile);
+        tile->setParentItem(window.contentItem());
+        tile->setSize(QSizeF(100, 100));
+        tile->setProperty("successive", successive);
+        const auto* previous = tile->findChild<QObject*>(QStringLiteral("previousPicture"));
+        QVERIFY(previous);
+        const auto isOldShown = [previous] { return !previous->property("source").toUrl().isEmpty(); };
+        const auto show = [tile, pictureFirst](const QString& picture, const QString& owner) {
+            const QUrl source(QStringLiteral("image://gated/") + picture);
+            if (pictureFirst) {
+                tile->setProperty("source", source);
+            }
+            tile->setProperty("artworkId", owner);
+            tile->setProperty("source", source);
+        };
+        show(QStringLiteral("a"), QStringLiteral("song:a"));
+        provider->open();
+        QTRY_VERIFY(tile->property("covered").toBool());
+
+        show(QStringLiteral("b"), QStringLiteral("song:b"));
+        QCOMPARE(isOldShown(), successive);
+        provider->open();
+        QTRY_VERIFY(tile->property("covered").toBool());
+        QTRY_VERIFY(!isOldShown());
+
+        // A better picture of the same song fades in over the first.
+        tile->setProperty("source", QUrl(QStringLiteral("image://gated/better-b")));
+        QVERIFY(isOldShown());
+        provider->open();
+        QTRY_VERIFY(!isOldShown());
+    }
+
     // While the owner is still loading, a tile with no picture yet shows the
     // skeleton, not the drawing; once loading ends with no picture, the
     // drawing shows.

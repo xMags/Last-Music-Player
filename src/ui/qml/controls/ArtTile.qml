@@ -9,11 +9,11 @@ import LastMusicPlayer
 // cover design, or a person on a round tile) shows only when there is no
 // picture or it cannot load.
 //
-// When `source` changes to another picture, the old one stays until the new
-// one has loaded and fades in over it (a song's cover giving way to the
-// next). When it changes to none, as an owner clears it while it loads
-// something else, the old picture goes at once: it never stands in for
-// another thing.
+// When `source` changes to another picture of the same thing (`artworkId`), the
+// old one stays until the new one has loaded and fades in over it. A tile that
+// is given another thing (a list hands its tiles on to other rows) drops the
+// old picture at once: it never stands under another name. Only a
+// `successive` tile keeps it then too.
 Item {
     id: root
 
@@ -29,7 +29,12 @@ Item {
     // The owner is still loading the thing this picture belongs to, so an
     // empty `source` means "not known yet", not "none".
     property bool pending: false
+    // The place of one thing after another, such as the playing song: each
+    // cover gives way to the next.
+    property bool successive: false
 
+    // Whose picture the tile shows, or is loading.
+    property string shownArtworkId
     readonly property bool loaded: current.status === Image.Ready
     // No picture to wait for: none was given (and none is still to come), or
     // it could not load.
@@ -59,6 +64,29 @@ Item {
 
     onSourceChanged: root.load()
     onDecodeSizeChanged: root.load()
+    // The id may change before the source or after it, in the same turn.
+    onArtworkIdChanged: {
+        if (!root.canCrossfade())
+            root.dropPrevious()
+        Qt.callLater(root.noteOwner)
+    }
+
+    function canCrossfade(): bool {
+        return root.successive || root.shownArtworkId === root.artworkId
+    }
+
+    // Once the turn that changed the source, the id or both is over.
+    function noteOwner() {
+        root.shownArtworkId = root.artworkId
+    }
+
+    function dropPrevious() {
+        previous.source = ""
+        if (fadeIn.running) {
+            fadeIn.stop()
+            current.opacity = 1
+        }
+    }
 
     // The only place the images get a source or a size, always the size
     // first: a bound size can lag behind the source and load the picture at
@@ -72,8 +100,9 @@ Item {
             return
         previous.source = ""
         fadeIn.stop()
+        Qt.callLater(root.noteOwner)
         // Kept only to fade into a new picture; with none coming it goes now.
-        if (current.status === Image.Ready && root.source.toString() !== "") {
+        if (current.status === Image.Ready && root.source.toString() !== "" && root.canCrossfade()) {
             previous.sourceSize = current.sourceSize
             previous.source = current.source
         }
@@ -115,15 +144,10 @@ Item {
         radius: root.radius
         color: Theme.skeleton
 
-        // Built in the frames after the block appears, not in the turn that
-        // made it: a page often starts loading many covers at once. Let go
-        // when the tile goes, so a build still under way ends while the
-        // tile's context is alive (see Skeleton).
+        // Built with the block: a tile that takes a placeholder's place has
+        // its glyph from the first frame on, so that it does not blink.
         Loader {
-            id: glyphLoader
-
             anchors.centerIn: parent
-            asynchronous: true
             active: skeleton.visible && Math.min(root.width, root.height) >= 32
             sourceComponent: SkeletonGlyph {
                 side: Math.min(root.width, root.height)
@@ -214,5 +238,4 @@ Item {
     }
 
     Component.onCompleted: root.load()
-    Component.onDestruction: glyphLoader.active = false
 }
