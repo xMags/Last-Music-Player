@@ -20,6 +20,12 @@ Item {
     // The list that shows: releases as rows, cards, or songs.
     property Flickable currentView: page.releaseRows ? releaseTable.view
                                                      : page.model.showsCards ? cardsView : songs.view
+    // The page is on its way, and placeholders stand for its list.
+    readonly property bool pending: page.model.loading && page.model.error === ""
+    // The songs are, or will be, in the saved List or Grid layout; so are
+    // releases.
+    readonly property bool hasLayouts: page.pending ? page.model.expected === "song" || page.model.expected === "album"
+                                                    : page.model.tracks.count > 0 || page.model.releaseList
     // The save button a press that saves came from, until the page shows the
     // album saved; then the save motion starts there.
     property Item celebrateFrom: null
@@ -45,9 +51,9 @@ Item {
 
         Column {
             width: parent ? parent.width : 0
-            // .catalog-page: padding-top 2px.
+            // .catalog-page: padding-top 2px. No spacing: the first song
+            // starts where the first placeholder stood.
             topPadding: 2
-            spacing: 16
 
             // A shelf or an artist's section (renderCatalogShelf,
             // renderArtistSection): Back, then a plain view header with the
@@ -78,6 +84,14 @@ Item {
                         topPadding: 18
                         bottomPadding: 22
 
+                        SkeletonLine {
+                            width: parent.width
+                            visible: page.pending && page.model.eyebrow === ""
+                            bottomPadding: 4
+                            font: Theme.eyebrow
+                            barWidth: 96
+                        }
+
                         AppText {
                             anchors.left: parent.left
                             visible: page.model.eyebrow !== ""
@@ -87,8 +101,17 @@ Item {
                             color: Theme.fgSecondary
                         }
 
+                        SkeletonLine {
+                            width: parent.width
+                            visible: page.pending && page.model.title === ""
+                            font: Theme.viewTitle
+                            barWidth: 260
+                            strong: true
+                        }
+
                         AppText {
                             width: parent.width
+                            visible: page.model.title !== ""
                             text: page.model.title
                             font: Theme.viewTitle
                             color: Theme.fg
@@ -96,6 +119,14 @@ Item {
                         }
 
                         // .h-sub: 13px tertiary, 6px under.
+                        SkeletonLine {
+                            width: parent.width
+                            visible: page.pending && page.model.info === ""
+                            topPadding: 6
+                            font: Theme.viewSubtitle
+                            barWidth: 140
+                        }
+
                         AppText {
                             anchors.left: parent.left
                             visible: page.model.info !== ""
@@ -103,6 +134,26 @@ Item {
                             text: Direction.parts(page.model.info)
                             font: Theme.viewSubtitle
                             color: Theme.fgTertiary
+                        }
+                    }
+
+                    Row {
+                        Layout.alignment: Qt.AlignBottom
+                        Layout.bottomMargin: 22
+                        visible: page.pending && page.model.expected === "song"
+                        spacing: 10
+
+                        Repeater {
+                            model: [92, 40]
+
+                            Skeleton {
+                                required property int modelData
+
+                                width: modelData
+                                height: 40
+                                radius: 20
+                                sweep: true
+                            }
                         }
                     }
 
@@ -127,7 +178,7 @@ Item {
 
                 // .track-view-toolbar: the List / Grid switch on the right.
                 RowLayout {
-                    visible: page.model.tracks.count > 0 || page.model.releaseList
+                    visible: page.hasLayouts
                     width: parent.width
 
                     Item { Layout.fillWidth: true }
@@ -144,7 +195,7 @@ Item {
                 title: page.model.title
                 description: page.model.description
                 byline: page.model.byline
-                info: page.model.info
+                info: page.model.finding ? qsTr("Finding the album…") : page.model.info
                 canPlay: !page.model.showsCards && page.model.tracks.count > 0
                 // "More options for <title>": Play next, Add to queue,
                 // Download, then Share (catalog.ts openDetailMenu).
@@ -164,7 +215,7 @@ Item {
                 coverStyle: "image"
                 artworkUrl: page.model.artworkUrl
                 artworkId: page.model.artworkId
-                artworkPending: page.model.loading
+                pending: page.pending
                 onBackClicked: App.navigator.back()
                 onPlayClicked: page.model.play()
                 onShuffleClicked: page.model.shuffle()
@@ -181,18 +232,11 @@ Item {
                 }
             }
 
-            AppText {
+            Loader {
                 width: parent.width
-                visible: page.model.finding
-                text: qsTr("Finding the album…")
-                font: Theme.stateText
-                color: Theme.fgSecondary
-            }
-
-            SkeletonRows {
-                width: parent.width
-                visible: page.model.loading && page.model.error === ""
-                rows: 8
+                active: page.pending
+                visible: active
+                sourceComponent: page.hasLayouts && App.settings.trackView === "list" ? pendingRows : pendingCards
             }
 
             ErrorState {
@@ -201,6 +245,33 @@ Item {
                 title: page.model.error
                 onActionClicked: page.model.retry()
             }
+        }
+    }
+
+    // The placeholders: the rows and cards of the list to come, at its sizes.
+    Component {
+        id: pendingRows
+
+        SkeletonRows {
+            readonly property bool releases: page.model.expected === "album"
+
+            rows: 10
+            heading: true
+            albumTitle: releases ? releaseTable.albumHeading : ""
+            timeTitle: releases ? releaseTable.timeHeading : ""
+        }
+    }
+
+    Component {
+        id: pendingCards
+
+        SkeletonGrid {
+            readonly property bool songs: page.model.expected === "song"
+
+            rowCount: 3
+            round: page.model.expected === "artist"
+            minimumCardWidth: songs ? 160 : cardsView.minimumCardWidth
+            rowGap: songs ? 24 : cardsView.rowGap
         }
     }
 
@@ -382,11 +453,13 @@ Item {
         // .catalog-grid: repeat(auto-fill, minmax(150px, 1fr)), gap 28px 20px.
         // Each cell holds a card and the gaps after it, so the grid is 20px
         // wider than the page to take the last column's.
+        readonly property int minimumCardWidth: 150
+        readonly property int rowGap: 28
         readonly property real innerWidth: cardsView.width - 20
-        readonly property int columns: Math.max(1, Math.floor(cardsView.width / (150 + 20)))
+        readonly property int columns: Math.max(1, Math.floor(cardsView.width / (minimumCardWidth + 20)))
         readonly property real cardWidth: (cardsView.innerWidth - (cardsView.columns - 1) * 20) / cardsView.columns
         cellWidth: cardsView.cardWidth + 20
-        cellHeight: cardsView.cardWidth + 12 + 22 + 18 + 28
+        cellHeight: cardsView.cardWidth + 12 + 22 + 18 + rowGap
         model: page.model.cards
         onAtYEndChanged: {
             if (cardsView.atYEnd && page.model.pagingState === "idle")

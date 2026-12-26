@@ -55,9 +55,19 @@ Column {
             color: Theme.fgSecondary
         }
 
+        SkeletonLine {
+            width: parent.width
+            visible: App.home.catalogSkeleton
+            font: Theme.viewTitle
+            barWidth: 260
+            strong: true
+        }
+
         AppText {
             width: parent.width
-            text: App.home.chartsTitle(page.rowKey)
+            visible: !App.home.catalogSkeleton
+            // Read again once the charts are here.
+            text: App.home.catalogSkeleton ? "" : App.home.chartsTitle(page.rowKey)
             font: Theme.viewTitle
             color: Theme.fg
             elide: Text.ElideRight
@@ -66,13 +76,21 @@ Column {
 
     CompactEmptyState {
         width: page.inner
-        visible: page.charts.count === 0
+        visible: page.charts.count === 0 && !App.home.catalogSkeleton
         compact: false
         text: qsTr("These charts are unavailable.")
     }
 
     // margin-top: 8px.
     Item { width: 1; height: 8 }
+
+    SkeletonGrid {
+        width: page.inner
+        visible: App.home.catalogSkeleton
+        rowCount: 3
+        rowGap: chartCards.spacing
+        hasText: false
+    }
 
     CardRows {
         id: chartCards

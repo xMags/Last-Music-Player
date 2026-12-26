@@ -113,14 +113,23 @@ Route routeFindingAlbum(const core::Track& track)
                    track.durationSeconds > 0 ? QString::number(qRound64(track.durationSeconds * 1000)) : QString()}});
 }
 
-Route routeForShelf(const QString& key)
+Route routeForShelf(const QString& key, const ShelfLook& look)
 {
-    return Route(Route::Kind::Shelf, {{QStringLiteral("key"), key}});
+    QMap<QString, QString> params{{QStringLiteral("key"), key}};
+    if (!look.title.isEmpty()) {
+        params.insert(QStringLiteral("title"), look.title);
+    }
+    if (look.type != catalog::ResourceType::Unknown) {
+        params.insert(QStringLiteral("type"), catalog::resourceTypeName(look.type));
+    }
+    return Route(Route::Kind::Shelf, params);
 }
 
-Route routeForCountryShelf(const QString& key, const QString& country)
+Route routeForCountryShelf(const QString& key, const QString& country, const ShelfLook& look)
 {
-    return Route(Route::Kind::Shelf, {{QStringLiteral("key"), key}, {QStringLiteral("country"), country}});
+    Route route = routeForShelf(key, look);
+    route.setParam(QStringLiteral("country"), country);
+    return route;
 }
 
 Route routeForCountry(const QString& country)

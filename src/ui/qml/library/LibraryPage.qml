@@ -251,6 +251,9 @@ Item {
 
             Component.onCompleted: {
                 page.currentView = grid
+                // Held at the top while placeholders come and go in the header.
+                if (!App.navigator.returning)
+                    grid.startAt(0)
                 if (cardTab.serverArtists)
                     App.accountArtists.reload()
             }
@@ -386,6 +389,14 @@ Item {
                         visible: cardTab.serverArtists
                         width: 1
                         height: 18
+                    }
+
+                    SkeletonGrid {
+                        width: parent.width
+                        visible: cardTab.serverArtists && App.accountArtists.loading && cardTab.cards.count === 0
+                        round: true
+                        rowCount: 3
+                        rowGap: grid.cellHeight - grid.cardWidth - 12 - 22 - 18
                     }
 
                     // .empty-state (library.ts 427-431): the boxed sentence.

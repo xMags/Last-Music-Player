@@ -20,7 +20,8 @@
 //   catalogue artist id to try first in "catalogArtistId".
 // - ExternalPlaylist: "id".
 // - Chart: "region", "kind", "id", "type".
-// - Shelf: "key" (a Home shelf key); "country" for another country's than Home's.
+// - Shelf: "key" (a Home shelf key); "country" for another country's than Home's;
+//   "title" and "type" (song, album, playlist, artist) where they are known.
 // - Country: "code".
 namespace lmp::ui::catalog_routes {
 
@@ -32,9 +33,15 @@ namespace lmp::ui::catalog_routes {
 [[nodiscard]] core::account::LibraryArtistIdentity identityFromRoute(const Route& route);
 // The page that finds a song's album first.
 [[nodiscard]] Route routeFindingAlbum(const core::Track& track);
-[[nodiscard]] Route routeForShelf(const QString& key);
+// What is known of a shelf before its list has come: its page draws itself
+// for it at once. Empty and Unknown where it is not known.
+struct ShelfLook {
+    QString title;
+    core::catalog::ResourceType type = core::catalog::ResourceType::Unknown;
+};
+[[nodiscard]] Route routeForShelf(const QString& key, const ShelfLook& look = {});
 // One of the lists of a country, or of HomeCountry::Worldwide.
-[[nodiscard]] Route routeForCountryShelf(const QString& key, const QString& country);
+[[nodiscard]] Route routeForCountryShelf(const QString& key, const QString& country, const ShelfLook& look = {});
 [[nodiscard]] Route routeForCountry(const QString& country);
 
 } // namespace lmp::ui::catalog_routes

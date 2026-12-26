@@ -72,6 +72,9 @@ class CatalogPageViewModel final : public QObject {
     // "album", "playlist", "chart" or "shelf".
     Q_PROPERTY(QString kind READ kind NOTIFY changed FINAL)
     Q_PROPERTY(bool loading READ loading NOTIFY changed FINAL)
+    // What the page will list, as far as its route tells: "song", "album",
+    // "playlist" or "artist". Its placeholders look like that.
+    Q_PROPERTY(QString expected READ expected NOTIFY changed FINAL)
     // Looking for a song's album.
     Q_PROPERTY(bool finding READ finding NOTIFY changed FINAL)
     Q_PROPERTY(QString error READ error NOTIFY changed FINAL)
@@ -82,7 +85,8 @@ class CatalogPageViewModel final : public QObject {
     Q_PROPERTY(QString description READ description NOTIFY changed FINAL)
     Q_PROPERTY(QUrl artworkUrl READ artworkUrl NOTIFY changed FINAL)
     Q_PROPERTY(QString artworkId READ artworkId NOTIFY changed FINAL)
-    // Cards instead of songs (a list of albums, playlists or artists).
+    // Cards instead of songs (a list of albums, playlists or artists); while
+    // loading, what is expected.
     Q_PROPERTY(bool showsCards READ showsCards NOTIFY changed FINAL)
     // The cards are all albums: in the List view they are release rows.
     Q_PROPERTY(bool releaseList READ releaseList NOTIFY changed FINAL)
@@ -140,6 +144,7 @@ public:
 
     [[nodiscard]] QString kind() const { return m_kind; }
     [[nodiscard]] bool loading() const { return m_loading; }
+    [[nodiscard]] QString expected() const { return core::catalog::resourceTypeName(m_expected); }
     [[nodiscard]] bool finding() const { return m_finding; }
     [[nodiscard]] QString error() const { return m_error; }
     [[nodiscard]] QString eyebrow() const { return m_eyebrow; }
@@ -202,7 +207,8 @@ private:
     void replaceCurrent(const Route& next);
     void followNavigator();
     void load(const Route& route, bool force);
-    void reset(const QString& kind);
+    // An empty page of `kind`, drawn for a list of `expected`.
+    void reset(const QString& kind, core::catalog::ResourceType expected = core::catalog::ResourceType::Song);
     void showDetail(const core::catalog::Detail& detail, const QString& kind);
     // Whether Save keeps the album on this PC (else on the account).
     [[nodiscard]] bool savesHere() const;
@@ -232,6 +238,7 @@ private:
     Route m_requestRoute;
     QString m_kind;
     bool m_loading = false;
+    core::catalog::ResourceType m_expected = core::catalog::ResourceType::Song;
     bool m_finding = false;
     QString m_error;
     QString m_eyebrow;

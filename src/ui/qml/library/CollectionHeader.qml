@@ -31,8 +31,9 @@ Column {
     property string coverStyle: "image"
     property url artworkUrl
     property string artworkId: ""
-    // The page is still loading, so its picture is not known yet.
-    property bool artworkPending: false
+    // The page is still loading: its picture, words and buttons are not all
+    // known yet, and placeholders stand for those that are not.
+    property bool pending: false
     property var collage: []
     property color gradientStart
     property color gradientEnd
@@ -166,7 +167,7 @@ Column {
             CollectionCover {
                 anchors.fill: parent
                 visible: header.coverStyle === "system" || header.coverStyle === "genre"
-                         || (header.coverStyle === "image" && header.artworkUrl.toString() === "")
+                         || (header.coverStyle === "image" && header.artworkUrl.toString() === "" && !header.pending)
                 coverStyle: header.coverStyle === "collage" ? "image" : header.coverStyle
                 artworkId: header.artworkId
                 gradientStart: header.gradientStart
@@ -215,7 +216,7 @@ Column {
                 Component.onCompleted: App.coverFlight.headerShown(headerCover)
                 coverStyle: header.coverStyle
                 source: header.artworkUrl
-                pending: header.artworkPending
+                pending: header.pending
                 artworkId: header.artworkId
                 collage: header.collage
                 gradientStart: header.gradientStart
@@ -237,15 +238,34 @@ Column {
             height: card.artSize
             spacing: 6
 
+            SkeletonLine {
+                Layout.fillWidth: true
+                visible: header.pending && header.eyebrow === ""
+                font: Theme.collectionEyebrow
+                barWidth: 64
+            }
+
             AppText {
                 Layout.fillWidth: true
+                visible: header.eyebrow !== "" || !header.pending
                 text: header.eyebrow
                 font: Theme.collectionEyebrow
                 color: Theme.fgSecondary
             }
 
-            AppText {
+            SkeletonLine {
                 Layout.fillWidth: true
+                visible: header.pending && header.title === ""
+                font: titleText.font
+                barWidth: 320
+                strong: true
+            }
+
+            AppText {
+                id: titleText
+
+                Layout.fillWidth: true
+                visible: header.title !== "" || !header.pending
                 text: header.title
                 // clamp(26px, 5.4cqi, 44px) of the card.
                 font.family: Theme.collectionTitle.family
@@ -306,6 +326,13 @@ Column {
                 }
             }
 
+            SkeletonLine {
+                Layout.fillWidth: true
+                visible: header.pending && header.info === "" && header.byline === ""
+                font: Theme.collectionInfo
+                barWidth: 220
+            }
+
             Row {
                 Layout.fillWidth: true
                 spacing: 0
@@ -331,6 +358,20 @@ Column {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
+
+                // Play and the round buttons after it, once there are songs.
+                Repeater {
+                    model: header.pending && !header.canPlay ? [92, 40, 40] : []
+
+                    Skeleton {
+                        required property int modelData
+
+                        implicitWidth: modelData
+                        implicitHeight: 40
+                        radius: 20
+                        sweep: true
+                    }
+                }
 
                 PlayPill {
                     visible: header.canPlay
@@ -393,7 +434,7 @@ Column {
                 Item { Layout.fillWidth: true }
 
                 ViewSwitch {
-                    visible: header.showViewSwitch && header.canPlay
+                    visible: header.showViewSwitch && (header.canPlay || header.pending)
                 }
             }
         }

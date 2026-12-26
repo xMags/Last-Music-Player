@@ -167,7 +167,46 @@ private slots:
     void melometasDailyListsOpenInFull();
     void anAddonsRowOpensInFull();
     void aSongsAlbumOpensInMelometaAndCanBeTriedAgain();
+    void aLoadingPageKnowsWhatItWillList();
 };
+
+void CatalogPageViewModelTest::aLoadingPageKnowsWhatItWillList()
+{
+    using lmp::core::catalog::ResourceType;
+    namespace routes = lmp::ui::catalog_routes;
+
+    PageFixture fixture;
+    (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    // Nothing is answered yet: the page has only its route to go by.
+    const auto open = [&fixture](const Route& route) {
+        fixture.navigator.push(route);
+        return fixture.page.loading();
+    };
+
+    QVERIFY(open(routes::routeForShelf(QStringLiteral("new-releases"),
+                                       {.title = QStringLiteral("New releases"), .type = ResourceType::Album})));
+    QCOMPARE(fixture.page.title(), QStringLiteral("New releases"));
+    QCOMPARE(fixture.page.expected(), QStringLiteral("album"));
+    QVERIFY(fixture.page.showsCards());
+
+    QVERIFY(open(routes::routeForShelf(QStringLiteral("popular-artists"))));
+    QCOMPARE(fixture.page.expected(), QStringLiteral("artist"));
+    QVERIFY(open(routes::routeForShelf(QStringLiteral("genre-hip-hop"), {.title = QStringLiteral("Hip-hop")})));
+    QCOMPARE(fixture.page.title(), QStringLiteral("Hip-hop"));
+    QCOMPARE(fixture.page.expected(), QStringLiteral("song"));
+    QVERIFY(!fixture.page.showsCards());
+
+    fixture.heldRelease.emplace();
+    fixture.heldRelease->start();
+    QVERIFY(open(routes::routeForAlbumIdentity({QStringLiteral("one"), {}, QStringLiteral("Release one"), QStringLiteral("prov")},
+                                               QStringLiteral("Mira Sol"))));
+    QCOMPARE(fixture.page.title(), QStringLiteral("Release one"));
+    QCOMPARE(fixture.page.expected(), QStringLiteral("song"));
+    fixture.heldRelease->addResult(releasePage(QStringLiteral("one"), 1));
+    fixture.heldRelease->finish();
+    QTRY_VERIFY(!fixture.page.loading());
+}
 
 void CatalogPageViewModelTest::aSongsAlbumOpensInMelometaAndCanBeTriedAgain()
 {

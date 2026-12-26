@@ -90,6 +90,43 @@ namespace {
     return catalog::regionDisplayName(country).toUpper();
 }
 
+[[nodiscard]] catalog::ResourceType typeListedIn(catalog::ArtistSection section)
+{
+    switch (section) {
+    case catalog::ArtistSection::Albums:
+    case catalog::ArtistSection::Singles:
+        return catalog::ResourceType::Album;
+    case catalog::ArtistSection::SimilarArtists:
+        return catalog::ResourceType::Artist;
+    case catalog::ArtistSection::TopSongs:
+        break;
+    }
+    return catalog::ResourceType::Song;
+}
+
+// What a Home shelf holds: as its route says, else what is known of its key.
+[[nodiscard]] catalog::ResourceType typeOfShelf(const Route& route)
+{
+    using core::melometa::DailyLists;
+
+    const catalog::ResourceType given = catalog::parseResourceType(route.param(QStringLiteral("type")));
+    if (given != catalog::ResourceType::Unknown) {
+        return given;
+    }
+    const QString key = route.param(QStringLiteral("key"));
+    if (key == QLatin1StringView("popularArtists") || key == DailyLists::PopularArtists) {
+        return catalog::ResourceType::Artist;
+    }
+    if (key == QLatin1StringView("newAlbums") || key == DailyLists::NewReleases || key == DailyLists::PopularAlbums) {
+        return catalog::ResourceType::Album;
+    }
+    if (key == QLatin1StringView("moods") || key == QLatin1StringView("biggestHits")
+        || key.startsWith(core::addon::AddonHomeRows::TilePrefix)) {
+        return catalog::ResourceType::Playlist;
+    }
+    return catalog::ResourceType::Song;
+}
+
 } // namespace
 
 CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
@@ -196,10 +233,11 @@ void CatalogPageViewModel::retry()
     }
 }
 
-void CatalogPageViewModel::reset(const QString& kind)
+void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expected)
 {
     m_kind = kind;
     m_loading = true;
+    m_expected = expected;
     m_finding = false;
     m_error.clear();
     m_eyebrow.clear();
@@ -212,7 +250,7 @@ void CatalogPageViewModel::reset(const QString& kind)
     m_artworkUrl.clear();
     m_shareArtwork.clear();
     m_sourceUrl.clear();
-    m_showsCards = false;
+    m_showsCards = expected != catalog::ResourceType::Song;
     m_saving = false;
     m_pager.reset();
     m_chart.reset();
@@ -379,8 +417,8 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     }
 
     if (route.kind() == Route::Kind::Chart) {
-        reset(QStringLiteral("chart"));
         const std::optional<catalog::ChartRef> chart = routes::chartFromRoute(route);
+        reset(QStringLiteral("chart"), chart ? chart->resourceType : catalog::ResourceType::Song);
         if (!chart) {
             fail(tr("This chart could not be loaded."));
             return;
@@ -414,9 +452,9 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     }
 
     if (route.kind() == Route::Kind::ArtistSection) {
-        reset(QStringLiteral("shelf"));
         const std::optional<catalog::ArtistSection> section =
             catalog::parseArtistSectionId(route.param(QStringLiteral("section")));
+        reset(QStringLiteral("shelf"), section ? typeListedIn(*section) : catalog::ResourceType::Song);
         if (!section) {
             fail(tr("This list could not be loaded."));
             return;
@@ -455,8 +493,9 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     }
 
     // A Home shelf's "See all".
-    reset(QStringLiteral("shelf"));
+    reset(QStringLiteral("shelf"), typeOfShelf(route));
     m_shelfKey = route.param(QStringLiteral("key"));
+    m_title = title;
     emit changed();
     if (m_addonRows != nullptr && m_shelfKey.startsWith(core::addon::AddonHomeRows::KeyPrefix)) {
         showAddonRow(m_addonRows->row(m_shelfKey));
