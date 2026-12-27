@@ -560,10 +560,8 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
         shaders/roundedclip.frag
         shaders/roundedcover.frag)
 
-# Pictures for what has none of its own (PlaceholderArtImageProvider): covers,
-# portraits of artists, covers and objects of genres, cities for their charts and
-# radios for stations.
-# artwork.json says which item gets which.
+# Pictures for what has none of its own (PlaceholderArtImageProvider): the flat covers.
+# artwork.json says which item gets which picture.
 qt_add_resources(lmp_ui "placeholderart"
     PREFIX "/placeholderart"
     BASE images/placeholderart
@@ -623,6 +621,18 @@ qt_add_resources(lmp_ui "placeholderart"
         images/placeholderart/covers/watermelon.svg
         images/placeholderart/covers/wave.svg
         images/placeholderart/covers/whale.svg)
+
+# The finished pictures are not in this repository. Without them, flat covers show instead.
+set(LMP_ARTWORK_DIR "${CMAKE_SOURCE_DIR}/private/artwork/pictures" CACHE PATH "Folder with the finished artwork")
+file(GLOB_RECURSE lmp_artwork CONFIGURE_DEPENDS "${LMP_ARTWORK_DIR}/*.webp")
+if(lmp_artwork)
+    qt_add_resources(lmp_ui "artwork"
+        PREFIX "/placeholderart"
+        BASE "${LMP_ARTWORK_DIR}"
+        FILES ${lmp_artwork})
+else()
+    message(STATUS "No finished artwork in ${LMP_ARTWORK_DIR}: flat covers are used instead")
+endif()
 
 lmp_enable_warnings(lmp_ui)
 

@@ -13,7 +13,8 @@
 namespace lmp::ui {
 
 // The square drawings shown for a missing picture, kept as resources below
-// ":/placeholderart". An unknown one gives an empty image.
+// ":/placeholderart". An unknown one gives an empty image. Only the flat covers are in
+// this repository: a build without the other pictures shows a cover for each of them.
 //
 // "image://placeholder/covers/<name>" is a finished cover in its own colours.
 // "image://placeholder/artists/<name>" is the portrait of an artist without a photo,

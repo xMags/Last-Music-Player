@@ -45,6 +45,8 @@ constexpr double kObjectGlowEnd = 0.85;
 constexpr float kMiddleShareHalfway = 0.41F;
 // How far up an object goes for a name under it, in shares of its own height.
 constexpr double kObjectRaise = 0.09;
+// Of the accent that stands in for a picture in its colour.
+constexpr int kPlainAccentAlpha = 31;
 
 // Where the object and its glow are on a browse tile, in the tile's own pixels. Distances
 // across are from its right edge.
@@ -110,7 +112,8 @@ constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38,
     QRadialGradient light = glowIn(size, kRadioGlow);
     light.setColorAt(0, colours.middle);
     light.setColorAt(1, colours.edge);
-    return drawnOn(light, readRadio(look.radio, size * kRadioShare), size);
+    const QImage radio = readRadio(look.radio, size * kRadioShare);
+    return radio.isNull() ? QImage() : drawnOn(light, radio, size);
 }
 
 [[nodiscard]] QColor mixed(const QColor& colour, const QColor& other, float share)
@@ -127,7 +130,8 @@ constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38,
     light.setColorAt(0, colours.middle);
     light.setColorAt(kObjectGlowHalfway, mixed(colours.middle, colours.edge, kMiddleShareHalfway));
     light.setColorAt(kObjectGlowEnd, colours.edge);
-    return drawnOn(light, readPicture(kObjectFolder + object, size * kObjectShare), size, raise);
+    const QImage picture = readPicture(kObjectFolder + object, size * kObjectShare);
+    return picture.isNull() ? QImage() : drawnOn(light, picture, size, raise);
 }
 
 // The end of a tile that its glow reaches; the rest of the tile has the glow's last colour.
@@ -161,6 +165,11 @@ constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38,
     }
 
     const QImage picture = readPicture(kAccentFolder + *layer, size);
+    if (picture.isNull()) {
+        QImage tint(size, QImage::Format_ARGB32_Premultiplied);
+        tint.fill(QColor(accent.red(), accent.green(), accent.blue(), kPlainAccentAlpha));
+        return tint;
+    }
     QImage image(picture.size(), QImage::Format_ARGB32_Premultiplied);
     image.fill(accent);
     QPainter(&image).drawImage(0, 0, picture);
@@ -182,23 +191,9 @@ constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38,
     return image;
 }
 
-} // namespace
-
-PlaceholderArtImageProvider::PlaceholderArtImageProvider()
-    : QQuickImageProvider(QQuickImageProvider::Image)
-{
-}
-
-QImage PlaceholderArtImageProvider::requestImage(const QString& id, QSize* size, const QSize& requestedSize)
-{
-    const QImage image = draw(id, requestedSize.isEmpty() ? QSize(kDefaultSide, kDefaultSide) : requestedSize);
-    if (size != nullptr) {
-        *size = image.size();
-    }
-    return image;
-}
-
-QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
+// The picture an id stands for: nothing for an unknown id, and an empty one when this
+// build does not have it.
+[[nodiscard]] std::optional<QImage> finishedPicture(const QString& id, const QSize& size)
 {
     if (const std::optional<RadioLook> look = radioLookIn(id)) {
         return drawnRadio(*look, size);
@@ -224,10 +219,37 @@ QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
         || nameIn(kSpotFolder, id, list.spots())) {
         return readPicture(id, size);
     }
+    return std::nullopt;
+}
+
+} // namespace
+
+PlaceholderArtImageProvider::PlaceholderArtImageProvider()
+    : QQuickImageProvider(QQuickImageProvider::Image)
+{
+}
+
+QImage PlaceholderArtImageProvider::requestImage(const QString& id, QSize* size, const QSize& requestedSize)
+{
+    const QImage image = draw(id, requestedSize.isEmpty() ? QSize(kDefaultSide, kDefaultSide) : requestedSize);
+    if (size != nullptr) {
+        *size = image.size();
+    }
+    return image;
+}
+
+QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
+{
     if (id.startsWith(kAccentFolder)) {
         return drawnInAccent(id, size);
     }
-    return drawnSvg(svgFor(id), size);
+
+    const std::optional<QImage> picture = finishedPicture(id, size);
+    if (!picture) {
+        return drawnSvg(svgFor(id), size);
+    }
+    // A build without the finished artwork (LMP_ARTWORK_DIR).
+    return picture->isNull() ? drawnSvg(readDrawing(kCoverFolder + ArtworkList::shared().coverFor(id)), size) : *picture;
 }
 
 QString PlaceholderArtImageProvider::sourceFor(const QString& artworkId, bool person)

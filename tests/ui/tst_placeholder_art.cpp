@@ -53,6 +53,12 @@ constexpr int kSide = 64;
     return names;
 }
 
+// The finished artwork is not part of the repository, so a build may lack it.
+[[nodiscard]] bool hasFinishedArtwork()
+{
+    return QDir(QStringLiteral(":/placeholderart/artists")).exists();
+}
+
 [[nodiscard]] QStringList sorted(QStringList names)
 {
     names.sort();
@@ -66,8 +72,24 @@ class PlaceholderArtTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void aBuildWithoutTheArtworkShowsFlatCovers()
+    {
+        if (hasFinishedArtwork()) {
+            QSKIP("This build has the finished artwork.");
+        }
+        for (const char* id : {"artists/royal-crown", "genres/pop", "cities/mumbai", "mixes/daily-1", "objects/pop",
+                               "raised-objects/pop", "spots/record-asleep", "radio/jazz", "radios/jazz/0"}) {
+            const QImage image = draw(QString::fromLatin1(id));
+            QVERIFY2(image.size() == QSize(kSide, kSide) && isOpaque(image), id);
+        }
+        QVERIFY(!draw(QStringLiteral("accents/listener/0097b2")).isNull());
+    }
+
     void everyPictureFillsTheTileAndLooksDifferent()
     {
+        if (!hasFinishedArtwork()) {
+            QSKIP("This build has no finished artwork.");
+        }
         QStringList ids;
         for (const QString& name : ArtworkList::shared().covers()) {
             ids.append(QStringLiteral("covers/") + name);
@@ -106,6 +128,9 @@ private slots:
 
     void everyPackedPictureIsUsedOnce()
     {
+        if (!hasFinishedArtwork()) {
+            QSKIP("This build has no finished artwork.");
+        }
         const ArtworkList& list = ArtworkList::shared();
         QCOMPARE(sorted(list.covers()), packedIn(QStringLiteral("covers"), QStringLiteral(".svg")));
         QCOMPARE(sorted(list.artists()), packedIn(QStringLiteral("artists"), QStringLiteral(".webp")));
@@ -121,6 +146,9 @@ private slots:
     // The drawings that these replaced must not come back beside them.
     void nothingElseIsPacked()
     {
+        if (!hasFinishedArtwork()) {
+            QSKIP("This build has no finished artwork.");
+        }
         QCOMPARE(sorted(QDir(QStringLiteral(":/placeholderart")).entryList()),
                  QStringList({QStringLiteral("accents"), QStringLiteral("artists"), QStringLiteral("artwork.json"),
                               QStringLiteral("cities"), QStringLiteral("covers"), QStringLiteral("genres"),

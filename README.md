@@ -120,6 +120,6 @@ This builds the app and starts it. [Building from source](docs/BUILDING.md) has 
 
 ## License
 
-Last Music Player is free software under the [GNU General Public License v3.0](LICENSE). The parts made by others keep their own terms, listed in the [third-party notices](licenses/THIRD-PARTY-NOTICES.txt).
+Last Music Player is free software under the [GNU General Public License v3.0](LICENSE). The parts made by others keep their own terms, listed in the [third-party notices](licenses/THIRD-PARTY-NOTICES.txt). The finished artwork in the released app is not part of this repository and is not covered by this license: all rights reserved.
 
 <sub>The songs, artists and covers in the pictures are invented.</sub>

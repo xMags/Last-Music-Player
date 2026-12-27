@@ -6,6 +6,8 @@
 #include "ui/theme/ShadowLayer.h"
 #include "ui/theme/TextStyles.h"
 
+#include <QFile>
+
 namespace lmp::ui {
 
 namespace {
@@ -198,6 +200,12 @@ QUrl Theme::fullscreenLoadingCover() const
 QUrl Theme::listenerPicture() const
 {
     return accentPicture(QLatin1StringView("listener"), artAccent());
+}
+
+QUrl Theme::coverWall()
+{
+    const bool packed = QFile::exists(QStringLiteral(":/placeholderart/spots/cover-wall.webp"));
+    return packed ? QUrl(QStringLiteral("qrc:/placeholderart/spots/cover-wall.webp")) : QUrl();
 }
 
 QColor Theme::scrollThumb() const

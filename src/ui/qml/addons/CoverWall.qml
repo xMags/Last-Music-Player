@@ -19,7 +19,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: "qrc:/placeholderart/spots/cover-wall.webp"
+            source: Theme.coverWall
             fillMode: Image.PreserveAspectCrop
             horizontalAlignment: Image.AlignRight
             verticalAlignment: Image.AlignTop

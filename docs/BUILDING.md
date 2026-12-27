@@ -49,6 +49,10 @@ cmake/private-config.local.cmake
 
 The account service addresses must be origins only (`https://host`, no path). Sign-in uses the system browser with PKCE and a one-time local callback; the session is kept in Windows Credential Manager.
 
+## Artwork
+
+The finished pictures for artists, genres, cities, mixes and radio stations are not in the repository. A build without them is complete and shows flat covers in their place. A build that has them reads them from `private/artwork/pictures` (ignored by git), or from the folder in the CMake setting `LMP_ARTWORK_DIR`.
+
 ## Translations
 
 English is written in the code; Spanish, Hindi, Arabic and Brazilian Portuguese are the `.ts` files in `translations/`, which the build turns into resources with the Qt kit's `lrelease` (part of a stock kit, and of the `qttools` module above). After adding or changing a text in the code, collect it into the files, fill in its translations and build. Existing translations are changed in the `.ts` files, with Qt Linguist or a text editor:
@@ -67,6 +71,8 @@ A text without a translation shows in English; the tests list those, and fail wh
 .\tools\package.ps1            # Release build, deployed with its Qt libraries to .build\qt\package
 .\tools\Verify-Package.ps1     # checks version, icon, manifest and identity
 ```
+
+`package.ps1` stops when the finished artwork is missing. Add `-WithoutArtwork` to package the flat covers.
 
 `installer/LastMusicPlayer.iss` turns that folder into a per-user installer with [Inno Setup](https://jrsoftware.org/isinfo.php) (`ISCC.exe installer\LastMusicPlayer.iss`). The installer upgrades version 1.1 in place and removes the files of the old layout.
 

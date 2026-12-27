@@ -82,6 +82,10 @@ private slots:
 
 void StationArtTest::everyPackedRadioIsKnownAndDrawn()
 {
+    if (!QDir(QStringLiteral(":/placeholderart/radios")).exists()) {
+        QSKIP("This build has no finished artwork.");
+    }
+
     QStringList packed;
     for (const QString& file : QDir(QStringLiteral(":/placeholderart/radios")).entryList()) {
         packed.append(file.chopped(QStringLiteral(".webp").size()));

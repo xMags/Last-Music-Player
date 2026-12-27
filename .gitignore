@@ -28,6 +28,9 @@ System.Drawing.Drawing2D.GraphicsPath
 # Design handoff/reference docs
 /docs/design/
 
+# The finished artwork, which is not part of this repository (docs/BUILDING.md)
+/private/
+
 # Dependencies restored by tooling (packages/ is the 1.x NuGet folder)
 packages/
 node_modules/

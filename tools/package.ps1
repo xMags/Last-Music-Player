@@ -12,13 +12,19 @@
     environment whose PATH has no Qt folder, and prints the folder size.
 .PARAMETER SkipBuild
     Packages the Release build that is already there.
+.PARAMETER WithoutArtwork
+    Allows a package without the finished artwork, which is not in the repository.
 #>
 [CmdletBinding()]
-param([switch]$SkipBuild)
+param([switch]$SkipBuild, [switch]$WithoutArtwork)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'BuildEnvironment.ps1')
 
 $root = Get-RepoRoot
+$artwork = Join-Path $root 'private\artwork\pictures'
+if (-not $WithoutArtwork -and -not (Get-ChildItem -Path $artwork -Filter '*.webp' -Recurse -ErrorAction Ignore)) {
+    throw "The finished artwork is missing from '$artwork'. Use -WithoutArtwork to package the flat covers."
+}
 if (-not $SkipBuild) {
     Invoke-Build -Config Release
 }

@@ -56,6 +56,9 @@ class Theme : public ThemeColors {
     Q_PROPERTY(QUrl loadingArtist READ loadingArtist NOTIFY changed FINAL)
     Q_PROPERTY(QUrl fullscreenLoadingCover READ fullscreenLoadingCover NOTIFY changed FINAL)
     Q_PROPERTY(QUrl listenerPicture READ listenerPicture NOTIFY changed FINAL)
+    // The rows of covers behind the built-in catalogue's card. Empty in a build without
+    // the finished artwork.
+    Q_PROPERTY(QUrl coverWall READ coverWall CONSTANT FINAL)
     // The dimmed backdrop behind a dialog.
     Q_PROPERTY(QColor scrim READ scrim NOTIFY changed FINAL)
     // The Up Next "Clear" action, red because it is destructive.
@@ -95,6 +98,7 @@ public:
     [[nodiscard]] QUrl loadingArtist() const;
     [[nodiscard]] QUrl fullscreenLoadingCover() const;
     [[nodiscard]] QUrl listenerPicture() const;
+    [[nodiscard]] static QUrl coverWall();
     [[nodiscard]] QColor scrim() const;
     [[nodiscard]] QColor queueClear() const;
     [[nodiscard]] QColor queueClearHover() const;
