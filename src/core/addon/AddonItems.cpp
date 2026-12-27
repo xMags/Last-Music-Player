@@ -6,6 +6,7 @@
 #include "core/catalog/CatalogParser.h"
 #include "core/catalog/ContentLanguages.h"
 #include "core/model/SongLength.h"
+#include "core/stations/StationSound.h"
 
 #include <QLatin1StringView>
 #include <QSet>
@@ -20,7 +21,8 @@ namespace {
 
 constexpr qsizetype kMaxIdLength = 200;
 constexpr qsizetype kMaxArtists = 10;
-constexpr qsizetype kMaxStationTags = 2;
+constexpr qsizetype kMaxLanguages = 3;
+constexpr qsizetype kMaxStationTags = 12;
 constexpr int kFirstYear = 1000;
 constexpr int kLastYear = 9999;
 constexpr std::chrono::milliseconds kLongestSong{std::chrono::hours(24)};
@@ -114,9 +116,12 @@ void setLength(Track& track, double seconds)
 [[nodiscard]] std::optional<Track> stationOf(const QJsonObject& object, const AddonHost& host)
 {
     const QString name = textOf(object.value(QLatin1StringView("name")), MaxTextLength);
-    const QStringList tags = namesOf(object.value(QLatin1StringView("tags")), kMaxStationTags);
-    const QString country = textOf(object.value(QLatin1StringView("country")), MaxTextLength);
-    const QString about = tags.isEmpty() ? catalog::regionDisplayName(country) : tags.join(QStringLiteral(", "));
+    const QString line = stations::stationLine(
+        namesOf(object.value(QLatin1StringView("languages")), kMaxLanguages),
+        namesOf(object.value(QLatin1StringView("tags")), kMaxStationTags));
+    const QString country =
+        catalog::regionDisplayName(textOf(object.value(QLatin1StringView("country")), MaxTextLength));
+    const QString about = line.isEmpty() ? country : line;
     return trackOf(object, host, AddonSongKind::Station, name, about.isEmpty() ? name : about);
 }
 

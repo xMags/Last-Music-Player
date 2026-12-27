@@ -494,6 +494,8 @@ qt_add_library(lmp_core STATIC
     settings/SettingKeys.h
     settings/SettingsStore.cpp
     settings/SettingsStore.h
+    stations/StationSound.cpp
+    stations/StationSound.h
     text/CaseFold.cpp
     text/CaseFold.h
     text/StoredTexts.cpp

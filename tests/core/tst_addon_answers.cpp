@@ -169,11 +169,13 @@ void AddonAnswersTest::readsAPodcast()
 void AddonAnswersTest::readsStations()
 {
     const auto stations = addon::parseStations(
-        R"({"stations":[{"id":"st-1","name":"Radio One","country":"India","tags":["pop","news"]},{"id":"st-2"}]})", kHost);
+        R"({"stations":[{"id":"st-1","name":"Radio One","country":"India","tags":["pop","news"]},{"id":"st-2"},{"id":"st-3","name":"Radio Three","country":"India","languages":["tamil"]},{"id":"st-4","name":"Radio Four","country":"IN"}]})", kHost);
     QVERIFY(stations);
-    QCOMPARE(stations->size(), 1);
+    QCOMPARE(stations->size(), 3);
     QVERIFY(addon::isStation(stations->first()));
-    QCOMPARE(stations->first().artist, QStringLiteral("pop, news"));
+    QCOMPARE(stations->at(1).artist, QStringLiteral("Tamil"));
+    QCOMPARE(stations->at(2).artist, QStringLiteral("India"));
+    QCOMPARE(stations->first().artist, QStringLiteral("Pop, News"));
     QCOMPARE(stations->first().durationSeconds, 0.0);
 }
 

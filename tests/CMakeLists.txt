@@ -453,6 +453,10 @@ lmp_add_test(tst_addon_answers
     SOURCES core/tst_addon_answers.cpp
     LIBS lmp_core)
 
+lmp_add_test(tst_station_sound
+    SOURCES core/tst_station_sound.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_addon_sources
     SOURCES core/tst_addon_sources.cpp core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_core)

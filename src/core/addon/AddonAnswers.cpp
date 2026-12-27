@@ -21,7 +21,7 @@ constexpr qsizetype kMaxOnPage = 100;
 // The most an import may bring.
 constexpr qsizetype kMaxListSongs = 5000;
 constexpr qsizetype kMaxEpisodes = 1000;
-constexpr qsizetype kMaxStations = 200;
+constexpr qsizetype kMaxStations = 400;
 constexpr qsizetype kMaxTiles = 100;
 constexpr qsizetype kMaxMoodRows = 20;
 constexpr qsizetype kMaxLyricsLength = 20000;
