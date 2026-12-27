@@ -149,6 +149,7 @@ void PersonalRowsTest::mixesMusicOfAFavouriteArtist()
     const HomeMix mix = m_rows->mixes().first();
     QCOMPARE(mix.title, QStringLiteral("One Mix"));
     QCOMPARE(mix.id, QStringLiteral("personal:artist:one"));
+    QCOMPARE(mix.cover, QStringLiteral("braid"));
     QCOMPARE(mix.tracks.size(), 2);
 }
 

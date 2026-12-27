@@ -141,7 +141,6 @@ set(LMP_UI_QML_FILES
     qml/home/HomeStatusSection.qml
     qml/home/HomeTierLabel.qml
     qml/home/HomeWelcomeCard.qml
-    qml/home/MixCard.qml
     qml/home/QuickTile.qml
     qml/home/QuickTileField.qml
     qml/library/ArtistPage.qml

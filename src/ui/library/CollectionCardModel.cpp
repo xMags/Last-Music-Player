@@ -37,10 +37,6 @@ QVariant CollectionCardModel::data(const QModelIndex& index, int role) const
         return card.gradientStart;
     case GradientEndRole:
         return card.gradientEnd;
-    case IconNameRole:
-        return card.iconName;
-    case BadgeRole:
-        return card.badge;
     case FollowedRole:
         return card.followed;
     default:
@@ -60,8 +56,6 @@ QHash<int, QByteArray> CollectionCardModel::roleNames() const
         {RoundRole, "round"},
         {GradientStartRole, "gradientStart"},
         {GradientEndRole, "gradientEnd"},
-        {IconNameRole, "iconName"},
-        {BadgeRole, "badge"},
         {FollowedRole, "followed"},
     };
 }

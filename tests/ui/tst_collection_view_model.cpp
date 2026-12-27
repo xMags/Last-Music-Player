@@ -225,8 +225,8 @@ void CollectionViewModelTest::systemPlaylistFollowsLikes()
 {
     m_model->open(QStringLiteral("system"), QStringLiteral("smart-liked"), QString());
     QCOMPARE(m_model->title(), QStringLiteral("Liked Songs"));
-    QCOMPARE(m_model->coverStyle(), QStringLiteral("system"));
-    QCOMPARE(m_model->iconName(), QStringLiteral("heart-fill"));
+    QCOMPARE(m_model->coverStyle(), QStringLiteral("image"));
+    QCOMPARE(m_model->artworkUrl(), QUrl(QStringLiteral("image://placeholder/mixes/liked-songs")));
     QVERIFY(!m_model->description().isEmpty());
     QCOMPARE(m_model->songCount(), 0);
     QVERIFY(m_model->emptyText().contains(QStringLiteral("heart")));

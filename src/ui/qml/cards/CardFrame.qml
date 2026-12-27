@@ -25,17 +25,19 @@ Item {
     property bool overflows: false
     property alias zoomOrigin: zoom.transformOrigin
     default property alias picture: art.data
+    // A disabled card stays hovered, but does not answer.
+    readonly property bool lifted: hovered && enabled
 
-    onHoveredChanged: {
-        if (frame.hovered)
+    onLiftedChanged: {
+        if (frame.lifted)
             sheen.active = true
     }
 
     BoxShadow {
         anchors.fill: parent
-        visible: frame.shadowed && (frame.hovered || frame.shadowAtRest)
+        visible: frame.shadowed && (frame.lifted || frame.shadowAtRest)
         radius: frame.radius
-        layers: frame.hovered ? Theme.shadowCardHover : Theme.shadowCard
+        layers: frame.lifted ? Theme.shadowCardHover : Theme.shadowCard
     }
 
     RoundedClip {
@@ -46,7 +48,7 @@ Item {
             id: zoom
 
             anchors.fill: parent
-            scale: frame.hovered && !Motion.reduced ? 1.045 : 1
+            scale: frame.lifted && !Motion.reduced ? 1.045 : 1
             transformOrigin: Item.Center
 
             Behavior on scale {
@@ -69,7 +71,7 @@ Item {
                 sourceComponent: CardSheen {
                     radius: frame.radius
                     pointerAt: frame.pointerAt
-                    shown: frame.hovered
+                    shown: frame.lifted
                 }
                 onLoaded: (sheen.item as CardSheen).lit = true
             }

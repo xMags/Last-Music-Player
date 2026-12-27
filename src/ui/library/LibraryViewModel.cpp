@@ -4,7 +4,6 @@
 
 #include "core/mode/ModeService.h"
 
-#include <QColor>
 #include <QCollator>
 #include <QUrl>
 #include <QVariantMap>
@@ -278,10 +277,7 @@ void LibraryViewModel::readPlaylists()
                           .key = mix.id,
                           .title = mix.title,
                           .subtitle = tr("%n song(s) · Auto mix", nullptr, static_cast<int>(mix.tracks.size())),
-                          .gradientStart = QColor::fromRgba(mix.colorStart),
-                          .gradientEnd = QColor::fromRgba(mix.colorEnd),
-                          .iconName = QStringLiteral("sparkle"),
-                          .badge = mix.badge});
+                          .artworkUrl = QUrl(PlaceholderArtImageProvider::playlistSource(mix.cover))});
         }
         m_playlists.setCards(std::move(cards));
         return;
@@ -299,9 +295,7 @@ void LibraryViewModel::readPlaylists()
                       .key = system.key,
                       .title = system.title,
                       .subtitle = countLabel(count),
-                      .gradientStart = system.gradientStart,
-                      .gradientEnd = system.gradientEnd,
-                      .iconName = system.iconName});
+                      .artworkUrl = QUrl(PlaceholderArtImageProvider::playlistSource(system.cover))});
     }
     for (const core::Track& playlist : m_actions.playlists()) {
         cards.append({.kind = QStringLiteral("playlist"),

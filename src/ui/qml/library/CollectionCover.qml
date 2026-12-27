@@ -5,41 +5,21 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// A collection's cover (playlist-art.ts): a system playlist's gradient with
-// its icon, a 2x2 collage of song covers, or one cover with its placeholder
-// behind it. `plain` draws only the colours
-// (the header's tint): no icon and no drawing.
+// A collection's cover (playlist-art.ts): a 2x2 collage of song covers, or one
+// cover with its placeholder behind it. `plain` draws only the placeholder's
+// colours (the header's tint).
 Item {
     id: cover
 
-    // "image", "collage" or "system".
+    // "image" or "collage".
     property string coverStyle: "image"
     property url source
     property string artworkId: ""
     property var collage: []
-    property color gradientStart
-    property color gradientEnd
-    property string iconName: ""
     property real radius: 12
     property bool plain: false
     // The owner is still loading; an empty `source` is not known yet.
     property bool pending: false
-
-    DiagonalGradient {
-        anchors.fill: parent
-        visible: cover.coverStyle === "system"
-        radius: cover.radius
-        startColor: cover.gradientStart
-        endColor: cover.gradientEnd
-
-        Icon {
-            anchors.centerIn: parent
-            visible: !cover.plain
-            name: cover.iconName
-            size: Math.round(parent.width * 0.3)
-            color: "white"
-        }
-    }
 
     Item {
         anchors.fill: parent

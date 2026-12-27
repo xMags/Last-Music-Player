@@ -46,6 +46,9 @@ public:
     [[nodiscard]] QString cityFor(const QString& name) const { return m_cities.value(normalised(name)); }
     [[nodiscard]] const QStringList& cities() const { return m_cityNames; }
 
+    // The covers of the generated mixes and the built-in playlists, by name.
+    [[nodiscard]] const QStringList& playlistCovers() const { return m_playlistCovers; }
+
     [[nodiscard]] QStringList objects() const { return m_objects.keys(); }
     [[nodiscard]] ObjectColours coloursOf(const QString& object) const { return m_objects.value(object); }
 
@@ -69,6 +72,7 @@ private:
     // The picture by each name of its city.
     QHash<QString, QString> m_cities;
     QStringList m_cityNames;
+    QStringList m_playlistCovers;
     QHash<QString, ObjectColours> m_objects;
 };
 

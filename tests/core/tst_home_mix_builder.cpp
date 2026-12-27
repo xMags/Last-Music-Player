@@ -51,7 +51,7 @@ class HomeMixBuilderTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void namesBadgesAndColoursAreTheReferences();
+    void namesAndCoversAreTheReferences();
     void mixesAreShortUniqueAndPlayable();
     void dailyMixesTakeDistinctGenres();
     void dailyFallbacksFollowHistoryAndArtists();
@@ -64,7 +64,7 @@ private slots:
     void refreshKeyChangesDailyAndWithMusic();
 };
 
-void HomeMixBuilderTest::namesBadgesAndColoursAreTheReferences()
+void HomeMixBuilderTest::namesAndCoversAreTheReferences()
 {
     QCOMPARE(HomeMixBuilder::ids(),
              (QStringList{QStringLiteral("daily1"), QStringLiteral("daily2"), QStringLiteral("daily3"),
@@ -72,9 +72,7 @@ void HomeMixBuilderTest::namesBadgesAndColoursAreTheReferences()
                           QStringLiteral("discover"), QStringLiteral("timecapsule"), QStringLiteral("fresh")}));
     const HomeMix daily = HomeMixBuilder::blank(QStringLiteral("daily1"));
     QCOMPARE(daily.title, QStringLiteral("Daily Mix 1"));
-    QCOMPARE(daily.badge, QStringLiteral("DAILY MIX 1"));
-    QCOMPARE(daily.colorStart, 0xFF0097B2u);
-    QCOMPARE(daily.colorEnd, 0xFF00B8D4u);
+    QCOMPARE(daily.cover, QStringLiteral("daily-1"));
     QCOMPARE(HomeMixBuilder::blank(QStringLiteral("discover")).title, QStringLiteral("Discover Weekly"));
     QVERIFY(HomeMixBuilder::blank(QStringLiteral("nope")).id.isEmpty());
     // An empty library still names every mix, each with its theme line.

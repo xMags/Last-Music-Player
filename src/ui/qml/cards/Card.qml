@@ -7,8 +7,7 @@ import LastMusicPlayer
 // A card of a grid or a shelf (.lib-card and .album-card, views.css
 // 265-300 and styles.css 564-624): a square cover with large corners (a
 // circle for an artist), the name and a line under it. The cover answers the
-// pointer as every card does (CardFrame). A cover can be replaced by any
-// item (a collage, a gradient tile) through `art`.
+// pointer as every card does (CardFrame).
 T.AbstractButton {
     id: card
 
@@ -28,8 +27,6 @@ T.AbstractButton {
     property color titleColor: Theme.fg
     // Shows the "..." button on hover.
     property bool hasMenu: true
-    // Replaces the cover picture when set.
-    property Component art: null
 
     signal menuRequested(point at, bool fromKeyboard)
 
@@ -54,13 +51,13 @@ T.AbstractButton {
     HoverHandler {
         id: pointer
 
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: card.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
     }
 
     // Where the cover was, in case this opens a page whose header shows it
     // (the cover flight). Noted before the owner's handler navigates.
     onClicked: {
-        if (card.art === null && card.artworkUrl.toString() !== "")
+        if (card.artworkUrl.toString() !== "")
             App.coverFlight.notePress(cover.mapToItem(null, 0, 0, cover.width, cover.height), card.artworkUrl,
                                       card.artworkId !== "" ? card.artworkId : card.title,
                                       card.round)
@@ -84,16 +81,9 @@ T.AbstractButton {
 
                 ArtTile {
                     anchors.fill: parent
-                    visible: card.art === null
                     radius: card.round ? width / 2 : Theme.radiusXl
                     source: card.artworkUrl
                     artworkId: card.artworkId !== "" ? card.artworkId : card.title
-                }
-
-                Loader {
-                    anchors.fill: parent
-                    active: card.art !== null
-                    sourceComponent: card.art
                 }
             }
 

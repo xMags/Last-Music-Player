@@ -11,16 +11,13 @@
 namespace lmp::core {
 
 // One generated mix: its id ("daily1" to "daily5", "repeat", "discover",
-// "timecapsule", "fresh"), the reference's title, badge and colours, the
+// "timecapsule", "fresh"), the reference's title, the name of its picture, the
 // description (its leading artists, or the theme line when it has none) and
 // the genre that drives it, if any.
 struct HomeMix {
     QString id;
     QString title;
-    QString badge;
-    // ARGB (0xAARRGGBB); the UI turns them into colours.
-    quint32 colorStart = 0;
-    quint32 colorEnd = 0;
+    QString cover;
     QString description;
     QString genre;
     QList<Track> tracks;

@@ -150,28 +150,21 @@ void CollectionViewModel::open(const QString& kind, const QString& key, const QS
     m_key = key;
     m_title = title;
     m_description.clear();
-    m_iconName.clear();
-    m_gradientStart = QColor();
-    m_gradientEnd = QColor();
+    m_ownCover.clear();
     m_systemQuery = {};
     if (kind == QLatin1StringView("system")) {
         if (const std::optional<SystemPlaylist> system = systemPlaylist(key)) {
             m_title = system->title;
             m_description = system->description;
-            m_iconName = system->iconName;
-            m_gradientStart = system->gradientStart;
-            m_gradientEnd = system->gradientEnd;
+            m_ownCover = system->cover;
             m_systemQuery = system->query;
         }
     } else if (kind == QLatin1StringView("mix")) {
-        // The reference's mix page (library.ts): its gradient and sparkle,
-        // and its line under the title.
+        // The reference's mix page (library.ts): its cover, and its line under the title.
         const core::HomeMix mix = m_mixService.mix(key).value_or(core::HomeMixBuilder::blank(key));
         m_title = mix.title;
         m_description = mix.description;
-        m_iconName = QStringLiteral("sparkle");
-        m_gradientStart = QColor::fromRgba(mix.colorStart);
-        m_gradientEnd = QColor::fromRgba(mix.colorEnd);
+        m_ownCover = mix.cover;
     }
     m_findText.clear();
     m_sort = sortsFor(kind).constFirst();
@@ -278,8 +271,9 @@ void CollectionViewModel::readCover()
 {
     m_artworkUrl.clear();
     m_collage.clear();
-    if (m_kind == QLatin1StringView("system") || m_kind == QLatin1StringView("mix")) {
-        m_coverStyle = QStringLiteral("system");
+    if (!m_ownCover.isEmpty()) {
+        m_coverStyle = QStringLiteral("image");
+        m_artworkUrl = QUrl(PlaceholderArtImageProvider::playlistSource(m_ownCover));
         return;
     }
     if (m_kind == QLatin1StringView("genre")) {

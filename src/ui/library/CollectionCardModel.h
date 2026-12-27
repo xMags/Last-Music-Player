@@ -11,8 +11,7 @@
 namespace lmp::ui {
 
 // The cards of a grid: playlists, albums, artists, genres. Each card knows
-// how to draw its cover (a picture, a lettered placeholder, a system
-// playlist's gradient and icon, or a genre tile) and what it opens.
+// how to draw its cover (a picture, or the stand-in for its id) and what it opens.
 //
 // GUI thread only.
 class CollectionCardModel : public KeyedListModel {
@@ -33,14 +32,11 @@ public:
         QString subtitle;
         QUrl artworkUrl;
         QString artworkId;
-        // A system playlist's gradient and icon.
+        // A browse tile's colours.
         QColor gradientStart;
         QColor gradientEnd;
-        QString iconName;
         // A round cover for another kind of card (a catalogue artist).
         bool round = false;
-        // A mix's small capitals on its cover ("DAILY MIX").
-        QString badge;
         // An account artist the listener follows (the heart on its cover).
         bool followed = false;
 
@@ -57,8 +53,6 @@ public:
         RoundRole,
         GradientStartRole,
         GradientEndRole,
-        IconNameRole,
-        BadgeRole,
         FollowedRole,
     };
     Q_ENUM(Role)

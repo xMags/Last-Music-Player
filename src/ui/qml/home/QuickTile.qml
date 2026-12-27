@@ -3,21 +3,17 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // A shortcut on Home (.home-quick-tile, styles.css 2511-2600): 64px high,
-// the cover (or a system playlist's gradient and icon) at the left, the name
-// beside it, tinted by its cover, with a wash fading it out towards the right.
+// the cover at the left, the name beside it, tinted by its cover, with a wash
+// fading it out towards the right.
 // It answers the pointer as every card does (CardFrame), without the shadow,
 // which would show through it. A click plays the collection; right click and
 // the Menu key open its menu.
 T.AbstractButton {
     id: tile
 
-    required property string kind
     required property string title
     required property url artworkUrl
     required property string artworkId
-    required property color gradientStart
-    required property color gradientEnd
-    required property string iconName
 
     signal menuRequested(point at)
 
@@ -57,20 +53,8 @@ T.AbstractButton {
             CoverWash {
                 anchors.fill: parent
                 anchors.margins: -30
-                visible: tile.kind !== "system"
                 source: tile.artworkUrl
                 washSize: Qt.size(Math.max(2, Math.round(width * 1.2 / 30)), Math.max(2, Math.round(height * 1.2 / 30)))
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                visible: tile.kind === "system"
-                rotation: Direction.mirrored ? 180 : 0
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: tile.gradientStart }
-                    GradientStop { position: 1; color: tile.gradientEnd }
-                }
             }
         }
 
@@ -116,25 +100,8 @@ T.AbstractButton {
                 width: 64
                 height: parent.height
 
-                // 135deg, and the playlist icon at 0.44 of its card size
-                // (52px for the heart, 56px otherwise).
-                DiagonalGradient {
-                    anchors.fill: parent
-                    visible: tile.kind === "system"
-                    startColor: tile.gradientStart
-                    endColor: tile.gradientEnd
-
-                    Icon {
-                        anchors.centerIn: parent
-                        name: tile.iconName
-                        size: Math.round((tile.iconName === "heart-fill" ? 52 : 56) * 0.44)
-                        color: "white"
-                    }
-                }
-
                 ArtTile {
                     anchors.fill: parent
-                    visible: tile.kind !== "system"
                     radius: 0
                     source: tile.artworkUrl
                     artworkId: tile.artworkId

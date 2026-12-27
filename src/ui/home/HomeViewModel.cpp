@@ -3,7 +3,6 @@
 
 #include "ui/share/ShareController.h"
 
-#include <QColor>
 #include <algorithm>
 #include <chrono>
 
@@ -32,6 +31,7 @@
 #include "ui/navigation/Route.h"
 #include "ui/home/AddonHome.h"
 #include "ui/home/WorldHome.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/player/CoverSource.h"
 #include "ui/tracks/TrackMenuController.h"
 
@@ -316,10 +316,8 @@ void HomeViewModel::readMixes()
         anySongs = anySongs || !mix.tracks.isEmpty();
         cards.append({.id = mix.id,
                       .title = mix.title,
-                      .badge = mix.badge,
-                      .description = mix.description,
-                      .colorStart = QColor::fromRgba(mix.colorStart),
-                      .colorEnd = QColor::fromRgba(mix.colorEnd),
+                      .subtitle = mix.description,
+                      .artworkUrl = QUrl(PlaceholderArtImageProvider::playlistSource(mix.cover)),
                       .empty = mix.tracks.isEmpty()});
     }
     // Mixes made for the listener lead, but come late.
@@ -345,9 +343,7 @@ void HomeViewModel::readQuickTiles()
         tiles.append({.kind = QStringLiteral("system"),
                       .key = system.key,
                       .title = system.title,
-                      .gradientStart = system.gradientStart,
-                      .gradientEnd = system.gradientEnd,
-                      .iconName = system.iconName});
+                      .artworkUrl = QUrl(PlaceholderArtImageProvider::playlistSource(system.cover))});
     }
     for (const core::Track& playlist : m_actions.playlists()) {
         if (tiles.size() >= QuickTileLimit) {

@@ -2178,6 +2178,10 @@
         <translation>الأنواع الموسيقية</translation>
     </message>
     <message>
+        <source>Mixes and playlists</source>
+        <translation>المزيج وقوائم التشغيل</translation>
+    </message>
+    <message>
         <source>Chart cards</source>
         <translation>بطاقات قوائم الأفضل</translation>
     </message>
@@ -2507,6 +2511,10 @@
         <source>See all ›</source>
         <translation>عرض الكل ›</translation>
     </message>
+    <message>
+        <source>Play %1</source>
+        <translation>تشغيل %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeStatusSection</name>
@@ -2796,20 +2804,9 @@
     </message>
 </context>
 <context>
-    <name>MixCard</name>
-    <message>
-        <source>Play %1</source>
-        <translation>تشغيل %1</translation>
-    </message>
-</context>
-<context>
     <name>Mixes</name>
     <message>
         <source>Daily Mix 1</source>
-        <translation>ميكس اليوم 1</translation>
-    </message>
-    <message>
-        <source>DAILY MIX 1</source>
         <translation>ميكس اليوم 1</translation>
     </message>
     <message>
@@ -2821,19 +2818,11 @@
         <translation>ميكس اليوم 2</translation>
     </message>
     <message>
-        <source>DAILY MIX 2</source>
-        <translation>ميكس اليوم 2</translation>
-    </message>
-    <message>
         <source>Mellow electronic and chill beats.</source>
         <translation>موسيقى إلكترونية هادئة وإيقاعات مريحة.</translation>
     </message>
     <message>
         <source>Daily Mix 3</source>
-        <translation>ميكس اليوم 3</translation>
-    </message>
-    <message>
-        <source>DAILY MIX 3</source>
         <translation>ميكس اليوم 3</translation>
     </message>
     <message>
@@ -2845,10 +2834,6 @@
         <translation>ميكس اليوم 4</translation>
     </message>
     <message>
-        <source>DAILY MIX 4</source>
-        <translation>ميكس اليوم 4</translation>
-    </message>
-    <message>
         <source>More from a genre you love.</source>
         <translation>المزيد من نوع موسيقي تحبه.</translation>
     </message>
@@ -2857,15 +2842,7 @@
         <translation>ميكس اليوم 5</translation>
     </message>
     <message>
-        <source>DAILY MIX 5</source>
-        <translation>ميكس اليوم 5</translation>
-    </message>
-    <message>
         <source>On Repeat</source>
-        <translation>على التكرار</translation>
-    </message>
-    <message>
-        <source>ON REPEAT</source>
         <translation>على التكرار</translation>
     </message>
     <message>
@@ -2877,10 +2854,6 @@
         <translation>اكتشافات الأسبوع</translation>
     </message>
     <message>
-        <source>DISCOVER WEEKLY</source>
-        <translation>اكتشافات الأسبوع</translation>
-    </message>
-    <message>
         <source>Fresh picks from your library, refreshed weekly.</source>
         <translation>اختيارات جديدة من مكتبتك تتجدد كل أسبوع.</translation>
     </message>
@@ -2889,19 +2862,11 @@
         <translation>كبسولة الزمن</translation>
     </message>
     <message>
-        <source>TIME CAPSULE</source>
-        <translation>كبسولة الزمن</translation>
-    </message>
-    <message>
         <source>A trip back through your early library.</source>
         <translation>رحلة إلى بدايات مكتبتك.</translation>
     </message>
     <message>
         <source>Fresh Finds</source>
-        <translation>اكتشافات جديدة</translation>
-    </message>
-    <message>
-        <source>FRESH FINDS</source>
         <translation>اكتشافات جديدة</translation>
     </message>
     <message>
@@ -2917,19 +2882,11 @@
         <translation>ميكس %1</translation>
     </message>
     <message>
-        <source>ARTIST MIX</source>
-        <translation>ميكس فنان</translation>
-    </message>
-    <message>
         <source>Songs by %1 and similar artists.</source>
         <translation>أغانٍ لـ %1 وفنانين مشابهين.</translation>
     </message>
     <message>
         <source>Discovery Mix</source>
-        <translation>ميكس الاكتشاف</translation>
-    </message>
-    <message>
-        <source>DISCOVERY MIX</source>
         <translation>ميكس الاكتشاف</translation>
     </message>
     <message>

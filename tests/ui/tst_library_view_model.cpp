@@ -203,12 +203,14 @@ void LibraryViewModelTest::tabsReadTheLibrary()
     QCOMPARE(m_model->playlists()->cardAt(1).subtitle, QStringLiteral("3 songs"));
     QCOMPARE(m_model->playlists()->cardAt(0).kind, QStringLiteral("system"));
     QCOMPARE(m_model->playlists()->cardAt(0).key, QStringLiteral("smart-liked"));
+    QCOMPARE(m_model->playlists()->cardAt(0).artworkUrl, QUrl(QStringLiteral("image://placeholder/mixes/liked-songs")));
 
     // "Auto mixes": today's mixes, each marked as one.
     m_model->setPlaylistFilter(QStringLiteral("auto"));
     QCOMPARE(m_model->playlists()->count(), 9);
     QCOMPARE(m_model->playlists()->cardAt(0).kind, QStringLiteral("mix"));
     QCOMPARE(m_model->playlists()->cardAt(0).title, QStringLiteral("Daily Mix 1"));
+    QCOMPARE(m_model->playlists()->cardAt(0).artworkUrl, QUrl(QStringLiteral("image://placeholder/mixes/daily-1")));
     QVERIFY(m_model->playlists()->cardAt(0).subtitle.endsWith(QStringLiteral(" · Auto mix")));
     m_model->setPlaylistFilter(QStringLiteral("manual"));
 

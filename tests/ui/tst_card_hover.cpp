@@ -51,13 +51,11 @@ private slots:
         QTest::addColumn<bool>("reduced");
         QTest::addColumn<bool>("zooms");
         QTest::addColumn<bool>("lights");
-        const QString mix = QStringLiteral("MixCard { mixId: 'm'; title: 'Mix'; badge: 'DAILY MIX 1'; description: 'A & more';"
-                                           " colorStart: '#0099b0'; colorEnd: '#00b4d0'; empty: %1 }");
-        const QString frame = QStringLiteral("T.AbstractButton { id: b; width: 184; height: 184; hoverEnabled: true; HoverHandler { id: p }\n"
+        const QString card = QStringLiteral("T.AbstractButton { id: b; enabled: %2; width: 184; height: 184; hoverEnabled: true; HoverHandler { id: p }\n"
                                              "CardFrame { anchors.fill: parent; hovered: b.hovered; pointerAt: p.point.position; %1\n"
                                              "Rectangle { anchors.fill: parent; radius: 16; color: '#305080' } } }");
-        QTest::newRow("mix") << mix.arg(QStringLiteral("false")) << false << true << true;
-        QTest::newRow("empty mix") << mix.arg(QStringLiteral("true")) << false << false << false;
+        const QString frame = card.arg(QStringLiteral("%1"), QStringLiteral("true"));
+        QTest::newRow("empty mix") << card.arg(QString(), QStringLiteral("false")) << false << false << false;
         QTest::newRow("cover") << frame.arg(QString()) << false << true << true;
         QTest::newRow("round cover") << frame.arg(QStringLiteral("radius: width / 2")) << false << true << true;
         QTest::newRow("reduced motion") << frame.arg(QString()) << true << false << true;

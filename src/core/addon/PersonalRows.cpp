@@ -25,17 +25,9 @@ constexpr QLatin1StringView kArtistMix{"personal:artist:"};
 // Early in the year last year's releases still count as new.
 constexpr int kNewForMonths = 3;
 
-struct Colors {
-    quint32 start = 0;
-    quint32 end = 0;
-};
-constexpr Colors kDiscoveryColors{0xFF7A3FF2, 0xFFE0559B};
-constexpr std::array<Colors, 4> kArtistColors{{
-    {0xFF1F7AE0, 0xFF3FC1C9},
-    {0xFFD9485F, 0xFFF2994A},
-    {0xFF138A72, 0xFF6BCB77},
-    {0xFF5B4BDB, 0xFFB06AF0},
-}};
+constexpr QLatin1StringView kDiscoveryCover{"discovery-mix"};
+constexpr std::array<QLatin1StringView, 4> kArtistCovers{QLatin1StringView("braid"), QLatin1StringView("knot"),
+                                                         QLatin1StringView("rings"), QLatin1StringView("twist")};
 
 [[nodiscard]] QString mixText(const char* text)
 {
@@ -321,13 +313,10 @@ void PersonalRows::addArtistMix(const QString& artist, const QList<Track>& songs
     if (songs.isEmpty()) {
         return;
     }
-    const Colors colors = kArtistColors.at(static_cast<std::size_t>(m_artistMixes.size()) % kArtistColors.size());
     HomeMix mix;
     mix.id = kArtistMix + comparableText(artist);
     mix.title = mixText(QT_TRANSLATE_NOOP("Mixes", "%1 Mix")).arg(artist);
-    mix.badge = mixText(QT_TRANSLATE_NOOP("Mixes", "ARTIST MIX"));
-    mix.colorStart = colors.start;
-    mix.colorEnd = colors.end;
+    mix.cover = kArtistCovers.at(static_cast<std::size_t>(m_artistMixes.size()) % kArtistCovers.size());
     mix.description = mixText(QT_TRANSLATE_NOOP("Mixes", "Songs by %1 and similar artists.")).arg(artist);
     mix.tracks = songs.mid(0, MixLength);
     m_artistMixes.append(std::move(mix));
@@ -353,9 +342,7 @@ void PersonalRows::mixDiscoveries()
         HomeMix mix;
         mix.id = kDiscoveryMix;
         mix.title = mixText(QT_TRANSLATE_NOOP("Mixes", "Discovery Mix"));
-        mix.badge = mixText(QT_TRANSLATE_NOOP("Mixes", "DISCOVERY MIX"));
-        mix.colorStart = kDiscoveryColors.start;
-        mix.colorEnd = kDiscoveryColors.end;
+        mix.cover = kDiscoveryCover;
         mix.description = mixText(QT_TRANSLATE_NOOP("Mixes", "Songs you don't have yet, different every day."));
         mix.tracks = std::move(songs);
         m_discoveryMix = std::move(mix);

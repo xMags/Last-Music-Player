@@ -68,7 +68,6 @@ struct TextStyles {
     TextStyle viewTitle;
     TextStyle viewSubtitle;
     TextStyle emptyTitle;
-    TextStyle mixCoverBadge;
     TextStyle sectionPill;
     TextStyle refreshStatus;
     TextStyle navCount;
@@ -166,8 +165,6 @@ struct TextStyles {
     TextStyle heroTitle;
     TextStyle heroSub;
     TextStyle quickTitle;
-    TextStyle mixBadge;
-    TextStyle mixBlurb;
     TextStyle searchCategory;
     TextStyle searchTopTitle;
     TextStyle searchTopKind;

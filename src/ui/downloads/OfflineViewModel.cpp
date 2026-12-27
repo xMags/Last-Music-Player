@@ -20,7 +20,6 @@
 #include "ui/toasts/ToastQueue.h"
 #include "ui/tracks/TrackMenuController.h"
 
-#include <QColor>
 #include <QHash>
 #include <QUrl>
 #include <QVariantMap>
@@ -251,6 +250,12 @@ QString OfflineViewModel::groupArtworkUrl() const
     if (group->kind == core::offline::GroupKind::Genre) {
         return PlaceholderArtImageProvider::genreSource(group->name);
     }
+    // Liked Songs and the other system playlists keep their covers.
+    if (group->kind == core::offline::GroupKind::Playlist) {
+        if (const std::optional<SystemPlaylist> system = systemPlaylist(group->key)) {
+            return PlaceholderArtImageProvider::playlistSource(system->cover);
+        }
+    }
     for (const core::Track& track : group->tracks) {
         if (!track.artworkUrl.isEmpty()) {
             return track.artworkUrl;
@@ -263,23 +268,6 @@ bool OfflineViewModel::groupRound() const
 {
     const core::offline::OfflineGroup* group = openedGroup();
     return group != nullptr && group->kind == core::offline::GroupKind::Artist;
-}
-
-QVariantMap OfflineViewModel::groupCover() const
-{
-    const core::offline::OfflineGroup* group = openedGroup();
-    if (group != nullptr && group->kind == core::offline::GroupKind::Playlist) {
-        if (const std::optional<SystemPlaylist> system = systemPlaylist(group->key)) {
-            return {{QStringLiteral("style"), QStringLiteral("system")},
-                    {QStringLiteral("gradientStart"), system->gradientStart},
-                    {QStringLiteral("gradientEnd"), system->gradientEnd},
-                    {QStringLiteral("iconName"), system->iconName}};
-        }
-    }
-    return {{QStringLiteral("style"), QStringLiteral("image")},
-            {QStringLiteral("gradientStart"), QColor()},
-            {QStringLiteral("gradientEnd"), QColor()},
-            {QStringLiteral("iconName"), QString()}};
 }
 
 QVariantMap OfflineViewModel::markMap(const Mark* mark)
@@ -778,10 +766,7 @@ void OfflineViewModel::showTab()
             // Liked Songs and the other system playlists keep their covers.
             if (const std::optional<SystemPlaylist> system = systemPlaylist(group.key)) {
                 card.kind = QStringLiteral("system");
-                card.artworkUrl = QUrl();
-                card.gradientStart = system->gradientStart;
-                card.gradientEnd = system->gradientEnd;
-                card.iconName = system->iconName;
+                card.artworkUrl = QUrl(PlaceholderArtImageProvider::playlistSource(system->cover));
             }
             break;
         case core::offline::GroupKind::Album:

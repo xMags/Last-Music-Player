@@ -24,6 +24,7 @@ constexpr QLatin1StringView kGenreFolder{"genres/"};
 constexpr QLatin1StringView kObjectFolder{"objects/"};
 constexpr QLatin1StringView kRaisedObjectFolder{"raised-objects/"};
 constexpr QLatin1StringView kCityFolder{"cities/"};
+constexpr QLatin1StringView kPlaylistFolder{"mixes/"};
 constexpr QLatin1StringView kRegionPicture{"near-you"};
 constexpr QLatin1StringView kAnyCityPicture{"any-city"};
 constexpr QLatin1StringView kRadioFolder{"radio/"};
@@ -158,7 +159,7 @@ QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
         return drawnObject(*object, size, kObjectRaise);
     }
     if (nameIn(kArtistFolder, id, list.artists()) || nameIn(kGenreFolder, id, list.genreCovers())
-        || nameIn(kCityFolder, id, list.cities())) {
+        || nameIn(kCityFolder, id, list.cities()) || nameIn(kPlaylistFolder, id, list.playlistCovers())) {
         return readPicture(id, size);
     }
     return drawnSvg(svgFor(id), size);
@@ -185,6 +186,11 @@ QString PlaceholderArtImageProvider::genreSource(const QString& genre)
     const ArtworkList::GenreArt& art = ArtworkList::shared().genreFor(genre);
     return art.cover.isEmpty() ? QStringLiteral("image://%1/%2%3").arg(ProviderId, kObjectFolder, art.object)
                                : QStringLiteral("image://%1/%2%3").arg(ProviderId, kGenreFolder, art.cover);
+}
+
+QString PlaceholderArtImageProvider::playlistSource(const QString& cover)
+{
+    return QStringLiteral("image://%1/%2%3").arg(ProviderId, kPlaylistFolder, cover);
 }
 
 QString PlaceholderArtImageProvider::chartSource(const core::catalog::ChartDescriptor& chart, ChartPlace place)

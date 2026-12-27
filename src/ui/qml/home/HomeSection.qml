@@ -139,18 +139,22 @@ Column {
                 model: App.home.mixes
                 cardsBuilt: section.cardsBuilt
                 cardWidth: 184
-                cardHeight: 184
                 onLinkClicked: App.home.seeAll("mixes")
 
-                delegate: MixCard {
+                delegate: Card {
                     id: mix
 
                     required property int index
+                    required property bool empty
+                    required title
+                    required subtitle
+                    required artworkUrl
 
-                    onClicked: {
-                        if (!mix.empty)
-                            App.home.playMix(mix.index)
-                    }
+                    width: 184
+                    enabled: !mix.empty
+                    opacity: mix.empty ? 0.72 : 1
+                    Accessible.name: qsTr("Play %1").arg(mix.title)
+                    onClicked: App.home.playMix(mix.index)
                     onMenuRequested: at => {
                         App.home.prepareMixMenu(mix.index)
                         const place = mix.mapToItem(section.page, at.x, at.y)

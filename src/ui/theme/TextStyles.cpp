@@ -148,8 +148,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .viewSubtitle = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
         // .offline-empty strong: 16px, 600.
         .emptyTitle = makeTextStyle({.family = text, .pixelSize = 16, .weight = kSemiBold}),
-        // A Library mix cover's badge: 10px, 800, 0.08em.
-        .mixCoverBadge = makeTextStyle({.family = text, .pixelSize = 10, .weight = kExtraBold, .letterSpacingEm = 0.08}),
         // .section-pill: 10px 600, line-height 1, 0.04em.
         .sectionPill = makeTextStyle({.family = text, .pixelSize = 10, .weight = kSemiBold, .lineHeight = 10, .letterSpacingEm = 0.04}),
         // .home-refresh-status: 11px.
@@ -301,9 +299,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
             {.family = text, .pixelSize = 34, .weight = kGreeting, .lineHeight = 34 * 1.15, .letterSpacingEm = -0.01}),
         .heroSub = makeTextStyle({.family = text, .pixelSize = 15, .weight = kRegular}),
         .quickTitle = makeTextStyle({.family = text, .pixelSize = 14, .weight = kBubble}),
-        .mixBadge = makeTextStyle(
-            {.family = text, .pixelSize = 10.5, .weight = kExtraBold, .letterSpacingEm = 0.18, .uppercase = true}),
-        .mixBlurb = makeTextStyle({.family = text, .pixelSize = 12.5, .weight = kMedium, .lineHeight = 12.5 * 1.4}),
         // Browse (views.css 1855-2040): a category tile's name, the top
         // result's title and the line under it saying what it is.
         // .search-category-card is a <button> that never sets its font, so the

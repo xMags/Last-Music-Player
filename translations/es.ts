@@ -2166,6 +2166,10 @@
         <translation>Géneros</translation>
     </message>
     <message>
+        <source>Mixes and playlists</source>
+        <translation>Mezclas y listas</translation>
+    </message>
+    <message>
         <source>Chart cards</source>
         <translation>Tarjetas de listas de éxitos</translation>
     </message>
@@ -2495,6 +2499,10 @@
         <source>See all ›</source>
         <translation>Ver todo ›</translation>
     </message>
+    <message>
+        <source>Play %1</source>
+        <translation>Reproducir %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeStatusSection</name>
@@ -2776,21 +2784,10 @@
     </message>
 </context>
 <context>
-    <name>MixCard</name>
-    <message>
-        <source>Play %1</source>
-        <translation>Reproducir %1</translation>
-    </message>
-</context>
-<context>
     <name>Mixes</name>
     <message>
         <source>Daily Mix 1</source>
         <translation>Mix diario 1</translation>
-    </message>
-    <message>
-        <source>DAILY MIX 1</source>
-        <translation>MIX DIARIO 1</translation>
     </message>
     <message>
         <source>Upbeat indie and pop you keep coming back to.</source>
@@ -2801,20 +2798,12 @@
         <translation>Mix diario 2</translation>
     </message>
     <message>
-        <source>DAILY MIX 2</source>
-        <translation>MIX DIARIO 2</translation>
-    </message>
-    <message>
         <source>Mellow electronic and chill beats.</source>
         <translation>Electrónica suave y ritmos relajados.</translation>
     </message>
     <message>
         <source>Daily Mix 3</source>
         <translation>Mix diario 3</translation>
-    </message>
-    <message>
-        <source>DAILY MIX 3</source>
-        <translation>MIX DIARIO 3</translation>
     </message>
     <message>
         <source>Rock and alternative favourites.</source>
@@ -2825,10 +2814,6 @@
         <translation>Mix diario 4</translation>
     </message>
     <message>
-        <source>DAILY MIX 4</source>
-        <translation>MIX DIARIO 4</translation>
-    </message>
-    <message>
         <source>More from a genre you love.</source>
         <translation>Más de un género que te encanta.</translation>
     </message>
@@ -2837,16 +2822,8 @@
         <translation>Mix diario 5</translation>
     </message>
     <message>
-        <source>DAILY MIX 5</source>
-        <translation>MIX DIARIO 5</translation>
-    </message>
-    <message>
         <source>On Repeat</source>
         <translation>En repetición</translation>
-    </message>
-    <message>
-        <source>ON REPEAT</source>
-        <translation>EN REPETICIÓN</translation>
     </message>
     <message>
         <source>The tracks you&apos;ve had on loop lately.</source>
@@ -2857,10 +2834,6 @@
         <translation>Descubrimiento semanal</translation>
     </message>
     <message>
-        <source>DISCOVER WEEKLY</source>
-        <translation>DESCUBRIMIENTO SEMANAL</translation>
-    </message>
-    <message>
         <source>Fresh picks from your library, refreshed weekly.</source>
         <translation>Selecciones nuevas de tu biblioteca, renovadas cada semana.</translation>
     </message>
@@ -2869,20 +2842,12 @@
         <translation>Cápsula del tiempo</translation>
     </message>
     <message>
-        <source>TIME CAPSULE</source>
-        <translation>CÁPSULA DEL TIEMPO</translation>
-    </message>
-    <message>
         <source>A trip back through your early library.</source>
         <translation>Un viaje a los inicios de tu biblioteca.</translation>
     </message>
     <message>
         <source>Fresh Finds</source>
         <translation>Hallazgos recientes</translation>
-    </message>
-    <message>
-        <source>FRESH FINDS</source>
-        <translation>HALLAZGOS RECIENTES</translation>
     </message>
     <message>
         <source>The latest additions to your library.</source>
@@ -2897,20 +2862,12 @@
         <translation>Mix de %1</translation>
     </message>
     <message>
-        <source>ARTIST MIX</source>
-        <translation>MIX DE ARTISTA</translation>
-    </message>
-    <message>
         <source>Songs by %1 and similar artists.</source>
         <translation>Canciones de %1 y artistas similares.</translation>
     </message>
     <message>
         <source>Discovery Mix</source>
         <translation>Mix de descubrimiento</translation>
-    </message>
-    <message>
-        <source>DISCOVERY MIX</source>
-        <translation>MIX DE DESCUBRIMIENTO</translation>
     </message>
     <message>
         <source>Songs you don&apos;t have yet, different every day.</source>

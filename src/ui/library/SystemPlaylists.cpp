@@ -24,11 +24,11 @@ const QList<SystemPlaylist>& systemPlaylists()
 {
     static const QList<SystemPlaylist> playlists{
         {QStringLiteral("smart-liked"), PlaylistTexts::tr("Liked Songs"), PlaylistTexts::tr("Everything you have liked"),
-         QStringLiteral("heart-fill"), QColor(0x00, 0xB8, 0xD4), QColor(0x00, 0x8D, 0xA8), queryFor("Liked", "DateAdded")},
-        {QStringLiteral("smart-most"), PlaylistTexts::tr("Most Played"), PlaylistTexts::tr("Your most-played tracks"), QStringLiteral("flame"),
-         QColor(0x8B, 0x7B, 0xE8), QColor(0x64, 0x55, 0xD6), queryFor("Most", "MostPlayed")},
+         QStringLiteral("liked-songs"), queryFor("Liked", "DateAdded")},
+        {QStringLiteral("smart-most"), PlaylistTexts::tr("Most Played"), PlaylistTexts::tr("Your most-played tracks"),
+         QStringLiteral("most-played"), queryFor("Most", "MostPlayed")},
         {QStringLiteral("smart-recent"), PlaylistTexts::tr("Recently Added"), PlaylistTexts::tr("Your newest library additions"),
-         QStringLiteral("clock-plus"), QColor(0xF3, 0xA9, 0x3B), QColor(0xD7, 0x7B, 0x18), queryFor("All", "DateAdded")},
+         QStringLiteral("recently-added"), queryFor("All", "DateAdded")},
     };
     return playlists;
 }

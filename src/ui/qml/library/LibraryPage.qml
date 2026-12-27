@@ -421,11 +421,7 @@ Item {
                     required property url artworkUrl
                     required property string artworkId
                     required property bool round
-                    required property color gradientStart
-                    required property color gradientEnd
-                    required property string iconName
                     required property string key
-                    required property string badge
                     required property bool followed
 
                     width: grid.cellWidth
@@ -440,10 +436,6 @@ Item {
                         artworkUrl: cell.artworkUrl
                         artworkId: cell.artworkId
                         round: cell.round
-                        gradientStart: cell.gradientStart
-                        gradientEnd: cell.gradientEnd
-                        iconName: cell.iconName
-                        badge: cell.badge
                         // Account artists have a menu of their own; this PC's do not.
                         hasMenu: cardTab.serverArtists || (cell.kind !== "artist" && cell.kind !== "catalog")
 

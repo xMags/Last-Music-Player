@@ -2166,6 +2166,10 @@
         <translation>जॉनर</translation>
     </message>
     <message>
+        <source>Mixes and playlists</source>
+        <translation>मिक्स और प्लेलिस्ट</translation>
+    </message>
+    <message>
         <source>Chart cards</source>
         <translation>चार्ट कार्ड</translation>
     </message>
@@ -2495,6 +2499,10 @@
         <source>See all ›</source>
         <translation>सभी देखें ›</translation>
     </message>
+    <message>
+        <source>Play %1</source>
+        <translation>%1 चलाएं</translation>
+    </message>
 </context>
 <context>
     <name>HomeStatusSection</name>
@@ -2776,20 +2784,9 @@
     </message>
 </context>
 <context>
-    <name>MixCard</name>
-    <message>
-        <source>Play %1</source>
-        <translation>%1 चलाएं</translation>
-    </message>
-</context>
-<context>
     <name>Mixes</name>
     <message>
         <source>Daily Mix 1</source>
-        <translation>डेली मिक्स 1</translation>
-    </message>
-    <message>
-        <source>DAILY MIX 1</source>
         <translation>डेली मिक्स 1</translation>
     </message>
     <message>
@@ -2801,19 +2798,11 @@
         <translation>डेली मिक्स 2</translation>
     </message>
     <message>
-        <source>DAILY MIX 2</source>
-        <translation>डेली मिक्स 2</translation>
-    </message>
-    <message>
         <source>Mellow electronic and chill beats.</source>
         <translation>हल्का इलेक्ट्रॉनिक और सुकून भरी बीट्स।</translation>
     </message>
     <message>
         <source>Daily Mix 3</source>
-        <translation>डेली मिक्स 3</translation>
-    </message>
-    <message>
-        <source>DAILY MIX 3</source>
         <translation>डेली मिक्स 3</translation>
     </message>
     <message>
@@ -2825,10 +2814,6 @@
         <translation>डेली मिक्स 4</translation>
     </message>
     <message>
-        <source>DAILY MIX 4</source>
-        <translation>डेली मिक्स 4</translation>
-    </message>
-    <message>
         <source>More from a genre you love.</source>
         <translation>आपके पसंदीदा जॉनर से और गाने।</translation>
     </message>
@@ -2837,15 +2822,7 @@
         <translation>डेली मिक्स 5</translation>
     </message>
     <message>
-        <source>DAILY MIX 5</source>
-        <translation>डेली मिक्स 5</translation>
-    </message>
-    <message>
         <source>On Repeat</source>
-        <translation>बार-बार</translation>
-    </message>
-    <message>
-        <source>ON REPEAT</source>
         <translation>बार-बार</translation>
     </message>
     <message>
@@ -2857,10 +2834,6 @@
         <translation>इस हफ़्ते की खोज</translation>
     </message>
     <message>
-        <source>DISCOVER WEEKLY</source>
-        <translation>इस हफ़्ते की खोज</translation>
-    </message>
-    <message>
         <source>Fresh picks from your library, refreshed weekly.</source>
         <translation>आपकी लाइब्रेरी से ताज़ा पसंद, हर हफ़्ते नई।</translation>
     </message>
@@ -2869,19 +2842,11 @@
         <translation>टाइम कैप्सूल</translation>
     </message>
     <message>
-        <source>TIME CAPSULE</source>
-        <translation>टाइम कैप्सूल</translation>
-    </message>
-    <message>
         <source>A trip back through your early library.</source>
         <translation>आपकी शुरुआती लाइब्रेरी की एक झलक।</translation>
     </message>
     <message>
         <source>Fresh Finds</source>
-        <translation>ताज़ा खोज</translation>
-    </message>
-    <message>
-        <source>FRESH FINDS</source>
         <translation>ताज़ा खोज</translation>
     </message>
     <message>
@@ -2897,19 +2862,11 @@
         <translation>%1 मिक्स</translation>
     </message>
     <message>
-        <source>ARTIST MIX</source>
-        <translation>आर्टिस्ट मिक्स</translation>
-    </message>
-    <message>
         <source>Songs by %1 and similar artists.</source>
         <translation>%1 और मिलते-जुलते आर्टिस्ट के गाने।</translation>
     </message>
     <message>
         <source>Discovery Mix</source>
-        <translation>डिस्कवरी मिक्स</translation>
-    </message>
-    <message>
-        <source>DISCOVERY MIX</source>
         <translation>डिस्कवरी मिक्स</translation>
     </message>
     <message>

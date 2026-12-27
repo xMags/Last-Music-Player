@@ -7,6 +7,7 @@
 #include <QLatin1StringView>
 
 #include <algorithm>
+#include <array>
 #include <utility>
 
 #include "core/catalog/MusicGenres.h"
@@ -19,6 +20,9 @@ namespace {
 
 constexpr int kGradientCount = static_cast<int>(kArtworkGradientCount);
 constexpr QLatin1StringView kArtistPrefix{"artist:"};
+// Mixes that only this app makes, so the shared list does not name them.
+constexpr std::array kOwnMixCovers{QLatin1StringView("discovery-mix"), QLatin1StringView("braid"), QLatin1StringView("knot"),
+                                   QLatin1StringView("rings"), QLatin1StringView("twist")};
 
 [[nodiscard]] QJsonObject readList()
 {
@@ -70,6 +74,11 @@ ArtworkList::ArtworkList()
     m_genreCovers.append(m_unknownGenre.cover);
 
     readCities(list.value(QLatin1StringView("cities")).toObject());
+
+    m_playlistCovers = namesIn(list.value(QLatin1StringView("mixes")));
+    for (const QLatin1StringView cover : kOwnMixCovers) {
+        m_playlistCovers.append(cover);
+    }
 
     const QJsonObject objects = list.value(QLatin1StringView("tiles")).toObject();
     for (auto object = objects.constBegin(); object != objects.constEnd(); ++object) {

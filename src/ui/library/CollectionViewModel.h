@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QColor>
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -40,7 +39,7 @@ class TrackMenuController;
 // Collection route of one of those kinds opens it.
 //
 // The header (collection-header.ts): the cover, a collage of up to four
-// distinct covers, a system playlist's gradient or the genre's drawn tile;
+// distinct covers, or the picture of a mix, a system playlist or a genre;
 // the eyebrow, title, byline and info line ("12 songs · 48 min"); Play,
 // Shuffle and a menu. Then the current app's detail toolbar (kept by D10):
 // find in the list, sort (Custom order only where the collection stores
@@ -71,9 +70,6 @@ class CollectionViewModel : public QObject {
     Q_PROPERTY(QString artworkId READ artworkId NOTIFY contentChanged FINAL)
     // Four tile addresses in slot order (a 2x2 collage).
     Q_PROPERTY(QList<QUrl> collage READ collage NOTIFY contentChanged FINAL)
-    Q_PROPERTY(QColor gradientStart READ gradientStart NOTIFY opened FINAL)
-    Q_PROPERTY(QColor gradientEnd READ gradientEnd NOTIFY opened FINAL)
-    Q_PROPERTY(QString iconName READ iconName NOTIFY opened FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* tracks READ tracks CONSTANT FINAL)
     Q_PROPERTY(int songCount READ songCount NOTIFY contentChanged FINAL)
     // What the list says when it has no rows.
@@ -126,9 +122,6 @@ public:
     [[nodiscard]] QUrl artworkUrl() const { return m_artworkUrl; }
     [[nodiscard]] QString artworkId() const;
     [[nodiscard]] QList<QUrl> collage() const { return m_collage; }
-    [[nodiscard]] QColor gradientStart() const { return m_gradientStart; }
-    [[nodiscard]] QColor gradientEnd() const { return m_gradientEnd; }
-    [[nodiscard]] QString iconName() const { return m_iconName; }
     [[nodiscard]] TrackListModel* tracks() { return &m_tracks; }
     [[nodiscard]] int songCount() const { return m_tracks.totalCount(); }
     [[nodiscard]] QString emptyText() const;
@@ -210,9 +203,8 @@ private:
     QString m_coverStyle = QStringLiteral("image");
     QUrl m_artworkUrl;
     QList<QUrl> m_collage;
-    QColor m_gradientStart;
-    QColor m_gradientEnd;
-    QString m_iconName;
+    // The name of a mix's or a system playlist's picture.
+    QString m_ownCover;
     core::db::TrackQuery m_systemQuery;
     int m_totalCount = 0;
     double m_totalSeconds = 0.0;

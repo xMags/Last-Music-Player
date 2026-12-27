@@ -48,12 +48,8 @@ Item {
                 info: App.offline.groupInfo
                 canPlay: App.offline.songs.count > 0
                 showMenu: false
-                coverStyle: App.offline.groupCover.style
                 artworkUrl: App.offline.groupArtworkUrl
                 artworkId: "offline:" + App.offline.groupTitle
-                gradientStart: App.offline.groupCover.gradientStart
-                gradientEnd: App.offline.groupCover.gradientEnd
-                iconName: App.offline.groupCover.iconName
                 roundCover: App.offline.groupRound
                 onBackClicked: App.offline.closeGroup()
                 onPlayClicked: App.offline.play()

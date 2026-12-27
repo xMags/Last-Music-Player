@@ -76,23 +76,7 @@ Column {
                 width: 160
                 title: qsTr("Favourites")
                 subtitle: qsTr("Playlist · 24 songs")
-                art: Component {
-                    Rectangle {
-                        radius: Theme.radiusXl
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: "#00b8d4" }
-                            GradientStop { position: 1; color: "#008da8" }
-                        }
-
-                        Icon {
-                            anchors.centerIn: parent
-                            name: "heart-fill"
-                            size: 40
-                            color: "white"
-                        }
-                    }
-                }
+                artworkUrl: "image://placeholder/mixes/liked-songs"
             }
         }
 

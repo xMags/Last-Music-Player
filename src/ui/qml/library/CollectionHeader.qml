@@ -35,9 +35,6 @@ Column {
     // known yet, and placeholders stand for those that are not.
     property bool pending: false
     property var collage: []
-    property color gradientStart
-    property color gradientEnd
-    property string iconName: ""
     property bool roundCover: false
     // A Follow button (artist pages), its state, and whether a change is on its way.
     // The round Share button, after Shuffle; Download after it.
@@ -153,7 +150,6 @@ Column {
 
             Image {
                 anchors.fill: parent
-                visible: header.coverStyle === "image" || header.coverStyle === "collage"
                 source: header.coverStyle === "collage" && header.collage.length > 0 ? header.collage[0]
                     : header.artworkUrl
                 sourceSize.width: 16
@@ -165,12 +161,8 @@ Column {
 
             CollectionCover {
                 anchors.fill: parent
-                visible: header.coverStyle === "system"
-                         || (header.coverStyle === "image" && header.artworkUrl.toString() === "" && !header.pending)
-                coverStyle: header.coverStyle === "collage" ? "image" : header.coverStyle
+                visible: header.coverStyle === "image" && header.artworkUrl.toString() === "" && !header.pending
                 artworkId: header.artworkId
-                gradientStart: header.gradientStart
-                gradientEnd: header.gradientEnd
                 radius: 0
                 plain: true
             }
@@ -217,9 +209,6 @@ Column {
                 pending: header.pending
                 artworkId: header.artworkId
                 collage: header.collage
-                gradientStart: header.gradientStart
-                gradientEnd: header.gradientEnd
-                iconName: header.iconName
                 radius: header.roundCover ? width / 2 : 12
             }
         }

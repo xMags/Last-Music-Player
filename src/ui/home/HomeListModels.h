@@ -1,10 +1,10 @@
 #pragma once
 
 #include <QAbstractListModel>
-#include <QColor>
 #include <QHash>
 #include <QList>
 #include <QString>
+#include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
 #include "ui/models/KeyedListModel.h"
@@ -66,8 +66,8 @@ private:
     QList<Section> m_sections;
 };
 
-// The generated mixes as cards (home.ts mixCard): title, badge, the line
-// under it, the two gradient colours and whether the mix has songs.
+// The generated mixes as cards (home.ts mixCard): title, the line under it,
+// the cover and whether the mix has songs.
 class HomeMixListModel : public KeyedListModel {
     Q_OBJECT
     QML_ELEMENT
@@ -77,12 +77,9 @@ class HomeMixListModel : public KeyedListModel {
 
 public:
     enum Role {
-        MixIdRole = Qt::UserRole + 1,
-        TitleRole,
-        BadgeRole,
-        DescriptionRole,
-        ColorStartRole,
-        ColorEndRole,
+        TitleRole = Qt::UserRole + 1,
+        SubtitleRole,
+        ArtworkUrlRole,
         EmptyRole,
     };
     Q_ENUM(Role)
@@ -90,10 +87,8 @@ public:
     struct Card {
         QString id;
         QString title;
-        QString badge;
-        QString description;
-        QColor colorStart;
-        QColor colorEnd;
+        QString subtitle;
+        QUrl artworkUrl;
         bool empty = true;
         friend bool operator==(const Card&, const Card&) = default;
     };

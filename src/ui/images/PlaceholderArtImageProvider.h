@@ -18,7 +18,8 @@ namespace lmp::ui {
 // "image://placeholder/genres/<name>" the cover of a genre and
 // "image://placeholder/objects/<name>" an object on a glow, for a genre without a cover.
 // In "raised-objects" the object leaves room for a name under it.
-// "image://placeholder/cities/<name>" is the picture of a city's chart.
+// "image://placeholder/cities/<name>" is the picture of a city's chart and
+// "image://placeholder/mixes/<name>" the cover of a generated mix or a built-in playlist.
 // ArtworkList says which item gets which.
 // "image://placeholder/radios/<radio>/<colours>" is a radio station's (RadioArt), and
 // "image://placeholder/radio/<radio>" the same radio with nothing behind it.
@@ -42,6 +43,9 @@ public:
     [[nodiscard]] static QString radioSource(const QString& radio);
     // The image source for a genre's picture, by the genre's name as it is stored.
     [[nodiscard]] static QString genreSource(const QString& genre);
+
+    // The image source for a generated mix or a built-in playlist, by its cover's name.
+    [[nodiscard]] static QString playlistSource(const QString& cover);
 
     enum class ChartPlace {
         // With the chart's name written over the picture.

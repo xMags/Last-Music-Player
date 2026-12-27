@@ -129,6 +129,29 @@ Column {
 
     GallerySection {
         width: root.width
+        title: qsTr("Mixes and playlists")
+
+        Flow {
+            width: root.width
+            spacing: 20
+
+            Repeater {
+                model: ["daily-1", "daily-2", "daily-3", "daily-4", "daily-5", "on-repeat", "discover-weekly",
+                    "time-capsule", "fresh-finds", "discovery-mix", "braid", "knot", "rings", "twist",
+                    "liked-songs", "most-played", "recently-added"]
+
+                ArtTile {
+                    required property string modelData
+
+                    source: "image://placeholder/mixes/" + modelData
+                    radius: Theme.radiusXl
+                }
+            }
+        }
+    }
+
+    GallerySection {
+        width: root.width
         title: qsTr("Chart cards")
 
         Flow {

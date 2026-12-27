@@ -48,9 +48,6 @@ Item {
                 artworkUrl: page.model.artworkUrl
                 artworkId: page.model.artworkId
                 collage: page.model.collage
-                gradientStart: page.model.gradientStart
-                gradientEnd: page.model.gradientEnd
-                iconName: page.model.iconName
                 onBackClicked: App.navigator.back()
                 onPlayClicked: page.model.play()
                 onShuffleClicked: page.model.shuffle()

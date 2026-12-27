@@ -30,7 +30,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont viewTitle READ viewTitle CONSTANT FINAL)
     Q_PROPERTY(QFont viewSubtitle READ viewSubtitle CONSTANT FINAL)
     Q_PROPERTY(QFont emptyTitle READ emptyTitle CONSTANT FINAL)
-    Q_PROPERTY(QFont mixCoverBadge READ mixCoverBadge CONSTANT FINAL)
     Q_PROPERTY(QFont sectionPill READ sectionPill CONSTANT FINAL)
     Q_PROPERTY(QFont refreshStatus READ refreshStatus CONSTANT FINAL)
     Q_PROPERTY(QFont navCount READ navCount CONSTANT FINAL)
@@ -137,8 +136,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont heroTitle READ heroTitle CONSTANT FINAL)
     Q_PROPERTY(QFont heroSub READ heroSub CONSTANT FINAL)
     Q_PROPERTY(QFont quickTitle READ quickTitle CONSTANT FINAL)
-    Q_PROPERTY(QFont mixBadge READ mixBadge CONSTANT FINAL)
-    Q_PROPERTY(QFont mixBlurb READ mixBlurb CONSTANT FINAL)
     Q_PROPERTY(QFont searchCategory READ searchCategory CONSTANT FINAL)
     Q_PROPERTY(QFont searchTopTitle READ searchTopTitle CONSTANT FINAL)
     Q_PROPERTY(QFont searchTopKind READ searchTopKind CONSTANT FINAL)
@@ -146,7 +143,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(qreal lineHeightSearchTopTitle READ lineHeightSearchTopTitle CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSearchTopKind READ lineHeightSearchTopKind CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightHeroTitle READ lineHeightHeroTitle CONSTANT FINAL)
-    Q_PROPERTY(qreal lineHeightMixBlurb READ lineHeightMixBlurb CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightCollectionTitle READ lineHeightCollectionTitle CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightCollectionDescription READ lineHeightCollectionDescription CONSTANT FINAL)
     Q_PROPERTY(QFont nowPlayingTitle READ nowPlayingTitle CONSTANT FINAL)
@@ -230,7 +226,6 @@ public:
     [[nodiscard]] QFont viewTitle() const { return m_text.viewTitle.font; }
     [[nodiscard]] QFont viewSubtitle() const { return m_text.viewSubtitle.font; }
     [[nodiscard]] QFont emptyTitle() const { return m_text.emptyTitle.font; }
-    [[nodiscard]] QFont mixCoverBadge() const { return m_text.mixCoverBadge.font; }
     [[nodiscard]] QFont sectionPill() const { return m_text.sectionPill.font; }
     [[nodiscard]] QFont refreshStatus() const { return m_text.refreshStatus.font; }
     [[nodiscard]] QFont navCount() const { return m_text.navCount.font; }
@@ -337,8 +332,6 @@ public:
     [[nodiscard]] QFont heroTitle() const { return m_text.heroTitle.font; }
     [[nodiscard]] QFont heroSub() const { return m_text.heroSub.font; }
     [[nodiscard]] QFont quickTitle() const { return m_text.quickTitle.font; }
-    [[nodiscard]] QFont mixBadge() const { return m_text.mixBadge.font; }
-    [[nodiscard]] QFont mixBlurb() const { return m_text.mixBlurb.font; }
     [[nodiscard]] QFont searchCategory() const { return m_text.searchCategory.font; }
     [[nodiscard]] QFont searchTopTitle() const { return m_text.searchTopTitle.font; }
     [[nodiscard]] QFont searchTopKind() const { return m_text.searchTopKind.font; }
@@ -346,7 +339,6 @@ public:
     [[nodiscard]] qreal lineHeightSearchTopTitle() const { return m_text.searchTopTitle.lineHeight; }
     [[nodiscard]] qreal lineHeightSearchTopKind() const { return m_text.searchTopKind.lineHeight; }
     [[nodiscard]] qreal lineHeightHeroTitle() const { return m_text.heroTitle.lineHeight; }
-    [[nodiscard]] qreal lineHeightMixBlurb() const { return m_text.mixBlurb.lineHeight; }
     [[nodiscard]] qreal lineHeightCollectionTitle() const { return m_text.collectionTitle.lineHeight; }
     [[nodiscard]] qreal lineHeightCollectionDescription() const { return m_text.collectionDescription.lineHeight; }
     [[nodiscard]] QFont nowPlayingTitle() const { return m_text.nowPlayingTitle.font; }

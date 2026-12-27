@@ -7,8 +7,10 @@
 
 #include <utility>
 
+#include "core/library/HomeMixBuilder.h"
 #include "ui/images/ArtworkList.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
+#include "ui/library/SystemPlaylists.h"
 #include "ui/theme/ThemePalette.h"
 
 using lmp::core::catalog::ChartKind;
@@ -82,6 +84,9 @@ private slots:
         for (const QString& name : ArtworkList::shared().cities()) {
             ids.append(QStringLiteral("cities/") + name);
         }
+        for (const QString& name : ArtworkList::shared().playlistCovers()) {
+            ids.append(QStringLiteral("mixes/") + name);
+        }
 
         QList<QImage> seen;
         for (const QString& id : std::as_const(ids)) {
@@ -100,6 +105,7 @@ private slots:
         QCOMPARE(sorted(list.artists()), packedIn(QStringLiteral("artists"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.genreCovers()), packedIn(QStringLiteral("genres"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.cities()), packedIn(QStringLiteral("cities"), QStringLiteral(".webp")));
+        QCOMPARE(sorted(list.playlistCovers()), packedIn(QStringLiteral("mixes"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.objects()), packedIn(QStringLiteral("objects"), QStringLiteral(".webp")));
         QCOMPARE(static_cast<std::size_t>(list.covers().size()) % lmp::ui::kArtworkGradientCount, std::size_t{0});
     }
@@ -109,8 +115,8 @@ private slots:
     {
         QCOMPARE(sorted(QDir(QStringLiteral(":/placeholderart")).entryList()),
                  QStringList({QStringLiteral("artists"), QStringLiteral("artwork.json"), QStringLiteral("cities"),
-                              QStringLiteral("covers"), QStringLiteral("genres"), QStringLiteral("objects"),
-                              QStringLiteral("radios")}));
+                              QStringLiteral("covers"), QStringLiteral("genres"), QStringLiteral("mixes"),
+                              QStringLiteral("objects"), QStringLiteral("radios")}));
         QVERIFY(!QDir(QStringLiteral(":/chartart")).exists());
     }
 
@@ -141,6 +147,19 @@ private slots:
         for (const QString& name : {QStringLiteral("Beyoncé"), QStringLiteral("BEYONCE")}) {
             QCOMPARE(list.artistFor(name), QStringLiteral("cowboy-hat"));
         }
+    }
+
+    void everyMixAndBuiltInPlaylistHasACover()
+    {
+        const QStringList& covers = ArtworkList::shared().playlistCovers();
+        for (const QString& id : lmp::core::HomeMixBuilder::ids()) {
+            QVERIFY2(covers.contains(lmp::core::HomeMixBuilder::blank(id).cover), qPrintable(id));
+        }
+        for (const lmp::ui::SystemPlaylist& playlist : lmp::ui::systemPlaylists()) {
+            QVERIFY2(covers.contains(playlist.cover), qPrintable(playlist.key));
+        }
+        QCOMPARE(PlaceholderArtImageProvider::playlistSource(QStringLiteral("daily-1")),
+                 QStringLiteral("image://placeholder/mixes/daily-1"));
     }
 
     void aGenreIsKnownByItsWords_data()

@@ -15,31 +15,29 @@ namespace {
 struct MixMeta {
     const char* id;
     const char* title;
-    const char* badge;
-    quint32 start;
-    quint32 end;
+    const char* cover;
     const char* theme;
 };
 
 // home-model.ts MIX_META.
 constexpr MixMeta kMixes[] = {
-    {"daily1", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 1"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 1"), 0xFF0097B2, 0xFF00B8D4,
+    {"daily1", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 1"), "daily-1",
      QT_TRANSLATE_NOOP("Mixes", "Upbeat indie and pop you keep coming back to.")},
-    {"daily2", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 2"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 2"), 0xFF6B5BFE, 0xFF9B7BFE,
+    {"daily2", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 2"), "daily-2",
      QT_TRANSLATE_NOOP("Mixes", "Mellow electronic and chill beats.")},
-    {"daily3", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 3"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 3"), 0xFFE45757, 0xFFF29A67,
+    {"daily3", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 3"), "daily-3",
      QT_TRANSLATE_NOOP("Mixes", "Rock and alternative favourites.")},
-    {"daily4", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 4"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 4"), 0xFF2E6BE6, 0xFF4FB0FF,
+    {"daily4", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 4"), "daily-4",
      QT_TRANSLATE_NOOP("Mixes", "More from a genre you love.")},
-    {"daily5", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 5"), QT_TRANSLATE_NOOP("Mixes", "DAILY MIX 5"), 0xFF6A3DE0, 0xFF9B6AF0,
+    {"daily5", QT_TRANSLATE_NOOP("Mixes", "Daily Mix 5"), "daily-5",
      QT_TRANSLATE_NOOP("Mixes", "More from a genre you love.")},
-    {"repeat", QT_TRANSLATE_NOOP("Mixes", "On Repeat"), QT_TRANSLATE_NOOP("Mixes", "ON REPEAT"), 0xFF1B9A69, 0xFF35C895,
+    {"repeat", QT_TRANSLATE_NOOP("Mixes", "On Repeat"), "on-repeat",
      QT_TRANSLATE_NOOP("Mixes", "The tracks you've had on loop lately.")},
-    {"discover", QT_TRANSLATE_NOOP("Mixes", "Discover Weekly"), QT_TRANSLATE_NOOP("Mixes", "DISCOVER WEEKLY"), 0xFFA542DB, 0xFFE45CB7,
+    {"discover", QT_TRANSLATE_NOOP("Mixes", "Discover Weekly"), "discover-weekly",
      QT_TRANSLATE_NOOP("Mixes", "Fresh picks from your library, refreshed weekly.")},
-    {"timecapsule", QT_TRANSLATE_NOOP("Mixes", "Time Capsule"), QT_TRANSLATE_NOOP("Mixes", "TIME CAPSULE"), 0xFF9B6B42, 0xFFD0A35D,
+    {"timecapsule", QT_TRANSLATE_NOOP("Mixes", "Time Capsule"), "time-capsule",
      QT_TRANSLATE_NOOP("Mixes", "A trip back through your early library.")},
-    {"fresh", QT_TRANSLATE_NOOP("Mixes", "Fresh Finds"), QT_TRANSLATE_NOOP("Mixes", "FRESH FINDS"), 0xFF22A974, 0xFF68C858,
+    {"fresh", QT_TRANSLATE_NOOP("Mixes", "Fresh Finds"), "fresh-finds",
      QT_TRANSLATE_NOOP("Mixes", "The latest additions to your library.")},
 };
 
@@ -106,9 +104,7 @@ HomeMix HomeMixBuilder::blank(const QString& id)
         if (id == QLatin1StringView(meta.id)) {
             return {.id = id,
                     .title = QCoreApplication::translate("Mixes", meta.title),
-                    .badge = QCoreApplication::translate("Mixes", meta.badge),
-                    .colorStart = meta.start,
-                    .colorEnd = meta.end,
+                    .cover = QString::fromLatin1(meta.cover),
                     .description = QCoreApplication::translate("Mixes", meta.theme),
                     .genre = {},
                     .tracks = {}};
