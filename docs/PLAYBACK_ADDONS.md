@@ -180,7 +180,8 @@ them, and shifts the lyrics to fit.
 - `songs` is required, even when it is empty. The others may be left out.
 - Every list holds the best first; the app reads 60 of each.
 - `top` names the list whose first entry is the best match of all: `songs`, `artists`,
-  `albums` or `playlists`. Leave it out when nothing stands out.
+  `albums` or `playlists`. The app shows it large above the others. When it is left out or
+  names another list, the app shows the first song there.
 - Put videos in `videos`, not between the songs. The app shows them further down.
 
 The app waits up to 15 seconds.

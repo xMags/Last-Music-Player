@@ -42,12 +42,10 @@ struct TopResult {
     std::optional<catalog::CatalogItem> item;
 };
 
-// `top` names the list whose first entry is the best match.
+// `top` names the list whose first entry is the best match. That can be the
+// videos, which have no result card, or be missing: then it is the first song.
 [[nodiscard]] TopResult topOf(const QString& top, const catalog::SearchAll& found)
 {
-    if (top == QLatin1StringView("songs") && !found.songs.isEmpty()) {
-        return {QStringLiteral("song"), 0, std::nullopt};
-    }
     if (top == QLatin1StringView("artists") && !found.artists.isEmpty()) {
         return {QStringLiteral("artist"), -1, found.artists.first()};
     }
@@ -56,6 +54,9 @@ struct TopResult {
     }
     if (top == QLatin1StringView("playlists") && !found.playlists.isEmpty()) {
         return {QStringLiteral("playlist"), -1, found.playlists.first()};
+    }
+    if (!found.songs.isEmpty()) {
+        return {QStringLiteral("song"), 0, std::nullopt};
     }
     return {};
 }

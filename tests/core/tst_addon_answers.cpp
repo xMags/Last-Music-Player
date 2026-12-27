@@ -79,8 +79,10 @@ void AddonAnswersTest::theTopResultIsTheFirstOfItsList_data()
     QTest::newRow("a song") << QByteArrayLiteral("songs") << QStringLiteral("song");
     QTest::newRow("an artist") << QByteArrayLiteral("artists") << QStringLiteral("artist");
     QTest::newRow("a playlist") << QByteArrayLiteral("playlists") << QStringLiteral("playlist");
-    QTest::newRow("an empty list") << QByteArrayLiteral("albums") << QString();
-    QTest::newRow("unknown") << QByteArrayLiteral("books") << QString();
+    QTest::newRow("a video") << QByteArrayLiteral("videos") << QStringLiteral("song");
+    QTest::newRow("an empty list") << QByteArrayLiteral("albums") << QStringLiteral("song");
+    QTest::newRow("unknown") << QByteArrayLiteral("books") << QStringLiteral("song");
+    QTest::newRow("nothing") << QByteArray() << QStringLiteral("song");
 }
 
 void AddonAnswersTest::theTopResultIsTheFirstOfItsList()
