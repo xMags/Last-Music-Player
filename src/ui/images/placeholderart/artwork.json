@@ -65,7 +65,7 @@
     { "words": ["sufi", "ghazal", "ghazals", "qawwali"], "cover": "ghazal", "tile": "sufi" },
     { "words": ["devotional", "spiritual", "bhajan", "bhajans", "bhakti", "gospel", "christian", "worship", "religious", "praise"], "tile": "devotional" },
     { "words": ["indian classical", "carnatic", "hindustani"], "tile": "indian-classical" },
-    { "words": ["bollywood", "filmi"], "cover": "bollywood", "tile": "bollywood" },
+    { "words": ["bollywood", "filmi", "hindi"], "cover": "bollywood", "tile": "bollywood" },
     { "words": ["indian pop", "indipop"], "tile": "indian-pop" },
     { "words": ["punjabi", "bhangra"], "tile": "punjabi" },
     { "words": ["haryanvi"], "tile": "haryanvi" },
@@ -102,8 +102,8 @@
     { "words": ["jazz", "swing", "bebop", "bossa nova"], "cover": "jazz", "tile": "jazz" },
     { "words": ["blues"], "cover": "blues", "tile": "blues" },
     { "words": ["classical", "opera", "orchestral", "baroque", "chamber music", "romantic era", "symphony"], "cover": "classical", "tile": "classical" },
-    { "words": ["folk", "americana", "bluegrass"], "cover": "folk", "tile": "folk" },
     { "words": ["country"], "cover": "country", "tile": "country" },
+    { "words": ["folk", "americana", "bluegrass"], "cover": "folk", "tile": "folk" },
     { "words": ["kids", "children", "lullaby", "lullabies"], "tile": "kids" },
     { "words": ["singer songwriter", "pop"], "cover": "pop", "tile": "pop" },
     { "words": ["world", "worldwide"], "cover": "world-music", "tile": "any-name" }

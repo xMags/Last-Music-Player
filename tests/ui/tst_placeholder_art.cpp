@@ -199,6 +199,8 @@ private slots:
         QTest::newRow("only an object") << QStringLiteral("Tamil") << QStringLiteral("objects/tamil");
         QTest::newRow("only an object, too") << QStringLiteral("Punjabi") << QStringLiteral("objects/punjabi");
         QTest::newRow("before a wider one") << QStringLiteral("Indian Pop") << QStringLiteral("objects/indian-pop");
+        QTest::newRow("two known ones") << QStringLiteral("Country & Americana") << QStringLiteral("genres/country");
+        QTest::newRow("a language") << QStringLiteral("Hindi") << QStringLiteral("genres/bollywood");
         QTest::newRow("part of a word") << QStringLiteral("Trapeze") << QStringLiteral("genres/unknown-genre");
         QTest::newRow("nothing") << QString() << QStringLiteral("genres/unknown-genre");
     }
