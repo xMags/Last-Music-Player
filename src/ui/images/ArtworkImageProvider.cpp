@@ -10,6 +10,7 @@
 #include <QImageReader>
 #include <QMetaObject>
 #include <QMutexLocker>
+#include <QTimer>
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <optional>
@@ -96,6 +97,10 @@ void ArtworkImageResponse::start()
     }
     const QSize fit = m_requestedSize;
     const CoverOutput output = m_output;
+    if (output == CoverOutput::StationLogo) {
+        QTimer::singleShot(ArtworkImageProvider::StationLogoWait, this,
+                           [this]() { deliver({}, QStringLiteral("the logo took too long")); });
+    }
     m_service.fetch(m_url).then(this, [this, fit, output](const core::Result<QByteArray>& bytes) {
         if (!bytes) {
             deliver({}, QStringLiteral("picture could not be fetched"));

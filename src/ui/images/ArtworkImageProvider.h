@@ -8,6 +8,7 @@
 #include <QString>
 
 #include <atomic>
+#include <chrono>
 
 #include "ui/images/CoverWash.h"
 
@@ -23,10 +24,16 @@ namespace lmp::ui {
 // at the size the image asks for, on a worker thread. With CoverOutput::Wash
 // (registered as "artwork-wash") it serves the picture's colour wash
 // instead, and with CoverOutput::StationLogo (as "station-logo") only a
-// picture good enough for a radio station's cover. The engine owns the
-// provider once added; the service must outlive the engine.
+// picture good enough for a radio station's cover, given up on after
+// StationLogoWait. The engine owns the provider once added; the service must
+// outlive the engine.
 class ArtworkImageProvider final : public QQuickAsyncImageProvider {
 public:
+    // Many stations name a logo on a server that is gone, which the service
+    // keeps trying for minutes. The station shows its radio instead; working
+    // logos took at most 2.3 s.
+    static constexpr std::chrono::milliseconds StationLogoWait{4000};
+
     explicit ArtworkImageProvider(core::remote::ArtworkService& service, CoverOutput output = CoverOutput::Picture);
 
     [[nodiscard]] QQuickImageResponse* requestImageResponse(const QString& id, const QSize& requestedSize) override;

@@ -80,6 +80,7 @@ private slots:
     void responseDeliversTheDecodedPicture();
     void responseReportsAFailure();
     void aCancelledResponseFinishesOnceWithoutAPicture();
+    void aStationsSlowLogoIsGivenUp();
 };
 
 void ArtworkImageProviderTest::remoteCoversUseTheProvider()
@@ -217,6 +218,38 @@ void ArtworkImageProviderTest::aCancelledResponseFinishesOnceWithoutAPicture()
     QTest::qWait(200);
     QCOMPARE(finished.count(), 1);
     QVERIFY(!response->errorString().isEmpty());
+}
+
+void ArtworkImageProviderTest::aStationsSlowLogoIsGivenUp()
+{
+    lmp::test::ModeServiceFixture modes;
+    modes.modes.start();
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    FakePlaybackClock clock;
+    ArtworkService service({.client = modes.session.client,
+                            .session = modes.session.service,
+                            .mode = modes.modes,
+                            .http = modes.session.transport,
+                            .clock = clock});
+    lmp::core::Track track;
+    track.artworkUrl = QStringLiteral("https://images.example.test/slow.png");
+    const QString id = CoverSource::forTrack(track).displayUrl().path().mid(1);
+    ArtworkImageProvider logos(service, lmp::ui::CoverOutput::StationLogo);
+    ArtworkImageProvider covers(service);
+    std::unique_ptr<QQuickImageResponse> logo(logos.requestImageResponse(id, QSize(64, 64)));
+    std::unique_ptr<QQuickImageResponse> cover(covers.requestImageResponse(id, QSize(64, 64)));
+    QSignalSpy logoFinished(logo.get(), &QQuickImageResponse::finished);
+    QSignalSpy coverFinished(cover.get(), &QQuickImageResponse::finished);
+
+    QVERIFY(logoFinished.wait(ArtworkImageProvider::StationLogoWait + std::chrono::seconds(2)));
+    QVERIFY(!logo->errorString().isEmpty());
+
+    // Any other picture is still waited for, and a logo that comes later changes nothing.
+    QCOMPARE(coverFinished.count(), 0);
+    QVERIFY(modes.session.transport.answer(QStringLiteral("/slow.png"), FakeHttpTransport::ok(pngOf(QSize(600, 600)))));
+    QVERIFY(coverFinished.wait(3000));
+    QVERIFY(cover->errorString().isEmpty());
+    QCOMPARE(logoFinished.count(), 1);
 }
 
 QTEST_MAIN(ArtworkImageProviderTest)
