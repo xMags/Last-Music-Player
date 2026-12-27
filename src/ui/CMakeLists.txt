@@ -395,6 +395,8 @@ qt_add_qml_module(lmp_ui
         player/FullscreenPlayerViewModel.cpp
         player/FullscreenPlayerViewModel.h
         images/ArtworkImageProvider.cpp
+        images/ArtworkList.cpp
+        images/ArtworkList.h
         images/CoverResize.cpp
         images/CoverResize.h
         images/CoverWash.cpp
@@ -614,12 +616,13 @@ qt_add_resources(lmp_ui "chartart"
         catalog/chartart/genre-violin.svg
         catalog/chartart/region.svg)
 
-# Drawings for missing pictures (PlaceholderArtImageProvider): finished covers,
-# people with their colours as placeholders, and radios for stations.
+# Pictures for what has none of its own (PlaceholderArtImageProvider): covers, portraits
+# of artists and radios for stations. artwork.json says which item gets which.
 qt_add_resources(lmp_ui "placeholderart"
     PREFIX "/placeholderart"
     BASE images/placeholderart
     FILES
+        images/placeholderart/artwork.json
         images/placeholderart/covers/avocado.svg
         images/placeholderart/covers/balloon.svg
         images/placeholderart/covers/bicycle.svg
@@ -673,11 +676,7 @@ qt_add_resources(lmp_ui "placeholderart"
         images/placeholderart/covers/volcano.svg
         images/placeholderart/covers/watermelon.svg
         images/placeholderart/covers/wave.svg
-        images/placeholderart/covers/whale.svg
-        images/placeholderart/person-beanie.svg
-        images/placeholderart/person-curls.svg
-        images/placeholderart/person-headphones.svg
-        images/placeholderart/person-short.svg)
+        images/placeholderart/covers/whale.svg)
 
 lmp_enable_warnings(lmp_ui)
 

@@ -1,4 +1,3 @@
-#include <QColor>
 #include <QDir>
 #include <QImage>
 #include <QSize>
@@ -6,12 +5,13 @@
 #include <QStringList>
 #include <QTest>
 
-#include <cstdlib>
 #include <utility>
 
+#include "ui/images/ArtworkList.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/theme/ThemePalette.h"
 
+using lmp::ui::ArtworkList;
 using lmp::ui::PlaceholderArtImageProvider;
 
 namespace {
@@ -37,11 +37,21 @@ constexpr int kSide = 64;
     return true;
 }
 
-// Within one step a channel, which is what rounding may differ by.
-[[nodiscard]] bool isNear(const QColor& actual, const QColor& expected)
+// The names of the pictures packed in a folder below ":/placeholderart", in order.
+[[nodiscard]] QStringList packedIn(const QString& folder, const QString& ending)
 {
-    return std::abs(actual.red() - expected.red()) <= 1 && std::abs(actual.green() - expected.green()) <= 1
-        && std::abs(actual.blue() - expected.blue()) <= 1;
+    QStringList names;
+    for (const QString& file : QDir(QStringLiteral(":/placeholderart/") + folder).entryList()) {
+        names.append(file.chopped(ending.size()));
+    }
+    names.sort();
+    return names;
+}
+
+[[nodiscard]] QStringList sorted(QStringList names)
+{
+    names.sort();
+    return names;
 }
 
 } // namespace
@@ -54,20 +64,15 @@ private slots:
     void everyPictureFillsTheTileAndLooksDifferent()
     {
         QStringList ids;
-        for (const QString& name : PlaceholderArtImageProvider::coverNames()) {
+        for (const QString& name : ArtworkList::shared().covers()) {
             ids.append(QStringLiteral("covers/") + name);
         }
-        for (const QString& person : PlaceholderArtImageProvider::personDrawings()) {
-            for (std::size_t gradient = 0; gradient < lmp::ui::kArtworkGradientCount; ++gradient) {
-                ids.append(QStringLiteral("%1/%2").arg(person).arg(gradient));
-            }
+        for (const QString& name : ArtworkList::shared().artists()) {
+            ids.append(QStringLiteral("artists/") + name);
         }
 
         QList<QImage> seen;
         for (const QString& id : std::as_const(ids)) {
-            const QByteArray svg = PlaceholderArtImageProvider::svgFor(id);
-            QVERIFY2(!svg.isEmpty() && !svg.contains('{'), qPrintable(id));
-
             const QImage image = draw(id);
             QCOMPARE(image.size(), QSize(kSide, kSide));
             QVERIFY2(isOpaque(image), qPrintable(id));
@@ -76,57 +81,53 @@ private slots:
         }
     }
 
-    void everyPackedCoverIsUsedOnce()
+    void everyPackedPictureIsUsedOnce()
     {
-        QStringList packed;
-        for (const QString& file : QDir(QStringLiteral(":/placeholderart/covers")).entryList()) {
-            packed.append(file.chopped(QStringLiteral(".svg").size()));
-        }
-        QStringList used = PlaceholderArtImageProvider::coverNames();
-        packed.sort();
-        used.sort();
-        QCOMPARE(used, packed);
-        QCOMPARE(static_cast<std::size_t>(used.size()) % lmp::ui::kArtworkGradientCount, std::size_t{0});
+        const ArtworkList& list = ArtworkList::shared();
+        QCOMPARE(sorted(list.covers()), packedIn(QStringLiteral("covers"), QStringLiteral(".svg")));
+        QCOMPARE(sorted(list.artists()), packedIn(QStringLiteral("artists"), QStringLiteral(".webp")));
+        QCOMPARE(static_cast<std::size_t>(list.covers().size()) % lmp::ui::kArtworkGradientCount, std::size_t{0});
+    }
+
+    // The drawings that these replaced must not come back beside them.
+    void nothingElseIsPacked()
+    {
+        QCOMPARE(sorted(QDir(QStringLiteral(":/placeholderart")).entryList()),
+                 QStringList({QStringLiteral("artists"), QStringLiteral("artwork.json"), QStringLiteral("covers"),
+                              QStringLiteral("radios")}));
     }
 
     void theSameIdAlwaysGetsTheSameDrawing()
     {
         // "a" hashes to 97: gradient 97 % 9 = 7, then 10 % 6 = 4 among its
-        // covers and 10 % 4 = 2 among the people.
+        // covers and 10 % 30 = 10 among the artists.
         QCOMPARE(PlaceholderArtImageProvider::sourceFor(QStringLiteral("a"), false),
                  QStringLiteral("image://placeholder/covers/bridge"));
         QCOMPARE(PlaceholderArtImageProvider::sourceFor(QStringLiteral("a"), true),
-                 QStringLiteral("image://placeholder/person-curls/7"));
+                 QStringLiteral("image://placeholder/artists/royal-crown"));
     }
 
-    void tonesMatchTheDesign()
+    // The other clients pick the same portraits, so these must never change.
+    void anArtistLooksTheSameInEveryCatalogue()
     {
-        // The face runs from skin to its shade, the clothes from the deep to the night tone.
-        const QByteArray person = PlaceholderArtImageProvider::svgFor(QStringLiteral("person-short/4"));
-        QVERIFY(isNear(stopColor(person, "paint1", 0), QColor(0xEB, 0xEF, 0xE6)));
-        QVERIFY(isNear(stopColor(person, "paint1", 1), QColor(0xB2, 0xCC, 0xB4)));
-        QVERIFY(isNear(stopColor(person, "paint3", 0), QColor(0x14, 0x6B, 0x39)));
-        QVERIFY(isNear(stopColor(person, "paint3", 1), QColor(0x0C, 0x36, 0x19)));
+        const ArtworkList& list = ArtworkList::shared();
+        QCOMPARE(list.artistFor(QStringLiteral("A.R. Rahman")), QStringLiteral("afro-hair"));
+        QCOMPARE(list.artistFor(QStringLiteral("अरिजीत सिंह")), QStringLiteral("silk-saree"));
+        for (const QString& name : {QStringLiteral("Simon & Garfunkel"), QStringLiteral("simon and garfunkel"),
+                                    QStringLiteral("  Simon  &  Garfunkel "), QStringLiteral("artist:Simon & Garfunkel")}) {
+            QCOMPARE(list.artistFor(name), QStringLiteral("quiff-hair"));
+        }
+        for (const QString& name : {QStringLiteral("Beyoncé"), QStringLiteral("BEYONCE")}) {
+            QCOMPARE(list.artistFor(name), QStringLiteral("cowboy-hat"));
+        }
     }
 
-    void unknownDrawingsAndGradientsGiveNothing()
+    void unknownPicturesGiveNothing()
     {
-        for (const char* id : {"covers/no-such", "covers/../person-short", "covers/", "covers/cat/1", "cat", "no-such/1",
-                               "person-short/9", "person-short/-1", "person-short/x", "person-short", ""}) {
+        for (const char* id : {"covers/no-such", "covers/../artwork", "covers/", "covers/cat/1", "cat", "no-such/1",
+                               "artists/no-such", "artists/../covers/cat", "artists/", "royal-crown", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }
-    }
-
-private:
-    // The colour of one stop of the gradient with this id.
-    [[nodiscard]] static QColor stopColor(const QByteArray& svg, const QByteArray& gradientId, int stop)
-    {
-        constexpr QByteArrayView Attribute{"stop-color=\""};
-        qsizetype at = svg.indexOf("id=\"" + gradientId + '"');
-        for (int index = 0; index <= stop; ++index) {
-            at = svg.indexOf(Attribute, at) + Attribute.size();
-        }
-        return QColor(QLatin1StringView(svg.constData() + at, 7));
     }
 };
 

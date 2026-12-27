@@ -331,7 +331,9 @@ void LibraryViewModel::readGroups()
                         .key = artist.sourceUrl.isEmpty() ? artist.title : artist.sourceUrl,
                         .title = shownText(artist.title),
                         .subtitle = artist.artist,
-                        .artworkUrl = coverFor(artist.artworkUrl)});
+                        .artworkUrl = coverFor(artist.artworkUrl),
+                        // By name, as the artist's page and the catalogue have it.
+                        .artworkId = QStringLiteral("artist:") + artist.title});
     }
     m_artists.setCards(std::move(artists));
 

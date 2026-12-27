@@ -5,7 +5,6 @@
 #include <QQuickImageProvider>
 #include <QSize>
 #include <QString>
-#include <QStringList>
 
 namespace lmp::ui {
 
@@ -13,8 +12,8 @@ namespace lmp::ui {
 // ":/placeholderart". An unknown one gives an empty image.
 //
 // "image://placeholder/covers/<name>" is a finished cover in its own colours.
-// "image://placeholder/<person>/<gradient>" is a template for a person, whose
-// colour placeholders take tones of that entry of artworkGradients().
+// "image://placeholder/artists/<name>" is the portrait of an artist without a photo.
+// ArtworkList says which item gets which.
 // "image://placeholder/radios/<radio>/<colours>" is a radio station's (RadioArt), and
 // "image://placeholder/radio/<radio>" the same radio with nothing behind it.
 //
@@ -28,24 +27,19 @@ public:
 
     QImage requestImage(const QString& id, QSize* size, const QSize& requestedSize) override;
 
-    // The image source for an item without a picture: a person for an artist,
-    // the radio a station's id names, a cover design for anything else. The
+    // The image source for an item without a picture: a portrait for an artist
+    // (`person`), the radio a station's id names, a cover for anything else. The
     // same id always gets the same one.
     [[nodiscard]] static QString sourceFor(const QString& artworkId, bool person);
 
     // A radio with nothing behind it.
     [[nodiscard]] static QString radioSource(const QString& radio);
 
-    [[nodiscard]] static const QStringList& coverNames();
-    [[nodiscard]] static const QStringList& personDrawings();
-
-    // The drawing behind an image id that names a cover or a person; empty
-    // when it is unknown.
+    // The drawing behind an image id that names a cover; empty when it is unknown.
     [[nodiscard]] static QByteArray svgFor(const QString& id);
 
 private:
     [[nodiscard]] static QImage draw(const QString& id, const QSize& size);
-    [[nodiscard]] static QByteArray personSvg(const QString& drawing, int gradientIndex);
 };
 
 } // namespace lmp::ui

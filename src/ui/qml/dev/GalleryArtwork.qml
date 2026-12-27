@@ -75,7 +75,7 @@ Column {
                 width: root.width
                 spacing: 20
 
-                // Ids that between them reach every drawing.
+                // Some of the covers and portraits, at the sizes the app shows.
                 Repeater {
                     model: ["Velvet Sky", "Summer Haze", "Deep Water", "Lanterns", "First Snow", "Golden Hour"]
 

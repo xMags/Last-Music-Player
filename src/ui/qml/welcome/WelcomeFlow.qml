@@ -641,7 +641,7 @@ Rectangle {
                                 anchors.margins: 2.5
                                 radius: width / 2
                                 source: face.modelData.artworkUrl
-                                artworkId: "artist:" + face.modelData.key
+                                artworkId: "artist:" + face.modelData.title
                             }
                         }
                     }
