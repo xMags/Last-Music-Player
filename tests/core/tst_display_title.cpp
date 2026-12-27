@@ -45,6 +45,7 @@ void DisplayTitleTest::titles_data()
     row(QStringLiteral("Kesariya (From \"Brahmastra\") (Tu Fuljhadiyo Wale Tyohaaro Jesi - Happy Diwali)"),
         QStringLiteral("Kesariya (Tu Fuljhadiyo Wale Tyohaaro Jesi - Happy Diwali)"));
     row(QStringLiteral("Apna Bana Le (From \"Bhediya\") (Remix)"), QStringLiteral("Apna Bana Le (Remix)"));
+    row(QStringLiteral("Achchi Achchi (From \"Inji Vellam (Hindi)\")"), QStringLiteral("Achchi Achchi"));
     row(QStringLiteral("(From \"Pathaan\")"), QStringLiteral("(From \"Pathaan\")"));
     // Keeps information about the recording.
     row(QStringLiteral("Aur Es Dil Mein (Cover)"), QStringLiteral("Aur Es Dil Mein (Cover)"));

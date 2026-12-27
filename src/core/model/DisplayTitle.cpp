@@ -22,10 +22,14 @@ const QRegularExpression& uploadNoise()
     return pattern;
 }
 
-// A film credit: "From "Film"", "Movie: Film", "Film: Film".
+// A film credit in brackets: "(From "Film")", "(Movie: Film)". The film's name
+// may have brackets of its own.
 const QRegularExpression& filmCredit()
 {
-    static const QRegularExpression pattern(QStringLiteral(R"(^\s*(?:from\b|(?:movie|film)\s*:))"), kOptions);
+    static const QRegularExpression pattern(
+        QStringLiteral(R"(\s*[([【]\s*(?:from\b|(?:movie|film)\s*:))"
+                       R"((?:[^()[\]【】]|[([【][^()[\]【】]*[)\]】])*[)\]】])"),
+        kOptions);
     return pattern;
 }
 
@@ -146,10 +150,8 @@ QString displayTitle(const QString& title)
         }
     }
 
+    text.remove(filmCredit());
     text = filterGroups(text, [](const QString& content) {
-        if (filmCredit().match(content).hasMatch()) {
-            return false;
-        }
         if (keepGroup().match(content).hasMatch()) {
             return true;
         }
@@ -181,11 +183,10 @@ QString displayAlbumTitle(const QString& album)
                                                kOptions);
     static const QRegularExpression singleSuffix(QStringLiteral(R"(\s+[-\x{2013}\x{2014}]\s+single$)"), kOptions);
 
-    QString text = filterGroups(original, [](const QString& content) {
-        if (filmCredit().match(content).hasMatch() || featuring.match(content).hasMatch()) {
-            return false;
-        }
-        return !soundtrack.match(content).hasMatch();
+    QString text = original;
+    text.remove(filmCredit());
+    text = filterGroups(text, [](const QString& content) {
+        return !featuring.match(content).hasMatch() && !soundtrack.match(content).hasMatch();
     });
     text.replace(singleSuffix, QString());
     text.replace(whiteSpaceRun(), QStringLiteral(" "));
