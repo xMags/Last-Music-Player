@@ -775,6 +775,7 @@ Item {
 
         anchors.fill: parent
         scrollLaneTopMargin: Theme.radius2xl
+        topInset: page.groupOpen ? Theme.pageBarHeight : 0
         visible: !App.offline.showsCards
         model: App.offline.songs
         grid: App.settings.trackView !== "list"

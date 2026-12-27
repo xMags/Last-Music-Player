@@ -67,6 +67,8 @@ Item {
                 Item { width: 1; height: 16 }
 
                 BackLink {
+                    id: back
+
                     anchors.left: parent.left
                     onClicked: App.navigator.back()
                 }
@@ -116,6 +118,16 @@ Item {
                             font: Theme.viewTitle
                             color: Theme.fg
                             elide: Text.ElideRight
+
+                            PageHeading {
+                                anchors.bottom: parent.bottom
+                                backLink: back
+                                title: page.model.title
+                                info: page.model.info
+                                canPlay: page.model.tracks.count > 0
+                                onBackClicked: App.navigator.back()
+                                onPlayClicked: page.model.play()
+                            }
                         }
 
                         // .h-sub: 13px tertiary, 6px under.
@@ -279,7 +291,7 @@ Item {
         id: songs
 
         anchors.fill: parent
-        scrollLaneTopMargin: Theme.radius2xl
+        topInset: Theme.pageBarHeight
         visible: !page.model.showsCards
         model: page.model.tracks
         grid: App.settings.trackView !== "list"
@@ -369,7 +381,7 @@ Item {
         id: releaseTable
 
         anchors.fill: parent
-        scrollLaneTopMargin: Theme.radius2xl
+        topInset: Theme.pageBarHeight
         visible: page.releaseRows
         model: page.model.releases
         grid: false
@@ -473,7 +485,7 @@ Item {
             parent: page
             x: Direction.place(page.width - width, width, page.width)
             height: page.height
-            laneTopMargin: Theme.radius2xl
+            laneTopMargin: Theme.pageBarHeight
             // The page still shows when the cards do not.
             visible: cardsView.visible && size < 1
             onPressedChanged: {

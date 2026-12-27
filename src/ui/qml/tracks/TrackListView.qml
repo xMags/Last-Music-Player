@@ -27,6 +27,9 @@ Item {
     // Set when the list fills the content panel, so its scroll bar clears
     // the panel's rounded top corners (AppScrollBar.laneTopMargin).
     property real scrollLaneTopMargin: 0
+    // How much of the list's top a bar may cover (PageBar): the scroll bar starts below it,
+    // and the arrow keys and a dragged row keep clear of it.
+    property real topInset: 0
 
     // Switching between List and Grid: the new form's rows or cards fade in
     // one after another (the plan's fade in place of the cover glide), and
@@ -189,6 +192,9 @@ Item {
             bottomMargin: root.bottomMargin
             keyNavigationEnabled: true
             currentIndex: -1
+            preferredHighlightBegin: root.topInset
+            preferredHighlightEnd: height
+            highlightRangeMode: root.topInset > 0 ? ListView.ApplyRange : ListView.NoHighlightRange
 
             readonly property real rowWidth: width
 
@@ -196,7 +202,7 @@ Item {
                 parent: root
                 x: Direction.place(root.width - width, width, root.width)
                 height: root.height
-                laneTopMargin: root.scrollLaneTopMargin
+                laneTopMargin: Math.max(root.scrollLaneTopMargin, root.topInset)
                 onPressedChanged: {
                     if (pressed)
                         root.release()
@@ -372,12 +378,13 @@ Item {
 
                 property real pointerY: 0
                 readonly property real edge: 48
+                readonly property real topEdge: root.topInset + edge
 
                 interval: 16
                 repeat: true
-                running: root.dragFrom >= 0 && (pointerY < edge || pointerY > list.height - edge)
+                running: root.dragFrom >= 0 && (pointerY < topEdge || pointerY > list.height - edge)
                 onTriggered: {
-                    const step = pointerY < edge ? -8 : 8
+                    const step = pointerY < topEdge ? -8 : 8
                     const top = list.originY - list.topMargin
                     const bottom = Math.max(top, list.contentHeight + list.originY + list.bottomMargin - list.height)
                     const next = Math.max(top, Math.min(bottom, list.contentY + step))
@@ -397,9 +404,12 @@ Item {
             model: root.model
             bottomMargin: root.bottomMargin
             scrollBarHost: root
-            scrollLaneTopMargin: root.scrollLaneTopMargin
+            scrollLaneTopMargin: Math.max(root.scrollLaneTopMargin, root.topInset)
             keyNavigationEnabled: true
             currentIndex: -1
+            preferredHighlightBegin: root.topInset
+            preferredHighlightEnd: height
+            highlightRangeMode: root.topInset > 0 ? GridView.ApplyRange : GridView.NoHighlightRange
 
             Component.onCompleted: root.holdStart = true
             onMovementStarted: root.release()

@@ -3045,6 +3045,13 @@
     </message>
 </context>
 <context>
+    <name>PageBar</name>
+    <message>
+        <source>Back</source>
+        <translation>رجوع</translation>
+    </message>
+</context>
+<context>
     <name>PageHost</name>
     <message>
         <source>Moods</source>

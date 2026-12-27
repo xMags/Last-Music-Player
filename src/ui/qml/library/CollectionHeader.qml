@@ -66,6 +66,8 @@ Column {
 
     // 16px tall, as the reference lays the 12.5px line out.
     Item {
+        id: back
+
         anchors.left: parent.left
         implicitWidth: backRow.implicitWidth
         implicitHeight: 16
@@ -426,7 +428,25 @@ Column {
         }
     }
 
-    Item { width: 1; height: 18 }
+    Item {
+        width: 1
+        height: 18
+
+        PageHeading {
+            backLink: back
+            title: header.title
+            info: header.info
+            canPlay: header.canPlay
+            hasCover: true
+            roundCover: header.roundCover
+            coverStyle: header.coverStyle
+            artworkUrl: header.artworkUrl
+            artworkId: header.artworkId
+            collage: header.collage
+            onBackClicked: header.backClicked()
+            onPlayClicked: header.playClicked()
+        }
+    }
 
     // Arrives in the page cascade when the page has just opened.
     CascadeIn {

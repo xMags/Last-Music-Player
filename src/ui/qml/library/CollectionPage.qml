@@ -125,7 +125,7 @@ Item {
         id: songs
 
         anchors.fill: parent
-        scrollLaneTopMargin: Theme.radius2xl
+        topInset: Theme.pageBarHeight
         model: page.model.tracks
         grid: App.settings.trackView !== "list"
         sidePadding: page.gutter

@@ -64,6 +64,8 @@ Column {
         }
 
         AppText {
+            id: title
+
             width: parent.width
             visible: !App.home.catalogSkeleton
             // Read again once the charts are here.
@@ -71,6 +73,13 @@ Column {
             font: Theme.viewTitle
             color: Theme.fg
             elide: Text.ElideRight
+
+            PageHeading {
+                anchors.bottom: parent.bottom
+                backLink: back
+                title: title.text
+                onBackClicked: App.navigator.back()
+            }
         }
     }
 

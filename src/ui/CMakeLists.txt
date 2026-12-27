@@ -26,6 +26,7 @@ set_source_files_properties(qml/controls/LoadingArt.qml PROPERTIES QT_QML_SINGLE
 
 # Whether the app reads from right to left, asked in one place.
 set_source_files_properties(qml/shell/Direction.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/shell/PageHeadings.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # Every QML file of the module. File names are unique: each is a type name.
 set(LMP_UI_QML_FILES
@@ -252,6 +253,9 @@ set(LMP_UI_QML_FILES
     qml/shell/CaptionButton.qml
     qml/shell/CaptionGlyph.qml
     qml/shell/NavItem.qml
+    qml/shell/PageBar.qml
+    qml/shell/PageHeading.qml
+    qml/shell/PageHeadings.qml
     qml/shell/PageHost.qml
     qml/shell/PlaybackSourceDialog.qml
     qml/shell/PlaceholderPage.qml

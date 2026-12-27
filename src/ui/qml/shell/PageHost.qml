@@ -96,6 +96,13 @@ Item {
         }
     }
 
+    // Before the page, so Tab reaches it first, and drawn over it.
+    PageBar {
+        z: 1
+        width: parent.width
+        backdrop: scroller
+    }
+
     Flickable {
         id: scroller
 
@@ -116,7 +123,7 @@ Item {
 
         AppScrollBar.vertical: AppScrollBar {
             visible: !scroller.pageScrollsItself && size < 1
-            laneTopMargin: Theme.radius2xl
+            laneTopMargin: PageHeadings.current !== null ? Theme.pageBarHeight : Theme.radius2xl
         }
 
         WheelScroll { flickable: scroller }

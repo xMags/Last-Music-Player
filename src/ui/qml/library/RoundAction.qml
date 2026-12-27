@@ -9,6 +9,7 @@ T.AbstractButton {
     id: control
 
     required property string iconName
+    property real iconRotation: 0
     // The accent colour (a saved album, a finished download).
     property bool accent: false
     // The reference's title attribute, shown as a tooltip.
@@ -30,6 +31,7 @@ T.AbstractButton {
         Icon {
             anchors.centerIn: parent
             name: control.iconName
+            rotation: control.iconRotation
             size: 18
             color: control.accent ? Theme.accentColor : Theme.fg
         }

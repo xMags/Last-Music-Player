@@ -24,6 +24,8 @@ Column {
     Item { width: 1; height: 16 }
 
     BackLink {
+        id: back
+
         anchors.left: parent.left
         onClicked: hero.backClicked()
     }
@@ -257,5 +259,20 @@ Column {
         }
     }
 
-    Item { width: 1; height: 18 }
+    Item {
+        width: 1
+        height: 18
+
+        PageHeading {
+            backLink: back
+            title: hero.model.name
+            canPlay: hero.model.topSongs.count > 0
+            hasCover: true
+            roundCover: true
+            artworkUrl: hero.model.artworkUrl
+            artworkId: hero.model.artworkId
+            onBackClicked: hero.backClicked()
+            onPlayClicked: hero.model.play()
+        }
+    }
 }
