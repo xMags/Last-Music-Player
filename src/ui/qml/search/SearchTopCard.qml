@@ -168,7 +168,7 @@ T.AbstractButton {
             iconName: App.search.topLiked ? "heart-fill" : "heart"
             iconSize: 20
             active: App.search.topLiked
-            Accessible.name: App.search.topLiked ? qsTr("Remove from liked songs") : qsTr("Add to liked songs")
+            Accessible.name: App.search.topLiked ? qsTr("Remove from Liked Songs") : qsTr("Add to Liked Songs")
             onClicked: App.search.likeTop()
         }
     }

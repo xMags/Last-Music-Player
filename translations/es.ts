@@ -3482,11 +3482,11 @@
         <translation>Abrir %1</translation>
     </message>
     <message>
-        <source>Remove from liked songs</source>
+        <source>Remove from Liked Songs</source>
         <translation>Quitar de favoritas</translation>
     </message>
     <message>
-        <source>Add to liked songs</source>
+        <source>Add to Liked Songs</source>
         <translation>Agregar a favoritas</translation>
     </message>
 </context>

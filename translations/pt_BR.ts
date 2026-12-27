@@ -3482,12 +3482,12 @@
         <translation>Abrir %1</translation>
     </message>
     <message>
-        <source>Remove from liked songs</source>
-        <translation>Remover das músicas curtidas</translation>
+        <source>Remove from Liked Songs</source>
+        <translation>Remover das Músicas curtidas</translation>
     </message>
     <message>
-        <source>Add to liked songs</source>
-        <translation>Adicionar às músicas curtidas</translation>
+        <source>Add to Liked Songs</source>
+        <translation>Adicionar às Músicas curtidas</translation>
     </message>
 </context>
 <context>

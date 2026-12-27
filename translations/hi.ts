@@ -3482,11 +3482,11 @@
         <translation>%1 खोलें</translation>
     </message>
     <message>
-        <source>Remove from liked songs</source>
+        <source>Remove from Liked Songs</source>
         <translation>लाइक किए गानों से हटाएं</translation>
     </message>
     <message>
-        <source>Add to liked songs</source>
+        <source>Add to Liked Songs</source>
         <translation>लाइक किए गानों में जोड़ें</translation>
     </message>
 </context>

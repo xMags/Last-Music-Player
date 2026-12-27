@@ -3542,11 +3542,11 @@
         <translation>فتح %1</translation>
     </message>
     <message>
-        <source>Remove from liked songs</source>
+        <source>Remove from Liked Songs</source>
         <translation>إزالة من الأغاني المفضلة</translation>
     </message>
     <message>
-        <source>Add to liked songs</source>
+        <source>Add to Liked Songs</source>
         <translation>إضافة إلى الأغاني المفضلة</translation>
     </message>
 </context>
