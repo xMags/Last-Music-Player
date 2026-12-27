@@ -80,7 +80,8 @@ public:
     // Whether an addon has yet to answer.
     [[nodiscard]] bool isWaiting(const QString& country) const;
 
-    // Rows of two addons with the same title carry the addon's name in it.
+    // At most home::MaxOwnRows of each addon. Rows of two addons with the same
+    // title carry the addon's name in it.
     [[nodiscard]] QList<AddonHomeRow> rows() const;
     // Nothing when it is gone.
     [[nodiscard]] std::optional<AddonHomeRow> row(const QString& key) const;

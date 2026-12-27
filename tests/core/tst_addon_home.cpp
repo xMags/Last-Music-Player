@@ -142,6 +142,7 @@ private slots:
     void coversAreTheAddonsOwnOrSecure();
     void aSongsIdentityHoldsNoAddressAndLasts();
     void showsRowsInTheAddonsOrder();
+    void anAddonGetsAFewRowsOfItsOwn();
     void twinTitlesNameTheirAddon();
     void aDeadAddonHasNoRows();
     void aFailedRefreshKeepsTheRows();
@@ -299,6 +300,19 @@ void AddonHomeTest::aSongsIdentityHoldsNoAddressAndLasts()
     QCOMPARE(lmp::core::addon::addonSongIdentity(kept), std::optional(identity));
     kept.sourceUrl = QStringLiteral("https://elsewhere.example.test/x.addon.invalid/a");
     QVERIFY(!lmp::core::addon::isAddonSong(kept));
+}
+
+void AddonHomeTest::anAddonGetsAFewRowsOfItsOwn()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    QByteArrayList rows;
+    for (int number = 0; number < 3 * lmp::core::home::MaxOwnRows; ++number) {
+        const QByteArray id = QByteArray::number(number);
+        rows.append(rowJson("row-" + id, "Row " + id, songJson("song-" + id)));
+    }
+    QVERIFY(answerHome(rowsJson(rows.join(','))));
+    QCOMPARE(m_rows->rows().size(), lmp::core::home::MaxOwnRows);
+    QCOMPARE(m_rows->rows().first().title, QStringLiteral("Row 0"));
 }
 
 void AddonHomeTest::showsRowsInTheAddonsOrder()

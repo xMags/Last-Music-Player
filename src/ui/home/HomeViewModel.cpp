@@ -811,10 +811,10 @@ QList<HomeSectionListModel::Section> HomeViewModel::onlineSections()
     if (isWorldHome && m_world->isReading()) {
         return m_world->sections();
     }
-    // They come before the world's: they hold the user's own music.
-    QList<Section> sections = m_addonHome != nullptr ? m_addonHome->sections() : QList<Section>();
-    if (isWorldHome) {
-        sections.append(m_world->sections());
+    // The app's own sections lead, whatever addons have beyond them.
+    QList<Section> sections = isWorldHome ? m_world->sections() : QList<Section>();
+    if (m_addonHome != nullptr) {
+        sections.append(m_addonHome->sections());
     }
     sections = withPlacesKept(std::move(sections), m_onlineOrder);
     m_onlineOrder = keysOf(sections);

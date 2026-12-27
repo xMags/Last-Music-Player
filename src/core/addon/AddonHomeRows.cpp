@@ -84,9 +84,13 @@ QList<AddonHomeRow> AddonHomeRows::rows() const
     QHash<QString, QString> addressOfRow;
     const QString country = audience().country;
     for (const PlaybackAddon& addon : m_deps.addons.addons()) {
+        int ownRows = 0;
         for (const AddonRow& row : m_known.value({addon.id, country}).rows) {
             if (!row.category.isEmpty()) {
                 continue;
+            }
+            if (++ownRows > home::MaxOwnRows) {
+                break;
             }
             const QString key = KeyPrefix + addon.id + QLatin1Char(':') + row.id;
             rows.append({key, row.title, addon.name, shelfOf(row, key)});

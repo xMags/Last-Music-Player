@@ -1014,9 +1014,9 @@ void HomeViewModelTest::whatComesLateFollowsWhatIsThere()
     parts.lists.answer(lists);
     QCOMPARE(titles(), (QStringList{QStringLiteral("New releases"), QStringLiteral("New here")}));
 
-    // The next visit has them in their usual order.
+    // An addon's own rows come after the app's sections on every visit.
     home.open();
-    QCOMPARE(titles(), (QStringList{QStringLiteral("New here"), QStringLiteral("New releases")}));
+    QCOMPARE(titles(), (QStringList{QStringLiteral("New releases"), QStringLiteral("New here")}));
 }
 
 void HomeViewModelTest::lateMixesFollowTheOnesOnThePage()

@@ -290,7 +290,8 @@ fails it keeps the rows of the answer before, if there was one.
 
 `category` says what a row is. The app then shows it once, under its own title and in its usual
 place, even when several addons have it: the addon that is higher in the list fills it. A row
-without a category is the addon's own, and is shown under its `title`.
+without a category is the addon's own. It is shown under its `title`, after the app's own
+sections, and an addon gets at most 6 of them.
 
 | Category | Holds |
 | --- | --- |
