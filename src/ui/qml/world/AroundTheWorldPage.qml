@@ -60,6 +60,7 @@ Column {
                 required property int index
 
                 width: (page.inner - page.spacingBetween * (page.columns - 1)) / page.columns
+                showsArtists: App.world.countries.hasArtists
                 onClicked: App.world.openCountry(country.index)
             }
         }

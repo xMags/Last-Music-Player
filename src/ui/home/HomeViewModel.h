@@ -203,6 +203,9 @@ public:
     // Reads every section again (the library changed). What the page shows
     // already keeps its place; what is new follows it.
     Q_INVOKABLE void refresh();
+    // What the account's server has for the app's own sections; nothing while
+    // Home isn't the account's.
+    [[nodiscard]] std::optional<core::melometa::DailyLists> servedLists() const;
     // The download of the first lists started or ended.
     void followListsDownload();
     // The part of the day, from the clock (the page checks it now and then).
@@ -272,6 +275,11 @@ private:
     // hero and the history shelves follow it while Home is open.
     void followHistory();
     void readAccountSections();
+    // Rows of the account's server that stand on Home as they are.
+    [[nodiscard]] QList<HomeSectionListModel::Section> servedSections(const QList<core::catalog::Shelf>& shelves) const;
+    // The app's own sections follow the source of music: the server's lists,
+    // or none until the addons' are read.
+    void followWorldSource();
     [[nodiscard]] bool accountHome() const;
     [[nodiscard]] bool worldHome() const;
     [[nodiscard]] bool addonHome() const;
@@ -307,7 +315,7 @@ private:
     std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> m_download;
     // Account mode's catalogue; null without one.
     HomeCatalogFeed* m_feed = nullptr;
-    // Melometa's part of Home; null without its lists.
+    // The app's own sections of the world's music; null without its lists.
     WorldHome* m_world = nullptr;
     // The playback addons' part; null without their rows.
     core::addon::AddonHomeRows* m_addonRows = nullptr;

@@ -237,6 +237,7 @@ Column {
                 required property int index
 
                 width: countries.tileWidth
+                showsArtists: App.home.worldCountries.hasArtists
                 onClicked: App.home.openCountry(country.index)
             }
         }

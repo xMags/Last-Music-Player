@@ -19,6 +19,22 @@ namespace lmp::ui {
 using core::melometa::DailyLists;
 using core::melometa::HomeCountry;
 
+namespace {
+
+[[nodiscard]] QList<CountryCardModel::Card> cardsByName(const QList<DailyLists::Country>& countries)
+{
+    QList<CountryCardModel::Card> cards;
+    for (const DailyLists::Country& country : countries) {
+        cards.append(CountryCardModel::cardOf(country));
+    }
+    std::sort(cards.begin(), cards.end(), [](const CountryCardModel::Card& left, const CountryCardModel::Card& right) {
+        return left.name.localeAwareCompare(right.name) < 0;
+    });
+    return cards;
+}
+
+} // namespace
+
 WorldPagesViewModel::WorldPagesViewModel(const Parts& parts, QObject* parent)
     : QObject(parent)
     , m_lists(parts.lists)
@@ -27,6 +43,7 @@ WorldPagesViewModel::WorldPagesViewModel(const Parts& parts, QObject* parent)
     , m_trackMenu(parts.trackMenu)
     , m_navigator(parts.navigator)
     , m_fetchCountry(parts.fetchCountry)
+    , m_servedLists(parts.servedLists)
 {
     connect(&m_navigator, &Navigator::currentChanged, this, &WorldPagesViewModel::followNavigator);
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &WorldPagesViewModel::followPlayer);
@@ -56,6 +73,12 @@ void WorldPagesViewModel::followNavigator()
 
 void WorldPagesViewModel::readCountries()
 {
+    if (const std::optional<DailyLists> served = m_servedLists ? m_servedLists() : std::nullopt) {
+        // Without the whole world: a server has a playlist of each country only.
+        m_countries.setCards(cardsByName(served->countries));
+        finishLoading(m_countries.count() > 0 ? QString() : tr("The countries are not available right now."));
+        return;
+    }
     m_loading = m_countries.count() == 0;
     m_error.clear();
     emit changed();
@@ -72,18 +95,11 @@ void WorldPagesViewModel::readCountries()
 
 void WorldPagesViewModel::showCountries(const DailyLists& lists)
 {
-    QList<CountryCardModel::Card> cards;
-    for (const DailyLists::Country& country : lists.countries) {
-        cards.append(CountryCardModel::cardOf(country));
-    }
-    std::sort(cards.begin(), cards.end(), [](const CountryCardModel::Card& left, const CountryCardModel::Card& right) {
-        return left.name.localeAwareCompare(right.name) < 0;
-    });
-
     CountryCardModel::Card world{.code = HomeCountry::Worldwide, .name = tr("Worldwide"), .artists = {}};
     for (const core::catalog::CatalogItem& artist : lists.popularArtists.items.mid(0, 3)) {
         world.artists.append(artist.title);
     }
+    QList<CountryCardModel::Card> cards = cardsByName(lists.countries);
     cards.prepend(std::move(world));
     m_countries.setCards(std::move(cards));
 }
@@ -156,8 +172,8 @@ void WorldPagesViewModel::followPlayer()
 
 void WorldPagesViewModel::openCountry(int row)
 {
-    if (const QString code = m_countries.codeAt(row); !code.isEmpty()) {
-        m_navigator.push(catalog_routes::routeForCountry(code));
+    if (const std::optional<Route> route = m_countries.routeAt(row)) {
+        m_navigator.push(*route);
     }
 }
 

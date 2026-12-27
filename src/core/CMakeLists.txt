@@ -197,12 +197,15 @@ qt_add_library(lmp_core STATIC
     catalog/MusicGenres.cpp
     catalog/MusicGenres.h
     catalog/OnlineSearch.h
+    home/HomeCategories.h
     home/HomeLayout.cpp
     home/HomeLayout.h
     home/HomeModel.cpp
     home/HomeModel.h
     home/PlayedWhen.cpp
     home/PlayedWhen.h
+    home/ServedHome.cpp
+    home/ServedHome.h
     config/PrivateConfig.cpp
     config/PrivateConfig.h
     db/AccountOutboxRecords.h

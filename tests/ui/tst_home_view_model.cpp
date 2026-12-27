@@ -82,6 +82,8 @@ private slots:
     void nothingIsToComeForGood();
     void whatComesLateFollowsWhatIsThere();
     void lateMixesFollowTheOnesOnThePage();
+    void aServersHomeKeepsTheAppsDesign();
+    void aServerWithoutCategoriesKeepsItsHome();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& genre);
@@ -1035,6 +1037,205 @@ void HomeViewModelTest::lateMixesFollowTheOnesOnThePage()
 
     m_home->open();
     QCOMPARE(m_home->mixes()->idAt(0), discovery.id);
+}
+
+namespace {
+
+// Home while signed in to a server.
+struct AccountParts {
+    AccountParts(lmp::test::ModeServiceFixture& modes, PlayerFixture& player)
+        : world(player.settings)
+        , outbox(modes.library.database())
+        , sync({.transport = modes.session.client,
+                .session = modes.session.service,
+                .mode = modes.modes,
+                .accounts = modes.accounts,
+                .outbox = outbox,
+                .settings = modes.session.settings,
+                .gate = modes.session.gate,
+                .clock = clock,
+                .nowUtc = [] { return QStringLiteral("2026-11-25T10:00:00Z"); }})
+        , client(modes.session.client)
+        , catalog({client, modes.session.service, modes.accounts, modes.session.settings, clock, lmp::test::testTags()})
+    {
+    }
+
+    WorldParts world;
+    FakePlaybackClock clock;
+    lmp::core::db::AccountOutboxRepository outbox;
+    lmp::core::account::MusicSyncService sync;
+    lmp::core::catalog::CatalogClient client;
+    lmp::core::catalog::CatalogService catalog;
+};
+
+const QString kDiscovery = QStringLiteral("/v1/music/catalog/discovery");
+
+[[nodiscard]] QByteArray songItem(const QByteArray& id)
+{
+    return R"({"resourceType":"song","id":")" + id + R"(","catalogId":")" + id + R"(","title":"Song )" + id
+        + R"(","artistName":"A","sourceUrl":"https://music.example.test/)" + id + R"("})";
+}
+
+[[nodiscard]] QByteArray cardItem(const QByteArray& type, const QByteArray& id, const QByteArray& more = {})
+{
+    return R"({"resourceType":")" + type + R"(","catalogId":")" + id + R"(","title":"Card )" + id + '"' + more + "}";
+}
+
+[[nodiscard]] QByteArray servedShelf(const QByteArray& id, const QByteArray& category, const QByteArray& type,
+                                     const QByteArrayList& items)
+{
+    const QByteArray about = category.isEmpty() ? QByteArray() : R"("category":")" + category + R"(",)";
+    return R"({"id":")" + id + R"(",)" + about + R"("title":"SERVER )" + id + R"(","resourceType":")" + type
+        + R"(","seeAll":true,"items":[)" + items.join(',') + "]}";
+}
+
+[[nodiscard]] lmp::test::FakeHttpTransport::Outcome discoveryOf(const QByteArrayList& shelves)
+{
+    return lmp::test::FakeHttpTransport::ok(R"({"shelves":[)" + shelves.join(',') + "]}");
+}
+
+[[nodiscard]] QList<std::pair<QString, QString>> titlesAndKinds(HomeViewModel& home)
+{
+    using Model = lmp::ui::HomeSectionListModel;
+    QList<std::pair<QString, QString>> sections;
+    const Model* model = home.sections();
+    for (int row = 0; row < model->count(); ++row) {
+        const QModelIndex index = model->index(row);
+        sections.append({index.data(Model::TitleRole).toString(), index.data(Model::KindRole).toString()});
+    }
+    return sections;
+}
+
+} // namespace
+
+void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
+{
+    using lmp::test::FakeHttpTransport;
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Account));
+    AccountParts parts(*m_modes, *m_player);
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .catalog = &parts.catalog,
+                        .mode = &m_modes->modes,
+                        .sync = &parts.sync,
+                        .session = &m_modes->session.service,
+                        .dailyLists = &parts.world.lists,
+                        .homeCountry = &parts.world.country,
+                        .similarSongs = &parts.world.similar});
+
+    // The server's order and titles, and what an addon linked there makes of
+    // them, are not the app's.
+    QByteArrayList songs;
+    for (int number = 1; number <= 20; ++number) {
+        songs.append(songItem(QByteArray::number(number)));
+    }
+    QByteArrayList shelves{
+        servedShelf("albums", {}, "album", {cardItem("album", "own")}),
+        servedShelf("x-odd", "other", "song", {songItem("odd")}),
+        servedShelf("personal-similar", "for-you", "song", {songItem("similar")}),
+        servedShelf("x-radio", "stations", "song", {songItem("radio")}),
+        servedShelf("x-decades", "decades", "playlist", {cardItem("playlist", "d80")}),
+        servedShelf("x-moods", "moods", "playlist", {cardItem("playlist", "chill"), cardItem("playlist", "party")}),
+        servedShelf("x-lands", "countries", "playlist", {cardItem("playlist", "land-in", R"(,"countryCode":"IN")")}),
+        servedShelf("x-top", "top-songs", "song", songs),
+        servedShelf("x-new", "new-releases", "album", {cardItem("album", "fresh")}),
+    };
+    m_modes->session.transport.script(kDiscovery, discoveryOf(shelves));
+    home.open();
+    const QList<std::pair<QString, QString>> expected{
+        {QString(), QStringLiteral("welcome")},
+        {QStringLiteral("SERVER personal-similar"), QStringLiteral("catalog")},
+        {QStringLiteral("SERVER albums"), QStringLiteral("catalog")},
+        {QStringLiteral("New releases"), QStringLiteral("catalog")},
+        {QStringLiteral("Around the world"), QStringLiteral("countries")},
+        {QStringLiteral("Top songs"), QStringLiteral("songList")},
+        {QStringLiteral("Moods"), QStringLiteral("moods")},
+        {QStringLiteral("Decades"), QStringLiteral("decades")},
+        {QStringLiteral("Live radio"), QStringLiteral("catalog")},
+        {QStringLiteral("SERVER x-odd"), QStringLiteral("catalog")},
+    };
+    QTRY_COMPARE(titlesAndKinds(home), expected);
+    QCOMPARE(home.worldSongs()->count(), lmp::ui::WorldHome::TopSongLimit);
+    QCOMPARE(home.worldMoods()->count(), 2);
+    QVERIFY(!home.worldCountries()->hasArtists());
+
+    // Tiles open the server's playlists.
+    home.openMood(1);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::CatalogDetail);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("id")), QStringLiteral("party"));
+    home.openCountry(0);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("id")), QStringLiteral("land-in"));
+
+    // "See all" opens the whole list, under the app's title.
+    home.seeAll(lmp::core::melometa::DailyLists::TopSongs);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("catalog:x-top"));
+    QCOMPARE(m_navigator->current().param(QStringLiteral("title")), QStringLiteral("Top songs"));
+    home.seeAll(QStringLiteral("catalog:x-radio"));
+    QCOMPARE(m_navigator->current().param(QStringLiteral("title")), QStringLiteral("Live radio"));
+    home.seeAll(QStringLiteral("catalog:albums"));
+    QVERIFY(m_navigator->current().param(QStringLiteral("title")).isEmpty());
+
+    // The page of all countries has the server's too.
+    lmp::ui::WorldPagesViewModel world({.lists = parts.world.lists,
+                                        .actions = *m_actions,
+                                        .player = *m_controller,
+                                        .trackMenu = *m_menu,
+                                        .navigator = *m_navigator,
+                                        .servedLists = [&home] { return home.servedLists(); }});
+    home.seeAll(lmp::ui::WorldHome::Countries);
+    QCOMPARE(world.countries()->count(), 1);
+    QVERIFY(!world.loading());
+    world.openCountry(0);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("id")), QStringLiteral("land-in"));
+
+    // The addons' Home has nothing of it.
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
+    QCOMPARE(home.worldMoods()->count(), 0);
+    QCOMPARE(home.worldSongs()->count(), 0);
+    QVERIFY(!home.servedLists().has_value());
+}
+
+void HomeViewModelTest::aServerWithoutCategoriesKeepsItsHome()
+{
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Account));
+    AccountParts parts(*m_modes, *m_player);
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .catalog = &parts.catalog,
+                        .mode = &m_modes->modes,
+                        .sync = &parts.sync,
+                        .session = &m_modes->session.service,
+                        .dailyLists = &parts.world.lists,
+                        .homeCountry = &parts.world.country,
+                        .similarSongs = &parts.world.similar});
+    m_modes->session.transport.script(
+        kDiscovery, discoveryOf({servedShelf("new-releases", {}, "album", {cardItem("album", "one")}),
+                                 servedShelf("moods", {}, "playlist", {cardItem("playlist", "chill")}),
+                                 servedShelf("charts", {}, "song", {songItem("top")})}));
+    home.open();
+    const QList<std::pair<QString, QString>> expected{
+        {QString(), QStringLiteral("welcome")},
+        {QStringLiteral("SERVER new-releases"), QStringLiteral("catalog")},
+        {QStringLiteral("SERVER moods"), QStringLiteral("catalog")},
+        {QStringLiteral("SERVER charts"), QStringLiteral("catalog")},
+    };
+    QTRY_COMPARE(titlesAndKinds(home), expected);
 }
 
 QTEST_MAIN(HomeViewModelTest)

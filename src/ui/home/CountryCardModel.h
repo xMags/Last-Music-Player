@@ -2,6 +2,7 @@
 
 #include "core/melometa/DailyLists.h"
 #include "ui/models/KeyedListModel.h"
+#include "ui/navigation/Route.h"
 
 #include <QByteArray>
 #include <QHash>
@@ -10,6 +11,8 @@
 #include <QStringList>
 #include <QVariant>
 #include <QtQml/qqmlregistration.h>
+
+#include <optional>
 
 namespace lmp::ui {
 
@@ -22,13 +25,16 @@ class CountryCardModel : public KeyedListModel {
     QML_UNCREATABLE("Provided by the pages")
 
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
+    // Whether any country has artists to show.
+    Q_PROPERTY(bool hasArtists READ hasArtists NOTIFY countChanged FINAL)
 
 public:
     struct Card {
-        // What Route::Kind::Country opens.
         QString code;
         QString name;
         QStringList artists;
+        // As DailyLists::Country::playlistId.
+        QString playlistId = {};
 
         friend bool operator==(const Card&, const Card&) = default;
     };
@@ -51,8 +57,11 @@ public:
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
 
     [[nodiscard]] int count() const { return static_cast<int>(m_cards.size()); }
+    [[nodiscard]] bool hasArtists() const;
     // Empty for a row that is not there.
     [[nodiscard]] QString codeAt(int row) const;
+    // The page of the country in a row; nothing when there is no such row.
+    [[nodiscard]] std::optional<Route> routeAt(int row) const;
 
     void setCards(const QList<Card>& cards);
 

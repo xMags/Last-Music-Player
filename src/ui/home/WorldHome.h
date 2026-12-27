@@ -28,10 +28,11 @@ class HomeCountry;
 
 namespace lmp::ui {
 
-// The part of Home that the addons fill: songs like the listener's own, and
-// from their daily lists the new releases, popular artists and top songs of the
-// world or of one country, then the countries, albums, moods, genres and decades.
-// Empty until the lists are read, and while there are none.
+// The app's own sections of Home, whoever fills them: songs like the listener's
+// own, then the new releases, popular artists and top songs of the world or of
+// one country, the countries, albums, moods, genres and decades. The addons'
+// daily lists fill them, or those of the account's server. Empty until the
+// lists are read, and while there are none.
 //
 // GUI thread only.
 class WorldHome final : public QObject {
@@ -68,6 +69,10 @@ public:
     void load(const QStringList& favouriteArtists);
     // Reads the lists again, if they are shown.
     void refresh();
+    // The lists of the account's server, in place of the addons'.
+    void showServed(const core::melometa::DailyLists& lists);
+    // Forgets them, if they are shown: Home is the addons' again.
+    void forgetServed();
     // Forgets everything (another music source).
     void reset();
 
@@ -92,6 +97,8 @@ signals:
 
 private:
     void readLists();
+    // Nothing the addons were asked for is shown any more.
+    void stopReading();
     void show(const core::melometa::DailyLists& lists);
     void showSimilarSongs();
     // No list has anything; songs like the listener's own do not count.
@@ -108,6 +115,7 @@ private:
     bool m_isReading = false;
     // Between load() and reset(): Home is the addons'.
     bool m_active = false;
+    bool m_showsServed = false;
     // Named before the lists are here, for the places they will take.
     QString m_newReleasesTitle;
     QString m_popularArtistsTitle;

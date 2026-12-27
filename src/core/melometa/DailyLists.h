@@ -32,6 +32,9 @@ struct DailyLists {
         // Lowercase.
         QString code;
         QList<catalog::CatalogItem> artists;
+        // The playlist that stands for its page, when an account server has
+        // the country; the app's own page opens otherwise.
+        QString playlistId = {};
     };
 
     catalog::Shelf newReleases;

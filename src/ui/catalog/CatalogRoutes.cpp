@@ -44,9 +44,7 @@ std::optional<Route> routeForItem(const catalog::CatalogItem& item)
             return Route(Route::Kind::ExternalPlaylist,
                          {{QStringLiteral("id"), item.externalPlaylistId}, {QStringLiteral("title"), item.title}});
         }
-        return Route(Route::Kind::CatalogDetail, {{QStringLiteral("type"), QStringLiteral("playlist")},
-                                                  {QStringLiteral("id"), item.catalogId},
-                                                  {QStringLiteral("title"), item.title}});
+        return routeForPlaylist(item.catalogId, item.title);
     case catalog::ResourceType::Artist:
         if (item.artistTarget) {
             QMap<QString, QString> params = identityParams(item.artistTarget->identity);
@@ -61,6 +59,13 @@ std::optional<Route> routeForItem(const catalog::CatalogItem& item)
                                                   {QStringLiteral("title"), item.title}});
     }
     return std::nullopt;
+}
+
+Route routeForPlaylist(const QString& catalogId, const QString& title)
+{
+    return Route(Route::Kind::CatalogDetail, {{QStringLiteral("type"), QStringLiteral("playlist")},
+                                              {QStringLiteral("id"), catalogId},
+                                              {QStringLiteral("title"), title}});
 }
 
 Route routeForChart(const catalog::ChartRef& chart)

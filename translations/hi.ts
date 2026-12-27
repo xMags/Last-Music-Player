@@ -2789,6 +2789,14 @@
         <source>Because you like %1</source>
         <translation>क्योंकि आपको %1 पसंद है</translation>
     </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>लाइव रेडियो</translation>
+    </message>
 </context>
 <context>
     <name>MelometaCard</name>

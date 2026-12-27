@@ -101,6 +101,11 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
         m_singleSongs = new SingleSongLookup({.catalog = *parts.catalog}, this);
         // Gone elsewhere: a single still being looked up must not play or open now.
         connect(&m_navigator, &Navigator::currentChanged, m_singleSongs, &SingleSongLookup::forget);
+        connect(m_feed, &HomeCatalogFeed::shelvesChanged, this, [this]() {
+            if (accountHome()) {
+                followWorldSource();
+            }
+        });
         connect(m_feed, &HomeCatalogFeed::changed, this, [this]() {
             readSections();
             emit catalogChanged();
@@ -127,11 +132,7 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
             readSections();
             emit contentChanged();
         });
-        connect(m_mode, &core::mode::ModeService::changed, this, [this]() {
-            if (!worldHome()) {
-                m_world->reset();
-            }
-        });
+        connect(m_mode, &core::mode::ModeService::changed, this, &HomeViewModel::followWorldSource);
     }
     if (parts.addonRows != nullptr && m_mode != nullptr) {
         m_addonRows = parts.addonRows;
@@ -383,6 +384,25 @@ bool HomeViewModel::worldHome() const
     return m_world != nullptr && m_mode->capabilities().discoverMusic;
 }
 
+std::optional<core::melometa::DailyLists> HomeViewModel::servedLists() const
+{
+    return accountHome() ? std::optional(m_feed->served().lists) : std::nullopt;
+}
+
+void HomeViewModel::followWorldSource()
+{
+    if (m_world == nullptr) {
+        return;
+    }
+    if (worldHome()) {
+        m_world->forgetServed();
+    } else if (accountHome()) {
+        m_world->showServed(m_feed->served().lists);
+    } else {
+        m_world->reset();
+    }
+}
+
 bool HomeViewModel::addonHome() const
 {
     return m_mode != nullptr && m_mode->mode() == core::mode::SourceMode::Addons;
@@ -598,6 +618,21 @@ void HomeViewModel::leave()
     }
 }
 
+QList<HomeSectionListModel::Section> HomeViewModel::servedSections(const QList<core::catalog::Shelf>& shelves) const
+{
+    QList<HomeSectionListModel::Section> sections;
+    for (const core::catalog::Shelf& shelf : shelves) {
+        const QString key = HomeCatalogFeed::keyOf(shelf);
+        if (m_feed->shelf(key)->count() == 0) {
+            continue;
+        }
+        sections.append({.key = key, .title = m_feed->shelfTitle(key), .tier = {},
+                         .capability = QStringLiteral("catalogue"), .kind = QStringLiteral("catalog"),
+                         .link = m_feed->shelfHasSeeAll(key)});
+    }
+    return sections;
+}
+
 void HomeViewModel::readAccountSections()
 {
     using Section = HomeSectionListModel::Section;
@@ -629,9 +664,15 @@ void HomeViewModel::readAccountSections()
             label.clear();
             sections.append(std::move(section));
         };
+        const auto addAll = [&add](const QList<Section>& all) {
+            for (const Section& section : all) {
+                add(section);
+            }
+        };
         if (tier.key == QLatin1StringView("you") && newListener) {
             add({.key = QStringLiteral("welcome"), .title = {}, .tier = {}, .capability = local,
                  .kind = QStringLiteral("welcome")});
+            addAll(servedSections(m_feed->served().forYou));
             continue;
         }
         QStringList tierTops;
@@ -685,16 +726,19 @@ void HomeViewModel::readAccountSections()
                          .capability = catalogue, .kind = QStringLiteral("catalog"), .link = true});
                 }
             }
-            // Any other shelf the service sends follows the last Top shelf.
+            // What else the service sends follows the last Top shelf: its own
+            // shelves, then the app's sections, then what it passes on.
             if (!tierTops.isEmpty() && key == tierTops.last()) {
-                for (const QString& id : m_feed->discoveryShelfKeys()) {
-                    if (topShelfIds.values().contains(id) || m_feed->shelf(id)->count() == 0) {
-                        continue;
-                    }
-                    add({.key = id, .title = m_feed->shelfTitle(id), .tier = {}, .capability = catalogue,
-                         .kind = QStringLiteral("catalog"), .link = m_feed->shelfHasSeeAll(id)});
-                }
+                QList<Section> own = servedSections(m_feed->served().own);
+                own.removeIf([&topShelfIds](const Section& shelf) { return topShelfIds.values().contains(shelf.key); });
+                addAll(own);
+                addAll(m_world != nullptr ? m_world->sections() : QList<Section>());
+                addAll(servedSections(m_feed->served().broadcasts));
+                addAll(servedSections(m_feed->served().others));
             }
+        }
+        if (tier.key == QLatin1StringView("you")) {
+            addAll(servedSections(m_feed->served().forYou));
         }
     }
     m_sections.setSections(std::move(sections));
@@ -876,14 +920,20 @@ void HomeViewModel::openDecade(int row)
 
 void HomeViewModel::openTile(const CollectionCardModel::Card& tile)
 {
+    if (accountHome()) {
+        m_navigator.push(catalog_routes::routeForPlaylist(tile.key, tile.title));
+        return;
+    }
     m_navigator.push(catalog_routes::routeForShelf(tile.key, {.title = tile.title}));
 }
 
 void HomeViewModel::openCountry(int row)
 {
-    const QString code = m_world != nullptr ? m_world->countries()->codeAt(row) : QString();
-    if (!code.isEmpty()) {
-        m_navigator.push(catalog_routes::routeForCountry(code));
+    if (m_world == nullptr) {
+        return;
+    }
+    if (const std::optional<Route> route = m_world->countries()->routeAt(row)) {
+        m_navigator.push(*route);
     }
 }
 
@@ -927,7 +977,8 @@ void HomeViewModel::seeAll(const QString& shelf)
     } else if (shelf == WorldHome::Decades) {
         m_navigator.push(Route(Route::Kind::Decades));
     } else if (m_feed != nullptr || m_world != nullptr || m_addonHome != nullptr) {
-        m_navigator.push(catalog_routes::routeForShelf(shelf, lookOf(shelf)));
+        const QString servedKey = m_feed != nullptr ? m_feed->keyOfList(shelf) : QString();
+        m_navigator.push(catalog_routes::routeForShelf(servedKey.isEmpty() ? shelf : servedKey, lookOf(shelf)));
     }
 }
 
@@ -935,8 +986,9 @@ catalog_routes::ShelfLook HomeViewModel::lookOf(const QString& shelf)
 {
     CatalogCardModel* cards = catalogShelf(shelf);
     const core::catalog::CatalogItem* first = cards != nullptr ? cards->itemAt(0) : nullptr;
-    // The account's shelves go by other names on their pages.
-    return {.title = addonHome() ? m_sections.titleOf(shelf) : QString(),
+    // The account's own shelves go by other names on their pages.
+    const bool keepsTitle = addonHome() || (m_feed != nullptr && m_feed->isNamedByApp(shelf));
+    return {.title = keepsTitle ? m_sections.titleOf(shelf) : QString(),
             .type = first != nullptr ? first->type : core::catalog::ResourceType::Song};
 }
 

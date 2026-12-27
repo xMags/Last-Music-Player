@@ -685,6 +685,10 @@ lmp_add_test(tst_content_languages
     SOURCES core/tst_content_languages.cpp core/CatalogFixtures.h
     LIBS lmp_core)
 
+lmp_add_test(tst_served_home
+    SOURCES core/tst_served_home.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_home_model
     SOURCES core/tst_home_model.cpp core/CatalogFixtures.h
     LIBS lmp_core)

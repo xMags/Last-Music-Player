@@ -2809,6 +2809,14 @@
         <source>Because you like %1</source>
         <translation>لأنك تحب %1</translation>
     </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>البودكاست</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>الراديو المباشر</translation>
+    </message>
 </context>
 <context>
     <name>MelometaCard</name>

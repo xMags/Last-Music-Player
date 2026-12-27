@@ -15,6 +15,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 
 namespace lmp::core {
 class PlayerController;
@@ -36,7 +37,7 @@ class WorldPagesViewModel final : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.world")
 
-    // The whole world, then the countries by name.
+    // The countries by name, after the whole world where it has a page too.
     Q_PROPERTY(lmp::ui::CountryCardModel* countries READ countries CONSTANT FINAL)
     // The open country.
     Q_PROPERTY(QString countryName READ countryName NOTIFY changed FINAL)
@@ -62,6 +63,9 @@ public:
         // Brings a country's lists to this PC (ListsDownload::fetchCountry);
         // may be empty.
         std::function<QFuture<void>(const QString& code)> fetchCountry = {};
+        // What the account's server has in place of `lists`, while it is used
+        // (HomeViewModel::servedLists); may be empty.
+        std::function<std::optional<core::melometa::DailyLists>()> servedLists = {};
     };
 
     // Everything in `parts` outlives this.
@@ -116,6 +120,7 @@ private:
     TrackMenuController& m_trackMenu;
     Navigator& m_navigator;
     const std::function<QFuture<void>(const QString& code)> m_fetchCountry;
+    const std::function<std::optional<core::melometa::DailyLists>()> m_servedLists;
     // Answers for a page since left are dropped.
     std::uint64_t m_request = 0;
     QString m_code;

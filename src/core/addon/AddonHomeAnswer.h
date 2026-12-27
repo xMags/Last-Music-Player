@@ -2,10 +2,10 @@
 
 #include "core/addon/AddonItems.h"
 #include "core/catalog/CatalogModels.h"
+#include "core/home/HomeCategories.h"
 #include "core/model/Track.h"
 
 #include <QByteArray>
-#include <QLatin1StringView>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -16,18 +16,13 @@ namespace lmp::core::addon {
 
 // What a row is about. The app names these itself and shows each once,
 // however many addons have it.
-namespace categories {
-inline constexpr QLatin1StringView TopSongs{"top-songs"};
-inline constexpr QLatin1StringView NewReleases{"new-releases"};
-inline constexpr QLatin1StringView PopularArtists{"popular-artists"};
-inline constexpr QLatin1StringView PopularAlbums{"popular-albums"};
-inline constexpr QLatin1StringView Countries{"countries"};
-} // namespace categories
+namespace categories = home::categories;
 
 // One row of an addon's Home answer. It holds songs, cards or countries.
 struct AddonRow {
     QString id;
-    // One of `categories`, or empty for a row of the addon's own.
+    // One of the five `categories` a row can have, or empty for a row of the
+    // addon's own.
     QString category;
     QString title;
     // Whose list it is: two lowercase letters, or empty for the whole world.

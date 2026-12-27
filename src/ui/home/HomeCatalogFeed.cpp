@@ -63,6 +63,8 @@ void HomeCatalogFeed::reset()
         model->setCharts({});
     }
     m_titles.clear();
+    m_served = {};
+    emit shelvesChanged();
     emit changed();
 }
 
@@ -145,7 +147,7 @@ void HomeCatalogFeed::apply(catalog::Discovery discovery, bool cached)
     // The discovery's own shelves; the Top Songs one names the region.
     QSet<QString> current;
     for (const catalog::Shelf& shelf : discovery.shelves) {
-        const QString key = kCatalogPrefix + shelf.id;
+        const QString key = keyOf(shelf);
         current.insert(key);
         shelfModel(key)->setItems(shelf.items);
         m_titles.insert(key, shelf.id == QLatin1StringView("top-songs")
@@ -172,7 +174,12 @@ void HomeCatalogFeed::apply(catalog::Discovery discovery, bool cached)
     }
     charts(QStringLiteral("genreCharts"))->setCharts(explore);
     charts(QStringLiteral("cityCharts"))->setCharts(cities);
+    m_served = core::home::sortServedShelves(discovery.shelves);
+    for (const catalog::Shelf& shelf : m_served.broadcasts) {
+        m_titles.insert(keyOf(shelf), shelf.title);
+    }
     m_discovery = std::move(discovery);
+    emit shelvesChanged();
     emit changed();
     if (perf.enabled()) {
         int cards = 0;
@@ -187,15 +194,21 @@ void HomeCatalogFeed::apply(catalog::Discovery discovery, bool cached)
     }
 }
 
-QStringList HomeCatalogFeed::discoveryShelfKeys() const
+QString HomeCatalogFeed::keyOf(const catalog::Shelf& shelf)
 {
-    QStringList keys;
-    if (m_discovery) {
-        for (const catalog::Shelf& shelf : m_discovery->shelves) {
-            keys.append(kCatalogPrefix + shelf.id);
-        }
-    }
-    return keys;
+    return kCatalogPrefix + shelf.id;
+}
+
+QString HomeCatalogFeed::keyOfList(const QString& listId) const
+{
+    const QString shelfId = m_served.listIds.value(listId);
+    return shelfId.isEmpty() ? QString() : kCatalogPrefix + shelfId;
+}
+
+bool HomeCatalogFeed::isNamedByApp(const QString& key) const
+{
+    return m_served.listIds.contains(key)
+        || std::ranges::any_of(m_served.broadcasts, [&key](const catalog::Shelf& shelf) { return keyOf(shelf) == key; });
 }
 
 QString HomeCatalogFeed::shelfTitle(const QString& key) const

@@ -308,6 +308,9 @@ std::optional<CatalogItem> parseCatalogItem(const QJsonValue& value, const Sourc
     item.releaseDate = values::text(raw, "releaseDate");
     item.contentRating = values::text(raw, "contentRating");
     item.recordLabel = values::text(raw, "recordLabel");
+    if (type == ResourceType::Playlist) {
+        item.countryCode = normalizeRegionCode(values::text(raw, "countryCode")).value_or(QString());
+    }
     if (type == ResourceType::Album) {
         item.trackCount = values::nonNegativeInteger(raw.value(QLatin1StringView("trackCount")));
         const QString releaseType = foldCaseAscii(values::text(raw, "releaseType"));
@@ -336,6 +339,7 @@ std::optional<Shelf> parseShelf(const QJsonValue& value, const QString& region, 
     }
     shelf.id = values::text(raw, "id");
     shelf.title = values::text(raw, "title");
+    shelf.category = values::text(raw, "category");
     shelf.seeAll = raw.value(QLatin1StringView("seeAll")).toBool(false) && isValidShelfId(shelf.id);
     shelf.chart = parseChartRef(raw.value(QLatin1StringView("chart")), {.fallbackRegion = region});
     if (!shelf.chart) {

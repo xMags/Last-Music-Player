@@ -12,14 +12,19 @@ T.AbstractButton {
     required property string artists
     required property list<string> faces
 
+    // A page where no country has any leaves their place out of every card.
+    property bool showsArtists: true
+
     readonly property int faceSize: 40
     readonly property int faceOverlap: 12
 
-    implicitHeight: 2 * padding + faceSize + 12 + nameText.height + artistsText.height
+    readonly property int facesHeight: showsArtists ? faceSize + 12 : 0
+
+    implicitHeight: 2 * padding + facesHeight + nameText.height + (showsArtists ? artistsText.height : 0)
     padding: 16
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    Accessible.name: qsTr("%1, %2").arg(card.name).arg(card.artists)
+    Accessible.name: card.artists === "" ? card.name : qsTr("%1, %2").arg(card.name).arg(card.artists)
 
     HoverHandler {
         cursorShape: Qt.PointingHandCursor
@@ -73,7 +78,7 @@ T.AbstractButton {
         AppText {
             id: nameText
 
-            y: card.faceSize + 12
+            y: card.facesHeight
             width: parent.width
             text: card.name
             font: Theme.searchTopTitle
@@ -86,6 +91,7 @@ T.AbstractButton {
         AppText {
             id: artistsText
 
+            visible: card.showsArtists
             anchors.top: nameText.bottom
             width: parent.width
             text: card.artists

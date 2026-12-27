@@ -3,7 +3,6 @@
 #include <QHash>
 #include <QObject>
 #include <QString>
-#include <QStringList>
 #include <QTimer>
 
 #include <chrono>
@@ -11,6 +10,7 @@
 #include <optional>
 
 #include "core/catalog/CatalogModels.h"
+#include "core/home/ServedHome.h"
 #include "ui/catalog/CatalogCardModel.h"
 
 namespace lmp::core::catalog {
@@ -66,8 +66,16 @@ public:
     [[nodiscard]] bool showingCached() const { return m_discovery && m_cached; }
     [[nodiscard]] QString regionName() const;
 
-    // The keys of the discovery's own shelves, in its order.
-    [[nodiscard]] QStringList discoveryShelfKeys() const;
+    // The discovery's own shelves, sorted by what they are about.
+    [[nodiscard]] const core::home::ServedHome& served() const { return m_served; }
+    // The key of one of them.
+    [[nodiscard]] static QString keyOf(const core::catalog::Shelf& shelf);
+    // The key of the shelf that fills one of the app's lists
+    // (DailyLists::TopSongs and so on); empty when none does.
+    [[nodiscard]] QString keyOfList(const QString& listId) const;
+    // Whether the app names it, not the service: `key` is one of those lists,
+    // or of podcasts or live radio.
+    [[nodiscard]] bool isNamedByApp(const QString& key) const;
     [[nodiscard]] QString shelfTitle(const QString& key) const;
     // Whether the shelf opens in full on "See all": a chart behind it, or a
     // service shelf that pages its own list.
@@ -80,6 +88,8 @@ public:
 
 signals:
     void changed();
+    // Before changed(): the shelves are others, or gone.
+    void shelvesChanged();
 
 private:
     void apply(core::catalog::Discovery discovery, bool cached);
@@ -88,6 +98,7 @@ private:
 
     core::catalog::CatalogService& m_catalog;
     std::optional<core::catalog::Discovery> m_discovery;
+    core::home::ServedHome m_served;
     bool m_cached = false;
     bool m_loading = false;
     QString m_error;

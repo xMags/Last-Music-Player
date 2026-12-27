@@ -85,6 +85,7 @@ void WorldHome::readLists()
         }
         m_isReading = false;
         if (lists) {
+            m_country.show(lists.value().country, lists.value().countryCodes());
             show(lists.value());
         } else {
             emit changed();
@@ -103,13 +104,35 @@ bool WorldHome::isLoading() const
     return m_active && isEmpty() && (m_isReading || (m_listsToCome && m_listsToCome()));
 }
 
+void WorldHome::showServed(const DailyLists& lists)
+{
+    stopReading();
+    m_showsServed = true;
+    show(lists);
+}
+
+void WorldHome::forgetServed()
+{
+    if (m_showsServed) {
+        reset();
+    }
+}
+
 void WorldHome::reset()
+{
+    stopReading();
+    m_showsServed = false;
+    show(DailyLists::named());
+}
+
+void WorldHome::stopReading()
 {
     m_active = false;
     m_isReading = false;
     ++m_request;
     m_similarSongs.clear();
-    show(DailyLists::named());
+    // Whose lists a server sends is chosen there.
+    m_country.show({}, {});
 }
 
 void WorldHome::show(const DailyLists& lists)
@@ -132,7 +155,6 @@ void WorldHome::show(const DailyLists& lists)
     m_moods.setCards(tilesOf(lists.moods, QStringLiteral("mood")));
     m_genres.setCards(tilesOf(lists.genres, QStringLiteral("genre")));
     m_decades.setCards(tilesOf(lists.decades, QStringLiteral("decade")));
-    m_country.show(lists.country, lists.countryCodes());
     emit changed();
 }
 

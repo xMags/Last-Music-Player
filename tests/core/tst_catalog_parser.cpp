@@ -27,6 +27,7 @@ private slots:
     void releaseDatesAndListsReadLikeTheReference();
     void discoveryIsRead();
     void shelvesSayWhenTheyOpenInFull();
+    void shelvesSayWhatTheyAreAbout();
     void songsCarryTheirTrack();
     void sourceLabelsAreNeverBylines();
     void discoveryForAnotherRegionFails();
@@ -89,6 +90,24 @@ void CatalogParserTest::discoveryIsRead()
     QVERIFY(discovery.cityChartGroups->international.partial);
     QVERIFY(discovery.moodShelf.has_value());
     QCOMPARE(discovery.moodShelf->items.size(), 2);
+}
+
+void CatalogParserTest::shelvesSayWhatTheyAreAbout()
+{
+    const QByteArray payload = json(
+        "{'region':'in','shelves':["
+        "{'id':'lands','category':'countries','title':'Lands','resourceType':'playlist','items':["
+        "{'resourceType':'playlist','catalogId':'a','title':'India','countryCode':'IN'},"
+        "{'resourceType':'playlist','catalogId':'b','title':'Elsewhere','countryCode':'everywhere'}]},"
+        "{'id':'plain','title':'Plain','resourceType':'playlist','items':["
+        "{'resourceType':'playlist','catalogId':'c','title':'C'}]}]}");
+    const catalog::Discovery discovery =
+        catalog::parseDiscovery(payload, QStringLiteral("in"), {}, testTags()).value();
+    const catalog::Shelf& lands = discovery.shelves.at(0);
+    QCOMPARE(lands.category, QStringLiteral("countries"));
+    QCOMPARE(lands.items.at(0).countryCode, QStringLiteral("in"));
+    QVERIFY(lands.items.at(1).countryCode.isEmpty());
+    QVERIFY(discovery.shelves.at(1).category.isEmpty());
 }
 
 void CatalogParserTest::songsCarryTheirTrack()

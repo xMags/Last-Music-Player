@@ -149,6 +149,8 @@ struct CatalogItem {
     std::optional<account::LibraryArtistIdentity> collectionTarget;
     // Set on playlist cards that open an external playlist.
     QString externalPlaylistId;
+    // Set on playlist cards that hold a country's music: two lower-case letters.
+    QString countryCode;
     // Songs on an album, when the catalogue says; 0 otherwise.
     int trackCount = 0;
     ReleaseKind releaseKind = ReleaseKind::None;
@@ -158,6 +160,9 @@ struct CatalogItem {
 struct Shelf {
     QString id;
     QString title;
+    // What a discovery shelf is about (home::categories), when the service
+    // says so.
+    QString category;
     ResourceType type = ResourceType::Unknown;
     QList<CatalogItem> items;
     // The full chart behind the shelf ("See all").

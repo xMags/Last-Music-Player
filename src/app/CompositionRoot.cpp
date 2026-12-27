@@ -753,7 +753,8 @@ CompositionRoot::CompositionRoot()
                     .player = m_player,
                     .trackMenu = m_trackMenu,
                     .navigator = m_navigator,
-                    .fetchCountry = [this](const QString& code) { return m_listsDownload.fetchCountry(code); }})
+                    .fetchCountry = [this](const QString& code) { return m_listsDownload.fetchCountry(code); },
+                    .servedLists = [this]() { return m_home.servedLists(); }})
     , m_podcasts({.broadcasts = m_addonBroadcasts,
                   .reader = m_reader,
                   .actions = m_trackActions,

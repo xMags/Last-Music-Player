@@ -552,11 +552,12 @@ void CatalogPageViewModel::load(const Route& route, bool force)
         }
         m_loading = false;
         // CATALOG_SHELF_PAGES: New Songs and New Albums by name, the rest
-        // under the shelf's own title; Moods is playlists, the other built-in
+        // under the title Home gave them, else the shelf's own; Moods is playlists, the other built-in
         // shelves sit under New and trending, and the service's own shelves
         // under what they hold.
         m_title = m_shelfKey == QLatin1StringView("newSongs")    ? tr("New Songs")
             : m_shelfKey == QLatin1StringView("newAlbums")        ? tr("New Albums")
+            : !m_title.isEmpty()                                  ? m_title
                                                                    : shelf->title;
         if (m_shelfKey == QLatin1StringView("moods")) {
             m_eyebrow = tr("COLLECTIONS");

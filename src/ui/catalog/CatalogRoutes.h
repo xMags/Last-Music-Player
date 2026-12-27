@@ -27,6 +27,8 @@ namespace lmp::ui::catalog_routes {
 
 // The page a card opens; nothing for a song (it plays).
 [[nodiscard]] std::optional<Route> routeForItem(const core::catalog::CatalogItem& item);
+// A playlist of the catalogue's, by its id there.
+[[nodiscard]] Route routeForPlaylist(const QString& catalogId, const QString& title);
 [[nodiscard]] Route routeForChart(const core::catalog::ChartRef& chart);
 [[nodiscard]] std::optional<core::catalog::ChartRef> chartFromRoute(const Route& route);
 [[nodiscard]] Route routeForAlbumIdentity(const core::account::LibraryArtistIdentity& identity, const QString& artist);

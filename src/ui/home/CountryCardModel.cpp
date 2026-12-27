@@ -1,6 +1,9 @@
 #include "ui/home/CountryCardModel.h"
 
 #include "core/catalog/ContentLanguages.h"
+#include "ui/catalog/CatalogRoutes.h"
+
+#include <algorithm>
 
 namespace lmp::ui {
 
@@ -11,7 +14,10 @@ CountryCardModel::CountryCardModel(QObject* parent)
 
 CountryCardModel::Card CountryCardModel::cardOf(const core::melometa::DailyLists::Country& country)
 {
-    Card card{.code = country.code, .name = core::catalog::regionDisplayName(country.code), .artists = {}};
+    Card card{.code = country.code,
+              .name = core::catalog::regionDisplayName(country.code),
+              .artists = {},
+              .playlistId = country.playlistId};
     for (const core::catalog::CatalogItem& artist : country.artists) {
         card.artists.append(artist.title);
     }
@@ -55,6 +61,21 @@ QHash<int, QByteArray> CountryCardModel::roleNames() const
 QString CountryCardModel::codeAt(int row) const
 {
     return row >= 0 && row < count() ? m_cards.at(row).code : QString();
+}
+
+bool CountryCardModel::hasArtists() const
+{
+    return std::ranges::any_of(m_cards, [](const Card& card) { return !card.artists.isEmpty(); });
+}
+
+std::optional<Route> CountryCardModel::routeAt(int row) const
+{
+    if (row < 0 || row >= count()) {
+        return std::nullopt;
+    }
+    const Card& card = m_cards.at(row);
+    return card.playlistId.isEmpty() ? catalog_routes::routeForCountry(card.code)
+                                     : catalog_routes::routeForPlaylist(card.playlistId, card.name);
 }
 
 void CountryCardModel::setCards(const QList<Card>& cards)

@@ -2789,6 +2789,14 @@
         <source>Because you like %1</source>
         <translation>Porque te gusta %1</translation>
     </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>Pódcasts</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>Radio en directo</translation>
+    </message>
 </context>
 <context>
     <name>MelometaCard</name>
