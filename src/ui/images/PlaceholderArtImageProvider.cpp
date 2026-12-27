@@ -22,6 +22,10 @@ constexpr QLatin1StringView kCoverFolder{"covers/"};
 constexpr QLatin1StringView kArtistFolder{"artists/"};
 constexpr QLatin1StringView kGenreFolder{"genres/"};
 constexpr QLatin1StringView kObjectFolder{"objects/"};
+constexpr QLatin1StringView kRaisedObjectFolder{"raised-objects/"};
+constexpr QLatin1StringView kCityFolder{"cities/"};
+constexpr QLatin1StringView kRegionPicture{"near-you"};
+constexpr QLatin1StringView kAnyCityPicture{"any-city"};
 constexpr QLatin1StringView kRadioFolder{"radio/"};
 
 // How much of its square a radio fills, and where the light behind it is.
@@ -34,6 +38,8 @@ constexpr QPointF kObjectGlow{0.5, 0.46};
 constexpr double kObjectGlowHalfway = 0.5;
 constexpr double kObjectGlowEnd = 0.85;
 constexpr float kMiddleShareHalfway = 0.41F;
+// How far up an object goes for a name under it, in shares of its own height.
+constexpr double kObjectRaise = 0.09;
 
 // The part of `id` after `folder`, only when it is one of `names`: nothing else is read.
 [[nodiscard]] std::optional<QString> nameIn(QLatin1StringView folder, const QString& id, const QStringList& names)
@@ -69,12 +75,13 @@ constexpr float kMiddleShareHalfway = 0.41F;
     return QRadialGradient(glow, std::hypot(glow.x(), size.height() - glow.y()));
 }
 
-[[nodiscard]] QImage drawnOn(const QRadialGradient& light, const QImage& picture, const QSize& size)
+[[nodiscard]] QImage drawnOn(const QRadialGradient& light, const QImage& picture, const QSize& size, double raise = 0)
 {
     QImage image(size, QImage::Format_ARGB32_Premultiplied);
     QPainter painter(&image);
     painter.fillRect(image.rect(), light);
-    painter.drawImage((size.width() - picture.width()) / 2, (size.height() - picture.height()) / 2, picture);
+    const int top = (size.height() - picture.height()) / 2 - qRound(picture.height() * raise);
+    painter.drawImage((size.width() - picture.width()) / 2, top, picture);
     return image;
 }
 
@@ -94,14 +101,14 @@ constexpr float kMiddleShareHalfway = 0.41F;
                             channel(colour.blueF(), other.blueF()));
 }
 
-[[nodiscard]] QImage drawnObject(const QString& object, const QSize& size)
+[[nodiscard]] QImage drawnObject(const QString& object, const QSize& size, double raise = 0)
 {
     const ArtworkList::ObjectColours colours = ArtworkList::shared().coloursOf(object);
     QRadialGradient light = glowIn(size, kObjectGlow);
     light.setColorAt(0, colours.middle);
     light.setColorAt(kObjectGlowHalfway, mixed(colours.middle, colours.edge, kMiddleShareHalfway));
     light.setColorAt(kObjectGlowEnd, colours.edge);
-    return drawnOn(light, readPicture(kObjectFolder + object, size * kObjectShare), size);
+    return drawnOn(light, readPicture(kObjectFolder + object, size * kObjectShare), size, raise);
 }
 
 [[nodiscard]] QImage drawnSvg(const QByteArray& svg, const QSize& size)
@@ -147,7 +154,11 @@ QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
     if (const std::optional<QString> object = nameIn(kObjectFolder, id, list.objects())) {
         return drawnObject(*object, size);
     }
-    if (nameIn(kArtistFolder, id, list.artists()) || nameIn(kGenreFolder, id, list.genreCovers())) {
+    if (const std::optional<QString> object = nameIn(kRaisedObjectFolder, id, list.objects())) {
+        return drawnObject(*object, size, kObjectRaise);
+    }
+    if (nameIn(kArtistFolder, id, list.artists()) || nameIn(kGenreFolder, id, list.genreCovers())
+        || nameIn(kCityFolder, id, list.cities())) {
         return readPicture(id, size);
     }
     return drawnSvg(svgFor(id), size);
@@ -174,6 +185,20 @@ QString PlaceholderArtImageProvider::genreSource(const QString& genre)
     const ArtworkList::GenreArt& art = ArtworkList::shared().genreFor(genre);
     return art.cover.isEmpty() ? QStringLiteral("image://%1/%2%3").arg(ProviderId, kObjectFolder, art.object)
                                : QStringLiteral("image://%1/%2%3").arg(ProviderId, kGenreFolder, art.cover);
+}
+
+QString PlaceholderArtImageProvider::chartSource(const core::catalog::ChartDescriptor& chart, ChartPlace place)
+{
+    const ArtworkList& list = ArtworkList::shared();
+    if (chart.ref.kind == core::catalog::ChartKind::Genre) {
+        const QLatin1StringView folder = place == ChartPlace::Card ? kRaisedObjectFolder : kObjectFolder;
+        return QStringLiteral("image://%1/%2%3").arg(ProviderId, folder, list.genreFor(chart.name).object);
+    }
+
+    // Any other chart is the whole region's.
+    const bool isCity = chart.ref.kind == core::catalog::ChartKind::City;
+    const QString city = isCity ? list.cityFor(chart.name) : QString(kRegionPicture);
+    return QStringLiteral("image://%1/%2%3").arg(ProviderId, kCityFolder, city.isEmpty() ? QString(kAnyCityPicture) : city);
 }
 
 QByteArray PlaceholderArtImageProvider::svgFor(const QString& id)

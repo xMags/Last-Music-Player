@@ -346,10 +346,7 @@ Column {
                     required artSource
                     required artworkUrl
                     required name
-                    required family
                     required kindLabel
-                    required kindColor
-                    required cardSubtitle
 
                     onClicked: App.home.openChart(section.key, chartCard.index)
                 }

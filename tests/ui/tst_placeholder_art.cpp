@@ -11,8 +11,10 @@
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/theme/ThemePalette.h"
 
+using lmp::core::catalog::ChartKind;
 using lmp::ui::ArtworkList;
 using lmp::ui::PlaceholderArtImageProvider;
+using ChartPlace = PlaceholderArtImageProvider::ChartPlace;
 
 namespace {
 
@@ -75,6 +77,10 @@ private slots:
         }
         for (const QString& name : ArtworkList::shared().objects()) {
             ids.append(QStringLiteral("objects/") + name);
+            ids.append(QStringLiteral("raised-objects/") + name);
+        }
+        for (const QString& name : ArtworkList::shared().cities()) {
+            ids.append(QStringLiteral("cities/") + name);
         }
 
         QList<QImage> seen;
@@ -93,6 +99,7 @@ private slots:
         QCOMPARE(sorted(list.covers()), packedIn(QStringLiteral("covers"), QStringLiteral(".svg")));
         QCOMPARE(sorted(list.artists()), packedIn(QStringLiteral("artists"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.genreCovers()), packedIn(QStringLiteral("genres"), QStringLiteral(".webp")));
+        QCOMPARE(sorted(list.cities()), packedIn(QStringLiteral("cities"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.objects()), packedIn(QStringLiteral("objects"), QStringLiteral(".webp")));
         QCOMPARE(static_cast<std::size_t>(list.covers().size()) % lmp::ui::kArtworkGradientCount, std::size_t{0});
     }
@@ -101,8 +108,10 @@ private slots:
     void nothingElseIsPacked()
     {
         QCOMPARE(sorted(QDir(QStringLiteral(":/placeholderart")).entryList()),
-                 QStringList({QStringLiteral("artists"), QStringLiteral("artwork.json"), QStringLiteral("covers"),
-                              QStringLiteral("genres"), QStringLiteral("objects"), QStringLiteral("radios")}));
+                 QStringList({QStringLiteral("artists"), QStringLiteral("artwork.json"), QStringLiteral("cities"),
+                              QStringLiteral("covers"), QStringLiteral("genres"), QStringLiteral("objects"),
+                              QStringLiteral("radios")}));
+        QVERIFY(!QDir(QStringLiteral(":/chartart")).exists());
     }
 
     void theSameIdAlwaysGetsTheSameDrawing()
@@ -113,12 +122,16 @@ private slots:
                  QStringLiteral("image://placeholder/covers/bridge"));
         QCOMPARE(PlaceholderArtImageProvider::sourceFor(QStringLiteral("a"), true),
                  QStringLiteral("image://placeholder/artists/royal-crown"));
+        // The other clients' pick.
+        QCOMPARE(ArtworkList::shared().coverFor(QStringLiteral("abc")), QStringLiteral("butterfly"));
     }
 
     // The other clients pick the same portraits, so these must never change.
     void anArtistLooksTheSameInEveryCatalogue()
     {
         const ArtworkList& list = ArtworkList::shared();
+        QCOMPARE(list.artistFor(QStringLiteral("Arijit Singh")), QStringLiteral("royal-crown"));
+        QCOMPARE(list.artistFor(QStringLiteral("Nocturne Band")), QStringLiteral("big-headphones"));
         QCOMPARE(list.artistFor(QStringLiteral("A.R. Rahman")), QStringLiteral("afro-hair"));
         QCOMPARE(list.artistFor(QStringLiteral("अरिजीत सिंह")), QStringLiteral("silk-saree"));
         for (const QString& name : {QStringLiteral("Simon & Garfunkel"), QStringLiteral("simon and garfunkel"),
@@ -136,10 +149,12 @@ private slots:
         QTest::addColumn<QString>("picture");
 
         QTest::newRow("its own cover") << QStringLiteral("Hip-Hop/Rap") << QStringLiteral("genres/hip-hop");
+        QTest::newRow("a known one of two") << QStringLiteral("Lo-Fi & Chill") << QStringLiteral("genres/lo-fi");
         QTest::newRow("the first of two") << QStringLiteral("Dance & Pop") << QStringLiteral("genres/dance");
         QTest::newRow("a sign as a word") << QStringLiteral("R&B") << QStringLiteral("genres/r-and-b");
         QTest::newRow("an accent") << QStringLiteral("Reggaetón") << QStringLiteral("genres/latin");
         QTest::newRow("only an object") << QStringLiteral("Tamil") << QStringLiteral("objects/tamil");
+        QTest::newRow("only an object, too") << QStringLiteral("Punjabi") << QStringLiteral("objects/punjabi");
         QTest::newRow("before a wider one") << QStringLiteral("Indian Pop") << QStringLiteral("objects/indian-pop");
         QTest::newRow("part of a word") << QStringLiteral("Trapeze") << QStringLiteral("genres/unknown-genre");
         QTest::newRow("nothing") << QString() << QStringLiteral("genres/unknown-genre");
@@ -152,11 +167,51 @@ private slots:
         QCOMPARE(PlaceholderArtImageProvider::genreSource(genre), QStringLiteral("image://placeholder/") + picture);
     }
 
+    void aChartWithoutAPictureGetsOne_data()
+    {
+        QTest::addColumn<ChartKind>("kind");
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QString>("onItsCard");
+        QTest::addColumn<QString>("onItsPage");
+
+        const auto city = [](const char* name, const QString& picture) {
+            const QString source = QStringLiteral("cities/") + picture;
+            QTest::newRow(name) << ChartKind::City << QString::fromUtf8(name) << source << source;
+        };
+        city("Mumbai", QStringLiteral("mumbai"));
+        city("Bombay", QStringLiteral("mumbai"));
+        city("NEW YORK CITY", QStringLiteral("new-york"));
+        city("São Paulo", QStringLiteral("sao-paulo"));
+        city("Pune", QStringLiteral("any-city"));
+        QTest::newRow("the region") << ChartKind::Global << QStringLiteral("India") << QStringLiteral("cities/near-you")
+                                    << QStringLiteral("cities/near-you");
+        QTest::newRow("a genre") << ChartKind::Genre << QStringLiteral("Hip-Hop/Rap")
+                                 << QStringLiteral("raised-objects/hip-hop") << QStringLiteral("objects/hip-hop");
+        QTest::newRow("an unknown genre") << ChartKind::Genre << QStringLiteral("Fjordcore")
+                                          << QStringLiteral("raised-objects/any-name") << QStringLiteral("objects/any-name");
+    }
+
+    void aChartWithoutAPictureGetsOne()
+    {
+        QFETCH(const ChartKind, kind);
+        QFETCH(const QString, name);
+        QFETCH(const QString, onItsCard);
+        QFETCH(const QString, onItsPage);
+
+        lmp::core::catalog::ChartDescriptor chart;
+        chart.ref.kind = kind;
+        chart.name = name;
+        const QString provider = QStringLiteral("image://placeholder/");
+        QCOMPARE(PlaceholderArtImageProvider::chartSource(chart, ChartPlace::Card), provider + onItsCard);
+        QCOMPARE(PlaceholderArtImageProvider::chartSource(chart, ChartPlace::Page), provider + onItsPage);
+    }
+
     void unknownPicturesGiveNothing()
     {
         for (const char* id : {"covers/no-such", "covers/../artwork", "covers/", "covers/cat/1", "cat", "no-such/1",
                                "artists/no-such", "artists/../covers/cat", "artists/", "royal-crown",
-                               "genres/no-such", "genres/", "objects/no-such", "objects/", ""}) {
+                               "genres/no-such", "genres/", "objects/no-such", "objects/",
+                               "raised-objects/no-such", "cities/no-such", "cities/", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }
     }

@@ -628,10 +628,6 @@
         <source>Collections</source>
         <translation>Coleções</translation>
     </message>
-    <message>
-        <source>City chart</source>
-        <translation>Parada da cidade</translation>
-    </message>
 </context>
 <context>
     <name>CatalogArtistHero</name>

@@ -69,10 +69,29 @@ ArtworkList::ArtworkList()
     }
     m_genreCovers.append(m_unknownGenre.cover);
 
+    readCities(list.value(QLatin1StringView("cities")).toObject());
+
     const QJsonObject objects = list.value(QLatin1StringView("tiles")).toObject();
     for (auto object = objects.constBegin(); object != objects.constEnd(); ++object) {
         const QJsonArray colours = object.value().toArray();
         m_objects.insert(object.key(), {.edge = QColor(colours.at(0).toString()), .middle = QColor(colours.at(1).toString())});
+    }
+}
+
+// Lower case without accents, "&" as "and" and every other sign as a space.
+QString ArtworkList::normalised(QStringView name)
+{
+    return core::catalog::normalizeGenreName(name);
+}
+
+void ArtworkList::readCities(const QJsonObject& cities)
+{
+    for (auto city = cities.constBegin(); city != cities.constEnd(); ++city) {
+        m_cityNames.append(city.key());
+        m_cities.insert(normalised(city.key()), city.key());
+        for (const QString& otherName : namesIn(city.value())) {
+            m_cities.insert(normalised(otherName), city.key());
+        }
     }
 }
 
@@ -92,13 +111,13 @@ QString ArtworkList::artistFor(const QString& nameOrArtworkId) const
         : QStringView(nameOrArtworkId);
     const int count = static_cast<int>(m_artists.size());
     return m_artists.value(
-        core::ArtworkPlaceholder::drawingIndexForId(core::catalog::normalizeGenreName(name), kGradientCount, count));
+        core::ArtworkPlaceholder::drawingIndexForId(normalised(name), kGradientCount, count));
 }
 
 const ArtworkList::GenreArt& ArtworkList::genreFor(const QString& name) const
 {
     // Whole words only: "trap" is not in "trapeze".
-    const QString words = QLatin1Char(' ') + core::catalog::normalizeGenreName(name) + QLatin1Char(' ');
+    const QString words = QLatin1Char(' ') + normalised(name) + QLatin1Char(' ');
     const auto isNamed = [&words](const QString& word) {
         return words.contains(QLatin1Char(' ') + word + QLatin1Char(' '));
     };

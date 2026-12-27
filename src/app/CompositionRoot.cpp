@@ -10,7 +10,6 @@
 #include "core/presence/PresenceProtocol.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/icons/IconImageProvider.h"
-#include "ui/images/ChartArtImageProvider.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 
 #include <QCoreApplication>
@@ -1778,7 +1777,6 @@ void CompositionRoot::attachEngine(QQmlEngine& engine)
             QString(provider) + QStringLiteral("-wash"),
             std::make_unique<ui::ArtworkImageProvider>(m_artwork, ui::CoverOutput::Wash).release());
     }
-    engine.addImageProvider(QStringLiteral("chartart"), std::make_unique<ui::ChartArtImageProvider>().release());
     engine.addImageProvider(QString(ui::PlaceholderArtImageProvider::ProviderId),
                             std::make_unique<ui::PlaceholderArtImageProvider>().release());
     // Icons as shared pictures (SkeletonGlyph.qml).

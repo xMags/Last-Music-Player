@@ -2,31 +2,28 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A chart card (catalog-chart-card.ts; views.css .home-chart-card): the drawn
-// cover in the chart's palette, the catalogue's own picture over it when the
-// chart has one, and the label band (hidden under a picture): a small line
-// ("Top songs" with rising bars on drawn covers, a "City chart" pill on city
-// cards), the name, and on city cards the chart's subtitle. It answers the
-// pointer as every card does (CardFrame).
+// A chart's card: the catalogue's own picture, which carries the chart's name, or
+// one of ours with the name written over its foot. It answers the pointer as
+// every card does (CardFrame).
 T.AbstractButton {
     id: card
 
+    // Ours, for a chart without a picture.
     property url artSource
     property url artworkUrl
     property string name: ""
-    // "city", "genre" or "global".
-    property string family: "genre"
     property string kindLabel: ""
-    property color kindColor: "white"
-    property string cardSubtitle: ""
 
-    readonly property bool drawn: family !== "city"
+    // The address of a picture that could not load.
+    property string failedArtwork
+    readonly property bool showsOurs: card.artworkUrl.toString() === ""
+                                      || card.artworkUrl.toString() === card.failedArtwork
 
     implicitWidth: 184
     implicitHeight: 184
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    Accessible.name: card.name
+    Accessible.name: card.kindLabel === "" ? card.name : card.name + ", " + card.kindLabel
 
     HoverHandler {
         id: pointer
@@ -42,22 +39,28 @@ T.AbstractButton {
             radius: Theme.radius2xl
 
             ArtTile {
-                id: drawnCover
-
                 anchors.fill: parent
-                source: card.artSource
+                source: card.showsOurs ? card.artSource : card.artworkUrl
                 artworkId: "chart:" + card.name
                 radius: Theme.radius2xl
+                onPictureMissingChanged: {
+                    if (pictureMissing && !card.showsOurs)
+                        card.failedArtwork = card.artworkUrl.toString()
+                }
             }
 
-            ArtTile {
-                id: picture
-
+            // Darkens the foot of the picture, so the name reads over any of them.
+            Rectangle {
                 anchors.fill: parent
-                visible: card.artworkUrl.toString() !== ""
-                source: card.artworkUrl
-                artworkId: "chart:" + card.name
-                radius: Theme.radius2xl
+                anchors.topMargin: parent.height * 0.45
+                visible: card.showsOurs
+                bottomLeftRadius: Theme.radius2xl
+                bottomRightRadius: Theme.radius2xl
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(6 / 255, 10 / 255, 22 / 255, 0) }
+                    GradientStop { position: 0.45; color: Qt.rgba(6 / 255, 10 / 255, 22 / 255, 0.5) }
+                    GradientStop { position: 1; color: Qt.rgba(6 / 255, 10 / 255, 22 / 255, 0.78) }
+                }
             }
         }
 
@@ -74,106 +77,34 @@ T.AbstractButton {
             anchors.leftMargin: 14
             anchors.rightMargin: 14
             anchors.bottomMargin: 13
-            spacing: card.drawn ? 5 : 3
-            visible: !picture.loaded
+            spacing: 2
+            visible: card.showsOurs
 
-            // Drawn covers: rising bars and the label in the accent's light.
-            Row {
-                anchors.left: parent.left
-                visible: card.drawn
-                spacing: 6
-
-                Item {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 11
-                    height: 9
-
-                    Repeater {
-                        // Each bar's height and colour; the colour travels in
-                        // the model so the delegate needs nothing outside it.
-                        model: [4, 6, 9].map(height => ({ height: height, color: card.kindColor }))
-
-                        Rectangle {
-                            id: bar
-
-                            required property int index
-                            required property var modelData
-
-                            x: bar.index * 4
-                            y: 9 - bar.modelData.height
-                            width: 3
-                            height: bar.modelData.height
-                            color: bar.modelData.color
-                        }
-                    }
-                }
-
-                AppText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: card.kindLabel.toUpperCase()
-                    font.pixelSize: 9
-                    font.weight: Font.Bold
-                    font.letterSpacing: Theme.letterSpacing(9 * 0.16)
-                    color: card.kindColor
-                }
-            }
-
-            // City cards: a small pill.
-            Rectangle {
-                anchors.left: parent.left
-                visible: !card.drawn
-                width: pillText.implicitWidth + 14
-                height: pillText.implicitHeight + 6
-                radius: height / 2
-                color: Qt.rgba(5 / 255, 13 / 255, 30 / 255, 0.26)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.2)
-
-                // .home-chart-kind: backdrop-filter: blur(5px) (views.css 857-859).
-                BackdropBlur {
-                    z: -1
-                    source: picture.visible ? picture : drawnCover
-                    blurPx: 5
-                    cornerRadius: parent.radius
-                }
-
-                AppText {
-                    id: pillText
-
-                    anchors.centerIn: parent
-                    text: card.kindLabel.toUpperCase()
-                    font.pixelSize: 8
-                    font.weight: Font.ExtraBold
-                    font.letterSpacing: Theme.letterSpacing(8 * 0.12)
-                    color: Qt.rgba(1, 1, 1, 0.9)
-                }
+            AppText {
+                width: parent.width
+                visible: card.kindLabel !== ""
+                text: card.kindLabel
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+                color: Qt.rgba(1, 1, 1, 0.85)
             }
 
             AppText {
                 width: parent.width
                 text: card.name
-                font.family: card.drawn ? Theme.fontDisplay : font.family
-                font.pixelSize: card.drawn ? 19 : 17
-                font.weight: card.drawn ? Font.Bold : Font.DemiBold
-                font.letterSpacing: Theme.letterSpacing(card.drawn ? -19 * 0.02 : -17 * 0.01)
-                lineHeight: card.drawn ? 1.08 : 1.15
-                maximumLineCount: card.drawn ? 2 : 1
-                wrapMode: card.drawn ? Text.Wrap : Text.NoWrap
+                font.family: Theme.fontDisplay
+                font.pixelSize: 19
+                font.weight: Font.Bold
+                font.letterSpacing: Theme.letterSpacing(-19 * 0.02)
+                lineHeight: 1.08
+                maximumLineCount: 2
+                wrapMode: Text.Wrap
                 elide: Text.ElideRight
                 color: "white"
             }
-
-            AppText {
-                width: parent.width
-                visible: card.cardSubtitle !== ""
-                text: card.cardSubtitle
-                font.pixelSize: 11
-                elide: Text.ElideRight
-                color: Qt.rgba(1, 1, 1, 0.72)
-            }
         }
     }
-
 
     // Arrives in the page cascade when the page has just opened.
     CascadeIn {

@@ -394,8 +394,6 @@ qt_add_qml_module(lmp_ui
         images/CoverResize.h
         images/CoverWash.cpp
         images/CoverWash.h
-        images/ChartArtImageProvider.cpp
-        images/ChartArtImageProvider.h
         images/PlaceholderArtImageProvider.cpp
         images/PlaceholderArtImageProvider.h
         images/RadioArt.cpp
@@ -566,50 +564,9 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
         shaders/roundedclip.frag
         shaders/roundedcover.frag)
 
-# Drawn chart covers (ChartArtImageProvider), generated from the reference
-# recipe with their colours as placeholders.
-qt_add_resources(lmp_ui "chartart"
-    PREFIX "/chartart"
-    BASE catalog/chartart
-    FILES
-        catalog/chartart/city-bengaluru.svg
-        catalog/chartart/city-delhi.svg
-        catalog/chartart/city-generic.svg
-        catalog/chartart/city-london.svg
-        catalog/chartart/city-los-angeles.svg
-        catalog/chartart/city-mumbai.svg
-        catalog/chartart/city-new-york.svg
-        catalog/chartart/genre-0.svg
-        catalog/chartart/genre-1.svg
-        catalog/chartart/genre-2.svg
-        catalog/chartart/genre-amp.svg
-        catalog/chartart/genre-bauble.svg
-        catalog/chartart/genre-bubbles.svg
-        catalog/chartart/genre-cassette.svg
-        catalog/chartart/genre-cymbal.svg
-        catalog/chartart/genre-dhol.svg
-        catalog/chartart/genre-guitar.svg
-        catalog/chartart/genre-harp.svg
-        catalog/chartart/genre-hills.svg
-        catalog/chartart/genre-horizon.svg
-        catalog/chartart/genre-lotus.svg
-        catalog/chartart/genre-marquee.svg
-        catalog/chartart/genre-paisley.svg
-        catalog/chartart/genre-piano.svg
-        catalog/chartart/genre-pick.svg
-        catalog/chartart/genre-pin.svg
-        catalog/chartart/genre-podium.svg
-        catalog/chartart/genre-ribbon.svg
-        catalog/chartart/genre-sitar.svg
-        catalog/chartart/genre-spotlights.svg
-        catalog/chartart/genre-staff.svg
-        catalog/chartart/genre-trophy.svg
-        catalog/chartart/genre-vinyl.svg
-        catalog/chartart/genre-violin.svg
-        catalog/chartart/region.svg)
-
 # Pictures for what has none of its own (PlaceholderArtImageProvider): covers,
-# portraits of artists, covers and objects of genres and radios for stations.
+# portraits of artists, covers and objects of genres, cities for their charts and
+# radios for stations.
 # artwork.json says which item gets which.
 qt_add_resources(lmp_ui "placeholderart"
     PREFIX "/placeholderart"

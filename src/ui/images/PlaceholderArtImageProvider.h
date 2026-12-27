@@ -6,6 +6,8 @@
 #include <QSize>
 #include <QString>
 
+#include "core/catalog/CatalogModels.h"
+
 namespace lmp::ui {
 
 // The square drawings shown for a missing picture, kept as resources below
@@ -15,6 +17,8 @@ namespace lmp::ui {
 // "image://placeholder/artists/<name>" is the portrait of an artist without a photo,
 // "image://placeholder/genres/<name>" the cover of a genre and
 // "image://placeholder/objects/<name>" an object on a glow, for a genre without a cover.
+// In "raised-objects" the object leaves room for a name under it.
+// "image://placeholder/cities/<name>" is the picture of a city's chart.
 // ArtworkList says which item gets which.
 // "image://placeholder/radios/<radio>/<colours>" is a radio station's (RadioArt), and
 // "image://placeholder/radio/<radio>" the same radio with nothing behind it.
@@ -38,6 +42,14 @@ public:
     [[nodiscard]] static QString radioSource(const QString& radio);
     // The image source for a genre's picture, by the genre's name as it is stored.
     [[nodiscard]] static QString genreSource(const QString& genre);
+
+    enum class ChartPlace {
+        // With the chart's name written over the picture.
+        Card,
+        Page,
+    };
+    // The image source for a chart that comes without a picture.
+    [[nodiscard]] static QString chartSource(const core::catalog::ChartDescriptor& chart, ChartPlace place);
 
     // The drawing behind an image id that names a cover; empty when it is unknown.
     [[nodiscard]] static QByteArray svgFor(const QString& id);

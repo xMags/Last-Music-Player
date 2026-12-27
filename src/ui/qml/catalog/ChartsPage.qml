@@ -105,10 +105,7 @@ Column {
             required artSource
             required artworkUrl
             required name
-            required family
             required kindLabel
-            required kindColor
-            required cardSubtitle
 
             width: chartCards.cardWidth
             height: chartCards.cardWidth

@@ -81,14 +81,10 @@ public:
         KindRole,
         RegionRole,
         ChartIdRole,
-        // The drawn cover ("image://chartart/..."), shown under any picture.
+        // The picture for a chart that has none of its own.
         ArtSourceRole,
-        // "city", "genre" or "global"; the label line ("Top songs", "City
-        // chart"), its colour, and the card's second line.
-        FamilyRole,
+        // "Top songs" and the like; empty on a city's chart, whose name says it all.
         KindLabelRole,
-        KindColorRole,
-        CardSubtitleRole,
     };
     Q_ENUM(Role)
 

@@ -628,10 +628,6 @@
         <source>Collections</source>
         <translation>المجموعات</translation>
     </message>
-    <message>
-        <source>City chart</source>
-        <translation>قائمة المدينة</translation>
-    </message>
 </context>
 <context>
     <name>CatalogArtistHero</name>

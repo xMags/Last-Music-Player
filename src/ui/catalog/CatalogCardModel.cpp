@@ -2,11 +2,7 @@
 
 #include "core/addon/AddonSongIdentity.h"
 #include "core/catalog/CatalogPresentation.h"
-
-#include "core/catalog/ChartArt.h"
-#include "ui/images/ChartArtImageProvider.h"
-
-#include <QColor>
+#include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/player/CoverSource.h"
 
 namespace lmp::ui {
@@ -147,23 +143,10 @@ QVariant ChartCardModel::data(const QModelIndex& index, int role) const
     case ChartIdRole:
         return chart->ref.id;
     case ArtSourceRole:
-        return ChartArtImageProvider::sourceFor(core::catalog::resolveChartVisual(*chart));
-    case FamilyRole: {
-        const core::catalog::ChartFamily family = core::catalog::resolveChartVisual(*chart).family;
-        return family == core::catalog::ChartFamily::City  ? QStringLiteral("city")
-            : family == core::catalog::ChartFamily::Genre ? QStringLiteral("genre")
-                                                          : QStringLiteral("global");
-    }
+        return PlaceholderArtImageProvider::chartSource(*chart, PlaceholderArtImageProvider::ChartPlace::Card);
     case KindLabelRole:
-        return core::catalog::resolveChartVisual(*chart).kindLabel;
-    case KindColorRole: {
-        // The accent mixed 70 percent with white.
-        const QColor accent(core::catalog::chartPalette(core::catalog::resolveChartVisual(*chart)).accent);
-        return QColor::fromRgbF(accent.redF() * 0.7F + 0.3F, accent.greenF() * 0.7F + 0.3F,
-                                accent.blueF() * 0.7F + 0.3F);
-    }
-    case CardSubtitleRole:
-        return core::catalog::chartCardSubtitle(*chart, core::catalog::resolveChartVisual(*chart));
+        return chart->ref.kind == core::catalog::ChartKind::City ? QString()
+                                                                 : core::catalog::topListLabel(chart->ref.resourceType);
     default:
         return {};
     }
@@ -179,10 +162,7 @@ QHash<int, QByteArray> ChartCardModel::roleNames() const
             {RegionRole, "region"},
             {ChartIdRole, "chartId"},
             {ArtSourceRole, "artSource"},
-            {FamilyRole, "family"},
-            {KindLabelRole, "kindLabel"},
-            {KindColorRole, "kindColor"},
-            {CardSubtitleRole, "cardSubtitle"}};
+            {KindLabelRole, "kindLabel"}};
 }
 
 const core::catalog::ChartDescriptor* ChartCardModel::chartAt(int row) const

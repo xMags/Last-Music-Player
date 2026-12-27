@@ -7,7 +7,6 @@
 #include "core/addon/PersonalRows.h"
 #include "core/catalog/CatalogPresentation.h"
 #include "core/catalog/CatalogService.h"
-#include "core/catalog/ChartArt.h"
 #include "core/catalog/CollectionSourceKey.h"
 #include "core/catalog/ContentLanguages.h"
 #include "core/home/ServedHome.h"
@@ -20,7 +19,7 @@
 #include "core/net/UserMessages.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/share/ShareController.h"
-#include "ui/images/ChartArtImageProvider.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
 #include "ui/player/CoverSource.h"
@@ -444,7 +443,7 @@ void CatalogPageViewModel::load(const Route& route, bool force)
             m_infoSuffix = value.descriptor.subtitle;
             m_shareArtwork = value.descriptor.artworkUrl;
             m_artworkUrl = value.descriptor.artworkUrl.isEmpty()
-                ? QUrl(ChartArtImageProvider::sourceFor(catalog::resolveChartVisual(value.descriptor)))
+                ? QUrl(PlaceholderArtImageProvider::chartSource(value.descriptor, PlaceholderArtImageProvider::ChartPlace::Page))
                 : coverUrl(value.descriptor.artworkUrl);
             m_showsCards = value.shelf.type != catalog::ResourceType::Song;
             startPager(value.shelf.items, value.shelf.nextOffset, false);

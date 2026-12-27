@@ -628,10 +628,6 @@
         <source>Collections</source>
         <translation>संग्रह</translation>
     </message>
-    <message>
-        <source>City chart</source>
-        <translation>शहर का चार्ट</translation>
-    </message>
 </context>
 <context>
     <name>CatalogArtistHero</name>

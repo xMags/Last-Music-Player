@@ -2,9 +2,11 @@
 
 #include <QColor>
 #include <QHash>
+#include <QJsonObject>
 #include <QList>
 #include <QString>
 #include <QStringList>
+#include <QStringView>
 
 namespace lmp::ui {
 
@@ -40,6 +42,10 @@ public:
     [[nodiscard]] const GenreArt& genreFor(const QString& name) const;
     [[nodiscard]] const QStringList& genreCovers() const { return m_genreCovers; }
 
+    // By the city's name or another name it goes by; empty for a city without a picture.
+    [[nodiscard]] QString cityFor(const QString& name) const { return m_cities.value(normalised(name)); }
+    [[nodiscard]] const QStringList& cities() const { return m_cityNames; }
+
     [[nodiscard]] QStringList objects() const { return m_objects.keys(); }
     [[nodiscard]] ObjectColours coloursOf(const QString& object) const { return m_objects.value(object); }
 
@@ -51,12 +57,18 @@ private:
 
     ArtworkList();
 
+    [[nodiscard]] static QString normalised(QStringView name);
+    void readCities(const QJsonObject& cities);
+
     QStringList m_covers;
     QStringList m_artists;
     // The first genre whose word a name has decides, so their order matters.
     QList<Genre> m_genres;
     GenreArt m_unknownGenre;
     QStringList m_genreCovers;
+    // The picture by each name of its city.
+    QHash<QString, QString> m_cities;
+    QStringList m_cityNames;
     QHash<QString, ObjectColours> m_objects;
 };
 

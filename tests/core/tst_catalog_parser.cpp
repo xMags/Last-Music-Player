@@ -442,6 +442,11 @@ void CatalogParserTest::presentationRules()
     QVERIFY(sections.at(1).partial);
     discovery.cityChartGroups.reset();
     QCOMPARE(catalog::buildChartSections(discovery).at(1).charts.size(), 1);
+    QVERIFY(!catalog::buildChartSections(discovery).at(1).partial);
+    // With nothing but city charts there is no other section.
+    discovery.charts.removeIf([](const catalog::ChartDescriptor& chart) { return chart.ref.kind != catalog::ChartKind::City; });
+    QCOMPARE(catalog::buildChartSections(discovery).size(), 1);
+    QCOMPARE(catalog::buildChartSections(discovery).at(0).id, QStringLiteral("cities"));
 
     QCOMPARE(catalog::chartPreviewCount(25), 18);
     QCOMPARE(catalog::chartPreviewCount(3), 3);

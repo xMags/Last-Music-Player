@@ -187,8 +187,6 @@ qt_add_library(lmp_core STATIC
     melometa/StoredAnswers.h
     melometa/WordIndex.cpp
     melometa/WordIndex.h
-    catalog/ChartArt.cpp
-    catalog/ChartArt.h
     catalog/CollectionSourceKey.cpp
     catalog/CollectionSourceKey.h
     catalog/ContentLanguageController.cpp
