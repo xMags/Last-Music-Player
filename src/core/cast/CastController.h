@@ -31,8 +31,8 @@ class ICastTransport;
 // Casting, as the earlier versions offered it: scan the network for cast
 // devices (3 s), connect to one, and hand the song that plays over to it at
 // the point it stood. Only an account-issued stream address is ever sent to
-// a device: API key mode is refused (the address would carry the key), and
-// so are songs on this PC. A song that cannot be cast later on brings
+// a device, so songs on this PC are refused, and so are an addon's (their
+// address can carry its key). A song that cannot be cast later on brings
 // playback back to this PC and ends the session.
 //
 // GUI thread. The scan runs on the thread pool; shutdown() waits for it.
@@ -52,8 +52,6 @@ public:
         TrackSourceResolver& accountResolver;
         // The castToDevices capability.
         std::function<bool()> castAllowed;
-        // Picks the refusal message.
-        std::function<bool()> apiKeyMode;
         std::function<std::unique_ptr<ICastTransport>()> makeTransport;
         int scanTimeoutMs = 3000;
     };

@@ -62,7 +62,7 @@ void UserDataCleanupTest::init()
     m_player = std::make_unique<PlayerFixture>();
     QVERIFY(m_player->ok());
     m_modes = std::make_unique<lmp::test::ModeServiceFixture>();
-    (void)m_modes->modes.start();
+    m_modes->modes.start();
     m_controller = m_player->makeController();
     m_queries = std::make_unique<lmp::core::db::LibraryQueries>(m_player->library.database());
     m_tags = std::make_unique<lmp::test::FakeTagReader>();
@@ -93,7 +93,6 @@ std::unique_ptr<UserDataCleanup> UserDataCleanupTest::makeCleanup(std::chrono::m
                                                                     .player = *m_controller,
                                                                     .tracks = m_player->tracks,
                                                                     .settings = m_modes->session.settings,
-                                                                    .secrets = m_modes->session.secrets,
                                                                     .session = m_modes->session.service,
                                                                     .mode = m_modes->modes,
                                                                     .addons = m_modes->addons,
@@ -111,7 +110,6 @@ void UserDataCleanupTest::cleanUpRemovesEverything()
 {
     const lmp::core::Track song = m_player->song(QStringLiteral("One"));
     QVERIFY(m_player->tracks.upsertLocalTrack(song, lmp::core::catalogSourceKey(song)).isOk());
-    QVERIFY(m_modes->session.secrets.writeProviderApiKey(QStringLiteral("secret-key")).isOk());
     m_modes->session.settings.setString(lmp::core::settings::keys::MusicLibraryPath, QStringLiteral("C:/Music"));
     QFile state(m_stateFile);
     QVERIFY(state.open(QIODevice::WriteOnly));
@@ -135,7 +133,6 @@ void UserDataCleanupTest::cleanUpRemovesEverything()
     QVERIFY(!wipe->running());
 
     QCOMPARE(m_player->library.number("SELECT COUNT(*) FROM Tracks"), 0);
-    QVERIFY(!m_modes->session.secrets.readProviderApiKey().value().has_value());
     QVERIFY(!m_modes->session.settings.contains(lmp::core::settings::keys::MusicLibraryPath));
     QVERIFY(!QFile::exists(m_stateFile));
     QVERIFY(!QDir(m_covers).exists());

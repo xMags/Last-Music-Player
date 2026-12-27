@@ -77,9 +77,6 @@ bool CastController::accepts(const Track& track) const
 
 QString CastController::refusalFor(const std::optional<Track>& track) const
 {
-    if (m_deps.apiKeyMode()) {
-        return tr("Casting API-key tracks is disabled to keep the API key on this PC.");
-    }
     if (!track) {
         return tr("Play an account track before connecting a Cast device.");
     }
@@ -198,11 +195,9 @@ void CastController::onSinkRefused(const Track& track)
     if (!m_session) {
         return;
     }
-    const bool apiKey = m_deps.apiKeyMode();
     endSession();
     setPhase(Phase::Idle);
-    emit notice(apiKey ? tr("Casting API-key tracks is disabled to keep the API key on this PC.")
-                       : tr("The track changed to one that cannot be cast, so casting was cancelled."));
+    emit notice(tr("The track changed to one that cannot be cast, so casting was cancelled."));
 }
 
 void CastController::stopCasting()

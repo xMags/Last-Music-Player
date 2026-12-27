@@ -30,13 +30,10 @@ class IExternalLinks;
 
 namespace lmp::ui {
 
-// The music source part of Settings (`App.source`): the three source cards,
-// the API key form, the account block and the browser sign-in dialog. The
-// rules come from the current app (MainWindow.Settings.cpp 265-505,
-// MainWindow.ModeSetup.cpp): Offline and API key switch at once, an API key
-// mode without a provider shows its form; Account needs a session, so
-// picking it without one opens the sign-in, and a sign-in that succeeds
-// switches to Account itself.
+// The music source part of Settings (`App.source`): the source cards, the
+// account block and the browser sign-in dialog. Offline switches at once;
+// Account needs a session, so picking it without one opens the sign-in, and a
+// sign-in that succeeds switches to Account itself.
 //
 // GUI thread only.
 class SourceModeViewModel : public QObject {
@@ -44,11 +41,11 @@ class SourceModeViewModel : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.source")
 
-    // "LocalOnly", "ApiKey", "Account" or "Addons".
+    // "LocalOnly", "Account" or "Addons".
     Q_PROPERTY(QString mode READ mode NOTIFY changed FINAL)
     // The library is this PC's files and the downloads (Offline, Addons).
     Q_PROPERTY(bool libraryOnThisPc READ libraryOnThisPc NOTIFY changed FINAL)
-    // One map per card, in the order Offline, Account, API key: mode, title,
+    // One map per card, in the order Offline, Account: mode, title,
     // description, iconName, selected, enabled, badge ("ACTIVE", "READY" or
     // "SET UP"), status, statusReady (the status dot is green) and canTurnOff
     // (choosing the card in use leaves it for another source).
@@ -56,14 +53,6 @@ class SourceModeViewModel : public QObject {
 
     // With no card in use, addons find the music.
     Q_PROPERTY(bool addonsOffered READ addonsOffered NOTIFY changed FINAL)
-
-    // The API key form, shown in API key mode.
-    Q_PROPERTY(bool apiKeyShown READ apiKeyShown NOTIFY changed FINAL)
-    // The saved address as typed, or the default local provider address.
-    Q_PROPERTY(QString providerBaseUrl READ providerBaseUrl NOTIFY changed FINAL)
-    Q_PROPERTY(bool providerConnected READ providerConnected NOTIFY changed FINAL)
-    Q_PROPERTY(bool connecting READ connecting NOTIFY apiKeyStatusChanged FINAL)
-    Q_PROPERTY(QString apiKeyStatus READ apiKeyStatus NOTIFY apiKeyStatusChanged FINAL)
 
     // The account block, shown in Account mode.
     Q_PROPERTY(bool accountShown READ accountShown NOTIFY changed FINAL)
@@ -114,11 +103,6 @@ public:
     [[nodiscard]] bool libraryOnThisPc() const;
     [[nodiscard]] bool addonsOffered() const;
     [[nodiscard]] QVariantList cards() const;
-    [[nodiscard]] bool apiKeyShown() const;
-    [[nodiscard]] QString providerBaseUrl() const;
-    [[nodiscard]] bool providerConnected() const;
-    [[nodiscard]] bool connecting() const { return m_connecting; }
-    [[nodiscard]] QString apiKeyStatus() const { return m_apiKeyStatus; }
     [[nodiscard]] bool accountShown() const;
     [[nodiscard]] bool signedIn() const;
     [[nodiscard]] bool signingIn() const;
@@ -151,12 +135,6 @@ public:
     // dialog (signInRequested) and stays where it was.
     Q_INVOKABLE void choose(const QString& mode);
 
-    // Tests the address and key, then stores them and enters API key mode;
-    // the outcome shows in apiKeyStatus. `connected` reports success, so the
-    // form can clear the key field.
-    Q_INVOKABLE void connectProvider(const QString& baseUrl, const QString& apiKey);
-    Q_INVOKABLE void disconnectProvider();
-
     // Opens the browser sign-in (again, when one is waiting). Success
     // switches to Account mode and reports signInFinished.
     Q_INVOKABLE void beginSignIn();
@@ -171,19 +149,16 @@ public:
 
 signals:
     void changed();
-    void apiKeyStatusChanged();
     void signInErrorChanged();
     void signInRequested();
     // A song was asked to play that this source only finds.
     void playbackSourceNeeded();
     // The sign-in finished and Account mode is active.
     void signInFinished();
-    void connected();
 
 private:
     enum class ServerSignIn { Browser, Password };
 
-    void setApiKeyStatus(const QString& status);
     // Describes and chooses the server, then starts the sign-in.
     void startServerSignIn(const QString& address, ServerSignIn method, const QString& name, const QString& password);
     // Reports a sign-in's outcome while `attempt` is still the newest.
@@ -202,15 +177,11 @@ private:
     platform::IExternalLinks& m_links;
     core::db::LibraryQueries* m_library;
 
-    bool m_connecting = false;
     bool m_signingOut = false;
     bool m_checkingServer = false;
     QString m_signOutError;
-    QString m_apiKeyStatus;
     QString m_signInError;
-    // Each connect and each sign-in click gets a number; only the newest
-    // one reports.
-    quint64 m_connectAttempt = 0;
+    // Each sign-in click gets a number; only the newest one reports.
     quint64 m_signInAttempt = 0;
 };
 

@@ -231,7 +231,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: panel.state === "failed" ? qsTr("Check your connection and try again.")
-                    : panel.state === "unavailable" ? qsTr("Sign in, or add an API key in Settings, to see lyrics.")
+                    : panel.state === "unavailable" ? qsTr("Sign in to see lyrics.")
                     : panel.state === "instrumental" ? qsTr("This song has no vocals. Enjoy the music.")
                     : qsTr("We couldn't find lyrics for %1. Enjoy the music.").arg(App.lyrics.songTitle)
                 font.family: Theme.body.family

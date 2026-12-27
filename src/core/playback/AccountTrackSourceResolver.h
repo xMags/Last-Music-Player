@@ -28,7 +28,7 @@ class RemoteMusicService;
 // stream token is accepted.
 //
 // The call goes through the remote facade (remote::RemoteMusicService),
-// which refuses it outside a usable Account or API key mode, turns an answer
+// which refuses it outside a usable Account mode, turns an answer
 // for an older mode, owner or session into Cancelled, and signs a session
 // out on a 401.
 //

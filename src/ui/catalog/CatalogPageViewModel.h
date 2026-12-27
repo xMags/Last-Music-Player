@@ -115,8 +115,8 @@ public:
         ShareController* share = nullptr;
         // Queues songs for download as one job (title, subtitle, picture).
         std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> download = {};
-        // API key mode: while `providerPages` says so, an album known by its
-        // source identity comes from the provider's album detail.
+        // Addons mode: while `providerPages` says so, an album known by its
+        // source identity comes from the addon that named it.
         std::function<bool()> providerPages = {};
         std::function<QFuture<core::Result<core::catalog::Detail>>(const core::account::LibraryArtistIdentity&,
                                                                     const QString& artist)>
@@ -189,7 +189,7 @@ public:
 
     // A song's album: opens the finding page (Account mode songs).
     void openAlbumOf(const core::Track& track);
-    // A remote song's album in API key mode, by the identity the song names.
+    // A song's album in Addons mode, by the identity the song names.
     void openProviderAlbumOf(const core::Track& track);
 
 signals:

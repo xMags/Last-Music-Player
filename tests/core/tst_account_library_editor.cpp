@@ -80,7 +80,7 @@ struct EditorFixture {
 
     [[nodiscard]] bool enterAccountMode()
     {
-        (void)modes.modes.start();
+        modes.modes.start();
         const bool ready = modes.validate(kOwner) && modes.modes.setMode(lmp::core::mode::SourceMode::Account);
         settle();
         // An empty library answers every sync the edits start.
@@ -132,7 +132,7 @@ private slots:
 void AccountLibraryEditorTest::onlyAccountSongsInAccountMode()
 {
     EditorFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(!fixture.editor.isActive());
     QVERIFY(!fixture.editor.handles(accountSong(QStringLiteral("s1"))));
     QVERIFY(fixture.enterAccountMode());
@@ -204,7 +204,7 @@ void AccountLibraryEditorTest::likeIsRefusedWhileDataIsCleared()
 void AccountLibraryEditorTest::playIsQueuedForTheHistoryLane()
 {
     EditorFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     // Outside Account mode the play is not the account's.
     QVERIFY(!fixture.editor.recordAccountPlay(accountSong(QStringLiteral("s1")), 12));
     QVERIFY(fixture.enterAccountMode());

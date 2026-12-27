@@ -180,8 +180,11 @@ void TrackRepositoryTest::remoteUpsertClearsUnsafeAddresses()
     QCOMPARE(library.text("SELECT FilePath FROM Tracks WHERE SourceKey='local|relay';"),
              QStringLiteral("https://media.example.test/v1/stream/x?id=7"));
 
-    // In server-key mode the remote rows are listed; one without a path plays its source.
-    QVERIFY(library.connection().exec("UPDATE ActiveAccountContext SET RemoteMode='ApiKey';").isOk());
+    // With addons the liked rows are listed; one without a path plays its source.
+    QVERIFY(library.connection()
+                .exec("UPDATE ActiveAccountContext SET RemoteMode='Addons';"
+                      "UPDATE Tracks SET IsLiked=1 WHERE SourceKey='remote|tag-b|two';")
+                .isOk());
     LibraryQueries queries(library.database());
     bool sawPlain = false;
     for (const Track& track : queries.loadTracks()) {
@@ -355,14 +358,11 @@ void TrackRepositoryTest::downloadedSongsShowOnlyWhileTheSourceIsThisPc()
         QVERIFY(!track.isRemote());
     }
 
-    // Another source lists those songs itself: only the folder's song.
-    for (const char* mode : {"ApiKey", "Account"}) {
-        QVERIFY(library.connection()
-                    .exec(QByteArray("UPDATE ActiveAccountContext SET RemoteMode='") + mode
-                          + "', AccountId='account-a' WHERE SingletonId=1;")
-                    .isOk());
-        QCOMPARE(titles(queries.loadTracks()), QStringList({QStringLiteral("Folder")}));
-    }
+    // The account lists those songs itself: only the folder's song.
+    QVERIFY(library.connection()
+                .exec("UPDATE ActiveAccountContext SET RemoteMode='Account', AccountId='account-a' WHERE SingletonId=1;")
+                .isOk());
+    QCOMPARE(titles(queries.loadTracks()), QStringList({QStringLiteral("Folder")}));
 }
 
 void TrackRepositoryTest::addonsShowTheOnlineSongsTheListenerLiked()
@@ -372,12 +372,14 @@ void TrackRepositoryTest::addonsShowTheOnlineSongsTheListenerLiked()
     TrackRepository tracks(library.database());
     QVERIFY(tracks.syncDownloadTracks({downloaded(QStringLiteral("Down"))}).isOk());
     QVERIFY(library.connection()
-                .exec("INSERT INTO Tracks (SourceKey, SourceKind, Provider, Title, IsActive, IsLiked) VALUES "
-                      "('remote|melometa|1','remote','melometa','Liked',1,1),"
-                      "('remote|melometa|2','remote','melometa','Only seen',1,0),"
-                      "('remote|addon|4','remote','addon','From a row',1,1),"
-                      "('remote|addon|5','remote','addon','Only seen in a row',1,0),"
-                      "('remote|other|3','remote','other','From a key',1,1);")
+                .exec("INSERT INTO Tracks (SourceKey, SourceKind, Provider, Title, IsActive, IsLiked, PlayCount) VALUES "
+                      "('remote|melometa|1','remote','melometa','Liked',1,1,0),"
+                      "('remote|melometa|2','remote','melometa','Only seen',1,0,0),"
+                      "('remote|addon|4','remote','addon','From a row',1,1,0),"
+                      "('remote|addon|5','remote','addon','Only seen in a row',1,0,0),"
+                      // What an earlier version kept with an API key.
+                      "('remote|other|3','remote','other','Played with a key',1,0,2),"
+                      "('remote|other|6','remote','other','Only seen with a key',1,0,0);")
                 .isOk());
     const auto shownIn = [&library](const QByteArray& mode) {
         (void)library.connection().exec("UPDATE ActiveAccountContext SET RemoteMode='" + mode + "';");
@@ -387,10 +389,9 @@ void TrackRepositoryTest::addonsShowTheOnlineSongsTheListenerLiked()
         return shown;
     };
     QCOMPARE(shownIn("Addons"),
-             QStringList({QStringLiteral("Down"), QStringLiteral("From a row"), QStringLiteral("Liked")}));
+             QStringList({QStringLiteral("Down"), QStringLiteral("From a row"), QStringLiteral("Liked"),
+                          QStringLiteral("Played with a key")}));
     QCOMPARE(shownIn("LocalOnly"), QStringList({QStringLiteral("Down")}));
-    QCOMPARE(shownIn("ApiKey"),
-             QStringList({QStringLiteral("From a key"), QStringLiteral("Liked"), QStringLiteral("Only seen")}));
 }
 
 void TrackRepositoryTest::downloadedSongsFollowTheDownloadsNotTheScan()

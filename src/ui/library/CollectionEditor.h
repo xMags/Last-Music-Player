@@ -69,11 +69,11 @@ public:
     [[nodiscard]] int promptMaximumLength() const;
     static constexpr int MaximumLinkLength = 2048;
 
-    // Importing an album or playlist from a link (API key mode); without an
-    // importer nothing is offered.
+    // Importing an album or playlist from a link; without an importer nothing
+    // is offered.
     void setLinkImporter(core::LinkImportService* importer) { m_importer = importer; }
     // `kind` changes only the prompt's words: "link" (an album or playlist,
-    // Account mode), "album" or "playlist" (API key mode).
+    // Account mode), "album" or "playlist" (Addons mode).
     Q_INVOKABLE void requestImportLink(const QString& kind);
 
     Q_INVOKABLE void requestCreatePlaylist();

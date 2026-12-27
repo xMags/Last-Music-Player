@@ -86,7 +86,7 @@ void LibraryViewModelTest::init()
     m_player = std::make_unique<PlayerFixture>();
     QVERIFY(m_player->ok());
     m_modes = std::make_unique<lmp::test::ModeServiceFixture>();
-    (void)m_modes->modes.start();
+    m_modes->modes.start();
     m_controller = m_player->makeController();
     lmp::core::db::Database& database = m_player->library.database();
     m_queries = std::make_unique<lmp::core::db::LibraryQueries>(database);

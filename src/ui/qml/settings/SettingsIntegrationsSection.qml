@@ -66,7 +66,7 @@ Column {
         }
 
 
-        // Only where this PC can cast (not in Offline or API key mode).
+        // Only where this PC can cast (Account mode).
         SettingsSwitchRow {
             shown: section.discordOn && App.capabilities.castToDevices
             title: qsTr("Show Cast device")

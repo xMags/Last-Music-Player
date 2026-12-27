@@ -1,11 +1,6 @@
 #include "core/account/SecretStore.h"
 
-#include "core/settings/SettingKeys.h"
-#include "core/settings/SettingsStore.h"
-
 namespace lmp::core::account {
-
-namespace keys = settings::keys;
 
 namespace {
 
@@ -16,9 +11,8 @@ namespace {
 
 } // namespace
 
-SecretStore::SecretStore(platform::ICredentialStore& credentials, SettingsStore& settings)
+SecretStore::SecretStore(platform::ICredentialStore& credentials)
     : m_credentials(credentials)
-    , m_settings(settings)
 {
 }
 
@@ -47,21 +41,6 @@ Result<platform::CredentialRemoval> SecretStore::removeAccountSessionIfMatches(c
     return m_credentials.removeIfMatches(AccountSessionTarget, expected);
 }
 
-Result<std::optional<QString>> SecretStore::readProviderApiKey()
-{
-    return m_credentials.read(ProviderApiKeyTarget);
-}
-
-Result<void> SecretStore::writeProviderApiKey(const QString& apiKey)
-{
-    return m_credentials.write(ProviderApiKeyTarget, apiKey);
-}
-
-Result<void> SecretStore::removeProviderApiKey()
-{
-    return m_credentials.remove(ProviderApiKeyTarget);
-}
-
 Result<std::optional<QString>> SecretStore::readAddonKey(const QString& addonId)
 {
     return m_credentials.read(addonKeyTarget(addonId));
@@ -77,25 +56,9 @@ Result<void> SecretStore::removeAddonKey(const QString& addonId)
     return m_credentials.remove(addonKeyTarget(addonId));
 }
 
-LegacyKeyMigration SecretStore::migrateLegacyProviderApiKey()
+Result<void> SecretStore::removeRetiredApiKey()
 {
-    // Only a text value counts, as before; anything else is left alone.
-    const QString legacyKey = m_settings.string(keys::ProviderApiKey);
-    if (legacyKey.isEmpty()) {
-        return LegacyKeyMigration::NotNeeded;
-    }
-    if (!writeProviderApiKey(legacyKey)) {
-        return LegacyKeyMigration::SecureWriteFailed;
-    }
-    // The plaintext copy is the only one until the stored one is proven good.
-    const Result<std::optional<QString>> stored = readProviderApiKey();
-    if (!stored || !stored.value() || *stored.value() != legacyKey) {
-        return LegacyKeyMigration::SecureVerificationFailed;
-    }
-    if (!m_settings.remove(keys::ProviderApiKey)) {
-        return LegacyKeyMigration::SettingsCleanupFailed;
-    }
-    return LegacyKeyMigration::Migrated;
+    return m_credentials.remove(RetiredApiKeyTarget);
 }
 
 } // namespace lmp::core::account

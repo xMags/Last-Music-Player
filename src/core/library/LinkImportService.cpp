@@ -26,28 +26,6 @@ namespace {
 
 } // namespace
 
-std::optional<ImportedCollection> parseImportedCollection(const QByteArray& payload, const QString& link)
-{
-    const QJsonObject root = QJsonDocument::fromJson(payload).object();
-    ImportedCollection collection;
-    collection.tracks = catalog::parseProviderTracks(root.value(QLatin1StringView("tracks")));
-    if (collection.tracks.isEmpty()) {
-        return std::nullopt;
-    }
-    const QJsonObject album = root.value(QLatin1StringView("album")).toObject();
-    collection.provider = text(album, QLatin1StringView("provider"), QStringLiteral("remote"));
-    collection.sourceUrl = text(album, QLatin1StringView("sourceUrl"), link.trimmed());
-    collection.title = text(album, QLatin1StringView("title"), QStringLiteral("Imported Album"));
-    collection.artist = text(album, QLatin1StringView("artist"), QStringLiteral("Music API"));
-    collection.artworkUrl = text(album, QLatin1StringView("artworkUrl"), QString());
-    collection.sourceLabel = text(album, QLatin1StringView("sourceLabel"), QStringLiteral("Music API"));
-    collection.kind = text(album, QLatin1StringView("collectionKind"), QStringLiteral("album")).toLower()
-            == QLatin1StringView("playlist")
-        ? QStringLiteral("playlist")
-        : QStringLiteral("album");
-    return collection;
-}
-
 std::optional<ImportedCollection> parseAccountImport(const QByteArray& payload, const QString& link)
 {
     ImportedCollection collection;
@@ -135,17 +113,8 @@ QFuture<Result<ImportOutcome>> LinkImportService::importLink(const QString& link
                 return keep(collection.value());
             });
     }
-    return m_deps.remote.importCollection(trimmed).then(
-        this, [this, trimmed](const Result<QByteArray>& answer) -> Result<ImportOutcome> {
-            if (!answer) {
-                return answer.failure();
-            }
-            const std::optional<ImportedCollection> collection = parseImportedCollection(answer.value(), trimmed);
-            if (!collection) {
-                return Failure::of(FailureKind::NotFound, QStringLiteral("No songs were found at that link."));
-            }
-            return keep(*collection);
-        });
+    return QtFuture::makeReadyValueFuture(
+        Result<ImportOutcome>(Failure::of(FailureKind::NotAvailable, QStringLiteral("Links cannot be imported here."))));
 }
 
 Result<ImportOutcome> LinkImportService::keep(const ImportedCollection& collection)

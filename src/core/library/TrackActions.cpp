@@ -123,11 +123,7 @@ TrackActions::PageSource TrackActions::artistPageSource(const Track& track) cons
             : m_mode.melometaInUse() && melometaKnows(track, primary.isEmpty() ? track.artistCatalogId : primary);
         return hasPage ? PageSource::Provider : PageSource::Library;
     }
-    const mode::Capabilities capabilities = m_mode.capabilities();
-    return track.isRemote() && !addon::isAddonSong(track) && !capabilities.browseCatalogue
-            && capabilities.openOnlineArtistPages
-        ? PageSource::Provider
-        : PageSource::Library;
+    return PageSource::Library;
 }
 
 TrackActions::PageSource TrackActions::albumPageSource(const Track& track) const
@@ -143,11 +139,7 @@ TrackActions::PageSource TrackActions::albumPageSource(const Track& track) const
             : m_mode.melometaInUse() && melometaKnows(track, track.albumCatalogId);
         return hasPage ? PageSource::Provider : PageSource::Library;
     }
-    const mode::Capabilities capabilities = m_mode.capabilities();
-    return track.isRemote() && !addon::isAddonSong(track) && !capabilities.browseCatalogue
-            && capabilities.openOnlineAlbumPages && !track.album.trimmed().isEmpty()
-        ? PageSource::Provider
-        : PageSource::Library;
+    return PageSource::Library;
 }
 
 bool TrackActions::canOpenArtist(const Track& track) const

@@ -1,36 +1,19 @@
-#include <QFile>
 #include <QObject>
 #include <QString>
-#include <QTemporaryDir>
 #include <QTest>
 
-#include <memory>
 #include <optional>
 
 #include "FakeCredentialStore.h"
 #include "core/account/SecretStore.h"
-#include "core/settings/SettingKeys.h"
-#include "core/settings/SettingsStore.h"
 
 using lmp::core::FailureKind;
 using lmp::core::Result;
-using lmp::core::SettingsStore;
-using lmp::core::account::LegacyKeyMigration;
 using lmp::core::account::SecretStore;
 using lmp::platform::CredentialRemoval;
 using lmp::test::FakeCredentialStore;
-namespace keys = lmp::core::settings::keys;
 
 namespace {
-
-QByteArray readFile(const QString& path)
-{
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return {};
-    }
-    return file.readAll();
-}
 
 // The stored text, or a marker for "no credential" and for a failed read.
 QString valueOf(const Result<std::optional<QString>>& result)
@@ -47,55 +30,27 @@ class SecretStoreTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void init();
     void targetNamesAreTheInstalledOnes();
-    void readWriteRemoveBothSecrets();
+    void readWriteRemoveTheSession();
+    void theRetiredApiKeyIsRemovedAlone();
     void conditionalRemovalKeepsAReplacedSession();
     void emptyExpectedSessionNeverMatches();
-    void migrationMovesTheKeyAndRemovesTheSetting();
-    void migrationReplacesAnExistingCredential();
-    void failedSecureWriteKeepsTheSetting();
-    void failedVerificationKeepsTheSetting();
-    void failedSettingsCleanupIsReported();
-    void migrationIsNotNeededWithoutATextKey();
-
-private:
-    [[nodiscard]] QString settingsPath() const { return m_dir->filePath(QStringLiteral("Settings.json")); }
-
-    std::unique_ptr<QTemporaryDir> m_dir;
 };
-
-void SecretStoreTest::init()
-{
-    m_dir = std::make_unique<QTemporaryDir>();
-    QVERIFY(m_dir->isValid());
-}
 
 void SecretStoreTest::targetNamesAreTheInstalledOnes()
 {
     QCOMPARE(QString(SecretStore::AccountSessionTarget), QStringLiteral("LastMusicPlayer/AccountSession/v1"));
-    QCOMPARE(QString(SecretStore::ProviderApiKeyTarget), QStringLiteral("LastMusicPlayer/ProviderApiKey/v1"));
+    QCOMPARE(QString(SecretStore::RetiredApiKeyTarget), QStringLiteral("LastMusicPlayer/ProviderApiKey/v1"));
 }
 
-void SecretStoreTest::readWriteRemoveBothSecrets()
+void SecretStoreTest::readWriteRemoveTheSession()
 {
     FakeCredentialStore credentials;
-    SettingsStore settings(settingsPath());
-    SecretStore secrets(credentials, settings);
-
-    QVERIFY(secrets.writeProviderApiKey(QStringLiteral("provider-secret")));
-    QCOMPARE(valueOf(secrets.readProviderApiKey()), QStringLiteral("provider-secret"));
-    QCOMPARE(credentials.lastWriteTarget, QString(SecretStore::ProviderApiKeyTarget));
+    SecretStore secrets(credentials);
 
     QVERIFY(secrets.writeAccountSession(QStringLiteral("account-session")));
     QCOMPARE(valueOf(secrets.readAccountSession()), QStringLiteral("account-session"));
     QCOMPARE(credentials.lastWriteTarget, QString(SecretStore::AccountSessionTarget));
-    // The two secrets never share an entry.
-    QCOMPARE(valueOf(secrets.readProviderApiKey()), QStringLiteral("provider-secret"));
-
-    QVERIFY(secrets.removeProviderApiKey());
-    QCOMPARE(credentials.lastRemoveTarget, QString(SecretStore::ProviderApiKeyTarget));
-    QCOMPARE(valueOf(secrets.readProviderApiKey()), QStringLiteral("<none>"));
 
     QVERIFY(secrets.removeAccountSession());
     QCOMPARE(credentials.lastRemoveTarget, QString(SecretStore::AccountSessionTarget));
@@ -104,11 +59,22 @@ void SecretStoreTest::readWriteRemoveBothSecrets()
     QVERIFY(secrets.removeAccountSession());
 }
 
+void SecretStoreTest::theRetiredApiKeyIsRemovedAlone()
+{
+    FakeCredentialStore credentials;
+    SecretStore secrets(credentials);
+    credentials.values.insert(QString(SecretStore::RetiredApiKeyTarget), QStringLiteral("old-key"));
+    QVERIFY(secrets.writeAccountSession(QStringLiteral("account-session")));
+
+    QVERIFY(secrets.removeRetiredApiKey());
+    QVERIFY(!credentials.values.contains(QString(SecretStore::RetiredApiKeyTarget)));
+    QCOMPARE(valueOf(secrets.readAccountSession()), QStringLiteral("account-session"));
+}
+
 void SecretStoreTest::conditionalRemovalKeepsAReplacedSession()
 {
     FakeCredentialStore credentials;
-    SettingsStore settings(settingsPath());
-    SecretStore secrets(credentials, settings);
+    SecretStore secrets(credentials);
     QVERIFY(secrets.writeAccountSession(QStringLiteral("account-session")));
 
     const Result<CredentialRemoval> different =
@@ -139,8 +105,7 @@ void SecretStoreTest::conditionalRemovalKeepsAReplacedSession()
 void SecretStoreTest::emptyExpectedSessionNeverMatches()
 {
     FakeCredentialStore credentials;
-    SettingsStore settings(settingsPath());
-    SecretStore secrets(credentials, settings);
+    SecretStore secrets(credentials);
     QVERIFY(secrets.writeAccountSession(QStringLiteral("account-session")));
 
     const Result<CredentialRemoval> result = secrets.removeAccountSessionIfMatches(QString());
@@ -148,104 +113,6 @@ void SecretStoreTest::emptyExpectedSessionNeverMatches()
     QCOMPARE(result.value(), CredentialRemoval::Mismatch);
     QCOMPARE(credentials.conditionalRemoveCount, 0);
     QCOMPARE(valueOf(secrets.readAccountSession()), QStringLiteral("account-session"));
-}
-
-void SecretStoreTest::migrationMovesTheKeyAndRemovesTheSetting()
-{
-    FakeCredentialStore credentials;
-    SettingsStore settings(settingsPath());
-    settings.setString(keys::ProviderApiKey, QStringLiteral("legacy-plaintext-secret"));
-    settings.setString(keys::ProviderBaseUrl, QStringLiteral("https://provider.example"));
-    SecretStore secrets(credentials, settings);
-
-    QCOMPARE(secrets.migrateLegacyProviderApiKey(), LegacyKeyMigration::Migrated);
-    QCOMPARE(valueOf(secrets.readProviderApiKey()), QStringLiteral("legacy-plaintext-secret"));
-    QCOMPARE(credentials.lastWriteTarget, QString(SecretStore::ProviderApiKeyTarget));
-    QVERIFY(!settings.contains(keys::ProviderApiKey));
-
-    const QByteArray saved = readFile(settingsPath());
-    QVERIFY(!saved.contains("legacy-plaintext-secret"));
-    QVERIFY(!saved.contains("ProviderApiKey"));
-    QVERIFY(saved.contains("provider.example"));
-
-    // A second start finds nothing left to move.
-    QCOMPARE(secrets.migrateLegacyProviderApiKey(), LegacyKeyMigration::NotNeeded);
-    QCOMPARE(credentials.writeCount, 1);
-}
-
-void SecretStoreTest::migrationReplacesAnExistingCredential()
-{
-    FakeCredentialStore credentials;
-    credentials.values.insert(QString(SecretStore::ProviderApiKeyTarget), QStringLiteral("stored-secret"));
-    SettingsStore settings(settingsPath());
-    settings.setString(keys::ProviderApiKey, QStringLiteral("settings-secret"));
-    SecretStore secrets(credentials, settings);
-
-    QCOMPARE(secrets.migrateLegacyProviderApiKey(), LegacyKeyMigration::Migrated);
-    QCOMPARE(valueOf(secrets.readProviderApiKey()), QStringLiteral("settings-secret"));
-    QVERIFY(!settings.contains(keys::ProviderApiKey));
-}
-
-void SecretStoreTest::failedSecureWriteKeepsTheSetting()
-{
-    FakeCredentialStore credentials;
-    credentials.failWrite = true;
-    SettingsStore settings(settingsPath());
-    settings.setString(keys::ProviderApiKey, QStringLiteral("must-remain-until-secured"));
-    SecretStore secrets(credentials, settings);
-
-    QCOMPARE(secrets.migrateLegacyProviderApiKey(), LegacyKeyMigration::SecureWriteFailed);
-    QCOMPARE(settings.string(keys::ProviderApiKey), QStringLiteral("must-remain-until-secured"));
-    QVERIFY(readFile(settingsPath()).contains("must-remain-until-secured"));
-}
-
-void SecretStoreTest::failedVerificationKeepsTheSetting()
-{
-    FakeCredentialStore credentials;
-    credentials.corruptNextRead = true;
-    SettingsStore settings(settingsPath());
-    settings.setString(keys::ProviderApiKey, QStringLiteral("verification-source"));
-    SecretStore secrets(credentials, settings);
-
-    QCOMPARE(secrets.migrateLegacyProviderApiKey(), LegacyKeyMigration::SecureVerificationFailed);
-    QCOMPARE(settings.string(keys::ProviderApiKey), QStringLiteral("verification-source"));
-    QVERIFY(readFile(settingsPath()).contains("verification-source"));
-}
-
-void SecretStoreTest::failedSettingsCleanupIsReported()
-{
-    FakeCredentialStore credentials;
-    SettingsStore settings(settingsPath());
-    settings.setString(keys::ProviderApiKey, QStringLiteral("cleanup-source"));
-    // A read-only settings file cannot be saved again.
-    const QFileDevice::Permissions writable = QFile::permissions(settingsPath());
-    QVERIFY(QFile::setPermissions(settingsPath(), QFileDevice::ReadOwner | QFileDevice::ReadUser));
-    SecretStore secrets(credentials, settings);
-
-    const LegacyKeyMigration status = secrets.migrateLegacyProviderApiKey();
-    QVERIFY(QFile::setPermissions(settingsPath(), writable));
-    QCOMPARE(status, LegacyKeyMigration::SettingsCleanupFailed);
-    QCOMPARE(valueOf(secrets.readProviderApiKey()), QStringLiteral("cleanup-source"));
-    QCOMPARE(settings.string(keys::ProviderApiKey), QStringLiteral("cleanup-source"));
-    QVERIFY(readFile(settingsPath()).contains("cleanup-source"));
-}
-
-void SecretStoreTest::migrationIsNotNeededWithoutATextKey()
-{
-    FakeCredentialStore credentials;
-    SettingsStore settings(settingsPath());
-    SecretStore secrets(credentials, settings);
-    QCOMPARE(secrets.migrateLegacyProviderApiKey(), LegacyKeyMigration::NotNeeded);
-
-    settings.setString(keys::ProviderApiKey, QString());
-    QCOMPARE(secrets.migrateLegacyProviderApiKey(), LegacyKeyMigration::NotNeeded);
-    QVERIFY(settings.contains(keys::ProviderApiKey));
-
-    // A value of another JSON type is not a key and stays where it is.
-    settings.setInteger(keys::ProviderApiKey, 42);
-    QCOMPARE(secrets.migrateLegacyProviderApiKey(), LegacyKeyMigration::NotNeeded);
-    QCOMPARE(settings.integer(keys::ProviderApiKey), 42);
-    QCOMPARE(credentials.writeCount, 0);
 }
 
 QTEST_GUILESS_MAIN(SecretStoreTest)

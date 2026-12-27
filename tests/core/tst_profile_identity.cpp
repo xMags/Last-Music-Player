@@ -65,7 +65,7 @@ void ProfileIdentityTest::offlineSessionKeepsTheAccount()
 
 void ProfileIdentityTest::otherModesKeepTheTypedName()
 {
-    for (const SourceMode mode : {SourceMode::LocalOnly, SourceMode::ApiKey}) {
+    for (const SourceMode mode : {SourceMode::LocalOnly, SourceMode::Addons}) {
         const auto identity = chooseProfileIdentity(mode, AccountSessionState::Validated, fullProfile(),
                                                     QStringLiteral("  Typed Name  "));
         QCOMPARE(identity.source, ProfileIdentitySource::Manual);

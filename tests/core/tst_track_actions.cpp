@@ -56,7 +56,7 @@ void TrackActionsTest::init()
     m_player = std::make_unique<PlayerFixture>();
     QVERIFY(m_player->ok());
     m_modes = std::make_unique<lmp::test::ModeServiceFixture>();
-    (void)m_modes->modes.start();
+    m_modes->modes.start();
     m_controller = m_player->makeController();
     m_collections = std::make_unique<lmp::core::db::CollectionRepository>(m_player->library.database());
     m_groups = std::make_unique<lmp::core::db::GroupQueries>(m_player->library.database());

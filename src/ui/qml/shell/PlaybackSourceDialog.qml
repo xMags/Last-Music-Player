@@ -19,8 +19,8 @@ Item {
 
         title: qsTr("Add a playback source")
         description: qsTr("Melometa finds music but doesn't play it. Choose where your songs should play from.")
-        choices: [qsTr("Add a playback addon"), qsTr("Sign in"), qsTr("Use an API key")]
-        onChoiceMade: index => [root.addAddon, root.useAccount, root.useApiKey][index]()
+        choices: [qsTr("Add a playback addon"), qsTr("Sign in")]
+        onChoiceMade: index => [root.addAddon, root.useAccount][index]()
     }
 
     AddAddonDialog {
@@ -40,11 +40,5 @@ Item {
             App.source.choose("Account")
         else
             signIn.open()
-    }
-
-    function useApiKey() {
-        App.source.choose("ApiKey")
-        // The API key form lives in Settings.
-        App.navigator.openView(Route.Settings)
     }
 }

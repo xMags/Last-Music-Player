@@ -24,8 +24,8 @@ namespace schema = lmp::core::db::account_schema;
 
 namespace {
 
-// Two accounts with a row in every account table, a local song, a song from
-// an API key server, a stale pre-account row and a local playlist.
+// Two accounts with a row in every account table, a local song, a liked
+// song from a server, a stale pre-account row and a local playlist.
 bool seedTwoOwners(TempLibrary& library)
 {
     return library.connection()
@@ -34,7 +34,7 @@ bool seedTwoOwners(TempLibrary& library)
             "('local|one','local','','','C:/Music/local.flac','Local song',1,''),"
             "('remote|api|a','remote','api','https://music.example/a','https://stream.example/a?media_token=secret','API duplicate',1,'remote-a'),"
             "('account|owner-a|old','remote','account','https://music.example/old','','Leaked account row',1,'old');"
-            "UPDATE Tracks SET ArtworkUrl='https://images.example/a?signature=secret' WHERE SourceKey='remote|api|a';"
+            "UPDATE Tracks SET ArtworkUrl='https://images.example/a?signature=secret', IsLiked=1 WHERE SourceKey='remote|api|a';"
             "INSERT INTO Playlists (PlaylistKey,Title,ArtworkUrl) VALUES ('manual|1','Local list','local-playlist');"
             "INSERT INTO AccountProfiles (AccountId,DisplayName) VALUES ('owner-a','A'),('owner-b','B');"
             "INSERT INTO AccountTracks (AccountId,RemoteId,SourceUrl,Title,IsLiked,PlayCount,RemoteProvider,RemoteCatalogId,AlbumCatalogId,ArtistCatalogId,DateAddedText) VALUES "
@@ -116,7 +116,7 @@ void AccountDataLifecycleTest::ownerScopedSchemaIsolatesAccounts()
     QCOMPARE(library.number("SELECT COUNT(*) FROM EffectiveTracks WHERE SourceKind='remote';"), 0);
     QCOMPARE(library.number("SELECT COUNT(*) FROM EffectiveTracks WHERE Title='Local song';"), 1);
 
-    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("ApiKey")));
+    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("Addons")));
     QCOMPARE(library.number("SELECT COUNT(*) FROM EffectiveTracks WHERE Title='API duplicate';"), 1);
     QCOMPARE(library.number("SELECT COUNT(*) FROM EffectiveTracks WHERE Provider='account';"), 0);
 
@@ -165,7 +165,7 @@ void AccountDataLifecycleTest::effectiveTracksFollowTheActiveContext()
         }
     }
 
-    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("ApiKey")));
+    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("Addons")));
     QCOMPARE(titles(), (QStringList{QStringLiteral("API duplicate"), QStringLiteral("Local song")}));
 
     // Clearing the active account drops its songs from the view at once.

@@ -11,8 +11,8 @@ namespace lmp::core::account {
 
 // What signing out needs from local storage: whether it can be used, how
 // many changes for an account could still be sent, and removing the data of
-// an account that has signed out. Other accounts' data, songs on this PC,
-// API key server data and settings are never touched.
+// an account that has signed out. Other accounts' data, songs kept on this PC
+// and settings are never touched.
 class AccountDataLifecycleStorage {
 public:
     virtual ~AccountDataLifecycleStorage() = default;

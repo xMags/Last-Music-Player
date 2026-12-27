@@ -98,8 +98,8 @@ GlassSurface {
 
             // Offered where this PC can cast (Account mode), and while music
             // is cast or plays on another device, so it can be brought back.
-            // Offline and API key modes can do neither, so their panel would
-            // hold only this PC.
+            // The other modes can do neither, so their panel would hold only
+            // this PC.
             readonly property bool offered: App.capabilities.castToDevices || App.cast.active || App.playerBar.remote
 
             // An open panel closes with the button (the source changed).

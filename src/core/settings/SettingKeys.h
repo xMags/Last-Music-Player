@@ -71,12 +71,12 @@ inline constexpr QLatin1StringView WindowWidth{"WindowWidth"};
 inline constexpr QLatin1StringView WindowHeight{"WindowHeight"};
 inline constexpr QLatin1StringView WindowX{"WindowX"};
 inline constexpr QLatin1StringView WindowY{"WindowY"};
-// string "LocalOnly", "ApiKey", "Account" or "Addons". On first run: "ApiKey" when a
-// server address and key exist, otherwise "LocalOnly".
+// string "LocalOnly", "Account" or "Addons"; "LocalOnly" on a first run.
+// Earlier versions also stored "ApiKey" (ModeService replaces it).
 inline constexpr QLatin1StringView RemoteAccessMode{"RemoteAccessMode"};
-// string, default "" (normalised to http://127.0.0.1:4527).
+// strings earlier versions stored for a music server reached with an API key:
+// its address and, in the oldest ones, the key. Only removed (RetiredApiKey.h).
 inline constexpr QLatin1StringView ProviderBaseUrl{"ProviderBaseUrl"};
-// string. Old plaintext key: moved to the credential store, then removed.
 inline constexpr QLatin1StringView ProviderApiKey{"ProviderApiKey"};
 // string of two lowercase letters, default "in". The catalogue region.
 inline constexpr QLatin1StringView CatalogStorefront{"CatalogStorefront"};

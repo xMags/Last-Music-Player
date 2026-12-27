@@ -22,8 +22,7 @@ struct SourceChoiceInputs {
 };
 
 // The page shows once, to someone who never chose a source: no mode was ever
-// stored, the default came out as LocalOnly (no provider is set up), the
-// library is empty and no account session is stored. Anyone upgrading from
+// stored, the library is empty and no account session is stored. Anyone upgrading from
 // an earlier version has a stored mode and never sees it. A page that was
 // shown but left without a choice (SourceChoiceSeen stored false) shows
 // again while the source is still one that keeps the library on this PC. Once SourceChoiceSeen is true it

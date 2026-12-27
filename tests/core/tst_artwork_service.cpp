@@ -47,7 +47,7 @@ struct ArtworkFixture {
 
     [[nodiscard]] bool enterAccountMode()
     {
-        (void)modes.modes.start();
+        modes.modes.start();
         return modes.validate(QStringLiteral("owner-a")) && modes.modes.setMode(lmp::core::mode::SourceMode::Account);
     }
 
@@ -89,7 +89,6 @@ private slots:
     void modeChangeDropsEverything();
     void songsWithoutAPictureAreResolvedFirst();
     void outsideAccountModeTheAddressIsFetched();
-    void apiKeyModeSendsTheKeyToTheProviderOnly();
     void cacheDropsTheLeastRecentlyUsedPastItsBudget();
     void aPictureLargerThanTheBudgetIsNotCached();
     void coverLinksLoadFromTheAccountService();
@@ -312,7 +311,7 @@ void ArtworkServiceTest::songsWithoutAPictureAreResolvedFirst()
 void ArtworkServiceTest::outsideAccountModeTheAddressIsFetched()
 {
     ArtworkFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     FakeHttpTransport& transport = fixture.modes.session.transport;
     transport.script(QStringLiteral("/7.jpg"), FakeHttpTransport::ok("direct"));
@@ -327,32 +326,6 @@ void ArtworkServiceTest::outsideAccountModeTheAddressIsFetched()
     // Resolving a song's picture needs Account mode.
     QCOMPARE(fixture.service.fetch(QString(), QStringLiteral("https://music.example.test/t/1")).result().failure().kind,
              FailureKind::NotFound);
-}
-
-void ArtworkServiceTest::apiKeyModeSendsTheKeyToTheProviderOnly()
-{
-    ArtworkFixture fixture;
-    fixture.modes.storeProvider(QStringLiteral("https://provider.example.test"), QStringLiteral("key-a"));
-    (void)fixture.modes.modes.start();
-    QCOMPARE(fixture.modes.modes.mode(), lmp::core::mode::SourceMode::ApiKey);
-    FakeHttpTransport& transport = fixture.modes.session.transport;
-
-    // The provider's own picture, named under an older address of the
-    // provider: fetched from the saved address with the key.
-    transport.script(QStringLiteral("/v1/artwork/abc"), FakeHttpTransport::ok("cover"));
-    const QFuture<Result<QByteArray>> own = fixture.service.fetch(QStringLiteral("http://old-address.test:4810/v1/artwork/abc"));
-    settle();
-    QCOMPARE(own.result().value(), QByteArray("cover"));
-    QCOMPARE(transport.requests.last().url,
-             QUrl(QStringLiteral("https://provider.example.test/v1/artwork/abc?access_token=key-a")));
-
-    // Any other picture is fetched as it is, without the key.
-    transport.script(QStringLiteral("/7.jpg"), FakeHttpTransport::ok("direct"));
-    const QFuture<Result<QByteArray>> other = fixture.service.fetch(picture(7));
-    settle();
-    QCOMPARE(other.result().value(), QByteArray("direct"));
-    QCOMPARE(transport.requests.last().url, QUrl(picture(7)));
-    QVERIFY(!transport.requests.last().url.toString().contains(QStringLiteral("key-a")));
 }
 
 void ArtworkServiceTest::cacheDropsTheLeastRecentlyUsedPastItsBudget()
@@ -398,7 +371,7 @@ void ArtworkServiceTest::coverLinksLoadFromTheAccountService()
 {
     ArtworkFixture fixture;
     const QString link = QStringLiteral("/v1/music/art/AbCdEfGhIjKlMnOpQrSt_-");
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     // Outside Account mode a cover link cannot load.
     QCOMPARE(fixture.service.fetch(link).result().failure().kind, FailureKind::NotFound);
     QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
@@ -423,7 +396,7 @@ void ArtworkServiceTest::coversWaitForTheStoredSessionCheck()
     fixture.modes.session.settings.setString(
         lmp::core::settings::keys::RemoteAccessMode,
         QString(lmp::core::mode::sourceModeName(lmp::core::mode::SourceMode::Account)));
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     fixture.modes.session.storeSession(QStringLiteral("bearer-owner-a"));
     fixture.modes.session.service.restore();
     QVERIFY(fixture.modes.session.service.isRestoring());
@@ -450,7 +423,7 @@ void ArtworkServiceTest::coversWaitForTheStoredSessionCheck()
     rejected.modes.session.settings.setString(
         lmp::core::settings::keys::RemoteAccessMode,
         QString(lmp::core::mode::sourceModeName(lmp::core::mode::SourceMode::Account)));
-    (void)rejected.modes.modes.start();
+    rejected.modes.modes.start();
     rejected.modes.session.storeSession(QStringLiteral("bearer-owner-a"));
     rejected.modes.session.service.restore();
     const QFuture<Result<QByteArray>> refused = rejected.service.fetch(other);
@@ -469,7 +442,7 @@ void ArtworkServiceTest::aPictureOnDiskNeedsNoNetwork()
     lmp::core::remote::ArtworkDiskCache disk(folder.path());
     {
         ArtworkFixture first(&disk);
-        (void)first.modes.modes.start();
+        first.modes.modes.start();
         QVERIFY(first.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
         first.modes.session.transport.script(QStringLiteral("/7.jpg"), FakeHttpTransport::ok("direct"));
         const QFuture<Result<QByteArray>> fetched = first.service.fetch(picture(7));
@@ -482,7 +455,7 @@ void ArtworkServiceTest::aPictureOnDiskNeedsNoNetwork()
     }
     // The next run: no network asked.
     ArtworkFixture next(&disk);
-    (void)next.modes.modes.start();
+    next.modes.modes.start();
     QVERIFY(next.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     const QFuture<Result<QByteArray>> again = next.service.fetch(picture(7));
     QTRY_VERIFY(again.isFinished());
@@ -498,7 +471,7 @@ void ArtworkServiceTest::melometasCoversShowAgainWithoutAConnection()
     {
         lmp::core::remote::ArtworkDiskCache disk(folder.path());
         ArtworkFixture first(&disk);
-        (void)first.modes.modes.start();
+        first.modes.modes.start();
         QVERIFY(first.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
         first.modes.session.transport.script(path, FakeHttpTransport::ok("cover"));
         QTRY_VERIFY(first.service.fetch(cover).isFinished());
@@ -508,7 +481,7 @@ void ArtworkServiceTest::melometasCoversShowAgainWithoutAConnection()
     for (const auto mode : {lmp::core::mode::SourceMode::Addons, lmp::core::mode::SourceMode::LocalOnly}) {
         lmp::core::remote::ArtworkDiskCache disk(folder.path());
         ArtworkFixture next(&disk);
-        (void)next.modes.modes.start();
+        next.modes.modes.start();
         QVERIFY(next.modes.modes.setMode(mode));
         const QFuture<Result<QByteArray>> again = next.service.fetch(cover);
         QTRY_VERIFY(again.isFinished());
@@ -524,7 +497,7 @@ void ArtworkServiceTest::offlineAsksNobodyForACover()
     lmp::core::remote::ArtworkDiskCache disk(folder.path());
     for (lmp::core::remote::ArtworkDiskCache* store : {&disk, static_cast<lmp::core::remote::ArtworkDiskCache*>(nullptr)}) {
         ArtworkFixture fixture(store);
-        (void)fixture.modes.modes.start();
+        fixture.modes.modes.start();
         QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::LocalOnly));
         const QFuture<Result<QByteArray>> missing = fixture.service.fetch(cover);
         QTRY_VERIFY(missing.isFinished());
@@ -567,7 +540,7 @@ void ArtworkServiceTest::picturesFromTheHomeNetworkStayAfterSigningIn()
     QTemporaryDir folder;
     lmp::core::remote::ArtworkDiskCache disk(folder.path());
     ArtworkFixture fixture(&disk);
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     fixture.modes.session.transport.script(QStringLiteral("/logo.svg"), FakeHttpTransport::ok("logo"));
     const QFuture<Result<QByteArray>> first = fixture.service.fetch(logo);
@@ -587,7 +560,7 @@ void ArtworkServiceTest::keptPicturesSurviveTheMemoryCache()
     QTemporaryDir folder;
     lmp::core::remote::ArtworkDiskCache disk(folder.path());
     ArtworkFixture fixture(&disk);
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     fixture.modes.session.transport.script(QStringLiteral("/8.jpg"), FakeHttpTransport::ok("cover"));
     const QFuture<bool> kept = fixture.service.keep(picture(8));

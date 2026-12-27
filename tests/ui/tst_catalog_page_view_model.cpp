@@ -94,7 +94,7 @@ struct PageFixture {
         , groups(player.library.database())
         , actions(lmp::core::TrackActions::Dependencies{*controller, player.tracks, collections, groups, modes.modes,
                                                          gate})
-        , remote({modes.modes, modes.session.service, modes.session.client, catalogClient, modes.provider})
+        , remote({modes.modes, modes.session.service, modes.session.client, catalogClient})
         , importer({remote, player.tracks, collections, gate})
         , collectionActions(collections, gate)
         , savedAlbums(importer, collections, collectionActions)
@@ -174,7 +174,7 @@ private slots:
 void CatalogPageViewModelTest::aServersMoodListsItsPlaylists()
 {
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     settle();
@@ -198,7 +198,7 @@ void CatalogPageViewModelTest::aLoadingPageKnowsWhatItWillList()
     namespace routes = lmp::ui::catalog_routes;
 
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     // Nothing is answered yet: the page has only its route to go by.
     const auto open = [&fixture](const Route& route) {
@@ -233,7 +233,7 @@ void CatalogPageViewModelTest::aLoadingPageKnowsWhatItWillList()
 void CatalogPageViewModelTest::aSongsAlbumOpensInMelometaAndCanBeTriedAgain()
 {
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     lmp::core::Track song;
     song.sourceKind = QStringLiteral("remote");
@@ -266,7 +266,7 @@ void CatalogPageViewModelTest::aSongsAlbumOpensInMelometaAndCanBeTriedAgain()
 void CatalogPageViewModelTest::aSingleSaysSoAboveItsTitle()
 {
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     settle();
@@ -286,7 +286,7 @@ void CatalogPageViewModelTest::aSingleSaysSoAboveItsTitle()
 void CatalogPageViewModelTest::melometaSavesAlbumsOnThisPc()
 {
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     fixture.navigator.push(lmp::ui::catalog_routes::routeForAlbumIdentity(
         {QStringLiteral("one"), QStringLiteral("https://music.example.test/release/one"), QStringLiteral("Release one"),
@@ -308,7 +308,7 @@ void CatalogPageViewModelTest::melometaSavesAlbumsOnThisPc()
 void CatalogPageViewModelTest::melometasDailyListsOpenInFull()
 {
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     QFile file(fixture.dailyFolder.filePath(QStringLiteral("daily.json")));
     QVERIFY(file.open(QIODevice::WriteOnly));
@@ -342,7 +342,7 @@ void CatalogPageViewModelTest::melometasDailyListsOpenInFull()
 void CatalogPageViewModelTest::anAddonsRowOpensInFull()
 {
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     FakeHttpTransport& network = fixture.modes.session.transport;
     network.script(QStringLiteral("/manifest"), FakeHttpTransport::ok(
@@ -371,7 +371,7 @@ void CatalogPageViewModelTest::anAddonsRowOpensInFull()
 void CatalogPageViewModelTest::anotherAlbumShowsNoCoverWhileItLoads()
 {
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     settle();
@@ -411,7 +411,7 @@ void CatalogPageViewModelTest::anotherAlbumShowsNoCoverWhileItLoads()
 void CatalogPageViewModelTest::aSingleOnTheSinglesPagePlaysItsSong()
 {
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     settle();
@@ -445,7 +445,7 @@ void CatalogPageViewModelTest::aSingleOnTheSinglesPagePlaysItsSong()
 void CatalogPageViewModelTest::aLateAlbumLookupLeavesTheNewPageAlone()
 {
     PageFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     settle();

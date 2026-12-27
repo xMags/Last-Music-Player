@@ -61,7 +61,7 @@ const QString kHome = QStringLiteral("http://192.168.1.20:4810");
 {
     CapabilityInputs inputs;
     inputs.mode = SourceMode::Account;
-    inputs.conditions = ModeConditions{true, AccountSessionState::Validated, true};
+    inputs.conditions = ModeConditions{true, AccountSessionState::Validated};
     inputs.accountServerFeatures = std::move(features);
     inputs.connectivity = {true, false};
     return Capabilities::compute(inputs);
@@ -257,14 +257,14 @@ void AccountServerTest::featuresGateTheAccountRows()
     const Capabilities core = accountCapabilities(QStringList{});
     QVERIFY(core.syncLibrary && core.likeOnServer && core.recordServerHistory && core.editServerPlaylists);
     QVERIFY(core.streamRemoteSongs && core.downloadSongs && core.showAccountProfile);
-    QVERIFY(!core.searchOnline && !core.showOnlineMixes && !core.playRadio);
+    QVERIFY(!core.searchOnline && !core.playRadio);
     QVERIFY(!core.browseCatalogue && !core.chooseRegion && !core.showCatalogueHome);
     QVERIFY(!core.openOnlineArtistPages && !core.openOnlineAlbumPages);
     QVERIFY(!core.showLyrics && !core.importFromLink && !core.createShareLinks);
     QVERIFY(!core.followArtistsOnServer && !core.browseServerArtistList && !core.controlOtherDevices);
 
     const Capabilities withSearch = accountCapabilities(QStringList{QStringLiteral("search"), QStringLiteral("lyrics")});
-    QVERIFY(withSearch.searchOnline && withSearch.showOnlineMixes && withSearch.playRadio && withSearch.showLyrics);
+    QVERIFY(withSearch.searchOnline && withSearch.playRadio && withSearch.showLyrics);
     QVERIFY(!withSearch.browseCatalogue && !withSearch.createShareLinks);
 
     const Capabilities withCatalog = accountCapabilities(QStringList{QStringLiteral("catalog")});

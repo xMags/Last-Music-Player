@@ -15,14 +15,11 @@ class ModeService;
 
 namespace lmp::ui {
 
-class Navigator;
-
 // The one-time "Choose your music source" page (`App.firstRun`), shown
 // before the shell on a first run (core::mode::shouldOfferSourceChoice). It
-// ends when an account or an API key is chosen (API key mode opens Settings,
-// where its form is) or when the user continues with addons or Offline;
-// SourceChoiceSeen then records it. Addons are picked beforehand where they are
-// offered.
+// ends when an account is chosen or when the user continues with addons or
+// Offline; SourceChoiceSeen then records it. Addons are picked beforehand where
+// they are offered.
 //
 // GUI thread only.
 class FirstRunViewModel : public QObject {
@@ -36,7 +33,6 @@ public:
     struct Parts {
         core::SettingsStore& settings;
         core::mode::ModeService& mode;
-        Navigator& navigator;
     };
 
     // Everything in `parts` is owned by the composition root and outlives this.
@@ -59,7 +55,6 @@ private:
 
     core::SettingsStore& m_settings;
     core::mode::ModeService& m_mode;
-    Navigator& m_navigator;
     bool m_shown = false;
 };
 

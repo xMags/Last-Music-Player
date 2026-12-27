@@ -10,7 +10,7 @@ namespace lmp::core {
 // One song, as every mode and every part of the app sees it. A plain value:
 // it holds data only, nothing about how it is drawn. The fields cover the
 // earlier track object and the reference client's track, so one type serves
-// local files, the account library and the API key server.
+// local files, the account library and what addons find.
 struct Track {
     Q_GADGET
     Q_PROPERTY(QString title MEMBER title)

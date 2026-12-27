@@ -54,7 +54,7 @@ public:
         // Whether songs can be kept on this PC now, and keeping them.
         std::function<bool()> canDownload = {};
         std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> download = {};
-        // A provider album's songs (API key mode).
+        // The songs of an album known by its source identity.
         DetailLoader providerAlbum = {};
     };
 

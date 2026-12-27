@@ -85,7 +85,7 @@ void PreferenceDefaultsTest::leavesEveryOtherKey()
     settings.setBoolean(keys::ShuffleEnabled, true);
     settings.setInteger(keys::RepeatMode, 2);
     settings.setString(keys::UserDisplayName, QStringLiteral("Sam"));
-    settings.setString(keys::RemoteAccessMode, QStringLiteral("ApiKey"));
+    settings.setString(keys::RemoteAccessMode, QStringLiteral("Addons"));
     settings.setString(keys::MusicLibraryPath, QStringLiteral("C:/Music"));
     settings.setBoolean(keys::DataSaver, true);
     settings.setString(keys::FullscreenPanel, QStringLiteral("queue"));
@@ -97,7 +97,7 @@ void PreferenceDefaultsTest::leavesEveryOtherKey()
     QCOMPARE(json.value(keys::ShuffleEnabled), QJsonValue(true));
     QCOMPARE(json.value(keys::RepeatMode), QJsonValue(2));
     QCOMPARE(json.value(keys::UserDisplayName), QJsonValue(QStringLiteral("Sam")));
-    QCOMPARE(json.value(keys::RemoteAccessMode), QJsonValue(QStringLiteral("ApiKey")));
+    QCOMPARE(json.value(keys::RemoteAccessMode), QJsonValue(QStringLiteral("Addons")));
     QCOMPARE(json.value(keys::MusicLibraryPath), QJsonValue(QStringLiteral("C:/Music")));
     QCOMPARE(json.value(keys::DataSaver), QJsonValue(true));
     QCOMPARE(json.value(keys::FullscreenPanel), QJsonValue(QStringLiteral("queue")));

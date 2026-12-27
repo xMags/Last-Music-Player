@@ -9,9 +9,8 @@
 
 namespace lmp::core::db {
 
-// The artists the listener follows, one list per scope (an account, or an
-// API key server). GroupQueries::loadArtists merges them into the artist
-// cards.
+// The artists the listener follows, one list per scope ("local" for this
+// PC's). GroupQueries::loadArtists merges them into the artist cards.
 //
 // Not thread-safe. It works on the database's connection and belongs to the
 // database's owner thread; that Database must outlive it.

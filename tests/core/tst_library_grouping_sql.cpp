@@ -44,7 +44,7 @@ constexpr char kGroupingFixtureSql[] =
     "(8, 'remote', 'account', 'r-inert', 'Inert Album', 'Inert Artist', 'Ambient', 0, 0, 0, 1, ''),"
     "(9, 'remote', 'account', 'r-blank', '', '', '', 1, 0, 0, 1, ''),"
     "(10, 'remote', 'account', 'r-unknown', 'Unknown Album', 'Unknown Artist', 'Unknown Genre', 1, 0, 0, 1, ''),"
-    "(11, 'remote', 'api-key', 'r-api', 'API Album', 'API Artist', 'Dance', 1, 1, 1, 1, ''),"
+    "(11, 'remote', 'addon', 'r-addon', 'Addon Album', 'Addon Artist', 'Dance', 1, 1, 1, 1, ''),"
     "(12, 'local', 'local', NULL, 'Inactive Album', 'Inactive Artist', 'Metal', 0, 0, 0, 0, '');"
     "INSERT INTO AccountPlaylistTracks VALUES ('account-a', 'playlist-a', 'r-playlist', 0);";
 

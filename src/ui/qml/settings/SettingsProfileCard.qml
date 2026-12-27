@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The typed display name, for the Offline and API key sources: a field of
+// The typed display name, for use without an account: a field of
 // up to 40 characters and Save, which lights up once the trimmed text differs
 // from the saved name. Enter saves too. An empty name is allowed; the profile
 // then shows the default name.

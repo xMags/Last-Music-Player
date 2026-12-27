@@ -33,87 +33,15 @@ Track accountSong()
 
 } // namespace
 
-// Provider songs from JSON, and the account service's song and playlist
-// request bodies.
+// The account service's song and playlist request bodies.
 class RemoteTrackJsonTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void providerSong();
-    void providerDefaults();
-    void providerSongsDropped();
-    void providerLists();
     void accountCompatibility();
     void accountTrackProvider();
     void playlistBodies();
 };
-
-void RemoteTrackJsonTest::providerSong()
-{
-    const std::optional<Track> track = track_json::trackFromProviderJson(object(R"({
-      "id":"t1", "title":"Title", "artist":"Artist", "album":"Album", "provider":"source-a",
-      "streamUrl":"https://media.example.test/s/1?token=abc",
-      "sourceUrl":"https://music.example.test/t/1",
-      "catalogId":"c1", "albumCatalogId":"a1", "artistCatalogId":"r1", "durationMs": 125400,
-      "artworkUrl":"https://images.example.test/1.jpg"
-    })"));
-    QVERIFY(track.has_value());
-    QCOMPARE(track->title, QStringLiteral("Title"));
-    QCOMPARE(track->filePath, QStringLiteral("https://media.example.test/s/1?token=abc"));
-    QCOMPARE(track->sourceUrl, QStringLiteral("https://music.example.test/t/1"));
-    QCOMPARE(track->remoteId, QStringLiteral("t1"));
-    QCOMPARE(track->catalogId, QStringLiteral("c1"));
-    QCOMPARE(track->origin, QStringLiteral("source-a"));
-    QCOMPARE(track->sourceKind, QStringLiteral("remote"));
-    QCOMPARE(track->sourceLabel, QStringLiteral("Music API"));
-    QCOMPARE(track->genre, QStringLiteral("Remote"));
-    QCOMPARE(track->durationSeconds, 125.4);
-    QCOMPARE(track->durationText, QStringLiteral("2:05"));
-    QVERIFY(!track->artworkUrl.isEmpty());
-}
-
-void RemoteTrackJsonTest::providerDefaults()
-{
-    const std::optional<Track> track =
-        track_json::trackFromProviderJson(object(R"({"sourceUrl":"https://music.example.test/t/2","title":7})"));
-    QVERIFY(track.has_value());
-    QCOMPARE(track->title, QStringLiteral("Provider track"));
-    QCOMPARE(track->artist, QStringLiteral("Provider"));
-    QCOMPARE(track->album, QStringLiteral("provider"));
-    QCOMPARE(track->origin, QStringLiteral("provider"));
-    QVERIFY(track->durationText.isEmpty());
-    QVERIFY(track->filePath.isEmpty());
-}
-
-void RemoteTrackJsonTest::providerSongsDropped()
-{
-    const QByteArray noAddress = "{\"title\":\"No address\"}";
-    const QByteArray plainHttp = "{\"streamUrl\":\"http://media.example.test/s\"}";
-    const QByteArray signedSource =
-        "{\"streamUrl\":\"https://media.example.test/s\",\"sourceUrl\":\"https://m.example.test/t?signature=1\"}";
-    const QByteArray errorTag = "{\"sourceUrl\":\"https://music.example.test/t\",\"provider\":\"provider-error\"}";
-    for (const QByteArray& body : {noAddress, plainHttp, signedSource, errorTag}) {
-        QVERIFY2(!track_json::trackFromProviderJson(object(body)).has_value(), body.constData());
-    }
-}
-
-void RemoteTrackJsonTest::providerLists()
-{
-    const QByteArray body = R"({"results":[
-      {"sourceUrl":"https://music.example.test/1"}, {"title":"bad"}, 4,
-      {"sourceUrl":"https://music.example.test/2"}, {"sourceUrl":"https://music.example.test/3"}]})";
-    QCOMPARE(track_json::parseProviderTracks(body, 10).size(), 3);
-    QCOMPARE(track_json::parseProviderTracks(body, 2).size(), 2);
-    QVERIFY(track_json::parseProviderTracks("{\"results\":{}}", 10).isEmpty());
-    QVERIFY(track_json::parseProviderTracks("oops", 10).isEmpty());
-
-    const QList<Track> numbered =
-        track_json::parseProviderTrackArray(QJsonDocument::fromJson(body).object().value(QLatin1StringView("results")).toArray());
-    QCOMPARE(numbered.size(), 3);
-    QCOMPARE(numbered.at(0).index, 1);
-    QCOMPARE(numbered.at(2).index, 3);
-    QCOMPARE(numbered.at(2).sourceUrl, QStringLiteral("https://music.example.test/3"));
-}
 
 void RemoteTrackJsonTest::accountCompatibility()
 {

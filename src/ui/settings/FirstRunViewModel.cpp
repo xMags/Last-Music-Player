@@ -4,8 +4,6 @@
 #include "core/mode/SourceMode.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
-#include "ui/navigation/Navigator.h"
-#include "ui/navigation/Route.h"
 
 namespace lmp::ui {
 
@@ -15,7 +13,6 @@ FirstRunViewModel::FirstRunViewModel(const Parts& parts, QObject* parent)
     : QObject(parent)
     , m_settings(parts.settings)
     , m_mode(parts.mode)
-    , m_navigator(parts.navigator)
 {
     connect(&m_mode, &core::mode::ModeService::changed, this, &FirstRunViewModel::onModeChanged);
 }
@@ -50,18 +47,9 @@ void FirstRunViewModel::finish()
 
 void FirstRunViewModel::onModeChanged()
 {
-    if (!m_shown) {
-        return;
-    }
-    const core::mode::SourceMode mode = m_mode.mode();
-    // "Continue" ends the page for these.
-    if (core::mode::keepsLibraryOnThisPc(mode)) {
-        return;
-    }
-    finish();
-    // The API key form lives in Settings.
-    if (mode == core::mode::SourceMode::ApiKey) {
-        m_navigator.openView(static_cast<int>(Route::Kind::Settings));
+    // Offline and the addons end the page with "Continue".
+    if (m_shown && !core::mode::keepsLibraryOnThisPc(m_mode.mode())) {
+        finish();
     }
 }
 

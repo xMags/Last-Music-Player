@@ -15,8 +15,6 @@
 
 #include <QCoreApplication>
 #include <QtConcurrentRun>
-#include <QJsonObject>
-#include <QJsonDocument>
 #include <QDate>
 #include <QDateTime>
 
@@ -43,6 +41,7 @@
 #include "core/addon/AddonImport.h"
 #include "core/addon/AddonSongIdentity.h"
 #include "core/app/AppIdentity.h"
+#include "core/app/RetiredApiKey.h"
 #include "core/async/Result.h"
 #include "core/mode/SourceChoice.h"
 #include "core/net/ArtworkUrl.h"
@@ -166,7 +165,7 @@ CompositionRoot::CompositionRoot()
     , m_scopedCredentials(m_credentials,
                           core::account::ScopedCredentialStore::suffixForDataRoot(
                               m_paths.root(), core::AppPaths::developerDataRoot()))
-    , m_secrets(m_scopedCredentials, m_settings)
+    , m_secrets(m_scopedCredentials)
     , m_privateConfig(core::PrivateConfig::fromBuild())
     , m_accountClient(m_http, m_privateConfig)
     , m_session({.client = m_accountClient,
@@ -174,13 +173,9 @@ CompositionRoot::CompositionRoot()
                  .settings = m_settings,
                  .links = m_externalLinks,
                  .operationGate = m_userDataGate})
-    , m_providerClient(m_http)
     , m_mode({.settings = m_settings,
-              .secrets = m_secrets,
               .session = m_session,
-              .provider = m_providerClient,
               .accounts = m_accounts,
-              .operationGate = m_userDataGate,
               .addonsOffered = addonsOffered()})
     , m_accountServerChoice(
           {.client = m_accountClient, .session = m_session, .mode = m_mode, .settings = m_settings})
@@ -189,8 +184,7 @@ CompositionRoot::CompositionRoot()
     , m_remote({.mode = m_mode,
                 .session = m_session,
                 .account = m_accountClient,
-                .catalog = m_catalogClient,
-                .provider = m_providerClient})
+                .catalog = m_catalogClient})
     , m_accountResolver({.remote = m_remote,
                          .settings = m_settings,
                          .network = m_network,
@@ -200,13 +194,11 @@ CompositionRoot::CompositionRoot()
                                                                          .httpRule = m_accountClient.httpRule()};
                              },
                          .now = {}})
-    , m_streamCache(m_paths.streamCacheFolder(), m_userDataGate, m_streamDownloader)
-    , m_providerResolver({.remote = m_remote, .mode = m_mode, .cache = m_streamCache, .tracks = m_tracks})
     , m_addonClient(m_http)
     , m_addonList({.settings = m_settings, .secrets = m_secrets, .client = m_addonClient, .gate = m_userDataGate})
     , m_addonStatus({.addons = m_addonList, .client = m_addonClient})
     , m_addonResolver({.addons = m_addonList, .client = m_addonClient, .mode = m_mode, .tracks = m_tracks})
-    , m_resolver(m_localResolver, m_accountResolver, m_providerResolver, m_addonResolver, m_mode)
+    , m_resolver(m_localResolver, m_accountResolver, m_addonResolver, m_mode)
     , m_downloads({.settings = m_settings,
                    .gate = m_userDataGate,
                    .fetcher = m_downloadFetcher,
@@ -227,11 +219,10 @@ CompositionRoot::CompositionRoot()
                        },
                    .scopePrefix =
                        [this]() {
-                           // The lasting scope, as new download keys carry it;
-                           // empty while no account is known.
-                           const QString durable = core::track_keys::durableScopeKey(m_remote.scopeKeyParts());
-                           return durable.isEmpty() ? QString()
-                                                    : QStringLiteral("download|") + durable + QLatin1Char('\n');
+                           // Empty while no account is known.
+                           const QString scope = core::track_keys::downloadScopeKey(m_remote.downloadScope());
+                           return scope.isEmpty() ? QString()
+                                                  : QStringLiteral("download|") + scope + QLatin1Char('\n');
                        },
                    .metered = [this]() { return m_network.metered() || !m_network.online(); },
                    .onBattery = [this]() { return m_power.onBattery(); }})
@@ -244,7 +235,6 @@ CompositionRoot::CompositionRoot()
                      .userDataGate = m_userDataGate,
                      .clock = m_clock},
                     m_paths)
-    , m_prefetcher({.player = m_player, .remote = m_remote, .mode = m_mode, .cache = m_streamCache})
     , m_addonPreparer(m_player, m_mode, m_addonResolver)
     , m_addonManifests({.addons = m_addonList, .client = m_addonClient, .mode = m_mode, .clock = m_clock})
     , m_addonHomeRows({.addons = m_addonList,
@@ -442,8 +432,7 @@ CompositionRoot::CompositionRoot()
                 .status = m_addonStatus,
                 .dailyLists = m_melometa.dailyLists()})
     , m_firstRun({.settings = m_settings,
-                  .mode = m_mode,
-                  .navigator = m_navigator})
+                  .mode = m_mode})
     , m_profile({.settings = m_settings,
                  .mode = m_mode,
                  .session = m_session,
@@ -490,13 +479,8 @@ CompositionRoot::CompositionRoot()
                                if (core::addon::AddonPages::isAddons(identity)) {
                                    return m_addonPages.artist(identity);
                                }
-                               return m_remote.artistDetail(identity).then(
-                                   [this, identity](const core::Result<QByteArray>& answer) -> core::Result<core::catalog::Detail> {
-                                       if (!answer) {
-                                           return answer.failure();
-                                       }
-                                       return core::catalog::parseProviderArtistDetail(answer.value(), identity, m_catalog.tags());
-                                   });
+                               return QtFuture::makeReadyValueFuture(core::Result<core::catalog::Detail>(core::Failure::of(
+                                   core::FailureKind::NotAvailable, QStringLiteral("Nothing here knows this artist."))));
                            },
                        .follows = &m_artistFollows,
                        .providerAlbum =
@@ -629,7 +613,7 @@ CompositionRoot::CompositionRoot()
                  .canDownload = [this]() { return m_mode.capabilities().downloadSongs; },
                  .stableKey =
                      [this](const core::Track& track) {
-                         return core::track_keys::downloadStableKey(m_remote.scopeKeyParts(), track);
+                         return core::track_keys::downloadStableKey(m_remote.downloadScope(), track);
                      },
                  .settings = &m_settings,
                  .artistPhotos = &m_offlineArtistPhotos})
@@ -802,7 +786,6 @@ CompositionRoot::CompositionRoot()
                  .player = m_player,
                  .tracks = m_tracks,
                  .settings = m_settings,
-                 .secrets = m_secrets,
                  .session = m_session,
                  .mode = m_mode,
                  .addons = m_addonList,
@@ -815,7 +798,6 @@ CompositionRoot::CompositionRoot()
                       .session = m_session,
                       .player = m_player,
                       .settings = m_settings,
-                      .streamCache = m_streamCache,
                       .artwork = m_artwork,
                       .removeLists =
                           [this]() {
@@ -835,7 +817,6 @@ CompositionRoot::CompositionRoot()
               .player = m_player,
               .accountResolver = m_accountResolver,
               .castAllowed = [this]() { return m_mode.capabilities().castToDevices; },
-              .apiKeyMode = [this]() { return m_mode.apiKeySelected(); },
               .makeTransport = []() -> std::unique_ptr<core::cast::ICastTransport> {
                   return std::make_unique<core::cast::SslCastTransport>();
               }})
@@ -990,16 +971,13 @@ CompositionRoot::CompositionRoot()
                      [this]() { m_downloadArtwork.setExtraPictures(m_offline.artistPhotoUrls()); });
     m_downloadArtwork.setExtraPictures(m_offline.artistPhotoUrls());
     m_resolver.setDownloadLookup([this](const core::Track& track) {
-        const core::track_keys::RemoteScopeKeyParts scope = m_remote.scopeKeyParts();
+        const core::track_keys::DownloadScope scope = m_remote.downloadScope();
         if (!core::mode::keepsLibraryOnThisPc(scope.mode) || !track.isRemote()) {
             return m_downloads.readyPath(core::track_keys::downloadStableKey(scope, track));
         }
-        // A remote song has no download key of its own in these modes,
-        // but what was downloaded through the account or the provider is a
-        // file on this PC and plays.
-        for (const core::track_keys::RemoteScopeKeyParts& offline : m_remote.localOnlyDownloadScopes()) {
-            if (const QString file = m_downloads.readyPath(core::track_keys::downloadStableKey(offline, track));
-                !file.isEmpty()) {
+        // What was downloaded from any source is a file on this PC and plays.
+        for (const QString& key : core::track_keys::downloadKeysOfEverySource(scope.ownerId, track)) {
+            if (const QString file = m_downloads.readyPath(key); !file.isEmpty()) {
                 return file;
             }
         }
@@ -1013,7 +991,7 @@ CompositionRoot::CompositionRoot()
         if (core::addon::isEpisode(track) || core::addon::isStation(track)) {
             return;
         }
-        const QString key = core::track_keys::downloadStableKey(m_remote.scopeKeyParts(), track);
+        const QString key = core::track_keys::downloadStableKey(m_remote.downloadScope(), track);
         (void)m_downloads.enqueue(track.title, reason, track.artworkUrl,
                                   {{key, track.sourceUrl, track.sourceTag, track.title, track.artist, track.album,
                                     track.artworkUrl, track.durationSeconds}});
@@ -1094,10 +1072,6 @@ CompositionRoot::CompositionRoot()
     QObject::connect(&m_player, &core::PlayerController::currentTrackChanged, &m_presence, [this]() { updatePresence(); });
     QObject::connect(&m_player, &core::PlayerController::stateChanged, &m_presence, [this]() { updatePresence(); });
     QObject::connect(&m_player, &core::PlayerController::durationChanged, &m_presence, [this]() { updatePresence(); });
-    // API key mode: the local mixes are filled from provider searches.
-    m_homeMixes.setRemoteFill(
-        [this](const QString& query) { return m_remote.search(query).then(&core::catalog::parseProviderTrackListResult); },
-        [this]() { return m_mode.capabilities().showOnlineMixes && !m_mode.capabilities().browseCatalogue; });
     m_viewRefreshSoon.setSingleShot(true);
     m_viewRefreshSoon.setInterval(0);
     QObject::connect(&m_viewRefreshSoon, &QTimer::timeout, &m_viewRefreshSoon, [this]() { runDueViewRefresh(); });
@@ -1173,17 +1147,10 @@ CompositionRoot::CompositionRoot()
         }
     }
 
+    core::removeRetiredApiKey(m_secrets, m_settings, m_paths.streamCacheFolder());
     // Reads the stored music source (writing the first-run default) and
-    // sets the library's active context. A plaintext key left by an earlier
-    // version moves into the credential store here.
-    [[maybe_unused]] const core::account::LegacyKeyMigration migration = m_mode.start();
-    // As before, leftovers are pruned only when the app starts in API key mode.
-    if (m_mode.apiKeySelected()) {
-        m_streamCache.pruneOnStartup();
-    }
-    // A new source never reuses transfers started for the old one.
-    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_streamCache,
-                     [this]() { m_streamCache.invalidateInFlight(); });
+    // sets the library's active context.
+    m_mode.start();
     sourceChoice.mode = m_mode.mode();
     m_firstRun.decide(sourceChoice);
     // Checks a stored account session with the service (or falls back to
@@ -1585,43 +1552,15 @@ void CompositionRoot::updatePresence()
     payload.positionSeconds = m_player.positionSeconds();
     payload.isPlaying = playing;
     payload.isLocal = !track->isRemote();
-    const QString songKey = track->title + QLatin1Char('\n') + track->artist;
     if (lines.showArtwork) {
         // A public https picture or an account cover link on the account
-        // service; API key mode asks the provider for one Discord can show,
-        // as the earlier versions did.
-        // An addon's cover may be a private link, so it is not passed on.
+        // service. An addon's cover may be a private link, so it is not
+        // passed on.
         payload.artworkUrl = core::addon::isAddonSong(*track)
             ? QString()
             : core::presence::presenceArtworkUrl(track->artworkUrl, m_accountClient.baseOrigin());
-        if (m_presenceArtworkFor == songKey && !m_presenceArtwork.isEmpty()) {
-            payload.artworkUrl = m_presenceArtwork;
-        }
     }
     m_presence.show(payload);
-    if (!lines.showArtwork || m_presenceArtworkFor == songKey || !m_mode.capabilities().lookUpPresenceArtwork
-        || !m_settings.boolean(core::settings::keys::DiscordPresence, false)) {
-        return;
-    }
-    m_presenceArtworkFor = songKey;
-    m_presenceArtwork.clear();
-    const std::optional<core::provider::ProviderConnection> connection = m_mode.providerConnection();
-    if (!connection) {
-        return;
-    }
-    m_providerClient.presenceArtwork(*connection, track->title, track->artist)
-        .then(&m_presence, [this, songKey](const core::Result<QByteArray>& answer) {
-            if (!answer || m_presenceArtworkFor != songKey) {
-                return;
-            }
-            const QString url =
-                QJsonDocument::fromJson(answer.value()).object().value(QLatin1StringView("url")).toString();
-            if (url.isEmpty()) {
-                return;
-            }
-            m_presenceArtwork = url;
-            updatePresence();
-        });
 }
 
 std::optional<core::home::HomeLibrary> CompositionRoot::accountHomeLibrary() const

@@ -195,9 +195,7 @@ void SettingsViewModelTest::displayNameIsShownOutsideAccountMode()
     QCOMPARE(modes.mode(), lmp::core::mode::SourceMode::LocalOnly);
     QVERIFY(m_model->displayNameShown());
 
-    m_modes->storeProvider();
-    (void)modes.start();
-    QVERIFY(modes.setMode(lmp::core::mode::SourceMode::ApiKey));
+    QVERIFY(modes.setMode(lmp::core::mode::SourceMode::Addons));
     QVERIFY(m_model->displayNameShown());
 
     QSignalSpy changed(m_model.get(), &SettingsViewModel::preferencesChanged);

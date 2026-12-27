@@ -295,6 +295,9 @@ Result<void> Schema::ensure(SqliteConnection& connection)
     if (const Result<void> cleaned = connection.exec(account_schema::RemoveTransientRemoteUrlsSql); !cleaned) {
         return cleaned;
     }
+    if (const Result<void> moved = connection.exec(account_schema::MoveApiKeyFollowedArtistsSql); !moved) {
+        return moved;
+    }
     if (const Result<void> indexed = createIndexesAndView(connection); !indexed) {
         return indexed;
     }

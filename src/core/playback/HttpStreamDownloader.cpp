@@ -9,6 +9,31 @@
 
 namespace lmp::core {
 
+QString streamExtensionForContentType(const QString& contentType)
+{
+    const QString type = contentType.toLower();
+    if (type.contains(QLatin1StringView("mpeg")) || type.contains(QLatin1StringView("mp3"))) {
+        return QStringLiteral(".mp3");
+    }
+    if (type.contains(QLatin1StringView("mp4")) || type.contains(QLatin1StringView("m4a"))
+        || type.contains(QLatin1StringView("aac"))) {
+        return QStringLiteral(".m4a");
+    }
+    if (type.contains(QLatin1StringView("webm"))) {
+        return QStringLiteral(".webm");
+    }
+    if (type.contains(QLatin1StringView("ogg")) || type.contains(QLatin1StringView("opus"))) {
+        return QStringLiteral(".ogg");
+    }
+    if (type.contains(QLatin1StringView("wav"))) {
+        return QStringLiteral(".wav");
+    }
+    if (type.contains(QLatin1StringView("flac"))) {
+        return QStringLiteral(".flac");
+    }
+    return QStringLiteral(".bin");
+}
+
 HttpStreamDownloader::HttpStreamDownloader(QObject* parent)
     : QObject(parent)
 {

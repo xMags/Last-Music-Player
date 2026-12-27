@@ -110,6 +110,7 @@ void AccountRepositoryTest::remoteContextValidatesModeAndAccount()
     const auto unknown = accounts.setRemoteLibraryContext(QStringLiteral("account"), QStringLiteral("owner-a"));
     QVERIFY(!unknown);
     QCOMPARE(unknown.failure().kind, FailureKind::NotFound);
+    QVERIFY(!accounts.setRemoteLibraryContext(QStringLiteral("ApiKey")));
     const auto noOwner = accounts.setRemoteLibraryContext(QStringLiteral("Account"));
     QVERIFY(!noOwner);
     QCOMPARE(noOwner.failure().kind, FailureKind::NotFound);
@@ -119,9 +120,9 @@ void AccountRepositoryTest::remoteContextValidatesModeAndAccount()
     QCOMPARE(library.number("SELECT COUNT(*) FROM AccountProfiles WHERE AccountId='owner-a';"), 1);
 
     // Other modes never store an account id.
-    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("ApiKey"), QStringLiteral("owner-a")));
+    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("Addons"), QStringLiteral("owner-a")));
     QCOMPARE(accounts.activeAccountId(), QString());
-    QCOMPARE(library.text("SELECT RemoteMode || '|' || AccountId FROM ActiveAccountContext;"), QStringLiteral("ApiKey|"));
+    QCOMPARE(library.text("SELECT RemoteMode || '|' || AccountId FROM ActiveAccountContext;"), QStringLiteral("Addons|"));
     QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("LocalOnly")));
     QCOMPARE(library.text("SELECT RemoteMode FROM ActiveAccountContext;"), QStringLiteral("LocalOnly"));
 }

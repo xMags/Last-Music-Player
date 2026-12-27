@@ -20,8 +20,7 @@ struct SearchHits {
     QList<core::Track> playlists;
 };
 
-// Somewhere a search can look: the local library now; the catalogue and the
-// API key provider join in P08 and P09 behind the same interface. A source
+// Somewhere a search can look, such as the local library. A source
 // answers through `done`, on the GUI thread, now or later; the caller drops
 // answers that arrive for a search that is no longer current.
 class SearchSource {

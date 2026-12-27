@@ -301,53 +301,6 @@
     </message>
 </context>
 <context>
-    <name>ApiKeyForm</name>
-    <message>
-        <source>Provider connection</source>
-        <translation>الاتصال بالمزوّد</translation>
-    </message>
-    <message>
-        <source>Provider URL</source>
-        <translation>عنوان URL للمزوّد</translation>
-    </message>
-    <message>
-        <source>The address of your provider</source>
-        <translation>عنوان المزوّد الذي تستخدمه</translation>
-    </message>
-    <message>
-        <source>API key</source>
-        <translation>مفتاح API</translation>
-    </message>
-    <message>
-        <source>A key is stored. Enter a new one to replace it.</source>
-        <translation>يوجد مفتاح محفوظ. أدخل مفتاحًا جديدًا لاستبداله.</translation>
-    </message>
-    <message>
-        <source>Kept in Windows Credential Manager</source>
-        <translation>يُحفظ في «إدارة بيانات الاعتماد» في Windows</translation>
-    </message>
-    <message>
-        <source>Enter a new API key</source>
-        <translation>أدخل مفتاح API جديدًا</translation>
-    </message>
-    <message>
-        <source>Connect</source>
-        <translation>اتصال</translation>
-    </message>
-    <message>
-        <source>Disconnect</source>
-        <translation>قطع الاتصال</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>متصل</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>غير متصل</translation>
-    </message>
-</context>
-<context>
     <name>AroundTheWorldPage</name>
     <message>
         <source>Around the world</source>
@@ -2763,8 +2716,8 @@
         <translation>تحقق من اتصالك وحاول مرة أخرى.</translation>
     </message>
     <message>
-        <source>Sign in, or add an API key in Settings, to see lyrics.</source>
-        <translation>سجّل الدخول، أو أضف مفتاح API من الإعدادات، لعرض الكلمات.</translation>
+        <source>Sign in to see lyrics.</source>
+        <translation>سجّل الدخول لعرض الكلمات.</translation>
     </message>
     <message>
         <source>This song has no vocals. Enjoy the music.</source>
@@ -3191,10 +3144,6 @@
     <message>
         <source>Sign in</source>
         <translation>تسجيل الدخول</translation>
-    </message>
-    <message>
-        <source>Use an API key</source>
-        <translation>استخدام مفتاح API</translation>
     </message>
 </context>
 <context>
@@ -4273,8 +4222,8 @@
         <translation>مصدر واحد في كل مرة، أو بدون مصدر لاستخدام ملحقاتك. الأغاني الموجودة على هذا الكمبيوتر تعمل دائمًا.</translation>
     </message>
     <message>
-        <source>One source at a time. Songs on this PC and downloads play in all three.</source>
-        <translation>مصدر واحد في كل مرة. تعمل الأغاني الموجودة على هذا الكمبيوتر والتنزيلات مع المصادر الثلاثة كلها.</translation>
+        <source>One source at a time. Songs on this PC and downloads play in both.</source>
+        <translation>مصدر واحد في كل مرة. تعمل الأغاني الموجودة على هذا الكمبيوتر والتنزيلات مع كلا المصدرين.</translation>
     </message>
     <message>
         <source>This PC</source>
@@ -5110,10 +5059,6 @@
         <translation>جلسة تسجيل الدخول</translation>
     </message>
     <message>
-        <source>the API key</source>
-        <translation>مفتاح API</translation>
-    </message>
-    <message>
         <source>the addons</source>
         <translation>الملحقات</translation>
     </message>
@@ -5333,10 +5278,6 @@
 <context>
     <name>lmp::core::cast::CastController</name>
     <message>
-        <source>Casting API-key tracks is disabled to keep the API key on this PC.</source>
-        <translation>لا يمكن بث الأغاني التي تعمل بمفتاح API، وذلك لإبقاء المفتاح على هذا الكمبيوتر.</translation>
-    </message>
-    <message>
         <source>Play an account track before connecting a Cast device.</source>
         <translation>شغّل أغنية من حسابك قبل الاتصال بجهاز بث.</translation>
     </message>
@@ -5551,20 +5492,12 @@
         <translation>متوقف مؤقتًا أثناء تسجيل دخولك</translation>
     </message>
     <message>
-        <source>Paused while your API key is in use</source>
-        <translation>متوقف مؤقتًا أثناء استخدام مفتاح API</translation>
-    </message>
-    <message>
         <source>Only the music on this PC plays. Addons come back when you turn Offline off in Settings.</source>
         <translation>تعمل الموسيقى الموجودة على هذا الكمبيوتر فقط. تعود الملحقات عند إيقاف وضع «دون اتصال» من الإعدادات.</translation>
     </message>
     <message>
         <source>Your account finds and plays the music. Addons come back when you sign out.</source>
         <translation>يعثر حسابك على الموسيقى ويشغّلها. تعود الملحقات عند تسجيل الخروج.</translation>
-    </message>
-    <message>
-        <source>Your API key finds and plays the music. Addons come back when you turn it off in Settings.</source>
-        <translation>يعثر مفتاح API على الموسيقى ويشغّلها. تعود الملحقات عند إيقافه من الإعدادات.</translation>
     </message>
     <message>
         <source>The addon could not be removed. Try again.</source>
@@ -7348,54 +7281,6 @@
 <context>
     <name>lmp::ui::SourceModeViewModel</name>
     <message>
-        <source>Configured</source>
-        <translation>تم الإعداد</translation>
-    </message>
-    <message>
-        <source>Missing provider URL</source>
-        <translation>عنوان URL للمزوّد مفقود</translation>
-    </message>
-    <message>
-        <source>Enter an http or https address</source>
-        <translation>أدخل عنوان http أو https</translation>
-    </message>
-    <message>
-        <source>Enter a new API key</source>
-        <translation>أدخل مفتاح API جديدًا</translation>
-    </message>
-    <message>
-        <source>This key has characters that cannot be sent</source>
-        <translation>يحتوي هذا المفتاح على أحرف لا يمكن إرسالها</translation>
-    </message>
-    <message>
-        <source>Unauthorized</source>
-        <translation>غير مصرّح به</translation>
-    </message>
-    <message>
-        <source>Provider unavailable</source>
-        <translation>المزوّد غير متاح</translation>
-    </message>
-    <message>
-        <source>Cleanup is in progress</source>
-        <translation>التنظيف قيد التنفيذ</translation>
-    </message>
-    <message>
-        <source>Could not store API key</source>
-        <translation>تعذّر حفظ مفتاح API</translation>
-    </message>
-    <message>
-        <source>Not configured</source>
-        <translation>لم يتم الإعداد</translation>
-    </message>
-    <message>
-        <source>API key removed; provider URL cleanup failed</source>
-        <translation>تمت إزالة مفتاح API، لكن تعذّر مسح عنوان URL للمزوّد</translation>
-    </message>
-    <message>
-        <source>Could not remove API key</source>
-        <translation>تعذّرت إزالة مفتاح API</translation>
-    </message>
-    <message>
         <source>ACTIVE</source>
         <translation>نشط</translation>
     </message>
@@ -7452,22 +7337,6 @@
         <translation>غير متاح في هذا الإصدار</translation>
     </message>
     <message>
-        <source>API key</source>
-        <translation>مفتاح API</translation>
-    </message>
-    <message>
-        <source>Point the app at your own Music API provider.</source>
-        <translation>استخدم التطبيق مع مزوّد Music API الخاص بك.</translation>
-    </message>
-    <message>
-        <source>Provider configured</source>
-        <translation>تم إعداد المزوّد</translation>
-    </message>
-    <message>
-        <source>No provider configured</source>
-        <translation>لم يتم إعداد أي مزوّد</translation>
-    </message>
-    <message>
         <source>Account library</source>
         <translation>مكتبة الحساب</translation>
     </message>
@@ -7486,10 +7355,6 @@
     <message>
         <source>Offline. Showing the cached account library.</source>
         <translation>لا يوجد اتصال. تُعرض مكتبة الحساب المحفوظة مؤقتًا.</translation>
-    </message>
-    <message>
-        <source>Connecting...</source>
-        <translation>جارٍ الاتصال...</translation>
     </message>
     <message>
         <source>That name and password don&apos;t match.</source>

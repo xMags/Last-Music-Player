@@ -111,6 +111,8 @@ qt_add_library(lmp_core STATIC
     app/ExternalLinkPolicy.h
     app/PerfLog.cpp
     app/PerfLog.h
+    app/RetiredApiKey.cpp
+    app/RetiredApiKey.h
     app/StallWatch.cpp
     app/StallWatch.h
     app/UserDataCleanup.cpp
@@ -438,15 +440,12 @@ qt_add_library(lmp_core STATIC
     playback/EvenVolume.h
     playback/HttpStreamDownloader.cpp
     playback/IPlaybackSink.h
+    playback/IStreamDownloader.h
     playback/HttpStreamDownloader.h
-    playback/ProviderTrackSourceResolver.cpp
-    playback/ProviderTrackSourceResolver.h
     playback/SongLoudnessFinder.cpp
     playback/SongLoudnessFinder.h
     playback/SoundFrameSplitter.cpp
     playback/SoundFrameSplitter.h
-    playback/StreamCache.cpp
-    playback/StreamCache.h
     playback/PlayerController.cpp
     playback/PlayerController.h
     playback/PlayerControllerPlayback.cpp
@@ -478,8 +477,6 @@ qt_add_library(lmp_core STATIC
     presence/PresenceProtocol.h
     presence/PresenceService.cpp
     presence/PresenceService.h
-    provider/ProviderClient.cpp
-    provider/ProviderClient.h
     remote/ArtworkDiskCache.cpp
     remote/ArtworkDiskCache.h
     remote/ArtworkService.cpp

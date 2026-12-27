@@ -1,7 +1,5 @@
 #include "core/library/ArtistFollowService.h"
 
-#include "core/remote/RemoteMusicService.h"
-
 #include "core/account/AccountClient.h"
 #include "core/account/AccountSessionService.h"
 #include "core/account/LibraryArtistContract.h"
@@ -37,17 +35,6 @@ ArtistFollowService::ArtistFollowService(const Dependencies& dependencies, QObje
     });
 }
 
-QString ArtistFollowService::listScope() const
-{
-    if (!m_deps.mode.apiKeySelected()) {
-        return QString(LocalScope);
-    }
-    const std::optional<provider::ProviderConnection> connection = m_deps.mode.providerConnection();
-    const QString partition =
-        connection ? remote::apiKeyCachePartition(connection->baseUrl, connection->apiKey) : QString();
-    return partition.isEmpty() ? QString() : QStringLiteral("api-key|") + partition;
-}
-
 bool ArtistFollowService::accountMode() const
 {
     return m_deps.mode.accountSelected();
@@ -58,7 +45,7 @@ bool ArtistFollowService::canFollow(const FollowableArtist& artist) const
     if (m_deps.mode.accountSelected()) {
         return account::isValidLibraryArtistPublicId(artist.publicId) && m_deps.session.captureOperation().has_value();
     }
-    return !listScope().isEmpty() && !artistIdentityKey(artist.identity).isEmpty();
+    return !artistIdentityKey(artist.identity).isEmpty();
 }
 
 bool ArtistFollowService::isFollowed(const FollowableArtist& artist) const
@@ -67,8 +54,7 @@ bool ArtistFollowService::isFollowed(const FollowableArtist& artist) const
         return m_accountFollowed.value(artist.publicId, false);
     }
     const QString key = artistIdentityKey(artist.identity);
-    const QString scope = listScope();
-    return !key.isEmpty() && !scope.isEmpty() && m_deps.followed.isArtistFollowed(scope, key);
+    return !key.isEmpty() && m_deps.followed.isArtistFollowed(LocalScope, key);
 }
 
 void ArtistFollowService::rememberAccountArtist(const QString& publicId, bool followed)
@@ -93,7 +79,7 @@ QFuture<Result<bool>> ArtistFollowService::setFollowed(const FollowableArtist& a
         Result<void> stored = Result<void>::success();
         if (followed) {
             db::FollowedArtist entry;
-            entry.scopeKey = listScope();
+            entry.scopeKey = LocalScope;
             entry.identityKey = key;
             entry.catalogId = artist.identity.catalogId;
             entry.sourceUrl = net::isSafeRemoteUrl(artist.identity.sourceUrl, net::RemoteUrlUse::Durable)
@@ -104,7 +90,7 @@ QFuture<Result<bool>> ArtistFollowService::setFollowed(const FollowableArtist& a
             entry.addedAtUtc = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
             stored = m_deps.followed.followArtist(entry);
         } else {
-            stored = m_deps.followed.unfollowArtist(listScope(), key);
+            stored = m_deps.followed.unfollowArtist(LocalScope, key);
         }
         if (!stored) {
             return ready(stored.failure());

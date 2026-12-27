@@ -59,7 +59,7 @@ class AccountSessionFixture {
 public:
     explicit AccountSessionFixture(const QString& apiOrigin = QStringLiteral("https://api.account.example.test"))
         : settings(folder.filePath(QStringLiteral("Settings.json")))
-        , secrets(credentials, settings)
+        , secrets(credentials)
         , client(transport, configWith(apiOrigin))
         , service({client, secrets, settings, links, gate})
     {

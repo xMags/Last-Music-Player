@@ -246,6 +246,8 @@ void AccountUrlPolicyTest::mediaTokenExpiryParsing()
         const QString v2 = QStringLiteral("v2.") + token(QLatin1StringView("stream"), kFiveMinutesMs);
         QVERIFY(!mediaTokenNeedsRefresh(streamUrl(base, v2), AccountMediaScope::Stream, kNowMs));
         QVERIFY(trustedStream(streamUrl(base, v2)));
+        // What the service adds after the signature is its own business.
+        QVERIFY(trustedStream(streamUrl(base, v2 + QStringLiteral(".3"))));
         QVERIFY(mediaTokenNeedsRefresh(streamUrl(base, QStringLiteral("v2.") + token(QLatin1StringView("stream"), 10000)),
                                        AccountMediaScope::Stream, kNowMs));
         QVERIFY(mediaTokenNeedsRefresh(streamUrl(base, QStringLiteral("v2.") + token(QLatin1StringView("artwork"), kFiveMinutesMs)),

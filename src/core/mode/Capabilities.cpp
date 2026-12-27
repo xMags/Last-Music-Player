@@ -1,7 +1,6 @@
 #include "core/mode/Capabilities.h"
 
 #include "core/account/AccountServer.h"
-#include "core/provider/ProviderClient.h"
 
 #include <QLatin1StringView>
 
@@ -25,8 +24,6 @@ bool isSourceModeAvailable(SourceMode mode, const ModeConditions& conditions)
     switch (mode) {
     case SourceMode::Account:
         return conditions.accountServiceAvailable && hasSignedInSession(conditions.sessionState);
-    case SourceMode::ApiKey:
-        return conditions.providerConfigured;
     case SourceMode::Addons:
     case SourceMode::LocalOnly:
         break;
@@ -34,17 +31,10 @@ bool isSourceModeAvailable(SourceMode mode, const ModeConditions& conditions)
     return true;
 }
 
-bool isSourceModeSelectable(SourceMode mode, const ModeConditions& conditions)
-{
-    return mode == SourceMode::ApiKey || isSourceModeAvailable(mode, conditions);
-}
-
 Capabilities Capabilities::compute(const CapabilityInputs& inputs)
 {
     const bool available = isSourceModeAvailable(inputs.mode, inputs.conditions);
     const bool account = inputs.mode == SourceMode::Account && available;
-    const bool provider = inputs.mode == SourceMode::ApiKey && available;
-    const bool remote = account || provider;
     const bool addons = inputs.mode == SourceMode::Addons;
     const bool addonPlays = addons && inputs.playbackAddonReady;
     // Finds music in public databases; plays none of it.
@@ -74,36 +64,28 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     Capabilities result;
     result.discoverMusic = melometa || addonSearch || addonPages || addonHas(addon::AddonAbility::HomeRows)
         || addonHas(addon::AddonAbility::Moods);
-    result.searchOnline = provider || accountSearch || melometa || addonSearch;
+    result.searchOnline = accountSearch || melometa || addonSearch;
     result.browseCatalogue = catalogue;
     // A chosen server's catalogue is its own library, with no regions to pick.
     result.chooseRegion = catalogue && !inputs.accountServerFeatures;
     result.serverTakesCountry = serverLists(core::account::features::Countries);
     result.showCatalogueHome = catalogue;
-    result.showOnlineMixes = provider || accountSearch;
-    result.showLyrics = provider || (account && offers(core::account::features::Lyrics)) || melometa
+    result.showLyrics = (account && offers(core::account::features::Lyrics)) || melometa
         || addonHas(addon::AddonAbility::Lyrics);
     result.lookUpMissingDetails = melometa && online && !inputs.connectivity.metered;
     // Without a network a stream can only fail; downloaded songs still play.
     // Radio asks for related songs and falls back to search.
     const bool accountRadio = account && (offers(core::account::features::Related) || accountSearch);
-    result.playRadio = (provider || accountRadio || addonHas(addon::AddonAbility::Radio)) && online;
-    result.streamRemoteSongs = (remote || addonPlays) && online;
-    result.prefetchUpcomingSongs = provider && online;
+    result.playRadio = (accountRadio || addonHas(addon::AddonAbility::Radio)) && online;
+    result.streamRemoteSongs = (account || addonPlays) && online;
     result.prepareUpcomingSongs = addonPlays && online;
-    result.downloadSongs = remote || addonHas(addon::AddonAbility::Download);
+    result.downloadSongs = account || addonHas(addon::AddonAbility::Download);
     result.castToDevices = account;
     result.createShareLinks = account && offers(core::account::features::Shares);
-    // The account service always has these pages; a provider only when its
-    // status answer lists them.
-    result.openOnlineArtistPages =
-        catalogue || melometa || addonPages
-        || (provider && inputs.providerCapabilities.contains(provider::ArtistDetailCapability));
-    result.openOnlineAlbumPages =
-        catalogue || melometa || addonPages
-        || (provider && inputs.providerCapabilities.contains(provider::AlbumDetailCapability));
-    result.loadArtistPictures = remote || melometa || addonPages;
-    result.importFromLink = provider || (account && offers(core::account::features::Import))
+    result.openOnlineArtistPages = catalogue || melometa || addonPages;
+    result.openOnlineAlbumPages = catalogue || melometa || addonPages;
+    result.loadArtistPictures = account || melometa || addonPages;
+    result.importFromLink = (account && offers(core::account::features::Import))
         || addonHas(addon::AddonAbility::Import);
     result.followArtistsOnServer = account && offers(core::account::features::Artists);
     result.browseServerArtistList = account && offers(core::account::features::Artists);
@@ -116,7 +98,6 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     // build that cannot reach the service.
     result.showAccountProfile =
         inputs.mode == SourceMode::Account && hasSignedInSession(inputs.conditions.sessionState);
-    result.lookUpPresenceArtwork = provider;
     result.chooseLowQualityStreams = account;
     result.lowQualityOnThisConnection = account && inputs.connectivity.metered;
     // Also with Melometa off: its songs may be in the library.

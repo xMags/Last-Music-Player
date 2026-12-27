@@ -12,41 +12,21 @@
 
 namespace lmp::core::track_keys {
 
-QString remoteScopeCacheKey(const RemoteScopeKeyParts& scope)
+QString downloadScopeKey(const DownloadScope& scope)
 {
-    QString key = mode::sourceModeName(scope.mode);
-    if (scope.mode == mode::SourceMode::ApiKey) {
-        key += QLatin1Char(':') + scope.cachePartition;
+    const QString mode = mode::sourceModeName(scope.mode);
+    if (scope.mode != mode::SourceMode::Account) {
+        return mode;
     }
-    key += QLatin1Char(':') + QString::number(scope.generation);
-    if (scope.mode == mode::SourceMode::Account) {
-        key += QLatin1Char(':') + QString::number(scope.accountGeneration);
-    }
-    return key;
-}
-
-QString durableScopeKey(const RemoteScopeKeyParts& scope)
-{
-    QString key = mode::sourceModeName(scope.mode);
-    if (scope.mode == mode::SourceMode::ApiKey) {
-        key += QLatin1Char(':') + scope.cachePartition;
-    } else if (scope.mode == mode::SourceMode::Account) {
-        if (scope.ownerId.isEmpty()) {
-            return {};
-        }
-        key += QLatin1Char(':') + scope.ownerId;
-    }
-    return key;
+    return scope.ownerId.isEmpty() ? QString() : mode + QLatin1Char(':') + scope.ownerId;
 }
 
 namespace {
 
 constexpr QLatin1StringView kDownloadPrefix{"download|"};
 
-struct DownloadScope {
+struct StoredScope {
     QString mode;
-    // ApiKey mode only.
-    QString partition;
     // Written with run counters by earlier versions (no account named).
     bool counted = false;
 };
@@ -57,7 +37,7 @@ struct DownloadScope {
 }
 
 // The scope part of a download key ("download|<scope>\n...").
-[[nodiscard]] std::optional<DownloadScope> downloadScopeOf(const QString& stableKey)
+[[nodiscard]] std::optional<StoredScope> storedScopeOf(const QString& stableKey)
 {
     if (!stableKey.startsWith(kDownloadPrefix)) {
         return std::nullopt;
@@ -67,32 +47,22 @@ struct DownloadScope {
         return std::nullopt;
     }
     const QStringList parts = stableKey.mid(kDownloadPrefix.size(), end - kDownloadPrefix.size()).split(QLatin1Char(':'));
-    DownloadScope scope;
-    scope.mode = parts.value(0);
-    if (scope.mode == mode::sourceModeName(mode::SourceMode::ApiKey)) {
-        scope.partition = parts.value(1);
-        // "ApiKey:<partition>:<generation>"
-        scope.counted = parts.size() == 3 && allDigits(parts.at(2));
-    } else {
-        // "Account:<generation>:<account generation>"
-        scope.counted = parts.size() == 3 && allDigits(parts.at(1)) && allDigits(parts.at(2));
-    }
-    return scope;
+    // "Account:<generation>:<account generation>"
+    const bool counted = parts.size() == 3 && allDigits(parts.at(1)) && allDigits(parts.at(2));
+    return StoredScope{.mode = parts.value(0), .counted = counted};
+}
+
+[[nodiscard]] QString downloadKey(const QString& scopeKey, const QString& trackKey)
+{
+    return kDownloadPrefix + scopeKey + QLatin1Char('\n') + trackKey;
 }
 
 } // namespace
 
 QString downloadMatchKey(const QString& stableKey)
 {
-    const std::optional<DownloadScope> scope = downloadScopeOf(stableKey);
-    if (!scope) {
-        return stableKey;
-    }
-    QString key = kDownloadPrefix + scope->mode;
-    if (scope->mode == mode::sourceModeName(mode::SourceMode::ApiKey)) {
-        key += QLatin1Char(':') + scope->partition;
-    }
-    return key + stableKey.mid(stableKey.indexOf(QLatin1Char('\n')));
+    const std::optional<StoredScope> scope = storedScopeOf(stableKey);
+    return scope ? downloadKey(scope->mode, stableKey.mid(stableKey.indexOf(QLatin1Char('\n')) + 1)) : stableKey;
 }
 
 bool downloadInScope(const QString& stableKey, const QString& scopePrefix)
@@ -103,42 +73,28 @@ bool downloadInScope(const QString& stableKey, const QString& scopePrefix)
     if (stableKey.startsWith(scopePrefix)) {
         return true;
     }
-    const std::optional<DownloadScope> stored = downloadScopeOf(stableKey);
-    const std::optional<DownloadScope> current = downloadScopeOf(scopePrefix);
-    return stored && current && stored->counted && stored->mode == current->mode
-           && stored->partition == current->partition;
+    const std::optional<StoredScope> stored = storedScopeOf(stableKey);
+    const std::optional<StoredScope> current = storedScopeOf(scopePrefix);
+    return stored && current && stored->counted && stored->mode == current->mode;
 }
 
-QString streamCacheKey(const RemoteScopeKeyParts& scope, const Track& track)
+QStringList downloadKeysOfEverySource(const QString& ownerId, const Track& track)
 {
-    if (scope.mode != mode::SourceMode::ApiKey || track.sourceUrl.isEmpty()) {
+    const QString trackKey = legacyCatalogSourceKey(track);
+    if (trackKey.isEmpty()) {
         return {};
     }
-    return remoteScopeCacheKey(scope) + QLatin1Char('\n') + track.sourceUrl;
-}
-
-QList<RemoteScopeKeyParts> localOnlyDownloadScopes(const QString& ownerId, const QString& providerPartition)
-{
-    QList<RemoteScopeKeyParts> scopes;
+    QStringList keys;
     if (!ownerId.isEmpty()) {
-        RemoteScopeKeyParts account;
-        account.mode = mode::SourceMode::Account;
-        account.ownerId = ownerId;
-        scopes.append(account);
+        keys.append(downloadKey(downloadScopeKey({mode::SourceMode::Account, ownerId}), trackKey));
     }
-    if (!providerPartition.isEmpty()) {
-        RemoteScopeKeyParts provider;
-        provider.mode = mode::SourceMode::ApiKey;
-        provider.cachePartition = providerPartition;
-        scopes.append(provider);
-    }
-    RemoteScopeKeyParts addons;
-    addons.mode = mode::SourceMode::Addons;
-    scopes.append(addons);
-    return scopes;
+    keys.append(downloadKey(mode::AddonsModeName, trackKey));
+    // Which server it was is not known any more; downloadMatchKey ignores it.
+    keys.append(downloadKey(mode::RetiredApiKeyModeName, trackKey));
+    return keys;
 }
 
-QString downloadStableKey(const RemoteScopeKeyParts& scope, const Track& track)
+QString downloadStableKey(const DownloadScope& scope, const Track& track)
 {
     const QString trackKey = legacyCatalogSourceKey(track);
     if (trackKey.isEmpty()) {
@@ -152,11 +108,8 @@ QString downloadStableKey(const RemoteScopeKeyParts& scope, const Track& track)
     if (scope.mode == mode::SourceMode::LocalOnly) {
         return {};
     }
-    const QString durable = durableScopeKey(scope);
-    if (durable.isEmpty()) {
-        return {};
-    }
-    return QLatin1StringView("download|") + durable + QLatin1Char('\n') + trackKey;
+    const QString scopeKey = downloadScopeKey(scope);
+    return scopeKey.isEmpty() ? QString() : downloadKey(scopeKey, trackKey);
 }
 
 } // namespace lmp::core::track_keys

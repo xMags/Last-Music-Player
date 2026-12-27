@@ -64,7 +64,7 @@ private slots:
 void WelcomeViewModelTest::signingOutClosesTheFirstRunFlow()
 {
     WelcomeFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
     settle();
     fixture.welcome.open(true);
@@ -90,7 +90,7 @@ void WelcomeViewModelTest::signingOutClosesTheFirstRunFlow()
 void WelcomeViewModelTest::anotherAccountClosesIt()
 {
     WelcomeFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
     settle();
     fixture.welcome.open(true);

@@ -93,7 +93,7 @@ Item {
                     spacing: 10
 
                     // "Import link" on every tab (an album or playlist link);
-                    // API key mode imports albums from a provider link.
+                    // Addons mode names what the tab in view would get.
                     AppButton {
                         visible: App.capabilities.importFromLink
                         text: App.capabilities.browseCatalogue ? qsTr("Import link")

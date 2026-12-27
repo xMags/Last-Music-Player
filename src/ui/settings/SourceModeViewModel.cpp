@@ -17,7 +17,6 @@
 #include "core/mode/ModeService.h"
 #include "core/mode/SourceMode.h"
 #include "core/net/UserMessages.h"
-#include "core/provider/ProviderClient.h"
 #include "platform/IExternalLinks.h"
 
 namespace lmp::ui {
@@ -25,61 +24,12 @@ namespace lmp::ui {
 namespace {
 
 using core::account::AccountSessionState;
-using core::mode::ApiKeyConnectOutcome;
-using core::mode::ApiKeyDisconnectOutcome;
 using core::mode::SourceMode;
-
-// What the form says after a connect, in the current app's words where it
-// had them.
-QString connectStatusText(ApiKeyConnectOutcome outcome)
-{
-    switch (outcome) {
-    case ApiKeyConnectOutcome::Connected:
-        return SourceModeViewModel::tr("Configured");
-    case ApiKeyConnectOutcome::MissingAddress:
-        return SourceModeViewModel::tr("Missing provider URL");
-    case ApiKeyConnectOutcome::InvalidAddress:
-        return SourceModeViewModel::tr("Enter an http or https address");
-    case ApiKeyConnectOutcome::MissingKey:
-        return SourceModeViewModel::tr("Enter a new API key");
-    case ApiKeyConnectOutcome::InvalidKey:
-        return SourceModeViewModel::tr("This key has characters that cannot be sent");
-    case ApiKeyConnectOutcome::Unauthorized:
-        return SourceModeViewModel::tr("Unauthorized");
-    case ApiKeyConnectOutcome::Unavailable:
-        return SourceModeViewModel::tr("Provider unavailable");
-    case ApiKeyConnectOutcome::Busy:
-        return SourceModeViewModel::tr("Cleanup is in progress");
-    case ApiKeyConnectOutcome::StorageFailed:
-        return SourceModeViewModel::tr("Could not store API key");
-    case ApiKeyConnectOutcome::Superseded:
-        break;
-    }
-    return {};
-}
-
-QString disconnectStatusText(ApiKeyDisconnectOutcome outcome)
-{
-    switch (outcome) {
-    case ApiKeyDisconnectOutcome::Disconnected:
-        return SourceModeViewModel::tr("Not configured");
-    case ApiKeyDisconnectOutcome::AddressCleanupFailed:
-        return SourceModeViewModel::tr("API key removed; provider URL cleanup failed");
-    case ApiKeyDisconnectOutcome::KeyRemovalFailed:
-        return SourceModeViewModel::tr("Could not remove API key");
-    case ApiKeyDisconnectOutcome::Busy:
-        return SourceModeViewModel::tr("Cleanup is in progress");
-    }
-    return {};
-}
 
 std::optional<SourceMode> modeFromName(const QString& name)
 {
     if (name == core::mode::LocalOnlyModeName) {
         return SourceMode::LocalOnly;
-    }
-    if (name == core::mode::ApiKeyModeName) {
-        return SourceMode::ApiKey;
     }
     if (name == core::mode::AccountModeName) {
         return SourceMode::Account;
@@ -143,7 +93,6 @@ QVariantList SourceModeViewModel::cards() const
 {
     const SourceMode current = m_mode.mode();
     const bool accountAvailable = m_session.isAvailable();
-    const bool providerReady = m_mode.isAvailable(SourceMode::ApiKey);
 
     QVariantMap offline = card(SourceMode::LocalOnly, tr("Offline"),
                                tr("Everything plays from your music folder. Nothing leaves this PC."),
@@ -165,17 +114,10 @@ QVariantList SourceModeViewModel::cards() const
     }
     setState(account, current == SourceMode::Account, signedIn(), accountAvailable, accountStatusLine, signedIn());
 
-    QVariantMap apiKey = card(SourceMode::ApiKey, tr("API key"), tr("Point the app at your own Music API provider."),
-                              QStringLiteral("lock"));
-    setState(apiKey, current == SourceMode::ApiKey, providerReady, true,
-             providerReady ? tr("Provider configured") : tr("No provider configured"), providerReady);
-
-    // An account and a connected key end where they are managed.
+    // An account ends where it is managed.
     offline.insert(QStringLiteral("canTurnOff"), addonsOffered() && current == SourceMode::LocalOnly);
     account.insert(QStringLiteral("canTurnOff"), false);
-    apiKey.insert(QStringLiteral("canTurnOff"),
-                  addonsOffered() && current == SourceMode::ApiKey && !providerReady);
-    return {offline, account, apiKey};
+    return {offline, account};
 }
 
 bool SourceModeViewModel::libraryOnThisPc() const
@@ -186,22 +128,6 @@ bool SourceModeViewModel::libraryOnThisPc() const
 bool SourceModeViewModel::addonsOffered() const
 {
     return m_mode.addonsOffered();
-}
-
-bool SourceModeViewModel::apiKeyShown() const
-{
-    return m_mode.apiKeySelected();
-}
-
-QString SourceModeViewModel::providerBaseUrl() const
-{
-    const QString saved = m_mode.providerBaseUrl();
-    return saved.isEmpty() ? QString(core::provider::DefaultProviderBaseUrl) : saved;
-}
-
-bool SourceModeViewModel::providerConnected() const
-{
-    return m_mode.isAvailable(SourceMode::ApiKey);
 }
 
 bool SourceModeViewModel::accountShown() const
@@ -313,32 +239,6 @@ void SourceModeViewModel::choose(const QString& name)
         // Refused: the cards still show the mode the service kept.
         emit changed();
     }
-}
-
-void SourceModeViewModel::connectProvider(const QString& baseUrl, const QString& apiKey)
-{
-    const quint64 attempt = ++m_connectAttempt;
-    m_connecting = true;
-    setApiKeyStatus(tr("Connecting..."));
-    m_mode.connectApiKey(baseUrl, apiKey).then(this, [this, attempt](ApiKeyConnectOutcome outcome) {
-        // A newer connect or a disconnect has its own status.
-        if (attempt != m_connectAttempt) {
-            return;
-        }
-        m_connecting = false;
-        setApiKeyStatus(connectStatusText(outcome));
-        if (outcome == ApiKeyConnectOutcome::Connected) {
-            emit connected();
-        }
-    });
-}
-
-void SourceModeViewModel::disconnectProvider()
-{
-    ++m_connectAttempt;
-    m_connecting = false;
-    setApiKeyStatus(disconnectStatusText(m_mode.disconnectApiKey()));
-    emit changed();
 }
 
 void SourceModeViewModel::beginSignIn()
@@ -533,12 +433,6 @@ void SourceModeViewModel::signOut()
         }
         emit changed();
     });
-}
-
-void SourceModeViewModel::setApiKeyStatus(const QString& status)
-{
-    m_apiKeyStatus = status;
-    emit apiKeyStatusChanged();
 }
 
 void SourceModeViewModel::setSignInError(const QString& error)

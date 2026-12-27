@@ -9,11 +9,9 @@
 namespace lmp::core {
 
 PlaybackSourceRouter::PlaybackSourceRouter(TrackSourceResolver& local, TrackSourceResolver& account,
-                                           TrackSourceResolver& provider, TrackSourceResolver& addons,
-                                           const mode::ModeService& mode)
+                                           TrackSourceResolver& addons, const mode::ModeService& mode)
     : m_local(local)
     , m_account(account)
-    , m_provider(provider)
     , m_addons(addons)
     , m_mode(mode)
 {
@@ -37,7 +35,7 @@ bool PlaybackSourceRouter::canPlay(const Track& track) const
     if (!isRemote(track) || !localFile(track).isEmpty()) {
         return true;
     }
-    return m_mode.accountSelected() || m_mode.apiKeySelected() || addonPlays();
+    return m_mode.accountSelected() || addonPlays();
 }
 
 bool PlaybackSourceRouter::addonPlays() const
@@ -60,9 +58,6 @@ TrackSourceResolver* PlaybackSourceRouter::remoteResolver(Result<TrackSource>& r
 {
     if (m_mode.accountSelected()) {
         return &m_account;
-    }
-    if (m_mode.apiKeySelected()) {
-        return &m_provider;
     }
     if (addonPlays()) {
         return &m_addons;

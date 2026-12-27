@@ -301,53 +301,6 @@
     </message>
 </context>
 <context>
-    <name>ApiKeyForm</name>
-    <message>
-        <source>Provider connection</source>
-        <translation>Conexión con el proveedor</translation>
-    </message>
-    <message>
-        <source>Provider URL</source>
-        <translation>URL del proveedor</translation>
-    </message>
-    <message>
-        <source>The address of your provider</source>
-        <translation>La dirección de tu proveedor</translation>
-    </message>
-    <message>
-        <source>API key</source>
-        <translation>Clave de API</translation>
-    </message>
-    <message>
-        <source>A key is stored. Enter a new one to replace it.</source>
-        <translation>Hay una clave guardada. Escribe una nueva para reemplazarla.</translation>
-    </message>
-    <message>
-        <source>Kept in Windows Credential Manager</source>
-        <translation>Se guarda en el Administrador de credenciales de Windows</translation>
-    </message>
-    <message>
-        <source>Enter a new API key</source>
-        <translation>Escribe una nueva clave de API</translation>
-    </message>
-    <message>
-        <source>Connect</source>
-        <translation>Conectar</translation>
-    </message>
-    <message>
-        <source>Disconnect</source>
-        <translation>Desconectar</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>Conectado</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>Sin conectar</translation>
-    </message>
-</context>
-<context>
     <name>AroundTheWorldPage</name>
     <message>
         <source>Around the world</source>
@@ -2743,8 +2696,8 @@
         <translation>Comprueba tu conexión e inténtalo de nuevo.</translation>
     </message>
     <message>
-        <source>Sign in, or add an API key in Settings, to see lyrics.</source>
-        <translation>Inicia sesión o agrega una clave de API en Configuración para ver la letra.</translation>
+        <source>Sign in to see lyrics.</source>
+        <translation>Inicia sesión para ver la letra.</translation>
     </message>
     <message>
         <source>This song has no vocals. Enjoy the music.</source>
@@ -3159,10 +3112,6 @@
     <message>
         <source>Sign in</source>
         <translation>Iniciar sesión</translation>
-    </message>
-    <message>
-        <source>Use an API key</source>
-        <translation>Usar una clave de API</translation>
     </message>
 </context>
 <context>
@@ -4213,8 +4162,8 @@
         <translation>Una fuente a la vez, o ninguna para usar tus complementos. Las canciones de este equipo siempre se reproducen.</translation>
     </message>
     <message>
-        <source>One source at a time. Songs on this PC and downloads play in all three.</source>
-        <translation>Una fuente a la vez. Las canciones de este equipo y las descargas se reproducen con las tres.</translation>
+        <source>One source at a time. Songs on this PC and downloads play in both.</source>
+        <translation>Una fuente a la vez. Las canciones de este equipo y las descargas se reproducen con las dos.</translation>
     </message>
     <message>
         <source>This PC</source>
@@ -5046,10 +4995,6 @@
         <translation>la sesión iniciada</translation>
     </message>
     <message>
-        <source>the API key</source>
-        <translation>la clave de API</translation>
-    </message>
-    <message>
         <source>the addons</source>
         <translation>los complementos</translation>
     </message>
@@ -5269,10 +5214,6 @@
 <context>
     <name>lmp::core::cast::CastController</name>
     <message>
-        <source>Casting API-key tracks is disabled to keep the API key on this PC.</source>
-        <translation>No se pueden transmitir canciones de la clave de API, para que la clave no salga de este equipo.</translation>
-    </message>
-    <message>
         <source>Play an account track before connecting a Cast device.</source>
         <translation>Reproduce una canción de tu cuenta antes de conectar un dispositivo Cast.</translation>
     </message>
@@ -5475,20 +5416,12 @@
         <translation>En pausa mientras tienes la sesión iniciada</translation>
     </message>
     <message>
-        <source>Paused while your API key is in use</source>
-        <translation>En pausa mientras usas tu clave de API</translation>
-    </message>
-    <message>
         <source>Only the music on this PC plays. Addons come back when you turn Offline off in Settings.</source>
         <translation>Solo se reproduce la música de este equipo. Los complementos vuelven cuando desactives el modo Sin conexión en Configuración.</translation>
     </message>
     <message>
         <source>Your account finds and plays the music. Addons come back when you sign out.</source>
         <translation>Tu cuenta busca y reproduce la música. Los complementos vuelven cuando cierres sesión.</translation>
-    </message>
-    <message>
-        <source>Your API key finds and plays the music. Addons come back when you turn it off in Settings.</source>
-        <translation>Tu clave de API busca y reproduce la música. Los complementos vuelven cuando la desactives en Configuración.</translation>
     </message>
     <message>
         <source>The addon could not be removed. Try again.</source>
@@ -7188,54 +7121,6 @@
 <context>
     <name>lmp::ui::SourceModeViewModel</name>
     <message>
-        <source>Configured</source>
-        <translation>Configurado</translation>
-    </message>
-    <message>
-        <source>Missing provider URL</source>
-        <translation>Falta la URL del proveedor</translation>
-    </message>
-    <message>
-        <source>Enter an http or https address</source>
-        <translation>Escribe una dirección http o https</translation>
-    </message>
-    <message>
-        <source>Enter a new API key</source>
-        <translation>Escribe una nueva clave de API</translation>
-    </message>
-    <message>
-        <source>This key has characters that cannot be sent</source>
-        <translation>Esta clave tiene caracteres que no se pueden enviar</translation>
-    </message>
-    <message>
-        <source>Unauthorized</source>
-        <translation>No autorizado</translation>
-    </message>
-    <message>
-        <source>Provider unavailable</source>
-        <translation>Proveedor no disponible</translation>
-    </message>
-    <message>
-        <source>Cleanup is in progress</source>
-        <translation>Hay una limpieza en curso</translation>
-    </message>
-    <message>
-        <source>Could not store API key</source>
-        <translation>No se pudo guardar la clave de API</translation>
-    </message>
-    <message>
-        <source>Not configured</source>
-        <translation>Sin configurar</translation>
-    </message>
-    <message>
-        <source>API key removed; provider URL cleanup failed</source>
-        <translation>Se quitó la clave de API, pero no se pudo borrar la URL del proveedor</translation>
-    </message>
-    <message>
-        <source>Could not remove API key</source>
-        <translation>No se pudo quitar la clave de API</translation>
-    </message>
-    <message>
         <source>ACTIVE</source>
         <translation>ACTIVA</translation>
     </message>
@@ -7292,22 +7177,6 @@
         <translation>No disponible en esta versión</translation>
     </message>
     <message>
-        <source>API key</source>
-        <translation>Clave de API</translation>
-    </message>
-    <message>
-        <source>Point the app at your own Music API provider.</source>
-        <translation>Conecta la app a tu propio proveedor de Music API.</translation>
-    </message>
-    <message>
-        <source>Provider configured</source>
-        <translation>Proveedor configurado</translation>
-    </message>
-    <message>
-        <source>No provider configured</source>
-        <translation>Sin proveedor</translation>
-    </message>
-    <message>
         <source>Account library</source>
         <translation>Biblioteca de la cuenta</translation>
     </message>
@@ -7326,10 +7195,6 @@
     <message>
         <source>Offline. Showing the cached account library.</source>
         <translation>Sin conexión. Se muestra la biblioteca de la cuenta guardada en este equipo.</translation>
-    </message>
-    <message>
-        <source>Connecting...</source>
-        <translation>Conectando...</translation>
     </message>
     <message>
         <source>That name and password don&apos;t match.</source>

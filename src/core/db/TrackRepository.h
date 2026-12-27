@@ -39,7 +39,7 @@ public:
         None,
         // The account's songs (AccountTracks), of `accountId` when known.
         Account,
-        // The songs kept in API key and Addons mode (remote rows).
+        // The songs found online that are kept on this PC (remote rows).
         Provider,
     };
 

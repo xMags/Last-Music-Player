@@ -11,8 +11,6 @@ namespace lmp::core::mode {
 enum class SourceMode {
     // Only files on this PC.
     LocalOnly,
-    // The user's own provider, reached with a base address and an API key.
-    ApiKey,
     // The signed-in account service.
     Account,
     // No source of the user's own: addons find the music, beside the files
@@ -21,16 +19,16 @@ enum class SourceMode {
 };
 
 inline constexpr QLatin1StringView LocalOnlyModeName{"LocalOnly"};
-inline constexpr QLatin1StringView ApiKeyModeName{"ApiKey"};
 inline constexpr QLatin1StringView AccountModeName{"Account"};
 inline constexpr QLatin1StringView AddonsModeName{"Addons"};
+// Earlier versions could also reach a music server with an address and an API
+// key. Settings and download keys they left behind still carry this name.
+inline constexpr QLatin1StringView RetiredApiKeyModeName{"ApiKey"};
 
 // The stored name of a mode.
 [[nodiscard]] constexpr QLatin1StringView sourceModeName(SourceMode mode) noexcept
 {
     switch (mode) {
-    case SourceMode::ApiKey:
-        return ApiKeyModeName;
     case SourceMode::Account:
         return AccountModeName;
     case SourceMode::Addons:
@@ -48,18 +46,15 @@ inline constexpr QLatin1StringView AddonsModeName{"Addons"};
     return mode == SourceMode::LocalOnly || mode == SourceMode::Addons;
 }
 
-// Reads a stored, non-empty value: exactly "Account", "ApiKey" and "Addons"
-// (case and spaces count) name those modes; every other text, "LocalOnly"
-// included, means LocalOnly. Versions without addons read their name as
-// LocalOnly too. An empty or missing value is not read here: it is
-// a first run (ModeService).
+// Reads a stored, non-empty value: exactly "Account" and "Addons" (case and
+// spaces count) name those modes; every other text, "LocalOnly" included,
+// means LocalOnly. Versions without addons read their name as LocalOnly too.
+// Not read here: an empty or missing value, which is a first run, and the
+// retired API key mode (both ModeService).
 [[nodiscard]] inline SourceMode sourceModeFromStored(const QString& stored)
 {
     if (stored == AccountModeName) {
         return SourceMode::Account;
-    }
-    if (stored == ApiKeyModeName) {
-        return SourceMode::ApiKey;
     }
     if (stored == AddonsModeName) {
         return SourceMode::Addons;

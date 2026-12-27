@@ -185,7 +185,7 @@ Item {
                 title: qsTr("Music source")
                 note: App.source.addonsOffered
                     ? qsTr("One source at a time, or none to use your addons. Songs on this PC always play.")
-                    : qsTr("One source at a time. Songs on this PC and downloads play in all three.")
+                    : qsTr("One source at a time. Songs on this PC and downloads play in both.")
 
                 SourceModeCards {
                     width: parent.width
@@ -195,11 +195,6 @@ Item {
                     width: parent.width
                     shown: App.source.accountShown
                     onSignInRequested: signIn.open()
-                }
-
-                ApiKeyForm {
-                    width: parent.width
-                    shown: App.source.apiKeyShown
                 }
 
                 // Offline: where its songs come from.

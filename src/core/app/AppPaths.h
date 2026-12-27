@@ -38,7 +38,7 @@ public:
     [[nodiscard]] QString offlineFolder() const;
     // thumbs: cover art read from local files.
     [[nodiscard]] QString thumbsFolder() const;
-    // stream-cache: audio fetched ahead in API key mode.
+    // stream-cache: audio earlier versions fetched ahead; only removed.
     [[nodiscard]] QString streamCacheFolder() const;
     // picture-cache: covers and artist photos shown, and those downloads keep.
     [[nodiscard]] QString pictureCacheFolder() const;

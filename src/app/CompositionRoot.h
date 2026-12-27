@@ -62,9 +62,7 @@
 #include "core/playback/EvenVolume.h"
 #include "core/playback/HttpStreamDownloader.h"
 #include "core/playback/PlaybackStatePersistence.h"
-#include "core/playback/ProviderTrackSourceResolver.h"
 #include "core/playback/SongLoudnessFinder.h"
-#include "core/playback/StreamCache.h"
 #include "core/playback/PlayerAutoplayQueue.h"
 #include "core/addon/AddonBroadcasts.h"
 #include "core/addon/AddonClient.h"
@@ -98,7 +96,6 @@
 #include "ui/theme/Motion.h"
 #include "ui/navigation/FocusPlace.h"
 #include "core/playback/TrackSourceResolver.h"
-#include "core/provider/ProviderClient.h"
 #include "core/melometa/HomeCountry.h"
 #include "core/melometa/ListsAddress.h"
 #include "core/melometa/ListsDownload.h"
@@ -222,7 +219,7 @@ public:
     void showViewForReview(const QString& view);
 
 private:
-    // A release's page straight from the provider (API key mode).
+    // A release's page from Melometa, a playback addon or the account service.
     [[nodiscard]] QFuture<core::Result<core::catalog::Detail>>
     providerAlbumDetail(const core::account::LibraryArtistIdentity& identity, const QString& artist);
     // The account library as the home model reads it, in Account mode only.
@@ -290,8 +287,8 @@ private:
     platform::windows::WindowsTagReader m_tagReader;
     core::ArtworkCache m_artworkCache;
     core::LibraryScanner m_scanner;
-    // The music source: the account session (restored at launch), the API
-    // key provider and the mode that chooses between them.
+    // The music source: the account session (restored at launch) and the mode
+    // that chooses between it, the addons and this PC.
     platform::windows::WindowsExternalLinks m_externalLinks;
     platform::windows::WindowsCredentialStore m_credentials;
     // The credentials as the app uses them: under their own names in a
@@ -302,12 +299,10 @@ private:
     core::PrivateConfig m_privateConfig;
     core::account::AccountClient m_accountClient;
     core::account::AccountSessionService m_session;
-    core::provider::ProviderClient m_providerClient;
     core::mode::ModeService m_mode;
     // The account server the app signs in to: built in, or chosen by address.
     core::account::AccountServerChoice m_accountServerChoice;
-    // The account service's catalogue calls, and the one way to the remote
-    // music source (account or provider, by mode).
+    // The account service's catalogue calls, and the one way to its music.
     core::catalog::CatalogClient m_catalogClient;
     core::remote::RemoteMusicService m_remote;
     platform::windows::WindowsAudioPlayer m_audio;
@@ -318,10 +313,8 @@ private:
     platform::windows::WindowsNetworkStatus m_network;
     core::LocalFileSourceResolver m_localResolver;
     core::AccountTrackSourceResolver m_accountResolver;
-    // API key mode: songs fetched ahead to disk, and the provider resolver.
+    // Fetches a song that streams, to find out how loud it is.
     core::HttpStreamDownloader m_streamDownloader;
-    core::StreamCache m_streamCache;
-    core::ProviderTrackSourceResolver m_providerResolver;
     // Addons mode: the user's playback addons.
     core::addon::AddonClient m_addonClient;
     core::addon::AddonList m_addonList;
@@ -336,7 +329,6 @@ private:
     core::SystemPlaybackClock m_clock;
     core::PlayerController m_player;
     core::PlaybackStatePersistence m_persistence;
-    core::ProviderStreamPrefetcher m_prefetcher;
     core::addon::AddonSongPreparer m_addonPreparer;
     core::addon::AddonManifests m_addonManifests;
     core::addon::AddonHomeRows m_addonHomeRows;
@@ -502,9 +494,6 @@ private:
     ui::HistoryImportViewModel m_historyImportViewModel;
     // Updates the presence from the player.
     void updatePresence();
-    // The song the presence's provider picture lookup was asked for.
-    QString m_presenceArtworkFor;
-    QString m_presenceArtwork;
     // When playback last stopped playing a song (Unix seconds), 0 while it
     // plays; and the timer that looks again when a pause runs out its delay
     // or a sharing pause ends.

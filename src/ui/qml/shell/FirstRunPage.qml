@@ -3,9 +3,9 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // The one-time "Choose your music source" page, shown before the shell on a
-// first run (App.firstRun). It uses the Settings source cards: Offline,
-// or no card where addons are offered, goes on with "Continue", API key switches and opens Settings for its form, and
-// Account opens the browser sign-in, whose success switches and goes on.
+// first run (App.firstRun). It uses the Settings source cards: Offline, or no
+// card where addons are offered, goes on with "Continue", and Account opens
+// the browser sign-in, whose success switches and goes on.
 Item {
     id: page
 

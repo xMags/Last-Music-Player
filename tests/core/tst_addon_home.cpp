@@ -184,7 +184,7 @@ void AddonHomeTest::init()
     m_tracks.reset();
     m_rows.reset();
     m_modes = std::make_unique<ModeServiceFixture>(true);
-    (void)m_modes->modes.start();
+    m_modes->modes.start();
     QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
     m_rows = std::make_unique<AddonHomeRows>(
         AddonHomeRows::Dependencies{m_modes->addons, m_modes->addonClient, m_modes->modes, m_clock});

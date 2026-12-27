@@ -354,7 +354,7 @@ void QueueRailViewModelTest::aRecentOnlineSongAsksForASource()
     QVERIFY(m_fixture->tracks.upsertRemoteTrack(online, key).isOk());
     QVERIFY(m_fixture->tracks.recordPlayback(key, 1).isOk());
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     lmp::core::db::CollectionRepository collections(m_fixture->library.database());
     lmp::core::db::GroupQueries groups(m_fixture->library.database());

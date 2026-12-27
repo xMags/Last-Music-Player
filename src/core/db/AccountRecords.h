@@ -62,8 +62,8 @@ struct AccountSyncState {
     QString legacyHistoryImportState;
 };
 
-// One followed artist. The scope key says whose list it is on (an account,
-// or an API key server); the identity key is artistIdentityKey of the rest.
+// One followed artist. The scope key says which list it is on ("local" for
+// this PC's); the identity key is artistIdentityKey of the rest.
 struct FollowedArtist {
     QString scopeKey;
     QString identityKey;

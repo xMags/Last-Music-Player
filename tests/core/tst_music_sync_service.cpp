@@ -192,7 +192,7 @@ struct SyncFixture {
 
     [[nodiscard]] bool enterAccountMode(const QString& owner = kOwner)
     {
-        (void)modes.modes.start();
+        modes.modes.start();
         const bool ready = modes.validate(owner) && modes.modes.setMode(lmp::core::mode::SourceMode::Account);
         settle();
         return ready;
@@ -652,7 +652,7 @@ void MusicSyncServiceTest::requestsShareTheRunningSync()
 void MusicSyncServiceTest::needsAValidatedSession()
 {
     SyncFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.restoreOffline(kOwner));
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     QCOMPARE(fixture.run(fixture.sync.requestSync(Lane::All)), std::optional<bool>(false));
@@ -706,7 +706,7 @@ void MusicSyncServiceTest::offlineSessionIsCheckedAgainUntilItAnswers()
                                              .mode = fixture.modes.modes,
                                              .network = network,
                                              .clock = fixture.clock});
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.restoreOffline(kOwner));
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     const auto profileChecks = [&fixture]() {
@@ -748,7 +748,7 @@ void MusicSyncServiceTest::aRecheckWaitsForTheOneStillRunning()
                                              .mode = fixture.modes.modes,
                                              .network = network,
                                              .clock = fixture.clock});
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.restoreOffline(kOwner));
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     const auto profileChecks = [&fixture]() {

@@ -111,7 +111,7 @@ void AccountArtistsTest::listPathsAreBuiltSafely()
 void AccountArtistsTest::followGoesToTheService()
 {
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     lmp::core::db::FollowedArtistRepository followed(modes.library.database());
     lmp::core::UserDataOperationGate gate;
     lmp::core::ArtistFollowService follows(
@@ -149,7 +149,7 @@ void AccountArtistsTest::followGoesToTheService()
 void AccountArtistsTest::tabListsPagesAndLoadsMore()
 {
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     lmp::core::db::FollowedArtistRepository followed(modes.library.database());
     lmp::core::UserDataOperationGate gate;
     lmp::core::ArtistFollowService follows(
@@ -202,7 +202,7 @@ void AccountArtistsTest::tabListsPagesAndLoadsMore()
 void AccountArtistsTest::searchWaitsForTypingToStop()
 {
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     lmp::core::db::FollowedArtistRepository followed(modes.library.database());
     lmp::core::UserDataOperationGate gate;
     lmp::core::ArtistFollowService follows(
@@ -225,7 +225,7 @@ void AccountArtistsTest::searchWaitsForTypingToStop()
 void AccountArtistsTest::viewsAreAskedForAndCounted()
 {
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     lmp::core::db::FollowedArtistRepository followed(modes.library.database());
     lmp::core::UserDataOperationGate gate;
     lmp::core::ArtistFollowService follows(

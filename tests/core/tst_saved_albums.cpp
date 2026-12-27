@@ -39,7 +39,7 @@ struct SavedAlbumsFixture {
     lmp::core::db::CollectionRepository collections{modes.library.database()};
     lmp::core::catalog::CatalogClient catalog{modes.session.client};
     lmp::core::remote::RemoteMusicService remote{
-        {modes.modes, modes.session.service, modes.session.client, catalog, modes.provider}};
+        {modes.modes, modes.session.service, modes.session.client, catalog}};
     lmp::core::UserDataOperationGate gate;
     lmp::core::LinkImportService importer{{remote, tracks, collections, gate}};
     CollectionActions actions{collections, gate};

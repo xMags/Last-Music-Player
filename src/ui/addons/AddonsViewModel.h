@@ -28,7 +28,7 @@ namespace lmp::ui {
 
 // The Addons page (App.addons): Melometa, the addon every copy of the app
 // has and which finds music, and the playback addons the user added, which
-// play it. An account, an API key or Offline pauses them all.
+// play it. An account or Offline pauses them all.
 //
 // GUI thread only.
 class AddonsViewModel final : public QObject {

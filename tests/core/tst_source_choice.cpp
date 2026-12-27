@@ -44,10 +44,6 @@ void SourceChoiceTest::decides_data()
     session.sessionStored = true;
     QTest::newRow("account session stored") << session << false;
 
-    SourceChoiceInputs provider = firstRun();
-    provider.mode = SourceMode::ApiKey;
-    QTest::newRow("first-run default is API key") << provider << false;
-
     SourceChoiceInputs seen = firstRun();
     seen.choiceSeenStored = true;
     seen.choiceSeen = true;

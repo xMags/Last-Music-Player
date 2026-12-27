@@ -42,8 +42,6 @@ QString AddonsViewModel::pausedTitle() const
         return tr("Paused while Offline is in use");
     case SourceMode::Account:
         return tr("Paused while you're signed in");
-    case SourceMode::ApiKey:
-        return tr("Paused while your API key is in use");
     case SourceMode::Addons:
         break;
     }
@@ -57,8 +55,6 @@ QString AddonsViewModel::pausedText() const
         return tr("Only the music on this PC plays. Addons come back when you turn Offline off in Settings.");
     case SourceMode::Account:
         return tr("Your account finds and plays the music. Addons come back when you sign out.");
-    case SourceMode::ApiKey:
-        return tr("Your API key finds and plays the music. Addons come back when you turn it off in Settings.");
     case SourceMode::Addons:
         break;
     }

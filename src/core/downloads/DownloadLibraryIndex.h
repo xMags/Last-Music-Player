@@ -29,8 +29,8 @@ namespace lmp::core::downloads {
 // songs. Each row has the download's names, cover address and source
 // address (as the Offline page's rows do), the time it finished as its date
 // added, and its length from the file's tags; a file is read only when its
-// row does not know its length yet. Its like comes from the account or the
-// API key songs it was downloaded from (likeSourceOf).
+// row does not know its length yet. Its like comes from the account's songs or
+// the online songs kept on this PC, whichever it was downloaded from.
 //
 // A change of the download list is written SettleMs later, and only when
 // what the rows would hold changed. While user data is being cleaned up the
@@ -71,7 +71,7 @@ public:
     [[nodiscard]] static Track trackFor(const DownloadItem& item, double durationSeconds);
     // Where a download's like comes from, by the scope in its key:
     // "download|Account:<owner>" the account (any account for a key from
-    // before keys named it), "download|ApiKey:..." the API key songs.
+    // before keys named it), any other the online songs kept on this PC.
     [[nodiscard]] static db::TrackRepository::DownloadedTrack downloadedFor(const DownloadItem& item,
                                                                             double durationSeconds);
 

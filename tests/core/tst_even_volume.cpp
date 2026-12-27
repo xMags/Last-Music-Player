@@ -9,8 +9,8 @@
 #include "PlayerFixture.h"
 #include "core/addon/AddonSongIdentity.h"
 #include "core/playback/EvenVolume.h"
+#include "core/playback/HttpStreamDownloader.h"
 #include "core/playback/SongLoudnessFinder.h"
-#include "core/playback/StreamCache.h"
 #include "platform/ILoudnessReader.h"
 
 using lmp::core::EvenVolume;

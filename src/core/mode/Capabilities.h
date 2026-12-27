@@ -12,25 +12,17 @@
 
 namespace lmp::core::mode {
 
-// What the mode rules need to know about the two remote sources.
+// What the mode rules need to know about the account.
 struct ModeConditions {
     // The build has an account service to sign in to.
     bool accountServiceAvailable = false;
     account::AccountSessionState sessionState = account::AccountSessionState::SignedOut;
-    // A provider base address is saved and its API key is stored.
-    bool providerConfigured = false;
 };
 
-// Whether a mode can serve requests now. LocalOnly and Addons
-// always; ApiKey with a configured provider; Account with an account service
-// and a session that is validated or offline.
+// Whether a mode can serve requests now, and so may be entered. LocalOnly and
+// Addons always; Account with an account service and a session that is
+// validated or offline.
 [[nodiscard]] bool isSourceModeAvailable(SourceMode mode, const ModeConditions& conditions);
-
-// Whether a mode may be entered. ApiKey always: its address and key are
-// typed into the card that entering the mode shows. The others only when
-// available: an account session comes from a browser sign-in, which commits
-// the switch itself.
-[[nodiscard]] bool isSourceModeSelectable(SourceMode mode, const ModeConditions& conditions);
 
 // The state of this machine's network.
 struct Connectivity {
@@ -43,8 +35,6 @@ struct Connectivity {
 struct CapabilityInputs {
     SourceMode mode = SourceMode::LocalOnly;
     ModeConditions conditions;
-    // From the provider's status answer; only read in ApiKey mode.
-    QStringList providerCapabilities;
     // What a chosen account server lists (account::AccountServer::features);
     // nothing for the built-in service, which has every feature. Only read
     // in Account mode.
@@ -72,12 +62,10 @@ struct Capabilities {
     Q_PROPERTY(bool chooseRegion MEMBER chooseRegion FINAL)
     Q_PROPERTY(bool serverTakesCountry MEMBER serverTakesCountry FINAL)
     Q_PROPERTY(bool showCatalogueHome MEMBER showCatalogueHome FINAL)
-    Q_PROPERTY(bool showOnlineMixes MEMBER showOnlineMixes FINAL)
     Q_PROPERTY(bool showLyrics MEMBER showLyrics FINAL)
     Q_PROPERTY(bool lookUpMissingDetails MEMBER lookUpMissingDetails FINAL)
     Q_PROPERTY(bool playRadio MEMBER playRadio FINAL)
     Q_PROPERTY(bool streamRemoteSongs MEMBER streamRemoteSongs FINAL)
-    Q_PROPERTY(bool prefetchUpcomingSongs MEMBER prefetchUpcomingSongs FINAL)
     Q_PROPERTY(bool prepareUpcomingSongs MEMBER prepareUpcomingSongs FINAL)
     Q_PROPERTY(bool downloadSongs MEMBER downloadSongs FINAL)
     Q_PROPERTY(bool castToDevices MEMBER castToDevices FINAL)
@@ -94,7 +82,6 @@ struct Capabilities {
     Q_PROPERTY(bool syncLibrary MEMBER syncLibrary FINAL)
     Q_PROPERTY(bool importLocalHistory MEMBER importLocalHistory FINAL)
     Q_PROPERTY(bool showAccountProfile MEMBER showAccountProfile FINAL)
-    Q_PROPERTY(bool lookUpPresenceArtwork MEMBER lookUpPresenceArtwork FINAL)
     Q_PROPERTY(bool chooseLowQualityStreams MEMBER chooseLowQualityStreams FINAL)
     Q_PROPERTY(bool lowQualityOnThisConnection MEMBER lowQualityOnThisConnection FINAL)
     Q_PROPERTY(bool offerPlaybackSource MEMBER offerPlaybackSource FINAL)
@@ -106,7 +93,7 @@ struct Capabilities {
 public:
     // The addons' search, pages and Home lists, Melometa's among them.
     bool discoverMusic = false;
-    // Search results from the provider or the account service, beside the
+    // Search results from the account service or the addons, beside the
     // local ones.
     bool searchOnline = false;
     // Catalogue shelves, discovery, charts and catalogue pages.
@@ -118,8 +105,6 @@ public:
     bool serverTakesCountry = false;
     // The catalogue section of Home.
     bool showCatalogueHome = false;
-    // Mixes made by the provider or the account service on Home.
-    bool showOnlineMixes = false;
     bool showLyrics = false;
     // Look up covers and album names for music files that lack them, in the
     // background: never on a connection that costs money per byte.
@@ -128,14 +113,12 @@ public:
     bool playRadio = false;
     // Play songs that have no downloaded file.
     bool streamRemoteSongs = false;
-    // Fetch the next songs into the stream cache ahead of time.
-    bool prefetchUpcomingSongs = false;
     // Have the playback addon get the next songs ready.
     bool prepareUpcomingSongs = false;
     // Download remote songs for offline listening.
     bool downloadSongs = false;
-    // Play to a Cast device. Never in ApiKey mode: the device would receive
-    // addresses that carry the key.
+    // Play to a Cast device: only account addresses may go to one, as an
+    // addon's can carry its key.
     bool castToDevices = false;
     // Links to songs, lists and artists, made by the account service.
     bool createShareLinks = false;
@@ -159,8 +142,6 @@ public:
     bool importLocalHistory = false;
     // The profile button shows the account's name and picture.
     bool showAccountProfile = false;
-    // The presence feature asks the provider for cover pictures.
-    bool lookUpPresenceArtwork = false;
     // The data saver setting is offered.
     bool chooseLowQualityStreams = false;
     // Streams are asked for in low quality when that setting is on.

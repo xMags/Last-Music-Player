@@ -2,7 +2,6 @@
 #include <QObject>
 #include <QString>
 #include <QTest>
-#include <QUrl>
 
 #include "ModeServiceFixture.h"
 #include "core/catalog/CatalogClient.h"
@@ -30,8 +29,7 @@ struct Fixture {
         , remoteMusic({.mode = modes.modes,
                        .session = modes.session.service,
                        .account = modes.session.client,
-                       .catalog = catalog,
-                       .provider = modes.provider})
+                       .catalog = catalog})
     {
     }
 
@@ -55,23 +53,31 @@ lmp::core::Track song()
 
 } // namespace
 
-// The remote facade: one call, the account service or the provider by mode.
+// The remote facade: the account service in Account mode, nothing in the others.
 class RemoteMusicServiceTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void localModeSendsNothing();
+    void otherModesSendNothing_data();
+    void otherModesSendNothing();
     void accountModeAsksTheAccountService();
-    void apiKeyModeAsksTheProviderWithItsKey();
     void answersForAnOlderScopeAreCancelled();
     void rejectedAccountSessionSignsOut();
-    void detailPagesFollowTheProvidersCapabilities();
 };
 
-void RemoteMusicServiceTest::localModeSendsNothing()
+void RemoteMusicServiceTest::otherModesSendNothing_data()
 {
+    QTest::addColumn<SourceMode>("mode");
+    QTest::newRow("LocalOnly") << SourceMode::LocalOnly;
+    QTest::newRow("Addons") << SourceMode::Addons;
+}
+
+void RemoteMusicServiceTest::otherModesSendNothing()
+{
+    QFETCH(SourceMode, mode);
     Fixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(mode));
     const int before = fixture.requests();
     QCOMPARE(resultOf(fixture.remoteMusic.search(QStringLiteral("a"))).failure().kind, FailureKind::NotAvailable);
     QCOMPARE(resultOf(fixture.remoteMusic.related(song())).failure().kind, FailureKind::NotAvailable);
@@ -81,14 +87,17 @@ void RemoteMusicServiceTest::localModeSendsNothing()
                  .failure()
                  .kind,
              FailureKind::NotAvailable);
+    lmp::core::account::LibraryArtistIdentity album;
+    album.name = QStringLiteral("Album");
+    QCOMPARE(resultOf(fixture.remoteMusic.albumDetail(album)).failure().kind, FailureKind::NotAvailable);
     QCOMPARE(fixture.requests(), before);
-    QVERIFY(fixture.remoteMusic.scopeKey().isEmpty());
+    QCOMPARE(fixture.remoteMusic.scopeKey().isEmpty(), mode == SourceMode::LocalOnly);
 }
 
 void RemoteMusicServiceTest::accountModeAsksTheAccountService()
 {
     Fixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.validate(QStringLiteral("a")));
     QVERIFY(fixture.modes.modes.setMode(SourceMode::Account));
     fixture.modes.session.transport.script(QStringLiteral("/v1/music/search"), FakeHttpTransport::ok("{\"results\":[]}"));
@@ -103,40 +112,17 @@ void RemoteMusicServiceTest::accountModeAsksTheAccountService()
     QVERIFY(fixture.remoteMusic.scopeKey().startsWith(QStringLiteral("account:")));
 }
 
-void RemoteMusicServiceTest::apiKeyModeAsksTheProviderWithItsKey()
-{
-    Fixture fixture;
-    fixture.modes.storeProvider();
-    (void)fixture.modes.modes.start();
-    QCOMPARE(fixture.modes.modes.mode(), SourceMode::ApiKey);
-    fixture.modes.session.transport.script(QStringLiteral("/v1/search"), FakeHttpTransport::ok("{\"results\":[]}"));
-    fixture.modes.session.transport.script(QStringLiteral("/v1/related"), FakeHttpTransport::ok("{\"results\":[]}"));
-    fixture.modes.session.transport.script(QStringLiteral("/v1/lyrics"), FakeHttpTransport::ok("{\"found\":false}"));
-    QVERIFY(resultOf(fixture.remoteMusic.search(QStringLiteral("a"))).isOk());
-    const auto& search = fixture.modes.session.transport.requests.last();
-    QCOMPARE(search.url.toString(QUrl::FullyEncoded), QStringLiteral("https://provider.example.test/v1/search?q=a"));
-    QCOMPARE(search.header("Authorization"), QByteArray("Bearer key-a"));
-    QVERIFY(resultOf(fixture.remoteMusic.related(song())).isOk());
-    QCOMPARE(fixture.modes.session.transport.requests.last().url.path(), QStringLiteral("/v1/related"));
-    lmp::core::Track withReference = song();
-    withReference.sourceReference = QStringLiteral("ref-1");
-    QVERIFY(resultOf(fixture.remoteMusic.lyrics(lmp::core::lyrics::lyricsQueryFor(withReference))).isOk());
-    // The provider takes the link itself, never the account's reference.
-    const QString lyricsQuery = fixture.modes.session.transport.requests.last().url.query(QUrl::FullyEncoded);
-    QVERIFY(lyricsQuery.contains(QStringLiteral("sourceUrl=https%3A%2F%2Fmusic.example.test%2F1")));
-    QVERIFY(!lyricsQuery.contains(QStringLiteral("sourceRef")));
-    QVERIFY(fixture.remoteMusic.scopeKey().startsWith(QStringLiteral("provider:")));
-}
-
 void RemoteMusicServiceTest::answersForAnOlderScopeAreCancelled()
 {
     Fixture fixture;
-    fixture.modes.storeProvider();
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.validate(QStringLiteral("a")));
+    QVERIFY(fixture.modes.modes.setMode(SourceMode::Account));
     // The search waits for its answer; the mode changes meanwhile.
     QFuture<Result<QByteArray>> pending = fixture.remoteMusic.search(QStringLiteral("a"));
     QVERIFY(fixture.modes.modes.setMode(SourceMode::LocalOnly));
-    QVERIFY(fixture.modes.session.transport.answer(QStringLiteral("/v1/search"), FakeHttpTransport::ok("{\"results\":[]}")));
+    QVERIFY(fixture.modes.session.transport.answer(QStringLiteral("/v1/music/search"),
+                                                   FakeHttpTransport::ok("{\"results\":[]}")));
     const Result<QByteArray> answer = resultOf(pending);
     QVERIFY(!answer.isOk());
     QCOMPARE(answer.failure().kind, FailureKind::Cancelled);
@@ -145,27 +131,13 @@ void RemoteMusicServiceTest::answersForAnOlderScopeAreCancelled()
 void RemoteMusicServiceTest::rejectedAccountSessionSignsOut()
 {
     Fixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.validate(QStringLiteral("a")));
     QVERIFY(fixture.modes.modes.setMode(SourceMode::Account));
     fixture.modes.session.transport.script(QStringLiteral("/v1/music/search"),
                                            FakeHttpTransport::failed(FailureKind::Unauthorized, 401));
     QCOMPARE(resultOf(fixture.remoteMusic.search(QStringLiteral("a"))).failure().kind, FailureKind::Unauthorized);
     QTRY_COMPARE(fixture.modes.session.service.state(), lmp::core::account::AccountSessionState::SignedOut);
-}
-
-void RemoteMusicServiceTest::detailPagesFollowTheProvidersCapabilities()
-{
-    Fixture fixture;
-    fixture.modes.storeProvider();
-    (void)fixture.modes.modes.start();
-    lmp::core::account::LibraryArtistIdentity identity;
-    identity.name = QStringLiteral("Some One");
-    identity.provider = QStringLiteral("tag-b");
-    const int before = fixture.requests();
-    // The provider has not listed artist pages: nothing is sent.
-    QCOMPARE(resultOf(fixture.remoteMusic.artistDetail(identity)).failure().kind, FailureKind::NotAvailable);
-    QCOMPARE(fixture.requests(), before);
 }
 
 QTEST_GUILESS_MAIN(RemoteMusicServiceTest)

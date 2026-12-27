@@ -381,10 +381,6 @@ lmp_add_test(tst_account_session_sign_in
     SOURCES core/tst_account_session_sign_in.cpp core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h
     LIBS lmp_core)
 
-lmp_add_test(tst_provider_client
-    SOURCES core/tst_provider_client.cpp core/FakeHttpTransport.h
-    LIBS lmp_core)
-
 lmp_add_test(tst_song_list
     SOURCES core/tst_song_list.cpp core/SongListFixture.h
     LIBS lmp_core)
@@ -495,10 +491,6 @@ lmp_add_test(tst_capabilities
 
 lmp_add_test(tst_mode_service
     SOURCES core/tst_mode_service.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
-    LIBS lmp_core)
-
-lmp_add_test(tst_mode_service_api_key
-    SOURCES core/tst_mode_service_api_key.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_core)
 
 lmp_add_test(tst_account_server
@@ -721,24 +713,20 @@ lmp_add_test(tst_share_links
     SOURCES core/tst_share_links.cpp core/CatalogFixtures.h
     LIBS lmp_core)
 
-lmp_add_test(tst_provider_media_addresses
-    SOURCES core/tst_provider_media_addresses.cpp
-    LIBS lmp_core)
-
 lmp_add_test(tst_remote_music_service
     SOURCES core/tst_remote_music_service.cpp core/ModeServiceFixture.h
     LIBS lmp_core)
 
-lmp_add_test(tst_stream_cache
-    SOURCES core/tst_stream_cache.cpp
+lmp_add_test(tst_link_import
+    SOURCES core/tst_link_import.cpp core/ModeServiceFixture.h core/CatalogFixtures.h
     LIBS lmp_core)
 
-lmp_add_test(tst_provider_playback
-    SOURCES core/tst_provider_playback.cpp core/ModeServiceFixture.h
+lmp_add_test(tst_retired_api_key
+    SOURCES core/tst_retired_api_key.cpp core/FakeCredentialStore.h
     LIBS lmp_core)
 
-lmp_add_test(tst_api_key_mode
-    SOURCES core/tst_api_key_mode.cpp core/ModeServiceFixture.h core/CatalogFixtures.h
+lmp_add_test(tst_stream_extension
+    SOURCES core/tst_stream_extension.cpp
     LIBS lmp_core)
 
 lmp_add_test(tst_saved_albums

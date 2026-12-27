@@ -16,8 +16,7 @@ class UserDataOperationGate;
 
 namespace lmp::core::account {
 class AccountSessionService;
-class SecretStore;
-} // namespace lmp::core::account
+}
 
 namespace lmp::core::addon {
 class AddonList;
@@ -38,7 +37,7 @@ namespace lmp::core {
 // (a second clean-up is refused), the scan and any sign-in stop, the player
 // forgets its song and queue, and once every running data operation has
 // finished (at most 30 seconds; otherwise it stops and changes nothing) it
-// removes the signed-in session, the API key and the addons, returns to songs
+// removes the signed-in session and the addons, returns to songs
 // on this PC, deletes the saved playback state, clears the library database, removes the
 // cover cache and Melometa's lists and resets every setting. Music files are never touched.
 // Admissions reopen at the end, however it ended.
@@ -64,7 +63,6 @@ public:
         PlayerController& player;
         db::TrackRepository& tracks;
         SettingsStore& settings;
-        account::SecretStore& secrets;
         account::AccountSessionService& session;
         mode::ModeService& mode;
         addon::AddonList& addons;

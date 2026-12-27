@@ -22,13 +22,11 @@ using lmp::core::mode::SourceMode;
 using lmp::test::AccountSessionFixture;
 using lmp::test::FakeHttpTransport;
 using lmp::test::kProfilePath;
-using lmp::test::kProviderBase;
-using lmp::test::kProviderStatusPath;
 using lmp::test::kTokenPath;
 using lmp::ui::SourceModeViewModel;
 
-// The music source cards, API key form, account block and sign-in follow the
-// current app's rules, over a fake network and credential store.
+// The music source cards, account block and sign-in, over a fake network and
+// credential store.
 class SourceModeViewModelTest : public QObject {
     Q_OBJECT
 
@@ -38,11 +36,8 @@ private slots:
     void cardsShowTheStartState();
     void theCardInUseTurnsOffWhereAddonsAreOffered();
     void addonsPauseForEveryOtherSource();
-    void apiKeyWithoutProviderShowsTheForm();
+    void anUnknownSourceChangesNothing();
     void accountWithoutSessionAsksForSignIn();
-    void connectReportsEachOutcome();
-    void connectSucceedsAndEntersApiKeyMode();
-    void disconnectFallsBackToOffline();
     void signInSwitchesToAccount();
     void signOutReturnsToOffline();
     void cancelledSignInShowsNoError();
@@ -69,7 +64,7 @@ void SourceModeViewModelTest::start(bool addonsOffered)
 {
     cleanup();
     m_fixture = std::make_unique<lmp::test::ModeServiceFixture>(addonsOffered);
-    (void)m_fixture->modes.start();
+    m_fixture->modes.start();
     m_signOut = std::make_unique<lmp::core::account::LocalAccountSignOut>(m_fixture->session.service);
     m_serverChoice = std::make_unique<lmp::core::account::AccountServerChoice>(
         lmp::core::account::AccountServerChoice::Dependencies{.client = m_fixture->session.client,
@@ -109,7 +104,7 @@ bool SourceModeViewModelTest::signIn(const QString& owner)
 void SourceModeViewModelTest::cardsShowTheStartState()
 {
     QCOMPARE(m_model->mode(), QStringLiteral("LocalOnly"));
-    QCOMPARE(m_model->cards().size(), 3);
+    QCOMPARE(m_model->cards().size(), 2);
 
     const QVariantMap offline = card(0);
     QCOMPARE(offline.value(QStringLiteral("mode")).toString(), QStringLiteral("LocalOnly"));
@@ -122,13 +117,6 @@ void SourceModeViewModelTest::cardsShowTheStartState()
     QCOMPARE(account.value(QStringLiteral("badge")).toString(), QStringLiteral("SET UP"));
     QCOMPARE(account.value(QStringLiteral("status")).toString(), QStringLiteral("Not signed in"));
 
-    const QVariantMap apiKey = card(2);
-    QCOMPARE(apiKey.value(QStringLiteral("mode")).toString(), QStringLiteral("ApiKey"));
-    QCOMPARE(apiKey.value(QStringLiteral("badge")).toString(), QStringLiteral("SET UP"));
-    QCOMPARE(apiKey.value(QStringLiteral("status")).toString(), QStringLiteral("No provider configured"));
-    QVERIFY(!apiKey.value(QStringLiteral("statusReady")).toBool());
-
-    QVERIFY(!m_model->apiKeyShown());
     QVERIFY(!m_model->accountShown());
 }
 
@@ -143,17 +131,11 @@ void SourceModeViewModelTest::theCardInUseTurnsOffWhereAddonsAreOffered()
     QVERIFY(card(0).value(QStringLiteral("canTurnOff")).toBool());
     m_model->choose(QStringLiteral("LocalOnly"));
     QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
-    QCOMPARE(m_model->cards().size(), 3);
-    for (int index = 0; index < 3; ++index) {
+    QCOMPARE(m_model->cards().size(), 2);
+    for (int index = 0; index < 2; ++index) {
         QVERIFY(!card(index).value(QStringLiteral("selected")).toBool());
     }
     QVERIFY(m_model->libraryOnThisPc());
-
-    // An API key card opened and left empty turns off again.
-    m_model->choose(QStringLiteral("ApiKey"));
-    QVERIFY(card(2).value(QStringLiteral("canTurnOff")).toBool());
-    m_model->choose(QStringLiteral("ApiKey"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
 
     // A connected account ends with signing out, not with its card.
     QVERIFY(signIn(QStringLiteral("owner-a")));
@@ -189,18 +171,12 @@ void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
     QCOMPARE(addons.pausedText(), QString());
 }
 
-void SourceModeViewModelTest::apiKeyWithoutProviderShowsTheForm()
+void SourceModeViewModelTest::anUnknownSourceChangesNothing()
 {
-    // Its address and key are typed into the form this brings up.
-    m_model->choose(QStringLiteral("ApiKey"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::ApiKey);
-    QVERIFY(m_model->apiKeyShown());
-    QVERIFY(!m_model->providerConnected());
-    QCOMPARE(m_model->providerBaseUrl(), QStringLiteral("http://127.0.0.1:4527"));
-
-    m_model->choose(QStringLiteral("LocalOnly"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
     m_model->choose(QStringLiteral("Nonsense"));
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
+    // The retired API key mode is unknown too.
+    m_model->choose(QStringLiteral("ApiKey"));
     QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
 }
 
@@ -210,70 +186,6 @@ void SourceModeViewModelTest::accountWithoutSessionAsksForSignIn()
     m_model->choose(QStringLiteral("Account"));
     QCOMPARE(requested.count(), 1);
     QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
-}
-
-void SourceModeViewModelTest::connectReportsEachOutcome()
-{
-    QSignalSpy status(m_model.get(), &SourceModeViewModel::apiKeyStatusChanged);
-    m_model->connectProvider(kProviderBase, QString());
-    QVERIFY(QTest::qWaitFor([this]() { return !m_model->connecting(); }, 3000));
-    QCOMPARE(m_model->apiKeyStatus(), QStringLiteral("Enter a new API key"));
-
-    m_model->connectProvider(QString(), QStringLiteral("key"));
-    QVERIFY(QTest::qWaitFor([this]() { return !m_model->connecting(); }, 3000));
-    QCOMPARE(m_model->apiKeyStatus(), QStringLiteral("Missing provider URL"));
-
-    m_fixture->session.transport.script(kProviderStatusPath, FakeHttpTransport::failed(FailureKind::Unauthorized, 401));
-    m_model->connectProvider(kProviderBase, QStringLiteral("key"));
-    QVERIFY(QTest::qWaitFor([this]() { return !m_model->connecting(); }, 3000));
-    QCOMPARE(m_model->apiKeyStatus(), QStringLiteral("Unauthorized"));
-
-    m_fixture->session.transport.script(kProviderStatusPath, FakeHttpTransport::failed(FailureKind::Network));
-    m_model->connectProvider(kProviderBase, QStringLiteral("key"));
-    QVERIFY(QTest::qWaitFor([this]() { return !m_model->connecting(); }, 3000));
-    QCOMPARE(m_model->apiKeyStatus(), QStringLiteral("Provider unavailable"));
-
-    // Nothing was stored by any of them.
-    QCOMPARE(m_fixture->storedKey(), QStringLiteral("<none>"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
-    QVERIFY(status.count() >= 8);
-}
-
-void SourceModeViewModelTest::connectSucceedsAndEntersApiKeyMode()
-{
-    QSignalSpy connected(m_model.get(), &SourceModeViewModel::connected);
-    m_fixture->session.transport.script(kProviderStatusPath, FakeHttpTransport::ok("{}"));
-    QSignalSpy status(m_model.get(), &SourceModeViewModel::apiKeyStatusChanged);
-    m_model->connectProvider(kProviderBase, QStringLiteral("key-a"));
-    // "Connecting..." first, whenever the answer comes.
-    QVERIFY(status.count() >= 1);
-    QTRY_COMPARE_WITH_TIMEOUT(connected.count(), 1, 3000);
-    QVERIFY(!m_model->connecting());
-    QCOMPARE(m_model->apiKeyStatus(), QStringLiteral("Configured"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::ApiKey);
-    QVERIFY(m_model->providerConnected());
-    QCOMPARE(m_model->providerBaseUrl(), kProviderBase);
-    QCOMPARE(m_fixture->storedKey(), QStringLiteral("key-a"));
-
-    const QVariantMap apiKey = card(2);
-    QCOMPARE(apiKey.value(QStringLiteral("badge")).toString(), QStringLiteral("ACTIVE"));
-    QCOMPARE(apiKey.value(QStringLiteral("status")).toString(), QStringLiteral("Provider configured"));
-    QVERIFY(apiKey.value(QStringLiteral("statusReady")).toBool());
-    QCOMPARE(card(0).value(QStringLiteral("badge")).toString(), QStringLiteral("READY"));
-}
-
-void SourceModeViewModelTest::disconnectFallsBackToOffline()
-{
-    m_fixture->session.transport.script(kProviderStatusPath, FakeHttpTransport::ok("{}"));
-    QSignalSpy connected(m_model.get(), &SourceModeViewModel::connected);
-    m_model->connectProvider(kProviderBase, QStringLiteral("key-a"));
-    QTRY_COMPARE_WITH_TIMEOUT(connected.count(), 1, 3000);
-
-    m_model->disconnectProvider();
-    QCOMPARE(m_model->apiKeyStatus(), QStringLiteral("Not configured"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
-    QCOMPARE(m_fixture->storedKey(), QStringLiteral("<none>"));
-    QVERIFY(!m_model->providerConnected());
 }
 
 void SourceModeViewModelTest::signInSwitchesToAccount()

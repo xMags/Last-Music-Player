@@ -30,7 +30,7 @@ private slots:
     void init();
     void cleanup();
     void offlineShowsTheTypedName();
-    void apiKeyModeShowsTheTypedName();
+    void addonsModeShowsTheTypedName();
     void accountModeShowsTheAccount();
     void unsafePicturesAreNotLoaded();
     void menuOffersSignOutOnlyWhenSignedIn();
@@ -51,7 +51,7 @@ private:
 void ProfileViewModelTest::init()
 {
     m_fixture = std::make_unique<lmp::test::ModeServiceFixture>();
-    (void)m_fixture->modes.start();
+    m_fixture->modes.start();
     m_navigator = std::make_unique<lmp::ui::Navigator>();
     m_signOut = std::make_unique<lmp::core::account::LocalAccountSignOut>(m_fixture->session.service);
     m_model = std::make_unique<ProfileViewModel>(ProfileViewModel::Parts{
@@ -97,10 +97,10 @@ void ProfileViewModelTest::offlineShowsTheTypedName()
     QCOMPARE(m_model->initials(), QStringLiteral("SL"));
 }
 
-void ProfileViewModelTest::apiKeyModeShowsTheTypedName()
+void ProfileViewModelTest::addonsModeShowsTheTypedName()
 {
     m_fixture->session.settings.setString(keys::UserDisplayName, QStringLiteral("Sam"));
-    QVERIFY(m_fixture->modes.setMode(SourceMode::ApiKey));
+    QVERIFY(m_fixture->modes.setMode(SourceMode::Addons));
     QCOMPARE(m_model->name(), QStringLiteral("Sam"));
     QCOMPARE(m_model->plan(), QString());
 }

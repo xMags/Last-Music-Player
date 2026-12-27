@@ -152,6 +152,13 @@ namespace lmp::core::db::account_schema {
         "Provider TEXT,"
         "AddedAtUtc TEXT NOT NULL,"
         "PRIMARY KEY (ScopeKey, IdentityKey));";
+
+    // Earlier versions kept one list of followed artists per API key server.
+    // An artist already on this PC's list stays as it is there.
+    inline constexpr char MoveApiKeyFollowedArtistsSql[] =
+        "UPDATE OR IGNORE FollowedArtists SET ScopeKey='local' WHERE ScopeKey LIKE 'api-key|%';"
+        "DELETE FROM FollowedArtists WHERE ScopeKey LIKE 'api-key|%';";
+
     inline constexpr char RemoveTransientRemoteUrlsSql[] =
         "UPDATE Tracks SET FilePath='' WHERE SourceKind='remote' AND COALESCE(FilePath,'')<>'';"
         "UPDATE Tracks SET SourceUrl='' WHERE SourceKind='remote' AND ("
@@ -198,16 +205,15 @@ namespace lmp::core::db::account_schema {
         "COALESCE(t.LastPositionSeconds,0) AS LastPositionSeconds, "
         "'' AS RemoteProvider, COALESCE(t.RemoteCatalogId,'') AS RemoteCatalogId, "
         "COALESCE(t.AlbumCatalogId,'') AS AlbumCatalogId, COALESCE(t.ArtistCatalogId,'') AS ArtistCatalogId "
-        // Remote rows show in API key mode, and with addons those Melometa
-        // found or an addon's Home row had that the listener liked or played.
-        // The latter play only through addons. Downloaded songs' rows
-        // (Provider 'download') show only while the library is this PC's:
-        // the account or provider lists those songs itself.
+        // Remote rows are songs found online that are kept on this PC. They
+        // play only through addons, so they show in that mode, once the
+        // listener liked or played them. Downloaded songs' rows (Provider
+        // 'download') show only while the library is this PC's: the account
+        // lists those songs itself.
         "FROM Tracks t WHERE CASE "
         "WHEN t.SourceKind='remote' THEN EXISTS ("
-        "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND ((c.RemoteMode='ApiKey' AND COALESCE(t.Provider,'')<>'addon') "
-        "OR (c.RemoteMode='Addons' AND t.Provider IN ('melometa','addon') "
-        "AND (COALESCE(t.IsLiked,0)=1 OR COALESCE(t.PlayCount,0)>0)))) "
+        "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND c.RemoteMode='Addons' "
+        "AND (COALESCE(t.IsLiked,0)=1 OR COALESCE(t.PlayCount,0)>0)) "
         "WHEN COALESCE(t.Provider,'')='download' THEN EXISTS ("
         "SELECT 1 FROM ActiveAccountContext c WHERE c.SingletonId=1 AND c.RemoteMode IN ('LocalOnly','Addons')) "
         "ELSE 1 END "

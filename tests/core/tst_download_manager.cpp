@@ -877,6 +877,9 @@ void DownloadManagerTest::aDownloadsKeyNamesWhereItsLikeComesFrom()
     item.stableKey = QStringLiteral("download|Account:3:7\nremote|account|https://x.test/a");
     QCOMPARE(Index::downloadedFor(item, 0).likeSource, Source::Account);
     QVERIFY(Index::downloadedFor(item, 0).accountId.isEmpty());
+    item.stableKey = QStringLiteral("download|Addons\nremote|tag|https://x.test/a");
+    QCOMPARE(Index::downloadedFor(item, 0).likeSource, Source::Provider);
+    // Downloaded with an API key by an earlier version.
     item.stableKey = QStringLiteral("download|ApiKey:p1\nremote|tag|https://x.test/a");
     QCOMPARE(Index::downloadedFor(item, 0).likeSource, Source::Provider);
     item.stableKey = QStringLiteral("local|c:/music/a.mp3");

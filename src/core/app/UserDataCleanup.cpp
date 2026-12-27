@@ -5,7 +5,6 @@
 #include <QStringList>
 
 #include "core/account/AccountSessionService.h"
-#include "core/account/SecretStore.h"
 #include "core/addon/AddonList.h"
 #include "core/db/TrackRepository.h"
 #include "core/library/LibraryScanner.h"
@@ -69,9 +68,6 @@ void UserDataCleanup::clearEverything()
     QStringList failed;
     if (!m_parts.session.removeLocalSession()) {
         failed.append(tr("the signed-in session"));
-    }
-    if (!m_parts.secrets.removeProviderApiKey()) {
-        failed.append(tr("the API key"));
     }
     if (!m_parts.addons.removeAll()) {
         failed.append(tr("the addons"));

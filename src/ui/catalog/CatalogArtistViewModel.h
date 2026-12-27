@@ -109,8 +109,8 @@ public:
         TrackMenuController& trackMenu;
         Navigator& navigator;
         ShareController* share = nullptr;
-        // API key mode: while `providerPages` says so, the page comes from
-        // the provider's artist detail (no catalogue lookup) and Follow uses
+        // Addons mode: while `providerPages` says so, the page comes from the
+        // addon that named the artist (no catalogue lookup) and Follow uses
         // the list on this PC (`follows`).
         std::function<bool()> providerPages = {};
         std::function<QFuture<core::Result<core::catalog::Detail>>(const core::account::LibraryArtistIdentity&)>

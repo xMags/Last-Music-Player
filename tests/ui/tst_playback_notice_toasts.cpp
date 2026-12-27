@@ -44,7 +44,7 @@ void PlaybackNoticeToastsTest::init()
     m_fixture = std::make_unique<PlayerFixture>();
     QVERIFY(m_fixture->ok());
     m_modes = std::make_unique<lmp::test::ModeServiceFixture>();
-    (void)m_modes->modes.start();
+    m_modes->modes.start();
     m_player = m_fixture->makeController();
     m_toasts = std::make_unique<ToastQueue>();
     m_notices = std::make_unique<PlaybackNoticeToasts>(*m_player, m_modes->modes, *m_toasts);

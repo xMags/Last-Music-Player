@@ -129,9 +129,9 @@ public:
         // The code of a pasted share link, which opens its item instead of
         // a search.
         std::function<std::optional<QString>(const QString&)> shareCode = {};
-        // Songs the provider finds (API key mode), joined after the local
-        // results once they come; nothing elsewhere. A failure keeps the
-        // local results as they are.
+        // Songs an account server without a catalogue finds, joined after the
+        // local results once they come; nothing elsewhere. A failure keeps
+        // the local results as they are.
         std::function<QFuture<core::Result<QList<core::Track>>>(const QString&)> remoteSongs = {};
         // The addons' search, used while `addonsInUse` says so: the library's
         // songs first, then what the addons find, as they find it.
@@ -246,7 +246,7 @@ private:
     [[nodiscard]] bool hasResults() const;
     // The videos, podcasts and stations, which few sources find.
     void showExtras(const core::catalog::SearchAll& found);
-    // Local hits first, then the provider's songs they do not already hold.
+    // Local hits first, then the server's songs they do not already hold.
     void joinRemote(quint64 generation, const QString& query, const SearchHits& local);
     void run();
     void apply(quint64 generation, const QString& query, SearchHits hits);

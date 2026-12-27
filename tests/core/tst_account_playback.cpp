@@ -93,15 +93,14 @@ struct ResolverFixture {
         , remoteMusic({.mode = modes.modes,
                        .session = modes.session.service,
                        .account = modes.session.client,
-                       .catalog = catalog,
-                       .provider = modes.provider})
+                       .catalog = catalog})
         , resolver({.remote = remoteMusic,
                     .settings = modes.session.settings,
                     .network = network,
                     .mediaTrust = [] { return lmp::core::account::AccountMediaTrust{.origin = kMedia}; },
                     .now = [] { return kNowMs; }})
     {
-        (void)modes.modes.start();
+        modes.modes.start();
     }
 
     [[nodiscard]] bool signIn()
@@ -162,8 +161,9 @@ void AccountPlaybackTest::streamAddressRules()
     QVERIFY(remote::accountStreamUrl(QStringLiteral("https://other.example.test/v1/stream/a"), kMedia).isEmpty());
     QVERIFY(remote::accountStreamUrl(kMedia + QStringLiteral("/v1/streams/a"), kMedia).isEmpty());
     QVERIFY(remote::accountStreamUrl(QStringLiteral("C:/Music/a.mp3"), kMedia).isEmpty());
-    QVERIFY(remote::isCurrentProviderPath(kMedia + QStringLiteral("/v1/stream/x"), kMedia + QStringLiteral("//"),
-                                          u"/v1/stream/"));
+    QVERIFY(remote::isUnderBaseAddress(kMedia + QStringLiteral("/v1/stream/x"), kMedia + QStringLiteral("//"),
+                                       u"/v1/stream/"));
+    QVERIFY(!remote::isUnderBaseAddress(QStringLiteral("/v1/stream/x"), QString(), u"/v1/stream/"));
 
     QCOMPARE(remote::trustedAccountStreamUrl(freshStream(), kMedia, kNowMs), freshStream());
     const QString expiring = kMedia + QStringLiteral("/v1/stream/a?media_token=") + streamToken(10 * 1000);
@@ -302,12 +302,11 @@ void AccountPlaybackTest::refreshAlwaysAsksTheService()
 void AccountPlaybackTest::routerSendsSongsByModeAndKind()
 {
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     FakeSourceResolver local;
     FakeSourceResolver account;
-    FakeSourceResolver provider;
     FakeSourceResolver addons;
-    lmp::core::PlaybackSourceRouter router(local, account, provider, addons, modes.modes);
+    lmp::core::PlaybackSourceRouter router(local, account, addons, modes.modes);
     QVERIFY(lmp::core::PlaybackSourceRouter::isRemote(remoteSong()));
     Track httpPath;
     httpPath.filePath = QStringLiteral("https://media.example.test/x");
@@ -528,12 +527,11 @@ void AccountPlaybackTest::aDownloadedFilePlaysFromDisk()
     downloaded.sourceUrl = QStringLiteral("https://music.example.test/song");
 
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     FakeSourceResolver local;
     FakeSourceResolver account;
-    FakeSourceResolver provider;
     FakeSourceResolver addons;
-    lmp::core::PlaybackSourceRouter router(local, account, provider, addons, modes.modes);
+    lmp::core::PlaybackSourceRouter router(local, account, addons, modes.modes);
     // With no music source at all, the file still plays.
     QVERIFY(resultOf(router.resolve(downloaded)).isOk());
     QCOMPARE(local.calls, 1);
@@ -615,14 +613,13 @@ void AccountPlaybackTest::aDownloadedAccountSongStaysTheAccountSong()
 
     // In Account mode it plays from the file, not the network.
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     QVERIFY(modes.validate(QStringLiteral("owner-a")));
     QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     FakeSourceResolver local;
     FakeSourceResolver account;
-    FakeSourceResolver provider;
     FakeSourceResolver addons;
-    lmp::core::PlaybackSourceRouter router(local, account, provider, addons, modes.modes);
+    lmp::core::PlaybackSourceRouter router(local, account, addons, modes.modes);
     QVERIFY(resultOf(router.resolve(fromOffline)).isOk());
     QCOMPARE(local.calls, 1);
     QCOMPARE(account.calls, 0);

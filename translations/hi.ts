@@ -301,53 +301,6 @@
     </message>
 </context>
 <context>
-    <name>ApiKeyForm</name>
-    <message>
-        <source>Provider connection</source>
-        <translation>प्रोवाइडर कनेक्शन</translation>
-    </message>
-    <message>
-        <source>Provider URL</source>
-        <translation>प्रोवाइडर का URL</translation>
-    </message>
-    <message>
-        <source>The address of your provider</source>
-        <translation>आपके प्रोवाइडर का पता</translation>
-    </message>
-    <message>
-        <source>API key</source>
-        <translation>API कुंजी</translation>
-    </message>
-    <message>
-        <source>A key is stored. Enter a new one to replace it.</source>
-        <translation>एक कुंजी सेव है। बदलने के लिए नई कुंजी डालें।</translation>
-    </message>
-    <message>
-        <source>Kept in Windows Credential Manager</source>
-        <translation>Windows क्रेडेंशियल मैनेजर में रखी जाती है</translation>
-    </message>
-    <message>
-        <source>Enter a new API key</source>
-        <translation>नई API कुंजी डालें</translation>
-    </message>
-    <message>
-        <source>Connect</source>
-        <translation>कनेक्ट करें</translation>
-    </message>
-    <message>
-        <source>Disconnect</source>
-        <translation>डिसकनेक्ट करें</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>कनेक्ट है</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>कनेक्ट नहीं है</translation>
-    </message>
-</context>
-<context>
     <name>AroundTheWorldPage</name>
     <message>
         <source>Around the world</source>
@@ -2743,8 +2696,8 @@
         <translation>अपना कनेक्शन जांचें और फिर से कोशिश करें।</translation>
     </message>
     <message>
-        <source>Sign in, or add an API key in Settings, to see lyrics.</source>
-        <translation>लिरिक्स देखने के लिए साइन इन करें या सेटिंग में API कुंजी जोड़ें।</translation>
+        <source>Sign in to see lyrics.</source>
+        <translation>लिरिक्स देखने के लिए साइन इन करें।</translation>
     </message>
     <message>
         <source>This song has no vocals. Enjoy the music.</source>
@@ -3159,10 +3112,6 @@
     <message>
         <source>Sign in</source>
         <translation>साइन इन करें</translation>
-    </message>
-    <message>
-        <source>Use an API key</source>
-        <translation>API कुंजी इस्तेमाल करें</translation>
     </message>
 </context>
 <context>
@@ -4213,8 +4162,8 @@
         <translation>एक बार में एक सोर्स, या अपने ऐड-ऑन इस्तेमाल करने के लिए कोई नहीं। इस PC के गाने हमेशा चलते हैं।</translation>
     </message>
     <message>
-        <source>One source at a time. Songs on this PC and downloads play in all three.</source>
-        <translation>एक बार में एक सोर्स। इस PC के गाने और डाउनलोड तीनों में चलते हैं।</translation>
+        <source>One source at a time. Songs on this PC and downloads play in both.</source>
+        <translation>एक बार में एक सोर्स। इस PC के गाने और डाउनलोड दोनों में चलते हैं।</translation>
     </message>
     <message>
         <source>This PC</source>
@@ -5046,10 +4995,6 @@
         <translation>साइन-इन सेशन</translation>
     </message>
     <message>
-        <source>the API key</source>
-        <translation>API कुंजी</translation>
-    </message>
-    <message>
         <source>the addons</source>
         <translation>ऐड-ऑन</translation>
     </message>
@@ -5269,10 +5214,6 @@
 <context>
     <name>lmp::core::cast::CastController</name>
     <message>
-        <source>Casting API-key tracks is disabled to keep the API key on this PC.</source>
-        <translation>API कुंजी इसी PC पर रहे, इसलिए उससे चलने वाले गाने कास्ट नहीं किए जा सकते।</translation>
-    </message>
-    <message>
         <source>Play an account track before connecting a Cast device.</source>
         <translation>कास्ट डिवाइस कनेक्ट करने से पहले अकाउंट का कोई गाना चलाएं।</translation>
     </message>
@@ -5475,20 +5416,12 @@
         <translation>रुका है, क्योंकि आप साइन इन हैं</translation>
     </message>
     <message>
-        <source>Paused while your API key is in use</source>
-        <translation>रुका है, क्योंकि आपकी API कुंजी इस्तेमाल में है</translation>
-    </message>
-    <message>
         <source>Only the music on this PC plays. Addons come back when you turn Offline off in Settings.</source>
         <translation>सिर्फ़ इस PC का म्यूज़िक चलता है। सेटिंग में ऑफ़लाइन बंद करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
     </message>
     <message>
         <source>Your account finds and plays the music. Addons come back when you sign out.</source>
         <translation>आपका अकाउंट म्यूज़िक खोजता और चलाता है। साइन आउट करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
-    </message>
-    <message>
-        <source>Your API key finds and plays the music. Addons come back when you turn it off in Settings.</source>
-        <translation>आपकी API कुंजी म्यूज़िक खोजती और चलाती है। सेटिंग में इसे बंद करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
     </message>
     <message>
         <source>The addon could not be removed. Try again.</source>
@@ -7188,54 +7121,6 @@
 <context>
     <name>lmp::ui::SourceModeViewModel</name>
     <message>
-        <source>Configured</source>
-        <translation>सेट अप हो गया</translation>
-    </message>
-    <message>
-        <source>Missing provider URL</source>
-        <translation>प्रोवाइडर का URL नहीं है</translation>
-    </message>
-    <message>
-        <source>Enter an http or https address</source>
-        <translation>http या https वाला पता डालें</translation>
-    </message>
-    <message>
-        <source>Enter a new API key</source>
-        <translation>नई API कुंजी डालें</translation>
-    </message>
-    <message>
-        <source>This key has characters that cannot be sent</source>
-        <translation>इस कुंजी में ऐसे अक्षर हैं जो भेजे नहीं जा सकते</translation>
-    </message>
-    <message>
-        <source>Unauthorized</source>
-        <translation>अनुमति नहीं है</translation>
-    </message>
-    <message>
-        <source>Provider unavailable</source>
-        <translation>प्रोवाइडर उपलब्ध नहीं है</translation>
-    </message>
-    <message>
-        <source>Cleanup is in progress</source>
-        <translation>सफ़ाई चल रही है</translation>
-    </message>
-    <message>
-        <source>Could not store API key</source>
-        <translation>API कुंजी सेव नहीं हो सकी</translation>
-    </message>
-    <message>
-        <source>Not configured</source>
-        <translation>सेट अप नहीं है</translation>
-    </message>
-    <message>
-        <source>API key removed; provider URL cleanup failed</source>
-        <translation>API कुंजी हट गई; प्रोवाइडर का URL नहीं हट सका</translation>
-    </message>
-    <message>
-        <source>Could not remove API key</source>
-        <translation>API कुंजी नहीं हटाई जा सकी</translation>
-    </message>
-    <message>
         <source>ACTIVE</source>
         <translation>चालू</translation>
     </message>
@@ -7292,22 +7177,6 @@
         <translation>इस बिल्ड में उपलब्ध नहीं है</translation>
     </message>
     <message>
-        <source>API key</source>
-        <translation>API कुंजी</translation>
-    </message>
-    <message>
-        <source>Point the app at your own Music API provider.</source>
-        <translation>ऐप को अपने Music API प्रोवाइडर से जोड़ें।</translation>
-    </message>
-    <message>
-        <source>Provider configured</source>
-        <translation>प्रोवाइडर सेट अप है</translation>
-    </message>
-    <message>
-        <source>No provider configured</source>
-        <translation>प्रोवाइडर सेट नहीं है</translation>
-    </message>
-    <message>
         <source>Account library</source>
         <translation>अकाउंट लाइब्रेरी</translation>
     </message>
@@ -7326,10 +7195,6 @@
     <message>
         <source>Offline. Showing the cached account library.</source>
         <translation>ऑफ़लाइन। अकाउंट की पहले से सेव लाइब्रेरी दिखाई जा रही है।</translation>
-    </message>
-    <message>
-        <source>Connecting...</source>
-        <translation>कनेक्ट हो रहा है...</translation>
     </message>
     <message>
         <source>That name and password don&apos;t match.</source>

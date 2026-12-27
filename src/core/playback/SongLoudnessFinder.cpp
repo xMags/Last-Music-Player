@@ -2,7 +2,7 @@
 
 #include "core/addon/AddonSongIdentity.h"
 #include "core/model/CatalogSourceKey.h"
-#include "core/playback/StreamCache.h"
+#include "core/playback/IStreamDownloader.h"
 #include "core/playback/TrackSourceResolver.h"
 #include "platform/ILoudnessReader.h"
 

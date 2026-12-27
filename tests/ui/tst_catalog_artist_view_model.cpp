@@ -204,11 +204,11 @@ struct ArtistFixture {
     {
     }
 
-    // Opens the artist page (API key mode, from the provider) and waits for it.
+    // Opens the artist page (Addons mode, from an addon) and waits for it.
     void openArtist()
     {
-        modes.storeProvider();
-        (void)modes.modes.start();
+        modes.modes.start();
+        QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
         navigator.push(Route(Route::Kind::CatalogDetail, {{QStringLiteral("type"), QStringLiteral("artist")},
                                                           {QStringLiteral("id"), QStringLiteral("123")},
                                                           {QStringLiteral("title"), QStringLiteral("Mira Sol")}}));
@@ -410,14 +410,7 @@ void CatalogArtistViewModelTest::aDoubleClickLoadsOnce()
 void CatalogArtistViewModelTest::pageStateChangesRebuildNoShelf()
 {
     ArtistFixture fixture;
-    fixture.modes.storeProvider();
-    (void)fixture.modes.modes.start();
-    QVERIFY(fixture.modes.modes.apiKeySelected());
-
-    fixture.navigator.push(Route(Route::Kind::CatalogDetail, {{QStringLiteral("type"), QStringLiteral("artist")},
-                                                              {QStringLiteral("id"), QStringLiteral("123")},
-                                                              {QStringLiteral("title"), QStringLiteral("Mira Sol")}}));
-    QTRY_VERIFY(!fixture.artist.loading());
+    fixture.openArtist();
     lmp::ui::ArtistSectionListModel* sections = fixture.artist.sections();
     QCOMPARE(sections->count(), 4);
     QCOMPARE(sections->sections().at(0).key, QStringLiteral("latest-release"));
@@ -452,7 +445,7 @@ void CatalogArtistViewModelTest::pageStateChangesRebuildNoShelf()
 void CatalogArtistViewModelTest::aSongsArtistOpensInMelometaAndCanBeTriedAgain()
 {
     ArtistFixture fixture;
-    (void)fixture.modes.modes.start();
+    fixture.modes.modes.start();
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     Track song;
     song.sourceKind = QStringLiteral("remote");

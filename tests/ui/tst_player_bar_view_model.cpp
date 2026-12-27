@@ -319,7 +319,7 @@ void PlayerBarViewModelTest::anotherDevicesSongIsShownAndControlled()
 void PlayerBarViewModelTest::theHeartReadsAndWritesTheLibrary()
 {
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     lmp::core::db::Database& database = m_fixture->library.database();
     lmp::core::db::CollectionRepository collections(database);
     lmp::core::db::GroupQueries groups(database);
@@ -356,7 +356,7 @@ void PlayerBarViewModelTest::theHeartReadsAndWritesTheLibrary()
 void PlayerBarViewModelTest::anotherDevicesSongShowsItsLikeAndDownloadHere()
 {
     lmp::test::ModeServiceFixture modes;
-    (void)modes.modes.start();
+    modes.modes.start();
     lmp::core::db::Database& database = m_fixture->library.database();
     lmp::core::db::CollectionRepository collections(database);
     lmp::core::db::GroupQueries groups(database);

@@ -1,12 +1,16 @@
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QRegularExpression>
 #include <QString>
 #include <QStringList>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include "TempLibrary.h"
+#include "core/app/AppPaths.h"
 #include "core/db/AccountRecords.h"
+#include "core/db/Database.h"
 #include "core/db/FollowedArtistRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/TrackRepository.h"
@@ -65,6 +69,7 @@ private slots:
     void followRefusesBadInput();
     void followingAgainKeepsTheFirstTime();
     void unfollowAndLookupsAreScoped();
+    void followsOfAnApiKeyServerMoveToThisPcsList();
     void artistCardsShowFollowedArtists();
 };
 
@@ -159,13 +164,13 @@ void FollowedArtistsTest::unfollowAndLookupsAreScoped()
     FollowedArtistRepository followed(library.database());
     QVERIFY(followed.followArtist(artist(QStringLiteral("Shared"))));
     FollowedArtist elsewhere = artist(QStringLiteral("Shared"));
-    elsewhere.scopeKey = QStringLiteral("api-key|server");
+    elsewhere.scopeKey = QStringLiteral("account|owner-b");
     QVERIFY(followed.followArtist(elsewhere));
 
     const QString key = QStringLiteral("name|shared");
     QVERIFY(followed.unfollowArtist(kScope, key));
     QVERIFY(!followed.isArtistFollowed(kScope, key));
-    QVERIFY(followed.isArtistFollowed(QStringLiteral("api-key|server"), key));
+    QVERIFY(followed.isArtistFollowed(QStringLiteral("account|owner-b"), key));
     QVERIFY(followed.unfollowArtist(kScope, key));
     QVERIFY(followed.loadFollowedArtists(kScope).isEmpty());
 
@@ -173,6 +178,44 @@ void FollowedArtistsTest::unfollowAndLookupsAreScoped()
     QVERIFY(!followed.unfollowArtist(kScope, QString(2401, QLatin1Char('k'))));
     QVERIFY(!followed.isArtistFollowed(QString(161, QLatin1Char('s')), key));
     QVERIFY(followed.loadFollowedArtists(QString()).isEmpty());
+}
+
+// Earlier versions kept a list per server reached with an API key.
+void FollowedArtistsTest::followsOfAnApiKeyServerMoveToThisPcsList()
+{
+    const QTemporaryDir folder;
+    const lmp::core::AppPaths paths(folder.path());
+    const auto follow = [](lmp::core::db::Database& database, const QString& scope, const QString& name) {
+        FollowedArtist entry = artist(name);
+        entry.scopeKey = scope;
+        entry.addedAtUtc = scope == QStringLiteral("local") ? QStringLiteral("2026-02-02T00:00:00Z")
+                                                            : QStringLiteral("2026-01-01T00:00:00Z");
+        return FollowedArtistRepository(database).followArtist(entry).isOk();
+    };
+    {
+        lmp::core::db::Database earlier(paths);
+        QVERIFY(earlier.initialize().isOk());
+        QVERIFY(follow(earlier, QStringLiteral("local"), QStringLiteral("Both")));
+        QVERIFY(follow(earlier, QStringLiteral("api-key|one"), QStringLiteral("Both")));
+        QVERIFY(follow(earlier, QStringLiteral("api-key|one"), QStringLiteral("Mira")));
+        QVERIFY(follow(earlier, QStringLiteral("api-key|two"), QStringLiteral("Mira")));
+        QVERIFY(follow(earlier, kScope, QStringLiteral("Account's")));
+    }
+
+    lmp::core::db::Database database(paths);
+    QVERIFY(database.initialize().isOk());
+    const FollowedArtistRepository followed(database);
+    QHash<QString, QString> addedAt;
+    for (const FollowedArtist& entry : followed.loadFollowedArtists(QStringLiteral("local"))) {
+        addedAt.insert(entry.name, entry.addedAtUtc);
+    }
+    QCOMPARE(addedAt.size(), 2);
+    // One this PC's list had already stays as it was.
+    QCOMPARE(addedAt.value(QStringLiteral("Both")), QStringLiteral("2026-02-02T00:00:00Z"));
+    QCOMPARE(addedAt.value(QStringLiteral("Mira")), QStringLiteral("2026-01-01T00:00:00Z"));
+    QVERIFY(followed.loadFollowedArtists(QStringLiteral("api-key|one")).isEmpty());
+    QVERIFY(followed.loadFollowedArtists(QStringLiteral("api-key|two")).isEmpty());
+    QCOMPARE(followed.loadFollowedArtists(kScope).size(), 1);
 }
 
 void FollowedArtistsTest::artistCardsShowFollowedArtists()

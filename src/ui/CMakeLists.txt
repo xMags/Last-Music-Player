@@ -199,7 +199,6 @@ set(LMP_UI_QML_FILES
     qml/addons/MelometaCard.qml
     qml/addons/MelometaLogo.qml
     qml/settings/AccountBlock.qml
-    qml/settings/ApiKeyForm.qml
     qml/settings/SettingsAboutCard.qml
     qml/settings/SettingsAppearanceCard.qml
     qml/settings/SettingsAppLanguageRow.qml
