@@ -36,6 +36,7 @@ private slots:
     void chartRefsAreValidated();
     void chartPagesAreRead();
     void chartAnswersForAnotherChartFail();
+    void aCityChartNeverHasThePictureItCameWith();
     void globalChartFallsBackToKnownDescriptor();
     void regionsAreRead();
     void extraHomeShelvesAreRead();
@@ -83,6 +84,7 @@ void CatalogParserTest::discoveryIsRead()
     QCOMPARE(discovery.charts.at(0).ref.kind, ChartKind::Global);
     QCOMPARE(discovery.charts.at(1).ref.kind, ChartKind::Genre);
     QCOMPARE(discovery.charts.at(2).ref.kind, ChartKind::City);
+    QCOMPARE(discovery.charts.at(2).artworkUrl, QString());
     QVERIFY(discovery.cityChartGroups.has_value());
     // A grouped city chart must name its region.
     QCOMPARE(discovery.cityChartGroups->indian.charts.size(), 1);
@@ -314,6 +316,27 @@ void CatalogParserTest::chartAnswersForAnotherChartFail()
                  json("{'storefront':'in','descriptor':{'kind':'genre','id':'21','name':'Rock','title':'Rock','resourceType':'song'}}"),
                  genre, testTags())
                  .isOk());
+}
+
+void CatalogParserTest::aCityChartNeverHasThePictureItCameWith()
+{
+    const auto chartOf = [](const ChartRef& ref, const char* descriptor) {
+        return catalog::parseChart(json(descriptor), ref, std::nullopt, testTags()).value().descriptor;
+    };
+    const ChartRef city{QStringLiteral("in"), ChartKind::City, QStringLiteral("city-mumbai"), ResourceType::Song};
+    const catalog::ChartDescriptor mumbai =
+        chartOf(city, "{'storefront':'in','descriptor':{'storefront':'in','kind':'city','id':'city-mumbai','name':'Mumbai',"
+                      "'title':'Top Songs in Mumbai','resourceType':'song',"
+                      "'artworkUrl':'https://cdn.example.test/mumbai.jpg'},'items':[]}");
+    QCOMPARE(mumbai.name, QStringLiteral("Mumbai"));
+    QCOMPARE(mumbai.artworkUrl, QString());
+
+    const ChartRef genre{QStringLiteral("in"), ChartKind::Genre, QStringLiteral("21"), ResourceType::Song};
+    const catalog::ChartDescriptor rock =
+        chartOf(genre, "{'storefront':'in','descriptor':{'storefront':'in','kind':'genre','id':'21','name':'Rock',"
+                       "'title':'Top Rock Songs','resourceType':'song',"
+                       "'artworkUrl':'https://cdn.example.test/rock.jpg'},'items':[]}");
+    QCOMPARE(rock.artworkUrl, QStringLiteral("https://cdn.example.test/rock.jpg"));
 }
 
 void CatalogParserTest::globalChartFallsBackToKnownDescriptor()

@@ -262,6 +262,10 @@ std::optional<ChartDescriptor> parseChartDescriptor(const QJsonValue& value, con
     if (descriptor.name.isEmpty() || descriptor.title.isEmpty()) {
         return std::nullopt;
     }
+    // A city always shows our own picture. Without the address, nothing can load the catalogue's.
+    if (ref->kind == ChartKind::City) {
+        descriptor.artworkUrl.clear();
+    }
     return descriptor;
 }
 

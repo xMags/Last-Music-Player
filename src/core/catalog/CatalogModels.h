@@ -98,7 +98,7 @@ struct ChartDescriptor {
     QString title;
     QString subtitle;
     QString regionName;
-    // A cover link or an absolute http(s) address; empty when none.
+    // A cover link or an absolute http(s) address; empty when none, and always for a city.
     QString artworkUrl;
 
     friend bool operator==(const ChartDescriptor&, const ChartDescriptor&) = default;
