@@ -4,6 +4,7 @@
 #include "core/addon/AddonList.h"
 #include "core/addon/AddonPages.h"
 #include "core/library/SameSong.h"
+#include "core/library/ShortSongName.h"
 #include "core/model/CatalogSourceKey.h"
 
 #include <QCoreApplication>
@@ -51,7 +52,8 @@ constexpr std::array<Colors, 4> kArtistColors{{
 {
     catalog::Shelf shelf;
     shelf.id = kSimilarSongs;
-    shelf.title = QCoreApplication::translate("PersonalRows", "More like %1").arg(song.title);
+    shelf.title = QCoreApplication::translate("PersonalRows", "More like %1")
+                      .arg(shortSongName(song.title, song.artist));
     shelf.type = catalog::ResourceType::Song;
     return shelf;
 }

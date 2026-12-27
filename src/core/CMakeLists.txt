@@ -347,6 +347,8 @@ qt_add_library(lmp_core STATIC
     library/MissingDetailsFinder.h
     library/SameSong.cpp
     library/SameSong.h
+    library/ShortSongName.cpp
+    library/ShortSongName.h
     library/TrackActions.cpp
     library/TrackActions.h
     mode/Capabilities.cpp

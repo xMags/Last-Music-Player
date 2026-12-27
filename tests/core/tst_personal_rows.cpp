@@ -125,14 +125,14 @@ void PersonalRowsTest::showsSongsLikeTheLastOne()
 {
     QVERIFY(!m_addons->add(kHost, AddonAbility::Radio).isEmpty());
     transport().script(kRadio, songs({"Next", "Other"}));
-    m_rows->load({.lastPlayed = song(QStringLiteral("Blue Sky")), .artists = {}, .songs = {}});
+    m_rows->load({.lastPlayed = song(QStringLiteral("Blue Sky | A Film")), .artists = {}, .songs = {}});
     QTRY_COMPARE(m_rows->rows().size(), 1);
     QCOMPARE(rowTitle(0), QStringLiteral("More like Blue Sky"));
     const QString key = m_rows->rows().first().key;
     QCOMPARE(m_rows->row(key)->shelf.items.size(), 2);
 
     // The same song again asks nobody; the next one does.
-    m_rows->load({.lastPlayed = song(QStringLiteral("Blue Sky")), .artists = {}, .songs = {}});
+    m_rows->load({.lastPlayed = song(QStringLiteral("Blue Sky | A Film")), .artists = {}, .songs = {}});
     QCOMPARE(transport().requestCount(kRadio), 1);
     transport().script(kRadio, songs({}));
     m_rows->load({.lastPlayed = song(QStringLiteral("Grey Sea")), .artists = {}, .songs = {}});

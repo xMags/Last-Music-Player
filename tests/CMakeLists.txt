@@ -561,6 +561,10 @@ lmp_add_test(tst_same_song
     SOURCES core/tst_same_song.cpp
     LIBS lmp_core)
 
+lmp_add_test(tst_short_song_name
+    SOURCES core/tst_short_song_name.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_track_actions
     SOURCES core/tst_track_actions.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_core)
