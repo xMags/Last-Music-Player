@@ -474,6 +474,8 @@ Item {
             x: Direction.place(page.width - width, width, page.width)
             height: page.height
             laneTopMargin: Theme.radius2xl
+            // The page still shows when the cards do not.
+            visible: cardsView.visible && size < 1
             onPressedChanged: {
                 if (pressed)
                     cardsPlace.release()

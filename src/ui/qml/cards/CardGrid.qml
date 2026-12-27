@@ -62,6 +62,8 @@ GridView {
         y: grid.scrollBarHost !== null ? grid.mapToItem(grid.scrollBarHost, 0, 0).y : 0
         height: grid.height
         laneTopMargin: grid.scrollLaneTopMargin
+        // Its host may still show when the grid does not.
+        visible: grid.visible && size < 1
         onPressedChanged: {
             if (pressed)
                 grid.userScrolled()
