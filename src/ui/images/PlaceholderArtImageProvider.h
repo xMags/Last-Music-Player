@@ -1,7 +1,9 @@
 #pragma once
 
 #include <QByteArray>
+#include <QColor>
 #include <QImage>
+#include <QLatin1StringView>
 #include <QQuickImageProvider>
 #include <QSize>
 #include <QString>
@@ -21,6 +23,8 @@ namespace lmp::ui {
 // "image://placeholder/cities/<name>" is the picture of a city's chart and
 // "image://placeholder/mixes/<name>" the cover of a generated mix or a built-in playlist.
 // ArtworkList says which item gets which.
+// "image://placeholder/spots/<name>" is a picture made for one place, and
+// "image://placeholder/accents/<name>/<rrggbb>" one in the accent colour.
 // "image://placeholder/radios/<radio>/<colours>" is a radio station's (RadioArt), and
 // "image://placeholder/radio/<radio>" the same radio with nothing behind it.
 //
@@ -46,6 +50,9 @@ public:
 
     // The image source for a generated mix or a built-in playlist, by its cover's name.
     [[nodiscard]] static QString playlistSource(const QString& cover);
+
+    // The image source for a picture in the accent colour.
+    [[nodiscard]] static QString accentSource(QLatin1StringView name, const QColor& accent);
 
     enum class ChartPlace {
         // With the chart's name written over the picture.

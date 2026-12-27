@@ -5,14 +5,15 @@ import QtQuick.Effects
 import QtQuick.Shapes
 import LastMusicPlayer
 
-// What a cover shows when there is no picture: a drawing chosen from
-// `artworkId`. `plain` shows one of the artwork gradients instead, in the hue
+// What a cover shows when there is no picture: `standIn`, or else a drawing
+// chosen from `artworkId`. `plain` shows one of the artwork gradients instead, in the hue
 // the drawing would have.
 Item {
     id: root
 
     property string artworkId
-    // Draws a person instead of a cover design.
+    property url standIn
+    // Draws an artist's portrait instead of a cover design.
     property bool person: false
     property bool plain: false
     property real radius: 0
@@ -32,7 +33,8 @@ Item {
         // Resizing the window keeps the drawing up while the new size loads.
         retainWhileLoading: true
         sourceSize: Qt.size(root.pixelSide, root.pixelSide)
-        source: root.plain ? "" : Theme.placeholderArt(root.artworkId, root.person)
+        source: root.plain ? "" : root.standIn.toString() !== "" ? root.standIn
+            : Theme.placeholderArt(root.artworkId, root.person)
     }
 
     CoverPicture {

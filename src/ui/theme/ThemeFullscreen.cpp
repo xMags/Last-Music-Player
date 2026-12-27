@@ -155,11 +155,6 @@ QColor ThemeFullscreen::fullscreenSkeleton()
     return white(0.12f);
 }
 
-QColor ThemeFullscreen::fullscreenSkeletonGlyph()
-{
-    return white(0.3f);
-}
-
 QColor ThemeFullscreen::fullscreenBackdropEnd()
 {
     return QColor(0x1a, 0x23, 0x40);

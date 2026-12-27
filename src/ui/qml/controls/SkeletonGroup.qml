@@ -31,8 +31,20 @@ Item {
             fadeIn.restart()
     }
 
+    // Something else is here now. An answer that came at once has let none be seen.
+    function leave() {
+        if (group.opacity > 0.5)
+            LoadingArt.notePlaceholdersLeft()
+    }
+
     Component.onCompleted: group.appear()
-    onVisibleChanged: group.appear()
+    Component.onDestruction: group.leave()
+    onVisibleChanged: {
+        if (group.visible)
+            group.appear()
+        else
+            group.leave()
+    }
 
     Item {
         id: content

@@ -25,6 +25,8 @@ constexpr QLatin1StringView kObjectFolder{"objects/"};
 constexpr QLatin1StringView kRaisedObjectFolder{"raised-objects/"};
 constexpr QLatin1StringView kCityFolder{"cities/"};
 constexpr QLatin1StringView kPlaylistFolder{"mixes/"};
+constexpr QLatin1StringView kSpotFolder{"spots/"};
+constexpr QLatin1StringView kAccentFolder{"accents/"};
 constexpr QLatin1StringView kRegionPicture{"near-you"};
 constexpr QLatin1StringView kAnyCityPicture{"any-city"};
 constexpr QLatin1StringView kRadioFolder{"radio/"};
@@ -112,6 +114,23 @@ constexpr double kObjectRaise = 0.09;
     return drawnOn(light, readPicture(kObjectFolder + object, size * kObjectShare), size, raise);
 }
 
+// The id is "accents/<name>/<rrggbb>".
+[[nodiscard]] QImage drawnInAccent(const QString& id, const QSize& size)
+{
+    const qsizetype slash = id.lastIndexOf(QLatin1Char('/'));
+    const QColor accent = QColor::fromString(QLatin1Char('#') + id.sliced(slash + 1));
+    const std::optional<QString> layer = nameIn(kAccentFolder, id.first(slash), ArtworkList::shared().accentLayers());
+    if (!layer || !accent.isValid()) {
+        return {};
+    }
+
+    const QImage picture = readPicture(kAccentFolder + *layer, size);
+    QImage image(picture.size(), QImage::Format_ARGB32_Premultiplied);
+    image.fill(accent);
+    QPainter(&image).drawImage(0, 0, picture);
+    return image;
+}
+
 [[nodiscard]] QImage drawnSvg(const QByteArray& svg, const QSize& size)
 {
     QSvgRenderer renderer(svg);
@@ -159,8 +178,12 @@ QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
         return drawnObject(*object, size, kObjectRaise);
     }
     if (nameIn(kArtistFolder, id, list.artists()) || nameIn(kGenreFolder, id, list.genreCovers())
-        || nameIn(kCityFolder, id, list.cities()) || nameIn(kPlaylistFolder, id, list.playlistCovers())) {
+        || nameIn(kCityFolder, id, list.cities()) || nameIn(kPlaylistFolder, id, list.playlistCovers())
+        || nameIn(kSpotFolder, id, list.spots())) {
         return readPicture(id, size);
+    }
+    if (id.startsWith(kAccentFolder)) {
+        return drawnInAccent(id, size);
     }
     return drawnSvg(svgFor(id), size);
 }
@@ -191,6 +214,11 @@ QString PlaceholderArtImageProvider::genreSource(const QString& genre)
 QString PlaceholderArtImageProvider::playlistSource(const QString& cover)
 {
     return QStringLiteral("image://%1/%2%3").arg(ProviderId, kPlaylistFolder, cover);
+}
+
+QString PlaceholderArtImageProvider::accentSource(QLatin1StringView name, const QColor& accent)
+{
+    return QStringLiteral("image://%1/%2%3/%4").arg(ProviderId, kAccentFolder, name, accent.name().sliced(1));
 }
 
 QString PlaceholderArtImageProvider::chartSource(const core::catalog::ChartDescriptor& chart, ChartPlace place)

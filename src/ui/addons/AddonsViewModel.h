@@ -1,23 +1,15 @@
 #pragma once
 
-#include "core/async/RequestScope.h"
 #include "ui/addons/AddAddonViewModel.h"
 #include "ui/addons/PlaybackAddonModel.h"
 
-#include <QList>
 #include <QObject>
 #include <QString>
-#include <QUrl>
 #include <QtGlobal>
 #include <QtQml/qqmlregistration.h>
 
 namespace lmp::core::addon {
 class AddonStatusCheck;
-}
-
-namespace lmp::core::melometa {
-struct DailyLists;
-class DailyListsStore;
 }
 
 namespace lmp::core::mode {
@@ -44,9 +36,6 @@ class AddonsViewModel final : public QObject {
     // none does.
     Q_PROPERTY(QString pausedTitle READ pausedTitle NOTIFY changed FINAL)
     Q_PROPERTY(QString pausedText READ pausedText NOTIFY changed FINAL)
-    // Covers from the day's lists, for the Melometa card. Empty while
-    // Melometa finds no music, so none is asked for then.
-    Q_PROPERTY(QList<QUrl> covers READ covers NOTIFY coversChanged FINAL)
     Q_PROPERTY(lmp::ui::PlaybackAddonModel* playbackAddons READ playbackAddons CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::AddAddonViewModel* adding READ adding CONSTANT FINAL)
 
@@ -55,10 +44,7 @@ public:
         core::mode::ModeService& mode;
         core::addon::AddonList& addons;
         core::addon::AddonStatusCheck& status;
-        core::melometa::DailyListsStore& dailyLists;
     };
-
-    static constexpr qsizetype CoverLimit = 24;
 
     // Everything in `parts` outlives this.
     explicit AddonsViewModel(const Parts& parts, QObject* parent = nullptr);
@@ -67,7 +53,6 @@ public:
     [[nodiscard]] bool paused() const;
     [[nodiscard]] QString pausedTitle() const;
     [[nodiscard]] QString pausedText() const;
-    [[nodiscard]] QList<QUrl> covers() const { return m_covers; }
 
     [[nodiscard]] PlaybackAddonModel* playbackAddons() { return &m_playbackAddons; }
     [[nodiscard]] AddAddonViewModel* adding() { return &m_adding; }
@@ -86,26 +71,19 @@ public:
 
 signals:
     void changed();
-    void coversChanged();
     void removeFailed(const QString& message);
 
 private:
     void followMode();
     void showCards();
-    void loadCovers();
-    void showCovers(const QList<QUrl>& covers);
     [[nodiscard]] PlaybackAddonModel::Status statusOf(const core::addon::PlaybackAddon& addon) const;
-    [[nodiscard]] static QList<QUrl> coversIn(const core::melometa::DailyLists& lists);
 
     core::mode::ModeService& m_mode;
     core::addon::AddonList& m_addons;
     core::addon::AddonStatusCheck& m_status;
-    core::melometa::DailyListsStore& m_dailyLists;
     PlaybackAddonModel m_playbackAddons;
     AddAddonViewModel m_adding;
     bool m_pageOpen = false;
-    QList<QUrl> m_covers;
-    core::RequestScope m_coverRequests;
 };
 
 } // namespace lmp::ui

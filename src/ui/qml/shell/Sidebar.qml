@@ -209,7 +209,6 @@ GlassSurface {
         width: sidebar.width
         name: App.profile.name
         plan: App.profile.plan
-        letter: App.profile.initials
         avatarUrl: App.profile.avatarUrl
         collapsed: sidebar.collapsed
         // Settings, where Sign out also is (main.ts 476-481).

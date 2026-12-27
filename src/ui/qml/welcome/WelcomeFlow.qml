@@ -1129,32 +1129,14 @@ Rectangle {
         }
     }
 
-    // The account's photo over its initial, ringed in the accent.
-    component Avatar: Rectangle {
-        id: avatar
-
+    component Avatar: ArtTile {
         property real size: 36
 
         width: size
         height: size
         radius: size / 2
-        color: Theme.accentFill
-        border.width: 0
-
-        AppText {
-            anchors.centerIn: parent
-            text: App.profile.initials
-            font: Theme.welcomeBrand
-            color: "white"
-        }
-
-        ArtTile {
-            anchors.fill: parent
-            visible: App.profile.avatarUrl.toString() !== ""
-            radius: width / 2
-            source: App.profile.avatarUrl
-            artworkId: "account"
-            bare: true
-        }
+        source: App.profile.avatarUrl
+        artworkId: "account"
+        standIn: Theme.listenerPicture
     }
 }

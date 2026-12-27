@@ -9,7 +9,6 @@
 #include <memory>
 
 #include "StationsFixture.h"
-#include "ui/icons/IconImageProvider.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/motion/CoverFlight.h"
 #include "ui/motion/MotionEffects.h"
@@ -187,7 +186,6 @@ void StationsPageTest::init()
     lmp::ui::AppRoot::registerInstance(m_app.get());
     m_engine = std::make_unique<QQmlEngine>();
     // The engine takes ownership of the providers.
-    m_engine->addImageProvider(QStringLiteral("icon"), std::make_unique<lmp::ui::IconImageProvider>().release());
     m_engine->addImageProvider(QString(lmp::ui::PlaceholderArtImageProvider::ProviderId),
                                std::make_unique<lmp::ui::PlaceholderArtImageProvider>().release());
     m_fixture->navigator.push(lmp::ui::Route(lmp::ui::Route::Kind::Stations));

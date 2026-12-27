@@ -17,10 +17,6 @@ struct ArtworkPlaceholder {
     // part of the hash the gradient leaves over, so every drawing comes in
     // every gradient.
     [[nodiscard]] static int drawingIndexForId(const QString& id, int gradientCount, int drawingCount);
-
-    // Up to two upper-case initials of a name: the first character of each
-    // word, joined and cut to two. "L" for a blank name.
-    [[nodiscard]] static QString initialsFor(const QString& name);
 };
 
 } // namespace lmp::core

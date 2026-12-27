@@ -42,7 +42,6 @@ class ProfileViewModel : public QObject {
     // or when the plan is not a short word.
     Q_PROPERTY(QString plan READ plan NOTIFY changed FINAL)
     // Up to two capital letters from the name.
-    Q_PROPERTY(QString initials READ initials NOTIFY changed FINAL)
     // Empty when there is no picture or it failed the address rules.
     Q_PROPERTY(QUrl avatarUrl READ avatarUrl NOTIFY changed FINAL)
     Q_PROPERTY(lmp::ui::MenuItemListModel* menu READ menu CONSTANT FINAL)
@@ -61,17 +60,12 @@ public:
 
     [[nodiscard]] QString name() const { return m_identity.name; }
     [[nodiscard]] QString plan() const;
-    [[nodiscard]] QString initials() const;
     [[nodiscard]] QUrl avatarUrl() const;
     [[nodiscard]] MenuItemListModel* menu() { return &m_menu; }
 
     // Fills the menu for the current state; call before opening it.
     Q_INVOKABLE void prepareMenu();
     Q_INVOKABLE void triggerMenu(const QString& itemId);
-
-    // The reference's initials: the first letter of each word, at most two,
-    // in capitals; "L" for an empty name.
-    [[nodiscard]] static QString initialsOf(const QString& name);
 
 signals:
     void changed();

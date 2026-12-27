@@ -13,7 +13,6 @@
 #include "core/net/UserMessages.h"
 #include "core/account/AccountServerChoice.h"
 #include "core/addon/AddonStatusCheck.h"
-#include "core/melometa/DailyLists.h"
 #include "ui/addons/AddonsViewModel.h"
 #include "ui/settings/SourceModeViewModel.h"
 
@@ -147,8 +146,7 @@ void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
 {
     start(true);
     lmp::core::addon::AddonStatusCheck status({m_fixture->addons, m_fixture->addonClient});
-    lmp::core::melometa::DailyListsStore dailyLists{QString()};
-    lmp::ui::AddonsViewModel addons({m_fixture->modes, m_fixture->addons, status, dailyLists});
+    lmp::ui::AddonsViewModel addons({m_fixture->modes, m_fixture->addons, status});
     QVERIFY(addons.paused());
     QVERIFY(!addons.melometaOn());
     QCOMPARE(addons.pausedTitle(), QStringLiteral("Paused while Offline is in use"));

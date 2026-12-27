@@ -41,7 +41,7 @@ Item {
             Layout.preferredWidth: row.artSize
             Layout.preferredHeight: row.artSize
             radius: 6
-            glyph: "note"
+            cover: true
         }
 
         Item {

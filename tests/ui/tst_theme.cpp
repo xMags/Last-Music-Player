@@ -104,7 +104,6 @@ void ThemeTest::skeletonsAreTheAccentTintedIntoTheSurface()
     };
     QVERIFY2(near(theme.skeleton(), "#E6F4F7"), qPrintable(theme.skeleton().name()));
     QVERIFY2(near(theme.skeletonStrong(), "#DDEFF3"), qPrintable(theme.skeletonStrong().name()));
-    QVERIFY2(near(theme.skeletonGlyph(), "#ABDCE5"), qPrintable(theme.skeletonGlyph().name()));
 
     theme.setMode(Theme::ThemeMode::Dark);
     QVERIFY(theme.skeleton().lightness() > theme.surface().lightness());
@@ -320,7 +319,6 @@ void ThemeTest::queueTokensMatchReference()
     // styles.css 2108: --hover inside the full-screen player.
     LMP_CHECK_COLOR(theme.fullscreenRowHover(), rgba(255, 255, 255, 0.08f));
     LMP_CHECK_COLOR(theme.fullscreenSkeleton(), rgba(255, 255, 255, 0.12f));
-    LMP_CHECK_COLOR(theme.fullscreenSkeletonGlyph(), rgba(255, 255, 255, 0.3f));
 
     // .np-artist 13px 500, line-height 1.35; .queue-dur 12px; .queue-clear
     // 10.5px 600 with 0.04em, uppercase; .queue-radio-status 10.5px;

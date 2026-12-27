@@ -1,14 +1,10 @@
-#include <QFile>
 #include <QSignalSpy>
-#include <QTemporaryDir>
 #include <QTest>
 
 #include <memory>
 
-#include "../core/DailyListsFixture.h"
 #include "../core/ModeServiceFixture.h"
 #include "core/addon/AddonStatusCheck.h"
-#include "core/melometa/DailyLists.h"
 #include "ui/addons/AddonsViewModel.h"
 
 using lmp::core::FailureKind;
@@ -51,7 +47,6 @@ private slots:
     void aClosedPageAsksNothing();
     void offlineShowsEveryAddonOffAndAsksNothing();
     void addressesAreShownWithoutTheirScheme();
-    void coversComeOnlyWhileMelometaFindsMusic();
     void addsAnAddonStepByStep();
     void aLinkAddsTheAddonAtOnce();
     void aRefusedLinkStaysAtTheFirstStep();
@@ -70,32 +65,21 @@ private:
     [[nodiscard]] FakeHttpTransport& transport() { return m_modes->session.transport; }
     [[nodiscard]] AddAddonViewModel& adding() { return *m_page->adding(); }
 
-    QTemporaryDir m_folder;
     std::unique_ptr<ModeServiceFixture> m_modes;
     std::unique_ptr<AddonStatusCheck> m_status;
-    std::unique_ptr<lmp::core::melometa::DailyListsStore> m_lists;
     std::unique_ptr<AddonsViewModel> m_page;
 };
 
 void AddonsViewModelTest::init()
 {
     m_page.reset();
-    m_lists.reset();
     m_status.reset();
-    QVERIFY(m_folder.isValid());
-    const QString listsPath = m_folder.filePath(QStringLiteral("lists.json"));
-    QFile file(listsPath);
-    QVERIFY(file.open(QIODevice::WriteOnly));
-    QVERIFY(file.write(lmp::test::dailyListsJson()) > 0);
-    file.close();
-
     m_modes = std::make_unique<ModeServiceFixture>(true);
     QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
     m_status = std::make_unique<AddonStatusCheck>(
         AddonStatusCheck::Dependencies{m_modes->addons, m_modes->addonClient});
-    m_lists = std::make_unique<lmp::core::melometa::DailyListsStore>(listsPath);
     m_page = std::make_unique<AddonsViewModel>(
-        AddonsViewModel::Parts{m_modes->modes, m_modes->addons, *m_status, *m_lists});
+        AddonsViewModel::Parts{m_modes->modes, m_modes->addons, *m_status});
 }
 
 QString AddonsViewModelTest::addAddon(int number)
@@ -173,21 +157,6 @@ void AddonsViewModelTest::addressesAreShownWithoutTheirScheme()
              QStringLiteral("127.0.0.1:4680"));
     QCOMPARE(PlaybackAddonModel::shownAddress(QStringLiteral("https://example.test/addon")),
              QStringLiteral("example.test/addon"));
-}
-
-void AddonsViewModelTest::coversComeOnlyWhileMelometaFindsMusic()
-{
-    m_page->setMelometaOn(false);
-    m_page->openPage();
-    QTest::qWait(50);
-    QVERIFY(m_page->covers().isEmpty());
-
-    m_page->setMelometaOn(true);
-    QTRY_VERIFY(!m_page->covers().isEmpty());
-    QVERIFY(m_page->covers().size() <= AddonsViewModel::CoverLimit);
-
-    QVERIFY(m_modes->modes.setMode(SourceMode::LocalOnly));
-    QVERIFY(m_page->covers().isEmpty());
 }
 
 void AddonsViewModelTest::addsAnAddonStepByStep()

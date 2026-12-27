@@ -368,6 +368,56 @@ private slots:
         QTRY_VERIFY(missing->property("active").toBool());
         QTRY_VERIFY(!skeleton->isVisible());
     }
+
+    // The loading picture waits a moment, so that a saved cover comes without a
+    // flash of it, and goes with the skeleton.
+    void theLoadingPictureComesAfterAMoment()
+    {
+        QQmlEngine engine;
+        engine.addImageProvider(QString(PlaceholderArtImageProvider::ProviderId),
+                                new PlaceholderArtImageProvider()); // the engine owns it
+        QQuickWindow window; // never shown
+        QQmlComponent component(&engine);
+        component.setData(TileQml, QUrl());
+        std::unique_ptr<QObject> object(component.create());
+        QVERIFY2(object, qPrintable(component.errorString()));
+        auto* tile = qobject_cast<QQuickItem*>(object.get());
+        QVERIFY(tile);
+        tile->setProperty("pending", true);
+        tile->setParentItem(window.contentItem());
+        tile->setSize(QSizeF(100, 100));
+        auto* loading = tile->findChild<QObject*>(QStringLiteral("coverLoadingPicture"));
+        QVERIFY(loading);
+
+        QTest::qWait(50);
+        QVERIFY(!loading->property("active").toBool());
+        QTRY_VERIFY(loading->property("active").toBool());
+
+        tile->setProperty("pending", false);
+        QTRY_VERIFY(!loading->property("active").toBool());
+    }
+
+    void aStandInReplacesTheDrawing()
+    {
+        QQmlEngine engine;
+        engine.addImageProvider(QString(PlaceholderArtImageProvider::ProviderId),
+                                new PlaceholderArtImageProvider()); // the engine owns it
+        QQuickWindow window; // never shown
+        QQmlComponent component(&engine);
+        component.setData(TileQml, QUrl());
+        std::unique_ptr<QObject> object(component.create());
+        QVERIFY2(object, qPrintable(component.errorString()));
+        auto* tile = qobject_cast<QQuickItem*>(object.get());
+        QVERIFY(tile);
+        const QString plug = QStringLiteral("image://placeholder/spots/addon-plug");
+        tile->setProperty("standIn", QUrl(plug));
+        tile->setParentItem(window.contentItem());
+        tile->setSize(QSizeF(100, 100));
+
+        auto* missing = tile->findChild<QObject*>(QStringLiteral("coverMissingTile"));
+        QVERIFY(missing);
+        QTRY_COMPARE(drawingSource(missing), plug);
+    }
 };
 
 QTEST_MAIN(ArtTileTest)

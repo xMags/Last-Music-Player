@@ -12,9 +12,7 @@
 
 #include "../core/ModeServiceFixture.h"
 #include "core/addon/AddonStatusCheck.h"
-#include "core/melometa/DailyLists.h"
 #include "ui/addons/AddonsViewModel.h"
-#include "ui/icons/IconImageProvider.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/motion/MotionEffects.h"
 #include "ui/shell/AppRoot.h"
@@ -155,7 +153,6 @@ private:
     lmp::ui::MotionEffects m_effects;
     std::unique_ptr<ModeServiceFixture> m_modes;
     std::unique_ptr<lmp::core::addon::AddonStatusCheck> m_status;
-    std::unique_ptr<lmp::core::melometa::DailyListsStore> m_lists;
     std::unique_ptr<lmp::ui::AddonsViewModel> m_addons;
     std::unique_ptr<lmp::ui::AppRoot> m_app;
     std::unique_ptr<QQmlEngine> m_engine;
@@ -169,16 +166,14 @@ void AddonsPageTest::init()
     QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
     m_status = std::make_unique<lmp::core::addon::AddonStatusCheck>(
         lmp::core::addon::AddonStatusCheck::Dependencies{m_modes->addons, m_modes->addonClient});
-    m_lists = std::make_unique<lmp::core::melometa::DailyListsStore>(QString());
     m_addons = std::make_unique<lmp::ui::AddonsViewModel>(
-        lmp::ui::AddonsViewModel::Parts{m_modes->modes, m_modes->addons, *m_status, *m_lists});
+        lmp::ui::AddonsViewModel::Parts{m_modes->modes, m_modes->addons, *m_status});
     m_app = std::make_unique<lmp::ui::AppRoot>(
         lmp::ui::AppRoot::Parts{.addons = m_addons.get(), .effects = &m_effects});
     lmp::ui::AppRoot::registerInstance(m_app.get());
     m_engine = std::make_unique<QQmlEngine>();
     // The engine takes ownership of the providers.
     m_engine->addImageProvider(QStringLiteral("artwork"), std::make_unique<AnyPictureProvider>().release());
-    m_engine->addImageProvider(QStringLiteral("icon"), std::make_unique<lmp::ui::IconImageProvider>().release());
     m_engine->addImageProvider(QString(lmp::ui::PlaceholderArtImageProvider::ProviderId),
                                std::make_unique<lmp::ui::PlaceholderArtImageProvider>().release());
     QQmlComponent component(m_engine.get());
@@ -194,7 +189,6 @@ void AddonsPageTest::cleanup()
     m_engine.reset();
     m_app.reset();
     m_addons.reset();
-    m_lists.reset();
     m_status.reset();
 }
 

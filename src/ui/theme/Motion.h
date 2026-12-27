@@ -80,6 +80,9 @@ class Motion : public QObject {
     Q_PROPERTY(int skeletonSweep READ skeletonSweep CONSTANT FINAL)
     // Loading placeholders coming in.
     Q_PROPERTY(int skeletonFade READ skeletonFade CONSTANT FINAL)
+    // How long a cover is on its way before its loading picture shows, so that
+    // a saved cover comes without a flash of it.
+    Q_PROPERTY(int loadingArtDelay READ loadingArtDelay CONSTANT FINAL)
     // How long a cover crossfade waits for the new picture.
     Q_PROPERTY(int artRevealTimeout READ artRevealTimeout CONSTANT FINAL)
     Q_PROPERTY(int navItemFade READ navItemFade CONSTANT FINAL)
@@ -192,6 +195,7 @@ public:
     [[nodiscard]] int toastReflow() const { return 280; }
     [[nodiscard]] int skeletonSweep() const { return 2200; }
     [[nodiscard]] int skeletonFade() const { return 240; }
+    [[nodiscard]] int loadingArtDelay() const { return 200; }
     [[nodiscard]] int artRevealTimeout() const { return 2500; }
     [[nodiscard]] int navItemFade() const { return 100; }
     [[nodiscard]] int logoRipple() const { return 1900; }

@@ -1,3 +1,4 @@
+#include <QColor>
 #include <QDir>
 #include <QImage>
 #include <QSize>
@@ -87,6 +88,11 @@ private slots:
         for (const QString& name : ArtworkList::shared().playlistCovers()) {
             ids.append(QStringLiteral("mixes/") + name);
         }
+        for (const QString& name : ArtworkList::shared().accentLayers()) {
+            ids.append(QStringLiteral("accents/%1/0097b2").arg(name));
+        }
+        ids.append({QStringLiteral("spots/record-asleep"), QStringLiteral("spots/every-playlist"),
+                    QStringLiteral("spots/addon-plug")});
 
         QList<QImage> seen;
         for (const QString& id : std::as_const(ids)) {
@@ -106,6 +112,8 @@ private slots:
         QCOMPARE(sorted(list.genreCovers()), packedIn(QStringLiteral("genres"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.cities()), packedIn(QStringLiteral("cities"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.playlistCovers()), packedIn(QStringLiteral("mixes"), QStringLiteral(".webp")));
+        QCOMPARE(sorted(list.spots()), packedIn(QStringLiteral("spots"), QStringLiteral(".webp")));
+        QCOMPARE(sorted(list.accentLayers()), packedIn(QStringLiteral("accents"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.objects()), packedIn(QStringLiteral("objects"), QStringLiteral(".webp")));
         QCOMPARE(static_cast<std::size_t>(list.covers().size()) % lmp::ui::kArtworkGradientCount, std::size_t{0});
     }
@@ -114,9 +122,10 @@ private slots:
     void nothingElseIsPacked()
     {
         QCOMPARE(sorted(QDir(QStringLiteral(":/placeholderart")).entryList()),
-                 QStringList({QStringLiteral("artists"), QStringLiteral("artwork.json"), QStringLiteral("cities"),
-                              QStringLiteral("covers"), QStringLiteral("genres"), QStringLiteral("mixes"),
-                              QStringLiteral("objects"), QStringLiteral("radios")}));
+                 QStringList({QStringLiteral("accents"), QStringLiteral("artists"), QStringLiteral("artwork.json"),
+                              QStringLiteral("cities"), QStringLiteral("covers"), QStringLiteral("genres"),
+                              QStringLiteral("mixes"), QStringLiteral("objects"), QStringLiteral("radios"),
+                              QStringLiteral("spots")}));
         QVERIFY(!QDir(QStringLiteral(":/chartart")).exists());
     }
 
@@ -160,6 +169,21 @@ private slots:
         }
         QCOMPARE(PlaceholderArtImageProvider::playlistSource(QStringLiteral("daily-1")),
                  QStringLiteral("image://placeholder/mixes/daily-1"));
+    }
+
+    void aPictureTakesTheAccentColour()
+    {
+        const auto listenerIn = [](const QColor& accent) {
+            const QString source = PlaceholderArtImageProvider::accentSource(QLatin1StringView("listener"), accent);
+            const QString prefix = QStringLiteral("image://%1/").arg(PlaceholderArtImageProvider::ProviderId);
+            return draw(source.sliced(prefix.size()));
+        };
+        const QImage red = listenerIn(QColor(200, 30, 30));
+        const QImage blue = listenerIn(QColor(30, 30, 200));
+        QVERIFY(red.pixelColor(kSide / 2, kSide / 2).red() > red.pixelColor(kSide / 2, kSide / 2).blue());
+        QVERIFY(blue.pixelColor(kSide / 2, kSide / 2).blue() > blue.pixelColor(kSide / 2, kSide / 2).red());
+        QVERIFY(draw(QStringLiteral("accents/listener/nocolour")).isNull());
+        QVERIFY(draw(QStringLiteral("accents/nothing/0097b2")).isNull());
     }
 
     void aGenreIsKnownByItsWords_data()

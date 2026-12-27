@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <array>
+#include <span>
 #include <utility>
 
 #include "core/catalog/MusicGenres.h"
@@ -20,9 +21,10 @@ namespace {
 
 constexpr int kGradientCount = static_cast<int>(kArtworkGradientCount);
 constexpr QLatin1StringView kArtistPrefix{"artist:"};
-// Mixes that only this app makes, so the shared list does not name them.
+// Only this app has these, so the shared list does not name them.
 constexpr std::array kOwnMixCovers{QLatin1StringView("discovery-mix"), QLatin1StringView("braid"), QLatin1StringView("knot"),
                                    QLatin1StringView("rings"), QLatin1StringView("twist")};
+constexpr std::array kOwnSpots{QLatin1StringView("addon-plug"), QLatin1StringView("cover-wall")};
 
 [[nodiscard]] QJsonObject readList()
 {
@@ -37,6 +39,11 @@ constexpr std::array kOwnMixCovers{QLatin1StringView("discovery-mix"), QLatin1St
         names.append(name.toString());
     }
     return names;
+}
+
+[[nodiscard]] QStringList ownNames(std::span<const QLatin1StringView> own)
+{
+    return QStringList(own.begin(), own.end());
 }
 
 [[nodiscard]] ArtworkList::GenreArt genreArtIn(const QJsonObject& genre)
@@ -75,10 +82,9 @@ ArtworkList::ArtworkList()
 
     readCities(list.value(QLatin1StringView("cities")).toObject());
 
-    m_playlistCovers = namesIn(list.value(QLatin1StringView("mixes")));
-    for (const QLatin1StringView cover : kOwnMixCovers) {
-        m_playlistCovers.append(cover);
-    }
+    m_playlistCovers = namesIn(list.value(QLatin1StringView("mixes"))) + ownNames(kOwnMixCovers);
+    m_spots = namesIn(list.value(QLatin1StringView("spots"))) + ownNames(kOwnSpots);
+    m_accentLayers = namesIn(list.value(QLatin1StringView("accentLayers")));
 
     const QJsonObject objects = list.value(QLatin1StringView("tiles")).toObject();
     for (auto object = objects.constBegin(); object != objects.constEnd(); ++object) {

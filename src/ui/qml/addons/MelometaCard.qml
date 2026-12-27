@@ -80,9 +80,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         visible: !Theme.highContrast && card.width >= width
-        covers: App.addons.covers
         quiet: card.quiet
-        fill: card.fill
         radius: face.radius
     }
 

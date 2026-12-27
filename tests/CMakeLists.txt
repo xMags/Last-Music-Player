@@ -518,7 +518,7 @@ lmp_add_test(tst_source_mode_view_model
     LIBS lmp_ui)
 
 lmp_add_test(tst_addons_view_model
-    SOURCES ui/tst_addons_view_model.cpp core/DailyListsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
+    SOURCES ui/tst_addons_view_model.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_ui)
 
 lmp_add_test(tst_source_choice
@@ -848,10 +848,6 @@ lmp_add_test(tst_station_art
 
 lmp_add_test(tst_station_stops
     SOURCES ui/tst_station_stops.cpp
-    LIBS lmp_ui)
-
-lmp_add_test(tst_icon_image_provider
-    SOURCES ui/tst_icon_image_provider.cpp
     LIBS lmp_ui)
 
 lmp_add_test(tst_backdrop_blur

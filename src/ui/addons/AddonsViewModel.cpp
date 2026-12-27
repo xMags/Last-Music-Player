@@ -1,14 +1,10 @@
 #include "ui/addons/AddonsViewModel.h"
 
 #include "core/addon/AddonStatusCheck.h"
-#include "core/melometa/DailyLists.h"
 #include "core/mode/ModeService.h"
-#include "ui/home/WorldHome.h"
-#include "ui/player/CoverSource.h"
 
 namespace lmp::ui {
 
-using core::melometa::DailyLists;
 using core::mode::SourceMode;
 
 AddonsViewModel::AddonsViewModel(const Parts& parts, QObject* parent)
@@ -16,7 +12,6 @@ AddonsViewModel::AddonsViewModel(const Parts& parts, QObject* parent)
     , m_mode(parts.mode)
     , m_addons(parts.addons)
     , m_status(parts.status)
-    , m_dailyLists(parts.dailyLists)
     , m_adding(parts.mode, parts.addons)
 {
     showCards();
@@ -65,7 +60,6 @@ void AddonsViewModel::openPage()
 {
     m_pageOpen = true;
     m_status.setActive(!paused());
-    loadCovers();
 }
 
 void AddonsViewModel::closePage()
@@ -114,7 +108,6 @@ void AddonsViewModel::followMode()
 {
     m_status.setActive(m_pageOpen && !paused());
     showCards();
-    loadCovers();
     emit changed();
 }
 
@@ -146,52 +139,6 @@ PlaybackAddonModel::Status AddonsViewModel::statusOf(const core::addon::Playback
         return Status::WrongKey;
     }
     return Status::Unknown;
-}
-
-void AddonsViewModel::loadCovers()
-{
-    const core::RequestScope::Token request = m_coverRequests.next();
-    if (!melometaOn()) {
-        showCovers({});
-        return;
-    }
-    if (!m_pageOpen) {
-        return;
-    }
-    m_dailyLists.load().then(this, [this, request](const core::Result<DailyLists>& lists) {
-        if (lists && m_coverRequests.isCurrent(request)) {
-            showCovers(coversIn(lists.value()));
-        }
-    });
-}
-
-void AddonsViewModel::showCovers(const QList<QUrl>& covers)
-{
-    if (m_covers == covers) {
-        return;
-    }
-    m_covers = covers;
-    emit coversChanged();
-}
-
-QList<QUrl> AddonsViewModel::coversIn(const DailyLists& lists)
-{
-    QList<QUrl> covers;
-    // Only what Home shows as well, so its pictures serve both.
-    for (const core::catalog::Shelf* shelf : {&lists.popularAlbums, &lists.newReleases}) {
-        for (const core::catalog::CatalogItem& item : shelf->items.mid(0, WorldHome::CardLimit)) {
-            const CoverSource cover{.kind = CoverSource::Kind::Remote, .path = {}, .url = QUrl(item.artworkUrl)};
-            const QUrl shown = item.artworkUrl.isEmpty() ? QUrl() : cover.displayUrl();
-            if (shown.isEmpty() || covers.contains(shown)) {
-                continue;
-            }
-            covers.append(shown);
-            if (covers.size() == CoverLimit) {
-                return covers;
-            }
-        }
-    }
-    return covers;
 }
 
 } // namespace lmp::ui

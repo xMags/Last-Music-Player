@@ -17,10 +17,6 @@ private slots:
     void gradientIndexWrapsAtThirtyTwoBits();
     void gradientIndexHandlesEdgeCases();
     void drawingIndexMatchesHandValues();
-    void initialsTakeTheFirstLetterOfTwoWords();
-    void initialsOfBlankNameIsL();
-    void initialsAreCutBeforeUpperCasing();
-    void charactersOutsideTheBasicPlaneStayWhole();
 };
 
 void ArtworkPlaceholderTest::gradientIndexMatchesHandValues()
@@ -59,34 +55,6 @@ void ArtworkPlaceholderTest::drawingIndexMatchesHandValues()
     QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QString(), 9, 6), 0);
     QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QStringLiteral("a"), 0, 6), 0);
     QCOMPARE(ArtworkPlaceholder::drawingIndexForId(QStringLiteral("a"), 9, 0), 0);
-}
-
-void ArtworkPlaceholderTest::initialsTakeTheFirstLetterOfTwoWords()
-{
-    QCOMPARE(ArtworkPlaceholder::initialsFor(QStringLiteral("  daft   punk ")), QStringLiteral("DP"));
-    QCOMPARE(ArtworkPlaceholder::initialsFor(QStringLiteral("a b c")), QStringLiteral("AB"));
-    QCOMPARE(ArtworkPlaceholder::initialsFor(QStringLiteral("Adele")), QStringLiteral("A"));
-    // Tabs and line breaks separate words too.
-    QCOMPARE(ArtworkPlaceholder::initialsFor(QStringLiteral("x\ty\nz")), QStringLiteral("XY"));
-}
-
-void ArtworkPlaceholderTest::initialsOfBlankNameIsL()
-{
-    QCOMPARE(ArtworkPlaceholder::initialsFor(QString()), QStringLiteral("L"));
-    QCOMPARE(ArtworkPlaceholder::initialsFor(QStringLiteral("   ")), QStringLiteral("L"));
-}
-
-void ArtworkPlaceholderTest::initialsAreCutBeforeUpperCasing()
-{
-    // U+00DF (sharp s) upper-cases to "SS"; the cut to two happens first.
-    QCOMPARE(ArtworkPlaceholder::initialsFor(QStringLiteral("ßa yo")), QStringLiteral("SSY"));
-}
-
-void ArtworkPlaceholderTest::charactersOutsideTheBasicPlaneStayWhole()
-{
-    using lmp::core::ArtworkPlaceholder;
-    const QString note = QString(QChar(0xD83C)) + QChar(0xDFB5); // a musical note emoji, two UTF-16 units
-    QCOMPARE(ArtworkPlaceholder::initialsFor(note + QStringLiteral(" band")), note + QStringLiteral("B"));
 }
 
 QTEST_GUILESS_MAIN(ArtworkPlaceholderTest)

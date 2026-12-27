@@ -5,9 +5,9 @@ import LastMusicPlayer
 
 // A cover: the picture at `source` with rounded corners. While the picture is
 // on its way, or its owner is still loading what it belongs to (`pending`), a
-// plain skeleton block holds its place; a drawing chosen from `artworkId` (a
-// cover design, or a person on a round tile) shows only when there is no
-// picture or it cannot load.
+// skeleton block holds its place, soon with a loading picture on it; a drawing
+// chosen from `artworkId` (a cover design, or an artist on a round tile) or
+// `standIn` shows only when there is no picture or it cannot load.
 //
 // When `source` changes to another picture of the same thing (`artworkId`), the
 // old one stays until the new one has loaded and fades in over it. A tile that
@@ -20,6 +20,8 @@ Item {
     property url source
     // Picks the placeholder drawing; the same id always gets the same one.
     property string artworkId
+    // Shown when there is no picture, instead of the drawing for `artworkId`.
+    property url standIn
     // Only the gradient when there is no picture, no drawing: for tiles that
     // are a colour wash or sit inside a drawn cover.
     property bool bare: false
@@ -35,6 +37,8 @@ Item {
     // Loading in the full-screen player's colours.
     property bool onDark: false
 
+    // The loading picture is up (LoadingArt says when).
+    property bool loadingArtShown: false
     // Whose picture the tile shows, or is loading.
     property string shownArtworkId
     readonly property bool loaded: current.status === Image.Ready
@@ -90,6 +94,19 @@ Item {
         }
     }
 
+    // The block has just come up or gone.
+    function holdPlace() {
+        root.loadingArtShown = false
+        if (skeleton.visible)
+            Qt.callLater(root.takeOver)
+    }
+
+    // Once the turn is over in which the placeholders made way.
+    function takeOver() {
+        if (skeleton.visible && LoadingArt.takesOver())
+            root.loadingArtShown = true
+    }
+
     // The only place the images get a source or a size, always the size
     // first: a bound size can lag behind the source and load the picture at
     // the old size (or at full size) before the right one.
@@ -134,10 +151,9 @@ Item {
     }
 
     // The picture is on its way: one tinted block, no layer or effect, so a
-    // shelf of loading covers costs next to nothing to build, with the line
-    // glyph (a person on a round tile) made only while it shows. No sweep of
-    // its own: bands belong to groups. Hidden once the picture or its
-    // placeholder covers it, so it cannot show through their soft edge.
+    // shelf of loading covers costs next to nothing to build. No sweep of its
+    // own: bands belong to groups. Hidden once the picture or its placeholder
+    // covers it, so it cannot show through their soft edge.
     Rectangle {
         id: skeleton
 
@@ -147,17 +163,25 @@ Item {
         radius: root.radius
         color: root.onDark ? Theme.fullscreenSkeleton : Theme.skeleton
 
-        // Built with the block: a tile that takes a placeholder's place has
-        // its glyph from the first frame on, so that it does not blink.
+        onVisibleChanged: root.holdPlace()
+
         Loader {
-            anchors.centerIn: parent
-            active: skeleton.visible && Math.min(root.width, root.height) >= 32
-            sourceComponent: SkeletonGlyph {
-                side: Math.min(root.width, root.height)
+            objectName: "coverLoadingPicture"
+            anchors.fill: parent
+            active: skeleton.visible && root.loadingArtShown && root.decodeSize.width > 0
+            sourceComponent: LoadingPicture {
                 person: root.round
-                tint: root.onDark ? Theme.fullscreenSkeletonGlyph : Theme.skeletonGlyph
+                onDark: root.onDark
+                radius: root.radius
+                pixelSide: Math.max(root.decodeSize.width, root.decodeSize.height)
             }
         }
+    }
+
+    Timer {
+        interval: Motion.loadingArtDelay
+        running: skeleton.visible && !root.loadingArtShown
+        onTriggered: root.loadingArtShown = true
     }
 
     // Made only for a cover with no picture, and let go as soon as one is on
@@ -170,6 +194,7 @@ Item {
         active: root.pictureMissing && root.decodeSize.width > 0
         sourceComponent: ArtPlaceholder {
             artworkId: root.artworkId
+            standIn: root.standIn
             person: root.round
             plain: root.bare
             radius: root.radius
@@ -241,5 +266,8 @@ Item {
         onTriggered: previous.source = ""
     }
 
-    Component.onCompleted: root.load()
+    Component.onCompleted: {
+        root.holdPlace()
+        root.load()
+    }
 }

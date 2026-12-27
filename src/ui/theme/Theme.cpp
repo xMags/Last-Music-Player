@@ -1,5 +1,7 @@
 #include "ui/theme/Theme.h"
 
+#include "ui/images/PlaceholderArtImageProvider.h"
+
 #include "ui/theme/ColorMix.h"
 #include "ui/theme/ShadowLayer.h"
 #include "ui/theme/TextStyles.h"
@@ -20,6 +22,11 @@ QColor white(float alpha)
     QColor color(Qt::white);
     color.setAlphaF(alpha);
     return color;
+}
+
+[[nodiscard]] QUrl accentPicture(QLatin1StringView name, const QColor& accent)
+{
+    return QUrl(PlaceholderArtImageProvider::accentSource(name, accent));
 }
 
 } // namespace
@@ -161,24 +168,41 @@ QColor Theme::sliderTrack() const
 // any page background. On light the accent's own colour tints it (the darker
 // light-theme variant would grey it); on dark the dark variant lifts the
 // block a little above the surface. High contrast uses the system's colour.
-QColor Theme::skeletonTint() const
+QColor Theme::artAccent() const
 {
     return dark() || highContrast() ? primary() : accentSeed();
 }
 
 QColor Theme::skeleton() const
 {
-    return mixSrgb(skeletonTint(), surface(), 0.10);
+    return mixSrgb(artAccent(), surface(), 0.10);
 }
 
 QColor Theme::skeletonStrong() const
 {
-    return mixSrgb(skeletonTint(), surface(), 0.14);
+    return mixSrgb(artAccent(), surface(), 0.14);
 }
 
-QColor Theme::skeletonGlyph() const
+QUrl Theme::loadingCover() const
 {
-    return mixSrgb(skeletonTint(), surface(), 0.33);
+    return accentPicture(dark() ? QLatin1StringView("cover-on-its-way-dark") : QLatin1StringView("cover-on-its-way-light"),
+                         artAccent());
+}
+
+QUrl Theme::loadingArtist() const
+{
+    return accentPicture(dark() ? QLatin1StringView("artist-on-the-way-dark") : QLatin1StringView("artist-on-the-way-light"),
+                         artAccent());
+}
+
+QUrl Theme::fullscreenLoadingCover() const
+{
+    return accentPicture(QLatin1StringView("cover-on-its-way-dark"), accentDark());
+}
+
+QUrl Theme::listenerPicture() const
+{
+    return accentPicture(QLatin1StringView("listener"), artAccent());
 }
 
 QColor Theme::scrollThumb() const

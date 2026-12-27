@@ -34,8 +34,6 @@ private slots:
     void accountModeShowsTheAccount();
     void unsafePicturesAreNotLoaded();
     void menuOffersSignOutOnlyWhenSignedIn();
-    void initials_data();
-    void initials();
 
 private:
     // Restores a session the service confirms with the given profile JSON,
@@ -86,7 +84,6 @@ bool ProfileViewModelTest::enterAccount(const QByteArray& userJson)
 void ProfileViewModelTest::offlineShowsTheTypedName()
 {
     QCOMPARE(m_model->name(), QStringLiteral("Listener"));
-    QCOMPARE(m_model->initials(), QStringLiteral("L"));
     QCOMPARE(m_model->plan(), QString());
     QVERIFY(m_model->avatarUrl().isEmpty());
 
@@ -94,7 +91,6 @@ void ProfileViewModelTest::offlineShowsTheTypedName()
     m_fixture->session.settings.setString(keys::UserDisplayName, QStringLiteral(" Sam Lee "));
     QCOMPARE(changed.count(), 1);
     QCOMPARE(m_model->name(), QStringLiteral("Sam Lee"));
-    QCOMPARE(m_model->initials(), QStringLiteral("SL"));
 }
 
 void ProfileViewModelTest::addonsModeShowsTheTypedName()
@@ -112,7 +108,6 @@ void ProfileViewModelTest::accountModeShowsTheAccount()
                             "\"plan\":\"premium\",\"avatarUrl\":\"https://cdn.example.test/a.png\"}";
     QVERIFY(enterAccount(user));
     QCOMPARE(m_model->name(), QStringLiteral("Alex Kim"));
-    QCOMPARE(m_model->initials(), QStringLiteral("AK"));
     QCOMPARE(m_model->plan(), QStringLiteral("PREMIUM"));
     QCOMPARE(m_model->avatarUrl(), QUrl(QStringLiteral("https://cdn.example.test/a.png")));
 
@@ -150,24 +145,6 @@ void ProfileViewModelTest::menuOffersSignOutOnlyWhenSignedIn()
     QVERIFY(QTest::qWaitFor([this]() { return m_fixture->modes.mode() == SourceMode::LocalOnly; }, 3000));
     QCOMPARE(m_fixture->session.storedSession(), QStringLiteral("<none>"));
     QCOMPARE(m_model->name(), QStringLiteral("Listener"));
-}
-
-void ProfileViewModelTest::initials_data()
-{
-    QTest::addColumn<QString>("name");
-    QTest::addColumn<QString>("initials");
-    QTest::newRow("one word") << QStringLiteral("listener") << QStringLiteral("L");
-    QTest::newRow("two words") << QStringLiteral("sam lee") << QStringLiteral("SL");
-    QTest::newRow("three words") << QStringLiteral("Ana Maria Ruiz") << QStringLiteral("AM");
-    QTest::newRow("tabs and spaces") << QStringLiteral("  ana\t ruiz ") << QStringLiteral("AR");
-    QTest::newRow("empty") << QString() << QStringLiteral("L");
-}
-
-void ProfileViewModelTest::initials()
-{
-    QFETCH(QString, name);
-    QFETCH(QString, initials);
-    QCOMPARE(ProfileViewModel::initialsOf(name), initials);
 }
 
 QTEST_MAIN(ProfileViewModelTest)

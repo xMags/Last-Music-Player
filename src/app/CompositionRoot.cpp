@@ -9,7 +9,6 @@
 #include "core/presence/PresenceCard.h"
 #include "core/presence/PresenceProtocol.h"
 #include "ui/catalog/CatalogRoutes.h"
-#include "ui/icons/IconImageProvider.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 
 #include <QCoreApplication>
@@ -428,8 +427,7 @@ CompositionRoot::CompositionRoot()
                 .library = m_databaseOpen ? &m_library : nullptr})
     , m_addons({.mode = m_mode,
                 .addons = m_addonList,
-                .status = m_addonStatus,
-                .dailyLists = m_melometa.dailyLists()})
+                .status = m_addonStatus})
     , m_firstRun({.settings = m_settings,
                   .mode = m_mode})
     , m_profile({.settings = m_settings,
@@ -1779,8 +1777,6 @@ void CompositionRoot::attachEngine(QQmlEngine& engine)
     }
     engine.addImageProvider(QString(ui::PlaceholderArtImageProvider::ProviderId),
                             std::make_unique<ui::PlaceholderArtImageProvider>().release());
-    // Icons as shared pictures (SkeletonGlyph.qml).
-    engine.addImageProvider(QStringLiteral("icon"), std::make_unique<ui::IconImageProvider>().release());
 
     m_reducedMotion = std::make_unique<platform::windows::WindowsReducedMotion>();
     QPointer<ui::Motion> motion =

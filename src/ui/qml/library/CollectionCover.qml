@@ -15,6 +15,8 @@ Item {
     property string coverStyle: "image"
     property url source
     property string artworkId: ""
+    // Shown for one cover that is missing, as in ArtTile.
+    property url standIn
     property var collage: []
     property real radius: 12
     property bool plain: false
@@ -60,6 +62,7 @@ Item {
         visible: cover.coverStyle === "image"
         radius: cover.radius
         source: cover.source
+        standIn: cover.standIn
         pending: cover.pending
         artworkId: cover.artworkId
         bare: cover.plain

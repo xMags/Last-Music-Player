@@ -49,6 +49,11 @@ public:
     // The covers of the generated mixes and the built-in playlists, by name.
     [[nodiscard]] const QStringList& playlistCovers() const { return m_playlistCovers; }
 
+    // Single pictures for one place each, such as the player bar with nothing playing.
+    [[nodiscard]] const QStringList& spots() const { return m_spots; }
+    // Pictures of light and shade only, drawn over the accent colour.
+    [[nodiscard]] const QStringList& accentLayers() const { return m_accentLayers; }
+
     [[nodiscard]] QStringList objects() const { return m_objects.keys(); }
     [[nodiscard]] ObjectColours coloursOf(const QString& object) const { return m_objects.value(object); }
 
@@ -73,6 +78,8 @@ private:
     QHash<QString, QString> m_cities;
     QStringList m_cityNames;
     QStringList m_playlistCovers;
+    QStringList m_spots;
+    QStringList m_accentLayers;
     QHash<QString, ObjectColours> m_objects;
 };
 

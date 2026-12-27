@@ -2,6 +2,7 @@
 
 #include <QColor>
 #include <QObject>
+#include <QUrl>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
@@ -48,10 +49,15 @@ class Theme : public ThemeColors {
     Q_PROPERTY(QColor scrollThumb READ scrollThumb NOTIFY changed FINAL)
     Q_PROPERTY(QColor scrollThumbHover READ scrollThumbHover NOTIFY changed FINAL)
     // Loading placeholders: the accent tinted into the surface. Covers and
-    // secondary lines, title lines, and the line glyph on a cover.
+    // secondary lines, and title lines.
     Q_PROPERTY(QColor skeleton READ skeleton NOTIFY changed FINAL)
     Q_PROPERTY(QColor skeletonStrong READ skeletonStrong NOTIFY changed FINAL)
-    Q_PROPERTY(QColor skeletonGlyph READ skeletonGlyph NOTIFY changed FINAL)
+    // Pictures in the accent colour: a cover or an artist's photo that is on
+    // its way, the same cover in the full-screen player, and the listener.
+    Q_PROPERTY(QUrl loadingCover READ loadingCover NOTIFY changed FINAL)
+    Q_PROPERTY(QUrl loadingArtist READ loadingArtist NOTIFY changed FINAL)
+    Q_PROPERTY(QUrl fullscreenLoadingCover READ fullscreenLoadingCover NOTIFY changed FINAL)
+    Q_PROPERTY(QUrl listenerPicture READ listenerPicture NOTIFY changed FINAL)
     // The dimmed backdrop behind a dialog.
     Q_PROPERTY(QColor scrim READ scrim NOTIFY changed FINAL)
     // The Up Next "Clear" action, red because it is destructive.
@@ -88,7 +94,10 @@ public:
     [[nodiscard]] QColor scrollThumbHover() const;
     [[nodiscard]] QColor skeleton() const;
     [[nodiscard]] QColor skeletonStrong() const;
-    [[nodiscard]] QColor skeletonGlyph() const;
+    [[nodiscard]] QUrl loadingCover() const;
+    [[nodiscard]] QUrl loadingArtist() const;
+    [[nodiscard]] QUrl fullscreenLoadingCover() const;
+    [[nodiscard]] QUrl listenerPicture() const;
     [[nodiscard]] QColor scrim() const;
     [[nodiscard]] QColor queueClear() const;
     [[nodiscard]] QColor queueClearHover() const;
@@ -110,8 +119,8 @@ signals:
     void ambientChanged();
 
 private:
-    // The colour the skeleton tokens mix into the surface.
-    [[nodiscard]] QColor skeletonTint() const;
+    // The accent of the loading placeholders and of the pictures in its colour.
+    [[nodiscard]] QColor artAccent() const;
     [[nodiscard]] bool darkSurface(const QColor& surface) const;
 
     // Invalid while no song colour is set.

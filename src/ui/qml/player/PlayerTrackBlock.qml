@@ -54,15 +54,9 @@ RowLayout {
         visible: App.settings.showAlbumArt
         scale: Motion.songChangeCoverScale(block.coverProgress)
 
-        IdleArt {
-            anchors.fill: parent
-            visible: block.idle
-            radius: Theme.radiusMd
-        }
-
         ArtTile {
             anchors.fill: parent
-            visible: !block.idle
+            standIn: block.idle ? "image://placeholder/spots/record-asleep" : ""
             radius: Theme.radiusMd
             source: App.playerBar.artworkUrl
             artworkId: App.playerBar.artworkId

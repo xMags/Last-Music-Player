@@ -1,12 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import LastMusicPlayer
 
 // The account: a card labelled Account with one row, the 48px avatar (the
-// picture, or the name's first letter on a grey disc), the name in semibold
+// picture, or a listener while there is none), the name in semibold
 // and "Signed in as @username" with the plan under it, and Sign out (asked
 // first), a sign-out error under the row. Signed out, the same row says why
 // and offers Sign in, or Cancel while the browser is open.
@@ -27,55 +26,13 @@ SettingsSection {
             height: Math.max(44, implicitHeight)
             spacing: 16
 
-            Item {
+            ArtTile {
                 Layout.preferredWidth: 48
                 Layout.preferredHeight: 48
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 24
-                    color: SettingsStyle.quiet
-
-                    AppText {
-                        anchors.centerIn: parent
-                        visible: picture.status !== Image.Ready
-                        text: card.signedIn ? App.profile.name.charAt(0).toUpperCase() : "?"
-                        font.family: SettingsStyle.family
-                        font.pixelSize: 18
-                        font.weight: Font.Bold
-                        color: SettingsStyle.title
-                    }
-                }
-
-                // object-fit: cover, cut to the circle.
-                Image {
-                    id: picture
-
-                    anchors.fill: parent
-                    visible: status === Image.Ready
-                    source: card.signedIn ? App.profile.avatarUrl : ""
-                    sourceSize.width: 96
-                    sourceSize.height: 96
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: true
-                    layer.enabled: visible
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: circle
-                        maskThresholdMin: 0.5
-                        maskSpreadAtMin: 1.0
-                    }
-                }
-
-                Rectangle {
-                    id: circle
-
-                    anchors.fill: parent
-                    radius: width / 2
-                    visible: false
-                    layer.enabled: true
-                }
+                radius: 24
+                source: card.signedIn ? App.profile.avatarUrl : ""
+                artworkId: App.profile.name
+                standIn: Theme.listenerPicture
             }
 
             SettingsRowText {

@@ -4,8 +4,8 @@ import QtQuick
 import LastMusicPlayer
 
 // One loading placeholder block: the accent tinted into the surface, no
-// border. Title lines use the stronger tint. A cover block can carry the
-// line glyph (`glyph`: "note" or "person"). Groups of blocks share one sweep
+// border. Title lines use the stronger tint. A block for a `cover` or an
+// `artist` carries the loading picture. Groups of blocks share one sweep
 // (SkeletonRows, SkeletonGrid, ShelfSkeleton); a block used on its own sets
 // `sweep`.
 Rectangle {
@@ -13,18 +13,19 @@ Rectangle {
 
     property bool sweep: false
     property bool strong: false
-    // "" for none, "note" or "person".
-    property string glyph: ""
+    property bool cover: false
+    property bool artist: false
 
     radius: Theme.radiusMd
     color: block.strong ? Theme.skeletonStrong : Theme.skeleton
 
     Loader {
-        anchors.centerIn: parent
-        active: block.glyph !== "" && Math.min(block.width, block.height) >= 32
-        sourceComponent: SkeletonGlyph {
-            side: Math.min(block.width, block.height)
-            person: block.glyph === "person"
+        anchors.fill: parent
+        active: (block.cover || block.artist) && block.width > 0 && Screen.devicePixelRatio > 0
+        sourceComponent: LoadingPicture {
+            person: block.artist
+            radius: block.radius
+            pixelSide: Math.ceil(block.width * Screen.devicePixelRatio)
         }
     }
 

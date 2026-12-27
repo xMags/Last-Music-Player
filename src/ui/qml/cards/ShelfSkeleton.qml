@@ -11,7 +11,7 @@ Item {
     required property int cardWidth
     required property int cardHeight
     required property int cardSpacing
-    // Round covers (artist cards) get round blocks and a person glyph.
+    // Round covers (artist cards) get round blocks.
     property bool round: false
     property bool centred: round
     // The cards are still being asked for, not only waiting to be built.

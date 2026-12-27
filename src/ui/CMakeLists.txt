@@ -22,6 +22,7 @@ set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/SignInServiceMark.png"
 set_source_files_properties(qml/settings/SettingsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # The Addons page's own colours.
 set_source_files_properties(qml/addons/AddonsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/controls/LoadingArt.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # Whether the app reads from right to left, asked in one place.
 set_source_files_properties(qml/shell/Direction.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -98,6 +99,8 @@ set(LMP_UI_QML_FILES
     qml/controls/Icon.qml
     qml/controls/IconButton.qml
     qml/controls/IconShapePath.qml
+    qml/controls/LoadingArt.qml
+    qml/controls/LoadingPicture.qml
     qml/controls/PlayButton.qml
     qml/controls/PressRipple.qml
     qml/controls/PromptTextField.qml
@@ -107,7 +110,6 @@ set(LMP_UI_QML_FILES
     qml/controls/SegmentedControl.qml
     qml/controls/Skeleton.qml
     qml/controls/SkeletonCard.qml
-    qml/controls/SkeletonGlyph.qml
     qml/controls/SkeletonGrid.qml
     qml/controls/SkeletonGroup.qml
     qml/controls/SkeletonLine.qml
@@ -164,7 +166,6 @@ set(LMP_UI_QML_FILES
     qml/player/FullscreenPlayer.qml
     qml/player/FullscreenSidePanel.qml
     qml/player/FullscreenTabs.qml
-    qml/player/IdleArt.qml
     qml/player/PlayerBar.qml
     qml/player/PlayerTrackBlock.qml
     qml/player/QualityBadge.qml
@@ -292,8 +293,6 @@ qt_add_qml_module(lmp_ui
         icons/IconDataSolid.cpp
         icons/IconPart.cpp
         icons/IconPart.h
-        icons/IconImageProvider.cpp
-        icons/IconImageProvider.h
         icons/IconSet.cpp
         icons/IconSet.h
         catalog/ArtistSectionListModel.cpp

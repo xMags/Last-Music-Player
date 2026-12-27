@@ -1,8 +1,6 @@
 #include "ui/shell/ProfileViewModel.h"
 
 #include <QList>
-#include <QRegularExpression>
-#include <QStringList>
 
 #include <utility>
 
@@ -65,11 +63,6 @@ QString ProfileViewModel::plan() const
     return core::account::accountTierLabel(m_identity.planLabel);
 }
 
-QString ProfileViewModel::initials() const
-{
-    return initialsOf(m_identity.name);
-}
-
 QUrl ProfileViewModel::avatarUrl() const
 {
     const QString& avatar = m_identity.avatarUrl;
@@ -110,23 +103,6 @@ void ProfileViewModel::triggerMenu(const QString& itemId)
         // How it ended is reported where the sign-out is (a toast).
         [[maybe_unused]] const QFuture<core::account::AccountLogoutResult> ended = m_signOut.signOut();
     }
-}
-
-QString ProfileViewModel::initialsOf(const QString& name)
-{
-    static const QRegularExpression whiteSpace(QStringLiteral("\\s+"));
-    const QStringList parts = name.trimmed().split(whiteSpace, Qt::SkipEmptyParts);
-    if (parts.isEmpty()) {
-        return QStringLiteral("L");
-    }
-    QString letters;
-    for (const QString& part : parts) {
-        letters.append(part.front());
-        if (letters.size() == 2) {
-            break;
-        }
-    }
-    return letters.toUpper();
 }
 
 } // namespace lmp::ui

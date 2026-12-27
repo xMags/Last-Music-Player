@@ -21,7 +21,8 @@ Item {
         width: card.width
         height: card.width
         radius: card.round ? width / 2 : Theme.radiusXl
-        glyph: card.round ? "person" : "note"
+        cover: !card.round
+        artist: card.round
     }
 
     Skeleton {
