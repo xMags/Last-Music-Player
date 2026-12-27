@@ -296,6 +296,9 @@ private slots:
         city("Bombay", QStringLiteral("mumbai"));
         city("NEW YORK CITY", QStringLiteral("new-york"));
         city("São Paulo", QStringLiteral("sao-paulo"));
+        city("Québec City", QStringLiteral("quebec-city"));
+        city("Washington D.C.", QStringLiteral("washington"));
+        city("Rio", QStringLiteral("rio-de-janeiro"));
         city("Pune", QStringLiteral("any-city"));
         QTest::newRow("the region") << ChartKind::Global << QStringLiteral("India") << QStringLiteral("cities/near-you")
                                     << QStringLiteral("cities/near-you");
