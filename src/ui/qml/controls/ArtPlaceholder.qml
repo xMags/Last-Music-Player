@@ -5,9 +5,9 @@ import QtQuick.Effects
 import QtQuick.Shapes
 import LastMusicPlayer
 
-// What a cover shows when there is no picture: a drawing in one of the
-// artwork gradients, both chosen from `artworkId`. `plain` leaves the drawing
-// out and keeps only the gradient.
+// What a cover shows when there is no picture: a drawing chosen from
+// `artworkId`. `plain` shows one of the artwork gradients instead, in the hue
+// the drawing would have.
 Item {
     id: root
 

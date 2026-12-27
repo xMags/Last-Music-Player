@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#FFCF4D"/>
+  <polygon points="91.8,63 52,86 12.2,63 12.2,17 52,-6 91.8,17" fill="#D97B12"/>
+  <polygon points="181.8,63 142,86 102.2,63 102.2,17 142,-6 181.8,17" fill="#F2A01E"/>
+  <polygon points="271.8,63 232,86 192.2,63 192.2,17 232,-6 271.8,17" fill="#F2A01E"/>
+  <polygon points="46.8,141 7,164 -32.8,141 -32.8,95 7,72 46.8,95" fill="#D97B12"/>
+  <polygon points="316.8,141 277,164 237.2,141 237.2,95 277,72 316.8,95" fill="#F2A01E"/>
+  <polygon points="91.8,219 52,242 12.2,219 12.2,173 52,150 91.8,173" fill="#F2A01E"/>
+  <polygon points="271.8,219 232,242 192.2,219 192.2,173 232,150 271.8,173" fill="#D97B12"/>
+  <polygon points="46.8,297 7,320 -32.8,297 -32.8,251 7,228 46.8,251" fill="#F2A01E"/>
+  <polygon points="136.8,297 97,320 57.2,297 57.2,251 97,228 136.8,251" fill="#F2A01E"/>
+  <polygon points="226.8,297 187,320 147.2,297 147.2,251 187,228 226.8,251" fill="#D97B12"/>
+  <polygon points="316.8,297 277,320 237.2,297 237.2,251 277,228 316.8,251" fill="#F2A01E"/>
+  <g transform="rotate(-24 150 150)">
+  <ellipse cx="128" cy="96" rx="27" ry="46" fill="#FFFFFF" transform="rotate(-24 128 96)"/>
+  <ellipse cx="174" cy="96" rx="27" ry="46" fill="#EAF6FF" transform="rotate(24 174 96)"/>
+  <path d="M214 132C226 116 236 112 248 114M220 142C234 132 244 130 256 136" fill="none" stroke="#3A2208" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="212" cy="150" r="28" fill="#3A2208"/>
+  <ellipse cx="140" cy="152" rx="72" ry="46" fill="#FFC01F"/>
+  <path d="M98 114.500C92 138 92 166 98 189.500L120 196C112 166 112 138 120 108Z" fill="#3A2208"/>
+  <path d="M144 106C136 138 136 166 144 198L166 195C158 166 158 138 166 109Z" fill="#3A2208"/>
+  <polygon points="48,152 72,142 72,162" fill="#3A2208"/>
+  <circle cx="222" cy="144" r="5" fill="#FFFFFF"/>
+  </g>
+</svg>

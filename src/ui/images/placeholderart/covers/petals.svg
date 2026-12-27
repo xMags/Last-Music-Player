@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#1F9D6B"/>
+  <path d="M0 0A75 75 0 0 1 75 75A75 75 0 0 1 0 0Z" fill="#F4F1DE"/>
+  <path d="M75 75A75 75 0 0 1 150 0A75 75 0 0 1 75 75Z" fill="#F4F1DE"/>
+  <path d="M0 150A75 75 0 0 1 75 75A75 75 0 0 1 0 150Z" fill="#F4F1DE"/>
+  <path d="M75 75A75 75 0 0 1 150 150A75 75 0 0 1 75 75Z" fill="#F4F1DE"/>
+  <path d="M150 0A75 75 0 0 1 225 75A75 75 0 0 1 150 0Z" fill="#0C5A3E"/>
+  <path d="M225 75A75 75 0 0 1 300 0A75 75 0 0 1 225 75Z" fill="#0C5A3E"/>
+  <path d="M150 150A75 75 0 0 1 225 75A75 75 0 0 1 150 150Z" fill="#0C5A3E"/>
+  <path d="M225 75A75 75 0 0 1 300 150A75 75 0 0 1 225 75Z" fill="#0C5A3E"/>
+  <path d="M0 150A75 75 0 0 1 75 225A75 75 0 0 1 0 150Z" fill="#FFC857"/>
+  <path d="M75 225A75 75 0 0 1 150 150A75 75 0 0 1 75 225Z" fill="#FFC857"/>
+  <path d="M0 300A75 75 0 0 1 75 225A75 75 0 0 1 0 300Z" fill="#FFC857"/>
+  <path d="M75 225A75 75 0 0 1 150 300A75 75 0 0 1 75 225Z" fill="#FFC857"/>
+  <path d="M150 150A75 75 0 0 1 225 225A75 75 0 0 1 150 150Z" fill="#F4F1DE"/>
+  <path d="M225 225A75 75 0 0 1 300 150A75 75 0 0 1 225 225Z" fill="#F4F1DE"/>
+  <path d="M150 300A75 75 0 0 1 225 225A75 75 0 0 1 150 300Z" fill="#F4F1DE"/>
+  <path d="M225 225A75 75 0 0 1 300 300A75 75 0 0 1 225 225Z" fill="#F4F1DE"/>
+  <circle cx="75" cy="75" r="13" fill="#E4572E"/>
+  <circle cx="225" cy="75" r="13" fill="#FFC857"/>
+  <circle cx="75" cy="225" r="13" fill="#0C5A3E"/>
+  <circle cx="225" cy="225" r="13" fill="#E4572E"/>
+</svg>

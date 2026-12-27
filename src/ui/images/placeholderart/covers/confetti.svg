@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#E8508F"/>
+  <path d="M26 96Q48 52 70 96T114 96T158 96T202 96" fill="none" stroke="#FFD93D" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="214,160 280,262 160,254" fill="#2EC4B6"/>
+  <path d="M36 216A50 50 0 0 1 136 216Z" fill="#3A1B6B"/>
+  <circle cx="246" cy="74" r="28" fill="#FFF0E4"/>
+  <circle cx="246" cy="74" r="12" fill="#3A1B6B"/>
+  <circle cx="48" cy="242" r="7" fill="#FFF0E4"/>
+  <circle cx="48" cy="268" r="7" fill="#FFF0E4"/>
+  <circle cx="78" cy="242" r="7" fill="#FFF0E4"/>
+  <circle cx="78" cy="268" r="7" fill="#FFF0E4"/>
+  <circle cx="108" cy="242" r="7" fill="#FFF0E4"/>
+  <circle cx="108" cy="268" r="7" fill="#FFF0E4"/>
+  <path d="M150 142l26 26M176 142l-26 26" fill="none" stroke="#FFF0E4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="38" y="128" width="44" height="20" fill="#2EC4B6"/>
+  <path d="M110 24L142 38M196 28L176 50M276 134L258 152" fill="none" stroke="#3A1B6B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

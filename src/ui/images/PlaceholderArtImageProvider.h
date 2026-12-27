@@ -9,12 +9,12 @@
 
 namespace lmp::ui {
 
-// The drawings shown for a missing picture: "image://placeholder/<drawing>/<gradient>",
-// where the gradient is an index into artworkGradients(). The drawings are
-// square templates kept as resources (":/placeholderart/<drawing>.svg") whose
-// colour placeholders take tones of that gradient. Tiles with the same
-// drawing, gradient and size share one picture. An unknown drawing or
-// gradient gives an empty image.
+// The square drawings shown for a missing picture, kept as resources below
+// ":/placeholderart". An unknown one gives an empty image.
+//
+// "image://placeholder/covers/<name>" is a finished cover in its own colours.
+// "image://placeholder/<person>/<gradient>" is a template for a person, whose
+// colour placeholders take tones of that entry of artworkGradients().
 //
 // Thread safety: requestImage may run on QML's loader threads; it reads only
 // resources, constant tables and its arguments.
@@ -30,11 +30,14 @@ public:
     // a cover design for anything else. The same id always gets the same one.
     [[nodiscard]] static QString sourceFor(const QString& artworkId, bool person);
 
-    [[nodiscard]] static const QStringList& coverDrawings();
+    [[nodiscard]] static const QStringList& coverNames();
     [[nodiscard]] static const QStringList& personDrawings();
 
-    // The template with the gradient's tones put in; empty when either is unknown.
-    [[nodiscard]] static QByteArray svgFor(const QString& drawing, int gradientIndex);
+    // The drawing behind an image id; empty when it is unknown.
+    [[nodiscard]] static QByteArray svgFor(const QString& id);
+
+private:
+    [[nodiscard]] static QByteArray personSvg(const QString& drawing, int gradientIndex);
 };
 
 } // namespace lmp::ui

@@ -5,8 +5,8 @@
 namespace lmp::core {
 
 // What a cover shows while it has no picture: one of the artwork gradients
-// and one of the drawings, both chosen from the item's id so the same item
-// always looks the same.
+// and one of the drawings that go with it, both chosen from the item's id so
+// the same item always looks the same.
 struct ArtworkPlaceholder {
     // Index into a list of `gradientCount` gradients for `id`. A string hash
     // over UTF-16 code units, multiplied by 31 and wrapped to 32 bits, as the

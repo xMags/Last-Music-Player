@@ -17,6 +17,8 @@ namespace {
 
 constexpr int kDefaultSide = 200;
 constexpr int kGradientCount = static_cast<int>(kArtworkGradientCount);
+constexpr int kCoversPerGradient = 6;
+constexpr QLatin1StringView kCoverFolder{"covers/"};
 
 // Skin leans towards these warm tones in every gradient, so faces on the
 // green and teal ones do not glow.
@@ -54,6 +56,12 @@ constexpr ToneRule kNight{-0.05F, 0.13F, 0.9F};
                             color.blueF() * share + other.blueF() * otherShare);
 }
 
+[[nodiscard]] QByteArray readDrawing(const QString& path)
+{
+    QFile file(QStringLiteral(":/placeholderart/%1.svg").arg(path));
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
 } // namespace
 
 PlaceholderArtImageProvider::PlaceholderArtImageProvider()
@@ -63,14 +71,7 @@ PlaceholderArtImageProvider::PlaceholderArtImageProvider()
 
 QImage PlaceholderArtImageProvider::requestImage(const QString& id, QSize* size, const QSize& requestedSize)
 {
-    const qsizetype separator = id.lastIndexOf(QLatin1Char('/'));
-    if (separator < 0) {
-        return {};
-    }
-
-    bool isNumber = false;
-    const int gradientIndex = id.sliced(separator + 1).toInt(&isNumber);
-    const QByteArray svg = isNumber ? svgFor(id.first(separator), gradientIndex) : QByteArray();
+    const QByteArray svg = svgFor(id);
     if (svg.isEmpty()) {
         return {};
     }
@@ -96,21 +97,54 @@ QImage PlaceholderArtImageProvider::requestImage(const QString& id, QSize* size,
 
 QString PlaceholderArtImageProvider::sourceFor(const QString& artworkId, bool person)
 {
-    const QStringList& drawings = person ? personDrawings() : coverDrawings();
     const int gradientIndex = core::ArtworkPlaceholder::gradientIndexForId(artworkId, kGradientCount);
-    const int drawingIndex = core::ArtworkPlaceholder::drawingIndexForId(artworkId, kGradientCount,
-                                                                         static_cast<int>(drawings.size()));
-    return QStringLiteral("image://%1/%2/%3").arg(ProviderId, drawings.at(drawingIndex)).arg(gradientIndex);
+    if (person) {
+        const QStringList& people = personDrawings();
+        const int personIndex = core::ArtworkPlaceholder::drawingIndexForId(artworkId, kGradientCount,
+                                                                            static_cast<int>(people.size()));
+        return QStringLiteral("image://%1/%2/%3").arg(ProviderId, people.at(personIndex)).arg(gradientIndex);
+    }
+
+    const int coverIndex = core::ArtworkPlaceholder::drawingIndexForId(artworkId, kGradientCount, kCoversPerGradient);
+    const QString& name = coverNames().at(gradientIndex * kCoversPerGradient + coverIndex);
+    return QStringLiteral("image://%1/%2%3").arg(ProviderId, kCoverFolder, name);
 }
 
-// The order of both lists decides which item gets which drawing.
-const QStringList& PlaceholderArtImageProvider::coverDrawings()
+// Six covers for each of the artwork gradients, in its hue: the tint behind
+// the player comes from the gradient and has to suit the cover. The order of
+// this list and of the people decides which item gets which drawing.
+const QStringList& PlaceholderArtImageProvider::coverNames()
 {
-    static const QStringList drawings{
-        QStringLiteral("record"),  QStringLiteral("hills"), QStringLiteral("ribbons"),
-        QStringLiteral("ripples"), QStringLiteral("bars"),  QStringLiteral("orbits"),
+    static const QStringList names{
+        // Purple
+        QStringLiteral("eclipse"), QStringLiteral("cat"), QStringLiteral("butterfly"),
+        QStringLiteral("city"), QStringLiteral("tent"), QStringLiteral("snail"),
+        // Cyan
+        QStringLiteral("sailboat"), QStringLiteral("fish"), QStringLiteral("popsicle"),
+        QStringLiteral("umbrella"), QStringLiteral("paper-plane"), QStringLiteral("whale"),
+        // Coral
+        QStringLiteral("cactus"), QStringLiteral("cherries"), QStringLiteral("volcano"),
+        QStringLiteral("fox"), QStringLiteral("candle"), QStringLiteral("watermelon"),
+        // Blue
+        QStringLiteral("mountain"), QStringLiteral("planet"), QStringLiteral("lighthouse"),
+        QStringLiteral("swallow"), QStringLiteral("doorway"), QStringLiteral("storm"),
+        // Green
+        QStringLiteral("forest"), QStringLiteral("snake"), QStringLiteral("avocado"),
+        QStringLiteral("tennis"), QStringLiteral("turtle"), QStringLiteral("petals"),
+        // Pink
+        QStringLiteral("flamingo"), QStringLiteral("tulips"), QStringLiteral("eye"),
+        QStringLiteral("ice-cream"), QStringLiteral("confetti"), QStringLiteral("gramophone"),
+        // Amber
+        QStringLiteral("orange"), QStringLiteral("coffee"), QStringLiteral("pyramids"),
+        QStringLiteral("sunflower"), QStringLiteral("honeybee"), QStringLiteral("mushroom"),
+        // Slate blue
+        QStringLiteral("moon-phases"), QStringLiteral("owl"), QStringLiteral("bicycle"),
+        QStringLiteral("lamp"), QStringLiteral("bridge"), QStringLiteral("dice"),
+        // Teal
+        QStringLiteral("wave"), QStringLiteral("palm"), QStringLiteral("vase"),
+        QStringLiteral("mosaic"), QStringLiteral("jellyfish"), QStringLiteral("balloon"),
     };
-    return drawings;
+    return names;
 }
 
 const QStringList& PlaceholderArtImageProvider::personDrawings()
@@ -124,15 +158,26 @@ const QStringList& PlaceholderArtImageProvider::personDrawings()
     return drawings;
 }
 
-QByteArray PlaceholderArtImageProvider::svgFor(const QString& drawing, int gradientIndex)
+QByteArray PlaceholderArtImageProvider::svgFor(const QString& id)
 {
-    const bool isKnownDrawing = coverDrawings().contains(drawing) || personDrawings().contains(drawing);
-    if (!isKnownDrawing || gradientIndex < 0 || gradientIndex >= kGradientCount) {
+    if (id.startsWith(kCoverFolder)) {
+        const bool isKnownCover = coverNames().contains(id.sliced(kCoverFolder.size()));
+        return isKnownCover ? readDrawing(id) : QByteArray();
+    }
+
+    const qsizetype separator = id.lastIndexOf(QLatin1Char('/'));
+    if (separator < 0) {
         return {};
     }
 
-    QFile file(QStringLiteral(":/placeholderart/%1.svg").arg(drawing));
-    if (!file.open(QIODevice::ReadOnly)) {
+    bool isNumber = false;
+    const int gradientIndex = id.sliced(separator + 1).toInt(&isNumber);
+    return isNumber ? personSvg(id.first(separator), gradientIndex) : QByteArray();
+}
+
+QByteArray PlaceholderArtImageProvider::personSvg(const QString& drawing, int gradientIndex)
+{
+    if (!personDrawings().contains(drawing) || gradientIndex < 0 || gradientIndex >= kGradientCount) {
         return {};
     }
 
@@ -140,11 +185,9 @@ QByteArray PlaceholderArtImageProvider::svgFor(const QString& drawing, int gradi
     const QColor pale = toneOf(end, kPale);
     const QColor light = toneOf(end, kLight);
 
-    QByteArray svg = file.readAll();
+    QByteArray svg = readDrawing(drawing);
     svg.replace("{start}", start.name().toLatin1());
     svg.replace("{end}", end.name().toLatin1());
-    svg.replace("{pale}", pale.name().toLatin1());
-    svg.replace("{light}", light.name().toLatin1());
     svg.replace("{deep}", toneOf(end, kDeep).name().toLatin1());
     svg.replace("{night}", toneOf(end, kNight).name().toLatin1());
     svg.replace("{skin}", mixed(pale, QColor(kWarmSkin), kWarmSkinShare).name().toLatin1());

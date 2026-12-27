@@ -59,7 +59,8 @@ inline constexpr std::size_t kArtworkGradientCount = 9;
 // In the order teal, purple, coral, green, amber. Teal is the default.
 [[nodiscard]] const std::array<BrandAccent, kBrandAccentCount>& brandAccents();
 
-// Start and end colour of the gradients drawn when a cover is missing.
+// Start and end colour of the gradients drawn when a cover is missing. Each
+// has its own set of placeholder covers in PlaceholderArtImageProvider.
 [[nodiscard]] const std::array<std::pair<QColor, QColor>, kArtworkGradientCount>&
 artworkGradients();
 

@@ -1,4 +1,5 @@
 #include <QColor>
+#include <QDir>
 #include <QImage>
 #include <QSize>
 #include <QString>
@@ -6,6 +7,7 @@
 #include <QTest>
 
 #include <cstdlib>
+#include <utility>
 
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/theme/ThemePalette.h"
@@ -49,53 +51,68 @@ class PlaceholderArtTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void everyDrawingFillsTheTileInEveryGradient()
+    void everyPictureFillsTheTileAndLooksDifferent()
     {
-        const QStringList drawings =
-            PlaceholderArtImageProvider::coverDrawings() + PlaceholderArtImageProvider::personDrawings();
-        QList<QImage> seen;
-        for (const QString& drawing : drawings) {
+        QStringList ids;
+        for (const QString& name : PlaceholderArtImageProvider::coverNames()) {
+            ids.append(QStringLiteral("covers/") + name);
+        }
+        for (const QString& person : PlaceholderArtImageProvider::personDrawings()) {
             for (std::size_t gradient = 0; gradient < lmp::ui::kArtworkGradientCount; ++gradient) {
-                const QString id = QStringLiteral("%1/%2").arg(drawing).arg(gradient);
-                const QByteArray svg = PlaceholderArtImageProvider::svgFor(drawing, static_cast<int>(gradient));
-                QVERIFY2(!svg.isEmpty() && !svg.contains('{'), qPrintable(id));
-
-                const QImage image = draw(id);
-                QCOMPARE(image.size(), QSize(kSide, kSide));
-                QVERIFY2(isOpaque(image), qPrintable(id));
-                QVERIFY2(!seen.contains(image), qPrintable(id));
-                seen.append(image);
+                ids.append(QStringLiteral("%1/%2").arg(person).arg(gradient));
             }
         }
+
+        QList<QImage> seen;
+        for (const QString& id : std::as_const(ids)) {
+            const QByteArray svg = PlaceholderArtImageProvider::svgFor(id);
+            QVERIFY2(!svg.isEmpty() && !svg.contains('{'), qPrintable(id));
+
+            const QImage image = draw(id);
+            QCOMPARE(image.size(), QSize(kSide, kSide));
+            QVERIFY2(isOpaque(image), qPrintable(id));
+            QVERIFY2(!seen.contains(image), qPrintable(id));
+            seen.append(image);
+        }
+    }
+
+    void everyPackedCoverIsUsedOnce()
+    {
+        QStringList packed;
+        for (const QString& file : QDir(QStringLiteral(":/placeholderart/covers")).entryList()) {
+            packed.append(file.chopped(QStringLiteral(".svg").size()));
+        }
+        QStringList used = PlaceholderArtImageProvider::coverNames();
+        packed.sort();
+        used.sort();
+        QCOMPARE(used, packed);
+        QCOMPARE(static_cast<std::size_t>(used.size()) % lmp::ui::kArtworkGradientCount, std::size_t{0});
     }
 
     void theSameIdAlwaysGetsTheSameDrawing()
     {
-        // "a" hashes to 97: gradient 97 % 9 = 7, then 10 % 6 = 4 and 10 % 4 = 2.
+        // "a" hashes to 97: gradient 97 % 9 = 7, then 10 % 6 = 4 among its
+        // covers and 10 % 4 = 2 among the people.
         QCOMPARE(PlaceholderArtImageProvider::sourceFor(QStringLiteral("a"), false),
-                 QStringLiteral("image://placeholder/bars/7"));
+                 QStringLiteral("image://placeholder/covers/bridge"));
         QCOMPARE(PlaceholderArtImageProvider::sourceFor(QStringLiteral("a"), true),
                  QStringLiteral("image://placeholder/person-curls/7"));
     }
 
     void tonesMatchTheDesign()
     {
-        // The record's label runs from the pale to the light tone, the
-        // person's face from skin to its shade.
-        const QByteArray record = PlaceholderArtImageProvider::svgFor(QStringLiteral("record"), 4);
-        QVERIFY(isNear(stopColor(record, "paint2", 0), QColor(0xD1, 0xFA, 0xF6)));
-        QVERIFY(isNear(stopColor(record, "paint2", 1), QColor(0x8B, 0xEE, 0xDC)));
-        QVERIFY(isNear(stopColor(record, "paint1", 0), QColor(0x14, 0x6B, 0x39)));
-        QVERIFY(isNear(stopColor(record, "paint1", 1), QColor(0x0C, 0x36, 0x19)));
-
-        const QByteArray person = PlaceholderArtImageProvider::svgFor(QStringLiteral("person-short"), 4);
+        // The face runs from skin to its shade, the clothes from the deep to the night tone.
+        const QByteArray person = PlaceholderArtImageProvider::svgFor(QStringLiteral("person-short/4"));
         QVERIFY(isNear(stopColor(person, "paint1", 0), QColor(0xEB, 0xEF, 0xE6)));
         QVERIFY(isNear(stopColor(person, "paint1", 1), QColor(0xB2, 0xCC, 0xB4)));
+        QVERIFY(isNear(stopColor(person, "paint3", 0), QColor(0x14, 0x6B, 0x39)));
+        QVERIFY(isNear(stopColor(person, "paint3", 1), QColor(0x0C, 0x36, 0x19)));
     }
 
     void unknownDrawingsAndGradientsGiveNothing()
     {
-        for (const char* id : {"no-such/1", "../record/1", "record/9", "record/-1", "record/x", "record", ""}) {
+        for (const char* id : {"covers/no-such", "covers/../person-short", "covers/", "covers/cat/1", "cat", "no-such/1",
+                               "person-short/9", "person-short/-1", "person-short/x", "person-short", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }
     }

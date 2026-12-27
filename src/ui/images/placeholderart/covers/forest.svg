@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#CBE7C8"/>
+  <circle cx="208" cy="92" r="44" fill="#FF9F5A"/>
+  <polygon points="40,100 65.8,169 14.2,169" fill="#7DBF8E"/>
+  <polygon points="40,136 76.8,211 3.2,211" fill="#7DBF8E"/>
+  <polygon points="40,175 86,250 -6,250" fill="#7DBF8E"/>
+  <polygon points="150,120 176.9,179.8 123.1,179.8" fill="#7DBF8E"/>
+  <polygon points="150,151.2 188.4,216.2 111.6,216.2" fill="#7DBF8E"/>
+  <polygon points="150,185 198,250 102,250" fill="#7DBF8E"/>
+  <polygon points="262,90 290,163.6 234,163.6" fill="#7DBF8E"/>
+  <polygon points="262,128.4 302,208.4 222,208.4" fill="#7DBF8E"/>
+  <polygon points="262,170 312,250 212,250" fill="#7DBF8E"/>
+  <polygon points="96,56 129,150.8 63,150.8" fill="#1F6B4A"/>
+  <polygon points="96,105.4 143.2,208.4 48.8,208.4" fill="#1F6B4A"/>
+  <polygon points="96,159 155,262 37,262" fill="#1F6B4A"/>
+  <polygon points="206,112 235.1,181 176.9,181" fill="#0F4534"/>
+  <polygon points="206,148 247.6,223 164.4,223" fill="#0F4534"/>
+  <polygon points="206,187 258,262 154,262" fill="#0F4534"/>
+  <rect x="0" y="249" width="300" height="51" fill="#0F4534"/>
+</svg>

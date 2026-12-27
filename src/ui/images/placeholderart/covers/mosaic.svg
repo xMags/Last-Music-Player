@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#00818A"/>
+  <rect x="99" y="0" width="102" height="101" fill="#F4E9CD"/>
+  <rect x="0" y="99" width="101" height="102" fill="#FF6F59"/>
+  <rect x="199" y="99" width="101" height="102" fill="#083D45"/>
+  <rect x="99" y="199" width="102" height="101" fill="#FFC145"/>
+  <path d="M0 100A100 100 0 0 1 100 0V100Z" fill="#FFC145"/>
+  <circle cx="150" cy="50" r="36" fill="#083D45"/>
+  <path d="M200 0A100 100 0 0 0 300 100V0Z" fill="#FF6F59"/>
+  <polygon points="0,200 100,200 100,100" fill="#083D45"/>
+  <path d="M100 150A50 50 0 0 1 200 150Z" fill="#F4E9CD"/>
+  <path d="M100 200A50 50 0 0 1 200 200Z" fill="#FFC145"/>
+  <circle cx="250" cy="150" r="36" fill="#FFC145"/>
+  <circle cx="250" cy="150" r="14" fill="#083D45"/>
+  <path d="M0 200A100 100 0 0 1 100 300H0Z" fill="#F4E9CD"/>
+  <polygon points="100,300 150,212 200,300" fill="#FF6F59"/>
+  <path d="M200 250A50 50 0 0 1 300 250Z" fill="#F4E9CD"/>
+  <path d="M200 300A50 50 0 0 1 300 300Z" fill="#083D45"/>
+</svg>

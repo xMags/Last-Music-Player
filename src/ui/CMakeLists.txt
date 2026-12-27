@@ -597,22 +597,70 @@ qt_add_resources(lmp_ui "chartart"
         catalog/chartart/genre-violin.svg
         catalog/chartart/region.svg)
 
-# Drawings for missing pictures (PlaceholderArtImageProvider), with their
-# colours as placeholders.
+# Drawings for missing pictures (PlaceholderArtImageProvider): finished covers,
+# and people with their colours as placeholders.
 qt_add_resources(lmp_ui "placeholderart"
     PREFIX "/placeholderart"
     BASE images/placeholderart
     FILES
-        images/placeholderart/bars.svg
-        images/placeholderart/hills.svg
-        images/placeholderart/orbits.svg
+        images/placeholderart/covers/avocado.svg
+        images/placeholderart/covers/balloon.svg
+        images/placeholderart/covers/bicycle.svg
+        images/placeholderart/covers/bridge.svg
+        images/placeholderart/covers/butterfly.svg
+        images/placeholderart/covers/cactus.svg
+        images/placeholderart/covers/candle.svg
+        images/placeholderart/covers/cat.svg
+        images/placeholderart/covers/cherries.svg
+        images/placeholderart/covers/city.svg
+        images/placeholderart/covers/coffee.svg
+        images/placeholderart/covers/confetti.svg
+        images/placeholderart/covers/dice.svg
+        images/placeholderart/covers/doorway.svg
+        images/placeholderart/covers/eclipse.svg
+        images/placeholderart/covers/eye.svg
+        images/placeholderart/covers/fish.svg
+        images/placeholderart/covers/flamingo.svg
+        images/placeholderart/covers/forest.svg
+        images/placeholderart/covers/fox.svg
+        images/placeholderart/covers/gramophone.svg
+        images/placeholderart/covers/honeybee.svg
+        images/placeholderart/covers/ice-cream.svg
+        images/placeholderart/covers/jellyfish.svg
+        images/placeholderart/covers/lamp.svg
+        images/placeholderart/covers/lighthouse.svg
+        images/placeholderart/covers/moon-phases.svg
+        images/placeholderart/covers/mosaic.svg
+        images/placeholderart/covers/mountain.svg
+        images/placeholderart/covers/mushroom.svg
+        images/placeholderart/covers/orange.svg
+        images/placeholderart/covers/owl.svg
+        images/placeholderart/covers/palm.svg
+        images/placeholderart/covers/paper-plane.svg
+        images/placeholderart/covers/petals.svg
+        images/placeholderart/covers/planet.svg
+        images/placeholderart/covers/popsicle.svg
+        images/placeholderart/covers/pyramids.svg
+        images/placeholderart/covers/sailboat.svg
+        images/placeholderart/covers/snail.svg
+        images/placeholderart/covers/snake.svg
+        images/placeholderart/covers/storm.svg
+        images/placeholderart/covers/sunflower.svg
+        images/placeholderart/covers/swallow.svg
+        images/placeholderart/covers/tennis.svg
+        images/placeholderart/covers/tent.svg
+        images/placeholderart/covers/tulips.svg
+        images/placeholderart/covers/turtle.svg
+        images/placeholderart/covers/umbrella.svg
+        images/placeholderart/covers/vase.svg
+        images/placeholderart/covers/volcano.svg
+        images/placeholderart/covers/watermelon.svg
+        images/placeholderart/covers/wave.svg
+        images/placeholderart/covers/whale.svg
         images/placeholderart/person-beanie.svg
         images/placeholderart/person-curls.svg
         images/placeholderart/person-headphones.svg
-        images/placeholderart/person-short.svg
-        images/placeholderart/record.svg
-        images/placeholderart/ribbons.svg
-        images/placeholderart/ripples.svg)
+        images/placeholderart/person-short.svg)
 
 lmp_enable_warnings(lmp_ui)
 

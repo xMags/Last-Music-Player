@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#BFE3B4"/>
+  <ellipse cx="66" cy="96" rx="24" ry="40" fill="#5DA36A" transform="rotate(-48 66 96)"/>
+  <ellipse cx="234" cy="96" rx="24" ry="40" fill="#5DA36A" transform="rotate(48 234 96)"/>
+  <ellipse cx="76" cy="230" rx="20" ry="32" fill="#5DA36A" transform="rotate(42 76 230)"/>
+  <ellipse cx="224" cy="230" rx="20" ry="32" fill="#5DA36A" transform="rotate(-42 224 230)"/>
+  <ellipse cx="150" cy="46" rx="27" ry="32" fill="#5DA36A"/>
+  <polygon points="140,250 160,250 150,284" fill="#5DA36A"/>
+  <circle cx="139" cy="34" r="5" fill="#12302A"/>
+  <circle cx="161" cy="34" r="5" fill="#12302A"/>
+  <ellipse cx="150" cy="160" rx="82" ry="94" fill="#1C5E40"/>
+  <polygon points="179.4,177 150,194 120.6,177 120.6,143 150,126 179.4,143" fill="#F2C14E"/>
+  <polygon points="229.9,171.5 210,183 190.1,171.5 190.1,148.5 210,137 229.9,148.5" fill="#8CCB7E"/>
+  <polygon points="199.9,223.5 180,235 160.1,223.5 160.1,200.5 180,189 199.9,200.5" fill="#8CCB7E"/>
+  <polygon points="139.9,223.5 120,235 100.1,223.5 100.1,200.5 120,189 139.9,200.5" fill="#8CCB7E"/>
+  <polygon points="109.9,171.5 90,183 70.1,171.5 70.1,148.5 90,137 109.9,148.5" fill="#8CCB7E"/>
+  <polygon points="139.9,119.5 120,131 100.1,119.5 100.1,96.5 120,85 139.9,96.5" fill="#8CCB7E"/>
+  <polygon points="199.9,119.5 180,131 160.1,119.5 160.1,96.5 180,85 199.9,96.5" fill="#8CCB7E"/>
+</svg>

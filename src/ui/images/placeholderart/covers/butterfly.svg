@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#5A45B8"/>
+  <path d="M147 152C124 78 58 48 38 86C24 124 82 164 147 160Z" fill="#FF9E6D"/>
+  <path d="M147 158C98 156 60 188 78 224C98 252 142 214 149 168Z" fill="#FFD166"/>
+  <circle cx="80" cy="102" r="15" fill="#FFF3D6"/>
+  <circle cx="105" cy="208" r="11" fill="#5A45B8"/>
+  <path d="M148 118C146 92 134 76 116 68" fill="none" stroke="#241653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="114" cy="67" r="6" fill="#241653"/>
+  <g transform="matrix(-1 0 0 1 300 0)">
+  <path d="M147 152C124 78 58 48 38 86C24 124 82 164 147 160Z" fill="#FF9E6D"/>
+  <path d="M147 158C98 156 60 188 78 224C98 252 142 214 149 168Z" fill="#FFD166"/>
+  <circle cx="80" cy="102" r="15" fill="#FFF3D6"/>
+  <circle cx="105" cy="208" r="11" fill="#5A45B8"/>
+  <path d="M148 118C146 92 134 76 116 68" fill="none" stroke="#241653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="114" cy="67" r="6" fill="#241653"/>
+  </g>
+  <rect x="141" y="110" width="18" height="116" rx="9" fill="#241653"/>
+</svg>
