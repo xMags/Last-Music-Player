@@ -1740,6 +1740,16 @@ bool CompositionRoot::showMainWindow(QQmlApplicationEngine& engine)
             m_syncScheduler.windowActivated();
         }
     });
+#ifndef NDEBUG
+    // For a review beside the player in use: never with the keyboard, and one pixel from the
+    // edge of every screen, as a window wholly outside is not drawn.
+    if (QCoreApplication::arguments().contains(QStringLiteral("--unseen"))) {
+        window->setFlag(Qt::WindowDoesNotAcceptFocus);
+        window->setPosition(window->screen()->virtualGeometry().bottomRight());
+        window->show();
+        return true;
+    }
+#endif
     if (m_placementKeeper.startsMaximized()) {
         window->showMaximized();
     } else {

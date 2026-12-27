@@ -9,10 +9,12 @@
 #include <QImage>
 #include <QLocale>
 #include <QProcess>
+#include <QQuickItem>
 #include <QQuickWindow>
 #include <QString>
 #include <QStringList>
 #include <QTimer>
+#include <QWheelEvent>
 #include <QWindow>
 #include <QtQml/qqmlextensionplugin.h>
 
@@ -62,6 +64,29 @@ void useChosenLanguage()
                                                 QLocale::system().uiLanguages()));
     QGuiApplication::setLayoutDirection(language::currentLanguage().direction);
 }
+
+#ifndef NDEBUG
+// Scrolls the open page down to `offset`, for a review.
+void scrollForReview(QQuickWindow& window, qreal offset)
+{
+    auto* scroller = window.findChild<QQuickItem*>(QStringLiteral("pageScroller"));
+    if (scroller == nullptr) {
+        return;
+    }
+    if (!scroller->property("pageScrollsItself").toBool()) {
+        const qreal furthest = scroller->property("contentHeight").toReal() - scroller->height();
+        scroller->setProperty("contentY", qBound(0.0, offset, qMax(0.0, furthest)));
+        return;
+    }
+    // A list that scrolls itself holds its place until the wheel turns: 100 pixels a notch.
+    constexpr qreal NotchAngle = 120;
+    constexpr qreal NotchPixels = 100;
+    const QPoint angle(0, qRound(-offset / NotchPixels * NotchAngle));
+    const QPointF at = scroller->mapToScene(QPointF(scroller->width() / 2, scroller->height() / 2));
+    QWheelEvent wheel(at, window.mapToGlobal(at), QPoint(), angle, Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(&window, &wheel);
+}
+#endif
 
 int runApp(int argc, char* argv[], LaunchCommand& command)
 {
@@ -156,24 +181,25 @@ int runApp(int argc, char* argv[], LaunchCommand& command)
     if (const qsizetype at = QCoreApplication::arguments().indexOf(QStringLiteral("--grab"));
         at >= 0 && at + 1 < QCoreApplication::arguments().size()) {
         const QString file = QCoreApplication::arguments().at(at + 1);
-        // With the display off no frames run, so layout work waits for the
-        // next one; a first grab renders that frame and the saved one, a
-        // second later, shows the settled page.
-        QTimer::singleShot(11000 + 2 * reviewWaitMs, &app, [&app, &engine, file]() {
-            const QList<QObject*> roots = engine.rootObjects();
-            auto* window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(roots.constFirst());
-            if (window == nullptr) {
-                QCoreApplication::quit();
-                return;
-            }
-            static_cast<void>(window->grabWindow());
-            QTimer::singleShot(1000, &app, [window, file]() {
-                if (!window->grabWindow().save(file)) {
+        // Out of sight or with the display off no frames run, and layout and icons take a few
+        // to settle: each grab renders one, and the last is saved.
+        constexpr int GrabCount = 4;
+        constexpr int GrabGapMs = 400;
+        for (int grab = 0; grab < GrabCount; ++grab) {
+            const bool isLast = grab == GrabCount - 1;
+            QTimer::singleShot(11000 + 2 * reviewWaitMs + grab * GrabGapMs, &app, [&engine, file, isLast]() {
+                const QList<QObject*> roots = engine.rootObjects();
+                auto* window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(roots.constFirst());
+                const QImage picture = window == nullptr ? QImage() : window->grabWindow();
+                if (!isLast) {
+                    return;
+                }
+                if (!picture.save(file)) {
                     qWarning("Could not save the grab to %s", qPrintable(file));
                 }
                 QCoreApplication::quit();
             });
-        });
+        }
     }
     // For reviewing a page further down: scrolls it by that many pixels once
     // the page is open (after --open-view), before --grab saves it.
@@ -182,9 +208,9 @@ int runApp(int argc, char* argv[], LaunchCommand& command)
         const qreal offset = QCoreApplication::arguments().at(at + 1).toDouble();
         QTimer::singleShot(8000 + 2 * reviewWaitMs, &app, [&engine, offset]() {
             const QList<QObject*> roots = engine.rootObjects();
-            QObject* scroller = roots.isEmpty() ? nullptr : roots.constFirst()->findChild<QObject*>(QStringLiteral("pageScroller"));
-            if (scroller != nullptr) {
-                scroller->setProperty("contentY", offset);
+            auto* window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(roots.constFirst());
+            if (window != nullptr) {
+                scrollForReview(*window, offset);
             }
         });
     }
