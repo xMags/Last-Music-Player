@@ -51,6 +51,8 @@ private:
     void takeFindings(const Result<AddonFindings>& answer);
     void startFallback();
     void takeFallback(const catalog::OnlineResults& results);
+    // In place of all but the stations.
+    void takeResults(catalog::OnlineResults results);
     void report();
 
     Dependencies m_deps;

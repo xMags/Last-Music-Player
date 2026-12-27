@@ -10,6 +10,7 @@
 #include "CatalogFixtures.h"
 #include "FakePlaybackClock.h"
 #include "ModeServiceFixture.h"
+#include "core/account/AccountServer.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/settings/SettingKeys.h"
@@ -29,6 +30,8 @@ namespace {
 const QString kOwner = QStringLiteral("owner-a");
 const QString kDiscoveryPath = QStringLiteral("/v1/music/catalog/discovery");
 const QString kChartsPath = QStringLiteral("/v1/music/catalog/charts");
+const QString kPodcastsPath = QStringLiteral("/v1/music/podcasts");
+const QString kStationsPath = QStringLiteral("/v1/music/stations");
 const QString kResolvePath = QStringLiteral("/v1/music/catalog/artists/resolve");
 
 QByteArray discoveryAnswer(const char* title)
@@ -42,7 +45,7 @@ QByteArray discoveryAnswer(const char* title)
 
 struct ServiceFixture {
     ServiceFixture()
-        : client(modes.session.client)
+        : client(modes.session.client, [this] { return country; })
         , service({client, modes.session.service, modes.accounts, modes.session.settings, clock, testTags()})
     {
     }
@@ -64,9 +67,27 @@ struct ServiceFixture {
         return QStringLiteral("<none>");
     }
 
+    // Signed in to a server the user chose.
+    [[nodiscard]] bool signInTo(const QStringList& features)
+    {
+        lmp::core::account::AccountServer server;
+        server.origin = QStringLiteral("http://192.168.1.20:4810");
+        server.name = QStringLiteral("Home Media");
+        server.passwordSignIn = true;
+        server.features = features;
+        modes.session.client.setServer(server);
+
+        modes.session.storeSession(QStringLiteral("bearer-x"));
+        transport().script(lmp::test::kProfilePath, lmp::test::AccountSessionFixture::profileAnswer(kOwner));
+        modes.session.service.restore();
+        return modes.waitForSession(lmp::core::account::AccountSessionState::Validated);
+    }
+
     FakeHttpTransport& transport() { return modes.session.transport; }
     const FakeHttpTransport& transport() const { return modes.session.transport; }
 
+    // Picked in this app.
+    QString country = QStringLiteral("us");
     lmp::test::ModeServiceFixture modes;
     FakePlaybackClock clock;
     catalog::CatalogClient client;
@@ -88,6 +109,8 @@ private slots:
     void requestsShareOneLoad();
     void everyCallerOfASharedLoadHearsBack();
     void aRegionChangeClearsTheCache();
+    void aServerAnswersForThePickedCountry();
+    void aServerHasPodcastsStationsAndMoods();
     void discoveryIsKeptForTheNextLaunch();
     void aGlobalChartUsesTheDescriptorDiscoveryHolds();
     void anArtistMissIsRememberedForFiveMinutes();
@@ -275,6 +298,66 @@ void CatalogServiceTest::aRegionChangeClearsTheCache()
     // Setting the same region again changes nothing.
     fixture.modes.session.settings.setString(lmp::core::settings::keys::CatalogStorefront, QStringLiteral("GB"));
     QCOMPARE(cleared.count(), 1);
+}
+
+void CatalogServiceTest::aServerAnswersForThePickedCountry()
+{
+    ServiceFixture fixture;
+    QVERIFY(fixture.signInTo({QStringLiteral("catalog"), QStringLiteral("countries"), QStringLiteral("search-groups")}));
+    fixture.service.followScope();
+    fixture.transport().script(kDiscoveryPath, FakeHttpTransport::ok(discoveryAnswer("Of the US")));
+    QVERIFY(fixture.outcome(fixture.service.discovery())->isOk());
+    QCOMPARE(fixture.lastQuery(kDiscoveryPath), QStringLiteral("storefront=in&includeCityChartGroups=true&country=us"));
+
+    // Another country: nothing of the last one shows, not even at the next launch.
+    QSignalSpy cleared(&fixture.service, &catalog::CatalogService::cleared);
+    fixture.country.clear();
+    fixture.service.followScope();
+    QCOMPARE(cleared.count(), 1);
+    QVERIFY(!fixture.service.storedDiscovery());
+    (void)fixture.service.discovery();
+    QVERIFY(fixture.lastQuery(kDiscoveryPath).endsWith(QStringLiteral("&country=world")));
+    fixture.service.followScope();
+    QCOMPARE(cleared.count(), 1);
+    fixture.country = QStringLiteral("us");
+    QCOMPARE(fixture.service.storedDiscovery()->shelves.at(0).title, QStringLiteral("Of the US"));
+
+    (void)fixture.client.searchAll(QStringLiteral("bearer-x"), QStringLiteral("sky"));
+    QCOMPARE(fixture.lastQuery(QStringLiteral("/v1/music/search/all")),
+             QStringLiteral("q=sky&apart=videos,podcasts,stations&country=us"));
+}
+
+void CatalogServiceTest::aServerHasPodcastsStationsAndMoods()
+{
+    ServiceFixture fixture;
+    QVERIFY(fixture.signInTo({QStringLiteral("podcasts"), QStringLiteral("stations"), QStringLiteral("countries")}));
+
+    // Each for the country it is asked for, not the picked one.
+    fixture.transport().script(kPodcastsPath, FakeHttpTransport::ok(json(
+        "{'podcasts':[{'resourceType':'playlist','provider':'server','catalogId':'show-1','title':'Daily Talk'}]}")));
+    const auto podcasts = fixture.outcome(fixture.service.popularPodcasts(QStringLiteral("in")));
+    QCOMPARE(podcasts->value().at(0).catalogId, QStringLiteral("show-1"));
+    QCOMPARE(fixture.lastQuery(kPodcastsPath), QStringLiteral("country=in"));
+
+    const QByteArray station = json(
+        "{'stations':[{'id':'server:r1','provider':'server','title':'Radio One','sourceUrl':'https://music.example.test/r1'}]}");
+    fixture.transport().script(kStationsPath, FakeHttpTransport::ok(station));
+    QCOMPARE(fixture.outcome(fixture.service.popularStations({}))->value().at(0).title, QStringLiteral("Radio One"));
+    QCOMPARE(fixture.lastQuery(kStationsPath), QStringLiteral("country=world"));
+    fixture.transport().script(kStationsPath, FakeHttpTransport::ok(station));
+    QVERIFY(fixture.outcome(fixture.service.stationsNamed(QStringLiteral(" one ")))->isOk());
+    QCOMPARE(fixture.lastQuery(kStationsPath), QStringLiteral("q=one"));
+
+    fixture.transport().script(QStringLiteral("/v1/music/catalog/moods/calm"), FakeHttpTransport::ok(json(
+        "{'title':'Calm','playlists':[{'resourceType':'playlist','catalogId':'list-1','title':'Slow evening'}]}")));
+    const auto mood = fixture.outcome(fixture.service.moodPlaylists(QStringLiteral("calm")));
+    QCOMPARE(mood->value().title, QStringLiteral("Calm"));
+    QCOMPARE(mood->value().items.at(0).title, QStringLiteral("Slow evening"));
+
+    // Something else than such a list is a failure, not an empty page.
+    fixture.transport().script(kStationsPath, FakeHttpTransport::ok("{}"));
+    QCOMPARE(fixture.outcome(fixture.service.popularStations(QStringLiteral("de")))->failure().kind,
+             FailureKind::InvalidResponse);
 }
 
 void CatalogServiceTest::discoveryIsKeptForTheNextLaunch()

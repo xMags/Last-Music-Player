@@ -24,10 +24,6 @@ struct OnlineResults {
     // Everything found so far. Later results come after earlier ones, which
     // keep their places.
     SearchAll found;
-    // Shown apart from the songs.
-    QList<Track> videos;
-    QList<CatalogItem> podcasts;
-    QList<Track> stations;
     Progress songs = Progress::Waiting;
     Progress artists = Progress::Waiting;
     Progress albums = Progress::Waiting;

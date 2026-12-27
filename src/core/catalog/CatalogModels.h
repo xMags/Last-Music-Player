@@ -151,6 +151,8 @@ struct CatalogItem {
     QString externalPlaylistId;
     // Set on playlist cards that hold a country's music: two lower-case letters.
     QString countryCode;
+    // Set on playlist cards that lead to playlists instead of songs: a mood.
+    bool opensPlaylists = false;
     // Songs on an album, when the catalogue says; 0 otherwise.
     int trackCount = 0;
     ReleaseKind releaseKind = ReleaseKind::None;

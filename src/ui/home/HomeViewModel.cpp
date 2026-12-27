@@ -397,7 +397,9 @@ void HomeViewModel::followWorldSource()
     if (worldHome()) {
         m_world->forgetServed();
     } else if (accountHome()) {
-        m_world->showServed(m_feed->served().lists);
+        const bool takesCountry = m_mode->capabilities().serverTakesCountry;
+        m_world->showServed(m_feed->served().lists,
+                            takesCountry ? WorldHome::CountryChoice::Here : WorldHome::CountryChoice::OnServer);
     } else {
         m_world->reset();
     }
@@ -920,7 +922,9 @@ void HomeViewModel::openDecade(int row)
 
 void HomeViewModel::openTile(const CollectionCardModel::Card& tile)
 {
-    if (accountHome()) {
+    // The addons' tiles and a server's moods are shelves; a server's others
+    // are its playlists.
+    if (accountHome() && !tile.key.startsWith(core::home::ServedMoodPrefix)) {
         m_navigator.push(catalog_routes::routeForPlaylist(tile.key, tile.title));
         return;
     }

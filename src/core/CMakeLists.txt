@@ -123,6 +123,7 @@ qt_add_library(lmp_core STATIC
     async/Result.h
     catalog/ArtistPageLoader.cpp
     catalog/ArtistPageLoader.h
+    catalog/BroadcastSource.h
     catalog/CatalogClient.cpp
     catalog/CatalogClient.h
     catalog/CatalogDetailParser.cpp

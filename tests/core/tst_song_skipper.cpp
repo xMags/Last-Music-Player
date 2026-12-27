@@ -46,6 +46,7 @@ private slots:
     void nothingIsAskedWhenSwitchedOff();
     void answersForAnotherSongAreDropped();
     void aVideoThatIsNearlyAllTalkIsLeftAlone();
+    void theAccountsServerIsAskedInItsPlace();
 
 private:
     void play(const Track& track);
@@ -59,6 +60,8 @@ private:
     QString m_addon;
     std::optional<AddonSongIdentity> m_found;
     bool m_isOn = true;
+    QStringList m_askedServer;
+    lmp::core::Result<QByteArray> m_serverAnswer = QByteArray();
 };
 
 void SongSkipperTest::init()
@@ -80,6 +83,11 @@ void SongSkipperTest::init()
         .client = m_addons->addonClient,
         .playedAs =
             [this](const Track& track) { return m_found ? m_found : lmp::core::addon::addonSongIdentity(track); },
+        .askServer =
+            [this](const QString& sourceUrl) {
+                m_askedServer.append(sourceUrl);
+                return QtFuture::makeReadyValueFuture(m_serverAnswer);
+            },
         .isOn = [this] { return m_isOn; }});
 }
 
@@ -215,6 +223,28 @@ void SongSkipperTest::aVideoThatIsNearlyAllTalkIsLeftAlone()
     settle();
     QVERIFY(m_skipper->timeline().isWhole());
     QCOMPARE(m_player->positionSeconds(), 0.0);
+}
+
+void SongSkipperTest::theAccountsServerIsAskedInItsPlace()
+{
+    QVERIFY(m_addons->validate(QStringLiteral("owner-a")));
+    QVERIFY(m_addons->modes.setMode(lmp::core::mode::SourceMode::Account));
+    m_addons->modes.setAccountServerFeatures(QStringList{QStringLiteral("skips")});
+    m_serverAnswer = QByteArray(R"({"skips":[{"startMs":0,"endMs":20000}]})");
+
+    const Track video = AddonsFixture::addonSong(m_addon, QStringLiteral("v1"));
+    play(video);
+    settle();
+    QCOMPARE(m_askedServer, QStringList{video.sourceUrl});
+    QCOMPARE(transport().requestCount(kSkips), 0);
+    QCOMPARE(m_skipper->timeline().skippedMs(), 20000);
+
+    // A server that cannot tell leaves the song whole.
+    m_serverAnswer = lmp::core::Failure::of(lmp::core::FailureKind::Server);
+    play(AddonsFixture::addonSong(m_addon, QStringLiteral("v2")));
+    settle();
+    QCOMPARE(m_askedServer.size(), 2);
+    QVERIFY(m_skipper->timeline().isWhole());
 }
 
 QTEST_GUILESS_MAIN(SongSkipperTest)

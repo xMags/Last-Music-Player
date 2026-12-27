@@ -51,6 +51,22 @@ inline constexpr QLatin1StringView Shares{"shares"};
 inline constexpr QLatin1StringView Connect{"connect"};
 // The library artist list and following artists.
 inline constexpr QLatin1StringView Artists{"artists"};
+
+// What follows is only for a server that lists it; the built-in service has
+// ways of its own.
+
+// Answers for the country picked in this app: "country" in any catalogue
+// call, two lowercase letters or "world".
+inline constexpr QLatin1StringView Countries{"countries"};
+// "apart=videos,podcasts,stations" in a search: these come in lists of their
+// own, beside the songs and playlists.
+inline constexpr QLatin1StringView SearchGroups{"search-groups"};
+// GET /v1/music/podcasts, for the Podcasts page.
+inline constexpr QLatin1StringView Podcasts{"podcasts"};
+// GET /v1/music/stations, for the Live radio page.
+inline constexpr QLatin1StringView Stations{"stations"};
+// GET /v1/music/skips: the parts of a video that are not the song.
+inline constexpr QLatin1StringView Skips{"skips"};
 } // namespace features
 
 // A standard OAuth 2 browser sign-in on the server's own origin.

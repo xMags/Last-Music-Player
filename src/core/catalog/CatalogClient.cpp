@@ -12,10 +12,14 @@
 
 #include <algorithm>
 #include <optional>
+#include <utility>
 
 namespace lmp::core::catalog {
 
 namespace {
+
+constexpr QLatin1StringView kWholeWorld{"world"};
+constexpr QLatin1StringView kSearchGroups{"&apart=videos,podcasts,stations"};
 
 [[nodiscard]] QFuture<Result<QByteArray>> refused(const QString& detail)
 {
@@ -49,6 +53,12 @@ namespace {
     return queryText(items);
 }
 
+// "country=us", or "country=world" for an empty one.
+[[nodiscard]] QString countryText(const QString& country)
+{
+    return QStringLiteral("country=") + (country.isEmpty() ? QString(kWholeWorld) : encoded(country));
+}
+
 } // namespace
 
 QString artistSectionView(ArtistSection section)
@@ -56,12 +66,32 @@ QString artistSectionView(ArtistSection section)
     return section == ArtistSection::Albums ? QStringLiteral("full-albums") : artistSectionId(section);
 }
 
-CatalogClient::CatalogClient(account::AccountClient& client)
+CatalogClient::CatalogClient(account::AccountClient& client, std::function<QString()> chosenCountry)
     : m_client(client)
+    , m_chosenCountry(std::move(chosenCountry))
 {
 }
 
+std::optional<QString> CatalogClient::country() const
+{
+    const std::optional<account::AccountServer>& server = m_client.server();
+    if (!m_chosenCountry || !server || !server->hasFeature(account::features::Countries)) {
+        return std::nullopt;
+    }
+    return m_chosenCountry();
+}
+
 QFuture<Result<QByteArray>> CatalogClient::get(const QString& bearer, const QString& pathAndQuery)
+{
+    const std::optional<QString> chosen = country();
+    if (!chosen) {
+        return send(bearer, pathAndQuery);
+    }
+    const QLatin1Char separator(pathAndQuery.contains(QLatin1Char('?')) ? '&' : '?');
+    return send(bearer, pathAndQuery + separator + countryText(*chosen));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::send(const QString& bearer, const QString& pathAndQuery)
 {
     account::AccountCall call;
     call.method = net::HttpMethod::Get;
@@ -328,7 +358,47 @@ QFuture<Result<QByteArray>> CatalogClient::searchAll(const QString& bearer, cons
     if (trimmed.isEmpty()) {
         return refused(QStringLiteral("Empty search."));
     }
-    return get(bearer, QStringLiteral("/v1/music/search/all?q=") + encoded(trimmed));
+    const std::optional<account::AccountServer>& server = m_client.server();
+    const bool isGrouped = server && server->hasFeature(account::features::SearchGroups);
+    return get(bearer, QStringLiteral("/v1/music/search/all?q=") + encoded(trimmed)
+                           + (isGrouped ? QString(kSearchGroups) : QString()));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::podcasts(const QString& bearer, const QString& country)
+{
+    return send(bearer, QStringLiteral("/v1/music/podcasts?") + countryText(country));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::stations(const QString& bearer, const QString& country)
+{
+    return send(bearer, QStringLiteral("/v1/music/stations?") + countryText(country));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::stationsNamed(const QString& bearer, const QString& name)
+{
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()) {
+        return refused(QStringLiteral("Empty search."));
+    }
+    return send(bearer, QStringLiteral("/v1/music/stations?q=") + encoded(trimmed));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::mood(const QString& bearer, const QString& id)
+{
+    const QString trimmed = id.trimmed();
+    if (trimmed.isEmpty()) {
+        return refused(QStringLiteral("Invalid list."));
+    }
+    return get(bearer, QStringLiteral("/v1/music/catalog/moods/") + encoded(trimmed));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::skips(const QString& bearer, const QString& sourceUrl)
+{
+    const QString link = sourceUrl.trimmed();
+    if (link.isEmpty()) {
+        return refused(QStringLiteral("This song has no link."));
+    }
+    return send(bearer, QStringLiteral("/v1/music/skips?sourceUrl=") + encoded(link));
 }
 
 } // namespace lmp::core::catalog

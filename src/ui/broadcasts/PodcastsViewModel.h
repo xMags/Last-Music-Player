@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/addon/AddonBroadcasts.h"
+#include "core/catalog/BroadcastSource.h"
 #include "core/model/Track.h"
 #include "ui/catalog/CatalogCardModel.h"
 
@@ -50,7 +50,8 @@ public:
     static constexpr qsizetype StartedLimit = 8;
 
     struct Parts {
-        core::addon::AddonBroadcasts& broadcasts;
+        // Who is asked now: the addons or the account's server.
+        std::function<core::catalog::BroadcastSource&()> broadcasts;
         core::db::DatabaseReader& reader;
         core::TrackActions& actions;
         core::PlayerController& player;
@@ -81,13 +82,15 @@ signals:
 private:
     void readStarted();
     void askForPopular();
-    void showPopular(const core::addon::AddonBroadcasts::Podcasts& answer);
+    void showPopular(const core::catalog::BroadcastSource::Podcasts& answer);
     [[nodiscard]] QVariantMap episodeCard(const core::Track& episode) const;
 
     Parts m_parts;
     CatalogCardModel m_popular;
     QList<core::Track> m_started;
     QString m_error;
+    // Where the last answer came from: the other source cannot open it.
+    const core::catalog::BroadcastSource* m_source = nullptr;
     // An answer to an older question is dropped.
     std::uint64_t m_request = 0;
     bool m_isAsking = false;

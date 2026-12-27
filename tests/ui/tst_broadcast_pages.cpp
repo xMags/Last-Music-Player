@@ -1,3 +1,4 @@
+#include <QPromise>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -61,8 +62,29 @@ private slots:
     void anOlderAnswerIsDropped();
     void playedStationsComeBack();
     void menusOfferOnlyWhatFits();
+    void anotherSourcesPodcastsLeaveAtOnce();
 
 private:
+    // The account's server: it never answers.
+    class SilentSource final : public lmp::core::catalog::BroadcastSource {
+    public:
+        QFuture<Podcasts> popularPodcasts(const QString&) override { return started(m_podcasts); }
+        QFuture<Stations> popularStations(const QString&) override { return started(m_stations); }
+        QFuture<Stations> stationsNamed(const QString&) override { return started(m_stations); }
+
+    private:
+        template <typename T>
+        [[nodiscard]] static QFuture<T> started(QPromise<T>& promise)
+        {
+            promise = QPromise<T>();
+            promise.start();
+            return promise.future();
+        }
+
+        QPromise<Podcasts> m_podcasts;
+        QPromise<Stations> m_stations;
+    };
+
     [[nodiscard]] FakeHttpTransport& transport() { return m_addons->transport(); }
     void open(Route::Kind kind) { m_navigator->push(Route(kind)); }
     // As a song that was listened to and stopped at `seconds`.
@@ -81,6 +103,8 @@ private:
     std::unique_ptr<lmp::ui::TrackMenuController> m_menu;
     std::unique_ptr<lmp::ui::Navigator> m_navigator;
     std::unique_ptr<lmp::core::addon::AddonBroadcasts> m_broadcasts;
+    SilentSource m_server;
+    bool m_usesServer = false;
     std::unique_ptr<PodcastsViewModel> m_podcasts;
     std::unique_ptr<StationsViewModel> m_stations;
     QString m_first;
@@ -111,10 +135,17 @@ void BroadcastPagesTest::init()
     m_broadcasts = std::make_unique<lmp::core::addon::AddonBroadcasts>(m_addons->addons, m_addons->addonClient);
 
     const auto india = [] { return QStringLiteral("in"); };
+    m_usesServer = false;
+    const auto source = [this]() -> lmp::core::catalog::BroadcastSource& {
+        if (m_usesServer) {
+            return m_server;
+        }
+        return *m_broadcasts;
+    };
     m_podcasts = std::make_unique<PodcastsViewModel>(PodcastsViewModel::Parts{
-        *m_broadcasts, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
+        source, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
     m_stations = std::make_unique<StationsViewModel>(StationsViewModel::Parts{
-        *m_broadcasts, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
+        source, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
 }
 
 void BroadcastPagesTest::cleanup()
@@ -167,6 +198,21 @@ void BroadcastPagesTest::popularPodcastsComeFromTheFirstAddonWithAny()
 
     m_podcasts->openPopular(0);
     QVERIFY(m_navigator->current().kind() != Route::Kind::Podcasts);
+}
+
+void BroadcastPagesTest::anotherSourcesPodcastsLeaveAtOnce()
+{
+    transport().script(kPodcasts, podcasts("p1", "Daily Talk"));
+    open(Route::Kind::Podcasts);
+    QTRY_COMPARE(m_podcasts->popular()->count(), 1);
+    // The same source again: what it held stays while it is asked.
+    m_podcasts->refresh();
+    QCOMPARE(m_podcasts->popular()->count(), 1);
+
+    m_usesServer = true;
+    m_podcasts->refresh();
+    QCOMPARE(m_podcasts->popular()->count(), 0);
+    QVERIFY(m_podcasts->loading());
 }
 
 void BroadcastPagesTest::startedEpisodesAreGoneOnWith()

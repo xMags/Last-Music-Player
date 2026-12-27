@@ -95,6 +95,11 @@ void ServedHomeTest::tilesOpenTheServersPlaylists()
     QCOMPARE(home.lists.countries.first().code, QStringLiteral("in"));
     QCOMPARE(home.lists.countries.first().playlistId, QStringLiteral("x-1-1"));
     QCOMPARE(idsOf(home.lists.genres), QStringList{QStringLiteral("x-2-1")});
+
+    // One with playlists behind it is told apart.
+    Shelf moods = shelfOf(QStringLiteral("x-3"), categories::Moods, ResourceType::Playlist);
+    moods.items.first().opensPlaylists = true;
+    QCOMPARE(idsOf(sortServedShelves({moods}).lists.moods), QStringList{QStringLiteral("served-mood:x-3-1")});
 }
 
 void ServedHomeTest::aCategoryIsTakenOnce()

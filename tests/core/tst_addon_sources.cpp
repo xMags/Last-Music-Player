@@ -263,7 +263,7 @@ void AddonSourcesTest::stationsJoinTheResults()
     transport().script(kSearch, found("From one"));
     transport().script(kStations, FakeHttpTransport::ok(R"({"stations":[{"id":"st-1","name":"Radio One"}]})"));
     search(QStringLiteral("one"));
-    QTRY_VERIFY(!m_results.isEmpty() && !m_results.last().stations.isEmpty()
+    QTRY_VERIFY(!m_results.isEmpty() && !m_results.last().found.stations.isEmpty()
                 && !m_results.last().found.songs.isEmpty());
 }
 

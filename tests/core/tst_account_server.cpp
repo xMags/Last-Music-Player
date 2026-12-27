@@ -166,14 +166,15 @@ void AccountServerTest::readsTheDescription()
 {
     const std::optional<AccountServer> server = parseAccountServer(
         R"({"name":" Home Media ","signIn":{"browser":true,"password":false},
-            "features":["search","lyrics","search","teleport"]})",
+            "features":["search","lyrics","search","teleport","search-groups"]})",
         kHome + QStringLiteral("/"));
     QVERIFY(server.has_value());
     QCOMPARE(server->origin, kHome);
     QCOMPARE(server->name, QStringLiteral("Home Media"));
     QVERIFY(server->browserSignIn);
     QVERIFY(!server->passwordSignIn);
-    QCOMPARE(server->features, (QStringList{QStringLiteral("search"), QStringLiteral("lyrics")}));
+    QCOMPARE(server->features,
+             (QStringList{QStringLiteral("search"), QStringLiteral("lyrics"), QStringLiteral("search-groups")}));
 
     const std::optional<AccountServer> bare =
         parseAccountServer(R"({"name":"Box","signIn":{"password":true}})", kHome);
@@ -269,6 +270,14 @@ void AccountServerTest::featuresGateTheAccountRows()
     const Capabilities withCatalog = accountCapabilities(QStringList{QStringLiteral("catalog")});
     QVERIFY(withCatalog.browseCatalogue && withCatalog.showCatalogueHome && withCatalog.searchOnline);
     QVERIFY(!withCatalog.chooseRegion);
+
+    // What only a chosen server can list: the built-in service never has it.
+    const Capabilities linked = accountCapabilities(QStringList{
+        QStringLiteral("podcasts"), QStringLiteral("stations"), QStringLiteral("skips"), QStringLiteral("countries")});
+    QVERIFY(linked.playPodcasts && linked.playStations && linked.skipTalking && linked.serverTakesCountry);
+    for (const Capabilities& without : {builtIn, core, withCatalog}) {
+        QVERIFY(!without.playPodcasts && !without.playStations && !without.skipTalking && !without.serverTakesCountry);
+    }
 }
 
 void AccountServerTest::clientFollowsTheChosenServer()

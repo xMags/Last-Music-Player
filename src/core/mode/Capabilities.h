@@ -70,6 +70,7 @@ struct Capabilities {
     Q_PROPERTY(bool searchOnline MEMBER searchOnline FINAL)
     Q_PROPERTY(bool browseCatalogue MEMBER browseCatalogue FINAL)
     Q_PROPERTY(bool chooseRegion MEMBER chooseRegion FINAL)
+    Q_PROPERTY(bool serverTakesCountry MEMBER serverTakesCountry FINAL)
     Q_PROPERTY(bool showCatalogueHome MEMBER showCatalogueHome FINAL)
     Q_PROPERTY(bool showOnlineMixes MEMBER showOnlineMixes FINAL)
     Q_PROPERTY(bool showLyrics MEMBER showLyrics FINAL)
@@ -112,6 +113,9 @@ public:
     bool browseCatalogue = false;
     // Pick the catalogue region.
     bool chooseRegion = false;
+    // The account's server answers for the country picked in this app, as
+    // the addons do (melometa::HomeCountry).
+    bool serverTakesCountry = false;
     // The catalogue section of Home.
     bool showCatalogueHome = false;
     // Mixes made by the provider or the account service on Home.

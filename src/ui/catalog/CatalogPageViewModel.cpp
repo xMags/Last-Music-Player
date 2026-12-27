@@ -10,6 +10,7 @@
 #include "core/catalog/ChartArt.h"
 #include "core/catalog/CollectionSourceKey.h"
 #include "core/catalog/ContentLanguages.h"
+#include "core/home/ServedHome.h"
 #include "core/library/SavedAlbums.h"
 #include "core/library/TrackActions.h"
 #include "core/melometa/DailyLists.h"
@@ -121,7 +122,7 @@ namespace {
         return catalog::ResourceType::Album;
     }
     if (key == QLatin1StringView("moods") || key == QLatin1StringView("biggestHits")
-        || key.startsWith(core::addon::AddonHomeRows::TilePrefix)) {
+        || key.startsWith(core::addon::AddonHomeRows::TilePrefix) || key.startsWith(core::home::ServedMoodPrefix)) {
         return catalog::ResourceType::Playlist;
     }
     return catalog::ResourceType::Song;
@@ -509,6 +510,10 @@ void CatalogPageViewModel::load(const Route& route, bool force)
         loadAddonMood(m_shelfKey);
         return;
     }
+    if (m_shelfKey.startsWith(core::home::ServedMoodPrefix)) {
+        loadServedMood(m_shelfKey.sliced(core::home::ServedMoodPrefix.size()));
+        return;
+    }
     if (m_dailyLists != nullptr && m_addonsInUse && m_addonsInUse()) {
         loadDailyList(route);
         return;
@@ -680,6 +685,20 @@ void CatalogPageViewModel::loadAddonMood(const QString& key)
             }
         }
         showDailyList(playlists, tr("PLAYLISTS"));
+    });
+}
+
+void CatalogPageViewModel::loadServedMood(const QString& id)
+{
+    m_catalog.moodPlaylists(id).then(this, [this, request = m_request](const core::Result<catalog::Shelf>& mood) {
+        if (request != m_request) {
+            return;
+        }
+        if (!mood) {
+            fail(tr("This list could not be loaded. Try again."));
+            return;
+        }
+        showDailyList(mood.value(), tr("PLAYLISTS"));
     });
 }
 

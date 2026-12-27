@@ -75,10 +75,10 @@ CatalogService::CatalogService(Dependencies dependencies, QObject* parent)
     : QObject(parent)
     , m_deps(std::move(dependencies))
 {
-    connect(&m_deps.session, &account::AccountSessionService::ownerChanged, this, &CatalogService::onScopeChanged);
+    connect(&m_deps.session, &account::AccountSessionService::ownerChanged, this, &CatalogService::followScope);
     connect(&m_deps.settings, &SettingsStore::changed, this, [this](const QString& key) {
         if (key.isEmpty() || key == settings::keys::CatalogStorefront) {
-            onScopeChanged();
+            followScope();
         }
     });
     const std::optional<account::AccountOperationContext> context = m_deps.session.captureOperation();
@@ -93,16 +93,18 @@ QString CatalogService::region() const
     return normalizeRegionCode(stored).value_or(QString(account::DefaultCatalogStorefront));
 }
 
-void CatalogService::onScopeChanged()
+void CatalogService::followScope()
 {
     const std::optional<account::AccountOperationContext> context = m_deps.session.captureOperation();
     const QString owner = context ? context->ownerId : QString();
     const QString currentRegion = region();
-    if (owner == m_scopeOwner && currentRegion == m_scopeRegion) {
+    const std::optional<QString> country = m_deps.client.country();
+    if (owner == m_scopeOwner && currentRegion == m_scopeRegion && country == m_scopeCountry) {
         return;
     }
     m_scopeOwner = owner;
     m_scopeRegion = currentRegion;
+    m_scopeCountry = country;
     clear();
 }
 
@@ -246,20 +248,27 @@ QFuture<Result<QList<Region>>> CatalogService::regions(bool force)
         [](const QByteArray& payload) -> Result<QList<Region>> { return parseRegions(payload); }, force, CatalogFresh);
 }
 
+QString CatalogService::storedRegion() const
+{
+    const std::optional<QString> country = m_deps.client.country();
+    return country ? region() + QLatin1Char('-') + *country : region();
+}
+
 QFuture<Result<Discovery>> CatalogService::discovery(bool force)
 {
     const QString code = region();
+    const QString stored = storedRegion();
     const std::optional<account::AccountOperationContext> context = m_deps.session.captureOperation();
     const QString owner = context ? context->ownerId : QString();
     const auto found = m_entries.constFind(QStringLiteral("storefronts"));
     const QList<Region> known = found != m_entries.cend() ? std::any_cast<QList<Region>>(found->value) : QList<Region>();
     return cached<Discovery>(
         discoveryKey(code), [this, code](const QString& bearer) { return m_deps.client.discovery(bearer, code); },
-        [this, code, known, owner](const QByteArray& payload) -> Result<Discovery> {
+        [this, code, stored, known, owner](const QByteArray& payload) -> Result<Discovery> {
             Result<Discovery> parsed = parseDiscovery(payload, code, known, m_deps.tags);
             if (parsed && hasContent(parsed.value()) && !owner.isEmpty()) {
                 // Kept for the next launch; losing it only costs a cold start.
-                (void)m_deps.accounts.saveCatalogDiscoveryPayload(owner, code, QString::fromUtf8(payload));
+                (void)m_deps.accounts.saveCatalogDiscoveryPayload(owner, stored, QString::fromUtf8(payload));
             }
             return parsed;
         },
@@ -273,7 +282,7 @@ std::optional<Discovery> CatalogService::storedDiscovery() const
         return std::nullopt;
     }
     const QString code = region();
-    const QString payload = m_deps.accounts.loadCatalogDiscoveryPayload(context->ownerId, code);
+    const QString payload = m_deps.accounts.loadCatalogDiscoveryPayload(context->ownerId, storedRegion());
     if (payload.isEmpty()) {
         return std::nullopt;
     }
@@ -514,6 +523,42 @@ QFuture<Result<SearchAll>> CatalogService::searchAll(const QString& query)
             }
             return parseSearchAll(payload, m_deps.tags);
         });
+}
+
+QFuture<BroadcastSource::Podcasts> CatalogService::popularPodcasts(const QString& country)
+{
+    return cached<QList<CatalogItem>>(
+        QStringLiteral("podcasts:") + country,
+        [this, country](const QString& bearer) { return m_deps.client.podcasts(bearer, country); },
+        [this](const QByteArray& payload) { return parsePodcasts(payload, m_deps.tags); }, false, CatalogFresh);
+}
+
+QFuture<BroadcastSource::Stations> CatalogService::popularStations(const QString& country)
+{
+    return cached<QList<Track>>(
+        QStringLiteral("stations:") + country,
+        [this, country](const QString& bearer) { return m_deps.client.stations(bearer, country); }, &parseStations,
+        false, CatalogFresh);
+}
+
+QFuture<BroadcastSource::Stations> CatalogService::stationsNamed(const QString& name)
+{
+    return uncached<QList<Track>>(
+        [this, name](const QString& bearer) { return m_deps.client.stationsNamed(bearer, name); }, &parseStations);
+}
+
+QFuture<Result<Shelf>> CatalogService::moodPlaylists(const QString& id)
+{
+    return cached<Shelf>(
+        QStringLiteral("mood:") + id, [this, id](const QString& bearer) { return m_deps.client.mood(bearer, id); },
+        [this](const QByteArray& payload) { return parseMoodPlaylists(payload, m_deps.tags); }, false, CatalogFresh);
+}
+
+QFuture<Result<QByteArray>> CatalogService::skips(const QString& sourceUrl)
+{
+    return uncached<QByteArray>(
+        [this, sourceUrl](const QString& bearer) { return m_deps.client.skips(bearer, sourceUrl); },
+        [](const QByteArray& payload) -> Result<QByteArray> { return payload; });
 }
 
 QFuture<Result<share::SharedItem>> CatalogService::sharedItem(const QString& code)

@@ -168,7 +168,29 @@ private slots:
     void anAddonsRowOpensInFull();
     void aSongsAlbumOpensInMelometaAndCanBeTriedAgain();
     void aLoadingPageKnowsWhatItWillList();
+    void aServersMoodListsItsPlaylists();
 };
+
+void CatalogPageViewModelTest::aServersMoodListsItsPlaylists()
+{
+    PageFixture fixture;
+    (void)fixture.modes.modes.start();
+    QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+    settle();
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForServedMood(QStringLiteral("m-1"), QStringLiteral("Calm")));
+    QVERIFY(fixture.page.loading());
+    QCOMPARE(fixture.page.expected(), QStringLiteral("playlist"));
+
+    QVERIFY(fixture.modes.session.transport.answer(
+        QStringLiteral("/v1/music/catalog/moods/m-1"),
+        FakeHttpTransport::ok(R"({"title":"Calm","playlists":[)"
+                              R"({"resourceType":"playlist","catalogId":"list-1","title":"Slow evening"}]})")));
+    QTRY_VERIFY(!fixture.page.loading());
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("PLAYLISTS"));
+    QVERIFY(fixture.page.showsCards());
+    QCOMPARE(fixture.page.cards()->count(), 1);
+}
 
 void CatalogPageViewModelTest::aLoadingPageKnowsWhatItWillList()
 {

@@ -91,7 +91,7 @@ void AddonSearch::askForStations()
     askInOrder<QList<Track>>(this, m_deps.addons.connections(AddonAbility::Stations), ask, isUseful)
         .then(this, [this, search = m_search](const Result<QList<Track>>& stations) {
             if (search == m_search && stations && !stations.value().isEmpty()) {
-                m_results.stations = stations.value();
+                m_results.found.stations = stations.value();
                 report();
             }
         });
@@ -114,11 +114,10 @@ void AddonSearch::takeFindings(const Result<AddonFindings>& answer)
     }
     m_deps.fallback.cancel();
     m_shown = Source::Addon;
-    m_results.found = answer.value().found;
-    m_results.videos = answer.value().videos;
-    m_results.podcasts = answer.value().podcasts;
-    m_results.songs = m_results.artists = m_results.albums = Progress::Done;
-    report();
+    OnlineResults results;
+    results.found = answer.value().found;
+    results.songs = results.artists = results.albums = Progress::Done;
+    takeResults(std::move(results));
 }
 
 void AddonSearch::startFallback()
@@ -142,9 +141,14 @@ void AddonSearch::takeFallback(const OnlineResults& results)
     if (hasSomething(results)) {
         m_shown = Source::Fallback;
     }
-    const QList<Track> stations = m_results.stations;
-    m_results = results;
-    m_results.stations = stations;
+    takeResults(results);
+}
+
+void AddonSearch::takeResults(OnlineResults results)
+{
+    // Stations are asked for by themselves, and may be here already.
+    results.found.stations = std::exchange(m_results.found.stations, {});
+    m_results = std::move(results);
     report();
 }
 

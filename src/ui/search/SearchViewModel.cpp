@@ -303,7 +303,7 @@ void SearchViewModel::applyAddons(const AddonAnswer& answer)
                              .subtitle = songCount(playlist.trackCount)});
     }
     noteShown(answer.query);
-    showExtras(results);
+    showExtras(shown);
     showFound(shown, ownPlaylists);
 
     m_songsPending = results.songs == Progress::Waiting;
@@ -331,10 +331,8 @@ void SearchViewModel::showAddonState(const core::catalog::OnlineResults& results
 {
     using core::catalog::Progress;
 
-    const bool found = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0
-        || m_videos.count() > 0 || m_podcasts.count() > 0 || m_stations.count() > 0;
     const QList<Progress> parts{results.songs, results.artists, results.albums};
-    if (found) {
+    if (hasResults()) {
         setState(QStringLiteral("results"));
     } else if (parts.contains(Progress::Waiting)) {
         setState(QStringLiteral("searching"));
@@ -346,12 +344,18 @@ void SearchViewModel::showAddonState(const core::catalog::OnlineResults& results
     }
 }
 
-void SearchViewModel::showExtras(const core::catalog::OnlineResults& results)
+bool SearchViewModel::hasResults() const
 {
-    m_videos.setTracks(m_actions.withLikes(results.videos.mid(0, ExtrasShown)));
-    m_stations.setTracks(m_actions.withLikes(results.stations.mid(0, ExtrasShown)));
-    m_podcasts.setCards(cardsOf(results.podcasts, Shape::Square));
-    m_onlinePodcasts = results.podcasts;
+    return !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0
+        || m_videos.count() > 0 || m_podcasts.count() > 0 || m_stations.count() > 0;
+}
+
+void SearchViewModel::showExtras(const core::catalog::SearchAll& found)
+{
+    m_videos.setTracks(m_actions.withLikes(found.videos.mid(0, ExtrasShown)));
+    m_stations.setTracks(m_actions.withLikes(found.stations.mid(0, ExtrasShown)));
+    m_podcasts.setCards(cardsOf(found.podcasts, Shape::Square));
+    m_onlinePodcasts = found.podcasts;
 }
 
 void SearchViewModel::retryAlbums()
@@ -517,13 +521,12 @@ void SearchViewModel::applyOnline(quint64 generation, const QString& query, cons
     m_answeredGeneration = generation;
     clearPending();
     noteShown(query);
-    showExtras({});
+    showExtras(found);
     showFound(found);
     clearTop();
     showTop(found);
     emit resultsChanged();
-    const bool any = !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0;
-    setState(any ? QStringLiteral("results") : QStringLiteral("empty"));
+    setState(hasResults() ? QStringLiteral("results") : QStringLiteral("empty"));
 }
 
 void SearchViewModel::noteShown(const QString& query)

@@ -184,7 +184,8 @@ CompositionRoot::CompositionRoot()
               .addonsOffered = addonsOffered()})
     , m_accountServerChoice(
           {.client = m_accountClient, .session = m_session, .mode = m_mode, .settings = m_settings})
-    , m_catalogClient(m_accountClient)
+    // Asked only once a server is chosen, long after the country is made.
+    , m_catalogClient(m_accountClient, [this]() { return m_homeCountry.wanted(); })
     , m_remote({.mode = m_mode,
                 .session = m_session,
                 .account = m_accountClient,
@@ -333,6 +334,7 @@ CompositionRoot::CompositionRoot()
                      .addons = m_addonList,
                      .client = m_addonClient,
                      .playedAs = [this](const core::Track& track) { return m_addonResolver.playedAs(track); },
+                     .askServer = [this](const QString& sourceUrl) { return m_catalog.skips(sourceUrl); },
                      .isOn = [this]() { return m_settings.boolean(core::settings::keys::SkipTalking, true); }})
     , m_loudnessFinder({.sources = m_resolver,
                         .downloader = m_streamDownloader,
@@ -755,14 +757,14 @@ CompositionRoot::CompositionRoot()
                     .navigator = m_navigator,
                     .fetchCountry = [this](const QString& code) { return m_listsDownload.fetchCountry(code); },
                     .servedLists = [this]() { return m_home.servedLists(); }})
-    , m_podcasts({.broadcasts = m_addonBroadcasts,
+    , m_podcasts({.broadcasts = [this]() -> core::catalog::BroadcastSource& { return broadcastSource(); },
                   .reader = m_reader,
                   .actions = m_trackActions,
                   .player = m_player,
                   .trackMenu = m_trackMenu,
                   .navigator = m_navigator,
                   .country = [this]() { return m_homeCountry.wanted(); }})
-    , m_stations({.broadcasts = m_addonBroadcasts,
+    , m_stations({.broadcasts = [this]() -> core::catalog::BroadcastSource& { return broadcastSource(); },
                   .reader = m_reader,
                   .actions = m_trackActions,
                   .player = m_player,
@@ -1251,6 +1253,12 @@ CompositionRoot::CompositionRoot()
     };
     followPlaybackAddons();
     QObject::connect(&m_addonList, &core::addon::AddonList::changed, &m_addonList, followPlaybackAddons);
+    // Before the pages ask again, which this would cancel.
+    QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_catalog,
+                     &core::catalog::CatalogService::followScope);
+    // A server may be updated and take a country from now on.
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_catalog,
+                     &core::catalog::CatalogService::followScope);
     QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_podcasts,
                      &ui::PodcastsViewModel::refresh);
     QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_stations,
@@ -1316,6 +1324,14 @@ CompositionRoot::CompositionRoot()
 bool CompositionRoot::usesAddons() const
 {
     return m_mode.mode() == core::mode::SourceMode::Addons;
+}
+
+core::catalog::BroadcastSource& CompositionRoot::broadcastSource()
+{
+    if (usesAddons()) {
+        return m_addonBroadcasts;
+    }
+    return m_catalog;
 }
 
 void CompositionRoot::followShownViews()

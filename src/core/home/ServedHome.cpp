@@ -40,7 +40,7 @@ using melometa::DailyLists;
     }
     for (const CatalogItem& item : shelf.items) {
         Shelf tile;
-        tile.id = item.catalogId;
+        tile.id = item.opensPlaylists ? ServedMoodPrefix + item.catalogId : item.catalogId;
         tile.title = item.title;
         tile.type = item.type;
         tiles->append(std::move(tile));

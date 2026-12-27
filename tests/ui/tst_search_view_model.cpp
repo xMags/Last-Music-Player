@@ -8,9 +8,13 @@
 #include <memory>
 #include <utility>
 
+#include "../core/CatalogFixtures.h"
+#include "../core/FakePlaybackClock.h"
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
 #include "../core/SongListFixture.h"
+#include "core/catalog/CatalogClient.h"
+#include "core/catalog/CatalogService.h"
 #include "core/catalog/OnlineSearch.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
@@ -161,6 +165,7 @@ private slots:
     void whatIsStillAskedForKeepsItsPlace();
     void theTopResultStaysOnceShown();
     void ownPlaylistsComeWithTheFoundOnes();
+    void aServersVideosAndPodcastsStandApart();
 
 private:
     // A view model that searches the addons through m_online.
@@ -467,6 +472,40 @@ std::unique_ptr<SearchViewModel> SearchViewModelTest::makeAddonSearch()
     return std::make_unique<SearchViewModel>(SearchViewModel::Parts{
         *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
         {}, nullptr, {}, {}, {}, &m_online, [] { return true; }});
+}
+
+void SearchViewModelTest::aServersVideosAndPodcastsStandApart()
+{
+    using lmp::test::FakeHttpTransport;
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    FakePlaybackClock clock;
+    lmp::core::catalog::CatalogClient client(m_modes->session.client);
+    lmp::core::catalog::CatalogService service({client, m_modes->session.service, m_modes->accounts,
+                                                m_modes->session.settings, clock, lmp::test::testTags()});
+    SearchViewModel search(SearchViewModel::Parts{
+        *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
+        {}, &service, [] { return true; }});
+    m_modes->session.transport.script(
+        QStringLiteral("/v1/music/search/all"),
+        FakeHttpTransport::ok(
+            R"({"songs":[],"videos":[{"id":"server:v1","provider":"server","title":"Live",)"
+            R"("sourceUrl":"https://music.example.test/v1"}],)"
+            R"("podcasts":[{"provider":"server","resourceType":"playlist","catalogId":"show-1","title":"Daily Talk"}]})"));
+    search.setQuery(QStringLiteral("live"));
+    search.searchNow();
+
+    // They are results by themselves.
+    QTRY_COMPARE(search.state(), QStringLiteral("results"));
+    QCOMPARE(search.songs()->count(), 0);
+    QCOMPARE(search.videos()->count(), 1);
+    QCOMPARE(search.podcasts()->count(), 1);
+
+    // The next search has none of them.
+    m_modes->session.transport.script(QStringLiteral("/v1/music/search/all"), FakeHttpTransport::ok(R"({"songs":[]})"));
+    search.setQuery(QStringLiteral("nothing"));
+    search.searchNow();
+    QTRY_COMPARE(search.state(), QStringLiteral("empty"));
+    QCOMPARE(search.videos()->count(), 0);
 }
 
 void SearchViewModelTest::theLastResultsStayUntilSomethingIsFound()

@@ -243,8 +243,9 @@ private:
     void endPatience();
     void applyAddons(const AddonAnswer& answer);
     void showAddonState(const core::catalog::OnlineResults& results);
-    // What only addons find, apart from the songs; none for another search.
-    void showExtras(const core::catalog::OnlineResults& results);
+    [[nodiscard]] bool hasResults() const;
+    // The videos, podcasts and stations, which few sources find.
+    void showExtras(const core::catalog::SearchAll& found);
     // Local hits first, then the provider's songs they do not already hold.
     void joinRemote(quint64 generation, const QString& query, const SearchHits& local);
     void run();

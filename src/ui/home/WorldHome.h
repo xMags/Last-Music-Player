@@ -63,6 +63,9 @@ public:
     // Everything in `parts` outlives this object.
     explicit WorldHome(const Parts& parts, QObject* parent = nullptr);
 
+    // Where the country of a server's lists is picked.
+    enum class CountryChoice { Here, OnServer };
+
     // Reads the lists when they are new, finds out which country's to show,
     // and looks for songs like those of the listener's favourite artists;
     // changed() follows.
@@ -70,7 +73,7 @@ public:
     // Reads the lists again, if they are shown.
     void refresh();
     // The lists of the account's server, in place of the addons'.
-    void showServed(const core::melometa::DailyLists& lists);
+    void showServed(const core::melometa::DailyLists& lists, CountryChoice choice);
     // Forgets them, if they are shown: Home is the addons' again.
     void forgetServed();
     // Forgets everything (another music source).

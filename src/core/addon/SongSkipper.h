@@ -1,8 +1,13 @@
 #pragma once
 
+#include "core/addon/AddonAnswers.h"
 #include "core/addon/AddonSongIdentity.h"
 #include "core/addon/SongTimeline.h"
+#include "core/async/Result.h"
 
+#include <QByteArray>
+#include <QFuture>
+#include <QList>
 #include <QObject>
 
 #include <cstdint>
@@ -24,7 +29,8 @@ class AddonList;
 
 // Passes over the parts of a video that are not the song, such as talking
 // before it. The addon that plays the song is asked for them each time one
-// starts. Seeking into the middle of such a part plays it.
+// starts, by the account's server where that is the music source. Seeking
+// into the middle of such a part plays it.
 //
 // GUI thread only.
 class SongSkipper final : public QObject {
@@ -38,6 +44,9 @@ public:
         AddonClient& client;
         // The addon's song that plays as this one (AddonTrackSourceResolver).
         std::function<std::optional<AddonSongIdentity>(const Track&)> playedAs;
+        // The account server's answer about a song, by its address; read as
+        // an addon's.
+        std::function<QFuture<Result<QByteArray>>(const QString&)> askServer;
         // The user's switch.
         std::function<bool()> isOn;
     };
@@ -56,6 +65,9 @@ private:
 
     void startSong();
     void askOnce();
+    // Asks its addon, or the account's server.
+    [[nodiscard]] QFuture<Result<QList<AddonSkip>>> skipsOf(const Track& track, const AddonSongIdentity& song);
+    void takeSkips(const Result<QList<AddonSkip>>& skips);
     void setTimeline(const SongTimeline& timeline);
     void skip(Arrival arrival);
     [[nodiscard]] qint64 positionMs() const;

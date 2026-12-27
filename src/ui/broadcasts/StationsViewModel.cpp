@@ -139,17 +139,21 @@ void StationsViewModel::askForStations()
     ++m_request;
     m_isAsking = true;
     m_error.clear();
+    core::catalog::BroadcastSource& source = m_parts.broadcasts();
+    if (std::exchange(m_source, &source) != &source) {
+        m_found.setTracks({});
+    }
     emit changed();
-    QFuture<core::addon::AddonBroadcasts::Stations> answer =
-        m_name.isEmpty() ? m_parts.broadcasts.popularStations(country()) : m_parts.broadcasts.stationsNamed(m_name);
-    answer.then(this, [this, request = m_request](const core::addon::AddonBroadcasts::Stations& stations) {
+    QFuture<core::catalog::BroadcastSource::Stations> answer =
+        m_name.isEmpty() ? source.popularStations(country()) : source.stationsNamed(m_name);
+    answer.then(this, [this, request = m_request](const core::catalog::BroadcastSource::Stations& stations) {
         if (request == m_request) {
             showFound(stations);
         }
     });
 }
 
-void StationsViewModel::showFound(const core::addon::AddonBroadcasts::Stations& answer)
+void StationsViewModel::showFound(const core::catalog::BroadcastSource::Stations& answer)
 {
     m_isAsking = false;
     if (answer && !answer.value().isEmpty()) {

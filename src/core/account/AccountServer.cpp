@@ -22,9 +22,10 @@ constexpr qsizetype kMaxNameCharacters = 80;
 constexpr qsizetype kMaxFeatureEntries = 64;
 constexpr qsizetype kMaxOwnerIdCharacters = 256;
 
-constexpr std::array<QLatin1StringView, 8> kKnownFeatures{
-    features::Catalog, features::Search,  features::Lyrics, features::Related,
-    features::Import,  features::Shares, features::Connect, features::Artists,
+constexpr std::array kKnownFeatures{
+    features::Catalog, features::Search,    features::Lyrics,       features::Related,  features::Import,
+    features::Shares,  features::Connect,   features::Artists,      features::Countries, features::SearchGroups,
+    features::Podcasts, features::Stations, features::Skips,
 };
 
 [[nodiscard]] bool hasControlCharacter(const QString& text)

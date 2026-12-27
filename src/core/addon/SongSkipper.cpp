@@ -62,22 +62,37 @@ void SongSkipper::askOnce()
         return;
     }
     m_isAsked = true;
+    skipsOf(*track, *song).then(this, [this, request = m_request](const Result<QList<AddonSkip>>& skips) {
+        if (request == m_request) {
+            takeSkips(skips);
+        }
+    });
+}
+
+QFuture<Result<QList<AddonSkip>>> SongSkipper::skipsOf(const Track& track, const AddonSongIdentity& song)
+{
+    using Skips = Result<QList<AddonSkip>>;
+    if (m_deps.mode.mode() == mode::SourceMode::Account) {
+        return m_deps.askServer(track.sourceUrl).then([](const Result<QByteArray>& answer) -> Skips {
+            return answer ? Skips(parseSkips(answer.value()).value_or(QList<AddonSkip>())) : Skips(answer.failure());
+        });
+    }
     const QList<AddonConnection> addons = m_deps.addons.connections(AddonAbility::Skips);
-    const auto addon = std::ranges::find(addons, song->addonId, &AddonConnection::addonId);
-    if (addon == addons.cend()) {
+    const auto addon = std::ranges::find(addons, song.addonId, &AddonConnection::addonId);
+    return addon != addons.cend() ? m_deps.client.skips(*addon, song.songId)
+                                  : QtFuture::makeReadyValueFuture(Skips(QList<AddonSkip>()));
+}
+
+void SongSkipper::takeSkips(const Result<QList<AddonSkip>>& skips)
+{
+    if (!skips) {
         return;
     }
-    m_deps.client.skips(*addon, song->songId)
-        .then(this, [this, request = m_request](const Result<QList<AddonSkip>>& skips) {
-            if (request != m_request || !skips) {
-                return;
-            }
-            const SongTimeline timeline(skips.value());
-            if (leavesASong(timeline)) {
-                setTimeline(timeline);
-                skip(Arrival::ByNews);
-            }
-        });
+    const SongTimeline timeline(skips.value());
+    if (leavesASong(timeline)) {
+        setTimeline(timeline);
+        skip(Arrival::ByNews);
+    }
 }
 
 void SongSkipper::setTimeline(const SongTimeline& timeline)

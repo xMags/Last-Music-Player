@@ -1143,7 +1143,8 @@ void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
         servedShelf("personal-similar", "for-you", "song", {songItem("similar")}),
         servedShelf("x-radio", "stations", "song", {songItem("radio")}),
         servedShelf("x-decades", "decades", "playlist", {cardItem("playlist", "d80")}),
-        servedShelf("x-moods", "moods", "playlist", {cardItem("playlist", "chill"), cardItem("playlist", "party")}),
+        servedShelf("x-moods", "moods", "playlist", {cardItem("playlist", "chill"), cardItem("playlist", "party"),
+                                                    cardItem("playlist", "calm", R"(,"opens":"playlists")")}),
         servedShelf("x-lands", "countries", "playlist", {cardItem("playlist", "land-in", R"(,"countryCode":"IN")")}),
         servedShelf("x-top", "top-songs", "song", songs),
         servedShelf("x-new", "new-releases", "album", {cardItem("album", "fresh")}),
@@ -1164,13 +1165,18 @@ void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
     };
     QTRY_COMPARE(titlesAndKinds(home), expected);
     QCOMPARE(home.worldSongs()->count(), lmp::ui::WorldHome::TopSongLimit);
-    QCOMPARE(home.worldMoods()->count(), 2);
+    QCOMPARE(home.worldMoods()->count(), 3);
     QVERIFY(!home.worldCountries()->hasArtists());
+    // This one picks the country itself.
+    QVERIFY(!home.worldCountry()->offered());
 
     // Tiles open the server's playlists.
     home.openMood(1);
     QCOMPARE(m_navigator->current().kind(), Route::Kind::CatalogDetail);
     QCOMPARE(m_navigator->current().param(QStringLiteral("id")), QStringLiteral("party"));
+    home.openMood(2);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Shelf);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("served-mood:calm"));
     home.openCountry(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("id")), QStringLiteral("land-in"));
 
@@ -1195,6 +1201,10 @@ void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
     QVERIFY(!world.loading());
     world.openCountry(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("id")), QStringLiteral("land-in"));
+
+    // A server that takes a country leaves the choice to the app's Settings.
+    m_modes->modes.setAccountServerFeatures(QStringList{QStringLiteral("catalog"), QStringLiteral("countries")});
+    QTRY_VERIFY(home.worldCountry()->offered());
 
     // The addons' Home has nothing of it.
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));

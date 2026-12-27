@@ -52,16 +52,20 @@ void PodcastsViewModel::askForPopular()
     ++m_request;
     m_isAsking = true;
     m_error.clear();
+    core::catalog::BroadcastSource& source = m_parts.broadcasts();
+    if (std::exchange(m_source, &source) != &source) {
+        m_popular.setItems({});
+    }
     emit changed();
-    m_parts.broadcasts.popularPodcasts(m_parts.country())
-        .then(this, [this, request = m_request](const core::addon::AddonBroadcasts::Podcasts& answer) {
+    source.popularPodcasts(m_parts.country())
+        .then(this, [this, request = m_request](const core::catalog::BroadcastSource::Podcasts& answer) {
             if (request == m_request) {
                 showPopular(answer);
             }
         });
 }
 
-void PodcastsViewModel::showPopular(const core::addon::AddonBroadcasts::Podcasts& answer)
+void PodcastsViewModel::showPopular(const core::catalog::BroadcastSource::Podcasts& answer)
 {
     m_isAsking = false;
     if (answer && !answer.value().isEmpty()) {

@@ -1,5 +1,7 @@
 #include "ui/catalog/CatalogRoutes.h"
 
+#include "core/home/ServedHome.h"
+
 #include <QMap>
 
 namespace lmp::ui::catalog_routes {
@@ -44,7 +46,8 @@ std::optional<Route> routeForItem(const catalog::CatalogItem& item)
             return Route(Route::Kind::ExternalPlaylist,
                          {{QStringLiteral("id"), item.externalPlaylistId}, {QStringLiteral("title"), item.title}});
         }
-        return routeForPlaylist(item.catalogId, item.title);
+        return item.opensPlaylists ? routeForServedMood(item.catalogId, item.title)
+                                   : routeForPlaylist(item.catalogId, item.title);
     case catalog::ResourceType::Artist:
         if (item.artistTarget) {
             QMap<QString, QString> params = identityParams(item.artistTarget->identity);
@@ -140,6 +143,11 @@ Route routeForCountryShelf(const QString& key, const QString& country, const She
 Route routeForCountry(const QString& country)
 {
     return Route(Route::Kind::Country, {{QStringLiteral("code"), country}});
+}
+
+Route routeForServedMood(const QString& id, const QString& title)
+{
+    return routeForShelf(core::home::ServedMoodPrefix + id, {.title = title, .type = catalog::ResourceType::Playlist});
 }
 
 } // namespace lmp::ui::catalog_routes

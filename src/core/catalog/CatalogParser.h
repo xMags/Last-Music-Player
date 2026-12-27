@@ -121,11 +121,22 @@ struct SearchAll {
     QList<CatalogItem> artists;
     QList<CatalogItem> albums;
     QList<CatalogItem> playlists;
+    // Apart from the songs and playlists; only where the source tells them
+    // apart. Videos are those of songs.
+    QList<Track> videos;
+    QList<CatalogItem> podcasts;
+    QList<Track> stations;
 };
 
 // Items the app cannot open are dropped; a top result that is not one of
 // them, or a song not among the songs, becomes none. Artist cards say
 // "Artist"; a single or EP says so.
 [[nodiscard]] SearchAll parseSearchAll(const QByteArray& payload, const SourceTags& tags);
+
+// {"podcasts": [...]}, {"stations": [...]} and {"title", "playlists": [...]},
+// from a chosen account server. Each fails without its list.
+[[nodiscard]] Result<QList<CatalogItem>> parsePodcasts(const QByteArray& payload, const SourceTags& tags);
+[[nodiscard]] Result<QList<Track>> parseStations(const QByteArray& payload);
+[[nodiscard]] Result<Shelf> parseMoodPlaylists(const QByteArray& payload, const SourceTags& tags);
 
 } // namespace lmp::core::catalog

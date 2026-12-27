@@ -4,10 +4,14 @@
 #include "core/melometa/DailyLists.h"
 
 #include <QHash>
+#include <QLatin1StringView>
 #include <QList>
 #include <QString>
 
 namespace lmp::core::home {
+
+// Before the server's id of a tile that leads to playlists, not songs.
+inline constexpr QLatin1StringView ServedMoodPrefix{"served-mood:"};
 
 // The rows of an account server's Home, sorted by what the server says they
 // are about (HomeCategories.h). A server may pass on what addons linked there
@@ -18,7 +22,7 @@ struct ServedHome {
     // Chosen for this listener.
     QList<catalog::Shelf> forYou;
     // What fills the app's own sections, under the app's names. Each tile's id
-    // is the playlist it opens.
+    // is the playlist it opens, or a mood after ServedMoodPrefix.
     melometa::DailyLists lists = melometa::DailyLists::named();
     // The server's ids of those lists that have a page with all of them, by
     // the app's (DailyLists::TopSongs and so on).

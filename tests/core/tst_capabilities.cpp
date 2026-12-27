@@ -34,6 +34,7 @@ const std::array kRows{
     Row{"offerPlaybackSource", &Capabilities::offerPlaybackSource, {false, false, false}},
     Row{"browseCatalogue", &Capabilities::browseCatalogue, {false, false, true}},
     Row{"chooseRegion", &Capabilities::chooseRegion, {false, false, true}},
+    Row{"serverTakesCountry", &Capabilities::serverTakesCountry, {false, false, false}},
     Row{"showCatalogueHome", &Capabilities::showCatalogueHome, {false, false, true}},
     Row{"showOnlineMixes", &Capabilities::showOnlineMixes, {false, true, true}},
     Row{"showLyrics", &Capabilities::showLyrics, {false, true, true}},

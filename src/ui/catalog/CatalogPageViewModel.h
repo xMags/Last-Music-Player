@@ -220,6 +220,8 @@ private:
     void showAddonRow(const std::optional<core::addon::AddonHomeRow>& row);
     // The playlists behind one of a playback addon's mood or genre tiles.
     void loadAddonMood(const QString& key);
+    // The same of the account's server.
+    void loadServedMood(const QString& id);
     // Opens `item`'s own page.
     void openRelease(const core::catalog::CatalogItem& item);
     void showItems(QList<core::catalog::CatalogItem> items);

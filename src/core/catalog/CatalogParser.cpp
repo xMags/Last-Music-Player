@@ -310,6 +310,7 @@ std::optional<CatalogItem> parseCatalogItem(const QJsonValue& value, const Sourc
     item.recordLabel = values::text(raw, "recordLabel");
     if (type == ResourceType::Playlist) {
         item.countryCode = normalizeRegionCode(values::text(raw, "countryCode")).value_or(QString());
+        item.opensPlaylists = values::text(raw, "opens") == QLatin1StringView("playlists");
     }
     if (type == ResourceType::Album) {
         item.trackCount = values::nonNegativeInteger(raw.value(QLatin1StringView("trackCount")));
@@ -664,6 +665,16 @@ template <typename Read>
     return items;
 }
 
+[[nodiscard]] QList<CatalogItem> searchPlaylists(const QJsonValue& list, const SourceTags& tags)
+{
+    return collectItems(list, [&tags](const QJsonValue& entry) { return searchPlaylist(entry, tags); });
+}
+
+[[nodiscard]] Failure listNotFound()
+{
+    return Failure::of(FailureKind::InvalidResponse, QStringLiteral("This list could not be loaded."));
+}
+
 } // namespace
 
 SearchAll parseSearchAll(const QByteArray& payload, const SourceTags& tags)
@@ -675,8 +686,10 @@ SearchAll parseSearchAll(const QByteArray& payload, const SourceTags& tags)
                                   [](const QJsonValue& entry) { return searchArtist(entry); });
     result.albums = collectItems(root.value(QLatin1StringView("albums")),
                                  [&tags](const QJsonValue& entry) { return searchAlbum(entry, tags); });
-    result.playlists = collectItems(root.value(QLatin1StringView("playlists")),
-                                    [&tags](const QJsonValue& entry) { return searchPlaylist(entry, tags); });
+    result.playlists = searchPlaylists(root.value(QLatin1StringView("playlists")), tags);
+    result.videos = parseProviderTracks(root.value(QLatin1StringView("videos")));
+    result.podcasts = searchPlaylists(root.value(QLatin1StringView("podcasts")), tags);
+    result.stations = parseProviderTracks(root.value(QLatin1StringView("stations")));
 
     const QJsonObject top = root.value(QLatin1StringView("top")).toObject();
     const QString kind = values::text(top, "kind");
@@ -706,6 +719,38 @@ SearchAll parseSearchAll(const QByteArray& payload, const SourceTags& tags)
         result.topItem = std::move(item);
     }
     return result;
+}
+
+Result<QList<CatalogItem>> parsePodcasts(const QByteArray& payload, const SourceTags& tags)
+{
+    const QJsonValue podcasts = QJsonDocument::fromJson(payload).object().value(QLatin1StringView("podcasts"));
+    if (!podcasts.isArray()) {
+        return listNotFound();
+    }
+    return searchPlaylists(podcasts, tags);
+}
+
+Result<QList<Track>> parseStations(const QByteArray& payload)
+{
+    const QJsonValue stations = QJsonDocument::fromJson(payload).object().value(QLatin1StringView("stations"));
+    if (!stations.isArray()) {
+        return listNotFound();
+    }
+    return parseProviderTracks(stations);
+}
+
+Result<Shelf> parseMoodPlaylists(const QByteArray& payload, const SourceTags& tags)
+{
+    const QJsonObject root = QJsonDocument::fromJson(payload).object();
+    const QJsonValue playlists = root.value(QLatin1StringView("playlists"));
+    if (!playlists.isArray()) {
+        return listNotFound();
+    }
+    Shelf shelf;
+    shelf.title = values::text(root, "title");
+    shelf.type = ResourceType::Playlist;
+    shelf.items = searchPlaylists(playlists, tags);
+    return shelf;
 }
 
 QList<Region> parseRegions(const QByteArray& payload)

@@ -3,6 +3,7 @@
 #include "core/account/AccountSessionState.h"
 #include "core/account/LibraryArtistContract.h"
 #include "core/async/Result.h"
+#include "core/catalog/BroadcastSource.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogDetailParser.h"
 #include "core/catalog/CatalogModels.h"
@@ -62,17 +63,19 @@ enum class CatalogAge {
 // at once while a fresh copy loads in the background (refreshed() names its
 // key when it lands); one older than CatalogMaxAge is fetched again and shown
 // only when that fails. `force` skips every copy. Requests for the same key
-// share one load. A change of account or region bumps the generation and
-// clears the cache, so nothing loaded before it can fill the cache again.
+// share one load. A change of account, region or country (followScope) bumps
+// the generation and clears the cache, so nothing loaded before it can fill
+// the cache again.
 //
-// Home's discovery is also kept in the database per account and region, so
-// a launch can draw it before the network answers (storedDiscovery).
+// Home's discovery is also kept in the database per account, region and
+// country, so a launch can draw it before the network answers
+// (storedDiscovery).
 //
 // Every call needs a session; without one it fails with Unauthorized. An
 // answer that arrives after the session changed fails with Cancelled.
 //
 // GUI thread only. Futures finish on the GUI thread.
-class CatalogService final : public QObject {
+class CatalogService final : public QObject, public BroadcastSource {
     Q_OBJECT
 
 public:
@@ -129,6 +132,17 @@ public:
     // The search page's search: songs and cards (not kept). A pasted link
     // is searched like any query; the service answers with what it links to.
     [[nodiscard]] QFuture<Result<SearchAll>> searchAll(const QString& query);
+    // Podcasts and live radio, from a server that has them.
+    [[nodiscard]] QFuture<Podcasts> popularPodcasts(const QString& country) override;
+    [[nodiscard]] QFuture<Stations> popularStations(const QString& country) override;
+    // Not kept.
+    [[nodiscard]] QFuture<Stations> stationsNamed(const QString& name) override;
+    // The playlists behind a tile that leads to playlists
+    // (CatalogItem::opensPlaylists), under the server's name for it.
+    [[nodiscard]] QFuture<Result<Shelf>> moodPlaylists(const QString& id);
+    // The parts of a song's recording that are not the song, as the server
+    // sends them (not kept).
+    [[nodiscard]] QFuture<Result<QByteArray>> skips(const QString& sourceUrl);
     // The item behind a share link (not kept).
     [[nodiscard]] QFuture<Result<share::SharedItem>> sharedItem(const QString& code);
 
@@ -139,11 +153,14 @@ public:
 
     // Forgets every copy and bumps the generation.
     void clear();
+    // Does so when the account, the region or the country answers are for is
+    // another one. The country can change without this object hearing of it.
+    void followScope();
 
 signals:
     // A background refresh replaced the copy under `key`.
     void refreshed(const QString& key);
-    // The cache was cleared (account or region changed, or clear()).
+    // The cache was cleared (followScope() or clear()).
     void cleared();
 
 private:
@@ -165,7 +182,8 @@ private:
     template <typename T>
     QFuture<Result<T>> uncached(Loader load, Parser<T> parse);
 
-    void onScopeChanged();
+    // What the database keeps the current discovery under, for one account.
+    [[nodiscard]] QString storedRegion() const;
     [[nodiscard]] std::optional<ChartDescriptor> knownDescriptor(const ChartRef& chart) const;
 
     Dependencies m_deps;
@@ -179,6 +197,7 @@ private:
     QHash<QString, std::uint64_t> m_artistMisses;
     QString m_scopeOwner;
     QString m_scopeRegion;
+    std::optional<QString> m_scopeCountry;
 };
 
 // The cache key of a region's discovery.

@@ -107,7 +107,7 @@ void addShelf(QList<catalog::Shelf>& shelves, const QString& id, const QString& 
 bool AddonFindings::isEmpty() const
 {
     return found.songs.isEmpty() && found.artists.isEmpty() && found.albums.isEmpty() && found.playlists.isEmpty()
-        && videos.isEmpty() && podcasts.isEmpty();
+        && found.videos.isEmpty() && found.podcasts.isEmpty();
 }
 
 std::optional<AddonFindings> parseSearch(const QByteArray& body, const AddonHost& host)
@@ -121,8 +121,8 @@ std::optional<AddonFindings> parseSearch(const QByteArray& body, const AddonHost
     findings.found.artists = artistsOf(root.value(QLatin1StringView("artists")), host, kMaxFound);
     findings.found.albums = albumsOf(root.value(QLatin1StringView("albums")), host, kMaxFound);
     findings.found.playlists = playlistsOf(root.value(QLatin1StringView("playlists")), host, kMaxFound);
-    findings.videos = songsOf(root.value(QLatin1StringView("videos")), host, kMaxFound);
-    findings.podcasts = podcastsOf(root.value(QLatin1StringView("podcasts")), host, kMaxFound);
+    findings.found.videos = songsOf(root.value(QLatin1StringView("videos")), host, kMaxFound);
+    findings.found.podcasts = podcastsOf(root.value(QLatin1StringView("podcasts")), host, kMaxFound);
 
     TopResult top = topOf(root.value(QLatin1StringView("top")).toString(), findings.found);
     findings.found.topKind = top.kind;

@@ -520,6 +520,16 @@ void CatalogParserTest::searchAllIsRead()
     QCOMPARE(hosted.catalogId, QStringLiteral("list-1"));
     QCOMPARE(hosted.subtitle, QStringLiteral("Someone"));
     QVERIFY(hosted.externalPlaylistId.isEmpty());
+    // Lists of their own, from a server that keeps them apart.
+    QVERIFY(found.videos.isEmpty() && found.podcasts.isEmpty() && found.stations.isEmpty());
+    const catalog::SearchAll apart = catalog::parseSearchAll(
+        json("{'songs':[],'videos':[{'id':'server:v1','provider':'server','title':'Live','sourceUrl':'https://music.example.test/v1'}],"
+             "'podcasts':[{'provider':'server','resourceType':'playlist','catalogId':'show-1','title':'Daily Talk'}],"
+             "'stations':[{'id':'server:r1','provider':'server','title':'Radio One','sourceUrl':'https://music.example.test/r1'}]}"),
+        testTags());
+    QCOMPARE(apart.videos.size(), 1);
+    QCOMPARE(apart.podcasts.at(0).catalogId, QStringLiteral("show-1"));
+    QCOMPARE(apart.stations.at(0).title, QStringLiteral("Radio One"));
     // A top song that is not among the songs, or an unusable top card, is none.
     const catalog::SearchAll lost = catalog::parseSearchAll(
         json("{'songs':[],'top':{'kind':'song','item':{'id':'tag-b:zz','provider':'tag-b','title':'Gone','sourceUrl':'https://music.example.test/z'}}}"),

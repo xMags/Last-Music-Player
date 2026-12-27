@@ -241,6 +241,8 @@ private:
     // Keeps Melometa's lists up to date, and has the views show new ones.
     // Whether songs, pages and Home come from the user's addons.
     [[nodiscard]] bool usesAddons() const;
+    // Who has podcasts and live radio: the addons or the account's server.
+    [[nodiscard]] core::catalog::BroadcastSource& broadcastSource();
     // Library lists the downloads while it is kept on this PC. Offline stays
     // then only where songs can still be downloaded.
     // Which main views the music source offers.

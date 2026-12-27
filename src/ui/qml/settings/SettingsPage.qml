@@ -19,7 +19,8 @@ Item {
             App.regionLanguages.refresh()
         }
         // Home knows the countries, and may not have been opened yet.
-        if (App.capabilities.discoverMusic && !App.home.worldCountry.offered) {
+        const canPickCountry = App.capabilities.discoverMusic || App.capabilities.serverTakesCountry
+        if (canPickCountry && !App.home.worldCountry.offered) {
             App.home.refresh()
         }
     }

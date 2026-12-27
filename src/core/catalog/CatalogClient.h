@@ -10,6 +10,9 @@
 #include <QJsonObject>
 #include <QUrlQuery>
 
+#include <functional>
+#include <optional>
+
 namespace lmp::core::account {
 class AccountClient;
 }
@@ -20,8 +23,8 @@ class AccountClient;
 // Answers come back as sent; core/catalog's parsers read them. A call whose
 // input is invalid sends nothing and fails with Unknown.
 //
-// Holds no state; the AccountClient must outlive it. Futures finish on the
-// transport's thread.
+// Holds no state; the AccountClient must outlive it. GUI thread only, but
+// futures finish on the transport's thread.
 namespace lmp::core::catalog {
 
 // How many items a chart's first page and its later pages ask for.
@@ -39,7 +42,13 @@ enum class NewReleasesKind {
 
 class CatalogClient final {
 public:
-    explicit CatalogClient(account::AccountClient& client);
+    // `chosenCountry` gives the country picked in this app: two lowercase
+    // letters, or empty for the whole world. It is asked only for a server
+    // that takes one (features::Countries), whose answers are then for it.
+    explicit CatalogClient(account::AccountClient& client, std::function<QString()> chosenCountry = {});
+
+    // The country the answers are for; nothing where the server decides.
+    [[nodiscard]] std::optional<QString> country() const;
 
     // GET /v1/music/catalog/storefronts
     [[nodiscard]] QFuture<Result<QByteArray>> regions(const QString& bearer);
@@ -102,13 +111,28 @@ public:
     // Songs like the one at `sourceUrl`; its reference stands in for the link.
     [[nodiscard]] QFuture<Result<QByteArray>> related(const QString& bearer, const QString& sourceUrl,
                                                       const QString& sourceReference);
-    // GET /v1/music/search/all?q=
+    // GET /v1/music/search/all?q=[&apart=videos,podcasts,stations]
     [[nodiscard]] QFuture<Result<QByteArray>> searchAll(const QString& bearer, const QString& query);
+    // GET /v1/music/podcasts?country: what a country listens to; the whole
+    // world with an empty one.
+    [[nodiscard]] QFuture<Result<QByteArray>> podcasts(const QString& bearer, const QString& country);
+    // GET /v1/music/stations?country
+    [[nodiscard]] QFuture<Result<QByteArray>> stations(const QString& bearer, const QString& country);
+    // GET /v1/music/stations?q=: stations of any country.
+    [[nodiscard]] QFuture<Result<QByteArray>> stationsNamed(const QString& bearer, const QString& name);
+    // GET /v1/music/catalog/moods/<id>: the playlists behind a tile that
+    // leads to playlists.
+    [[nodiscard]] QFuture<Result<QByteArray>> mood(const QString& bearer, const QString& id);
+    // GET /v1/music/skips?sourceUrl=
+    [[nodiscard]] QFuture<Result<QByteArray>> skips(const QString& bearer, const QString& sourceUrl);
 
 private:
+    // For the country picked in this app, where the server takes one.
     [[nodiscard]] QFuture<Result<QByteArray>> get(const QString& bearer, const QString& pathAndQuery);
+    [[nodiscard]] QFuture<Result<QByteArray>> send(const QString& bearer, const QString& pathAndQuery);
 
     account::AccountClient& m_client;
+    std::function<QString()> m_chosenCountry;
 };
 
 // The view name the service uses for an artist section ("full-albums" for

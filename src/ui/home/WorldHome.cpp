@@ -104,10 +104,17 @@ bool WorldHome::isLoading() const
     return m_active && isEmpty() && (m_isReading || (m_listsToCome && m_listsToCome()));
 }
 
-void WorldHome::showServed(const DailyLists& lists)
+void WorldHome::showServed(const DailyLists& lists, CountryChoice choice)
 {
     stopReading();
     m_showsServed = true;
+    if (choice == CountryChoice::Here) {
+        // They come again, for the other country, once it changes.
+        const QStringList countries = lists.countryCodes();
+        const QString wanted = m_wantedCountry.wanted();
+        m_country.show(countries.contains(wanted) ? wanted : QString(), countries);
+        m_wantedCountry.locate();
+    }
     show(lists);
 }
 
@@ -131,7 +138,6 @@ void WorldHome::stopReading()
     m_isReading = false;
     ++m_request;
     m_similarSongs.clear();
-    // Whose lists a server sends is chosen there.
     m_country.show({}, {});
 }
 

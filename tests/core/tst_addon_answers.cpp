@@ -62,14 +62,14 @@ void AddonAnswersTest::readsASearch()
     QCOMPARE(song.durationSeconds, 213.0);
     QCOMPARE(song.artistCatalogId, QStringLiteral("a1"));
     QCOMPARE(song.albumCatalogId, QStringLiteral("b1"));
-    QCOMPARE(findings->videos.size(), 1);
+    QCOMPARE(findings->found.videos.size(), 1);
 
     const CatalogItem album = findings->found.albums.first();
     QCOMPARE(album.type, ResourceType::Album);
     QCOMPARE(album.releaseKind, ReleaseKind::Single);
     QCOMPARE(album.releaseDate, QStringLiteral("2026"));
     QCOMPARE(findings->found.playlists.first().trackCount, 40);
-    QCOMPARE(findings->podcasts.first().title, QStringLiteral("Talk"));
+    QCOMPARE(findings->found.podcasts.first().title, QStringLiteral("Talk"));
 }
 
 void AddonAnswersTest::theTopResultIsTheFirstOfItsList_data()

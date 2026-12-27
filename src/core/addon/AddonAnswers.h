@@ -18,9 +18,6 @@ namespace lmp::core::addon {
 
 struct AddonFindings {
     catalog::SearchAll found;
-    // Videos of songs, shown apart from the songs.
-    QList<Track> videos;
-    QList<catalog::CatalogItem> podcasts;
 
     [[nodiscard]] bool isEmpty() const;
 };
