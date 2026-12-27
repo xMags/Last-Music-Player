@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QByteArray>
 #include <QString>
 
 namespace lmp::core {
@@ -29,6 +30,10 @@ struct AppIdentity {
 
     // The X-Requested-With value sent on every account request.
     [[nodiscard]] static QString accountRequestedWith();
+
+    // The version of the account service's music API this application works
+    // with, sent as X-Music-Api. Versions that send none work with the first.
+    [[nodiscard]] static QByteArray accountMusicApi();
 
     // The path of the loopback address the browser returns to after sign-in.
     [[nodiscard]] static QString accountCallbackPath();

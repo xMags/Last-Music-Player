@@ -247,6 +247,7 @@ QFuture<Result<net::HttpResponse>> AccountClient::send(const AccountCall& call)
     request.maxResponseBytes = call.maxResponseBytes;
     request.headersOnly = call.headersOnly;
     request.headers.append({QByteArrayLiteral("X-Requested-With"), AppIdentity::accountRequestedWith().toUtf8()});
+    request.headers.append({QByteArrayLiteral("X-Music-Api"), AppIdentity::accountMusicApi()});
     request.headers.append({QByteArrayLiteral("Accept"), QByteArrayLiteral("application/json")});
     if (!call.bearerSession.isEmpty()) {
         request.headers.append({QByteArrayLiteral("Authorization"), "Bearer " + call.bearerSession.toUtf8()});

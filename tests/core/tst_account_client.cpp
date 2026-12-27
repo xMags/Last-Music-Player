@@ -138,6 +138,7 @@ void AccountClientTest::requestCoreSendsTheFixedHeaders()
     QCOMPARE(request.method, HttpMethod::Get);
     QCOMPARE(request.url, QUrl(QStringLiteral("https://api.account.example.test/v1/auth/me")));
     QCOMPARE(request.header("X-Requested-With"), AppIdentity::accountRequestedWith().toUtf8());
+    QCOMPARE(request.header("X-Music-Api"), QByteArray("2"));
     QCOMPARE(request.header("Accept"), QByteArray("application/json"));
     QCOMPARE(request.header("Authorization"), QByteArray("Bearer session-a"));
     QVERIFY(request.header("Content-Type").isEmpty());

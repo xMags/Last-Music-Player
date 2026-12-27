@@ -37,6 +37,11 @@ QString AppIdentity::accountRequestedWith()
     return QStringLiteral("last-music-desktop");
 }
 
+QByteArray AppIdentity::accountMusicApi()
+{
+    return QByteArrayLiteral("2");
+}
+
 QString AppIdentity::accountCallbackPath()
 {
     return QStringLiteral("/callback");
