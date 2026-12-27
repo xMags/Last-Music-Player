@@ -1,11 +1,8 @@
 #include "ui/search/SearchViewModel.h"
 
-#include "ui/search/CategoryColors.h"
-
 #include "core/net/UserMessages.h"
 
 #include <QCollator>
-#include <QColor>
 #include <QPointer>
 #include <QSet>
 
@@ -13,7 +10,6 @@
 #include <utility>
 
 #include "core/db/GroupQueries.h"
-#include "core/db/LibraryQueries.h"
 #include "core/library/BrowseGroupingPolicy.h"
 #include "core/library/RecentSearchStore.h"
 #include "core/library/TrackActions.h"
@@ -25,6 +21,7 @@
 #include "core/text/StoredTexts.h"
 #include "core/catalog/CatalogService.h"
 #include "ui/catalog/CatalogRoutes.h"
+#include "ui/images/ArtworkList.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
 #include "ui/player/CoverSource.h"
@@ -61,6 +58,20 @@ QList<CollectionCardModel::Card> cardsOf(const QList<core::catalog::CatalogItem>
     return cards;
 }
 
+// A tile that opens a genre of the library, and one that searches for its name.
+constexpr QLatin1StringView kGenreKind{"genre"};
+constexpr QLatin1StringView kShortcutKind{"shortcut"};
+
+[[nodiscard]] QString tileObjectOf(const QString& genre)
+{
+    return ArtworkList::shared().genreFor(genre).object;
+}
+
+[[nodiscard]] CollectionCardModel::Card genreTile(QLatin1StringView kind, const QString& genre)
+{
+    return {.kind = kind, .key = genre, .title = genre, .tileObject = tileObjectOf(genre)};
+}
+
 [[nodiscard]] bool isWaiting(const core::catalog::OnlineResults& results)
 {
     using core::catalog::Progress;
@@ -79,7 +90,6 @@ QList<CollectionCardModel::Card> cardsOf(const QList<core::catalog::CatalogItem>
 SearchViewModel::SearchViewModel(Parts parts, QObject* parent)
     : QObject(parent)
     , m_source(parts.source)
-    , m_library(parts.library)
     , m_groups(parts.groups)
     , m_actions(parts.actions)
     , m_player(parts.player)
@@ -720,33 +730,16 @@ void SearchViewModel::refreshLanding()
     const QList<core::BrowseLandingCategory> categories =
         core::browseLandingCategories(m_groups.loadTopGenres(static_cast<int>(core::BrowseLandingCategoryLimit)));
     QList<CollectionCardModel::Card> tiles;
-    // One of the user's own covers per genre tile, never the same one twice
-    // (views/search.ts categoryCovers); shortcuts keep the plain shape.
-    QSet<QUrl> usedCovers;
+    // Shortcuts that would repeat a picture come last, when nothing else fills the rows.
+    QList<CollectionCardModel::Card> repeats;
+    QSet<QString> shownObjects;
     for (const core::BrowseLandingCategory& category : categories) {
-        if (tiles.size() >= CategoryTileCount) {
-            break;
-        }
-        QUrl cover;
-        if (!category.isCurated) {
-            for (const core::Track& song : m_library.loadTracksForGroup(QStringLiteral("genre"), category.name)) {
-                const QUrl url = CoverSource::forLibraryTrack(song).displayUrl();
-                if (!url.isEmpty() && !usedCovers.contains(url)) {
-                    cover = url;
-                    usedCovers.insert(url);
-                    break;
-                }
-            }
-        }
-        const QColor color = categoryColor(tiles.size());
-        tiles.append({.kind = category.isCurated ? QStringLiteral("shortcut") : QStringLiteral("genre"),
-                      .key = category.name,
-                      .title = category.name,
-                      .artworkUrl = cover,
-                      .gradientStart = color,
-                      .gradientEnd = color});
+        CollectionCardModel::Card tile = genreTile(category.isCurated ? kShortcutKind : kGenreKind, category.name);
+        const bool isRepeat = category.isCurated && shownObjects.contains(tile.tileObject);
+        shownObjects.insert(tile.tileObject);
+        (isRepeat ? repeats : tiles).append(std::move(tile));
     }
-    m_categories.setCards(std::move(tiles));
+    m_categories.setCards((tiles + repeats).mid(0, CategoryTileCount));
 }
 
 void SearchViewModel::refreshAccountLanding(const core::home::HomeLibrary& library)
@@ -761,32 +754,17 @@ void SearchViewModel::refreshAccountLanding(const core::home::HomeLibrary& libra
     const QList<core::Track> catalog = core::home::deriveHomeModel(library).catalog;
     const QStringList genres = core::home::rankedValues(catalog, true);
     const bool byGenre = !genres.isEmpty();
-    const QStringList titles = core::home::fillLabels(byGenre ? genres : core::home::rankedValues(catalog, false),
-                                                      defaults, CategoryTileCount);
+    const QStringList own = (byGenre ? genres : core::home::rankedValues(catalog, false)).mid(0, CategoryTileCount);
+    QStringList others = defaults;
+    others.removeIf([&own](const QString& genre) {
+        return std::ranges::find(own, tileObjectOf(genre), &tileObjectOf) != own.cend();
+    });
+
     QList<CollectionCardModel::Card> tiles;
-    QSet<QString> usedSongs;
-    for (const QString& title : titles) {
-        // One of the listener's own covers, never the same song twice.
-        QUrl cover;
-        const QString wanted = title.trimmed().toLower();
-        for (const core::Track& song : catalog) {
-            const QString value = (byGenre ? song.genre : song.artist).trimmed().toLower();
-            if (song.artworkUrl.isEmpty() || value != wanted || usedSongs.contains(song.remoteId)) {
-                continue;
-            }
-            usedSongs.insert(song.remoteId);
-            cover = CoverSource::forTrack(song).displayUrl();
-            break;
-        }
-        const QColor color = categoryColor(tiles.size());
-        tiles.append({.kind = QStringLiteral("shortcut"),
-                      .key = title,
-                      .title = title,
-                      .artworkUrl = cover,
-                      .gradientStart = color,
-                      .gradientEnd = color});
+    for (const QString& title : core::home::fillLabels(own, others, CategoryTileCount)) {
+        tiles.append(genreTile(kShortcutKind, title));
     }
-    m_categories.setCards(std::move(tiles));
+    m_categories.setCards(tiles);
 }
 
 void SearchViewModel::openCategory(int row)
@@ -795,7 +773,7 @@ void SearchViewModel::openCategory(int row)
         return;
     }
     const CollectionCardModel::Card tile = m_categories.cardAt(row);
-    if (tile.kind == QLatin1StringView("genre")) {
+    if (tile.kind == kGenreKind) {
         m_navigator.push(Route(Route::Kind::Collection, {{QStringLiteral("kind"), QStringLiteral("genre")},
                                                          {QStringLiteral("key"), tile.key},
                                                          {QStringLiteral("title"), tile.title}}));

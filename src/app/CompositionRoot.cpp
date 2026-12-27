@@ -754,7 +754,6 @@ CompositionRoot::CompositionRoot()
                   .country = [this]() { return m_homeCountry.wanted(); }})
     , m_localSearch(m_library, m_groups)
     , m_search({.source = m_localSearch,
-                .library = m_library,
                 .groups = m_groups,
                 .actions = m_trackActions,
                 .player = m_player,

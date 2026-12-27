@@ -316,7 +316,7 @@ Column {
             pending: section.pending
             onLinkClicked: App.home.seeAll(section.key)
 
-            delegate: DecadeTile {
+            delegate: CategoryTile {
                 id: decade
 
                 required property int index

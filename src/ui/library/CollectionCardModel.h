@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QColor>
 #include <QList>
 #include <QString>
 #include <QUrl>
@@ -32,9 +31,8 @@ public:
         QString subtitle;
         QUrl artworkUrl;
         QString artworkId;
-        // A browse tile's colours.
-        QColor gradientStart;
-        QColor gradientEnd;
+        // The object on a browse tile (ArtworkList::objects).
+        QString tileObject;
         // A round cover for another kind of card (a catalogue artist).
         bool round = false;
         // An account artist the listener follows (the heart on its cover).
@@ -51,8 +49,8 @@ public:
         ArtworkUrlRole,
         ArtworkIdRole,
         RoundRole,
-        GradientStartRole,
-        GradientEndRole,
+        TileObjectRole,
+        TileColorRole,
         FollowedRole,
     };
     Q_ENUM(Role)

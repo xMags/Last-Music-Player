@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLatin1StringView>
+#include <QRegularExpression>
 
 #include <algorithm>
 #include <array>
@@ -25,6 +26,69 @@ constexpr QLatin1StringView kArtistPrefix{"artist:"};
 constexpr std::array kOwnMixCovers{QLatin1StringView("discovery-mix"), QLatin1StringView("braid"), QLatin1StringView("knot"),
                                    QLatin1StringView("rings"), QLatin1StringView("twist")};
 constexpr std::array kOwnSpots{QLatin1StringView("addon-plug"), QLatin1StringView("cover-wall")};
+
+struct OwnObject {
+    QLatin1StringView name;
+    QRgb edge;
+    QRgb middle;
+};
+constexpr std::array kOwnObjects{
+    OwnObject{QLatin1StringView("party"), 0xFF5A1FA8, 0xFFA04BF0},
+    OwnObject{QLatin1StringView("romance"), 0xFF9C1B4A, 0xFFFF7D9D},
+    OwnObject{QLatin1StringView("workout"), 0xFF1C4FB8, 0xFF5AA2FF},
+    OwnObject{QLatin1StringView("focus"), 0xFF16654F, 0xFF3CC48F},
+    OwnObject{QLatin1StringView("feel-good"), 0xFFB23A12, 0xFFFF9A4D},
+    OwnObject{QLatin1StringView("sad"), 0xFF2B4468, 0xFF6F93C4},
+    OwnObject{QLatin1StringView("energize"), 0xFFA01A5C, 0xFFF0508F},
+    OwnObject{QLatin1StringView("commute"), 0xFF0D5F8F, 0xFF3FB1E6},
+    OwnObject{QLatin1StringView("gaming"), 0xFF4324A0, 0xFF8C6CF5},
+    OwnObject{QLatin1StringView("monsoon"), 0xFF135E5A, 0xFF48B8A6},
+    OwnObject{QLatin1StringView("jukebox"), 0xFF0D5A62, 0xFF3CB8B2},
+    OwnObject{QLatin1StringView("transistor"), 0xFFA8380F, 0xFFFF9250},
+    OwnObject{QLatin1StringView("lava-lamp"), 0xFF521A86, 0xFFA562EA},
+    OwnObject{QLatin1StringView("arcade"), 0xFF15377F, 0xFF4C8CF2},
+    OwnObject{QLatin1StringView("compact-disc"), 0xFF17603F, 0xFF46B983},
+    OwnObject{QLatin1StringView("flip-phone"), 0xFF8C1A52, 0xFFF0609C},
+    OwnObject{QLatin1StringView("smartphone"), 0xFF7A4A06, 0xFFE6A532},
+    OwnObject{QLatin1StringView("earbuds"), 0xFF3A2A9C, 0xFF8A78F0},
+};
+
+// Any other mood is looked up among the genres.
+struct MoodWord {
+    QLatin1StringView word;
+    QLatin1StringView object;
+};
+constexpr std::array kMoodWords{
+    MoodWord{QLatin1StringView("party"), QLatin1StringView("party")},
+    MoodWord{QLatin1StringView("romance"), QLatin1StringView("romance")},
+    MoodWord{QLatin1StringView("romantic"), QLatin1StringView("romance")},
+    MoodWord{QLatin1StringView("love"), QLatin1StringView("romance")},
+    MoodWord{QLatin1StringView("workout"), QLatin1StringView("workout")},
+    MoodWord{QLatin1StringView("focus"), QLatin1StringView("focus")},
+    MoodWord{QLatin1StringView("study"), QLatin1StringView("focus")},
+    MoodWord{QLatin1StringView("sleep"), QLatin1StringView("sleep")},
+    MoodWord{QLatin1StringView("feel good"), QLatin1StringView("feel-good")},
+    MoodWord{QLatin1StringView("happy"), QLatin1StringView("feel-good")},
+    MoodWord{QLatin1StringView("sad"), QLatin1StringView("sad")},
+    MoodWord{QLatin1StringView("energize"), QLatin1StringView("energize")},
+    MoodWord{QLatin1StringView("energise"), QLatin1StringView("energize")},
+    MoodWord{QLatin1StringView("energy"), QLatin1StringView("energize")},
+    MoodWord{QLatin1StringView("commute"), QLatin1StringView("commute")},
+    MoodWord{QLatin1StringView("gaming"), QLatin1StringView("gaming")},
+    MoodWord{QLatin1StringView("monsoon"), QLatin1StringView("monsoon")},
+};
+
+struct Decade {
+    int firstYear;
+    QLatin1StringView object;
+};
+constexpr std::array kDecades{
+    Decade{1950, QLatin1StringView("jukebox")},      Decade{1960, QLatin1StringView("transistor")},
+    Decade{1970, QLatin1StringView("lava-lamp")},    Decade{1980, QLatin1StringView("arcade")},
+    Decade{1990, QLatin1StringView("compact-disc")}, Decade{2000, QLatin1StringView("flip-phone")},
+    Decade{2010, QLatin1StringView("smartphone")},   Decade{2020, QLatin1StringView("earbuds")},
+};
+constexpr int kFirstTwoDigitYear = 50;
 
 [[nodiscard]] QJsonObject readList()
 {
@@ -50,6 +114,27 @@ constexpr std::array kOwnSpots{QLatin1StringView("addon-plug"), QLatin1StringVie
 {
     return {.cover = genre.value(QLatin1StringView("cover")).toString(),
             .object = genre.value(QLatin1StringView("tile")).toString()};
+}
+
+// Ready for hasWord, which finds whole words only: "trap" is not in "trapeze".
+[[nodiscard]] QString asWords(const QString& normalisedName)
+{
+    return QLatin1Char(' ') + normalisedName + QLatin1Char(' ');
+}
+
+[[nodiscard]] bool hasWord(const QString& words, const QString& word)
+{
+    return words.contains(asWords(word));
+}
+
+// "80" is 1980 and "10" is 2010; 0 without a number.
+[[nodiscard]] int fullYear(const QString& digits)
+{
+    const int number = digits.toInt();
+    if (digits.size() != 2) {
+        return number;
+    }
+    return number + (number < kFirstTwoDigitYear ? 2000 : 1900);
 }
 
 } // namespace
@@ -91,6 +176,9 @@ ArtworkList::ArtworkList()
         const QJsonArray colours = object.value().toArray();
         m_objects.insert(object.key(), {.edge = QColor(colours.at(0).toString()), .middle = QColor(colours.at(1).toString())});
     }
+    for (const OwnObject& object : kOwnObjects) {
+        m_objects.insert(object.name, {.edge = QColor(object.edge), .middle = QColor(object.middle)});
+    }
 }
 
 // Lower case without accents, "&" as "and" and every other sign as a space.
@@ -131,14 +219,33 @@ QString ArtworkList::artistFor(const QString& nameOrArtworkId) const
 
 const ArtworkList::GenreArt& ArtworkList::genreFor(const QString& name) const
 {
-    // Whole words only: "trap" is not in "trapeze".
-    const QString words = QLatin1Char(' ') + normalised(name) + QLatin1Char(' ');
-    const auto isNamed = [&words](const QString& word) {
-        return words.contains(QLatin1Char(' ') + word + QLatin1Char(' '));
-    };
-    const auto known = std::ranges::find_if(
-        m_genres, [&isNamed](const Genre& genre) { return std::ranges::any_of(genre.words, isNamed); });
-    return known != m_genres.cend() ? known->art : m_unknownGenre;
+    const GenreArt* known = knownGenre(name);
+    return known != nullptr ? *known : m_unknownGenre;
+}
+
+const ArtworkList::GenreArt* ArtworkList::knownGenre(const QString& name) const
+{
+    const QString words = asWords(normalised(name));
+    const auto known = std::ranges::find_if(m_genres, [&words](const Genre& genre) {
+        return std::ranges::any_of(genre.words, [&words](const QString& word) { return hasWord(words, word); });
+    });
+    return known != m_genres.cend() ? &known->art : nullptr;
+}
+
+QString ArtworkList::moodObjectFor(const QString& name) const
+{
+    const QString words = asWords(normalised(name));
+    const auto mood = std::ranges::find_if(
+        kMoodWords, [&words](const MoodWord& entry) { return hasWord(words, QString(entry.word)); });
+    return mood != kMoodWords.end() ? QString(mood->object) : genreFor(name).object;
+}
+
+QString ArtworkList::decadeObjectFor(const QString& name) const
+{
+    static const QRegularExpression digits(QStringLiteral("[0-9]+"));
+    const int year = fullYear(digits.match(name).captured());
+    const auto decade = std::ranges::find(kDecades, year - year % 10, &Decade::firstYear);
+    return decade != kDecades.end() ? QString(decade->object) : m_unknownGenre.object;
 }
 
 } // namespace lmp::ui

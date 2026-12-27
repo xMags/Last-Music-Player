@@ -23,6 +23,8 @@ constexpr QLatin1StringView kArtistFolder{"artists/"};
 constexpr QLatin1StringView kGenreFolder{"genres/"};
 constexpr QLatin1StringView kObjectFolder{"objects/"};
 constexpr QLatin1StringView kRaisedObjectFolder{"raised-objects/"};
+constexpr QLatin1StringView kTileFolder{"tiles/"};
+constexpr QLatin1StringView kNarrowTileFolder{"narrow-tiles/"};
 constexpr QLatin1StringView kCityFolder{"cities/"};
 constexpr QLatin1StringView kPlaylistFolder{"mixes/"};
 constexpr QLatin1StringView kSpotFolder{"spots/"};
@@ -43,6 +45,20 @@ constexpr double kObjectGlowEnd = 0.85;
 constexpr float kMiddleShareHalfway = 0.41F;
 // How far up an object goes for a name under it, in shares of its own height.
 constexpr double kObjectRaise = 0.09;
+
+// Where the object and its glow are on a browse tile, in the tile's own pixels. Distances
+// across are from its right edge.
+struct TileLayout {
+    double objectSide;
+    double objectTop;
+    QPointF glow;
+    double glowRadius;
+};
+constexpr double kTileHeight = 104;
+constexpr double kTileObjectOverhang = 2;
+constexpr TileLayout kTile{.objectSide = 122, .objectTop = -9, .glow = {54, 47}, .glowRadius = 156};
+// With the name above the object.
+constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38, 88}, .glowRadius = 92};
 
 // The part of `id` after `folder`, only when it is one of `names`: nothing else is read.
 [[nodiscard]] std::optional<QString> nameIn(QLatin1StringView folder, const QString& id, const QStringList& names)
@@ -114,6 +130,26 @@ constexpr double kObjectRaise = 0.09;
     return drawnOn(light, readPicture(kObjectFolder + object, size * kObjectShare), size, raise);
 }
 
+// The end of a tile that its glow reaches; the rest of the tile has the glow's last colour.
+[[nodiscard]] QImage drawnTile(const QString& object, const QSize& size, const TileLayout& layout)
+{
+    const double scale = size.height() / kTileHeight;
+    const ArtworkList::ObjectColours colours = ArtworkList::shared().coloursOf(object);
+    QRadialGradient light(QPointF(size.width() - layout.glow.x() * scale, layout.glow.y() * scale),
+                          layout.glowRadius * scale);
+    light.setColorAt(0, colours.middle);
+    light.setColorAt(kObjectGlowHalfway, mixed(colours.middle, colours.edge, kMiddleShareHalfway));
+    light.setColorAt(1, colours.edge);
+
+    QImage image(size, QImage::Format_ARGB32_Premultiplied);
+    QPainter painter(&image);
+    painter.fillRect(image.rect(), light);
+    const int side = qRound(layout.objectSide * scale);
+    painter.drawImage(size.width() - side + qRound(kTileObjectOverhang * scale), qRound(layout.objectTop * scale),
+                      readPicture(kObjectFolder + object, QSize(side, side)));
+    return image;
+}
+
 // The id is "accents/<name>/<rrggbb>".
 [[nodiscard]] QImage drawnInAccent(const QString& id, const QSize& size)
 {
@@ -176,6 +212,12 @@ QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
     }
     if (const std::optional<QString> object = nameIn(kRaisedObjectFolder, id, list.objects())) {
         return drawnObject(*object, size, kObjectRaise);
+    }
+    if (const std::optional<QString> object = nameIn(kTileFolder, id, list.objects())) {
+        return drawnTile(*object, size, kTile);
+    }
+    if (const std::optional<QString> object = nameIn(kNarrowTileFolder, id, list.objects())) {
+        return drawnTile(*object, size, kNarrowTile);
     }
     if (nameIn(kArtistFolder, id, list.artists()) || nameIn(kGenreFolder, id, list.genreCovers())
         || nameIn(kCityFolder, id, list.cities()) || nameIn(kPlaylistFolder, id, list.playlistCovers())

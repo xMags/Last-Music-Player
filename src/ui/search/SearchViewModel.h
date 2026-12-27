@@ -33,7 +33,6 @@ class TrackActions;
 
 namespace lmp::core::db {
 class GroupQueries;
-class LibraryQueries;
 } // namespace lmp::core::db
 
 namespace lmp::core::catalog {
@@ -112,7 +111,6 @@ class SearchViewModel : public QObject {
 public:
     struct Parts {
         SearchSource& source;
-        core::db::LibraryQueries& library;
         core::db::GroupQueries& groups;
         core::TrackActions& actions;
         core::PlayerController& player;
@@ -257,7 +255,6 @@ private:
     [[nodiscard]] TrackListModel* listNamed(const QString& list);
 
     SearchSource& m_source;
-    core::db::LibraryQueries& m_library;
     core::db::GroupQueries& m_groups;
     core::TrackActions& m_actions;
     core::PlayerController& m_player;

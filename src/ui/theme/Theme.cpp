@@ -130,11 +130,6 @@ QVariantList Theme::shadowShelfArrow() const
     return shadowLayers({{0, 2, 12, 0, black(0.22f)}});
 }
 
-QVariantList Theme::shadowCategoryCover() const
-{
-    return shadowLayers({{0, 6, 18, 0, black(0.28f)}});
-}
-
 QVariantList Theme::shadowHeroArt() const
 {
     return shadowLayers({{0, 18, 40, 0, black(0.35f)}});

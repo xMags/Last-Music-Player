@@ -1,5 +1,9 @@
 #include "ui/dev/GalleryViewModel.h"
 
+#include "ui/images/ArtworkList.h"
+
+#include <utility>
+
 namespace lmp::ui {
 
 GalleryViewModel::GalleryViewModel(QObject* parent)
@@ -21,6 +25,13 @@ GalleryViewModel::GalleryViewModel(QObject* parent)
                               chart(catalog::ChartKind::Genre, "23", "Fjordcore", ""),
                               chart(catalog::ChartKind::City, "city-mumbai", "Mumbai", "Top 25 in Mumbai"),
                               chart(catalog::ChartKind::City, "city-pune", "Pune", "Top 25 in Pune")});
+    QList<CollectionCardModel::Card> tiles;
+    QStringList objects = ArtworkList::shared().objects();
+    objects.sort();
+    for (const QString& object : std::as_const(objects)) {
+        tiles.append({.kind = QStringLiteral("genre"), .key = object, .title = object, .tileObject = object});
+    }
+    m_sampleTiles.setCards(tiles);
     m_menuItems.addItem(QStringLiteral("play-next"), tr("Play next"), QStringLiteral("play-next"));
     m_menuItems.addItem(QStringLiteral("queue"), tr("Add to queue"), QStringLiteral("queue-add"));
     m_menuItems.addItem(QStringLiteral("playlist"), tr("Add to playlist"),

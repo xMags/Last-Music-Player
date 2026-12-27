@@ -9,10 +9,7 @@ Column {
 
     required property string title
     required property CollectionCardModel categories
-    // The tile, when it is not a CategoryTile; it handles its own clicks.
-    property alias delegate: grid.delegate
 
-    readonly property alias tileWidth: grid.tileWidth
     readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
     readonly property real inner: width - leftPadding - rightPadding
 

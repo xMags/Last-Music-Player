@@ -5,6 +5,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include "ui/catalog/CatalogCardModel.h"
+#include "ui/library/CollectionCardModel.h"
 #include "ui/menus/MenuItemListModel.h"
 #include "ui/toasts/ToastQueue.h"
 #include "ui/tracks/TrackListModel.h"
@@ -26,6 +27,7 @@ class GalleryViewModel : public QObject {
     // Chart cards of each kind: the region's chart, recognised and unknown
     // genres, a landmark city and another city.
     Q_PROPERTY(lmp::ui::ChartCardModel* sampleCharts READ sampleCharts CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::CollectionCardModel* sampleTiles READ sampleTiles CONSTANT FINAL)
 
 public:
     explicit GalleryViewModel(QObject* parent = nullptr);
@@ -36,6 +38,7 @@ public:
     [[nodiscard]] QString lastAction() const { return m_lastAction; }
     [[nodiscard]] TrackListModel* sampleTracks() { return &m_sampleTracks; }
     [[nodiscard]] ChartCardModel* sampleCharts() { return &m_sampleCharts; }
+    [[nodiscard]] CollectionCardModel* sampleTiles() { return &m_sampleTiles; }
 
     // Shows the next of three sample toasts: plain, with an action, an error.
     Q_INVOKABLE void showSampleToast();
@@ -50,6 +53,7 @@ private:
     ToastQueue m_toasts;
     TrackListModel m_sampleTracks;
     ChartCardModel m_sampleCharts;
+    CollectionCardModel m_sampleTiles;
     int m_nextSample = 0;
     QString m_lastAction;
 };

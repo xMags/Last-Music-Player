@@ -2,18 +2,19 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A Browse category (.search-category-card, views.css 1855-1900): a 104px
-// tile of the category's colour with its name (two lines at most) and, in
-// the lower right, a square tilted 22 degrees: one of the user's own covers
-// with a shadow, or a darker shape. It answers the pointer as every card
-// does (CardFrame).
+// A mood, genre or decade: a 104px tile with its name (two lines at most) and,
+// at the end, an object in its own glow. A narrow tile has a smaller object
+// under the name. It answers the pointer as every card does (CardFrame).
 T.AbstractButton {
     id: tile
 
-    required property string kind
     required property string title
-    required property url artworkUrl
-    required property color gradientStart
+    required property string tileObject
+    required property color tileColor
+
+    readonly property bool narrow: width < 236
+    readonly property int nameMargin: 16
+    readonly property int nameWidth: width - 2 * nameMargin - (narrow ? 0 : 96)
 
     implicitHeight: 104
     hoverEnabled: true
@@ -33,46 +34,39 @@ T.AbstractButton {
             pointerAt: pointer.point.position
             radius: 16
             shadowAtRest: false
-            // The tilted cover runs past the corner.
-            overflows: true
 
             Rectangle {
                 anchors.fill: parent
                 radius: 16
-                color: tile.gradientStart
+                color: tile.tileColor
             }
 
-            Item {
+            CoverPicture {
+                id: end
+
                 anchors.right: parent.right
-                anchors.rightMargin: -8
-                y: parent.height - 72 + 10
-                width: 72
-                height: 72
-                rotation: Direction.mirrored ? -22 : 22
-
-                BoxShadow {
-                    anchors.fill: parent
-                    visible: tile.artworkUrl.toString() !== ""
-                    // i.has-cover: 0 6px 18px rgba(0, 0, 0, .28).
-                    layers: Theme.shadowCategoryCover
-                    radius: 12
+                // As far as the glow reaches.
+                width: tile.narrow ? 130 : 210
+                height: parent.height
+                radius: 16
+                picture: drawing
+                transform: Scale {
+                    origin.x: end.width / 2
+                    xScale: Direction.mirrored ? -1 : 1
                 }
+            }
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 12
-                    visible: tile.artworkUrl.toString() === ""
-                    color: Qt.rgba(0, 0, 0, 0.18)
-                }
+            Image {
+                id: drawing
 
-                ArtTile {
-                    anchors.fill: parent
-                    visible: tile.artworkUrl.toString() !== ""
-                    radius: 12
-                    source: tile.artworkUrl
-                    artworkId: "category:" + tile.title
-                    bare: true
-                }
+                readonly property real ratio: Screen.devicePixelRatio
+
+                visible: false
+                asynchronous: true
+                retainWhileLoading: true
+                sourceSize: Qt.size(Math.ceil(end.width * ratio), Math.ceil(end.height * ratio))
+                source: ratio > 0 && tile.width > 0
+                    ? "image://placeholder/" + (tile.narrow ? "narrow-tiles/" : "tiles/") + tile.tileObject : ""
             }
         }
 
@@ -82,13 +76,11 @@ T.AbstractButton {
     }
 
     contentItem: Item {
-        // A <button> centres its content: the name sits in the middle of
-        // the tile's height, inside its 16px padding.
         AppText {
             anchors.left: parent.left
-            anchors.leftMargin: 16
-            y: Math.max(16, (parent.height - height) / 2)
-            width: parent.width - 32 - 36
+            anchors.leftMargin: tile.nameMargin
+            y: tile.narrow ? tile.nameMargin : Math.max(tile.nameMargin, (parent.height - height) / 2)
+            width: tile.nameWidth
             text: tile.title
             font: Theme.searchCategory
             lineHeight: Theme.lineHeightSearchCategory

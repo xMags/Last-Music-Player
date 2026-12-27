@@ -1,5 +1,7 @@
 #include "ui/library/CollectionCardModel.h"
 
+#include "ui/images/ArtworkList.h"
+
 namespace lmp::ui {
 
 CollectionCardModel::CollectionCardModel(QObject* parent)
@@ -33,10 +35,10 @@ QVariant CollectionCardModel::data(const QModelIndex& index, int role) const
         return card.artworkId.isEmpty() ? card.kind + QLatin1Char(':') + card.key : card.artworkId;
     case RoundRole:
         return card.round || card.kind == QLatin1StringView("artist");
-    case GradientStartRole:
-        return card.gradientStart;
-    case GradientEndRole:
-        return card.gradientEnd;
+    case TileObjectRole:
+        return card.tileObject;
+    case TileColorRole:
+        return ArtworkList::shared().coloursOf(card.tileObject).edge;
     case FollowedRole:
         return card.followed;
     default:
@@ -54,8 +56,8 @@ QHash<int, QByteArray> CollectionCardModel::roleNames() const
         {ArtworkUrlRole, "artworkUrl"},
         {ArtworkIdRole, "artworkId"},
         {RoundRole, "round"},
-        {GradientStartRole, "gradientStart"},
-        {GradientEndRole, "gradientEnd"},
+        {TileObjectRole, "tileObject"},
+        {TileColorRole, "tileColor"},
         {FollowedRole, "followed"},
     };
 }

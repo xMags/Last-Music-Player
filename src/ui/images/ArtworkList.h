@@ -42,6 +42,10 @@ public:
     [[nodiscard]] const GenreArt& genreFor(const QString& name) const;
     [[nodiscard]] const QStringList& genreCovers() const { return m_genreCovers; }
 
+    // The object on the tile of a mood or a decade: by the words in its name, or its year.
+    [[nodiscard]] QString moodObjectFor(const QString& name) const;
+    [[nodiscard]] QString decadeObjectFor(const QString& name) const;
+
     // By the city's name or another name it goes by; empty for a city without a picture.
     [[nodiscard]] QString cityFor(const QString& name) const { return m_cities.value(normalised(name)); }
     [[nodiscard]] const QStringList& cities() const { return m_cityNames; }
@@ -66,6 +70,8 @@ private:
     ArtworkList();
 
     [[nodiscard]] static QString normalised(QStringView name);
+    // The first genre whose word the name has, or nothing.
+    [[nodiscard]] const GenreArt* knownGenre(const QString& name) const;
     void readCities(const QJsonObject& cities);
 
     QStringList m_covers;

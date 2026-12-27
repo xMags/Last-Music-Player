@@ -26,8 +26,6 @@ class Theme : public ThemeColors {
     Q_PROPERTY(QVariantList shadowArt READ shadowArt NOTIFY changed FINAL)
     // Home's hero cover (.home-hero-art: 0 18px 40px rgba(0,0,0,.35)).
     Q_PROPERTY(QVariantList shadowHeroArt READ shadowHeroArt CONSTANT FINAL)
-    // A Browse category tile's tilted cover (0 6px 18px rgba(0,0,0,.28)).
-    Q_PROPERTY(QVariantList shadowCategoryCover READ shadowCategoryCover CONSTANT FINAL)
     // A search top card's Play (0 8px 22px rgba(0,0,0,.4)).
     // A search top card's cover (0 10px 28px rgba(0,0,0,.35)).
     // A shelf's scroll arrow (0 2px 12px rgba(0,0,0,.22)).
@@ -79,7 +77,6 @@ public:
     [[nodiscard]] QVariantList shadowFlyout() const;
     [[nodiscard]] QVariantList shadowArt() const;
     [[nodiscard]] QVariantList shadowHeroArt() const;
-    [[nodiscard]] QVariantList shadowCategoryCover() const;
     [[nodiscard]] QVariantList shadowShelfArrow() const;
     [[nodiscard]] QVariantList shadowCatalogHeroArt() const;
     [[nodiscard]] QVariantList shadowWelcomeFoot() const;

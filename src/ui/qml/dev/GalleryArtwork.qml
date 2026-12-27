@@ -125,6 +125,28 @@ Column {
                 }
             }
         }
+
+        // Wide enough for the name beside the object, and too narrow for it.
+        Repeater {
+            model: [300, 170]
+
+            Flow {
+                id: tiles
+
+                required property int modelData
+
+                width: root.width
+                spacing: 12
+
+                Repeater {
+                    model: root.model ? root.model.sampleTiles : null
+
+                    CategoryTile {
+                        width: tiles.modelData
+                    }
+                }
+            }
+        }
     }
 
     GallerySection {

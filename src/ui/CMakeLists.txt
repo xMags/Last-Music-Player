@@ -61,7 +61,6 @@ set(LMP_UI_QML_FILES
     qml/world/CountryCard.qml
     qml/world/CountryCardSkeletons.qml
     qml/world/CountryPage.qml
-    qml/world/DecadeTile.qml
     qml/world/MusicCategoriesPage.qml
     qml/world/TileGrid.qml
     qml/world/TileSection.qml
@@ -336,7 +335,6 @@ qt_add_qml_module(lmp_ui
         home/WorldPagesViewModel.cpp
         home/WorldPagesViewModel.h
         home/WorldSongs.h
-        search/CategoryColors.h
         library/AccountArtistsViewModel.cpp
         library/AccountArtistsViewModel.h
         library/CollectionCardModel.cpp

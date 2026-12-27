@@ -1,5 +1,6 @@
 #include <QFile>
 #include <QObject>
+#include <QSet>
 #include <QSignalSpy>
 #include <QString>
 #include <QTemporaryDir>
@@ -210,7 +211,7 @@ void SearchViewModelTest::init()
     m_menu = std::make_unique<lmp::ui::TrackMenuController>(*m_actions);
     m_navigator = std::make_unique<Navigator>();
     m_search = std::make_unique<SearchViewModel>(SearchViewModel::Parts{
-        *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator});
+        *m_source, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator});
 
     addSong(QStringLiteral("Night Drive"), QStringLiteral("Night Owls"), QStringLiteral("Late Hours"), QStringLiteral("Rock"));
     addSong(QStringLiteral("City Glow"), QStringLiteral("Night Owls"), QStringLiteral("City Lights"), QStringLiteral("Rock"));
@@ -384,6 +385,13 @@ void SearchViewModelTest::categoriesOpenGenresOrSearch()
         }
     }
     QVERIFY(shortcut >= 0);
+    // A shortcut fills the rows with a picture that is not there yet.
+    QSet<QString> objects;
+    for (int row = 0; row < tiles->count(); ++row) {
+        const lmp::ui::CollectionCardModel::Card tile = tiles->cardAt(row);
+        QVERIFY2(tile.kind == QLatin1StringView("genre") || !objects.contains(tile.tileObject), qPrintable(tile.title));
+        objects.insert(tile.tileObject);
+    }
     m_search->openCategory(shortcut);
     QCOMPARE(m_search->query(), tiles->cardAt(shortcut).title);
 }
@@ -410,7 +418,7 @@ void SearchViewModelTest::providerSongsJoinLocalResults()
     const Track duplicate = m_player->song(QStringLiteral("Night Drive"));
     QList<QString> asked;
     SearchViewModel joined(SearchViewModel::Parts{
-        *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
+        *m_source, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
         {}, nullptr, {}, {},
         [&asked, remote, duplicate](const QString& query) {
             asked.append(query);
@@ -441,7 +449,7 @@ void SearchViewModelTest::melometaSongsFollowTheLibrarys()
         {.musicBrainz = network, .listenBrainz = network, .wikimedia = network, .lrclib = network});
     lmp::core::melometa::MelometaSearch melometa(list, client, std::chrono::milliseconds(1));
     SearchViewModel search(SearchViewModel::Parts{
-        *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
+        *m_source, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
         {}, nullptr, {}, {}, {}, &melometa, [] { return true; }});
 
     search.setQuery(QStringLiteral("night"));
@@ -470,7 +478,7 @@ void SearchViewModelTest::melometaSongsFollowTheLibrarys()
 std::unique_ptr<SearchViewModel> SearchViewModelTest::makeAddonSearch()
 {
     return std::make_unique<SearchViewModel>(SearchViewModel::Parts{
-        *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
+        *m_source, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
         {}, nullptr, {}, {}, {}, &m_online, [] { return true; }});
 }
 
@@ -483,7 +491,7 @@ void SearchViewModelTest::aServersVideosAndPodcastsStandApart()
     lmp::core::catalog::CatalogService service({client, m_modes->session.service, m_modes->accounts,
                                                 m_modes->session.settings, clock, lmp::test::testTags()});
     SearchViewModel search(SearchViewModel::Parts{
-        *m_source, *m_queries, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
+        *m_source, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
         {}, &service, [] { return true; }});
     m_modes->session.transport.script(
         QStringLiteral("/v1/music/search/all"),

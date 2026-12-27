@@ -23,11 +23,11 @@ namespace {
 
 constexpr int kSide = 64;
 
-[[nodiscard]] QImage draw(const QString& id)
+[[nodiscard]] QImage draw(const QString& id, const QSize& wanted = QSize(kSide, kSide))
 {
     PlaceholderArtImageProvider provider;
     QSize size;
-    return provider.requestImage(id, &size, QSize(kSide, kSide));
+    return provider.requestImage(id, &size, wanted);
 }
 
 [[nodiscard]] bool isOpaque(const QImage& image)
@@ -210,6 +210,47 @@ private slots:
         QCOMPARE(PlaceholderArtImageProvider::genreSource(genre), QStringLiteral("image://placeholder/") + picture);
     }
 
+    void aMoodAndADecadeHaveTheirObject_data()
+    {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<bool>("isDecade");
+        QTest::addColumn<QString>("object");
+
+        QTest::newRow("a mood") << QStringLiteral("Feel good") << false << QStringLiteral("feel-good");
+        QTest::newRow("a mood by another word") << QStringLiteral("Energy boosters") << false << QStringLiteral("energize");
+        QTest::newRow("a mood that is a genre") << QStringLiteral("Chill") << false << QStringLiteral("chill");
+        QTest::newRow("part of a word") << QStringLiteral("Lovely") << false << QStringLiteral("any-name");
+        QTest::newRow("a decade") << QStringLiteral("1980s") << true << QStringLiteral("arcade");
+        QTest::newRow("two digits") << QStringLiteral("'70s hits") << true << QStringLiteral("lava-lamp");
+        QTest::newRow("two digits after 2000") << QStringLiteral("10s") << true << QStringLiteral("smartphone");
+        QTest::newRow("before the first one") << QStringLiteral("1920s") << true << QStringLiteral("any-name");
+        QTest::newRow("no year") << QStringLiteral("Oldies") << true << QStringLiteral("any-name");
+    }
+
+    void aMoodAndADecadeHaveTheirObject()
+    {
+        QFETCH(const QString, name);
+        QFETCH(const bool, isDecade);
+        QFETCH(const QString, object);
+        const ArtworkList& list = ArtworkList::shared();
+        QCOMPARE(isDecade ? list.decadeObjectFor(name) : list.moodObjectFor(name), object);
+        QVERIFY(list.objects().contains(object));
+    }
+
+    // The rest of the tile has the plain colour, so the picture must start with it.
+    void theGlowOfATileFadesIntoItsColour()
+    {
+        const ArtworkList& list = ArtworkList::shared();
+        for (const QString& object : list.objects()) {
+            for (const auto& [folder, size] : {std::pair("tiles/", QSize(210, 104)), std::pair("narrow-tiles/", QSize(130, 104))}) {
+                const QImage tile = draw(QString::fromLatin1(folder) + object, size);
+                QCOMPARE(tile.size(), size);
+                QVERIFY2(isOpaque(tile), qPrintable(object));
+                QCOMPARE(tile.pixelColor(0, 0), list.coloursOf(object).edge);
+            }
+        }
+    }
+
     void aChartWithoutAPictureGetsOne_data()
     {
         QTest::addColumn<ChartKind>("kind");
@@ -254,7 +295,7 @@ private slots:
         for (const char* id : {"covers/no-such", "covers/../artwork", "covers/", "covers/cat/1", "cat", "no-such/1",
                                "artists/no-such", "artists/../covers/cat", "artists/", "royal-crown",
                                "genres/no-such", "genres/", "objects/no-such", "objects/",
-                               "raised-objects/no-such", "cities/no-such", "cities/", ""}) {
+                               "raised-objects/no-such", "tiles/no-such", "narrow-tiles/", "cities/no-such", "cities/", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }
     }

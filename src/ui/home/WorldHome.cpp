@@ -3,7 +3,7 @@
 #include "core/library/TrackActions.h"
 #include "core/melometa/HomeCountry.h"
 #include "ui/home/WorldSongs.h"
-#include "ui/search/CategoryColors.h"
+#include "ui/images/ArtworkList.h"
 
 #include <QCoreApplication>
 
@@ -15,13 +15,21 @@ namespace {
 
 using core::melometa::DailyLists;
 
+[[nodiscard]] QString tileObjectFor(const QString& kind, const QString& title)
+{
+    const ArtworkList& list = ArtworkList::shared();
+    if (kind == QLatin1StringView("mood")) {
+        return list.moodObjectFor(title);
+    }
+    return kind == QLatin1StringView("decade") ? list.decadeObjectFor(title) : list.genreFor(title).object;
+}
+
 // Shelves with names of their own as tiles that open them.
 [[nodiscard]] QList<CollectionCardModel::Card> tilesOf(const QList<core::catalog::Shelf>& shelves, const QString& kind)
 {
     QList<CollectionCardModel::Card> tiles;
     for (const core::catalog::Shelf& shelf : shelves) {
-        const QColor color = categoryColor(tiles.size());
-        tiles.append({.kind = kind, .key = shelf.id, .title = shelf.title, .gradientStart = color, .gradientEnd = color});
+        tiles.append({.kind = kind, .key = shelf.id, .title = shelf.title, .tileObject = tileObjectFor(kind, shelf.title)});
     }
     return tiles;
 }

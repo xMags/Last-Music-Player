@@ -236,19 +236,9 @@ Item {
         id: decadesPage
 
         MusicCategoriesPage {
-            id: decades
-
             title: qsTr("Decades")
             categories: App.home.worldDecades
-
-            delegate: DecadeTile {
-                id: decade
-
-                required property int index
-
-                width: decades.tileWidth
-                onClicked: App.home.openDecade(decade.index)
-            }
+            onOpened: index => App.home.openDecade(index)
         }
     }
 
