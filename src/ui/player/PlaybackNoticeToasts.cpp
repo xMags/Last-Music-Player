@@ -1,6 +1,7 @@
 #include "ui/player/PlaybackNoticeToasts.h"
 
 #include "core/mode/ModeService.h"
+#include "core/model/DisplayTitle.h"
 #include "ui/toasts/ToastQueue.h"
 
 namespace lmp::ui {
@@ -13,7 +14,7 @@ PlaybackNoticeToasts::PlaybackNoticeToasts(core::PlayerController& player, const
 {
     connect(&player, &core::PlayerController::playbackNotice, this,
             [this](core::PlayerController::PlaybackNotice notice, const core::Track& track, core::FailureKind reason) {
-                show(notice, track.title, reason);
+                show(notice, core::displayTitle(track.title), reason);
             });
 }
 

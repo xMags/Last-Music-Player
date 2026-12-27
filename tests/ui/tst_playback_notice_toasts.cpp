@@ -62,7 +62,7 @@ void PlaybackNoticeToastsTest::cleanup()
 QString PlaybackNoticeToastsTest::toastAfter(FailureKind reason)
 {
     Track online;
-    online.title = QStringLiteral("Blue Sky");
+    online.title = QStringLiteral("Blue Sky (Official Video)");
     online.sourceKind = QStringLiteral("remote");
     online.sourceUrl = QStringLiteral("https://music.example.test/1");
     m_fixture->resolver.broken.insert(online.sourceUrl);
