@@ -5,11 +5,14 @@
 #include <QList>
 #include <QObject>
 #include <QString>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
 
 #include <optional>
+#include <utility>
 
 #include "platform/windows/WindowsAudioPlayer.h"
 
@@ -142,6 +145,44 @@ public:
     return bytes;
 }
 
+// Silence as a station sends it: MP3 at 128 kbps, 44.1 kHz, mono.
+[[nodiscard]] QByteArray silentMp3(double seconds)
+{
+    constexpr qsizetype FrameBytes = 417;
+    constexpr double FrameSeconds = 1152.0 / 44100.0;
+    const QByteArray header = QByteArray::fromHex("fffb90c0");
+    const QByteArray frame = header + QByteArray(FrameBytes - header.size(), '\0');
+    return frame.repeated(static_cast<qsizetype>(seconds / FrameSeconds));
+}
+
+// Answers every request with the same first bytes and keeps the line open.
+class LocalStation : public QTcpServer {
+public:
+    explicit LocalStation(QByteArray answer)
+    {
+        connect(this, &QTcpServer::newConnection, this, [this, answer = std::move(answer)]() {
+            m_listener = nextPendingConnection();
+            connect(m_listener, &QTcpSocket::readyRead, m_listener, [listener = m_listener, answer]() {
+                if (listener->readAll().contains("\r\n\r\n")) {
+                    listener->write(answer);
+                }
+            });
+        });
+        isListening = listen(QHostAddress::LocalHost);
+    }
+
+    [[nodiscard]] QUrl address() const { return QUrl(QStringLiteral("http://127.0.0.1:%1/live").arg(serverPort())); }
+    void send(const QByteArray& sound) { m_listener->write(sound); }
+    void hangUp() { m_listener->disconnectFromHost(); }
+
+    bool isListening = false;
+
+private:
+    QTcpSocket* m_listener = nullptr;
+};
+
+constexpr auto SoundAnswer = "HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n";
+
 } // namespace
 
 class WindowsAudioPlayerTest : public QObject {
@@ -157,6 +198,10 @@ private slots:
     void filesWithAnyNameOpen_data();
     void filesWithAnyNameOpen();
     void reportsTheFormatBeforeReady();
+    void aBroadcastPlaysUntilItStops();
+    void aBroadcastOfAnotherKindOpensToo();
+    void aBroadcastThatIsRefusedFails();
+    void aBroadcastWaitsForPlay();
 
 private:
     QTemporaryDir m_folder;
@@ -358,6 +403,89 @@ void WindowsAudioPlayerTest::reportsTheFormatBeforeReady()
     QCOMPARE(formats.first().channels, 1);
     // Before the Paused that means "ready".
     QCOMPARE(log.states(id, formatAt), QList<State>{State::Paused});
+}
+
+void WindowsAudioPlayerTest::aBroadcastPlaysUntilItStops()
+{
+    LocalStation station(SoundAnswer + silentMp3(2.5));
+    QVERIFY(station.isListening);
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    QList<lmp::platform::AudioFormat> formats;
+    connect(&player, &IAudioPlayer::formatChanged, this,
+            [&formats](quint64, const lmp::platform::AudioFormat& format) { formats.append(format); });
+
+    const quint64 id = player.openBroadcast(station.address(), true);
+    QVERIFY2(log.events.isEmpty(), "nothing is reported from inside openBroadcast()");
+    QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Playing) || log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QVERIFY(!log.error(id));
+    QCOMPARE(formats.size(), 1);
+    QCOMPARE(formats.first().codec, lmp::platform::AudioCodec::Mp3);
+
+    station.send(silentMp3(1.0));
+    station.hangUp();
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+    QCOMPARE(log.states(id), (QList<State>{State::Loading, State::Paused, State::Playing, State::Ended}));
+}
+
+// Such as a playlist, or a format that has no frames to cut it into.
+void WindowsAudioPlayerTest::aBroadcastOfAnotherKindOpensToo()
+{
+    const QByteArray sound = silentWav();
+    LocalStation station("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nContent-Length: "
+                         + QByteArray::number(sound.size()) + "\r\n\r\n" + sound);
+    QVERIFY(station.isListening);
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+
+    const quint64 id = player.openBroadcast(station.address(), true);
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QCOMPARE(log.states(id), (QList<State>{State::Loading, State::Paused, State::Playing, State::Ended}));
+}
+
+void WindowsAudioPlayerTest::aBroadcastThatIsRefusedFails()
+{
+    LocalStation station("HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n");
+    QVERIFY(station.isListening);
+    WindowsAudioPlayer player;
+    EventLog log(player);
+
+    const quint64 id = player.openBroadcast(station.address(), true);
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+    QCOMPARE(log.error(id), std::optional<ErrorKind>(ErrorKind::Network));
+    QCOMPARE(log.states(id), (QList<State>{State::Loading, State::Error}));
+}
+
+// What played before must not come back when play arrives early.
+void WindowsAudioPlayerTest::aBroadcastWaitsForPlay()
+{
+    LocalStation station(SoundAnswer + silentMp3(0.5));
+    QVERIFY(station.isListening);
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+
+    const quint64 song = player.open(m_silence, false, 0.0);
+    QTRY_VERIFY_WITH_TIMEOUT(log.reached(song, State::Paused) || log.finished(song), EventTimeoutMs);
+    if (log.error(song) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    const quint64 id = player.openBroadcast(station.address(), false);
+    player.play();
+    QTest::qWait(500);
+    QCOMPARE(log.states(id), QList<State>{State::Loading});
+    QCOMPARE(log.states(song).last(), State::Paused);
+
+    station.send(silentMp3(3.0));
+    QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Playing), EventTimeoutMs);
 }
 
 QTEST_GUILESS_MAIN(WindowsAudioPlayerTest)

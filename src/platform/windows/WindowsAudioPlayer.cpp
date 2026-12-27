@@ -27,7 +27,16 @@ using media::toTimeSpan;
 
 quint64 WindowsAudioPlayer::open(const QUrl& source, bool autoplay, double startAtSeconds)
 {
+    const quint64 loadId = beginLoad(autoplay, startAtSeconds);
+    // A start position is applied before playing, so play waits for it.
+    openSource(loadId, source, autoplay && m_startAtSeconds <= 0.0);
+    return loadId;
+}
+
+quint64 WindowsAudioPlayer::beginLoad(bool autoplay, double startAtSeconds)
+{
     const quint64 loadId = ++m_loadId;
+    closeBroadcast();
     m_positionTimer.stop();
     m_state = State::Loading;
     m_opened = false;
@@ -46,9 +55,6 @@ quint64 WindowsAudioPlayer::open(const QUrl& source, bool autoplay, double start
         },
         Qt::QueuedConnection);
     static_cast<void>(posted); // this object's own thread always has a queue
-
-    // A start position is applied before playing, so play waits for it.
-    openSource(loadId, source, autoplay && m_startAtSeconds <= 0.0);
     return loadId;
 }
 
@@ -72,19 +78,21 @@ void WindowsAudioPlayer::openSource(quint64 loadId, const QUrl& source, bool pla
     }
     const std::optional<QString> failure = runPlayerCall("Open", [this, loadId, &address, playNow]() {
         const wf::Uri uri(winrt::hstring(address->toStdWString()));
-        const wmc::MediaSource mediaSource = wmc::MediaSource::CreateFromUri(uri);
-        mediaSource.CustomProperties().Insert(media::LoadIdProperty,
-                                              winrt::box_value(static_cast<std::uint64_t>(loadId)));
-        const wmp::MediaPlayer& player = m_native->player;
-        // A playback item, not the bare source, so the audio track's format
-        // can be read once it opens (finishOpen).
-        player.Source(wmp::MediaPlaybackItem(mediaSource));
-        if (playNow) {
-            player.Play();
-        }
+        m_native->use(loadId, wmc::MediaSource::CreateFromUri(uri), playNow);
     });
     if (failure) {
         failLater(loadId, ErrorKind::SourceNotSupported, *failure);
+    }
+}
+
+void WindowsAudioPlayer::Native::use(quint64 loadId, const wmc::MediaSource& source, bool playNow) const
+{
+    source.CustomProperties().Insert(media::LoadIdProperty, winrt::box_value(static_cast<std::uint64_t>(loadId)));
+    // A playback item, not the bare source, so the audio track's format
+    // can be read once it opens (finishOpen).
+    player.Source(wmp::MediaPlaybackItem(source));
+    if (playNow) {
+        player.Play();
     }
 }
 
@@ -96,6 +104,9 @@ void WindowsAudioPlayer::play()
     m_wantsPlay = true;
     if (!m_opened && m_startAtSeconds > 0.0) {
         return; // finishOpen() starts playback after the start position
+    }
+    if (isReadingBroadcast()) {
+        return; // it starts once enough has arrived
     }
     const quint64 loadId = m_loadId;
     if (m_state == State::Ended) {
@@ -176,6 +187,7 @@ void WindowsAudioPlayer::stop()
     m_wantsPlay = false;
     m_startAtSeconds = 0.0;
     m_durationSeconds = 0.0;
+    closeBroadcast();
     if (m_native->player) {
         const std::optional<QString> failure = runPlayerCall("Stop", [this]() {
             m_native->player.Pause();
@@ -239,7 +251,7 @@ void WindowsAudioPlayer::handleSessionState(quint64 loadId, SessionState state, 
         }
         // At the very end the session pauses just before it reports the
         // end; Ended follows, so this pause is not reported.
-        if (m_durationSeconds > 0.0 && positionSeconds >= m_durationSeconds - 0.5) {
+        if (isAtEnd(positionSeconds)) {
             return;
         }
         m_wantsPlay = false;
@@ -254,6 +266,13 @@ void WindowsAudioPlayer::handleSessionState(quint64 loadId, SessionState state, 
     case SessionState::None:
         return; // buffering while playing still counts as playing
     }
+}
+
+bool WindowsAudioPlayer::isAtEnd(double positionSeconds) const
+{
+    constexpr double LastSeconds = 0.5;
+    const bool isPastTheSong = m_durationSeconds > 0.0 && positionSeconds >= m_durationSeconds - LastSeconds;
+    return isPastTheSong || hasPlayedOutBroadcast();
 }
 
 void WindowsAudioPlayer::handleDuration(quint64 loadId, double durationSeconds)
@@ -357,6 +376,7 @@ void WindowsAudioPlayer::fail(ErrorKind kind, const QString& detail)
     const quint64 loadId = m_loadId;
     m_positionTimer.stop();
     m_wantsPlay = false;
+    closeBroadcast();
     // Set first, so a listener that asks sees the failure.
     m_state = State::Error;
     emit errorOccurred(loadId, kind, detail);

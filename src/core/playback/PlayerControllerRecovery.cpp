@@ -99,9 +99,7 @@ void PlayerController::handleRecovered(RequestScope::Token token, const Result<T
         return;
     }
     setPosition(resumeAt);
-    m_declaredFormat = source.value().format;
-    m_audioLoadId = m_audio->open(source.value().url, m_wantsPlay, resumeAt);
-    applyVolume();
+    openAudio(source.value(), resumeAt);
 }
 
 bool PlayerController::playsStation() const

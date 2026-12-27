@@ -9,9 +9,14 @@ qt_add_library(lmp_platform_windows STATIC
     WindowsAudioOutputs.h
     WindowsAudioPlayer.cpp
     WindowsAudioPlayer.h
+    WindowsAudioPlayerBroadcast.cpp
     WindowsAudioPlayerDevice.cpp
     WindowsAudioPlayerEvents.cpp
     WindowsAudioPlayerNative.h
+    WindowsBroadcastFeed.cpp
+    WindowsBroadcastFeed.h
+    WindowsBroadcastQueue.cpp
+    WindowsBroadcastQueue.h
     WindowsCredentialStore.cpp
     WindowsCredentialStore.h
     WindowsExternalLinks.cpp

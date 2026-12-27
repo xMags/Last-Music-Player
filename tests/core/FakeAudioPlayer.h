@@ -15,6 +15,7 @@ public:
         QUrl source;
         bool autoplay = false;
         double startAtSeconds = 0.0;
+        bool isBroadcast = false;
     };
 
     quint64 open(const QUrl& source, bool autoplay, double startAtSeconds) override
@@ -22,6 +23,12 @@ public:
         opens.append(Open{source, autoplay, startAtSeconds});
         m_state = State::Loading;
         return ++m_loadId;
+    }
+    quint64 openBroadcast(const QUrl& source, bool autoplay) override
+    {
+        const quint64 loadId = open(source, autoplay, 0.0);
+        opens.last().isBroadcast = true;
+        return loadId;
     }
     void play() override { ++playCalls; }
     void pause() override { ++pauseCalls; }

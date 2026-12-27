@@ -3,6 +3,7 @@
 // are in WindowsAudioPlayer.cpp.
 
 #include "platform/windows/WindowsAudioPlayerNative.h"
+#include "platform/windows/WindowsBroadcastFeed.h"
 
 #include <QDir>
 #include <QLatin1StringView>
@@ -240,6 +241,8 @@ QString describeFailure(const char* call, winrt::hresult code)
 }
 
 } // namespace media
+
+WindowsAudioPlayer::Native::Native() = default;
 
 WindowsAudioPlayer::Native::~Native()
 {

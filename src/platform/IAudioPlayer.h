@@ -63,6 +63,12 @@ public:
     // `startAtSeconds` is applied once the source is open.
     [[nodiscard]] virtual quint64 open(const QUrl& source, bool autoplay,
                                        double startAtSeconds) = 0;
+    // The same for a live broadcast, which has no end and no places to go to.
+    // A player that needs nothing special for one opens it like any address.
+    [[nodiscard]] virtual quint64 openBroadcast(const QUrl& source, bool autoplay)
+    {
+        return open(source, autoplay, 0.0);
+    }
 
     // Play after the end starts again from the beginning.
     virtual void play() = 0;

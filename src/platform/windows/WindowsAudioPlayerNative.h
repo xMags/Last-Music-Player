@@ -27,6 +27,8 @@
 
 namespace lmp::platform::windows {
 
+class WindowsBroadcastFeed;
+
 // Lets player event handlers reach the player object without outliving it.
 // A handler may be running on a player thread at the very moment the object
 // is destroyed (revoking a handler does not wait for a call already in
@@ -37,12 +39,17 @@ struct AudioPlayerEventBridge {
 };
 
 struct WindowsAudioPlayer::Native {
-    Native() = default;
+    Native();
     ~Native();
 
     Native(const Native&) = delete;
     Native& operator=(const Native&) = delete;
 
+    // Opens a source for a load. Throws what the system throws.
+    void use(quint64 loadId, const winrt::Windows::Media::Core::MediaSource& source, bool playNow) const;
+
+    // The live broadcast being read, when the source is one.
+    std::unique_ptr<WindowsBroadcastFeed> broadcast;
     // Null when the system could not create a player.
     winrt::Windows::Media::Playback::MediaPlayer player{nullptr};
     winrt::Windows::Media::Playback::MediaPlaybackSession session{nullptr};

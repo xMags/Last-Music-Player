@@ -246,6 +246,7 @@ private:
     void reopenCurrent(bool play);
     void applyQueue(const QueueEngine& queue);
     void handleResolved(RequestScope::Token token, const Result<TrackSource>& source);
+    void openAudio(const TrackSource& source, double startAtSeconds);
     void handleTrackFailure(FailureKind reason);
     void handleEnded();
     void skipBrokenTrack();

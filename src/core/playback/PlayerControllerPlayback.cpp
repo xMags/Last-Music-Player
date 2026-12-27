@@ -112,8 +112,14 @@ void PlayerController::handleResolved(RequestScope::Token token, const Result<Tr
         return;
     }
     setAudioFormat(std::nullopt);
-    m_declaredFormat = source.value().format;
-    m_audioLoadId = m_audio->open(source.value().url, m_wantsPlay, m_position);
+    openAudio(source.value(), m_position);
+}
+
+void PlayerController::openAudio(const TrackSource& source, double startAtSeconds)
+{
+    m_declaredFormat = source.format;
+    m_audioLoadId = playsStation() ? m_audio->openBroadcast(source.url, m_wantsPlay)
+                                   : m_audio->open(source.url, m_wantsPlay, startAtSeconds);
     // Re-applied for every song, as before, in case the player reset it.
     applyVolume();
 }

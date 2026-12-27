@@ -443,6 +443,8 @@ qt_add_library(lmp_core STATIC
     playback/ProviderTrackSourceResolver.h
     playback/SongLoudnessFinder.cpp
     playback/SongLoudnessFinder.h
+    playback/SoundFrameSplitter.cpp
+    playback/SoundFrameSplitter.h
     playback/StreamCache.cpp
     playback/StreamCache.h
     playback/PlayerController.cpp

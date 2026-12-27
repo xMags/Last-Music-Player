@@ -70,6 +70,7 @@ void StationPlaybackTest::aStationHasNoLengthAndNoPlaces()
 {
     playStation();
     QCOMPARE(m_player->state(), State::Playing);
+    QVERIFY(m_fixture->audio.opens.last().isBroadcast);
     // What the system makes up for a stream without an end.
     emit m_fixture->audio.durationChanged(m_fixture->audio.currentLoadId(), 900.0);
     QCOMPARE(m_player->durationSeconds(), 0.0);
@@ -105,7 +106,7 @@ void StationPlaybackTest::aStationThatDropsOutIsJoinedAgain()
     QCOMPARE(m_player->currentTrack()->title, QStringLiteral("Radio One"));
     QCOMPARE(m_fixture->resolver.refreshCalls, 1);
     QCOMPARE(m_fixture->audio.opens.size(), 2);
-    QCOMPARE(m_fixture->audio.opens.last().startAtSeconds, 0.0);
+    QVERIFY(m_fixture->audio.opens.last().isBroadcast);
 
     m_fixture->audio.start(0.0);
     m_fixture->audio.fail();

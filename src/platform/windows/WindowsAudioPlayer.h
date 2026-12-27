@@ -37,6 +37,7 @@ public:
 
     [[nodiscard]] quint64 open(const QUrl& source, bool autoplay,
                                double startAtSeconds) override;
+    [[nodiscard]] quint64 openBroadcast(const QUrl& source, bool autoplay) override;
     void play() override;
     void pause() override;
     void seek(double seconds) override;
@@ -55,6 +56,8 @@ private:
     enum class SessionState { None, Opening, Buffering, Playing, Paused };
 
     void connectPlayerEvents();
+    // Leaves the earlier load behind and returns the new one's id.
+    [[nodiscard]] quint64 beginLoad(bool autoplay, double startAtSeconds);
     void openSource(quint64 loadId, const QUrl& source, bool playNow);
 
     // Each of these runs on this object's thread with the load id the player
@@ -66,6 +69,10 @@ private:
     void handleFailed(quint64 loadId, ErrorKind kind, const QString& detail);
 
     void finishOpen(double durationSeconds);
+    [[nodiscard]] bool isAtEnd(double positionSeconds) const;
+    [[nodiscard]] bool isReadingBroadcast() const;
+    [[nodiscard]] bool hasPlayedOutBroadcast() const;
+    void closeBroadcast();
     void failLater(quint64 loadId, ErrorKind kind, const QString& detail);
     void fail(ErrorKind kind, const QString& detail);
     void updateDuration(double durationSeconds);
