@@ -2,6 +2,8 @@
 
 #include <QCoreApplication>
 #include <QHash>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QRegularExpression>
 
 #include <algorithm>
@@ -81,6 +83,9 @@ constexpr std::array kRules{
     SoundRule{Sound::Pop, QT_TRANSLATE_NOOP("StationSound", "Pop"), "pop|hits|top ?\\d0\\d?|charts?|k-?pop"},
 };
 
+constexpr qsizetype kMaxLanguages = 3;
+constexpr qsizetype kMaxTags = 12;
+constexpr qsizetype kMaxWordLength = 100;
 constexpr qsizetype kSoundsInLine = 2;
 constexpr QLatin1StringView kSeparator{", "};
 constexpr QLatin1StringView kHindi{"Hindi"};
@@ -138,6 +143,18 @@ constexpr QLatin1StringView kHindi{"Hindi"};
     return sound >= Sound::Punjabi && sound <= Sound::Gujarati ? sound : Sound::Unknown;
 }
 
+[[nodiscard]] QStringList wordsIn(const QJsonValue& entries, qsizetype limit)
+{
+    QStringList words;
+    for (const QJsonValue& entry : entries.toArray()) {
+        const QString word = entry.toString().trimmed().left(kMaxWordLength);
+        if (!word.isEmpty() && words.size() < limit) {
+            words.append(word);
+        }
+    }
+    return words;
+}
+
 [[nodiscard]] QString withCapital(const QString& text)
 {
     return text.left(1).toUpper() + text.sliced(qMin(qsizetype{1}, text.size()));
@@ -185,6 +202,12 @@ QString stationLine(const QStringList& languages, const QStringList& tags)
         parts.append(language);
     }
     return parts.join(kSeparator);
+}
+
+QString stationLineOf(const QJsonObject& station)
+{
+    return stationLine(wordsIn(station.value(QLatin1StringView("languages")), kMaxLanguages),
+                       wordsIn(station.value(QLatin1StringView("tags")), kMaxTags));
 }
 
 Sound soundOf(const QString& name, const QString& line)

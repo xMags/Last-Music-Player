@@ -6,6 +6,7 @@
 #include "core/catalog/CatalogValues.h"
 #include "core/catalog/MusicGenres.h"
 #include "core/net/ArtworkUrl.h"
+#include "core/stations/StationSound.h"
 #include "core/text/CaseFold.h"
 
 #include <QCoreApplication>
@@ -556,6 +557,24 @@ QList<CatalogItem> parseProviderTrackItems(const QJsonValue& value)
 
 namespace {
 
+// A service that says what a station plays gets the same line under it as an addon does;
+// else its own line stays.
+[[nodiscard]] QList<Track> stationTracks(const QJsonValue& value)
+{
+    QList<Track> tracks;
+    for (const QJsonValue& entry : value.toArray()) {
+        std::optional<Track> track = providerTrack(entry);
+        if (!track) {
+            continue;
+        }
+        if (const QString line = stations::stationLineOf(entry.toObject()); !line.isEmpty()) {
+            track->artist = line;
+        }
+        tracks.append(std::move(*track));
+    }
+    return tracks;
+}
+
 [[nodiscard]] QString releaseLabel(ReleaseKind kind)
 {
     return kind == ReleaseKind::Single ? CatalogTexts::tr("Single") : CatalogTexts::tr("EP");
@@ -689,7 +708,7 @@ SearchAll parseSearchAll(const QByteArray& payload, const SourceTags& tags)
     result.playlists = searchPlaylists(root.value(QLatin1StringView("playlists")), tags);
     result.videos = parseProviderTracks(root.value(QLatin1StringView("videos")));
     result.podcasts = searchPlaylists(root.value(QLatin1StringView("podcasts")), tags);
-    result.stations = parseProviderTracks(root.value(QLatin1StringView("stations")));
+    result.stations = stationTracks(root.value(QLatin1StringView("stations")));
 
     const QJsonObject top = root.value(QLatin1StringView("top")).toObject();
     const QString kind = values::text(top, "kind");
@@ -736,7 +755,7 @@ Result<QList<Track>> parseStations(const QByteArray& payload)
     if (!stations.isArray()) {
         return listNotFound();
     }
-    return parseProviderTracks(stations);
+    return stationTracks(stations);
 }
 
 Result<Shelf> parseMoodPlaylists(const QByteArray& payload, const SourceTags& tags)

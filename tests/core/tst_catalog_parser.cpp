@@ -43,6 +43,7 @@ private slots:
     void presentationRules();
     void badInputYieldsNothing();
     void searchAllIsRead();
+    void stationsSayWhatTheyPlay();
 };
 
 void CatalogParserTest::discoveryIsRead()
@@ -567,6 +568,22 @@ void CatalogParserTest::shelfPillsFollowTheIdThenTheType()
     QCOMPARE(shelfPillLabel(QStringLiteral("something-else"), ResourceType::Playlist), QStringLiteral("Collections"));
     QCOMPARE(shelfPillLabel(QStringLiteral("something-else"), ResourceType::Song), QStringLiteral("Music"));
     QVERIFY(shelfPillLabel(QStringLiteral("something-else"), ResourceType::Unknown).isEmpty());
+}
+
+void CatalogParserTest::stationsSayWhatTheyPlay()
+{
+    const QByteArray payload = json(
+        "{'stations':["
+        "{'id':'a','title':'One','artist':'hits, music','sourceUrl':'https://radio.example.test/a','languages':['tamil'],'tags':['hits','music','pop']},"
+        "{'id':'b','title':'Two','artist':'Brazil','sourceUrl':'https://radio.example.test/b'}]}");
+    const lmp::core::Result<QList<lmp::core::Track>> stations = catalog::parseStations(payload);
+    QVERIFY(stations.isOk());
+    QCOMPARE(stations.value().size(), 2);
+    QCOMPARE(stations.value().at(0).artist, QStringLiteral("Tamil, Pop"));
+    QCOMPARE(stations.value().at(1).artist, QStringLiteral("Brazil"));
+
+    const catalog::SearchAll found = catalog::parseSearchAll(payload, testTags());
+    QCOMPARE(found.stations.at(0).artist, QStringLiteral("Tamil, Pop"));
 }
 
 QTEST_GUILESS_MAIN(CatalogParserTest)
