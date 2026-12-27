@@ -147,17 +147,19 @@ void CatalogDetailTest::providerArtistIsRead()
              "{'catalogId':'ep-1','name':'Small','provider':'tag-b','releaseType':'EP'},"
              "{'catalogId':'s-2','name':'Alone','artistName':'Example Artist','provider':'tag-b','releaseType':'single'},"
              "{'catalogId':'x','name':'No provider','releaseType':'album'}],"
+             "'videos':[{'id':'video-1','title':'Live','provider':'tag-b','sourceUrl':'https://music.example.test/watch/video-1'}],"
+             "'playlists':[{'resourceType':'playlist','catalogId':'list-1','title':'Best of'}],"
              "'relatedArtists':[{'catalogId':'artist-2','name':'Related Artist','provider':'tag-b'},"
              "{'sourceUrl':'https://music.example.test/artists/artist-3','name':'By Address','provider':'tag-b'}],"
              "'stale':false,'fetchedAt':'2026-08-23T10:30:00Z'}"),
-        identity);
+        identity, testTags());
     QVERIFY(result.isOk());
     const catalog::Detail& artist = result.value();
     QCOMPARE(artist.item.title, QStringLiteral("Example Artist"));
     QCOMPARE(artist.item.catalogId, QStringLiteral("artist-1"));
     QCOMPARE(artist.item.description, QStringLiteral("Example biography"));
     QCOMPARE(artist.item.genreNames.size(), 2);
-    QCOMPARE(artist.sections.size(), 4);
+    QCOMPARE(artist.sections.size(), 6);
     const catalog::Shelf& top = artist.sections.at(0);
     QCOMPARE(top.id, QStringLiteral("top-songs"));
     QCOMPARE(top.items.size(), 1);
@@ -174,15 +176,19 @@ void CatalogDetailTest::providerArtistIsRead()
     QCOMPARE(singles.items.at(0).releaseKind, catalog::ReleaseKind::Ep);
     QCOMPARE(singles.items.at(0).subtitle, QStringLiteral("EP"));
     QCOMPARE(singles.items.at(1).subtitle, QStringLiteral("Single · Example Artist"));
-    const catalog::Shelf& similar = artist.sections.at(3);
+    QCOMPARE(artist.sections.at(3).title, QStringLiteral("Videos"));
+    QCOMPARE(artist.sections.at(3).items.at(0).track->title, QStringLiteral("Live"));
+    QCOMPARE(artist.sections.at(4).title, QStringLiteral("Playlists"));
+    QCOMPARE(artist.sections.at(4).items.at(0).catalogId, QStringLiteral("list-1"));
+    const catalog::Shelf& similar = artist.sections.at(5);
     QCOMPARE(similar.items.size(), 2);
     // An artist known only by address uses it as its id.
     QCOMPARE(similar.items.at(1).catalogId, QStringLiteral("https://music.example.test/artists/artist-3"));
     QVERIFY(similar.items.at(1).artistTarget->identity.catalogId.isEmpty());
 
     // The name falls back to the identity's; without either it fails.
-    QCOMPARE(catalog::parseProviderArtistDetail(json("{}"), identity).value().item.title, QStringLiteral("Fallback Name"));
-    QVERIFY(!catalog::parseProviderArtistDetail(json("{}"), LibraryArtistIdentity{}).isOk());
+    QCOMPARE(catalog::parseProviderArtistDetail(json("{}"), identity, testTags()).value().item.title, QStringLiteral("Fallback Name"));
+    QVERIFY(!catalog::parseProviderArtistDetail(json("{}"), LibraryArtistIdentity{}, testTags()).isOk());
 }
 
 void CatalogDetailTest::providerArtistSectionIsChecked()

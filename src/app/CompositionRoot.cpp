@@ -489,11 +489,11 @@ CompositionRoot::CompositionRoot()
                                    return m_addonPages.artist(identity);
                                }
                                return m_remote.artistDetail(identity).then(
-                                   [identity](const core::Result<QByteArray>& answer) -> core::Result<core::catalog::Detail> {
+                                   [this, identity](const core::Result<QByteArray>& answer) -> core::Result<core::catalog::Detail> {
                                        if (!answer) {
                                            return answer.failure();
                                        }
-                                       return core::catalog::parseProviderArtistDetail(answer.value(), identity);
+                                       return core::catalog::parseProviderArtistDetail(answer.value(), identity, m_catalog.tags());
                                    });
                            },
                        .follows = &m_artistFollows,

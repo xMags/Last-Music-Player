@@ -36,14 +36,16 @@ inline constexpr QLatin1StringView AlbumDetailCapability{"album-detail-v1"};
 
 // /v1/music/catalog/<type>s/<id>: the item under its type's key, its songs,
 // and for an artist its sections (latest release, top songs, albums, singles
-// and EPs marked as such, similar artists), each kept when it has items.
+// and EPs marked as such, videos, playlists, similar artists), each kept when
+// it has items.
 [[nodiscard]] Result<Detail> parseCatalogDetail(const QByteArray& payload, ResourceType type, const SourceTags& tags);
 
 // A provider artist page: the artist (name falling back to the identity's),
 // its biography as plain text, and the sections top songs, albums, singles
-// and EPs, similar artists.
+// and EPs, videos, playlists, similar artists.
 [[nodiscard]] Result<Detail> parseProviderArtistDetail(const QByteArray& payload,
-                                                       const account::LibraryArtistIdentity& identity);
+                                                       const account::LibraryArtistIdentity& identity,
+                                                       const SourceTags& tags);
 
 // One provider artist section in full. Fails when the answer names another
 // type than the section holds.

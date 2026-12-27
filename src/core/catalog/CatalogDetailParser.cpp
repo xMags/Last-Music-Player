@@ -199,6 +199,8 @@ Result<Detail> parseCatalogDetail(const QByteArray& payload, ResourceType type, 
         {"top-songs", QT_TRANSLATE_NOOP("Catalog", "Top Songs"), "topSongs"},
         {"albums", QT_TRANSLATE_NOOP("Catalog", "Albums"), "albums"},
         {"singles", QT_TRANSLATE_NOOP("Catalog", "Singles & EPs"), "singles"},
+        {"videos", QT_TRANSLATE_NOOP("Catalog", "Videos"), "videos"},
+        {"playlists", QT_TRANSLATE_NOOP("Catalog", "Playlists"), "playlists"},
         {"similar-artists", QT_TRANSLATE_NOOP("Catalog", "Similar Artists"), "similarArtists"},
     };
     for (const SectionSource& source : kSections) {
@@ -216,7 +218,8 @@ Result<Detail> parseCatalogDetail(const QByteArray& payload, ResourceType type, 
     return detail;
 }
 
-Result<Detail> parseProviderArtistDetail(const QByteArray& payload, const account::LibraryArtistIdentity& identity)
+Result<Detail> parseProviderArtistDetail(const QByteArray& payload, const account::LibraryArtistIdentity& identity,
+                                         const SourceTags& tags)
 {
     const QString unreadable = QStringLiteral("This artist could not be loaded. Try again.");
     const Result<QJsonObject> rootResult = rootOf(payload, unreadable);
@@ -246,6 +249,10 @@ Result<Detail> parseProviderArtistDetail(const QByteArray& payload, const accoun
                releaseItems(releases, false));
     addSection(detail.sections, QStringLiteral("singles"), CatalogTexts::tr("Singles & EPs"), ResourceType::Album,
                releaseItems(releases, true));
+    addSection(detail.sections, QStringLiteral("videos"), CatalogTexts::tr("Videos"), ResourceType::Song,
+               parseProviderTrackItems(root.value(QLatin1StringView("videos"))));
+    addSection(detail.sections, QStringLiteral("playlists"), CatalogTexts::tr("Playlists"), ResourceType::Playlist,
+               catalogItems(root.value(QLatin1StringView("playlists")), tags));
     addSection(detail.sections, QStringLiteral("similar-artists"), CatalogTexts::tr("Similar Artists"),
                ResourceType::Artist, artistItems(root.value(QLatin1StringView("relatedArtists"))));
     return detail;

@@ -415,8 +415,10 @@ QFuture<Result<Detail>> CatalogService::providerArtist(const account::LibraryArt
     return cached<Detail>(
         QStringLiteral("provider-artist:") + identityKey(identity),
         [this, identity](const QString& bearer) { return m_deps.client.providerArtist(bearer, identity); },
-        [identity](const QByteArray& payload) { return parseProviderArtistDetail(payload, identity); }, force,
-        CatalogFresh);
+        [this, identity](const QByteArray& payload) {
+            return parseProviderArtistDetail(payload, identity, m_deps.tags);
+        },
+        force, CatalogFresh);
 }
 
 QFuture<Result<Shelf>> CatalogService::providerArtistSection(const account::LibraryArtistIdentity& identity,
