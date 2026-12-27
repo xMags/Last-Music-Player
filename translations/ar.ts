@@ -2178,6 +2178,10 @@
         <translation>صورة غلاف مفقودة</translation>
     </message>
     <message>
+        <source>Genres</source>
+        <translation>الأنواع الموسيقية</translation>
+    </message>
+    <message>
         <source>Chart cards</source>
         <translation>بطاقات قوائم الأفضل</translation>
     </message>
@@ -2414,13 +2418,6 @@
     <message>
         <source>Music for every moment</source>
         <translation>موسيقى لكل لحظة</translation>
-    </message>
-</context>
-<context>
-    <name>GenreTile</name>
-    <message>
-        <source>genre</source>
-        <translation>نوع موسيقي</translation>
     </message>
 </context>
 <context>

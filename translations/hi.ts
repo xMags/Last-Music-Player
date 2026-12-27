@@ -2166,6 +2166,10 @@
         <translation>कवर मौजूद नहीं</translation>
     </message>
     <message>
+        <source>Genres</source>
+        <translation>जॉनर</translation>
+    </message>
+    <message>
         <source>Chart cards</source>
         <translation>चार्ट कार्ड</translation>
     </message>
@@ -2402,13 +2406,6 @@
     <message>
         <source>Music for every moment</source>
         <translation>हर पल के लिए म्यूज़िक</translation>
-    </message>
-</context>
-<context>
-    <name>GenreTile</name>
-    <message>
-        <source>genre</source>
-        <translation>जॉनर</translation>
     </message>
 </context>
 <context>

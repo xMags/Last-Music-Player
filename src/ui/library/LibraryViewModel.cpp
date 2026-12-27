@@ -20,6 +20,7 @@
 #include "core/library/TrackActions.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/playback/PlayerController.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/library/SystemPlaylists.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
@@ -342,7 +343,8 @@ void LibraryViewModel::readGroups()
         genres.append({.kind = QStringLiteral("genre"),
                        .key = genre.sourceUrl.isEmpty() ? genre.title : genre.sourceUrl,
                        .title = shownText(genre.title),
-                       .subtitle = countLabel(genre.trackCount)});
+                       .subtitle = countLabel(genre.trackCount),
+                       .artworkUrl = QUrl(PlaceholderArtImageProvider::genreSource(genre.title))});
     }
     m_genres.setCards(std::move(genres));
 }

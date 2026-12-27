@@ -107,6 +107,28 @@ Column {
 
     GallerySection {
         width: root.width
+        title: qsTr("Genres")
+
+        Flow {
+            width: root.width
+            spacing: 20
+
+            Repeater {
+                model: ["genres/pop", "genres/ghazal", "genres/techno", "genres/unknown-genre",
+                    "objects/tamil", "objects/holiday", "objects/any-name"]
+
+                ArtTile {
+                    required property string modelData
+
+                    source: "image://placeholder/" + modelData
+                    radius: Theme.radiusXl
+                }
+            }
+        }
+    }
+
+    GallerySection {
+        width: root.width
         title: qsTr("Chart cards")
 
         Flow {

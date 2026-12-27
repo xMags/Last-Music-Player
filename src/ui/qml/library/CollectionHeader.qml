@@ -38,7 +38,6 @@ Column {
     property color gradientStart
     property color gradientEnd
     property string iconName: ""
-    property string genre: ""
     property bool roundCover: false
     // A Follow button (artist pages), its state, and whether a change is on its way.
     // The round Share button, after Shuffle; Download after it.
@@ -166,13 +165,12 @@ Column {
 
             CollectionCover {
                 anchors.fill: parent
-                visible: header.coverStyle === "system" || header.coverStyle === "genre"
+                visible: header.coverStyle === "system"
                          || (header.coverStyle === "image" && header.artworkUrl.toString() === "" && !header.pending)
                 coverStyle: header.coverStyle === "collage" ? "image" : header.coverStyle
                 artworkId: header.artworkId
                 gradientStart: header.gradientStart
                 gradientEnd: header.gradientEnd
-                genre: header.title
                 radius: 0
                 plain: true
             }
@@ -222,7 +220,6 @@ Column {
                 gradientStart: header.gradientStart
                 gradientEnd: header.gradientEnd
                 iconName: header.iconName
-                genre: header.title
                 radius: header.roundCover ? width / 2 : 12
             }
         }

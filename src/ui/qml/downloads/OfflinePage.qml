@@ -54,7 +54,6 @@ Item {
                 gradientStart: App.offline.groupCover.gradientStart
                 gradientEnd: App.offline.groupCover.gradientEnd
                 iconName: App.offline.groupCover.iconName
-                genre: App.offline.groupCover.style === "genre" ? App.offline.groupTitle : ""
                 roundCover: App.offline.groupRound
                 onBackClicked: App.offline.closeGroup()
                 onPlayClicked: App.offline.play()

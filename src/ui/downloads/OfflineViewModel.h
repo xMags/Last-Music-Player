@@ -65,7 +65,7 @@ class OfflineViewModel : public QObject {
     Q_PROPERTY(QString groupInfo READ groupInfo NOTIFY changed FINAL)
     Q_PROPERTY(QString groupArtworkUrl READ groupArtworkUrl NOTIFY changed FINAL)
     Q_PROPERTY(bool groupRound READ groupRound NOTIFY changed FINAL)
-    // The opened card's cover: {style: "image" | "system" | "genre",
+    // The opened card's cover: {style: "image" | "system",
     // gradientStart, gradientEnd, iconName} (a system playlist keeps its own).
     Q_PROPERTY(QVariantMap groupCover READ groupCover NOTIFY changed FINAL)
     // How many songs are downloaded, for "Remove all 12 songs from this PC".

@@ -2166,6 +2166,10 @@
         <translation>Portada no disponible</translation>
     </message>
     <message>
+        <source>Genres</source>
+        <translation>Géneros</translation>
+    </message>
+    <message>
         <source>Chart cards</source>
         <translation>Tarjetas de listas de éxitos</translation>
     </message>
@@ -2402,13 +2406,6 @@
     <message>
         <source>Music for every moment</source>
         <translation>Música para cada momento</translation>
-    </message>
-</context>
-<context>
-    <name>GenreTile</name>
-    <message>
-        <source>genre</source>
-        <translation>género</translation>
     </message>
 </context>
 <context>

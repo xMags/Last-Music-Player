@@ -2166,6 +2166,10 @@
         <translation>Capa ausente</translation>
     </message>
     <message>
+        <source>Genres</source>
+        <translation>Gêneros</translation>
+    </message>
+    <message>
         <source>Chart cards</source>
         <translation>Cartões de paradas</translation>
     </message>
@@ -2402,13 +2406,6 @@
     <message>
         <source>Music for every moment</source>
         <translation>Música para todos os momentos</translation>
-    </message>
-</context>
-<context>
-    <name>GenreTile</name>
-    <message>
-        <source>genre</source>
-        <translation>gênero</translation>
     </message>
 </context>
 <context>

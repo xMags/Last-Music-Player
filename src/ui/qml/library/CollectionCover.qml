@@ -6,13 +6,13 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // A collection's cover (playlist-art.ts): a system playlist's gradient with
-// its icon, a genre's drawn tile, a 2x2 collage of song covers, or one
-// cover with its placeholder behind it. `plain` draws only the colours
+// its icon, a 2x2 collage of song covers, or one cover with its placeholder
+// behind it. `plain` draws only the colours
 // (the header's tint): no icon and no drawing.
 Item {
     id: cover
 
-    // "image", "collage", "system" or "genre".
+    // "image", "collage" or "system".
     property string coverStyle: "image"
     property url source
     property string artworkId: ""
@@ -20,7 +20,6 @@ Item {
     property color gradientStart
     property color gradientEnd
     property string iconName: ""
-    property string genre: ""
     property real radius: 12
     property bool plain: false
     // The owner is still loading; an empty `source` is not known yet.
@@ -39,15 +38,6 @@ Item {
             name: cover.iconName
             size: Math.round(parent.width * 0.3)
             color: "white"
-        }
-    }
-
-    Loader {
-        anchors.fill: parent
-        active: cover.coverStyle === "genre"
-        sourceComponent: GenreTile {
-            genre: cover.genre
-            radius: cover.radius
         }
     }
 

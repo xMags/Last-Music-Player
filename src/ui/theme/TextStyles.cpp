@@ -108,7 +108,6 @@ FontFamilies FontFamilies::resolve()
             {QStringLiteral("Archivo SemiBold"), QStringLiteral("Arial Black")}),
         .sleeveMono = FontLoader::firstAvailableFamily(
             {QStringLiteral("JetBrains Mono"), QStringLiteral("Cascadia Mono"), QStringLiteral("Consolas")}),
-        .mono = FontLoader::firstAvailableFamily({QStringLiteral("Cascadia Mono"), QStringLiteral("Consolas")}),
     };
 }
 
@@ -277,12 +276,10 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .stateText = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular, .lineHeight = 19.6}),
         .tableHeading = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.08}),
         // .view-title-block .eyebrow (views.css 13-19); .section-pill
-        // (styles.css 488-501); the genre tile's label (GenreArtworkTile.cpp).
+        // (styles.css 488-501).
         .eyebrow = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.16}),
         .pill = makeTextStyle(
             {.family = text, .pixelSize = 10, .weight = kSemiBold, .letterSpacingEm = 0.04, .uppercase = true}),
-        .genreLabel = makeTextStyle(
-            {.family = families.mono, .pixelSize = 11.5, .weight = kRegular, .letterSpacingEm = 0.14}),
         // The collection header (views.css 361-503): the back link, eyebrow,
         // title (26 to 44px with the card's width; pages scale this 44px
         // face down), info line, description and the Play pill.

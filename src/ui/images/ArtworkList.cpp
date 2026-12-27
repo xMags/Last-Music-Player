@@ -6,6 +6,9 @@
 #include <QJsonObject>
 #include <QLatin1StringView>
 
+#include <algorithm>
+#include <utility>
+
 #include "core/catalog/MusicGenres.h"
 #include "core/model/ArtworkPlaceholder.h"
 #include "ui/theme/ThemePalette.h"
@@ -32,6 +35,12 @@ constexpr QLatin1StringView kArtistPrefix{"artist:"};
     return names;
 }
 
+[[nodiscard]] ArtworkList::GenreArt genreArtIn(const QJsonObject& genre)
+{
+    return {.cover = genre.value(QLatin1StringView("cover")).toString(),
+            .object = genre.value(QLatin1StringView("tile")).toString()};
+}
+
 } // namespace
 
 const ArtworkList& ArtworkList::shared()
@@ -47,6 +56,24 @@ ArtworkList::ArtworkList()
         m_covers.append(namesIn(coversOfGradient));
     }
     m_artists = namesIn(list.value(QLatin1StringView("artists")));
+
+    for (const QJsonValue& value : list.value(QLatin1StringView("genres")).toArray()) {
+        const QJsonObject genre = value.toObject();
+        m_genres.append({.words = namesIn(genre.value(QLatin1StringView("words"))), .art = genreArtIn(genre)});
+    }
+    m_unknownGenre = genreArtIn(list.value(QLatin1StringView("unknownGenre")).toObject());
+    for (const Genre& genre : std::as_const(m_genres)) {
+        if (!genre.art.cover.isEmpty()) {
+            m_genreCovers.append(genre.art.cover);
+        }
+    }
+    m_genreCovers.append(m_unknownGenre.cover);
+
+    const QJsonObject objects = list.value(QLatin1StringView("tiles")).toObject();
+    for (auto object = objects.constBegin(); object != objects.constEnd(); ++object) {
+        const QJsonArray colours = object.value().toArray();
+        m_objects.insert(object.key(), {.edge = QColor(colours.at(0).toString()), .middle = QColor(colours.at(1).toString())});
+    }
 }
 
 QString ArtworkList::coverFor(const QString& id) const
@@ -66,6 +93,18 @@ QString ArtworkList::artistFor(const QString& nameOrArtworkId) const
     const int count = static_cast<int>(m_artists.size());
     return m_artists.value(
         core::ArtworkPlaceholder::drawingIndexForId(core::catalog::normalizeGenreName(name), kGradientCount, count));
+}
+
+const ArtworkList::GenreArt& ArtworkList::genreFor(const QString& name) const
+{
+    // Whole words only: "trap" is not in "trapeze".
+    const QString words = QLatin1Char(' ') + core::catalog::normalizeGenreName(name) + QLatin1Char(' ');
+    const auto isNamed = [&words](const QString& word) {
+        return words.contains(QLatin1Char(' ') + word + QLatin1Char(' '));
+    };
+    const auto known = std::ranges::find_if(
+        m_genres, [&isNamed](const Genre& genre) { return std::ranges::any_of(genre.words, isNamed); });
+    return known != m_genres.cend() ? known->art : m_unknownGenre;
 }
 
 } // namespace lmp::ui

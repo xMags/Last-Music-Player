@@ -1,5 +1,8 @@
 #pragma once
 
+#include <QColor>
+#include <QHash>
+#include <QList>
 #include <QString>
 #include <QStringList>
 
@@ -10,6 +13,17 @@ namespace lmp::ui {
 // the same everywhere: the order of its lists decides which item gets which picture.
 class ArtworkList {
 public:
+    struct GenreArt {
+        // Empty for a genre that has only an object.
+        QString cover;
+        QString object;
+    };
+    // The glow behind an object.
+    struct ObjectColours {
+        QColor edge;
+        QColor middle;
+    };
+
     [[nodiscard]] static const ArtworkList& shared();
 
     // The covers of all the artwork gradients in turn, as many for each.
@@ -22,11 +36,28 @@ public:
     // its own id for the same artist. Takes the name or the artwork id "artist:<name>".
     [[nodiscard]] QString artistFor(const QString& nameOrArtworkId) const;
 
+    // By the words in the genre's name; pictures for any genre when none is known.
+    [[nodiscard]] const GenreArt& genreFor(const QString& name) const;
+    [[nodiscard]] const QStringList& genreCovers() const { return m_genreCovers; }
+
+    [[nodiscard]] QStringList objects() const { return m_objects.keys(); }
+    [[nodiscard]] ObjectColours coloursOf(const QString& object) const { return m_objects.value(object); }
+
 private:
+    struct Genre {
+        QStringList words;
+        GenreArt art;
+    };
+
     ArtworkList();
 
     QStringList m_covers;
     QStringList m_artists;
+    // The first genre whose word a name has decides, so their order matters.
+    QList<Genre> m_genres;
+    GenreArt m_unknownGenre;
+    QStringList m_genreCovers;
+    QHash<QString, ObjectColours> m_objects;
 };
 
 } // namespace lmp::ui

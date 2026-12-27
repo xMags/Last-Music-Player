@@ -65,7 +65,7 @@ class CollectionViewModel : public QObject {
     Q_PROPERTY(QString byline READ byline NOTIFY contentChanged FINAL)
     // "12 songs · 48 min", for the whole collection (not only loaded rows).
     Q_PROPERTY(QString info READ info NOTIFY contentChanged FINAL)
-    // "image" (artworkUrl or the lettered placeholder), "collage", "system" or "genre".
+    // "image" (artworkUrl or the lettered placeholder), "collage" or "system".
     Q_PROPERTY(QString coverStyle READ coverStyle NOTIFY contentChanged FINAL)
     Q_PROPERTY(QUrl artworkUrl READ artworkUrl NOTIFY contentChanged FINAL)
     Q_PROPERTY(QString artworkId READ artworkId NOTIFY contentChanged FINAL)

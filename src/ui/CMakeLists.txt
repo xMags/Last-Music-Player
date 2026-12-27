@@ -17,9 +17,6 @@ set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/logo-256.png"
 # magneto-mark.png).
 set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/SignInServiceMark.png"
     PROPERTIES QT_RESOURCE_ALIAS "account/SignInServiceMark.png")
-# The stripes over a genre tile, from the current app.
-set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/LibraryStripeOverlay.svg"
-    PROPERTIES QT_RESOURCE_ALIAS "library/LibraryStripeOverlay.svg")
 
 # The Settings page's look and search, shared by all its parts.
 set_source_files_properties(qml/settings/SettingsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -153,8 +150,6 @@ set(LMP_UI_QML_FILES
     qml/library/CollectionDialogs.qml
     qml/library/CollectionHeader.qml
     qml/library/CollectionPage.qml
-    qml/library/GenreMark.qml
-    qml/library/GenreTile.qml
     qml/downloads/OfflinePage.qml
     qml/library/LibraryPage.qml
     qml/library/PlayPill.qml
@@ -354,8 +349,6 @@ qt_add_qml_module(lmp_ui
         library/CollectionViewModel.h
         library/PlaylistCoverArt.cpp
         library/PlaylistCoverArt.h
-        library/GenreArtwork.cpp
-        library/GenreArtwork.h
         library/LibraryViewModel.cpp
         library/LibraryViewModel.h
         library/LocalArtistViewModel.cpp
@@ -533,7 +526,6 @@ qt_add_qml_module(lmp_ui
         "${CMAKE_SOURCE_DIR}/assets/fonts/ArchivoExpanded-Black.ttf"
         "${CMAKE_SOURCE_DIR}/assets/fonts/JetBrainsMono-Medium.ttf"
         "${CMAKE_SOURCE_DIR}/assets/logo-256.png"
-        "${CMAKE_SOURCE_DIR}/assets/LibraryStripeOverlay.svg"
         "${CMAKE_SOURCE_DIR}/assets/SignInServiceMark.png")
 
 # Every folder that holds a header with a QML-registered type. The generated
@@ -616,8 +608,9 @@ qt_add_resources(lmp_ui "chartart"
         catalog/chartart/genre-violin.svg
         catalog/chartart/region.svg)
 
-# Pictures for what has none of its own (PlaceholderArtImageProvider): covers, portraits
-# of artists and radios for stations. artwork.json says which item gets which.
+# Pictures for what has none of its own (PlaceholderArtImageProvider): covers,
+# portraits of artists, covers and objects of genres and radios for stations.
+# artwork.json says which item gets which.
 qt_add_resources(lmp_ui "placeholderart"
     PREFIX "/placeholderart"
     BASE images/placeholderart

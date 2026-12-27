@@ -317,8 +317,6 @@ qt_add_library(lmp_core STATIC
     library/EmbeddedArtwork.h
     library/FlacArtworkReader.cpp
     library/FlacArtworkReader.h
-    library/GenreArtworkRecipe.cpp
-    library/GenreArtworkRecipe.h
     library/Id3ArtworkReader.cpp
     library/Id3ArtworkReader.h
     library/Mp4ArtworkReader.cpp

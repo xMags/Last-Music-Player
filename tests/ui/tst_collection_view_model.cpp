@@ -212,7 +212,8 @@ void CollectionViewModelTest::albumShowsItsSongsAndHeader()
 void CollectionViewModelTest::genreOffersNoCustomOrder()
 {
     m_model->open(QStringLiteral("genre"), QStringLiteral("Ambient"), QStringLiteral("Ambient"));
-    QCOMPARE(m_model->coverStyle(), QStringLiteral("genre"));
+    QCOMPARE(m_model->coverStyle(), QStringLiteral("image"));
+    QCOMPARE(m_model->artworkUrl(), QUrl(QStringLiteral("image://placeholder/genres/ambient")));
     QCOMPARE(m_model->eyebrow(), QStringLiteral("GENRE"));
     QVERIFY(!m_model->sorts().contains(QStringLiteral("Custom order")));
     QCOMPARE(m_model->sorts().at(m_model->sort()), QStringLiteral("Recently added"));

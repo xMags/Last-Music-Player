@@ -4,8 +4,8 @@ import QtQuick
 import LastMusicPlayer
 
 // A card of a CollectionCardModel: a system playlist shows its gradient and
-// icon, a genre its drawn tile, an artist a round picture, everything else
-// its cover or lettered placeholder.
+// icon, an artist a round picture, everything else its cover or the
+// placeholder for it.
 Card {
     id: card
 
@@ -26,7 +26,7 @@ Card {
     // Every playlist, mix, album and genre card has the collection menu;
     // artists have their own.
     hasMenu: kind !== "artist" && kind !== "catalog"
-    art: kind === "system" ? systemArt : kind === "mix" ? mixArt : (kind === "genre" ? genreArt : null)
+    art: kind === "system" ? systemArt : kind === "mix" ? mixArt : null
 
     Component {
         id: systemArt
@@ -76,15 +76,6 @@ Card {
                 color: "white"
                 opacity: 0.45
             }
-        }
-    }
-
-    Component {
-        id: genreArt
-
-        GenreTile {
-            genre: card.title
-            radius: Theme.radiusXl
         }
     }
 }

@@ -242,6 +242,8 @@ void LibraryViewModelTest::tabsReadTheLibrary()
     QStringList genres = titles(*m_model->genres());
     genres.sort();
     QCOMPARE(genres, (QStringList{QStringLiteral("Ambient"), QStringLiteral("Rock")}));
+    const CollectionCardModel::Card genre = m_model->genres()->cardAt(0);
+    QCOMPARE(genre.artworkUrl, QUrl(QStringLiteral("image://placeholder/genres/") + genre.title.toLower()));
     QCOMPARE(m_model->songs()->totalCount(), 3);
 }
 

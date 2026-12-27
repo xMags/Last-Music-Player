@@ -7,6 +7,7 @@
 #include <QSvgRenderer>
 
 #include <cmath>
+#include <optional>
 
 #include "ui/images/ArtworkList.h"
 #include "ui/images/CoverResize.h"
@@ -19,11 +20,30 @@ namespace {
 constexpr int kDefaultSide = 200;
 constexpr QLatin1StringView kCoverFolder{"covers/"};
 constexpr QLatin1StringView kArtistFolder{"artists/"};
+constexpr QLatin1StringView kGenreFolder{"genres/"};
+constexpr QLatin1StringView kObjectFolder{"objects/"};
 constexpr QLatin1StringView kRadioFolder{"radio/"};
 
 // How much of its square a radio fills, and where the light behind it is.
 constexpr double kRadioShare = 0.78;
 constexpr QPointF kRadioGlow{0.5, 0.45};
+
+// The same for an object, whose glow fades in two steps.
+constexpr double kObjectShare = 0.82;
+constexpr QPointF kObjectGlow{0.5, 0.46};
+constexpr double kObjectGlowHalfway = 0.5;
+constexpr double kObjectGlowEnd = 0.85;
+constexpr float kMiddleShareHalfway = 0.41F;
+
+// The part of `id` after `folder`, only when it is one of `names`: nothing else is read.
+[[nodiscard]] std::optional<QString> nameIn(QLatin1StringView folder, const QString& id, const QStringList& names)
+{
+    if (!id.startsWith(folder)) {
+        return std::nullopt;
+    }
+    const QString name = id.sliced(folder.size());
+    return names.contains(name) ? std::optional(name) : std::nullopt;
+}
 
 [[nodiscard]] QByteArray readDrawing(const QString& path)
 {
@@ -42,21 +62,46 @@ constexpr QPointF kRadioGlow{0.5, 0.45};
     return readPicture(QStringLiteral("radios/") + radio, fit);
 }
 
-[[nodiscard]] QImage drawnRadio(const RadioLook& look, const QSize& size)
+// A light around `centre` (in shares of the square) that ends at the farthest corner.
+[[nodiscard]] QRadialGradient glowIn(const QSize& size, const QPointF& centre)
 {
-    const RadioColours colours = radioColoursOf(look);
-    const QPointF glow(size.width() * kRadioGlow.x(), size.height() * kRadioGlow.y());
-    // To the farthest corner.
-    QRadialGradient light(glow, std::hypot(glow.x(), size.height() - glow.y()));
-    light.setColorAt(0, colours.middle);
-    light.setColorAt(1, colours.edge);
+    const QPointF glow(size.width() * centre.x(), size.height() * centre.y());
+    return QRadialGradient(glow, std::hypot(glow.x(), size.height() - glow.y()));
+}
 
+[[nodiscard]] QImage drawnOn(const QRadialGradient& light, const QImage& picture, const QSize& size)
+{
     QImage image(size, QImage::Format_ARGB32_Premultiplied);
     QPainter painter(&image);
     painter.fillRect(image.rect(), light);
-    const QImage radio = readRadio(look.radio, size * kRadioShare);
-    painter.drawImage((size.width() - radio.width()) / 2, (size.height() - radio.height()) / 2, radio);
+    painter.drawImage((size.width() - picture.width()) / 2, (size.height() - picture.height()) / 2, picture);
     return image;
+}
+
+[[nodiscard]] QImage drawnRadio(const RadioLook& look, const QSize& size)
+{
+    const RadioColours colours = radioColoursOf(look);
+    QRadialGradient light = glowIn(size, kRadioGlow);
+    light.setColorAt(0, colours.middle);
+    light.setColorAt(1, colours.edge);
+    return drawnOn(light, readRadio(look.radio, size * kRadioShare), size);
+}
+
+[[nodiscard]] QColor mixed(const QColor& colour, const QColor& other, float share)
+{
+    const auto channel = [share](float first, float second) { return first * share + second * (1.0F - share); };
+    return QColor::fromRgbF(channel(colour.redF(), other.redF()), channel(colour.greenF(), other.greenF()),
+                            channel(colour.blueF(), other.blueF()));
+}
+
+[[nodiscard]] QImage drawnObject(const QString& object, const QSize& size)
+{
+    const ArtworkList::ObjectColours colours = ArtworkList::shared().coloursOf(object);
+    QRadialGradient light = glowIn(size, kObjectGlow);
+    light.setColorAt(0, colours.middle);
+    light.setColorAt(kObjectGlowHalfway, mixed(colours.middle, colours.edge, kMiddleShareHalfway));
+    light.setColorAt(kObjectGlowEnd, colours.edge);
+    return drawnOn(light, readPicture(kObjectFolder + object, size * kObjectShare), size);
 }
 
 [[nodiscard]] QImage drawnSvg(const QByteArray& svg, const QSize& size)
@@ -95,13 +140,15 @@ QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
     if (const std::optional<RadioLook> look = radioLookIn(id)) {
         return drawnRadio(*look, size);
     }
-    if (id.startsWith(kRadioFolder)) {
-        const QString radio = id.sliced(kRadioFolder.size());
-        return radioNames().contains(radio) ? readRadio(radio, size) : QImage();
+    if (const std::optional<QString> radio = nameIn(kRadioFolder, id, radioNames())) {
+        return readRadio(*radio, size);
     }
-    if (id.startsWith(kArtistFolder)) {
-        const bool isKnownArtist = ArtworkList::shared().artists().contains(id.sliced(kArtistFolder.size()));
-        return isKnownArtist ? readPicture(id, size) : QImage();
+    const ArtworkList& list = ArtworkList::shared();
+    if (const std::optional<QString> object = nameIn(kObjectFolder, id, list.objects())) {
+        return drawnObject(*object, size);
+    }
+    if (nameIn(kArtistFolder, id, list.artists()) || nameIn(kGenreFolder, id, list.genreCovers())) {
+        return readPicture(id, size);
     }
     return drawnSvg(svgFor(id), size);
 }
@@ -122,11 +169,16 @@ QString PlaceholderArtImageProvider::radioSource(const QString& radio)
     return QStringLiteral("image://%1/%2%3").arg(ProviderId, kRadioFolder, radio);
 }
 
+QString PlaceholderArtImageProvider::genreSource(const QString& genre)
+{
+    const ArtworkList::GenreArt& art = ArtworkList::shared().genreFor(genre);
+    return art.cover.isEmpty() ? QStringLiteral("image://%1/%2%3").arg(ProviderId, kObjectFolder, art.object)
+                               : QStringLiteral("image://%1/%2%3").arg(ProviderId, kGenreFolder, art.cover);
+}
+
 QByteArray PlaceholderArtImageProvider::svgFor(const QString& id)
 {
-    const bool isKnownCover =
-        id.startsWith(kCoverFolder) && ArtworkList::shared().covers().contains(id.sliced(kCoverFolder.size()));
-    return isKnownCover ? readDrawing(id) : QByteArray();
+    return nameIn(kCoverFolder, id, ArtworkList::shared().covers()) ? readDrawing(id) : QByteArray();
 }
 
 } // namespace lmp::ui

@@ -126,7 +126,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont tableHeading READ tableHeading CONSTANT FINAL)
     Q_PROPERTY(QFont eyebrow READ eyebrow CONSTANT FINAL)
     Q_PROPERTY(QFont pill READ pill CONSTANT FINAL)
-    Q_PROPERTY(QFont genreLabel READ genreLabel CONSTANT FINAL)
     Q_PROPERTY(QFont collectionBack READ collectionBack CONSTANT FINAL)
     Q_PROPERTY(QFont collectionEyebrow READ collectionEyebrow CONSTANT FINAL)
     Q_PROPERTY(QFont collectionTitle READ collectionTitle CONSTANT FINAL)
@@ -327,7 +326,6 @@ public:
     [[nodiscard]] QFont tableHeading() const { return m_text.tableHeading.font; }
     [[nodiscard]] QFont eyebrow() const { return m_text.eyebrow.font; }
     [[nodiscard]] QFont pill() const { return m_text.pill.font; }
-    [[nodiscard]] QFont genreLabel() const { return m_text.genreLabel.font; }
     [[nodiscard]] QFont collectionBack() const { return m_text.collectionBack.font; }
     [[nodiscard]] QFont collectionEyebrow() const { return m_text.collectionEyebrow.font; }
     [[nodiscard]] QFont collectionTitle() const { return m_text.collectionTitle.font; }

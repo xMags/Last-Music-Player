@@ -70,6 +70,12 @@ private slots:
         for (const QString& name : ArtworkList::shared().artists()) {
             ids.append(QStringLiteral("artists/") + name);
         }
+        for (const QString& name : ArtworkList::shared().genreCovers()) {
+            ids.append(QStringLiteral("genres/") + name);
+        }
+        for (const QString& name : ArtworkList::shared().objects()) {
+            ids.append(QStringLiteral("objects/") + name);
+        }
 
         QList<QImage> seen;
         for (const QString& id : std::as_const(ids)) {
@@ -86,6 +92,8 @@ private slots:
         const ArtworkList& list = ArtworkList::shared();
         QCOMPARE(sorted(list.covers()), packedIn(QStringLiteral("covers"), QStringLiteral(".svg")));
         QCOMPARE(sorted(list.artists()), packedIn(QStringLiteral("artists"), QStringLiteral(".webp")));
+        QCOMPARE(sorted(list.genreCovers()), packedIn(QStringLiteral("genres"), QStringLiteral(".webp")));
+        QCOMPARE(sorted(list.objects()), packedIn(QStringLiteral("objects"), QStringLiteral(".webp")));
         QCOMPARE(static_cast<std::size_t>(list.covers().size()) % lmp::ui::kArtworkGradientCount, std::size_t{0});
     }
 
@@ -94,7 +102,7 @@ private slots:
     {
         QCOMPARE(sorted(QDir(QStringLiteral(":/placeholderart")).entryList()),
                  QStringList({QStringLiteral("artists"), QStringLiteral("artwork.json"), QStringLiteral("covers"),
-                              QStringLiteral("radios")}));
+                              QStringLiteral("genres"), QStringLiteral("objects"), QStringLiteral("radios")}));
     }
 
     void theSameIdAlwaysGetsTheSameDrawing()
@@ -122,10 +130,33 @@ private slots:
         }
     }
 
+    void aGenreIsKnownByItsWords_data()
+    {
+        QTest::addColumn<QString>("genre");
+        QTest::addColumn<QString>("picture");
+
+        QTest::newRow("its own cover") << QStringLiteral("Hip-Hop/Rap") << QStringLiteral("genres/hip-hop");
+        QTest::newRow("the first of two") << QStringLiteral("Dance & Pop") << QStringLiteral("genres/dance");
+        QTest::newRow("a sign as a word") << QStringLiteral("R&B") << QStringLiteral("genres/r-and-b");
+        QTest::newRow("an accent") << QStringLiteral("Reggaetón") << QStringLiteral("genres/latin");
+        QTest::newRow("only an object") << QStringLiteral("Tamil") << QStringLiteral("objects/tamil");
+        QTest::newRow("before a wider one") << QStringLiteral("Indian Pop") << QStringLiteral("objects/indian-pop");
+        QTest::newRow("part of a word") << QStringLiteral("Trapeze") << QStringLiteral("genres/unknown-genre");
+        QTest::newRow("nothing") << QString() << QStringLiteral("genres/unknown-genre");
+    }
+
+    void aGenreIsKnownByItsWords()
+    {
+        QFETCH(const QString, genre);
+        QFETCH(const QString, picture);
+        QCOMPARE(PlaceholderArtImageProvider::genreSource(genre), QStringLiteral("image://placeholder/") + picture);
+    }
+
     void unknownPicturesGiveNothing()
     {
         for (const char* id : {"covers/no-such", "covers/../artwork", "covers/", "covers/cat/1", "cat", "no-such/1",
-                               "artists/no-such", "artists/../covers/cat", "artists/", "royal-crown", ""}) {
+                               "artists/no-such", "artists/../covers/cat", "artists/", "royal-crown",
+                               "genres/no-such", "genres/", "objects/no-such", "objects/", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }
     }

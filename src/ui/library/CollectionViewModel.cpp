@@ -17,6 +17,7 @@
 #include "core/playback/PlayerController.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/library/PlaylistCoverArt.h"
 #include "ui/library/SystemPlaylists.h"
 #include "ui/navigation/Navigator.h"
@@ -282,7 +283,8 @@ void CollectionViewModel::readCover()
         return;
     }
     if (m_kind == QLatin1StringView("genre")) {
-        m_coverStyle = QStringLiteral("genre");
+        m_coverStyle = QStringLiteral("image");
+        m_artworkUrl = QUrl(PlaceholderArtImageProvider::genreSource(m_key));
         return;
     }
     // An album shows its cover; a playlist with two or more covers a collage.

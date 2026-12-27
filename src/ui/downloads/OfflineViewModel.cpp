@@ -14,6 +14,7 @@
 #include "core/text/StoredTexts.h"
 #include "platform/IFolderPicker.h"
 #include "ui/downloads/OfflineArtistPhotos.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/library/SystemPlaylists.h"
 #include "ui/player/CoverSource.h"
 #include "ui/toasts/ToastQueue.h"
@@ -247,6 +248,9 @@ QString OfflineViewModel::groupArtworkUrl() const
     if (group == nullptr) {
         return {};
     }
+    if (group->kind == core::offline::GroupKind::Genre) {
+        return PlaceholderArtImageProvider::genreSource(group->name);
+    }
     for (const core::Track& track : group->tracks) {
         if (!track.artworkUrl.isEmpty()) {
             return track.artworkUrl;
@@ -272,8 +276,7 @@ QVariantMap OfflineViewModel::groupCover() const
                     {QStringLiteral("iconName"), system->iconName}};
         }
     }
-    const bool genre = group != nullptr && group->kind == core::offline::GroupKind::Genre;
-    return {{QStringLiteral("style"), genre ? QStringLiteral("genre") : QStringLiteral("image")},
+    return {{QStringLiteral("style"), QStringLiteral("image")},
             {QStringLiteral("gradientStart"), QColor()},
             {QStringLiteral("gradientEnd"), QColor()},
             {QStringLiteral("iconName"), QString()}};
@@ -800,7 +803,7 @@ void OfflineViewModel::showTab()
             break;
         case core::offline::GroupKind::Genre:
             card.kind = QStringLiteral("genre");
-            card.artworkUrl = QUrl();
+            card.artworkUrl = QUrl(PlaceholderArtImageProvider::genreSource(group.name));
             break;
         }
         cards.append(std::move(card));
