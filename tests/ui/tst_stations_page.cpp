@@ -38,6 +38,45 @@ Window {
 }
 )";
 
+// The page's grid, whose cards come at the very moment that it moves on its own because
+// its header has grown.
+constexpr char GridQml[] = R"(
+import QtQuick
+import LastMusicPlayer
+Window {
+    property bool placeholders: false
+    property alias pending: grid.pending
+    property alias scrolled: grid.scrolled
+
+    width: 900
+    height: 800
+    visible: true
+    BroadcastGrid {
+        id: grid
+
+        anchors.fill: parent
+        pending: true
+        model: pending ? 0 : 60
+        header: Item {
+            width: grid.contentWidth
+            height: placeholders && grid.pending ? 1300 : 500
+        }
+        delegate: Item {
+            width: grid.cellWidth
+            height: grid.cellHeight
+        }
+    }
+    Connections {
+        target: Array.from(grid.children).find(child => child.contentY !== undefined)
+
+        function onContentYChanged() {
+            if (placeholders && grid.offset() > 0)
+                grid.pending = false
+        }
+    }
+}
+)";
+
 // Stations with rock, jazz, pop and metal, the first of them the most.
 QByteArray fourSounds()
 {
@@ -103,6 +142,7 @@ private slots:
     void init();
     void cleanup();
     void opensAtItsTop();
+    void staysAtItsTopWhileItsHeaderGrows();
     void neighboursTuneTheDial();
     void arrowKeysTuneTheDial();
     void draggingTunesTheDial();
@@ -111,6 +151,7 @@ private slots:
     void theButtonPlaysTheStop();
 
 private:
+    void show(const char* qml);
     [[nodiscard]] QQuickItem* find(const char* property, const QString& value)
     {
         return findBy(m_window->contentItem(), property, value);
@@ -150,18 +191,22 @@ void StationsPageTest::init()
     m_engine->addImageProvider(QString(lmp::ui::PlaceholderArtImageProvider::ProviderId),
                                std::make_unique<lmp::ui::PlaceholderArtImageProvider>().release());
     m_fixture->navigator.push(lmp::ui::Route(lmp::ui::Route::Kind::Stations));
-
-    QQmlComponent component(m_engine.get());
-    component.setData(PageQml, QUrl());
-    m_window.reset(qobject_cast<QQuickWindow*>(component.create()));
-    QVERIFY2(m_window, qPrintable(component.errorString()));
-    QVERIFY(QTest::qWaitForWindowExposed(m_window.get()));
+    show(PageQml);
 
     // The answer comes once the page shows its placeholders.
     QTest::qWait(50);
     QVERIFY(m_fixture->addons.transport().answer(QString(StationsFixture::Path), FakeHttpTransport::ok(fourSounds())));
     QTRY_COMPARE(m_fixture->stations.stops()->count(), 5);
     QTRY_VERIFY(text(QStringLiteral("Rock")));
+}
+
+void StationsPageTest::show(const char* qml)
+{
+    QQmlComponent component(m_engine.get());
+    component.setData(qml, QUrl());
+    m_window.reset(qobject_cast<QQuickWindow*>(component.create()));
+    QVERIFY2(m_window, qPrintable(component.errorString()));
+    QVERIFY(QTest::qWaitForWindowExposed(m_window.get()));
 }
 
 void StationsPageTest::cleanup()
@@ -180,6 +225,17 @@ void StationsPageTest::opensAtItsTop()
     QVERIFY(qAbs(placeOf(QStringLiteral("Popular")).x() - m_window->width() / 2) <= 1);
     QVERIFY(placeOf(QStringLiteral("Rock")).x() > m_window->width() / 2);
     QVERIFY(placeOf(QStringLiteral("Jazz")).x() > placeOf(QStringLiteral("Rock")).x());
+}
+
+void StationsPageTest::staysAtItsTopWhileItsHeaderGrows()
+{
+    show(GridQml);
+    QTest::qWait(50);
+    m_window->setProperty("placeholders", true);
+    QTRY_VERIFY(!m_window->property("pending").toBool());
+    // Once all is still: on the way it passes the top anyway.
+    QTest::qWait(200);
+    QCOMPARE(m_window->property("scrolled").toReal(), 0.0);
 }
 
 void StationsPageTest::neighboursTuneTheDial()

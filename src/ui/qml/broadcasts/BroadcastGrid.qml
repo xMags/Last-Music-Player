@@ -27,7 +27,7 @@ Item {
 
     // Stays as far down as it is while its cards give way to others.
     function keepPlace() {
-        grid.startAt(root.offset())
+        grid.startAt(grid.place.holding ? grid.place.offset : root.offset())
     }
 
     // Asked while the view moves, when `scrolled` may not have followed yet.
@@ -44,9 +44,9 @@ Item {
     }
 
     // The first cards send the grid back to its top: it stays as far down as
-    // it was scrolled among their placeholders.
+    // the user scrolled among their placeholders.
     onPendingChanged: {
-        if (!root.pending)
+        if (!root.pending && !grid.place.holding)
             grid.startAt(root.pendingOffset)
         root.pendingOffset = 0
     }
@@ -65,8 +65,10 @@ Item {
         bottomMargin: 32
         scrollBarHost: root
         scrollLaneTopMargin: Theme.radius2xl
+        // While it holds its place, it moves on its own as the header takes its
+        // size: none of that is the user's scrolling.
         onContentYChanged: {
-            if (root.pending && grid.count === 0)
+            if (root.pending && grid.count === 0 && !grid.place.holding)
                 root.pendingOffset = root.offset()
         }
     }

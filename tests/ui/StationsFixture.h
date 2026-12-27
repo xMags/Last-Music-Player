@@ -11,6 +11,7 @@
 #include "core/db/GroupQueries.h"
 #include "core/db/TrackRepository.h"
 #include "core/library/TrackActions.h"
+#include "core/model/CatalogSourceKey.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/tracks/TrackMenuController.h"
@@ -26,6 +27,21 @@ struct StationsFixture {
         , player(playback.makeController())
     {
         addons.modes.setPlaybackAddonReady(true, core::addon::AddonAbility::Stations);
+        for (int number = 1; number <= 4; ++number) {
+            addPlayed(number);
+        }
+    }
+
+    // A station that was played before.
+    void addPlayed(int number)
+    {
+        core::Track track = AddonsFixture::addonSong(addonId, QStringLiteral("played-%1").arg(number),
+                                                     core::addon::AddonSongKind::Station);
+        track.title = QStringLiteral("Played %1").arg(number);
+        track.artist = QStringLiteral("India");
+        const QString key = core::catalogSourceKey(track);
+        (void)tracks.upsertRemoteTrack(track, key);
+        (void)tracks.recordPlayback(key, static_cast<quint64>(number));
     }
 
     void answerWith(const FakeHttpTransport::Outcome& answer) { addons.transport().script(QString(Path), answer); }
