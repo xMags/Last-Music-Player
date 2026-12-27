@@ -4,6 +4,7 @@
 #include "core/account/AccountMusicContract.h"
 #include "core/catalog/CatalogPresentation.h"
 #include "core/catalog/CatalogValues.h"
+#include "core/catalog/ContentLanguages.h"
 #include "core/catalog/MusicGenres.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/stations/StationSound.h"
@@ -253,18 +254,14 @@ std::optional<ChartDescriptor> parseChartDescriptor(const QJsonValue& value, con
         return std::nullopt;
     }
     const QJsonObject raw = value.toObject();
-    ChartDescriptor descriptor{*ref,
-                               values::text(raw, "name"),
-                               values::text(raw, "title"),
-                               values::text(raw, "subtitle"),
-                               values::text(raw, "storefrontName"),
-                               coverUrl(raw.value(QLatin1StringView("artworkUrl")))};
+    // Its banner is left out: every chart shows a picture of the app's own.
+    ChartDescriptor descriptor{.ref = *ref,
+                               .name = values::text(raw, "name"),
+                               .title = values::text(raw, "title"),
+                               .subtitle = values::text(raw, "subtitle"),
+                               .regionName = values::text(raw, "storefrontName")};
     if (descriptor.name.isEmpty() || descriptor.title.isEmpty()) {
         return std::nullopt;
-    }
-    // A city always shows our own picture. Without the address, nothing can load the catalogue's.
-    if (ref->kind == ChartKind::City) {
-        descriptor.artworkUrl.clear();
     }
     return descriptor;
 }
@@ -346,6 +343,7 @@ std::optional<Shelf> parseShelf(const QJsonValue& value, const QString& region, 
     shelf.id = values::text(raw, "id");
     shelf.title = values::text(raw, "title");
     shelf.category = values::text(raw, "category");
+    shelf.country = normalizeRegionCode(values::text(raw, "country")).value_or(QString());
     shelf.seeAll = raw.value(QLatin1StringView("seeAll")).toBool(false) && isValidShelfId(shelf.id);
     shelf.chart = parseChartRef(raw.value(QLatin1StringView("chart")), {.fallbackRegion = region});
     if (!shelf.chart) {
@@ -809,7 +807,7 @@ Result<Discovery> parseDiscovery(const QByteArray& payload, const QString& regio
     discovery.region = *requested;
     const auto named = std::find_if(regions.cbegin(), regions.cend(),
                                     [&discovery](const Region& entry) { return entry.code == discovery.region; });
-    discovery.regionName = named != regions.cend() ? named->name : discovery.region.toUpper();
+    discovery.regionName = named != regions.cend() ? named->name : regionDisplayName(discovery.region);
     for (const QJsonValue& entry : root.value(QLatin1StringView("shelves")).toArray()) {
         if (std::optional<Shelf> shelf = parseShelf(entry, discovery.region, tags)) {
             discovery.shelves.append(std::move(*shelf));
@@ -916,7 +914,7 @@ Result<Chart> parseChart(const QByteArray& payload, const ChartRef& requested,
     }
     if (requested.kind == ChartKind::Global && !descriptor) {
         const QString title = values::textOr(root, "title", topListTitle(requested.resourceType));
-        descriptor = ChartDescriptor{requested, title, title, CatalogTexts::tr("Your music region"), {}, {}};
+        descriptor = ChartDescriptor{requested, title, title, CatalogTexts::tr("Your music region"), {}};
     }
     if (!descriptor || descriptor->ref != requested) {
         return otherChart();

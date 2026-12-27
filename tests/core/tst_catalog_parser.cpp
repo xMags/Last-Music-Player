@@ -36,7 +36,6 @@ private slots:
     void chartRefsAreValidated();
     void chartPagesAreRead();
     void chartAnswersForAnotherChartFail();
-    void aCityChartNeverHasThePictureItCameWith();
     void globalChartFallsBackToKnownDescriptor();
     void regionsAreRead();
     void extraHomeShelvesAreRead();
@@ -84,7 +83,6 @@ void CatalogParserTest::discoveryIsRead()
     QCOMPARE(discovery.charts.at(0).ref.kind, ChartKind::Global);
     QCOMPARE(discovery.charts.at(1).ref.kind, ChartKind::Genre);
     QCOMPARE(discovery.charts.at(2).ref.kind, ChartKind::City);
-    QCOMPARE(discovery.charts.at(2).artworkUrl, QString());
     QVERIFY(discovery.cityChartGroups.has_value());
     // A grouped city chart must name its region.
     QCOMPARE(discovery.cityChartGroups->indian.charts.size(), 1);
@@ -117,8 +115,8 @@ void CatalogParserTest::songsCarryTheirTrack()
 {
     const catalog::Discovery discovery =
         catalog::parseDiscovery(discoveryFixture(), QStringLiteral("in"), {}, testTags()).value();
-    // The region name falls back to the upper-case code.
-    QCOMPARE(discovery.regionName, QStringLiteral("IN"));
+    // A region that the service has not named has the app's own name for it.
+    QCOMPARE(discovery.regionName, QStringLiteral("India"));
     const catalog::CatalogItem& song = discovery.shelves.at(0).items.at(0);
     QVERIFY(song.track.has_value());
     QCOMPARE(song.track->remoteId, QStringLiteral("tag-a:1811023667"));
@@ -171,14 +169,14 @@ void CatalogParserTest::unsafeArtworkIsDropped()
         catalog::parseDiscovery(
             json("{'storefront':'in','shelves':[{'id':'top-songs','title':'Top Songs','resourceType':'song','items':["
                  "{'catalogId':'1','resourceType':'song','title':'One','artworkUrl':'javascript:alert(1)'},"
-                 "{'catalogId':'2','resourceType':'song','title':'Two','artworkUrl':'/v1/music/art/abcdefghijklmnopqrstuv'}]}],"
-                 "'charts':[{'kind':'genre','id':'14','name':'Pop','title':'Pop','resourceType':'song','artworkUrl':'/relative.jpg'}]}"),
+                 "{'catalogId':'2','resourceType':'song','title':'Two','artworkUrl':'/v1/music/art/abcdefghijklmnopqrstuv'},"
+                 "{'catalogId':'3','resourceType':'song','title':'Three','artworkUrl':'/relative.jpg'}]}]}"),
             QStringLiteral("in"), {}, testTags())
             .value();
     QVERIFY(discovery.shelves.at(0).items.at(0).artworkUrl.isEmpty());
     // A cover link is kept as it is.
     QCOMPARE(discovery.shelves.at(0).items.at(1).artworkUrl, QStringLiteral("/v1/music/art/abcdefghijklmnopqrstuv"));
-    QVERIFY(discovery.charts.at(0).artworkUrl.isEmpty());
+    QVERIFY(discovery.shelves.at(0).items.at(2).artworkUrl.isEmpty());
 }
 
 void CatalogParserTest::shelvesSayWhenTheyOpenInFull()
@@ -318,32 +316,11 @@ void CatalogParserTest::chartAnswersForAnotherChartFail()
                  .isOk());
 }
 
-void CatalogParserTest::aCityChartNeverHasThePictureItCameWith()
-{
-    const auto chartOf = [](const ChartRef& ref, const char* descriptor) {
-        return catalog::parseChart(json(descriptor), ref, std::nullopt, testTags()).value().descriptor;
-    };
-    const ChartRef city{QStringLiteral("in"), ChartKind::City, QStringLiteral("city-mumbai"), ResourceType::Song};
-    const catalog::ChartDescriptor mumbai =
-        chartOf(city, "{'storefront':'in','descriptor':{'storefront':'in','kind':'city','id':'city-mumbai','name':'Mumbai',"
-                      "'title':'Top Songs in Mumbai','resourceType':'song',"
-                      "'artworkUrl':'https://cdn.example.test/mumbai.jpg'},'items':[]}");
-    QCOMPARE(mumbai.name, QStringLiteral("Mumbai"));
-    QCOMPARE(mumbai.artworkUrl, QString());
-
-    const ChartRef genre{QStringLiteral("in"), ChartKind::Genre, QStringLiteral("21"), ResourceType::Song};
-    const catalog::ChartDescriptor rock =
-        chartOf(genre, "{'storefront':'in','descriptor':{'storefront':'in','kind':'genre','id':'21','name':'Rock',"
-                       "'title':'Top Rock Songs','resourceType':'song',"
-                       "'artworkUrl':'https://cdn.example.test/rock.jpg'},'items':[]}");
-    QCOMPARE(rock.artworkUrl, QStringLiteral("https://cdn.example.test/rock.jpg"));
-}
-
 void CatalogParserTest::globalChartFallsBackToKnownDescriptor()
 {
     const ChartRef topSongs{QStringLiteral("in"), ChartKind::Global, QStringLiteral("top-songs"), ResourceType::Song};
     const catalog::ChartDescriptor known{topSongs, QStringLiteral("India"), QStringLiteral("Top Songs in India"),
-                                         QStringLiteral("Current music region"), {}, {}};
+                                         QStringLiteral("Current music region"), {}};
     const catalog::Chart chart =
         catalog::parseChart(json("{'storefront':'in','items':[]}"), topSongs, known, testTags()).value();
     QCOMPARE(chart.descriptor.name, QStringLiteral("India"));
@@ -456,7 +433,13 @@ void CatalogParserTest::presentationRules()
     const QList<catalog::ChartSection> sections = catalog::buildChartSections(discovery);
     QCOMPARE(sections.size(), 2);
     QCOMPARE(sections.at(0).id, QStringLiteral("explore"));
-    QCOMPARE(sections.at(0).charts.size(), 2);
+    // The region's own lead: one listed as a chart, one that is only a shelf.
+    QStringList explore;
+    for (const catalog::ChartDescriptor& chart : sections.at(0).charts) {
+        explore.append(chart.ref.id + QLatin1Char(' ') + chart.name);
+    }
+    QCOMPARE(explore, (QStringList{QStringLiteral("top-songs India"), QStringLiteral("top-playlists India"),
+                                   QStringLiteral("14 Pop")}));
     QCOMPARE(sections.at(1).id, QStringLiteral("cities"));
     // The groups replace the flat city list, home region first.
     QCOMPARE(sections.at(1).charts.size(), 2);
@@ -467,6 +450,7 @@ void CatalogParserTest::presentationRules()
     QCOMPARE(catalog::buildChartSections(discovery).at(1).charts.size(), 1);
     QVERIFY(!catalog::buildChartSections(discovery).at(1).partial);
     // With nothing but city charts there is no other section.
+    discovery.shelves.clear();
     discovery.charts.removeIf([](const catalog::ChartDescriptor& chart) { return chart.ref.kind != catalog::ChartKind::City; });
     QCOMPARE(catalog::buildChartSections(discovery).size(), 1);
     QCOMPARE(catalog::buildChartSections(discovery).at(0).id, QStringLiteral("cities"));

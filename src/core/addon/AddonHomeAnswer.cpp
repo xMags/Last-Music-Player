@@ -14,8 +14,9 @@ namespace lmp::core::addon {
 
 namespace {
 
-constexpr std::array kCategories{categories::TopSongs, categories::NewReleases, categories::PopularArtists,
-                                 categories::PopularAlbums, categories::Countries};
+constexpr std::array kCategories{categories::NewSongs,       categories::NewReleases, categories::BiggestHits,
+                                 categories::PopularArtists, categories::TopSongs,    categories::PopularAlbums,
+                                 categories::GenreCharts,    categories::Countries};
 // There are about 250.
 constexpr qsizetype kMaxCountries = 300;
 

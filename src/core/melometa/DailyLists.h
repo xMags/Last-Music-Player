@@ -22,10 +22,13 @@ namespace lmp::core::melometa {
 // is unique: the ones below, "genre-<name>" for the genres and
 // "decade-<year>s" for the decades.
 struct DailyLists {
+    static constexpr QLatin1StringView NewSongs{"new-songs"};
     static constexpr QLatin1StringView NewReleases{"new-releases"};
+    static constexpr QLatin1StringView BiggestHits{"biggest-hits"};
     static constexpr QLatin1StringView PopularArtists{"popular-artists"};
     static constexpr QLatin1StringView TopSongs{"top-songs"};
     static constexpr QLatin1StringView PopularAlbums{"popular-albums"};
+    static constexpr QLatin1StringView GenreCharts{"genre-charts"};
 
     // A country with lists of its own, and who leads its popular artists.
     struct Country {
@@ -41,9 +44,12 @@ struct DailyLists {
     catalog::Shelf popularArtists;
     // Each artist's most listened-to song only.
     catalog::Shelf topSongs;
-    // These are the whole world's, whichever country the first three are of.
+    // Melometa's are the whole world's, whichever country the first three are of.
     catalog::Shelf popularAlbums;
-    // Only addons have these.
+    // Only addons have the rest up to the moods.
+    catalog::Shelf newSongs;
+    catalog::Shelf biggestHits;
+    catalog::Shelf genreCharts;
     QList<catalog::Shelf> moods;
     QList<catalog::Shelf> genres;
     QList<catalog::Shelf> decades;
@@ -54,6 +60,8 @@ struct DailyLists {
 
     // Lists that hold nothing yet, with the names the app gives them.
     [[nodiscard]] static DailyLists named();
+    // Every list that addons and servers fill by its category, which is its id.
+    [[nodiscard]] QList<catalog::Shelf*> byCategory();
 
     [[nodiscard]] QStringList countryCodes() const;
 

@@ -87,7 +87,7 @@ public:
     [[nodiscard]] std::optional<AddonHomeRow> row(const QString& key) const;
 
     // The highest addon's row of the category that holds entries of `type`.
-    [[nodiscard]] std::optional<AddonRow> category(QLatin1StringView category, catalog::ResourceType type,
+    [[nodiscard]] std::optional<AddonRow> category(const QString& category, catalog::ResourceType type,
                                                    const QString& country) const;
 
     // The highest addon's tiles of one kind: &AddonMoods::moods, ::genres or

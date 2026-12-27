@@ -7,6 +7,7 @@
 #include <QDate>
 
 #include <algorithm>
+#include <iterator>
 
 namespace lmp::core::catalog {
 
@@ -15,6 +16,33 @@ namespace {
 struct CatalogTexts {
     Q_DECLARE_TR_FUNCTIONS(Catalog)
 };
+
+[[nodiscard]] QList<ChartDescriptor> chartsOfKind(const Discovery& discovery, ChartKind kind)
+{
+    QList<ChartDescriptor> charts;
+    std::ranges::copy_if(discovery.charts, std::back_inserter(charts),
+                         [kind](const ChartDescriptor& chart) { return chart.ref.kind == kind; });
+    return charts;
+}
+
+// The service lists few of them as charts to open; the others are made from
+// their shelves.
+[[nodiscard]] QList<ChartDescriptor> regionCharts(const Discovery& discovery)
+{
+    QList<ChartDescriptor> charts = chartsOfKind(discovery, ChartKind::Global);
+    for (const Shelf& shelf : discovery.shelves) {
+        const auto isListed = [&shelf](const ChartDescriptor& chart) { return chart.ref == *shelf.chart; };
+        if (!isRegionChart(shelf) || shelf.items.isEmpty() || std::ranges::any_of(charts, isListed)) {
+            continue;
+        }
+        charts.append({.ref = *shelf.chart,
+                       .name = discovery.regionName,
+                       .title = shelf.title,
+                       .subtitle = {},
+                       .regionName = discovery.regionName});
+    }
+    return charts;
+}
 
 } // namespace
 
@@ -52,13 +80,17 @@ QString topListLabel(ResourceType type)
     return QStringLiteral("Top ");
 }
 
+bool isRegionChart(const Shelf& shelf)
+{
+    return shelf.chart && shelf.chart->kind == ChartKind::Global;
+}
+
 QList<ChartSection> buildChartSections(const Discovery& discovery)
 {
     ChartSection explore{QStringLiteral("explore"), CatalogTexts::tr("Top charts"), {}, false};
+    explore.charts = regionCharts(discovery) + chartsOfKind(discovery, ChartKind::Genre);
     ChartSection cities{QStringLiteral("cities"), CatalogTexts::tr("Top 25 by city"), {}, false};
-    for (const ChartDescriptor& chart : discovery.charts) {
-        (chart.ref.kind == ChartKind::City ? cities : explore).charts.append(chart);
-    }
+    cities.charts = chartsOfKind(discovery, ChartKind::City);
     if (discovery.cityChartGroups) {
         const CityChartGroups& groups = *discovery.cityChartGroups;
         cities.charts = groups.indian.charts + groups.international.charts;

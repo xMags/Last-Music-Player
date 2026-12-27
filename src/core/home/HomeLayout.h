@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QHash>
 #include <QJsonValue>
 #include <QList>
 #include <QString>
@@ -14,7 +13,7 @@
 // Pure functions, no I/O.
 namespace lmp::core::home {
 
-// The tiers in their default order: "you", "new", "library", "explore".
+// The tiers in their default order: "you", "new", "explore", "library".
 [[nodiscard]] const QStringList& homeTierOrder();
 // The built-in shelves of a tier, in order (empty for an unknown tier). The
 // phone form puts Listen Again ahead of the mixes.
@@ -65,23 +64,5 @@ struct HomeLayout {
 [[nodiscard]] HomeLayout normalizeHomeLayout(const QJsonValue& value, bool phone = false);
 // The layout as JSON, as the service sends it.
 [[nodiscard]] QJsonValue homeLayoutJson(const HomeLayout& layout);
-
-// Lookups over a complete layout.
-class HomeLayoutView {
-public:
-    explicit HomeLayoutView(HomeLayout layout);
-
-    [[nodiscard]] const QList<HomeLayoutTier>& tiers() const { return m_layout.tiers; }
-    [[nodiscard]] QString tierTitle(const QString& tier, const QString& fallback) const;
-    [[nodiscard]] QString shelfTitle(const QString& shelf, const QString& fallback) const;
-    [[nodiscard]] std::optional<QString> shelfTitleOverride(const QString& shelf) const;
-    // A shelf the layout does not name shows.
-    [[nodiscard]] bool shelfEnabled(const QString& shelf) const;
-
-private:
-    HomeLayout m_layout;
-    QHash<QString, std::optional<QString>> m_tierTitles;
-    QHash<QString, HomeLayoutShelf> m_shelves;
-};
 
 } // namespace lmp::core::home

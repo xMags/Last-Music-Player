@@ -133,6 +133,8 @@ void DailyListsTest::aCountrysListsReplaceTheWorlds()
     QCOMPARE(india.country, QStringLiteral("in"));
     QCOMPARE(india.popularArtists.items.first().title, QStringLiteral("Asha Rao"));
     QCOMPARE(india.topSongs.items.size(), 1);
+    QCOMPARE(india.topSongs.country, QStringLiteral("in"));
+    QVERIFY(india.popularAlbums.country.isEmpty());
     // Nothing new from there: not the world's instead.
     QVERIFY(india.newReleases.items.isEmpty());
     QCOMPARE(india.genres.size(), 1);

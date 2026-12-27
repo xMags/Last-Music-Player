@@ -85,6 +85,7 @@ class HomeListsTest : public QObject {
 private slots:
     void init();
     void eachListComesFromTheHighestAddonThatHasIt();
+    void addonsHaveListsMelometaLacks();
     void melometaFillsTheRest();
     void withoutMelometaOnlyAddonsCount();
     void aSlowAddonHoldsHomeUpOnlyForAWhile();
@@ -145,12 +146,28 @@ void HomeListsTest::eachListComesFromTheHighestAddonThatHasIt()
     QCOMPARE(first(lists.topSongs), QStringLiteral("From one"));
     QCOMPARE(first(lists.newReleases), QStringLiteral("From two"));
     QCOMPARE(lists.country, QStringLiteral("in"));
+    QCOMPARE(lists.topSongs.country, QStringLiteral("in"));
     // They fill the app's own rows, not rows of their own.
     QVERIFY(m_rows->rows().isEmpty());
 
     m_addons->addons.setEnabled(first1, false);
     lists = loadLists();
     QCOMPARE(first(lists.topSongs), QStringLiteral("From two"));
+}
+
+void HomeListsTest::addonsHaveListsMelometaLacks()
+{
+    const QByteArray playlist = R"("playlists":[{"id":"p1","title":"Tamil"}])";
+    transport().script(kHome, rows({row("new-songs", "Fresh", "", R"("songs":[)" + AddonsFixture::songJson("s1", "Dawn") + "]"),
+                                    row("biggest-hits", "Hits", "", playlist),
+                                    row("genre-charts", "Charts", "in", playlist)}));
+    QVERIFY(!m_addons->add(kFirst, AddonAbility::HomeRows).isEmpty());
+    const DailyLists lists = loadLists();
+    QCOMPARE(first(lists.newSongs), QStringLiteral("Dawn"));
+    QCOMPARE(lists.newSongs.title, QStringLiteral("New Songs"));
+    QCOMPARE(first(lists.biggestHits), QStringLiteral("Tamil"));
+    QCOMPARE(first(lists.genreCharts), QStringLiteral("Tamil"));
+    QVERIFY(m_rows->rows().isEmpty());
 }
 
 void HomeListsTest::melometaFillsTheRest()
@@ -171,7 +188,7 @@ void HomeListsTest::withoutMelometaOnlyAddonsCount()
     const DailyLists lists = loadLists();
     QCOMPARE(first(lists.topSongs), QStringLiteral("From one"));
     // The addon's chart is the world's.
-    QCOMPARE(lists.topSongs.title, DailyLists::named().topSongs.title);
+    QVERIFY(lists.topSongs.country.isEmpty());
     QVERIFY(lists.newReleases.items.isEmpty());
     QVERIFY(m_melometa.asked.isEmpty());
 }

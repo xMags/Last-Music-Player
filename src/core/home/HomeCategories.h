@@ -7,10 +7,15 @@
 // decides where it stands, whoever fills it.
 namespace lmp::core::home::categories {
 
-inline constexpr QLatin1StringView TopSongs{"top-songs"};
+inline constexpr QLatin1StringView NewSongs{"new-songs"};
 inline constexpr QLatin1StringView NewReleases{"new-releases"};
+// Playlists.
+inline constexpr QLatin1StringView BiggestHits{"biggest-hits"};
 inline constexpr QLatin1StringView PopularArtists{"popular-artists"};
+inline constexpr QLatin1StringView TopSongs{"top-songs"};
 inline constexpr QLatin1StringView PopularAlbums{"popular-albums"};
+// Playlists, each the chart of one genre or language and named after it.
+inline constexpr QLatin1StringView GenreCharts{"genre-charts"};
 inline constexpr QLatin1StringView Countries{"countries"};
 
 // Addons have calls of their own for these; a server sends them as rows.

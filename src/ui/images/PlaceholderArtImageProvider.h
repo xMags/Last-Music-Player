@@ -61,7 +61,7 @@ public:
         Card,
         Page,
     };
-    // The image source for a chart that comes without a picture.
+    // The image source for a chart.
     [[nodiscard]] static QString chartSource(const core::catalog::ChartDescriptor& chart, ChartPlace place);
 
     // The drawing behind an image id that names a cover; empty when it is unknown.

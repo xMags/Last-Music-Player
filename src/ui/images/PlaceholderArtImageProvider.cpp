@@ -29,7 +29,6 @@ constexpr QLatin1StringView kCityFolder{"cities/"};
 constexpr QLatin1StringView kPlaylistFolder{"mixes/"};
 constexpr QLatin1StringView kSpotFolder{"spots/"};
 constexpr QLatin1StringView kAccentFolder{"accents/"};
-constexpr QLatin1StringView kRegionPicture{"near-you"};
 constexpr QLatin1StringView kAnyCityPicture{"any-city"};
 constexpr QLatin1StringView kRadioFolder{"radio/"};
 
@@ -293,10 +292,14 @@ QString PlaceholderArtImageProvider::chartSource(const core::catalog::ChartDescr
         return QStringLiteral("image://%1/%2%3").arg(ProviderId, folder, list.genreFor(chart.name).object);
     }
 
+    if (chart.ref.kind == core::catalog::ChartKind::City) {
+        const QString city = list.cityFor(chart.name);
+        return QStringLiteral("image://%1/%2%3").arg(ProviderId, kCityFolder, city.isEmpty() ? QString(kAnyCityPicture) : city);
+    }
+
     // Any other chart is the whole region's.
-    const bool isCity = chart.ref.kind == core::catalog::ChartKind::City;
-    const QString city = isCity ? list.cityFor(chart.name) : QString(kRegionPicture);
-    return QStringLiteral("image://%1/%2%3").arg(ProviderId, kCityFolder, city.isEmpty() ? QString(kAnyCityPicture) : city);
+    const QString listed = core::catalog::resourceTypeName(chart.ref.resourceType);
+    return QStringLiteral("image://%1/%2").arg(ProviderId, list.regionChartPicture(listed));
 }
 
 QByteArray PlaceholderArtImageProvider::svgFor(const QString& id)

@@ -2,7 +2,6 @@
 
 #include "core/addon/AddonItems.h"
 
-#include <QCoreApplication>
 #include <QTimer>
 
 #include <algorithm>
@@ -101,24 +100,17 @@ DailyLists HomeLists::blend(const Lists& fromMelometa, const QString& country, M
         lists.countries = countries;
     }
 
-    const auto fill = [this, &country, &lists](catalog::Shelf& shelf, QLatin1StringView category) {
-        const std::optional<AddonRow> row = m_deps.addons.category(category, shelf.type, country);
+    for (catalog::Shelf* list : lists.byCategory()) {
+        const std::optional<AddonRow> row = m_deps.addons.category(list->id, list->type, country);
         if (!row) {
-            return;
+            continue;
         }
-        shelf.items = shelf.type == ResourceType::Song ? songCards(row->songs) : row->cards;
-        if (!row->country.isEmpty()) {
+        list->items = list->type == ResourceType::Song ? songCards(row->songs) : row->cards;
+        list->country = row->country.isEmpty() ? QString() : country;
+        if (!list->country.isEmpty()) {
             lists.country = country;
         }
-        if (category == categories::TopSongs) {
-            shelf.title = row->country.isEmpty() ? DailyLists::named().topSongs.title
-                                                 : QCoreApplication::translate("Melometa", "Top songs");
-        }
-    };
-    fill(lists.topSongs, categories::TopSongs);
-    fill(lists.newReleases, categories::NewReleases);
-    fill(lists.popularArtists, categories::PopularArtists);
-    fill(lists.popularAlbums, categories::PopularAlbums);
+    }
 
     if (const std::optional<AddonRow> row =
             m_deps.addons.category(categories::Countries, ResourceType::Unknown, country)) {

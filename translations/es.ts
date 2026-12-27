@@ -1980,8 +1980,8 @@
         <translation>Canciones populares</translation>
     </message>
     <message>
-        <source>New releases</source>
-        <translation>Nuevos lanzamientos</translation>
+        <source>New Albums</source>
+        <translation>Álbumes nuevos</translation>
     </message>
 </context>
 <context>
@@ -2720,20 +2720,28 @@
 <context>
     <name>Melometa</name>
     <message>
-        <source>New releases</source>
-        <translation>Nuevos lanzamientos</translation>
+        <source>New Songs</source>
+        <translation>Canciones nuevas</translation>
+    </message>
+    <message>
+        <source>New Albums</source>
+        <translation>Álbumes nuevos</translation>
+    </message>
+    <message>
+        <source>Biggest hits</source>
+        <translation>Grandes éxitos</translation>
     </message>
     <message>
         <source>Popular artists</source>
         <translation>Artistas populares</translation>
     </message>
     <message>
-        <source>Top songs worldwide</source>
-        <translation>Canciones populares en el mundo</translation>
+        <source>Top albums</source>
+        <translation>Álbumes populares</translation>
     </message>
     <message>
-        <source>Popular albums</source>
-        <translation>Álbumes populares</translation>
+        <source>Top charts</source>
+        <translation>Listas de éxitos</translation>
     </message>
     <message>
         <source>Top songs</source>
@@ -7583,6 +7591,10 @@
     <message>
         <source>Moods</source>
         <translation>Estados de ánimo</translation>
+    </message>
+    <message>
+        <source>Worldwide</source>
+        <translation>Mundial</translation>
     </message>
     <message>
         <source>Genres</source>

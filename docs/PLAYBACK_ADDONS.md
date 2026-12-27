@@ -312,10 +312,13 @@ sections, and an addon gets at most 6 of them.
 
 | Category | Holds |
 | --- | --- |
-| `top-songs` | Songs people listen to most now |
+| `new-songs` | Songs that came out lately |
 | `new-releases` | New albums and singles |
+| `biggest-hits` | Playlists of big hits |
 | `popular-artists` | Artists people listen to most now |
+| `top-songs` | Songs people listen to most now |
 | `popular-albums` | Albums people listen to most now |
+| `genre-charts` | Playlists, each the chart of one genre or language and named after it, as `Pop` |
 | `countries` | Codes of countries with lists of their own, as `["IN", "US"]`. The app asks for them with `country` |
 
 ## `GET /v1/moods`

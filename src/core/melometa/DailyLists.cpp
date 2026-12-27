@@ -164,15 +164,24 @@ DailyLists DailyLists::named()
     using catalog::ResourceType;
 
     DailyLists lists;
+    lists.newSongs = emptyShelf(NewSongs, QCoreApplication::translate("Melometa", "New Songs"), ResourceType::Song);
     lists.newReleases =
-        emptyShelf(NewReleases, QCoreApplication::translate("Melometa", "New releases"), ResourceType::Album);
+        emptyShelf(NewReleases, QCoreApplication::translate("Melometa", "New Albums"), ResourceType::Album);
+    lists.biggestHits =
+        emptyShelf(BiggestHits, QCoreApplication::translate("Melometa", "Biggest hits"), ResourceType::Playlist);
     lists.popularArtists =
         emptyShelf(PopularArtists, QCoreApplication::translate("Melometa", "Popular artists"), ResourceType::Artist);
-    lists.topSongs =
-        emptyShelf(TopSongs, QCoreApplication::translate("Melometa", "Top songs worldwide"), ResourceType::Song);
+    lists.topSongs = emptyShelf(TopSongs, QCoreApplication::translate("Melometa", "Top songs"), ResourceType::Song);
     lists.popularAlbums =
-        emptyShelf(PopularAlbums, QCoreApplication::translate("Melometa", "Popular albums"), ResourceType::Album);
+        emptyShelf(PopularAlbums, QCoreApplication::translate("Melometa", "Top albums"), ResourceType::Album);
+    lists.genreCharts =
+        emptyShelf(GenreCharts, QCoreApplication::translate("Melometa", "Top charts"), ResourceType::Playlist);
     return lists;
+}
+
+QList<catalog::Shelf*> DailyLists::byCategory()
+{
+    return {&newSongs, &newReleases, &biggestHits, &popularArtists, &topSongs, &popularAlbums, &genreCharts};
 }
 
 QStringList DailyLists::countryCodes() const
@@ -186,7 +195,8 @@ QStringList DailyLists::countryCodes() const
 
 std::optional<catalog::Shelf> DailyLists::shelf(const QString& id) const
 {
-    for (const catalog::Shelf* own : {&newReleases, &popularArtists, &topSongs, &popularAlbums}) {
+    for (const catalog::Shelf* own :
+         {&newSongs, &newReleases, &biggestHits, &popularArtists, &topSongs, &popularAlbums, &genreCharts}) {
         if (own->id == id) {
             return *own;
         }
@@ -270,7 +280,9 @@ Result<DailyLists> DailyListsStore::listsFor(const QString& country)
     lists.newReleases = own.value().newReleases;
     lists.popularArtists = own.value().popularArtists;
     lists.topSongs = own.value().topSongs;
-    lists.topSongs.title = QCoreApplication::translate("Melometa", "Top songs");
+    for (catalog::Shelf* list : {&lists.newReleases, &lists.popularArtists, &lists.topSongs}) {
+        list->country = country;
+    }
     return lists;
 }
 

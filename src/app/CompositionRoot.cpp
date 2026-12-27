@@ -9,6 +9,7 @@
 #include "core/presence/PresenceCard.h"
 #include "core/presence/PresenceProtocol.h"
 #include "ui/catalog/CatalogRoutes.h"
+#include "ui/home/WorldHome.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 
 #include <QCoreApplication>
@@ -1421,7 +1422,10 @@ void CompositionRoot::showViewForReview(const QString& view)
         return;
     }
     if (view == QLatin1StringView("charts")) {
-        m_navigator.push(ui::Route(ui::Route::Kind::Charts, {{QStringLiteral("section"), QStringLiteral("explore")}}));
+        // Of the two Homes with charts, the one that is shown.
+        const ui::ChartCardModel* worlds = m_home.chartRow(ui::WorldHome::TopCharts);
+        m_home.seeAll(worlds != nullptr && worlds->count() > 0 ? QString(ui::WorldHome::TopCharts)
+                                                               : QStringLiteral("genreCharts"));
         return;
     }
     if (view == QLatin1StringView("playback-source")) {

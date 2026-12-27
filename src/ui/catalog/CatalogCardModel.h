@@ -76,12 +76,10 @@ public:
         NameRole = Qt::UserRole + 1,
         TitleRole,
         SubtitleRole,
-        ArtworkUrlRole,
         // "global", "city" or "genre".
         KindRole,
         RegionRole,
         ChartIdRole,
-        // The picture for a chart that has none of its own.
         ArtSourceRole,
         // "Top songs" and the like; empty on a city's chart, whose name says it all.
         KindLabelRole,

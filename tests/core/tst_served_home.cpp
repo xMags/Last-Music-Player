@@ -71,13 +71,22 @@ void ServedHomeTest::rowsWithoutACategoryStayAsTheyAre()
 
 void ServedHomeTest::listsKeepTheAppsNames()
 {
+    Shelf topSongs = shelfOf(QStringLiteral("x-1"), categories::TopSongs, ResourceType::Song);
+    topSongs.country = QStringLiteral("in");
     const ServedHome home =
-        sortServedShelves({shelfOf(QStringLiteral("x-1"), categories::TopSongs, ResourceType::Song),
-                           shelfOf(QStringLiteral("x-2"), categories::NewReleases, ResourceType::Album),
-                           shelfOf(QStringLiteral("x-3"), categories::Podcasts, ResourceType::Playlist)});
+        sortServedShelves({topSongs, shelfOf(QStringLiteral("x-2"), categories::NewReleases, ResourceType::Album),
+                           shelfOf(QStringLiteral("x-3"), categories::Podcasts, ResourceType::Playlist),
+                           shelfOf(QStringLiteral("x-4"), categories::NewSongs, ResourceType::Song),
+                           shelfOf(QStringLiteral("x-5"), categories::BiggestHits, ResourceType::Playlist),
+                           shelfOf(QStringLiteral("x-6"), categories::GenreCharts, ResourceType::Playlist)});
     QCOMPARE(home.lists.topSongs.title, QStringLiteral("Top songs"));
     QCOMPARE(home.lists.topSongs.items.size(), 1);
-    QCOMPARE(home.lists.newReleases.title, QStringLiteral("New releases"));
+    QCOMPARE(home.lists.topSongs.country, QStringLiteral("in"));
+    QCOMPARE(home.lists.newReleases.title, QStringLiteral("New Albums"));
+    QCOMPARE(home.lists.newSongs.title, QStringLiteral("New Songs"));
+    QCOMPARE(home.lists.newSongs.items.size(), 1);
+    QCOMPARE(home.lists.biggestHits.items.size(), 1);
+    QCOMPARE(home.lists.genreCharts.items.size(), 1);
     QCOMPARE(home.listIds.value(DailyLists::TopSongs), QStringLiteral("x-1"));
     QCOMPARE(home.broadcasts.size(), 1);
     QCOMPARE(home.broadcasts.first().title, QStringLiteral("Podcasts"));

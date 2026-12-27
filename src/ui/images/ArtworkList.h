@@ -50,6 +50,10 @@ public:
     [[nodiscard]] QString cityFor(const QString& name) const { return m_cities.value(normalised(name)); }
     [[nodiscard]] const QStringList& cities() const { return m_cityNames; }
 
+    // The picture of a region's own chart, as "<folder>/<name>", by what the chart lists:
+    // "song" (as any other), "album" or "playlist".
+    [[nodiscard]] QString regionChartPicture(const QString& listed) const;
+
     // The covers of the generated mixes and the built-in playlists, by name.
     [[nodiscard]] const QStringList& playlistCovers() const { return m_playlistCovers; }
 
@@ -83,6 +87,7 @@ private:
     // The picture by each name of its city.
     QHash<QString, QString> m_cities;
     QStringList m_cityNames;
+    QHash<QString, QString> m_regionChartPictures;
     QStringList m_playlistCovers;
     QStringList m_spots;
     QStringList m_accentLayers;

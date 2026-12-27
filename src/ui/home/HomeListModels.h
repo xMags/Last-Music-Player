@@ -36,9 +36,8 @@ public:
         QString capability;
         // How the section is drawn: "hero", "mixes", "songs" (a song shelf),
         // "catalog" (a shelf of catalogue cards), "charts" (chart cards),
-        // "songList" (numbered rows), "countries",
-        // "genres" and "decades" (tiles) or "status" (the catalogue's loading,
-        // error or cached notice).
+        // "countries", "moods", "genres" and "decades" (tiles) or "status" (the
+        // catalogue's loading, error or cached notice).
         QString kind;
         // The section offers "See all".
         bool link = false;

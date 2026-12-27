@@ -21,7 +21,7 @@ namespace categories = home::categories;
 // One row of an addon's Home answer. It holds songs, cards or countries.
 struct AddonRow {
     QString id;
-    // One of the five `categories` a row can have, or empty for a row of the
+    // One of the `categories` a row can have, or empty for a row of the
     // addon's own.
     QString category;
     QString title;

@@ -60,6 +60,10 @@ class PersonalRows;
 struct ListenerTaste;
 }
 
+namespace lmp::core::home {
+struct HomeLayoutTier;
+}
+
 namespace lmp::ui {
 
 class AddonHome;
@@ -69,13 +73,13 @@ class Navigator;
 class ShareController;
 class TrackMenuController;
 
-// Home in its offline form (`App.home`; views/home.ts with the built-in
-// layout): the greeting with its time of day, the "Jump back in" card for
-// the last song played with shortcuts to the user's own playlists, then the
-// For you tier (the generated mixes, Listen Again) and the From your library
-// tier (Most Played from three songs, Liked Songs, Recently Added). Sections
-// with nothing to show are left out. An empty library shows an empty state
-// that offers to choose a music folder.
+// Home (`App.home`): the greeting with its time of day, the "Jump back in"
+// card for the last song played with shortcuts to the user's own playlists,
+// then four tiers: For you (the generated mixes, Listen Again), New and
+// trending, Explore (moods to charts) and From your library (Most Played from
+// three songs, Liked Songs, Recently Added). The two in the middle need music
+// from elsewhere. Sections with nothing to show are left out. An empty library
+// shows an empty state that offers to choose a music folder.
 //
 // GUI thread only.
 class HomeViewModel : public QObject {
@@ -99,8 +103,7 @@ class HomeViewModel : public QObject {
     Q_PROPERTY(lmp::ui::TrackListModel* mostPlayed READ mostPlayed CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* liked READ liked CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* recentlyAdded READ recentlyAdded CONSTANT FINAL)
-    // Melometa's "songList" section and its tiles; null without them.
-    Q_PROPERTY(lmp::ui::TrackListModel* worldSongs READ worldSongs CONSTANT FINAL)
+    // The app's own sections of the world's music; null without its lists.
     Q_PROPERTY(lmp::ui::WorldCountryPicker* worldCountry READ worldCountry CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* worldGenres READ worldGenres CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* worldMoods READ worldMoods CONSTANT FINAL)
@@ -182,7 +185,6 @@ public:
     [[nodiscard]] TrackListModel* mostPlayed() { return &m_mostPlayed; }
     [[nodiscard]] TrackListModel* liked() { return &m_liked; }
     [[nodiscard]] TrackListModel* recentlyAdded() { return &m_recentlyAdded; }
-    [[nodiscard]] TrackListModel* worldSongs();
     [[nodiscard]] WorldCountryPicker* worldCountry();
     [[nodiscard]] CollectionCardModel* worldMoods();
     [[nodiscard]] CollectionCardModel* worldGenres();
@@ -216,7 +218,7 @@ public:
     Q_INVOKABLE void startHeroRadio();
     Q_INVOKABLE void prepareHeroMenu();
     // A song of a shelf ("listenAgain", "mostPlayed", "liked",
-    // "recentlyAdded", the world's "top-songs", or an addon row's key).
+    // "recentlyAdded", or an addon row's key).
     Q_INVOKABLE void playSong(const QString& shelf, int row);
     Q_INVOKABLE void prepareSongMenu(const QString& shelf, int row);
     Q_INVOKABLE void likeSong(const QString& shelf, int row);
@@ -239,7 +241,8 @@ public:
     // A catalogue section's cards ("catalog" and "charts" sections).
     Q_INVOKABLE lmp::ui::CatalogCardModel* catalogShelf(const QString& key);
     Q_INVOKABLE lmp::ui::ChartCardModel* chartRow(const QString& key);
-    // A chart row's title ("genreCharts", "cityCharts"), for its Charts page.
+    // A chart row's title ("genreCharts", "cityCharts", WorldHome::TopCharts),
+    // for its Charts page.
     Q_INVOKABLE QString chartsTitle(const QString& key) const;
     // A catalogue card: a song plays with the shelf's other songs, a single
     // plays as its one song, and anything else opens its page.
@@ -259,6 +262,8 @@ signals:
     void catalogChanged();
 
 private:
+    using Section = HomeSectionListModel::Section;
+
     // Download and Share at the end of a card menu (when available).
     void appendCollectionItems(QList<MenuItemListModel::Item>& items, bool songs) const;
     [[nodiscard]] TrackListModel* shelfNamed(const QString& shelf);
@@ -267,16 +272,24 @@ private:
     void readMixes();
     void readQuickTiles();
     void readSections();
-    // The addons' rows and the world's lists.
-    [[nodiscard]] QList<HomeSectionListModel::Section> onlineSections();
+    [[nodiscard]] QList<Section> heroSections() const;
+    // One of the shelves of the user's own songs; nothing while it is empty.
+    [[nodiscard]] std::optional<Section> localSection(const QString& key) const;
+    [[nodiscard]] QList<Section> localSections(const QString& tier) const;
     // The play history: the hero song, Listen Again and Most Played.
     void loadHistory();
     // A play reached the history (here or, synced, on another device): the
     // hero and the history shelves follow it while Home is open.
     void followHistory();
-    void readAccountSections();
+    // The account's Home, in the order its server's layout says.
+    [[nodiscard]] QList<Section> accountSections() const;
+    [[nodiscard]] QList<Section> accountTier(const core::home::HomeLayoutTier& tier) const;
+    // By its key in the layout; nothing while it is empty.
+    [[nodiscard]] std::optional<Section> accountSection(const QString& key) const;
+    // How loading the catalogue went, while there is something to say.
+    [[nodiscard]] QList<Section> catalogStatusSections() const;
     // Rows of the account's server that stand on Home as they are.
-    [[nodiscard]] QList<HomeSectionListModel::Section> servedSections(const QList<core::catalog::Shelf>& shelves) const;
+    [[nodiscard]] QList<Section> servedSections(const QList<core::catalog::Shelf>& shelves) const;
     // The app's own sections follow the source of music: the server's lists,
     // or none until the addons' are read.
     void followWorldSource();

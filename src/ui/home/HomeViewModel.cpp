@@ -11,6 +11,7 @@
 #include "core/addon/AddonHomeRows.h"
 #include "core/addon/AddonSongIdentity.h"
 #include "core/addon/PersonalRows.h"
+#include "core/catalog/CatalogPresentation.h"
 #include "core/db/LibraryQueries.h"
 #include "core/home/HomeLayout.h"
 #include "core/mode/ModeService.h"
@@ -19,6 +20,7 @@
 #include "core/library/LibraryScanner.h"
 #include "core/library/TrackActions.h"
 #include "core/melometa/DailyLists.h"
+#include "core/melometa/HomeCountry.h"
 #include "core/melometa/SimilarSongs.h"
 #include "core/mode/SourceMode.h"
 #include "core/model/CatalogSourceKey.h"
@@ -38,9 +40,6 @@
 namespace lmp::ui {
 
 namespace {
-
-// A chart row offers "See all" only past this many charts (CHART_SEE_ALL_MIN).
-constexpr int ChartSeeAllMin = 4;
 
 constexpr auto kGreetingCheck = std::chrono::minutes(1);
 
@@ -77,6 +76,50 @@ template <typename Item>
         return placeOf(left) < placeOf(right);
     });
     return items;
+}
+
+const QString kForYou = QStringLiteral("you");
+const QString kNewAndTrending = QStringLiteral("new");
+const QString kExplore = QStringLiteral("explore");
+const QString kLibrary = QStringLiteral("library");
+
+[[nodiscard]] QString nameOfTier(const QString& tier)
+{
+    if (tier == kForYou) {
+        return HomeViewModel::tr("For you");
+    }
+    if (tier == kNewAndTrending) {
+        return HomeViewModel::tr("New and trending");
+    }
+    return tier == kExplore ? HomeViewModel::tr("Explore") : HomeViewModel::tr("From your library");
+}
+
+// The tier's name stands above its first section, and nowhere without one.
+void addTier(QList<HomeSectionListModel::Section>& sections, const QString& name,
+             QList<HomeSectionListModel::Section> tier)
+{
+    if (!tier.isEmpty()) {
+        tier.first().tier = name;
+        sections.append(std::move(tier));
+    }
+}
+
+// The app's own section that a shelf of the account's layout stands for when
+// the server fills it by category.
+[[nodiscard]] QString worldKeyOf(const QString& layoutKey)
+{
+    using core::melometa::DailyLists;
+
+    static const QHash<QString, QString> keys{{QStringLiteral("newSongs"), DailyLists::NewSongs},
+                                              {QStringLiteral("newAlbums"), DailyLists::NewReleases},
+                                              {QStringLiteral("biggestHits"), DailyLists::BiggestHits},
+                                              {QStringLiteral("popularArtists"), DailyLists::PopularArtists},
+                                              {QStringLiteral("moods"), WorldHome::Moods},
+                                              {QStringLiteral("genres"), WorldHome::Genres},
+                                              {QStringLiteral("decades"), WorldHome::Decades},
+                                              {QStringLiteral("world"), WorldHome::Countries},
+                                              {QStringLiteral("genreCharts"), WorldHome::TopCharts}};
+    return keys.value(layoutKey);
 }
 
 } // namespace
@@ -124,8 +167,10 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
         m_world = new WorldHome({.lists = *parts.dailyLists,
                                  .country = *parts.homeCountry,
                                  .similarSongs = *parts.similarSongs,
-                                 .actions = m_actions,
-                                 .listsToCome = std::move(parts.listsToCome)},
+                                 .listsToCome = std::move(parts.listsToCome),
+                                 .addonsToCome = [this, country = parts.homeCountry]() {
+                                     return m_addonRows != nullptr && m_addonRows->isWaiting(country->wanted());
+                                 }},
                                 this);
         connect(m_world, &WorldHome::changed, this, [this]() {
             followPlayer();
@@ -447,11 +492,6 @@ void HomeViewModel::showAddonSongs()
     emit contentChanged();
 }
 
-TrackListModel* HomeViewModel::worldSongs()
-{
-    return m_world != nullptr ? m_world->topSongs() : nullptr;
-}
-
 WorldCountryPicker* HomeViewModel::worldCountry()
 {
     return m_world != nullptr ? m_world->country() : nullptr;
@@ -480,9 +520,6 @@ CountryCardModel* HomeViewModel::worldCountries()
 QList<TrackListModel*> HomeViewModel::songShelves()
 {
     QList<TrackListModel*> shelves{&m_listenAgain, &m_mostPlayed, &m_liked, &m_recentlyAdded};
-    if (m_world != nullptr) {
-        shelves.append(m_world->topSongs());
-    }
     if (m_addonHome != nullptr) {
         shelves.append(m_addonHome->songShelves());
     }
@@ -556,6 +593,9 @@ CatalogCardModel* HomeViewModel::catalogShelf(const QString& key)
 
 ChartCardModel* HomeViewModel::chartRow(const QString& key)
 {
+    if (key == WorldHome::TopCharts) {
+        return m_world != nullptr ? m_world->charts() : nullptr;
+    }
     return m_feed != nullptr ? m_feed->charts(key) : nullptr;
 }
 
@@ -597,9 +637,19 @@ void HomeViewModel::openChart(const QString& key, int row)
 {
     ChartCardModel* charts = chartRow(key);
     const core::catalog::ChartDescriptor* chart = charts != nullptr ? charts->chartAt(row) : nullptr;
-    if (chart != nullptr) {
-        m_navigator.push(catalog_routes::routeForChart(chart->ref));
+    if (chart == nullptr) {
+        return;
     }
+    if (key != WorldHome::TopCharts) {
+        m_navigator.push(catalog_routes::routeForChart(chart->ref));
+        return;
+    }
+    if (chart->ref.kind == core::catalog::ChartKind::Genre) {
+        m_navigator.push(catalog_routes::routeForPlaylist(chart->ref.id, chart->name));
+        return;
+    }
+    // It stands for one of the lists.
+    seeAll(chart->ref.id);
 }
 
 void HomeViewModel::retryCatalog()
@@ -616,9 +666,169 @@ void HomeViewModel::leave()
     }
 }
 
-QList<HomeSectionListModel::Section> HomeViewModel::servedSections(const QList<core::catalog::Shelf>& shelves) const
+void HomeViewModel::readSections()
 {
-    QList<HomeSectionListModel::Section> sections;
+    if (accountHome()) {
+        m_sections.setSections(accountSections());
+        return;
+    }
+
+    const bool isWorldHome = worldHome();
+    QList<Section> forYou = isWorldHome ? m_world->forYou() : QList<Section>();
+    QList<Section> newAndTrending = isWorldHome ? m_world->newAndTrending() : QList<Section>();
+    QList<Section> explore = isWorldHome ? m_world->explore() : QList<Section>();
+    // The addons' rows wait for the lists, so that all of them come in at once.
+    if (!isWorldHome || !m_world->isReading()) {
+        if (m_addonHome != nullptr) {
+            explore.append(m_addonHome->sections());
+        }
+        newAndTrending = withPlacesKept(std::move(newAndTrending), m_onlineOrder);
+        explore = withPlacesKept(std::move(explore), m_onlineOrder);
+        m_onlineOrder = keysOf(newAndTrending) + keysOf(explore);
+    }
+
+    QList<Section> sections;
+    QList<Section> library;
+    if (!m_empty) {
+        sections = heroSections();
+        const QList<Section> personal = m_personalHome != nullptr ? m_personalHome->sections() : QList<Section>();
+        forYou = localSections(kForYou) + personal + forYou;
+        library = localSections(kLibrary);
+    }
+    addTier(sections, nameOfTier(kForYou), std::move(forYou));
+    addTier(sections, nameOfTier(kNewAndTrending), std::move(newAndTrending));
+    addTier(sections, nameOfTier(kExplore), std::move(explore));
+    addTier(sections, nameOfTier(kLibrary), std::move(library));
+    m_sections.setSections(std::move(sections));
+}
+
+QList<HomeViewModel::Section> HomeViewModel::heroSections() const
+{
+    if (!m_hero && m_quickTiles.count() == 0) {
+        return {};
+    }
+    return {{.key = QStringLiteral("hero"), .title = {}, .tier = {}, .capability = QStringLiteral("local"),
+             .kind = QStringLiteral("hero")}};
+}
+
+std::optional<HomeViewModel::Section> HomeViewModel::localSection(const QString& key) const
+{
+    const auto shown = [&key](const QString& title, const QString& kind) {
+        return Section{.key = key, .title = title, .tier = {}, .capability = QStringLiteral("local"), .kind = kind,
+                       .link = true};
+    };
+    const QString songs = QStringLiteral("songs");
+    if (key == QLatin1StringView("mixes") && m_mixCards.count() > 0) {
+        return shown(tr("Your mixes"), QStringLiteral("mixes"));
+    }
+    if (key == QLatin1StringView("listenAgain") && m_listenAgain.count() > 0) {
+        return shown(tr("Listen Again"), songs);
+    }
+    if (key == QLatin1StringView("mostPlayed") && m_mostPlayed.count() >= MostPlayedMinimum) {
+        return shown(tr("Most Played"), songs);
+    }
+    if (key == QLatin1StringView("liked") && m_liked.count() > 0) {
+        return shown(tr("Your Liked Songs"), songs);
+    }
+    if (key == QLatin1StringView("recentlyAdded") && m_recentlyAdded.count() > 0) {
+        return shown(tr("Recently Added"), songs);
+    }
+    return std::nullopt;
+}
+
+QList<HomeViewModel::Section> HomeViewModel::localSections(const QString& tier) const
+{
+    QList<Section> sections;
+    for (const QString& key : core::home::homeTierShelves(tier)) {
+        if (std::optional<Section> section = localSection(key)) {
+            sections.append(*std::move(section));
+        }
+    }
+    return sections;
+}
+
+QList<HomeViewModel::Section> HomeViewModel::accountSections() const
+{
+    const std::optional<core::account::AccountOperationContext> context = m_session->captureOperation();
+    // The service's layout for this account, else the built-in one.
+    const core::home::HomeLayout layout =
+        core::home::normalizeHomeLayout(m_sync->homeLayout(context ? context->ownerId : QString()));
+
+    QList<Section> sections = heroSections();
+    for (const core::home::HomeLayoutTier& tier : layout.tiers) {
+        addTier(sections, tier.title.value_or(nameOfTier(tier.key)), accountTier(tier));
+    }
+    return sections;
+}
+
+QList<HomeViewModel::Section> HomeViewModel::accountTier(const core::home::HomeLayoutTier& tier) const
+{
+    QList<Section> sections;
+    // With no mixes and nothing played, For you is a welcome card instead of
+    // two empty shelves, whatever its shelves are set to.
+    if (tier.key == kForYou && m_mixCards.count() == 0 && !m_hero) {
+        sections.append({.key = QStringLiteral("welcome"), .title = {}, .tier = {}, .capability = QStringLiteral("local"),
+                         .kind = QStringLiteral("welcome")});
+    } else {
+        for (const core::home::HomeLayoutShelf& shelf : tier.shelves) {
+            std::optional<Section> section = shelf.enabled ? accountSection(shelf.key) : std::nullopt;
+            if (section) {
+                section->title = shelf.title.value_or(section->title);
+                sections.append(*std::move(section));
+            }
+        }
+    }
+
+    // What else the server has follows, and none of it can be hidden.
+    const core::home::ServedHome& served = m_feed->served();
+    if (tier.key == kForYou) {
+        sections.append(servedSections(served.forYou));
+    } else if (tier.key == kNewAndTrending) {
+        QList<core::catalog::Shelf> own = served.own;
+        own.removeIf(core::catalog::isRegionChart);
+        sections.append(catalogStatusSections() + servedSections(own));
+    } else if (tier.key == kExplore) {
+        sections.append(servedSections(served.broadcasts) + servedSections(served.others));
+    }
+    return sections;
+}
+
+std::optional<HomeViewModel::Section> HomeViewModel::accountSection(const QString& key) const
+{
+    if (std::optional<Section> local = localSection(key)) {
+        return local;
+    }
+
+    Section section{.key = key, .title = {}, .tier = {}, .capability = QStringLiteral("catalogue"), .kind = {}};
+    const bool holdsCharts = key == QLatin1StringView("genreCharts") || key == QLatin1StringView("cityCharts");
+    if (const int charts = holdsCharts ? m_feed->charts(key)->count() : 0; charts > 0) {
+        section.title = m_feed->chartsTitle(key);
+        section.kind = QStringLiteral("charts");
+        section.link = core::catalog::chartSectionShowsSeeAll(charts);
+        return section;
+    }
+    // newSongs, newAlbums, biggestHits, popularArtists, moods.
+    if (m_feed->shelf(key)->count() > 0) {
+        section.title = m_feed->shelfTitle(key);
+        section.kind = QStringLiteral("catalog");
+        section.link = true;
+        return section;
+    }
+    return m_world != nullptr ? m_world->section(worldKeyOf(key)) : std::nullopt;
+}
+
+QList<HomeViewModel::Section> HomeViewModel::catalogStatusSections() const
+{
+    if (!m_feed->showSkeleton() && m_feed->error().isEmpty() && !m_feed->showingCached()) {
+        return {};
+    }
+    return {{.key = QStringLiteral("catalogStatus"), .title = {}, .tier = {}, .capability = QStringLiteral("catalogue"),
+             .kind = QStringLiteral("status")}};
+}
+
+QList<HomeViewModel::Section> HomeViewModel::servedSections(const QList<core::catalog::Shelf>& shelves) const
+{
+    QList<Section> sections;
     for (const core::catalog::Shelf& shelf : shelves) {
         const QString key = HomeCatalogFeed::keyOf(shelf);
         if (m_feed->shelf(key)->count() == 0) {
@@ -628,194 +838,6 @@ QList<HomeSectionListModel::Section> HomeViewModel::servedSections(const QList<c
                          .capability = QStringLiteral("catalogue"), .kind = QStringLiteral("catalog"),
                          .link = m_feed->shelfHasSeeAll(key)});
     }
-    return sections;
-}
-
-void HomeViewModel::readAccountSections()
-{
-    using Section = HomeSectionListModel::Section;
-    const QString local = QStringLiteral("local");
-    const QString catalogue = QStringLiteral("catalogue");
-    const std::optional<core::account::AccountOperationContext> context = m_session->captureOperation();
-    // The service's layout for this account, else the built-in one.
-    const core::home::HomeLayoutView layout(
-        core::home::normalizeHomeLayout(m_sync->homeLayout(context ? context->ownerId : QString())));
-    static const QHash<QString, QString> tierLabels{{QStringLiteral("you"), tr("For you")},
-                                                    {QStringLiteral("new"), tr("New and trending")},
-                                                    {QStringLiteral("library"), tr("From your library")},
-                                                    {QStringLiteral("explore"), tr("Explore")}};
-    QList<Section> sections;
-    if (m_hero || m_quickTiles.count() > 0) {
-        sections.append({.key = QStringLiteral("hero"), .title = {}, .tier = {}, .capability = local, .kind = QStringLiteral("hero")});
-    }
-    const QStringList topKeys{QStringLiteral("topSongs"), QStringLiteral("topAlbums"), QStringLiteral("topPlaylists")};
-    const QHash<QString, QString> topShelfIds{{QStringLiteral("topSongs"), QStringLiteral("catalog:top-songs")},
-                                              {QStringLiteral("topAlbums"), QStringLiteral("catalog:top-albums")},
-                                              {QStringLiteral("topPlaylists"), QStringLiteral("catalog:top-playlists")}};
-    // With no mixes and nothing played, For you is a welcome card instead of
-    // two empty shelves, whatever its shelves are set to.
-    const bool newListener = m_mixCards.count() == 0 && !m_hero;
-    for (const core::home::HomeLayoutTier& tier : layout.tiers()) {
-        QString label = layout.tierTitle(tier.key, tierLabels.value(tier.key));
-        const auto add = [&sections, &label](Section section) {
-            section.tier = label;
-            label.clear();
-            sections.append(std::move(section));
-        };
-        const auto addAll = [&add](const QList<Section>& all) {
-            for (const Section& section : all) {
-                add(section);
-            }
-        };
-        if (tier.key == QLatin1StringView("you") && newListener) {
-            add({.key = QStringLiteral("welcome"), .title = {}, .tier = {}, .capability = local,
-                 .kind = QStringLiteral("welcome")});
-            addAll(servedSections(m_feed->served().forYou));
-            continue;
-        }
-        QStringList tierTops;
-        for (const core::home::HomeLayoutShelf& shelf : tier.shelves) {
-            if (topKeys.contains(shelf.key)) {
-                tierTops.append(shelf.key);
-            }
-        }
-        for (const core::home::HomeLayoutShelf& shelf : tier.shelves) {
-            const QString& key = shelf.key;
-            // The catalogue's status stands where the first Top shelf does,
-            // shown or hidden, so it never goes away with a hidden shelf.
-            if (!tierTops.isEmpty() && key == tierTops.first()
-                && (m_feed->showSkeleton() || !m_feed->error().isEmpty() || m_feed->showingCached())) {
-                add({.key = QStringLiteral("catalogStatus"), .title = {}, .tier = {}, .capability = catalogue,
-                     .kind = QStringLiteral("status")});
-            }
-            if (shelf.enabled) {
-                if (key == QLatin1StringView("mixes") && m_mixCards.count() > 0) {
-                    add({.key = key, .title = layout.shelfTitle(key, tr("Your mixes")), .tier = {}, .capability = local,
-                         .kind = QStringLiteral("mixes"), .link = true});
-                } else if (key == QLatin1StringView("listenAgain") && m_listenAgain.count() > 0) {
-                    add({.key = key, .title = layout.shelfTitle(key, tr("Listen Again")), .tier = {}, .capability = local,
-                         .kind = QStringLiteral("songs"), .link = true});
-                } else if (key == QLatin1StringView("mostPlayed") && m_mostPlayed.count() >= MostPlayedMinimum) {
-                    add({.key = key, .title = layout.shelfTitle(key, tr("Most Played")), .tier = {}, .capability = local,
-                         .kind = QStringLiteral("songs"), .link = true});
-                } else if (key == QLatin1StringView("liked") && m_liked.count() > 0) {
-                    add({.key = key, .title = layout.shelfTitle(key, tr("Your Liked Songs")), .tier = {},
-                         .capability = local, .kind = QStringLiteral("songs"), .link = true});
-                } else if (key == QLatin1StringView("recentlyAdded") && m_recentlyAdded.count() > 0) {
-                    add({.key = key, .title = layout.shelfTitle(key, tr("Recently Added")), .tier = {},
-                         .capability = local, .kind = QStringLiteral("songs"), .link = true});
-                } else if (topShelfIds.contains(key)) {
-                    const QString id = topShelfIds.value(key);
-                    if (m_feed->shelf(id)->count() > 0) {
-                        add({.key = id, .title = layout.shelfTitleOverride(key).value_or(m_feed->shelfTitle(id)),
-                             .tier = {}, .capability = catalogue, .kind = QStringLiteral("catalog"),
-                             .link = m_feed->shelfHasSeeAll(id)});
-                    }
-                } else if (key == QLatin1StringView("genreCharts") || key == QLatin1StringView("cityCharts")) {
-                    if (m_feed->charts(key)->count() > 0) {
-                        add({.key = key, .title = layout.shelfTitleOverride(key).value_or(m_feed->chartsTitle(key)),
-                             .tier = {}, .capability = catalogue, .kind = QStringLiteral("charts"),
-                             // CHART_SEE_ALL_MIN: "See all" once a row holds more than 4.
-                             .link = m_feed->charts(key)->count() > ChartSeeAllMin});
-                    }
-                } else if (m_feed->shelf(key)->count() > 0) {
-                    // newSongs, newAlbums, biggestHits, popularArtists, moods.
-                    add({.key = key, .title = layout.shelfTitle(key, m_feed->shelfTitle(key)), .tier = {},
-                         .capability = catalogue, .kind = QStringLiteral("catalog"), .link = true});
-                }
-            }
-            // What else the service sends follows the last Top shelf: its own
-            // shelves, then the app's sections, then what it passes on.
-            if (!tierTops.isEmpty() && key == tierTops.last()) {
-                QList<Section> own = servedSections(m_feed->served().own);
-                own.removeIf([&topShelfIds](const Section& shelf) { return topShelfIds.values().contains(shelf.key); });
-                addAll(own);
-                addAll(m_world != nullptr ? m_world->sections() : QList<Section>());
-                addAll(servedSections(m_feed->served().broadcasts));
-                addAll(servedSections(m_feed->served().others));
-            }
-        }
-        if (tier.key == QLatin1StringView("you")) {
-            addAll(servedSections(m_feed->served().forYou));
-        }
-    }
-    m_sections.setSections(std::move(sections));
-}
-
-void HomeViewModel::readSections()
-{
-    using Section = HomeSectionListModel::Section;
-    if (accountHome()) {
-        readAccountSections();
-        return;
-    }
-    QList<Section> sections;
-    const QString local = QStringLiteral("local");
-    const QList<Section> online = onlineSections();
-    if (m_empty) {
-        m_sections.setSections(online);
-        return;
-    }
-    if (m_hero || m_quickTiles.count() > 0) {
-        sections.append({.key = QStringLiteral("hero"), .title = {}, .tier = {}, .capability = local, .kind = QStringLiteral("hero")});
-    }
-    // For you: the mixes and the rest of the history.
-    QString tier = tr("For you");
-    if (m_mixCards.count() > 0) {
-        sections.append({.key = QStringLiteral("mixes"), .title = tr("Your mixes"), .tier = tier, .capability = local,
-                         .kind = QStringLiteral("mixes"), .link = true});
-        tier.clear();
-    }
-    if (m_listenAgain.count() > 0) {
-        sections.append(
-            {.key = QStringLiteral("listenAgain"), .title = tr("Listen Again"), .tier = tier, .capability = local,
-             .kind = QStringLiteral("songs"), .link = true});
-    }
-    if (m_personalHome != nullptr) {
-        QList<Section> personal = m_personalHome->sections();
-        if (!personal.isEmpty() && m_mixCards.count() + m_listenAgain.count() == 0) {
-            personal.first().tier = tr("For you");
-        }
-        sections.append(personal);
-    }
-    sections.append(online);
-    // From your library.
-    tier = tr("From your library");
-    if (m_mostPlayed.count() >= MostPlayedMinimum) {
-        sections.append(
-            {.key = QStringLiteral("mostPlayed"), .title = tr("Most Played"), .tier = tier, .capability = local,
-             .kind = QStringLiteral("songs"), .link = true});
-        tier.clear();
-    }
-    if (m_liked.count() > 0) {
-        sections.append(
-            {.key = QStringLiteral("liked"), .title = tr("Your Liked Songs"), .tier = tier, .capability = local,
-             .kind = QStringLiteral("songs"), .link = true});
-        tier.clear();
-    }
-    if (m_recentlyAdded.count() > 0) {
-        sections.append(
-            {.key = QStringLiteral("recentlyAdded"), .title = tr("Recently Added"), .tier = tier, .capability = local,
-             .kind = QStringLiteral("songs"), .link = true});
-    }
-    m_sections.setSections(std::move(sections));
-}
-
-QList<HomeSectionListModel::Section> HomeViewModel::onlineSections()
-{
-    using Section = HomeSectionListModel::Section;
-    const bool isWorldHome = worldHome();
-    // The addons' rows wait for the lists, so that all of them come in at once.
-    if (isWorldHome && m_world->isReading()) {
-        return m_world->sections();
-    }
-    // The app's own sections lead, whatever addons have beyond them.
-    QList<Section> sections = isWorldHome ? m_world->sections() : QList<Section>();
-    if (m_addonHome != nullptr) {
-        sections.append(m_addonHome->sections());
-    }
-    sections = withPlacesKept(std::move(sections), m_onlineOrder);
-    m_onlineOrder = keysOf(sections);
     return sections;
 }
 
@@ -841,9 +863,6 @@ TrackListModel* HomeViewModel::shelfNamed(const QString& shelf)
     }
     if (shelf == QLatin1StringView("recentlyAdded")) {
         return &m_recentlyAdded;
-    }
-    if (shelf == core::melometa::DailyLists::TopSongs) {
-        return worldSongs();
     }
     return addonSongs(shelf);
 }
@@ -946,6 +965,9 @@ void HomeViewModel::openCollection(const QString& kind, const QString& key, cons
 
 QString HomeViewModel::chartsTitle(const QString& key) const
 {
+    if (key == WorldHome::TopCharts) {
+        return m_sections.titleOf(key);
+    }
     return m_feed != nullptr ? m_feed->chartsTitle(key) : QString();
 }
 
@@ -968,6 +990,8 @@ void HomeViewModel::seeAll(const QString& shelf)
         m_navigator.push(Route(Route::Kind::Charts, {{QStringLiteral("section"),
                                                       shelf == QLatin1StringView("cityCharts") ? QStringLiteral("cities")
                                                                                                : QStringLiteral("explore")}}));
+    } else if (shelf == WorldHome::TopCharts) {
+        m_navigator.push(Route(Route::Kind::Charts, {{QStringLiteral("section"), QStringLiteral("world")}}));
     } else if (shelf == WorldHome::Countries) {
         m_navigator.push(Route(Route::Kind::AroundTheWorld));
     } else if (shelf == WorldHome::Moods) {
@@ -984,11 +1008,16 @@ void HomeViewModel::seeAll(const QString& shelf)
 
 catalog_routes::ShelfLook HomeViewModel::lookOf(const QString& shelf)
 {
+    const QString shown = m_sections.titleOf(shelf);
+    if (const auto list = m_world != nullptr ? m_world->lookOf(shelf) : std::nullopt) {
+        // One that a chart stands for has no section to take a title from.
+        return {.title = shown.isEmpty() ? list->title : shown, .type = list->type};
+    }
     CatalogCardModel* cards = catalogShelf(shelf);
     const core::catalog::CatalogItem* first = cards != nullptr ? cards->itemAt(0) : nullptr;
     // The account's own shelves go by other names on their pages.
     const bool keepsTitle = addonHome() || (m_feed != nullptr && m_feed->isNamedByApp(shelf));
-    return {.title = keepsTitle ? m_sections.titleOf(shelf) : QString(),
+    return {.title = keepsTitle ? shown : QString(),
             .type = first != nullptr ? first->type : core::catalog::ResourceType::Song};
 }
 

@@ -1980,8 +1980,8 @@
         <translation>टॉप गाने</translation>
     </message>
     <message>
-        <source>New releases</source>
-        <translation>नई रिलीज़</translation>
+        <source>New Albums</source>
+        <translation>नए एल्बम</translation>
     </message>
 </context>
 <context>
@@ -2720,20 +2720,28 @@
 <context>
     <name>Melometa</name>
     <message>
-        <source>New releases</source>
-        <translation>नई रिलीज़</translation>
+        <source>New Songs</source>
+        <translation>नए गाने</translation>
+    </message>
+    <message>
+        <source>New Albums</source>
+        <translation>नए एल्बम</translation>
+    </message>
+    <message>
+        <source>Biggest hits</source>
+        <translation>सबसे बड़े हिट</translation>
     </message>
     <message>
         <source>Popular artists</source>
         <translation>लोकप्रिय आर्टिस्ट</translation>
     </message>
     <message>
-        <source>Top songs worldwide</source>
-        <translation>दुनिया भर के टॉप गाने</translation>
+        <source>Top albums</source>
+        <translation>टॉप एल्बम</translation>
     </message>
     <message>
-        <source>Popular albums</source>
-        <translation>लोकप्रिय एल्बम</translation>
+        <source>Top charts</source>
+        <translation>टॉप चार्ट</translation>
     </message>
     <message>
         <source>Top songs</source>
@@ -7583,6 +7591,10 @@
     <message>
         <source>Moods</source>
         <translation>मूड</translation>
+    </message>
+    <message>
+        <source>Worldwide</source>
+        <translation>पूरी दुनिया</translation>
     </message>
     <message>
         <source>Genres</source>

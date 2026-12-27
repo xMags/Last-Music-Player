@@ -166,6 +166,10 @@ ArtworkList::ArtworkList()
     m_genreCovers.append(m_unknownGenre.cover);
 
     readCities(list.value(QLatin1StringView("cities")).toObject());
+    const QJsonObject regionCharts = list.value(QLatin1StringView("regionCharts")).toObject();
+    for (auto picture = regionCharts.constBegin(); picture != regionCharts.constEnd(); ++picture) {
+        m_regionChartPictures.insert(picture.key(), picture.value().toString());
+    }
 
     m_playlistCovers = namesIn(list.value(QLatin1StringView("mixes"))) + ownNames(kOwnMixCovers);
     m_spots = namesIn(list.value(QLatin1StringView("spots"))) + ownNames(kOwnSpots);
@@ -230,6 +234,11 @@ const ArtworkList::GenreArt* ArtworkList::knownGenre(const QString& name) const
         return std::ranges::any_of(genre.words, [&words](const QString& word) { return hasWord(words, word); });
     });
     return known != m_genres.cend() ? &known->art : nullptr;
+}
+
+QString ArtworkList::regionChartPicture(const QString& listed) const
+{
+    return m_regionChartPictures.value(listed, m_regionChartPictures.value(QStringLiteral("song")));
 }
 
 QString ArtworkList::moodObjectFor(const QString& name) const

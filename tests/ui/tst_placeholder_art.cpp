@@ -323,6 +323,21 @@ private slots:
         QCOMPARE(PlaceholderArtImageProvider::chartSource(chart, ChartPlace::Page), provider + onItsPage);
     }
 
+    void aRegionsChartShowsWhatItLists()
+    {
+        using lmp::core::catalog::ResourceType;
+        const auto pictureOf = [](ResourceType listed) {
+            lmp::core::catalog::ChartDescriptor chart;
+            chart.ref.kind = ChartKind::Global;
+            chart.ref.resourceType = listed;
+            chart.name = QStringLiteral("India");
+            return PlaceholderArtImageProvider::chartSource(chart, ChartPlace::Card);
+        };
+        QCOMPARE(pictureOf(ResourceType::Song), QStringLiteral("image://placeholder/cities/near-you"));
+        QCOMPARE(pictureOf(ResourceType::Album), QStringLiteral("image://placeholder/covers/gramophone"));
+        QCOMPARE(pictureOf(ResourceType::Playlist), QStringLiteral("image://placeholder/spots/every-playlist"));
+    }
+
     void unknownPicturesGiveNothing()
     {
         for (const char* id : {"covers/no-such", "covers/../artwork", "covers/", "covers/cat/1", "cat", "no-such/1",

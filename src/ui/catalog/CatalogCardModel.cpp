@@ -134,8 +134,6 @@ QVariant ChartCardModel::data(const QModelIndex& index, int role) const
         return chart->title;
     case SubtitleRole:
         return chart->subtitle;
-    case ArtworkUrlRole:
-        return coverFor(chart->artworkUrl);
     case KindRole:
         return core::catalog::chartKindName(chart->ref.kind);
     case RegionRole:
@@ -157,7 +155,6 @@ QHash<int, QByteArray> ChartCardModel::roleNames() const
     return {{NameRole, "name"},
             {TitleRole, "title"},
             {SubtitleRole, "subtitle"},
-            {ArtworkUrlRole, "artworkUrl"},
             {KindRole, "chartKind"},
             {RegionRole, "region"},
             {ChartIdRole, "chartId"},

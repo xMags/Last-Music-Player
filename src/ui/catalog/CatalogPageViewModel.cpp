@@ -83,11 +83,8 @@ namespace {
     if (id.startsWith(QLatin1StringView("decade-"))) {
         return CatalogPageViewModel::tr("DECADE");
     }
-    // The albums are the whole world's, whichever country the rest is of.
-    if (country.isEmpty() || id == core::melometa::DailyLists::PopularAlbums) {
-        return CatalogPageViewModel::tr("AROUND THE WORLD");
-    }
-    return catalog::regionDisplayName(country).toUpper();
+    return country.isEmpty() ? CatalogPageViewModel::tr("AROUND THE WORLD")
+                             : catalog::regionDisplayName(country).toUpper();
 }
 
 [[nodiscard]] catalog::ResourceType typeListedIn(catalog::ArtistSection section)
@@ -120,7 +117,7 @@ namespace {
     if (key == QLatin1StringView("newAlbums") || key == DailyLists::NewReleases || key == DailyLists::PopularAlbums) {
         return catalog::ResourceType::Album;
     }
-    if (key == QLatin1StringView("moods") || key == QLatin1StringView("biggestHits")
+    if (key == QLatin1StringView("moods") || key == QLatin1StringView("biggestHits") || key == DailyLists::BiggestHits
         || key.startsWith(core::addon::AddonHomeRows::TilePrefix) || key.startsWith(core::home::ServedMoodPrefix)) {
         return catalog::ResourceType::Playlist;
     }
@@ -441,10 +438,8 @@ void CatalogPageViewModel::load(const Route& route, bool force)
             m_title = value.descriptor.title.isEmpty() ? value.shelf.title : value.descriptor.title;
             // chartMeta: songs · length · subtitle, no byline.
             m_infoSuffix = value.descriptor.subtitle;
-            m_shareArtwork = value.descriptor.artworkUrl;
-            m_artworkUrl = value.descriptor.artworkUrl.isEmpty()
-                ? QUrl(PlaceholderArtImageProvider::chartSource(value.descriptor, PlaceholderArtImageProvider::ChartPlace::Page))
-                : coverUrl(value.descriptor.artworkUrl);
+            m_artworkUrl =
+                PlaceholderArtImageProvider::chartSource(value.descriptor, PlaceholderArtImageProvider::ChartPlace::Page);
             m_showsCards = value.shelf.type != catalog::ResourceType::Song;
             startPager(value.shelf.items, value.shelf.nextOffset, false);
         });
@@ -626,7 +621,7 @@ void CatalogPageViewModel::loadDailyList(const Route& route)
             fail(tr("This list is not available right now."));
             return;
         }
-        showDailyList(*shelf, dailyListEyebrow(id, lists.value().country));
+        showDailyList(*shelf, dailyListEyebrow(id, shelf->country));
     });
 }
 

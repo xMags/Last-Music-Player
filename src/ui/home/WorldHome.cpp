@@ -1,18 +1,18 @@
 #include "ui/home/WorldHome.h"
 
-#include "core/library/TrackActions.h"
+#include "core/catalog/CatalogPresentation.h"
+#include "core/catalog/ContentLanguages.h"
 #include "core/melometa/HomeCountry.h"
-#include "ui/home/WorldSongs.h"
 #include "ui/images/ArtworkList.h"
 
-#include <QCoreApplication>
-
+#include <algorithm>
 #include <utility>
 
 namespace lmp::ui {
 
 namespace {
 
+namespace catalog = core::catalog;
 using core::melometa::DailyLists;
 
 [[nodiscard]] QString tileObjectFor(const QString& kind, const QString& title)
@@ -25,13 +25,65 @@ using core::melometa::DailyLists;
 }
 
 // Shelves with names of their own as tiles that open them.
-[[nodiscard]] QList<CollectionCardModel::Card> tilesOf(const QList<core::catalog::Shelf>& shelves, const QString& kind)
+[[nodiscard]] QList<CollectionCardModel::Card> tilesOf(const QList<catalog::Shelf>& shelves, const QString& kind)
 {
     QList<CollectionCardModel::Card> tiles;
-    for (const core::catalog::Shelf& shelf : shelves) {
+    for (const catalog::Shelf& shelf : shelves) {
         tiles.append({.kind = kind, .key = shelf.id, .title = shelf.title, .tileObject = tileObjectFor(kind, shelf.title)});
     }
     return tiles;
+}
+
+// The chart of a whole country or of the world, whose name it has.
+void addWholeChart(QList<catalog::ChartDescriptor>& charts, const catalog::Shelf& list)
+{
+    if (list.items.isEmpty()) {
+        return;
+    }
+    const QString place =
+        list.country.isEmpty() ? WorldHome::tr("Worldwide") : catalog::regionDisplayName(list.country);
+    charts.append({.ref = {.region = list.country,
+                           .kind = catalog::ChartKind::Global,
+                           .id = list.id,
+                           .resourceType = list.type},
+                   .name = place,
+                   .title = list.title,
+                   .subtitle = {},
+                   .regionName = place});
+}
+
+[[nodiscard]] QList<catalog::ChartDescriptor> chartsOf(const DailyLists& lists)
+{
+    QList<catalog::ChartDescriptor> charts;
+    addWholeChart(charts, lists.topSongs);
+    addWholeChart(charts, lists.popularAlbums);
+    for (const catalog::CatalogItem& playlist : lists.genreCharts.items) {
+        charts.append({.ref = {.region = lists.genreCharts.country,
+                               .kind = catalog::ChartKind::Genre,
+                               .id = playlist.catalogId,
+                               .resourceType = catalog::ResourceType::Song},
+                       .name = playlist.title,
+                       .title = playlist.title,
+                       .subtitle = {},
+                       .regionName = {}});
+    }
+    return charts;
+}
+
+// Puts a section in its place once it has something, or while it is to get
+// something soon.
+void addSection(QList<WorldHome::Section>& sections, WorldHome::Section section, int count, bool isToCome)
+{
+    section.pending = count == 0 && isToCome;
+    if (count > 0 || section.pending) {
+        section.link = section.link && !section.pending;
+        sections.append(std::move(section));
+    }
+}
+
+[[nodiscard]] WorldHome::Section sectionOf(const QString& key, const QString& title, const QString& kind)
+{
+    return {.key = key, .title = title, .tier = {}, .capability = QStringLiteral("catalogue"), .kind = kind, .link = true};
 }
 
 } // namespace
@@ -41,24 +93,24 @@ WorldHome::WorldHome(const Parts& parts, QObject* parent)
     , m_lists(parts.lists)
     , m_wantedCountry(parts.country)
     , m_similarSongs(parts.similarSongs)
-    , m_actions(parts.actions)
     , m_listsToCome(parts.listsToCome)
-    , m_newReleases(this)
-    , m_popularArtists(this)
-    , m_topSongs(this)
+    , m_addonsToCome(parts.addonsToCome)
     , m_becauseYouLike(this)
-    , m_popularAlbums(this)
-    , m_countries(this)
+    , m_newSongs(this)
+    , m_newReleases(this)
+    , m_biggestHits(this)
+    , m_popularArtists(this)
     , m_moods(this)
     , m_genres(this)
     , m_decades(this)
+    , m_countries(this)
+    , m_charts(this)
     , m_country(parts.country, this)
 {
-    const DailyLists named = DailyLists::named();
-    m_newReleasesTitle = named.newReleases.title;
-    m_popularArtistsTitle = named.popularArtists.title;
-    m_topSongsTitle = named.topSongs.title;
-    m_popularAlbumsTitle = named.popularAlbums.title;
+    DailyLists named = DailyLists::named();
+    for (const catalog::Shelf* list : named.byCategory()) {
+        m_looks.insert(list->id, {.title = list->title, .type = list->type});
+    }
     connect(&m_wantedCountry, &core::melometa::HomeCountry::changed, this, [this]() {
         if (m_active) {
             readLists();
@@ -103,8 +155,8 @@ void WorldHome::readLists()
 
 bool WorldHome::isEmpty() const
 {
-    return m_newReleases.count() + m_popularArtists.count() + m_topSongs.count() + m_popularAlbums.count()
-        + m_countries.count() + m_moods.count() + m_genres.count() + m_decades.count() == 0;
+    return m_newSongs.count() + m_newReleases.count() + m_biggestHits.count() + m_popularArtists.count()
+        + m_moods.count() + m_genres.count() + m_decades.count() + m_countries.count() + m_charts.count() == 0;
 }
 
 bool WorldHome::isLoading() const
@@ -151,24 +203,20 @@ void WorldHome::stopReading()
 
 void WorldHome::show(const DailyLists& lists)
 {
-    m_newReleasesTitle = lists.newReleases.title;
-    m_popularArtistsTitle = lists.popularArtists.title;
-    m_topSongsTitle = lists.topSongs.title;
+    m_newSongs.setItems(lists.newSongs.items.mid(0, CardLimit));
     m_newReleases.setItems(lists.newReleases.items.mid(0, CardLimit));
+    m_biggestHits.setItems(lists.biggestHits.items.mid(0, CardLimit));
     m_popularArtists.setItems(lists.popularArtists.items.mid(0, CardLimit));
-    m_topSongs.setTracks(m_actions.withLikes(songsOf(lists.topSongs, TopSongLimit)));
 
-    m_popularAlbumsTitle = lists.popularAlbums.title;
-    m_popularAlbums.setItems(lists.popularAlbums.items.mid(0, CardLimit));
-
+    m_moods.setCards(tilesOf(lists.moods, QStringLiteral("mood")));
+    m_genres.setCards(tilesOf(lists.genres, QStringLiteral("genre")));
+    m_decades.setCards(tilesOf(lists.decades, QStringLiteral("decade")));
     QList<CountryCardModel::Card> countries;
     for (const DailyLists::Country& country : lists.countries.mid(0, CountryLimit)) {
         countries.append(CountryCardModel::cardOf(country));
     }
     m_countries.setCards(std::move(countries));
-    m_moods.setCards(tilesOf(lists.moods, QStringLiteral("mood")));
-    m_genres.setCards(tilesOf(lists.genres, QStringLiteral("genre")));
-    m_decades.setCards(tilesOf(lists.decades, QStringLiteral("decade")));
+    m_charts.setCharts(chartsOf(lists));
     emit changed();
 }
 
@@ -178,38 +226,66 @@ void WorldHome::showSimilarSongs()
     emit changed();
 }
 
-QList<HomeSectionListModel::Section> WorldHome::sections() const
+QList<WorldHome::Section> WorldHome::forYou() const
 {
-    QList<HomeSectionListModel::Section> sections;
-    const auto add = [&sections](int count, bool isToCome, const QString& key, const QString& title,
-                                 const QString& kind) {
-        const bool pending = count == 0 && isToCome;
-        if (count > 0 || pending) {
-            sections.append({.key = key, .title = title, .tier = {}, .capability = QStringLiteral("catalogue"),
-                             .kind = kind, .link = !pending, .pending = pending});
-        }
-    };
-    const bool isToCome = isLoading();
-    const QString cards = QStringLiteral("catalog");
+    using core::melometa::SimilarSongs;
+
+    QList<Section> sections;
     // Its title names the artist, once one with enough songs is found.
-    add(m_becauseYouLike.count(), m_active && m_similarSongs.isLooking(), core::melometa::SimilarSongs::ShelfId,
-        m_similarSongs.shelf().title, cards);
-    add(m_newReleases.count(), isToCome, DailyLists::NewReleases, m_newReleasesTitle, cards);
-    add(m_popularArtists.count(), isToCome, DailyLists::PopularArtists, m_popularArtistsTitle, cards);
-    add(m_countries.count(), isToCome, Countries, tr("Around the world"), QStringLiteral("countries"));
-    add(m_topSongs.count(), isToCome, DailyLists::TopSongs, topSongsTitle(), QStringLiteral("songList"));
-    add(m_popularAlbums.count(), isToCome, DailyLists::PopularAlbums, m_popularAlbumsTitle, cards);
-    // Only addons know moods, and few do.
-    add(m_moods.count(), false, Moods, tr("Moods"), QStringLiteral("moods"));
-    add(m_genres.count(), isToCome, Genres, tr("Genres"), QStringLiteral("genres"));
-    add(m_decades.count(), isToCome, Decades, tr("Decades"), QStringLiteral("decades"));
+    addSection(sections, sectionOf(SimilarSongs::ShelfId, m_similarSongs.shelf().title, QStringLiteral("catalog")),
+               m_becauseYouLike.count(), m_active && m_similarSongs.isLooking());
     return sections;
 }
 
-QString WorldHome::topSongsTitle() const
+QList<WorldHome::Section> WorldHome::newAndTrending() const
 {
-    const bool isOfACountry = isLoading() && !m_wantedCountry.wanted().isEmpty();
-    return isOfACountry ? QCoreApplication::translate("Melometa", "Top songs") : m_topSongsTitle;
+    QList<Section> sections;
+    const auto add = [this, &sections](const QString& listId, const CatalogCardModel& cards, bool isToCome) {
+        addSection(sections, sectionOf(listId, m_looks.value(listId).title, QStringLiteral("catalog")), cards.count(),
+                   isToCome);
+    };
+    add(DailyLists::NewSongs, m_newSongs, isWaitingForAddons());
+    add(DailyLists::NewReleases, m_newReleases, isLoading());
+    add(DailyLists::BiggestHits, m_biggestHits, isWaitingForAddons());
+    add(DailyLists::PopularArtists, m_popularArtists, isLoading());
+    return sections;
+}
+
+QList<WorldHome::Section> WorldHome::explore() const
+{
+    QList<Section> sections;
+    addSection(sections, sectionOf(Moods, tr("Moods"), QStringLiteral("moods")), m_moods.count(), isWaitingForAddons());
+    addSection(sections, sectionOf(Genres, tr("Genres"), QStringLiteral("genres")), m_genres.count(), isLoading());
+    addSection(sections, sectionOf(Decades, tr("Decades"), QStringLiteral("decades")), m_decades.count(), isLoading());
+    addSection(sections, sectionOf(Countries, tr("Around the world"), QStringLiteral("countries")), m_countries.count(),
+               isLoading());
+
+    Section charts = sectionOf(TopCharts, m_looks.value(DailyLists::GenreCharts).title, QStringLiteral("charts"));
+    charts.link = catalog::chartSectionShowsSeeAll(m_charts.count());
+    addSection(sections, std::move(charts), m_charts.count(), isLoading());
+    return sections;
+}
+
+bool WorldHome::isWaitingForAddons() const
+{
+    return isLoading() && m_addonsToCome && m_addonsToCome();
+}
+
+std::optional<WorldHome::Section> WorldHome::section(const QString& key) const
+{
+    for (const QList<Section>& group : {forYou(), newAndTrending(), explore()}) {
+        const auto found = std::ranges::find(group, key, &Section::key);
+        if (found != group.cend()) {
+            return *found;
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<catalog_routes::ShelfLook> WorldHome::lookOf(const QString& listId) const
+{
+    const auto found = m_looks.constFind(listId);
+    return found != m_looks.cend() ? std::optional(*found) : std::nullopt;
 }
 
 CatalogCardModel* WorldHome::cards(const QString& key)
@@ -217,13 +293,16 @@ CatalogCardModel* WorldHome::cards(const QString& key)
     if (key == core::melometa::SimilarSongs::ShelfId) {
         return &m_becauseYouLike;
     }
+    if (key == DailyLists::NewSongs) {
+        return &m_newSongs;
+    }
     if (key == DailyLists::NewReleases) {
         return &m_newReleases;
     }
-    if (key == DailyLists::PopularArtists) {
-        return &m_popularArtists;
+    if (key == DailyLists::BiggestHits) {
+        return &m_biggestHits;
     }
-    return key == DailyLists::PopularAlbums ? &m_popularAlbums : nullptr;
+    return key == DailyLists::PopularArtists ? &m_popularArtists : nullptr;
 }
 
 } // namespace lmp::ui

@@ -185,7 +185,6 @@ Column {
 
                 ChartCard {
                     required artSource
-                    required artworkUrl
                     required name
                     required kindLabel
                 }

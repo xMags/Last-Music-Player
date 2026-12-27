@@ -17,14 +17,14 @@ using melometa::DailyLists;
 // The titles stay the app's.
 [[nodiscard]] bool fillList(ServedHome& home, const Shelf& shelf)
 {
-    DailyLists& lists = home.lists;
-    for (Shelf* list : {&lists.topSongs, &lists.newReleases, &lists.popularArtists, &lists.popularAlbums}) {
-        // The lists' ids are the names of their categories.
-        if (list->id == shelf.category && list->type == shelf.type) {
-            list->items = shelf.items;
-            home.listIds.insert(list->id, shelf.id);
-            return true;
+    for (Shelf* list : home.lists.byCategory()) {
+        if (list->id != shelf.category || list->type != shelf.type) {
+            continue;
         }
+        list->items = shelf.items;
+        list->country = shelf.country;
+        home.listIds.insert(list->id, shelf.id);
+        return true;
     }
     return false;
 }
@@ -87,8 +87,6 @@ void appendWhileFew(QList<Shelf>& rows, const Shelf& shelf)
 ServedHome sortServedShelves(const QList<Shelf>& shelves)
 {
     ServedHome home;
-    home.lists.topSongs.title = QCoreApplication::translate("Melometa", "Top songs");
-
     QSet<QString> filled;
     for (const Shelf& shelf : shelves) {
         if (shelf.category.isEmpty()) {

@@ -2,22 +2,14 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A chart's card: the catalogue's own picture, which carries the chart's name, or
-// one of ours with the name written over its foot. It answers the pointer as
-// every card does (CardFrame).
+// A chart's card: a picture with the chart's name written over its foot. It
+// answers the pointer as every card does (CardFrame).
 T.AbstractButton {
     id: card
 
-    // Ours, for a chart without a picture.
     property url artSource
-    property url artworkUrl
     property string name: ""
     property string kindLabel: ""
-
-    // The address of a picture that could not load.
-    property string failedArtwork
-    readonly property bool showsOurs: card.artworkUrl.toString() === ""
-                                      || card.artworkUrl.toString() === card.failedArtwork
 
     implicitWidth: 184
     implicitHeight: 184
@@ -40,20 +32,15 @@ T.AbstractButton {
 
             ArtTile {
                 anchors.fill: parent
-                source: card.showsOurs ? card.artSource : card.artworkUrl
+                source: card.artSource
                 artworkId: "chart:" + card.name
                 radius: Theme.radius2xl
-                onPictureMissingChanged: {
-                    if (pictureMissing && !card.showsOurs)
-                        card.failedArtwork = card.artworkUrl.toString()
-                }
             }
 
             // Darkens the foot of the picture, so the name reads over any of them.
             Rectangle {
                 anchors.fill: parent
                 anchors.topMargin: parent.height * 0.45
-                visible: card.showsOurs
                 bottomLeftRadius: Theme.radius2xl
                 bottomRightRadius: Theme.radius2xl
                 gradient: Gradient {
@@ -78,7 +65,6 @@ T.AbstractButton {
             anchors.rightMargin: 14
             anchors.bottomMargin: 13
             spacing: 2
-            visible: card.showsOurs
 
             AppText {
                 width: parent.width

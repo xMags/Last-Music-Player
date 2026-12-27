@@ -109,10 +109,10 @@ std::optional<AddonHomeRow> AddonHomeRows::row(const QString& key) const
     return found == all.cend() ? std::nullopt : std::optional(*found);
 }
 
-std::optional<AddonRow> AddonHomeRows::category(QLatin1StringView category, catalog::ResourceType type,
+std::optional<AddonRow> AddonHomeRows::category(const QString& category, catalog::ResourceType type,
                                                 const QString& country) const
 {
-    const auto isWanted = [category, type](const AddonRow& row) {
+    const auto isWanted = [&category, type](const AddonRow& row) {
         const bool holdsType = type == catalog::ResourceType::Song ? !row.songs.isEmpty()
             : type == catalog::ResourceType::Unknown               ? !row.countries.isEmpty()
                                                                    : row.cardType == type;

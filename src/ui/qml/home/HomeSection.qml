@@ -81,7 +81,6 @@ Column {
             : section.kind === "mixes" ? mixesSection
             : section.kind === "catalog" ? catalogSection
             : section.kind === "charts" ? chartsSection
-            : section.kind === "songList" ? worldSongsSection
             : section.kind === "countries" ? worldCountriesSection
             : section.kind === "moods" ? worldMoodsSection
             : section.kind === "genres" ? worldGenresSection
@@ -194,25 +193,6 @@ Column {
             }
 
             Item { width: 1; height: 32 }
-        }
-    }
-
-    Component {
-        id: worldSongsSection
-
-        WorldTopSongs {
-            width: section.width
-            bottomPadding: 32
-            title: section.title
-            songs: App.home.worldSongs
-            pending: section.pending
-            onAllRequested: App.home.seeAll(section.key)
-            onSongClicked: index => App.home.playSong(section.key, index)
-            onLikeRequested: index => App.home.likeSong(section.key, index)
-            onSongMenuRequested: (index, row, at, fromKeyboard) => {
-                App.home.prepareSongMenu(section.key, index)
-                section.menus.open(row, at.x, at.y, fromKeyboard)
-            }
         }
     }
 
@@ -338,6 +318,7 @@ Column {
                 linkText: section.link ? qsTr("See all ›") : ""
                 model: App.home.chartRow(section.key)
                 cardsBuilt: section.cardsBuilt
+                pending: section.pending
                 cardWidth: 184
                 cardHeight: 184
 
@@ -348,7 +329,6 @@ Column {
 
                     required property int index
                     required artSource
-                    required artworkUrl
                     required name
                     required kindLabel
 

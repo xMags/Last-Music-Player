@@ -66,10 +66,24 @@ QStringList order(const home::HomeLayout& layout)
 
 const QStringList kDefaultOrder{
     QStringLiteral("you: mixes,listenAgain"),
-    QStringLiteral("new: newSongs,newAlbums,biggestHits,popularArtists,topSongs,topAlbums,topPlaylists"),
+    QStringLiteral("new: newSongs,newAlbums,biggestHits,popularArtists"),
+    QStringLiteral("explore: moods,genres,decades,world,genreCharts,cityCharts"),
     QStringLiteral("library: mostPlayed,liked,recentlyAdded"),
-    QStringLiteral("explore: moods,genreCharts,cityCharts"),
 };
+
+// One without its tier or its key fails the test that asks for it.
+home::HomeLayoutTier tierIn(const home::HomeLayout& layout, const QString& key)
+{
+    const auto tier = std::ranges::find(layout.tiers, key, &home::HomeLayoutTier::key);
+    return tier != layout.tiers.cend() ? *tier : home::HomeLayoutTier{};
+}
+
+home::HomeLayoutShelf shelfIn(const home::HomeLayout& layout, const QString& key)
+{
+    const QList<home::HomeLayoutShelf> shelves = tierIn(layout, home::homeShelfTier(key)).shelves;
+    const auto shelf = std::ranges::find(shelves, key, &home::HomeLayoutShelf::key);
+    return shelf != shelves.cend() ? *shelf : home::HomeLayoutShelf{.key = {}, .title = {}, .enabled = false};
+}
 
 } // namespace
 
@@ -333,10 +347,10 @@ void HomeModelTest::layoutOrderWinsAndTheRestFollows()
 {
     const home::HomeLayout layout = home::normalizeHomeLayout(value(
         "{'tiers':[{'key':'explore','title':null,'shelves':[{'key':'cityCharts','title':null,'enabled':true}]},"
-        "{'key':'new','title':null,'shelves':[{'key':'topPlaylists'},{'key':'popularArtists'}]}]}"));
+        "{'key':'new','title':null,'shelves':[{'key':'biggestHits'},{'key':'popularArtists'}]}]}"));
     QCOMPARE(order(layout),
-             (QStringList{QStringLiteral("explore: cityCharts,moods,genreCharts"),
-                          QStringLiteral("new: topPlaylists,popularArtists,newSongs,newAlbums,biggestHits,topSongs,topAlbums"),
+             (QStringList{QStringLiteral("explore: cityCharts,moods,genres,decades,world,genreCharts"),
+                          QStringLiteral("new: biggestHits,popularArtists,newSongs,newAlbums"),
                           QStringLiteral("you: mixes,listenAgain"), QStringLiteral("library: mostPlayed,liked,recentlyAdded")}));
 }
 
@@ -346,29 +360,30 @@ void HomeModelTest::unknownKeysAndRepeatsAreIgnored()
         "{'tiers':[{'key':'radio','shelves':[{'key':'mixes'}]},"
         "{'key':'library','title':'Yours','shelves':[{'key':'mixes','title':'Moved','enabled':false},{'key':'podcasts'},"
         "{'key':'liked','title':'First','enabled':false},{'key':'liked','title':'Second','enabled':true},'liked',null]},"
-        "{'key':'library','title':'Again','shelves':[{'key':'recentlyAdded','enabled':false}]}]}"));
+        "{'key':'library','title':'Again','shelves':[{'key':'recentlyAdded','enabled':false}]},"
+        // Rows of older versions, which are charts now.
+        "{'key':'new','shelves':[{'key':'topSongs','title':'Hits'},{'key':'topAlbums'},{'key':'topPlaylists'}]}]}"));
     QCOMPARE(order(layout),
-             (QStringList{QStringLiteral("library: liked,mostPlayed,recentlyAdded"), QStringLiteral("you: mixes,listenAgain"),
-                          QStringLiteral("new: newSongs,newAlbums,biggestHits,popularArtists,topSongs,topAlbums,topPlaylists"),
-                          QStringLiteral("explore: moods,genreCharts,cityCharts")}));
-    const home::HomeLayoutView view(layout);
-    QCOMPARE(view.tierTitle(QStringLiteral("library"), QStringLiteral("From your library")), QStringLiteral("Yours"));
-    QCOMPARE(view.shelfTitle(QStringLiteral("liked"), QStringLiteral("Your Liked Songs")), QStringLiteral("First"));
-    QVERIFY(!view.shelfEnabled(QStringLiteral("liked")));
-    QVERIFY(view.shelfEnabled(QStringLiteral("recentlyAdded")));
-    QVERIFY(view.shelfEnabled(QStringLiteral("mixes")));
-    QCOMPARE(view.shelfTitle(QStringLiteral("mixes"), QStringLiteral("Your mixes")), QStringLiteral("Your mixes"));
+             (QStringList{QStringLiteral("library: liked,mostPlayed,recentlyAdded"),
+                          QStringLiteral("new: newSongs,newAlbums,biggestHits,popularArtists"),
+                          QStringLiteral("you: mixes,listenAgain"),
+                          QStringLiteral("explore: moods,genres,decades,world,genreCharts,cityCharts")}));
+    QCOMPARE(tierIn(layout, QStringLiteral("library")).title, std::optional(QStringLiteral("Yours")));
+    QCOMPARE(shelfIn(layout, QStringLiteral("liked")),
+             (home::HomeLayoutShelf{QStringLiteral("liked"), QStringLiteral("First"), false}));
+    QVERIFY(shelfIn(layout, QStringLiteral("recentlyAdded")).enabled);
+    QCOMPARE(shelfIn(layout, QStringLiteral("mixes")), (home::HomeLayoutShelf{QStringLiteral("mixes"), std::nullopt, true}));
 }
 
 void HomeModelTest::onlyEnabledFalseHides()
 {
-    const home::HomeLayoutView view(home::normalizeHomeLayout(value(
+    const home::HomeLayout layout = home::normalizeHomeLayout(value(
         "{'tiers':[{'key':'library','shelves':[{'key':'mostPlayed','enabled':false},{'key':'liked','enabled':'false'},"
-        "{'key':'recentlyAdded','enabled':0}]}]}")));
-    QVERIFY(!view.shelfEnabled(QStringLiteral("mostPlayed")));
-    QVERIFY(view.shelfEnabled(QStringLiteral("liked")));
-    QVERIFY(view.shelfEnabled(QStringLiteral("recentlyAdded")));
-    QVERIFY(view.shelfEnabled(QStringLiteral("topSongs")));
+        "{'key':'recentlyAdded','enabled':0}]}]}"));
+    QVERIFY(!shelfIn(layout, QStringLiteral("mostPlayed")).enabled);
+    QVERIFY(shelfIn(layout, QStringLiteral("liked")).enabled);
+    QVERIFY(shelfIn(layout, QStringLiteral("recentlyAdded")).enabled);
+    QVERIFY(shelfIn(layout, QStringLiteral("newSongs")).enabled);
 }
 
 void HomeModelTest::titlesAreCheckedTextOfSixtyCharacters()
@@ -388,12 +403,12 @@ void HomeModelTest::titlesAreCheckedTextOfSixtyCharacters()
                                   QJsonValue(true), QJsonValue(QJsonObject())}) {
         QVERIFY(!home::normalizeLayoutTitle(raw));
     }
-    const home::HomeLayoutView view(home::normalizeHomeLayout(value(
+    const home::HomeLayout layout = home::normalizeHomeLayout(value(
         "{'tiers':[{'key':'new','title':'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',"
-        "'shelves':[{'key':'topSongs','title':'Chart toppers'},{'key':'newSongs','title':5}]}]}")));
-    QCOMPARE(view.tierTitle(QStringLiteral("new"), QStringLiteral("New and trending")), QStringLiteral("New and trending"));
-    QCOMPARE(view.shelfTitleOverride(QStringLiteral("topSongs")), std::optional<QString>(QStringLiteral("Chart toppers")));
-    QVERIFY(!view.shelfTitleOverride(QStringLiteral("newSongs")));
+        "'shelves':[{'key':'biggestHits','title':'Chart toppers'},{'key':'newSongs','title':5}]}]}"));
+    QVERIFY(!tierIn(layout, QStringLiteral("new")).title);
+    QCOMPARE(shelfIn(layout, QStringLiteral("biggestHits")).title, std::optional(QStringLiteral("Chart toppers")));
+    QVERIFY(!shelfIn(layout, QStringLiteral("newSongs")).title);
 }
 
 void HomeModelTest::aCompleteLayoutReadsBackTheSame()

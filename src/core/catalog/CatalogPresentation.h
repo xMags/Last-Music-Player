@@ -20,7 +20,11 @@ struct ChartSection {
     bool partial = false;
 };
 
-// "Top charts" (every chart that is not a city chart) and "Top 25 by city"
+// Whether a shelf holds one of the region's own charts, of its songs, albums
+// or playlists. Those are cards of "Top charts", not rows.
+[[nodiscard]] bool isRegionChart(const Shelf& shelf);
+
+// "Top charts" (the region's own, then the genres') and "Top 25 by city"
 // (the city charts, or the two city groups in order when discovery has
 // them), each only when it has charts.
 [[nodiscard]] QList<ChartSection> buildChartSections(const Discovery& discovery);

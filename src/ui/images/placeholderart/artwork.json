@@ -22,6 +22,7 @@
     "on-repeat", "discover-weekly", "time-capsule", "fresh-finds",
     "liked-songs", "most-played", "recently-added"
   ],
+  "regionCharts": { "song": "cities/near-you", "album": "covers/gramophone", "playlist": "spots/every-playlist" },
   "spots": ["record-asleep", "every-playlist", "white-heart"],
   "accentLayers": [
     "cover-on-its-way-light", "cover-on-its-way-dark",

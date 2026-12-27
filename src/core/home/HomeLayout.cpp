@@ -1,5 +1,6 @@
 #include "core/home/HomeLayout.h"
 
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QLatin1StringView>
@@ -15,11 +16,12 @@ const QHash<QString, QStringList>& tierShelves()
         {QStringLiteral("you"), {QStringLiteral("mixes"), QStringLiteral("listenAgain")}},
         {QStringLiteral("new"),
          {QStringLiteral("newSongs"), QStringLiteral("newAlbums"), QStringLiteral("biggestHits"),
-          QStringLiteral("popularArtists"), QStringLiteral("topSongs"), QStringLiteral("topAlbums"),
-          QStringLiteral("topPlaylists")}},
+          QStringLiteral("popularArtists")}},
+        {QStringLiteral("explore"),
+         {QStringLiteral("moods"), QStringLiteral("genres"), QStringLiteral("decades"), QStringLiteral("world"),
+          QStringLiteral("genreCharts"), QStringLiteral("cityCharts")}},
         {QStringLiteral("library"),
          {QStringLiteral("mostPlayed"), QStringLiteral("liked"), QStringLiteral("recentlyAdded")}},
-        {QStringLiteral("explore"), {QStringLiteral("moods"), QStringLiteral("genreCharts"), QStringLiteral("cityCharts")}},
     };
     return table;
 }
@@ -94,8 +96,8 @@ template <typename ShelvesOf>
 
 const QStringList& homeTierOrder()
 {
-    static const QStringList order{QStringLiteral("you"), QStringLiteral("new"), QStringLiteral("library"),
-                                   QStringLiteral("explore")};
+    static const QStringList order{QStringLiteral("you"), QStringLiteral("new"), QStringLiteral("explore"),
+                                   QStringLiteral("library")};
     return order;
 }
 
@@ -191,39 +193,6 @@ QJsonValue homeLayoutJson(const HomeLayout& layout)
                                  {QStringLiteral("shelves"), shelves}});
     }
     return QJsonObject{{QStringLiteral("tiers"), tiers}};
-}
-
-HomeLayoutView::HomeLayoutView(HomeLayout layout)
-    : m_layout(std::move(layout))
-{
-    for (const HomeLayoutTier& tier : m_layout.tiers) {
-        m_tierTitles.insert(tier.key, tier.title);
-        for (const HomeLayoutShelf& shelf : tier.shelves) {
-            m_shelves.insert(shelf.key, shelf);
-        }
-    }
-}
-
-QString HomeLayoutView::tierTitle(const QString& tier, const QString& fallback) const
-{
-    return m_tierTitles.value(tier).value_or(fallback);
-}
-
-QString HomeLayoutView::shelfTitle(const QString& shelf, const QString& fallback) const
-{
-    return shelfTitleOverride(shelf).value_or(fallback);
-}
-
-std::optional<QString> HomeLayoutView::shelfTitleOverride(const QString& shelf) const
-{
-    const auto found = m_shelves.constFind(shelf);
-    return found != m_shelves.cend() ? found->title : std::nullopt;
-}
-
-bool HomeLayoutView::shelfEnabled(const QString& shelf) const
-{
-    const auto found = m_shelves.constFind(shelf);
-    return found == m_shelves.cend() || found->enabled;
 }
 
 } // namespace lmp::core::home

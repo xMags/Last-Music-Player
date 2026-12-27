@@ -84,6 +84,7 @@ private slots:
     void lateMixesFollowTheOnesOnThePage();
     void aServersHomeKeepsTheAppsDesign();
     void aServerWithoutCategoriesKeepsItsHome();
+    void homeEndsWithTheLibrary();
 
 private:
     void addSong(const QString& title, const QString& artist, const QString& genre);
@@ -594,6 +595,39 @@ void HomeViewModelTest::aCountrysPageWaitsForItsLists()
     QVERIFY(!world.loading());
 }
 
+namespace {
+
+// The world's charts on Home, each as "<what>, <whose>".
+[[nodiscard]] QStringList chartsOn(HomeViewModel& home)
+{
+    using Model = lmp::ui::ChartCardModel;
+    QStringList charts;
+    const Model* model = home.chartRow(lmp::ui::WorldHome::TopCharts);
+    for (int row = 0; row < model->count(); ++row) {
+        const QModelIndex index = model->index(row);
+        charts.append(index.data(Model::KindLabelRole).toString() + QStringLiteral(", ")
+                      + index.data(Model::NameRole).toString());
+    }
+    return charts;
+}
+
+// The tiers, each with the title of its first section.
+[[nodiscard]] QStringList tiersOf(HomeViewModel& home)
+{
+    using Model = lmp::ui::HomeSectionListModel;
+    QStringList tiers;
+    for (int row = 0; row < home.sections()->count(); ++row) {
+        const QModelIndex index = home.sections()->index(row);
+        const QString title = index.data(Model::TitleRole).toString();
+        if (const QString tier = index.data(Model::TierRole).toString(); !tier.isEmpty()) {
+            tiers.append(title.isEmpty() ? tier : tier + QStringLiteral(": ") + title);
+        }
+    }
+    return tiers;
+}
+
+} // namespace
+
 void HomeViewModelTest::melometaShowsTheWorldsMusic()
 {
     const QTemporaryDir folder;
@@ -631,10 +665,12 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     // An empty library no longer means an empty Home.
     home.refresh();
     QTRY_VERIFY(!home.worldLoading());
-    QCOMPARE(home.sections()->count(), 7);
+    QCOMPARE(home.sections()->count(), 6);
     QVERIFY(!home.empty());
     QCOMPARE(home.catalogShelf(QStringLiteral("popular-artists"))->count(), 1);
-    QCOMPARE(home.worldSongs()->count(), 5);
+    const QStringList worlds{QStringLiteral("Top songs, Worldwide"), QStringLiteral("Top albums, Worldwide")};
+    const QStringList indias{QStringLiteral("Top songs, India"), QStringLiteral("Top albums, Worldwide")};
+    QCOMPARE(chartsOn(home), worlds);
 
     // Another country, remembered; its missing section goes.
     QCOMPARE(home.worldCountry()->label(), QStringLiteral("Automatic (Worldwide)"));
@@ -642,27 +678,36 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     home.worldCountry()->setSearch(QStringLiteral("ind"));
     QCOMPARE(home.worldCountry()->choices().size(), 1);
     home.worldCountry()->choose(QStringLiteral("in"));
-    QTRY_COMPARE(home.worldSongs()->count(), 1);
+    QTRY_COMPARE(chartsOn(home), indias);
     QCOMPARE(home.worldCountry()->label(), QStringLiteral("India"));
-    QCOMPARE(home.sections()->count(), 6);
+    QCOMPARE(home.sections()->count(), 5);
     QCOMPARE(country.wanted(), QStringLiteral("in"));
 
     home.worldCountry()->choose(lmp::core::melometa::HomeCountry::Worldwide);
-    QTRY_COMPARE(home.worldSongs()->count(), 5);
+    QTRY_COMPARE(chartsOn(home), worlds);
     QCOMPARE(home.worldCountry()->label(), QStringLiteral("Worldwide"));
 
     // Automatic follows the connection's country once it is known.
     home.worldCountry()->choose(lmp::core::melometa::HomeCountry::Automatic);
     QVERIFY(network.answer(QStringLiteral("/cdn-cgi/trace"),
                            lmp::core::net::HttpResponse{.status = 200, .headers = {}, .body = "loc=IN\n"}));
-    QTRY_COMPARE(home.worldSongs()->count(), 1);
+    QTRY_COMPARE(chartsOn(home), indias);
     QCOMPARE(home.worldCountry()->label(), QStringLiteral("Automatic (India)"));
 
     home.openGenre(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("genre-hip-hop"));
     home.openDecade(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("decade-1980s"));
-    QCOMPARE(home.catalogShelf(QStringLiteral("popular-albums"))->count(), 1);
+
+    // A chart opens the whole list it stands for.
+    home.openChart(lmp::ui::WorldHome::TopCharts, 0);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("top-songs"));
+    home.openChart(lmp::ui::WorldHome::TopCharts, 1);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("popular-albums"));
+    QCOMPARE(m_navigator->current().param(QStringLiteral("title")), QStringLiteral("Top albums"));
+    home.seeAll(lmp::ui::WorldHome::TopCharts);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("section")), QStringLiteral("world"));
+    QCOMPARE(home.chartsTitle(lmp::ui::WorldHome::TopCharts), QStringLiteral("Top charts"));
 
     // Home has room for some of them; each has a page with all.
     home.seeAll(lmp::ui::WorldHome::Genres);
@@ -675,7 +720,7 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
     // Another source has none of it.
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::LocalOnly));
     QTRY_COMPARE(home.sections()->count(), 0);
-    QCOMPARE(home.worldSongs()->count(), 0);
+    QCOMPARE(chartsOn(home), QStringList{});
     QVERIFY(home.empty());
 }
 
@@ -910,13 +955,13 @@ void HomeViewModelTest::whatIsToComeHasItsPlace()
         return sections->index(row).data(lmp::ui::HomeSectionListModel::PendingRole).toBool();
     };
     // Every list has its place and its name, and the page is not called empty.
-    QCOMPARE(sections->count(), 7);
+    QCOMPARE(sections->count(), 6);
     QVERIFY(!home.empty());
     QVERIFY(home.worldLoading());
     const int releases = rowOf(QStringLiteral("new-releases"));
     QVERIFY(releases >= 0 && isPending(releases));
     QCOMPARE(sections->index(releases).data(lmp::ui::HomeSectionListModel::TitleRole).toString(),
-             QStringLiteral("New releases"));
+             QStringLiteral("New Albums"));
 
     // The list takes that place; those that did not come give theirs up.
     QSignalSpy inserted(sections, &QAbstractItemModel::rowsInserted);
@@ -960,7 +1005,7 @@ void HomeViewModelTest::nothingIsToComeForGood()
     parts.lists.answer(lmp::core::Failure::of(lmp::core::FailureKind::NotFound));
     QTest::qWait(20);
     // None on this PC yet, but they are being downloaded.
-    QCOMPARE(home.sections()->count(), 7);
+    QCOMPARE(home.sections()->count(), 6);
 
     isDownloading = false;
     home.followListsDownload();
@@ -999,7 +1044,7 @@ void HomeViewModelTest::whatComesLateFollowsWhatIsThere()
     lists.newReleases.items = {albumCard(QStringLiteral("One"))};
     home.open();
     parts.lists.answer(lists);
-    QTRY_COMPARE(titles(), QStringList{QStringLiteral("New releases")});
+    QTRY_COMPARE(titles(), QStringList{QStringLiteral("New Albums")});
 
     using lmp::test::FakeHttpTransport;
     FakeHttpTransport& network = m_modes->session.transport;
@@ -1010,13 +1055,13 @@ void HomeViewModelTest::whatComesLateFollowsWhatIsThere()
         R"({"rows":[{"id":"new","title":"New here","songs":[{"id":"a","title":"Blue Sky","artists":["One"]}]}]})"));
     QVERIFY(lmp::test::ModeServiceFixture::outcomeOf(
                 m_modes->addons.add(QStringLiteral("http://127.0.0.1:4680"), QStringLiteral("key"))).has_value());
-    QTRY_COMPARE(titles(), (QStringList{QStringLiteral("New releases"), QStringLiteral("New here")}));
+    QTRY_COMPARE(titles(), (QStringList{QStringLiteral("New Albums"), QStringLiteral("New here")}));
     parts.lists.answer(lists);
-    QCOMPARE(titles(), (QStringList{QStringLiteral("New releases"), QStringLiteral("New here")}));
+    QCOMPARE(titles(), (QStringList{QStringLiteral("New Albums"), QStringLiteral("New here")}));
 
     // An addon's own rows come after the app's sections on every visit.
     home.open();
-    QCOMPARE(titles(), (QStringList{QStringLiteral("New releases"), QStringLiteral("New here")}));
+    QCOMPARE(titles(), (QStringList{QStringLiteral("New Albums"), QStringLiteral("New here")}));
 }
 
 void HomeViewModelTest::lateMixesFollowTheOnesOnThePage()
@@ -1082,10 +1127,10 @@ const QString kDiscovery = QStringLiteral("/v1/music/catalog/discovery");
 }
 
 [[nodiscard]] QByteArray servedShelf(const QByteArray& id, const QByteArray& category, const QByteArray& type,
-                                     const QByteArrayList& items)
+                                     const QByteArrayList& items, const QByteArray& more = {})
 {
     const QByteArray about = category.isEmpty() ? QByteArray() : R"("category":")" + category + R"(",)";
-    return R"({"id":")" + id + R"(",)" + about + R"("title":"SERVER )" + id + R"(","resourceType":")" + type
+    return R"({"id":")" + id + R"(",)" + about + more + R"("title":"SERVER )" + id + R"(","resourceType":")" + type
         + R"(","seeAll":true,"items":[)" + items.join(',') + "]}";
 }
 
@@ -1146,25 +1191,32 @@ void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
         servedShelf("x-moods", "moods", "playlist", {cardItem("playlist", "chill"), cardItem("playlist", "party"),
                                                     cardItem("playlist", "calm", R"(,"opens":"playlists")")}),
         servedShelf("x-lands", "countries", "playlist", {cardItem("playlist", "land-in", R"(,"countryCode":"IN")")}),
-        servedShelf("x-top", "top-songs", "song", songs),
+        servedShelf("x-top", "top-songs", "song", songs, R"("country":"in",)"),
+        servedShelf("x-genres", "genre-charts", "playlist", {cardItem("playlist", "tamil")}),
+        servedShelf("x-hits", "biggest-hits", "playlist", {cardItem("playlist", "hits")}),
         servedShelf("x-new", "new-releases", "album", {cardItem("album", "fresh")}),
+        servedShelf("x-songs", "new-songs", "song", {songItem("fresh")}),
     };
     m_modes->session.transport.script(kDiscovery, discoveryOf(shelves));
     home.open();
     const QList<std::pair<QString, QString>> expected{
         {QString(), QStringLiteral("welcome")},
         {QStringLiteral("SERVER personal-similar"), QStringLiteral("catalog")},
+        {QStringLiteral("New Songs"), QStringLiteral("catalog")},
+        {QStringLiteral("New Albums"), QStringLiteral("catalog")},
+        {QStringLiteral("Biggest hits"), QStringLiteral("catalog")},
         {QStringLiteral("SERVER albums"), QStringLiteral("catalog")},
-        {QStringLiteral("New releases"), QStringLiteral("catalog")},
-        {QStringLiteral("Around the world"), QStringLiteral("countries")},
-        {QStringLiteral("Top songs"), QStringLiteral("songList")},
         {QStringLiteral("Moods"), QStringLiteral("moods")},
         {QStringLiteral("Decades"), QStringLiteral("decades")},
+        {QStringLiteral("Around the world"), QStringLiteral("countries")},
+        {QStringLiteral("Top charts"), QStringLiteral("charts")},
         {QStringLiteral("Live radio"), QStringLiteral("catalog")},
         {QStringLiteral("SERVER x-odd"), QStringLiteral("catalog")},
     };
     QTRY_COMPARE(titlesAndKinds(home), expected);
-    QCOMPARE(home.worldSongs()->count(), lmp::ui::WorldHome::TopSongLimit);
+    QCOMPARE(tiersOf(home), (QStringList{QStringLiteral("For you"), QStringLiteral("New and trending: New Songs"),
+                                         QStringLiteral("Explore: Moods")}));
+    QCOMPARE(chartsOn(home), (QStringList{QStringLiteral("Top songs, India"), QStringLiteral("Top songs, Card tamil")}));
     QCOMPARE(home.worldMoods()->count(), 3);
     QVERIFY(!home.worldCountries()->hasArtists());
     // This one picks the country itself.
@@ -1180,8 +1232,12 @@ void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
     home.openCountry(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("id")), QStringLiteral("land-in"));
 
-    // "See all" opens the whole list, under the app's title.
-    home.seeAll(lmp::core::melometa::DailyLists::TopSongs);
+    // A genre's chart is a playlist; the others open the whole list, under the
+    // app's title, as "See all" does.
+    home.openChart(lmp::ui::WorldHome::TopCharts, 1);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::CatalogDetail);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("id")), QStringLiteral("tamil"));
+    home.openChart(lmp::ui::WorldHome::TopCharts, 0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("catalog:x-top"));
     QCOMPARE(m_navigator->current().param(QStringLiteral("title")), QStringLiteral("Top songs"));
     home.seeAll(QStringLiteral("catalog:x-radio"));
@@ -1209,7 +1265,7 @@ void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
     // The addons' Home has nothing of it.
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
     QCOMPARE(home.worldMoods()->count(), 0);
-    QCOMPARE(home.worldSongs()->count(), 0);
+    QCOMPARE(chartsOn(home), QStringList{});
     QVERIFY(!home.servedLists().has_value());
 }
 
@@ -1235,7 +1291,8 @@ void HomeViewModelTest::aServerWithoutCategoriesKeepsItsHome()
                         .homeCountry = &parts.world.country,
                         .similarSongs = &parts.world.similar});
     m_modes->session.transport.script(
-        kDiscovery, discoveryOf({servedShelf("new-releases", {}, "album", {cardItem("album", "one")}),
+        kDiscovery, discoveryOf({servedShelf("top-songs", {}, "song", {songItem("chart")}),
+                                 servedShelf("new-releases", {}, "album", {cardItem("album", "one")}),
                                  servedShelf("moods", {}, "playlist", {cardItem("playlist", "chill")}),
                                  servedShelf("charts", {}, "song", {songItem("top")})}));
     home.open();
@@ -1244,8 +1301,40 @@ void HomeViewModelTest::aServerWithoutCategoriesKeepsItsHome()
         {QStringLiteral("SERVER new-releases"), QStringLiteral("catalog")},
         {QStringLiteral("SERVER moods"), QStringLiteral("catalog")},
         {QStringLiteral("SERVER charts"), QStringLiteral("catalog")},
+        // The region's own chart is a card there, not a row.
+        {QStringLiteral("Top charts"), QStringLiteral("charts")},
     };
     QTRY_COMPARE(titlesAndKinds(home), expected);
+    QCOMPARE(home.chartRow(QStringLiteral("genreCharts"))->count(), 1);
+}
+
+void HomeViewModelTest::homeEndsWithTheLibrary()
+{
+    addSong(QStringLiteral("One"), QStringLiteral("Night Owls"), QStringLiteral("Rock"));
+    WorldParts parts(m_player->settings);
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .mode = &m_modes->modes,
+                        .dailyLists = &parts.lists,
+                        .homeCountry = &parts.country,
+                        .similarSongs = &parts.similar});
+    home.open();
+    lmp::core::melometa::DailyLists lists = lmp::core::melometa::DailyLists::named();
+    lists.newReleases.items = {albumCard(QStringLiteral("One"))};
+    lists.popularAlbums.items = {albumCard(QStringLiteral("Two"))};
+    parts.lists.answer(lists);
+    QTRY_VERIFY(!home.worldLoading());
+    QCOMPARE(tiersOf(home), (QStringList{QStringLiteral("For you: Your mixes"), QStringLiteral("New and trending: New Albums"),
+                                         QStringLiteral("Explore: Top charts"),
+                                         QStringLiteral("From your library: Recently Added")}));
 }
 
 QTEST_MAIN(HomeViewModelTest)

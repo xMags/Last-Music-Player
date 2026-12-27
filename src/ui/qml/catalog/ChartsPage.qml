@@ -10,9 +10,11 @@ import LastMusicPlayer
 Column {
     id: page
 
-    // "explore" (genre charts) or "cities" (city charts).
+    // "explore" (the region's and the genres' charts), "cities" (city charts) or
+    // "world" (those of the lists that fill Home).
     readonly property string section: App.navigator.current.param("section")
-    readonly property string rowKey: section === "cities" ? "cityCharts" : "genreCharts"
+    readonly property string rowKey: section === "cities" ? "cityCharts"
+                                   : section === "world" ? "top-charts" : "genreCharts"
     readonly property ChartCardModel charts: App.home.chartRow(page.rowKey)
     readonly property real gutter: Theme.contentGutter
     readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
@@ -112,7 +114,6 @@ Column {
 
             required property int index
             required artSource
-            required artworkUrl
             required name
             required kindLabel
 

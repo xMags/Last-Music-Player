@@ -98,8 +98,6 @@ struct ChartDescriptor {
     QString title;
     QString subtitle;
     QString regionName;
-    // A cover link or an absolute http(s) address; empty when none, and always for a city.
-    QString artworkUrl;
 
     friend bool operator==(const ChartDescriptor&, const ChartDescriptor&) = default;
 };
@@ -165,6 +163,9 @@ struct Shelf {
     // What a discovery shelf is about (home::categories), when the service
     // says so.
     QString category;
+    // Whose list it is, lowercase; empty for the whole world's and where the
+    // service doesn't say.
+    QString country;
     ResourceType type = ResourceType::Unknown;
     QList<CatalogItem> items;
     // The full chart behind the shelf ("See all").

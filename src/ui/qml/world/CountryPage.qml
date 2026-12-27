@@ -78,7 +78,7 @@ Item {
             width: parent.width
             visible: releases.pending || releases.cards.count > 0
             pending: App.world.loading
-            title: qsTr("New releases")
+            title: qsTr("New Albums")
             linkText: qsTr("See all ›")
             cards: App.world.newReleases
             onLinkClicked: App.world.seeAllReleases()
