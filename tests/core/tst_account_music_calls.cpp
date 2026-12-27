@@ -142,8 +142,6 @@ void AccountMusicCallsTest::libraryThatIsNotALibrary()
 // on the thread that parsed it, which is not the caller's.
 void AccountMusicCallsTest::libraryIsParsedOffTheCallingThread()
 {
-    m_transport->script(QStringLiteral("/v1/music/library"),
-                        FakeHttpTransport::ok(R"({"tracks":[{"id":"t1","title":"T","sourceUrl":"https://m.example.test/t1"}]})"));
     QThread* parsedOn = nullptr;
     const QFuture<Result<account::ParsedAccountLibrary>> parsed =
         m_client->fetchLibrary(Session).then(QtFuture::Launch::Sync,
@@ -151,6 +149,10 @@ void AccountMusicCallsTest::libraryIsParsedOffTheCallingThread()
                                                  parsedOn = QThread::currentThread();
                                                  return library;
                                              });
+    // Answered only now: a parse that ended before the step above was added
+    // would leave that step to the calling thread.
+    const QByteArray oneSong = R"({"tracks":[{"id":"t1","title":"T","sourceUrl":"https://m.example.test/t1"}]})";
+    QVERIFY(m_transport->answer(QStringLiteral("/v1/music/library"), FakeHttpTransport::ok(oneSong)));
     const Result<account::ParsedAccountLibrary> library = resultOf(parsed);
     QVERIFY(library.isOk());
     QCOMPARE(library.value().tracks.size(), 1);
