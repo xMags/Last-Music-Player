@@ -14,7 +14,7 @@ Item {
 
     readonly property url washSource: {
         const text = wash.source.toString()
-        for (const provider of ["artwork", "embedded-cover"]) {
+        for (const provider of ["artwork", "station-logo", "embedded-cover"]) {
             const prefix = "image://" + provider + "/"
             if (text.startsWith(prefix))
                 return "image://" + provider + "-wash/" + text.slice(prefix.length)

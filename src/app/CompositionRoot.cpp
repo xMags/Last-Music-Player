@@ -1766,11 +1766,18 @@ void CompositionRoot::attachEngine(QQmlEngine& engine)
                             std::make_unique<ui::EmbeddedCoverImageProvider>().release());
     engine.addImageProvider(QString(ui::CoverSource::RemoteProviderId),
                             std::make_unique<ui::ArtworkImageProvider>(m_artwork).release());
+    engine.addImageProvider(
+        QString(ui::CoverSource::StationLogoProviderId),
+        std::make_unique<ui::ArtworkImageProvider>(m_artwork, ui::CoverOutput::StationLogo).release());
     // Covers' colour washes, for CoverWash.qml: each provider's name + "-wash".
     engine.addImageProvider(QString(ui::CoverSource::ProviderId) + QStringLiteral("-wash"),
                             std::make_unique<ui::EmbeddedCoverImageProvider>(ui::CoverOutput::Wash).release());
-    engine.addImageProvider(QString(ui::CoverSource::RemoteProviderId) + QStringLiteral("-wash"),
-                            std::make_unique<ui::ArtworkImageProvider>(m_artwork, ui::CoverOutput::Wash).release());
+    for (const QLatin1StringView provider :
+         {ui::CoverSource::RemoteProviderId, ui::CoverSource::StationLogoProviderId}) {
+        engine.addImageProvider(
+            QString(provider) + QStringLiteral("-wash"),
+            std::make_unique<ui::ArtworkImageProvider>(m_artwork, ui::CoverOutput::Wash).release());
+    }
     engine.addImageProvider(QStringLiteral("chartart"), std::make_unique<ui::ChartArtImageProvider>().release());
     engine.addImageProvider(QString(ui::PlaceholderArtImageProvider::ProviderId),
                             std::make_unique<ui::PlaceholderArtImageProvider>().release());

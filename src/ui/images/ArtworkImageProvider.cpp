@@ -2,6 +2,7 @@
 
 #include "core/remote/ArtworkService.h"
 #include "ui/images/CoverResize.h"
+#include "ui/images/StationLogo.h"
 #include "ui/player/CoverSource.h"
 
 #include <QBuffer>
@@ -15,6 +16,23 @@
 #include <utility>
 
 namespace lmp::ui {
+
+namespace {
+
+[[nodiscard]] QImage pictureFor(CoverOutput output, const QByteArray& bytes, QSize fit)
+{
+    switch (output) {
+    case CoverOutput::Wash:
+        return coverWash(ArtworkImageProvider::decode(bytes, {}), {.size = coverWashSize(fit)});
+    case CoverOutput::StationLogo:
+        return stationLogo(ArtworkImageProvider::decode(bytes, {}), fit);
+    case CoverOutput::Picture:
+        break;
+    }
+    return ArtworkImageProvider::decode(bytes, fit);
+}
+
+} // namespace
 
 ArtworkImageProvider::ArtworkImageProvider(core::remote::ArtworkService& service, CoverOutput output)
     : m_service(service)
@@ -87,12 +105,7 @@ void ArtworkImageResponse::start()
             return; // finished by cancel(); no picture to decode for
         }
         // Decoding can take a while for a large picture: off this thread.
-        QtConcurrent::run([data = bytes.value(), fit, output]() {
-            if (output == CoverOutput::Wash) {
-                return coverWash(ArtworkImageProvider::decode(data, {}), {.size = coverWashSize(fit)});
-            }
-            return ArtworkImageProvider::decode(data, fit);
-        })
+        QtConcurrent::run([data = bytes.value(), fit, output]() { return pictureFor(output, data, fit); })
             .then(this, [this](const QImage& image) {
                 deliver(image, image.isNull() ? QStringLiteral("not a picture") : QString());
             });

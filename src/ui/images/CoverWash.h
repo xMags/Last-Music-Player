@@ -29,8 +29,9 @@ struct CoverWashOptions {
 
 // What a cover provider serves.
 enum class CoverOutput {
-    Picture, // the cover, at the size asked for
-    Wash,    // its colour wash (coverWash, coverWashSize)
+    Picture,     // the cover, at the size asked for
+    Wash,        // its colour wash (coverWash, coverWashSize)
+    StationLogo, // a radio station's, when it looks good as a cover (stationLogo)
 };
 
 } // namespace lmp::ui

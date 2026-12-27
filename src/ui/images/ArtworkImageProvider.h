@@ -22,8 +22,9 @@ namespace lmp::ui {
 // account relay in Account mode, the address itself otherwise) and decoded
 // at the size the image asks for, on a worker thread. With CoverOutput::Wash
 // (registered as "artwork-wash") it serves the picture's colour wash
-// instead. The engine owns the provider once added; the service must
-// outlive the engine.
+// instead, and with CoverOutput::StationLogo (as "station-logo") only a
+// picture good enough for a radio station's cover. The engine owns the
+// provider once added; the service must outlive the engine.
 class ArtworkImageProvider final : public QQuickAsyncImageProvider {
 public:
     explicit ArtworkImageProvider(core::remote::ArtworkService& service, CoverOutput output = CoverOutput::Picture);

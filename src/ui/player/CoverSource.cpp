@@ -5,10 +5,12 @@
 #include <QFileInfo>
 #include <QImageReader>
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/library/EmbeddedArtwork.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/playback/QueueTrackIdentity.h"
 #include "ui/images/CoverResize.h"
+#include "ui/images/RadioArt.h"
 
 namespace lmp::ui {
 
@@ -22,16 +24,17 @@ constexpr QByteArray::Base64Options kIdEncoding =
 CoverSource CoverSource::forTrack(const core::Track& track)
 {
     const QString artwork = track.artworkUrl.trimmed();
+    const Kind remoteKind = core::addon::isStation(track) ? Kind::StationLogo : Kind::Remote;
     // An account cover link loads from the account service, like any other
     // remote picture.
     if (const QString coverLink = core::net::accountCoverLinkPath(artwork); !coverLink.isEmpty()) {
-        return CoverSource{.kind = Kind::Remote, .path = {}, .url = QUrl(coverLink)};
+        return CoverSource{.kind = remoteKind, .path = {}, .url = QUrl(coverLink)};
     }
     if (!artwork.isEmpty()) {
         const QUrl url(artwork);
         const QString scheme = url.scheme().toLower();
         if (scheme == QLatin1StringView("http") || scheme == QLatin1StringView("https")) {
-            return CoverSource{.kind = Kind::Remote, .path = {}, .url = url};
+            return CoverSource{.kind = remoteKind, .path = {}, .url = url};
         }
         if (url.isLocalFile()) {
             return CoverSource{.kind = Kind::ImageFile, .path = url.toLocalFile(), .url = {}};
@@ -58,6 +61,9 @@ CoverSource CoverSource::forLibraryTrack(const core::Track& track)
 
 QString CoverSource::placeholderIdFor(const core::Track& track)
 {
+    if (core::addon::isStation(track)) {
+        return stationArtworkId(track);
+    }
     const QString identity = core::queueTrackIdentity(track);
     return identity.isEmpty() ? track.title : identity;
 }
@@ -95,8 +101,9 @@ QUrl CoverSource::displayUrl() const
 {
     switch (kind) {
     case Kind::Remote:
+    case Kind::StationLogo:
         return QUrl(QStringLiteral("image://%1/%2")
-                        .arg(RemoteProviderId,
+                        .arg(kind == Kind::StationLogo ? StationLogoProviderId : RemoteProviderId,
                              QString::fromLatin1(url.toString(QUrl::FullyEncoded).toUtf8().toBase64(kIdEncoding))));
     case Kind::ImageFile:
         return QUrl::fromLocalFile(path);

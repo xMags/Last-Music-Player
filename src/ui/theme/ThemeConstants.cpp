@@ -4,6 +4,7 @@
 
 #include "core/model/ArtworkPlaceholder.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
+#include "ui/images/RadioArt.h"
 #include "ui/theme/ShadowLayer.h"
 #include "ui/theme/ThemePalette.h"
 
@@ -157,6 +158,9 @@ QColor ThemeConstants::sourceReady()
 
 QColor ThemeConstants::artworkGradientStart(const QString& id) const
 {
+    if (const std::optional<RadioLook> look = radioLookIn(id)) {
+        return radioColoursOf(*look).middle;
+    }
     const int index = core::ArtworkPlaceholder::gradientIndexForId(
         id, static_cast<int>(kArtworkGradientCount));
     return artworkGradients().at(static_cast<std::size_t>(index)).first;
@@ -164,6 +168,9 @@ QColor ThemeConstants::artworkGradientStart(const QString& id) const
 
 QColor ThemeConstants::artworkGradientEnd(const QString& id) const
 {
+    if (const std::optional<RadioLook> look = radioLookIn(id)) {
+        return radioColoursOf(*look).edge;
+    }
     const int index = core::ArtworkPlaceholder::gradientIndexForId(
         id, static_cast<int>(kArtworkGradientCount));
     return artworkGradients().at(static_cast<std::size_t>(index)).second;

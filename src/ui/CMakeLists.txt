@@ -391,6 +391,10 @@ qt_add_qml_module(lmp_ui
         images/ChartArtImageProvider.h
         images/PlaceholderArtImageProvider.cpp
         images/PlaceholderArtImageProvider.h
+        images/RadioArt.cpp
+        images/RadioArt.h
+        images/StationLogo.cpp
+        images/StationLogo.h
         images/ArtworkImageProvider.h
         player/PlaybackNoticeToasts.cpp
         player/PlaybackNoticeToasts.h
@@ -597,7 +601,7 @@ qt_add_resources(lmp_ui "chartart"
         catalog/chartart/region.svg)
 
 # Drawings for missing pictures (PlaceholderArtImageProvider): finished covers,
-# and people with their colours as placeholders.
+# people with their colours as placeholders, and radios for stations.
 qt_add_resources(lmp_ui "placeholderart"
     PREFIX "/placeholderart"
     BASE images/placeholderart

@@ -1,5 +1,6 @@
 #include "ui/catalog/CatalogCardModel.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/catalog/CatalogPresentation.h"
 
 #include "core/catalog/ChartArt.h"
@@ -21,6 +22,11 @@ namespace {
     cover.artworkUrl = artworkUrl;
     cover.sourceKind = QStringLiteral("remote");
     return CoverSource::forTrack(cover).displayUrl();
+}
+
+[[nodiscard]] bool isStation(const core::catalog::CatalogItem& item)
+{
+    return item.track && core::addon::isStation(*item.track);
 }
 
 } // namespace
@@ -47,8 +53,11 @@ QVariant CatalogCardModel::data(const QModelIndex& index, int role) const
     case SubtitleRole:
         return item->subtitle;
     case ArtworkUrlRole:
-        return coverFor(item->artworkUrl);
+        return isStation(*item) ? CoverSource::forTrack(*item->track).displayUrl() : coverFor(item->artworkUrl);
     case ArtworkIdRole:
+        if (isStation(*item)) {
+            return CoverSource::placeholderIdFor(*item->track);
+        }
         return core::catalog::resourceTypeName(item->type) + QLatin1Char(':') + item->title;
     case KindRole:
         return core::catalog::resourceTypeName(item->type);

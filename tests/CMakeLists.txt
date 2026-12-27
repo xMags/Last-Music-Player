@@ -850,6 +850,10 @@ lmp_add_test(tst_placeholder_art
     SOURCES ui/tst_placeholder_art.cpp
     LIBS lmp_ui)
 
+lmp_add_test(tst_station_art
+    SOURCES ui/tst_station_art.cpp
+    LIBS lmp_ui)
+
 lmp_add_test(tst_icon_image_provider
     SOURCES ui/tst_icon_image_provider.cpp
     LIBS lmp_ui)

@@ -6,11 +6,13 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
 #include "core/model/ArtworkPlaceholder.h"
 #include "core/playback/PlayerController.h"
+#include "ui/images/RadioArt.h"
 #include "ui/theme/Theme.h"
 #include "ui/theme/ThemePalette.h"
 
@@ -91,6 +93,10 @@ std::optional<core::AccentRgb> AmbientAccentSampler::sampleImage(const QImage& i
 
 core::AccentRgb AmbientAccentSampler::placeholderAccent(const QString& artworkId)
 {
+    if (const std::optional<RadioLook> look = radioLookIn(artworkId)) {
+        const QColor middle = radioColoursOf(*look).middle;
+        return core::AccentRgb{middle.red(), middle.green(), middle.blue()};
+    }
     const int index = core::ArtworkPlaceholder::gradientIndexForId(artworkId, static_cast<int>(kArtworkGradientCount));
     const QColor start = artworkGradients().at(static_cast<std::size_t>(index)).first;
     return core::AccentRgb{start.red(), start.green(), start.blue()};

@@ -3,12 +3,15 @@
 #include <QColor>
 #include <QFile>
 #include <QPainter>
+#include <QRadialGradient>
 #include <QSvgRenderer>
 
 #include <algorithm>
 #include <cmath>
 
 #include "core/model/ArtworkPlaceholder.h"
+#include "ui/images/CoverResize.h"
+#include "ui/images/RadioArt.h"
 #include "ui/theme/ThemePalette.h"
 
 namespace lmp::ui {
@@ -19,6 +22,11 @@ constexpr int kDefaultSide = 200;
 constexpr int kGradientCount = static_cast<int>(kArtworkGradientCount);
 constexpr int kCoversPerGradient = 6;
 constexpr QLatin1StringView kCoverFolder{"covers/"};
+constexpr QLatin1StringView kRadioFolder{"radio/"};
+
+// How much of its square a radio fills, and where the light behind it is.
+constexpr double kRadioShare = 0.78;
+constexpr QPointF kRadioGlow{0.5, 0.45};
 
 // Skin leans towards these warm tones in every gradient, so faces on the
 // green and teal ones do not glow.
@@ -62,6 +70,43 @@ constexpr ToneRule kNight{-0.05F, 0.13F, 0.9F};
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
+[[nodiscard]] QImage readRadio(const QString& radio, const QSize& fit)
+{
+    return shrinkCover(QImage(QStringLiteral(":/placeholderart/radios/%1.webp").arg(radio)), fit);
+}
+
+[[nodiscard]] QImage drawnRadio(const RadioLook& look, const QSize& size)
+{
+    const RadioColours colours = radioColoursOf(look);
+    const QPointF glow(size.width() * kRadioGlow.x(), size.height() * kRadioGlow.y());
+    // To the farthest corner.
+    QRadialGradient light(glow, std::hypot(glow.x(), size.height() - glow.y()));
+    light.setColorAt(0, colours.middle);
+    light.setColorAt(1, colours.edge);
+
+    QImage image(size, QImage::Format_ARGB32_Premultiplied);
+    QPainter painter(&image);
+    painter.fillRect(image.rect(), light);
+    const QImage radio = readRadio(look.radio, size * kRadioShare);
+    painter.drawImage((size.width() - radio.width()) / 2, (size.height() - radio.height()) / 2, radio);
+    return image;
+}
+
+[[nodiscard]] QImage drawnSvg(const QByteArray& svg, const QSize& size)
+{
+    QSvgRenderer renderer(svg);
+    if (!renderer.isValid()) {
+        return {};
+    }
+
+    QImage image(size, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    renderer.render(&painter);
+    return image;
+}
+
 } // namespace
 
 PlaceholderArtImageProvider::PlaceholderArtImageProvider()
@@ -71,32 +116,31 @@ PlaceholderArtImageProvider::PlaceholderArtImageProvider()
 
 QImage PlaceholderArtImageProvider::requestImage(const QString& id, QSize* size, const QSize& requestedSize)
 {
-    const QByteArray svg = svgFor(id);
-    if (svg.isEmpty()) {
-        return {};
-    }
-
-    QSvgRenderer renderer(svg);
-    if (!renderer.isValid()) {
-        return {};
-    }
-
-    const QSize pictureSize = requestedSize.isEmpty() ? QSize(kDefaultSide, kDefaultSide) : requestedSize;
-    QImage image(pictureSize, QImage::Format_ARGB32_Premultiplied);
-    image.fill(Qt::transparent);
-    QPainter painter(&image);
-    painter.setRenderHint(QPainter::Antialiasing);
-    renderer.render(&painter);
-    painter.end();
-
+    const QImage image = draw(id, requestedSize.isEmpty() ? QSize(kDefaultSide, kDefaultSide) : requestedSize);
     if (size != nullptr) {
         *size = image.size();
     }
     return image;
 }
 
+QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
+{
+    if (const std::optional<RadioLook> look = radioLookIn(id)) {
+        return drawnRadio(*look, size);
+    }
+    if (id.startsWith(kRadioFolder)) {
+        const QString radio = id.sliced(kRadioFolder.size());
+        return radioNames().contains(radio) ? readRadio(radio, size) : QImage();
+    }
+    return drawnSvg(svgFor(id), size);
+}
+
 QString PlaceholderArtImageProvider::sourceFor(const QString& artworkId, bool person)
 {
+    if (const std::optional<RadioLook> look = radioLookIn(artworkId)) {
+        return QStringLiteral("image://%1/%2").arg(ProviderId, radioPictureId(*look));
+    }
+
     const int gradientIndex = core::ArtworkPlaceholder::gradientIndexForId(artworkId, kGradientCount);
     if (person) {
         const QStringList& people = personDrawings();
@@ -108,6 +152,11 @@ QString PlaceholderArtImageProvider::sourceFor(const QString& artworkId, bool pe
     const int coverIndex = core::ArtworkPlaceholder::drawingIndexForId(artworkId, kGradientCount, kCoversPerGradient);
     const QString& name = coverNames().at(gradientIndex * kCoversPerGradient + coverIndex);
     return QStringLiteral("image://%1/%2%3").arg(ProviderId, kCoverFolder, name);
+}
+
+QString PlaceholderArtImageProvider::radioSource(const QString& radio)
+{
+    return QStringLiteral("image://%1/%2%3").arg(ProviderId, kRadioFolder, radio);
 }
 
 // Six covers for each of the artwork gradients, in its hue: the tint behind
