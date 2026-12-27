@@ -16,5 +16,6 @@ Card {
     required remoteUrl
 
     subtitle: unavailable ? unavailableReason : artist
+    titleColor: playing ? Theme.accentColor : Theme.fg
     opacity: unavailable ? 0.55 : 1
 }

@@ -1,21 +1,48 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import LastMusicPlayer
 
-// Live radio (App.stations): a search by name and a country at the top, the
-// stations played last, then those of the country or by the name.
+// Live radio (App.stations): the stage with the dial, a search by name and a country,
+// the stations played last, then those of the tuned stop or by the name.
 Item {
     id: page
 
-    readonly property int controlHeight: 44
-    // Below this the controls go under the title.
-    readonly property int narrowWidth: 720
+    readonly property int recentOverlap: 32
+    // 0 to 1 while the stations of a newly tuned stop come in.
+    property real arrival: 1
 
     function openMenu(stations: TrackListModel, index: int, card: Item, at: point, fromKeyboard: bool) {
         App.stations.prepareMenu(stations, index)
         stationMenus.open(card, at.x, at.y, fromKeyboard)
+    }
+
+    Connections {
+        target: App.stations
+
+        function onTunedStationsChanged() {
+            grid.keepPlace()
+            if (!Motion.reduced)
+                arrive.restart()
+        }
+    }
+
+    NumberAnimation {
+        id: arrive
+
+        target: page
+        property: "arrival"
+        from: 0
+        to: 1
+        duration: Motion.radioArrive
+        easing: Motion.standard
+    }
+
+    Binding {
+        target: App.stations
+        property: "columns"
+        value: grid.columns
+        restoreMode: Binding.RestoreNone
     }
 
     BroadcastGrid {
@@ -23,101 +50,41 @@ Item {
 
         anchors.fill: parent
         pending: App.stations.loading
+        // The stage reaches past the grid to both sides of the panel.
+        headerOverflows: true
         model: App.stations.found
 
         header: Column {
             id: header
 
-            readonly property bool narrow: width < page.narrowWidth
+            readonly property bool hasRecent: App.stations.recent.count > 0
 
             width: grid.contentWidth
-            topPadding: 18
             bottomPadding: 16
 
-            GridLayout {
+            Item {
                 width: parent.width
-                columns: header.narrow ? 1 : 2
-                columnSpacing: 24
-                rowSpacing: 16
+                height: stage.height + (recent.visible ? recent.height - page.recentOverlap : 0) + 26
 
-                AppText {
-                    Layout.fillWidth: true
-                    text: qsTr("Live radio")
-                    font: Theme.viewTitle
-                    color: Theme.fg
-                    elide: Text.ElideRight
-                    Accessible.role: Accessible.Heading
+                RadioStage {
+                    id: stage
+
+                    x: -grid.contentX
+                    width: grid.width
+                    hasRecent: header.hasRecent
+                    settled: App.stations.ready
+                    panelTop: grid.scrolled
                 }
 
-                RowLayout {
-                    Layout.fillWidth: header.narrow
-                    spacing: 10
-
-                    SearchField {
-                        id: search
-
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 300
-                        Layout.preferredHeight: page.controlHeight
-                        placeholderText: qsTr("Search stations")
-                        text: App.stations.name
-                        onQueryCommitted: text => App.stations.find(text)
-                        onSubmitted: text => App.stations.find(text)
-                    }
-
-                    CountryPicker {
-                        id: picker
-
-                        Layout.preferredHeight: page.controlHeight
-                        listName: qsTr("Countries")
-                        Accessible.name: qsTr("Country")
-                        text: App.stations.countryName
-                        choices: App.stations.countryChoices
-                        searchText: App.stations.countrySearch
-                        background: SettingsPickerBox { picker: picker }
-                        onSearchEdited: text => App.stations.countrySearch = text
-                        onChosen: code => App.stations.chooseCountry(code)
-                    }
-                }
-            }
-
-            Item { width: 1; height: 26 }
-
-            Column {
-                width: parent.width
-                visible: App.stations.recent.count > 0 && App.stations.name === ""
-                bottomPadding: 28
-
-                Shelf {
+                RecentStations {
                     id: recent
 
+                    y: stage.height - page.recentOverlap
                     width: parent.width
-                    title: qsTr("Recently played")
-                    model: App.stations.recent
-
-                    delegate: TrackTile {
-                        id: recentCard
-
-                        required property int index
-
-                        width: recent.cardWidth
-                        onClicked: App.stations.play(App.stations.recent, recentCard.index)
-                        onMenuRequested: (at, fromKeyboard) =>
-                            page.openMenu(App.stations.recent, recentCard.index, recentCard, at, fromKeyboard)
-                    }
+                    visible: header.hasRecent && !stage.searching
+                    onMenuRequested: (index, item, at, fromKeyboard) =>
+                        page.openMenu(App.stations.recent, index, item, at, fromKeyboard)
                 }
-            }
-
-            SectionHeader {
-                width: parent.width
-                visible: App.stations.ready && App.stations.error === ""
-                title: App.stations.heading
-            }
-
-            Item {
-                width: 1
-                height: 16
-                visible: App.stations.ready && App.stations.loading
             }
 
             SkeletonGrid {
@@ -150,11 +117,13 @@ Item {
 
             width: grid.cellWidth
             height: grid.cellHeight
+            opacity: page.arrival
 
-            TrackTile {
+            StationTile {
                 id: station
 
                 anchors.left: parent.left
+                y: 8 * (1 - page.arrival)
                 width: grid.cardWidth
                 title: cell.title
                 artist: cell.artist
@@ -163,8 +132,6 @@ Item {
                 playing: cell.playing
                 unavailable: cell.unavailable
                 unavailableReason: cell.unavailableReason
-                // Nothing to download.
-                remoteUrl: ""
                 onClicked: App.stations.play(App.stations.found, cell.index)
                 onMenuRequested: (at, fromKeyboard) =>
                     page.openMenu(App.stations.found, cell.index, station, at, fromKeyboard)

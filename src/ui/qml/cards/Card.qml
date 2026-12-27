@@ -25,6 +25,7 @@ T.AbstractButton {
     // Library's artist cards centre their text (.library-artist-card); a
     // catalogue artist card only rounds its cover.
     property bool centred: round
+    property color titleColor: Theme.fg
     // Shows the "..." button on hover.
     property bool hasMenu: true
     // Replaces the cover picture when set.
@@ -113,7 +114,7 @@ T.AbstractButton {
             font: Theme.cardTitle
             lineHeight: Theme.lineHeightCardTitle
             lineHeightMode: Text.FixedHeight
-            color: Theme.fg
+            color: card.titleColor
             elide: Text.ElideRight
         }
 

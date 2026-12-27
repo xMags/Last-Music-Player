@@ -117,6 +117,16 @@ class Motion : public QObject {
     // second, as they move well under a pixel a step. Twice the default
     // step, so their steps fall in the same frames (AmbientPhase).
     Q_PROPERTY(int ambientSlowStep READ ambientSlowStep CONSTANT FINAL)
+    // The Live radio page: the dial gliding to a stop, the stage taking its colours
+    // and folding up for a search, the dial fading with it, the new stop's stations
+    // coming in, and one ring spreading from the radio that plays.
+    Q_PROPERTY(QEasingCurve radioTurn READ radioTurn CONSTANT FINAL)
+    Q_PROPERTY(int radioGlide READ radioGlide CONSTANT FINAL)
+    Q_PROPERTY(int radioColours READ radioColours CONSTANT FINAL)
+    Q_PROPERTY(int radioStageFold READ radioStageFold CONSTANT FINAL)
+    Q_PROPERTY(int radioDialFade READ radioDialFade CONSTANT FINAL)
+    Q_PROPERTY(int radioArrive READ radioArrive CONSTANT FINAL)
+    Q_PROPERTY(int radioWave READ radioWave CONSTANT FINAL)
 
     Q_PROPERTY(bool reduced READ reduced WRITE setReduced NOTIFY reducedChanged FINAL)
     // False while the main window is minimised or hidden (closed to the
@@ -203,6 +213,13 @@ public:
     [[nodiscard]] qreal glowRestScale() const { return 0.96; }
     [[nodiscard]] qreal glowRestOpacity() const { return 0.7; }
     [[nodiscard]] int ambientSlowStep() const { return 2 * AmbientPhase::StepIntervalMs; }
+    [[nodiscard]] QEasingCurve radioTurn() const { return m_radioTurn; }
+    [[nodiscard]] int radioGlide() const { return 460; }
+    [[nodiscard]] int radioColours() const { return 420; }
+    [[nodiscard]] int radioStageFold() const { return 320; }
+    [[nodiscard]] int radioDialFade() const { return 200; }
+    [[nodiscard]] int radioArrive() const { return 300; }
+    [[nodiscard]] int radioWave() const { return 3600; }
 
     [[nodiscard]] bool reduced() const { return m_reduced; }
     void setReduced(bool reduced);
@@ -255,6 +272,7 @@ private:
     QEasingCurve m_menu = cubicBezier(0.1, 0.9, 0.2, 1);
     QEasingCurve m_ease = cubicBezier(0.25, 0.1, 0.25, 1);
     QEasingCurve m_segment = cubicBezier(0.3, 0.7, 0.2, 1);
+    QEasingCurve m_radioTurn = cubicBezier(0.2, 0.8, 0.2, 1);
     QEasingCurve m_bubblePop = cubicBezier(0.3, 1.4, 0.5, 1);
     QEasingCurve m_easeIn = cubicBezier(0.42, 0, 1, 1);
     QEasingCurve m_easeOut = cubicBezier(0, 0, 0.58, 1);

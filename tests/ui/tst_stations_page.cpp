@@ -1,0 +1,263 @@
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QRegularExpression>
+#include <QTest>
+#include <QtQml/qqmlextensionplugin.h>
+
+#include <memory>
+
+#include "StationsFixture.h"
+#include "ui/icons/IconImageProvider.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
+#include "ui/motion/CoverFlight.h"
+#include "ui/motion/MotionEffects.h"
+#include "ui/motion/PageCascade.h"
+#include "ui/player/PlayerBarViewModel.h"
+#include "ui/shell/AppRoot.h"
+
+Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
+
+using lmp::test::FakeHttpTransport;
+using lmp::test::StationsFixture;
+
+namespace {
+
+constexpr char PageQml[] = R"(
+import QtQuick
+import LastMusicPlayer
+Window {
+    width: 900
+    height: 800
+    visible: true
+    StationsPage {
+        anchors.fill: parent
+    }
+    Component.onCompleted: Motion.reduced = true
+}
+)";
+
+// Stations with rock, jazz, pop and metal, the first of them the most.
+QByteArray fourSounds()
+{
+    QByteArrayList entries;
+    int number = 0;
+    int count = 24;
+    for (const QByteArray sound : {"rock", "jazz", "pop", "metal"}) {
+        for (int station = 0; station < count; ++station) {
+            const QByteArray id = QByteArray::number(number++);
+            entries.append(R"({"id":"st-)" + id + R"(","name":"FM )" + id + R"(","tags":[")" + sound + R"("]})");
+        }
+        count -= 4;
+    }
+    return R"({"stations":[)" + entries.join(',') + "]}";
+}
+
+// The visible item with this property value.
+QQuickItem* findBy(QQuickItem* root, const char* property, const QString& value)
+{
+    if (!root->isVisible() || root->opacity() == 0) {
+        return nullptr;
+    }
+    if (root->property(property).toString() == value) {
+        return root;
+    }
+    for (QQuickItem* child : root->childItems()) {
+        if (QQuickItem* found = findBy(child, property, value)) {
+            return found;
+        }
+    }
+    return nullptr;
+}
+
+// The visible item made from this QML file.
+QQuickItem* findMadeFrom(QQuickItem* root, const QByteArray& file)
+{
+    if (!root->isVisible()) {
+        return nullptr;
+    }
+    if (QByteArray(root->metaObject()->className()).startsWith(file + "_QMLTYPE")) {
+        return root;
+    }
+    for (QQuickItem* child : root->childItems()) {
+        if (QQuickItem* found = findMadeFrom(child, file)) {
+            return found;
+        }
+    }
+    return nullptr;
+}
+
+QPoint centreOf(const QQuickItem* item)
+{
+    return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+}
+
+} // namespace
+
+// The Live radio page as the user works it.
+class StationsPageTest : public QObject {
+    Q_OBJECT
+
+private slots:
+    void init();
+    void cleanup();
+    void opensAtItsTop();
+    void neighboursTuneTheDial();
+    void arrowKeysTuneTheDial();
+    void draggingTunesTheDial();
+    void theDialEndsAtItsSides();
+    void aSearchPutsTheDialAway();
+    void theButtonPlaysTheStop();
+
+private:
+    [[nodiscard]] QQuickItem* find(const char* property, const QString& value)
+    {
+        return findBy(m_window->contentItem(), property, value);
+    }
+    [[nodiscard]] QQuickItem* text(const QString& value) { return find("text", value); }
+    // Where something stands in the window, from its middle.
+    [[nodiscard]] QPoint placeOf(const QString& value) { return centreOf(text(value)); }
+    void click(const QPoint& at) { QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, at); }
+
+    std::unique_ptr<StationsFixture> m_fixture;
+    lmp::ui::MotionEffects m_effects;
+    lmp::ui::PageCascade m_cascade;
+    lmp::ui::CoverFlight m_flight;
+    std::unique_ptr<lmp::ui::PlayerBarViewModel> m_bar;
+    std::unique_ptr<lmp::ui::AppRoot> m_app;
+    std::unique_ptr<QQmlEngine> m_engine;
+    std::unique_ptr<QQuickWindow> m_window;
+};
+
+void StationsPageTest::init()
+{
+    // The cards' download mark asks for the downloads, which this page does without here.
+    QTest::failOnWarning(QRegularExpression(QStringLiteral(R"(^qrc:(?!\S*/DownloadMark\.qml))")));
+    m_fixture = std::make_unique<StationsFixture>();
+    m_bar = std::make_unique<lmp::ui::PlayerBarViewModel>(*m_fixture->player);
+    m_app = std::make_unique<lmp::ui::AppRoot>(lmp::ui::AppRoot::Parts{.navigator = &m_fixture->navigator,
+                                                                       .playerBar = m_bar.get(),
+                                                                       .stations = &m_fixture->stations,
+                                                                       .trackMenu = &m_fixture->menu,
+                                                                       .coverFlight = &m_flight,
+                                                                       .cascade = &m_cascade,
+                                                                       .effects = &m_effects});
+    lmp::ui::AppRoot::registerInstance(m_app.get());
+    m_engine = std::make_unique<QQmlEngine>();
+    // The engine takes ownership of the providers.
+    m_engine->addImageProvider(QStringLiteral("icon"), std::make_unique<lmp::ui::IconImageProvider>().release());
+    m_engine->addImageProvider(QString(lmp::ui::PlaceholderArtImageProvider::ProviderId),
+                               std::make_unique<lmp::ui::PlaceholderArtImageProvider>().release());
+    m_fixture->navigator.push(lmp::ui::Route(lmp::ui::Route::Kind::Stations));
+
+    QQmlComponent component(m_engine.get());
+    component.setData(PageQml, QUrl());
+    m_window.reset(qobject_cast<QQuickWindow*>(component.create()));
+    QVERIFY2(m_window, qPrintable(component.errorString()));
+    QVERIFY(QTest::qWaitForWindowExposed(m_window.get()));
+
+    // The answer comes once the page shows its placeholders.
+    QTest::qWait(50);
+    QVERIFY(m_fixture->addons.transport().answer(QString(StationsFixture::Path), FakeHttpTransport::ok(fourSounds())));
+    QTRY_COMPARE(m_fixture->stations.stops()->count(), 5);
+    QTRY_VERIFY(text(QStringLiteral("Rock")));
+}
+
+void StationsPageTest::cleanup()
+{
+    m_window.reset();
+    m_engine.reset();
+    m_app.reset();
+    m_bar.reset();
+    m_fixture.reset();
+}
+
+void StationsPageTest::opensAtItsTop()
+{
+    QTRY_VERIFY(placeOf(QStringLiteral("Live radio")).y() < 80);
+    // The tuned stop's name is on the button alone, in the middle of the dial.
+    QVERIFY(qAbs(placeOf(QStringLiteral("Popular")).x() - m_window->width() / 2) <= 1);
+    QVERIFY(placeOf(QStringLiteral("Rock")).x() > m_window->width() / 2);
+    QVERIFY(placeOf(QStringLiteral("Jazz")).x() > placeOf(QStringLiteral("Rock")).x());
+}
+
+void StationsPageTest::neighboursTuneTheDial()
+{
+    click(placeOf(QStringLiteral("Rock")) - QPoint(0, 80));
+    QTRY_COMPARE(m_fixture->stations.tuned(), 1);
+    QTRY_VERIFY(qAbs(placeOf(QStringLiteral("Rock")).x() - m_window->width() / 2) <= 1);
+    QCOMPARE(m_fixture->stations.found()->count(), 24);
+    // The one just left stands on the other side.
+    QVERIFY(placeOf(QStringLiteral("Popular")).x() < m_window->width() / 2);
+}
+
+void StationsPageTest::arrowKeysTuneTheDial()
+{
+    QQuickItem* button = find("text", QStringLiteral("Popular"));
+    QVERIFY(button);
+    button->forceActiveFocus(Qt::TabFocusReason);
+    QTest::keyClick(m_window.get(), Qt::Key_Right);
+    QCOMPARE(m_fixture->stations.tuned(), 1);
+    QTest::keyClick(m_window.get(), Qt::Key_Right);
+    QCOMPARE(m_fixture->stations.tuned(), 2);
+    QTest::keyClick(m_window.get(), Qt::Key_Left);
+    QCOMPARE(m_fixture->stations.tuned(), 1);
+}
+
+void StationsPageTest::draggingTunesTheDial()
+{
+    const QPoint start(m_window->width() / 2, 200);
+    QTest::mousePress(m_window.get(), Qt::LeftButton, Qt::NoModifier, start);
+    for (int moved = 20; moved <= 340; moved += 20) {
+        QTest::mouseMove(m_window.get(), start - QPoint(moved, 0));
+    }
+    // Under the hand the list waits.
+    QCOMPARE(m_fixture->stations.tuned(), 0);
+    QTest::mouseRelease(m_window.get(), Qt::LeftButton, Qt::NoModifier, start - QPoint(340, 0));
+    QTRY_COMPARE(m_fixture->stations.tuned(), 2);
+    QTRY_VERIFY(qAbs(placeOf(QStringLiteral("Jazz")).x() - m_window->width() / 2) <= 1);
+}
+
+void StationsPageTest::theDialEndsAtItsSides()
+{
+    // Five stops do not fill this width.
+    QQuickItem* button = find("text", QStringLiteral("Popular"));
+    button->forceActiveFocus(Qt::TabFocusReason);
+    QTest::keyClick(m_window.get(), Qt::Key_Left);
+    QCOMPARE(m_fixture->stations.tuned(), 0);
+
+    // They do fill this one, and the dial goes round.
+    m_window->setWidth(700);
+    QTRY_VERIFY(text(QStringLiteral("Metal")));
+    QTest::keyClick(m_window.get(), Qt::Key_Left);
+    QCOMPARE(m_fixture->stations.tuned(), 4);
+}
+
+void StationsPageTest::aSearchPutsTheDialAway()
+{
+    m_fixture->answerWith(FakeHttpTransport::ok(R"({"stations":[{"id":"st-9","name":"Akash Radio"}]})"));
+    m_fixture->stations.find(QStringLiteral("akash"));
+    QTRY_VERIFY(text(QStringLiteral("Akash Radio")));
+    QTRY_VERIFY(!text(QStringLiteral("Rock")));
+    QTRY_VERIFY(placeOf(QStringLiteral("Akash Radio")).y() < 400);
+
+    m_fixture->answerWith(FakeHttpTransport::ok(fourSounds()));
+    m_fixture->stations.find({});
+    QTRY_VERIFY(text(QStringLiteral("Rock")));
+    QTRY_VERIFY(placeOf(QStringLiteral("Live radio")).y() < 80);
+}
+
+void StationsPageTest::theButtonPlaysTheStop()
+{
+    const QQuickItem* button = findMadeFrom(m_window->contentItem(), "RadioPlayButton");
+    QVERIFY(button);
+    QCOMPARE(button->property("text").toString(), QStringLiteral("Popular"));
+    click(centreOf(button));
+    QTRY_VERIFY(m_fixture->player->currentTrack().has_value());
+    QCOMPARE(m_fixture->player->currentTrack()->title, m_fixture->stations.found()->trackAt(0).title);
+    QTRY_VERIFY(m_fixture->stations.onAir());
+}
+
+QTEST_MAIN(StationsPageTest)
+#include "tst_stations_page.moc"

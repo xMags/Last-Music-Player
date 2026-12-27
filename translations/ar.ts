@@ -3424,6 +3424,43 @@
     </message>
 </context>
 <context>
+    <name>RadioPlayButton</name>
+    <message>
+        <source>Pause %1</source>
+        <translation>إيقاف %1 مؤقتًا</translation>
+    </message>
+    <message>
+        <source>Play %1</source>
+        <translation>تشغيل %1</translation>
+    </message>
+</context>
+<context>
+    <name>RadioStage</name>
+    <message>
+        <source>Live radio</source>
+        <translation>الراديو المباشر</translation>
+    </message>
+    <message>
+        <source>Search stations</source>
+        <translation>البحث عن محطات</translation>
+    </message>
+    <message>
+        <source>Countries</source>
+        <translation>البلدان</translation>
+    </message>
+    <message>
+        <source>Country</source>
+        <translation>البلد</translation>
+    </message>
+</context>
+<context>
+    <name>RecentStations</name>
+    <message>
+        <source>Recently played</source>
+        <translation>شُغّلت مؤخرًا</translation>
+    </message>
+</context>
+<context>
     <name>RightRail</name>
     <message>
         <source>Up Next</source>
@@ -4642,27 +4679,174 @@
     </message>
 </context>
 <context>
-    <name>StationsPage</name>
+    <name>StationSound</name>
     <message>
-        <source>Live radio</source>
-        <translation>الراديو المباشر</translation>
+        <source>Christmas</source>
+        <translation>عيد الميلاد</translation>
     </message>
     <message>
-        <source>Search stations</source>
-        <translation>البحث عن محطات</translation>
+        <source>Devotional</source>
+        <translation>ديني</translation>
     </message>
     <message>
-        <source>Countries</source>
-        <translation>البلدان</translation>
+        <source>News</source>
+        <translation>أخبار</translation>
+    </message>
+    <message>
+        <source>Sports</source>
+        <translation>رياضة</translation>
+    </message>
+    <message>
+        <source>Comedy and drama</source>
+        <translation>كوميديا ودراما</translation>
+    </message>
+    <message>
+        <source>Kids</source>
+        <translation>أطفال</translation>
+    </message>
+    <message>
+        <source>Talk</source>
+        <translation>حوارات</translation>
+    </message>
+    <message>
+        <source>Punjabi</source>
+        <translation>بنجابي</translation>
+    </message>
+    <message>
+        <source>Tamil</source>
+        <translation>تاميلي</translation>
+    </message>
+    <message>
+        <source>Malayalam</source>
+        <translation>مالايالامي</translation>
+    </message>
+    <message>
+        <source>Kannada</source>
+        <translation>كانادي</translation>
+    </message>
+    <message>
+        <source>Telugu</source>
+        <translation>تيلوغوي</translation>
+    </message>
+    <message>
+        <source>Bengali</source>
+        <translation>بنغالي</translation>
+    </message>
+    <message>
+        <source>Marathi</source>
+        <translation>ماراثي</translation>
+    </message>
+    <message>
+        <source>Gujarati</source>
+        <translation>غوجاراتي</translation>
+    </message>
+    <message>
+        <source>Indian classical</source>
+        <translation>كلاسيكي هندي</translation>
+    </message>
+    <message>
+        <source>Ghazal and Sufi</source>
+        <translation>غزل وصوفي</translation>
+    </message>
+    <message>
+        <source>Old Hindi</source>
+        <translation>هندي قديم</translation>
+    </message>
+    <message>
+        <source>Bollywood</source>
+        <translation>بوليوود</translation>
+    </message>
+    <message>
+        <source>2000s</source>
+        <translation>الألفينات</translation>
+    </message>
+    <message>
+        <source>1990s</source>
+        <translation>التسعينات</translation>
+    </message>
+    <message>
+        <source>1980s</source>
+        <translation>الثمانينات</translation>
+    </message>
+    <message>
+        <source>1970s</source>
+        <translation>السبعينات</translation>
+    </message>
+    <message>
+        <source>1960s</source>
+        <translation>الستينات</translation>
+    </message>
+    <message>
+        <source>Reggae</source>
+        <translation>ريغي</translation>
+    </message>
+    <message>
+        <source>Metal</source>
+        <translation>ميتال</translation>
+    </message>
+    <message>
+        <source>Hip-hop</source>
+        <translation>هيب هوب</translation>
+    </message>
+    <message>
+        <source>Jazz</source>
+        <translation>جاز</translation>
+    </message>
+    <message>
+        <source>Classical</source>
+        <translation>كلاسيكية</translation>
     </message>
     <message>
         <source>Country</source>
-        <translation>البلد</translation>
+        <translation>كانتري</translation>
     </message>
     <message>
-        <source>Recently played</source>
-        <translation>شُغّلت مؤخرًا</translation>
+        <source>Latin</source>
+        <translation>لاتيني</translation>
     </message>
+    <message>
+        <source>Sleep</source>
+        <translation>نوم</translation>
+    </message>
+    <message>
+        <source>Chill</source>
+        <translation>هادئ</translation>
+    </message>
+    <message>
+        <source>Love songs</source>
+        <translation>أغاني حب</translation>
+    </message>
+    <message>
+        <source>Oldies</source>
+        <translation>أغانٍ قديمة</translation>
+    </message>
+    <message>
+        <source>Soul</source>
+        <translation>سول</translation>
+    </message>
+    <message>
+        <source>Soundtracks</source>
+        <translation>موسيقى أفلام</translation>
+    </message>
+    <message>
+        <source>Dance</source>
+        <translation>رقص</translation>
+    </message>
+    <message>
+        <source>Electronic</source>
+        <translation>إلكترونية</translation>
+    </message>
+    <message>
+        <source>Rock</source>
+        <translation>روك</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>بوب</translation>
+    </message>
+</context>
+<context>
+    <name>StationsPage</name>
     <message>
         <source>Try again</source>
         <translation>إعادة المحاولة</translation>
@@ -7406,22 +7590,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::StationStopModel</name>
+    <message>
+        <source>Popular</source>
+        <translation>شائع</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::StationsViewModel</name>
     <message>
         <source>Worldwide</source>
         <translation>عالميًا</translation>
-    </message>
-    <message>
-        <source>Stations named &quot;%1&quot;</source>
-        <translation>محطات باسم &quot;%1&quot;</translation>
-    </message>
-    <message>
-        <source>Popular worldwide</source>
-        <translation>رائج حول العالم</translation>
-    </message>
-    <message>
-        <source>Popular in %1</source>
-        <translation>رائج في %1</translation>
     </message>
     <message>
         <source>No stations found for this country.</source>

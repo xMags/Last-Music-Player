@@ -94,6 +94,7 @@ struct TextStyles {
     TextStyle catalogHeroSubtitle;
     TextStyle catalogHeroMeta;
     TextStyle catalogDescToggle;
+    TextStyle radioStop;
     TextStyle connectTitle;
     TextStyle connectCurrentName;
     TextStyle connectRowName;

@@ -49,6 +49,8 @@ StationsViewModel::StationsViewModel(Parts parts, QObject* parent)
 {
     connect(&m_parts.navigator, &Navigator::currentChanged, this, &StationsViewModel::refresh);
     connect(&m_parts.player, &core::PlayerController::currentTrackChanged, this, &StationsViewModel::followPlayer);
+    connect(&m_parts.player, &core::PlayerController::stateChanged, this, &StationsViewModel::followState);
+    m_stopModel.setStops(m_stops);
 }
 
 QString StationsViewModel::country() const
@@ -61,12 +63,22 @@ QString StationsViewModel::countryName() const
     return country().isEmpty() ? tr("Worldwide") : core::catalog::regionDisplayName(country());
 }
 
-QString StationsViewModel::heading() const
+int StationsViewModel::tuned() const
 {
-    if (!m_name.isEmpty()) {
-        return tr("Stations named \"%1\"").arg(m_name);
+    const auto stop = std::ranges::find(m_stops, m_tunedSound, &StationStop::sound);
+    return stop == m_stops.cend() ? 0 : static_cast<int>(stop - m_stops.cbegin());
+}
+
+void StationsViewModel::setColumns(int columns)
+{
+    if (columns == m_columns) {
+        return;
     }
-    return country().isEmpty() ? tr("Popular worldwide") : tr("Popular in %1").arg(countryName());
+    m_columns = columns;
+    if (m_name.isEmpty()) {
+        showTuned();
+    }
+    emit columnsChanged();
 }
 
 void StationsViewModel::setCountrySearch(const QString& search)
@@ -111,15 +123,40 @@ void StationsViewModel::find(const QString& name)
         return;
     }
     m_name = wanted;
-    m_found.setTracks({});
+    if (m_name.isEmpty()) {
+        showTuned();
+    } else {
+        m_found.setTracks({});
+    }
     askForStations();
+}
+
+void StationsViewModel::tune(int stop)
+{
+    if (stop < 0 || stop >= m_stops.size() || stop == tuned()) {
+        return;
+    }
+    m_tunedSound = m_stops.at(stop).sound;
+    emit tunedStationsChanged();
+    showTuned();
+    emit changed();
+}
+
+void StationsViewModel::toggleTuned()
+{
+    if (tunedHoldsCurrent()) {
+        m_parts.player.togglePlay();
+        return;
+    }
+    play(&m_found, 0);
 }
 
 void StationsViewModel::chooseCountry(const QString& code)
 {
     m_pickedCountry = code;
     m_name.clear();
-    m_found.setTracks({});
+    m_tunedSound = core::stations::Sound::Unknown;
+    forgetStations();
     emit countryChoicesChanged();
     askForStations();
 }
@@ -141,31 +178,62 @@ void StationsViewModel::askForStations()
     m_error.clear();
     core::catalog::BroadcastSource& source = m_parts.broadcasts();
     if (std::exchange(m_source, &source) != &source) {
-        m_found.setTracks({});
+        forgetStations();
     }
     emit changed();
     QFuture<core::catalog::BroadcastSource::Stations> answer =
         m_name.isEmpty() ? source.popularStations(country()) : source.stationsNamed(m_name);
     answer.then(this, [this, request = m_request](const core::catalog::BroadcastSource::Stations& stations) {
         if (request == m_request) {
-            showFound(stations);
+            showAnswer(stations);
         }
     });
 }
 
-void StationsViewModel::showFound(const core::catalog::BroadcastSource::Stations& answer)
+void StationsViewModel::showAnswer(const core::catalog::BroadcastSource::Stations& answer)
 {
     m_isAsking = false;
     if (answer && !answer.value().isEmpty()) {
-        m_found.setTracks(m_parts.actions.withLikes(answer.value()));
+        const QList<core::Track> stations = m_parts.actions.withLikes(answer.value());
+        if (m_name.isEmpty()) {
+            showCountry(stations);
+        } else {
+            m_found.setTracks(stations);
+        }
         followPlayer();
+    } else if (answer && m_name.isEmpty()) {
+        forgetStations();
+        m_error = tr("No stations found for this country.");
     } else if (answer) {
         m_found.setTracks({});
-        m_error = m_name.isEmpty() ? tr("No stations found for this country.") : tr("No stations by this name.");
+        m_error = tr("No stations by this name.");
     } else if (m_found.count() == 0) {
         m_error = tr("Live radio is not available right now.");
     }
     emit changed();
+}
+
+void StationsViewModel::showCountry(const QList<core::Track>& stations)
+{
+    m_stops = stationStops(stations);
+    if (tuned() == 0) {
+        m_tunedSound = core::stations::Sound::Unknown;
+    }
+    m_stopModel.setStops(m_stops);
+    showTuned();
+}
+
+void StationsViewModel::showTuned()
+{
+    m_found.setTracks(fullRowsOf(withLooksApart(m_stops.at(tuned()).stations), m_columns));
+    followState();
+}
+
+void StationsViewModel::forgetStations()
+{
+    m_stops = {StationStop{}};
+    m_stopModel.setStops(m_stops);
+    m_found.setTracks({});
 }
 
 void StationsViewModel::followPlayer()
@@ -174,6 +242,26 @@ void StationsViewModel::followPlayer()
     const QString key = current ? core::catalogSourceKey(*current) : QString();
     m_recent.setPlayingKey(key);
     m_found.setPlayingKey(key);
+    followState();
+}
+
+void StationsViewModel::followState()
+{
+    const bool isOnAir = m_parts.player.playingOrStarting() && tunedHoldsCurrent();
+    if (std::exchange(m_isOnAir, isOnAir) != isOnAir) {
+        emit changed();
+    }
+}
+
+bool StationsViewModel::tunedHoldsCurrent() const
+{
+    const std::optional<core::Track>& current = m_parts.player.currentTrack();
+    if (!current) {
+        return false;
+    }
+    const QString key = core::catalogSourceKey(*current);
+    return std::ranges::any_of(m_stops.at(tuned()).stations,
+                               [&key](const core::Track& station) { return core::catalogSourceKey(station) == key; });
 }
 
 void StationsViewModel::play(TrackListModel* stations, int row)

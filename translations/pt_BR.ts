@@ -3376,6 +3376,43 @@
     </message>
 </context>
 <context>
+    <name>RadioPlayButton</name>
+    <message>
+        <source>Pause %1</source>
+        <translation>Pausar %1</translation>
+    </message>
+    <message>
+        <source>Play %1</source>
+        <translation>Tocar %1</translation>
+    </message>
+</context>
+<context>
+    <name>RadioStage</name>
+    <message>
+        <source>Live radio</source>
+        <translation>Rádio ao vivo</translation>
+    </message>
+    <message>
+        <source>Search stations</source>
+        <translation>Buscar estações</translation>
+    </message>
+    <message>
+        <source>Countries</source>
+        <translation>Países</translation>
+    </message>
+    <message>
+        <source>Country</source>
+        <translation>País</translation>
+    </message>
+</context>
+<context>
+    <name>RecentStations</name>
+    <message>
+        <source>Recently played</source>
+        <translation>Tocada recentemente</translation>
+    </message>
+</context>
+<context>
     <name>RightRail</name>
     <message>
         <source>Up Next</source>
@@ -4578,27 +4615,174 @@
     </message>
 </context>
 <context>
-    <name>StationsPage</name>
+    <name>StationSound</name>
     <message>
-        <source>Live radio</source>
-        <translation>Rádio ao vivo</translation>
+        <source>Christmas</source>
+        <translation>Natal</translation>
     </message>
     <message>
-        <source>Search stations</source>
-        <translation>Buscar estações</translation>
+        <source>Devotional</source>
+        <translation>Devocional</translation>
     </message>
     <message>
-        <source>Countries</source>
-        <translation>Países</translation>
+        <source>News</source>
+        <translation>Notícias</translation>
+    </message>
+    <message>
+        <source>Sports</source>
+        <translation>Esportes</translation>
+    </message>
+    <message>
+        <source>Comedy and drama</source>
+        <translation>Comédia e drama</translation>
+    </message>
+    <message>
+        <source>Kids</source>
+        <translation>Infantil</translation>
+    </message>
+    <message>
+        <source>Talk</source>
+        <translation>Conversa</translation>
+    </message>
+    <message>
+        <source>Punjabi</source>
+        <translation>Punjabi</translation>
+    </message>
+    <message>
+        <source>Tamil</source>
+        <translation>Tâmil</translation>
+    </message>
+    <message>
+        <source>Malayalam</source>
+        <translation>Malaiala</translation>
+    </message>
+    <message>
+        <source>Kannada</source>
+        <translation>Canarês</translation>
+    </message>
+    <message>
+        <source>Telugu</source>
+        <translation>Telugu</translation>
+    </message>
+    <message>
+        <source>Bengali</source>
+        <translation>Bengali</translation>
+    </message>
+    <message>
+        <source>Marathi</source>
+        <translation>Marata</translation>
+    </message>
+    <message>
+        <source>Gujarati</source>
+        <translation>Guzerate</translation>
+    </message>
+    <message>
+        <source>Indian classical</source>
+        <translation>Clássica indiana</translation>
+    </message>
+    <message>
+        <source>Ghazal and Sufi</source>
+        <translation>Gazal e sufi</translation>
+    </message>
+    <message>
+        <source>Old Hindi</source>
+        <translation>Hindi antigo</translation>
+    </message>
+    <message>
+        <source>Bollywood</source>
+        <translation>Bollywood</translation>
+    </message>
+    <message>
+        <source>2000s</source>
+        <translation>Anos 2000</translation>
+    </message>
+    <message>
+        <source>1990s</source>
+        <translation>Anos 90</translation>
+    </message>
+    <message>
+        <source>1980s</source>
+        <translation>Anos 80</translation>
+    </message>
+    <message>
+        <source>1970s</source>
+        <translation>Anos 70</translation>
+    </message>
+    <message>
+        <source>1960s</source>
+        <translation>Anos 60</translation>
+    </message>
+    <message>
+        <source>Reggae</source>
+        <translation>Reggae</translation>
+    </message>
+    <message>
+        <source>Metal</source>
+        <translation>Metal</translation>
+    </message>
+    <message>
+        <source>Hip-hop</source>
+        <translation>Hip-hop</translation>
+    </message>
+    <message>
+        <source>Jazz</source>
+        <translation>Jazz</translation>
+    </message>
+    <message>
+        <source>Classical</source>
+        <translation>Clássica</translation>
     </message>
     <message>
         <source>Country</source>
-        <translation>País</translation>
+        <translation>Country</translation>
     </message>
     <message>
-        <source>Recently played</source>
-        <translation>TOCADAS RECENTEMENTE</translation>
+        <source>Latin</source>
+        <translation>Latina</translation>
     </message>
+    <message>
+        <source>Sleep</source>
+        <translation>Para dormir</translation>
+    </message>
+    <message>
+        <source>Chill</source>
+        <translation>Chill</translation>
+    </message>
+    <message>
+        <source>Love songs</source>
+        <translation>Canções de amor</translation>
+    </message>
+    <message>
+        <source>Oldies</source>
+        <translation>Antigas</translation>
+    </message>
+    <message>
+        <source>Soul</source>
+        <translation>Soul</translation>
+    </message>
+    <message>
+        <source>Soundtracks</source>
+        <translation>Trilhas sonoras</translation>
+    </message>
+    <message>
+        <source>Dance</source>
+        <translation>Dance</translation>
+    </message>
+    <message>
+        <source>Electronic</source>
+        <translation>Eletrônica</translation>
+    </message>
+    <message>
+        <source>Rock</source>
+        <translation>Rock</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>Pop</translation>
+    </message>
+</context>
+<context>
+    <name>StationsPage</name>
     <message>
         <source>Try again</source>
         <translation>Tentar de novo</translation>
@@ -7246,22 +7430,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::StationStopModel</name>
+    <message>
+        <source>Popular</source>
+        <translation>Popular</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::StationsViewModel</name>
     <message>
         <source>Worldwide</source>
         <translation>Mundo todo</translation>
-    </message>
-    <message>
-        <source>Stations named &quot;%1&quot;</source>
-        <translation>Estações com o nome &quot;%1&quot;</translation>
-    </message>
-    <message>
-        <source>Popular worldwide</source>
-        <translation>Populares no mundo todo</translation>
-    </message>
-    <message>
-        <source>Popular in %1</source>
-        <translation>Populares em %1</translation>
     </message>
     <message>
         <source>No stations found for this country.</source>

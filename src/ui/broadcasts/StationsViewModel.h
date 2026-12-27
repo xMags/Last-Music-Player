@@ -1,6 +1,9 @@
 #pragma once
 
 #include "core/catalog/BroadcastSource.h"
+#include "core/stations/StationSound.h"
+#include "ui/broadcasts/StationStopModel.h"
+#include "ui/broadcasts/StationStops.h"
 #include "ui/tracks/TrackListModel.h"
 
 #include <QObject>
@@ -26,8 +29,9 @@ class Navigator;
 class TrackMenuController;
 
 // The Live radio page (App.stations): the stations played last, and those of
-// a country or by a name. Follows the navigator; a page returned to shows
-// what it held while it asks again.
+// a country, sorted by what they play onto the stops of a dial, or those by a
+// name. Follows the navigator; a page returned to shows what it held while it
+// asks again.
 //
 // GUI thread only.
 class StationsViewModel final : public QObject {
@@ -36,11 +40,18 @@ class StationsViewModel final : public QObject {
     QML_UNCREATABLE("Provided by App.stations")
 
     Q_PROPERTY(lmp::ui::TrackListModel* recent READ recent CONSTANT FINAL)
+    // The stations of the tuned stop, or those by `name`.
     Q_PROPERTY(lmp::ui::TrackListModel* found READ found CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::StationStopModel* stops READ stops CONSTANT FINAL)
+    // The row of `stops` the dial is on; one that a change of country takes
+    // away gives way to the first.
+    Q_PROPERTY(int tuned READ tuned NOTIFY changed FINAL)
+    // One of the tuned stop's stations plays.
+    Q_PROPERTY(bool onAir READ onAir NOTIFY changed FINAL)
+    // How many stations fit in a row: a stop shows full rows only.
+    Q_PROPERTY(int columns READ columns WRITE setColumns NOTIFY columnsChanged FINAL)
     // The name searched for; empty while a country's stations show.
     Q_PROPERTY(QString name READ name NOTIFY changed FINAL)
-    // What `found` holds: "Popular in India", say.
-    Q_PROPERTY(QString heading READ heading NOTIFY changed FINAL)
     // Whether `recent` was read: what stands under it waits for it.
     Q_PROPERTY(bool ready READ ready NOTIFY changed FINAL)
     Q_PROPERTY(bool loading READ loading NOTIFY changed FINAL)
@@ -53,7 +64,7 @@ class StationsViewModel final : public QObject {
     Q_PROPERTY(QVariantList countryChoices READ countryChoices NOTIFY countryChoicesChanged FINAL)
 
 public:
-    static constexpr qsizetype RecentLimit = 12;
+    static constexpr qsizetype RecentLimit = 4;
 
     struct Parts {
         // Who is asked now: the addons or the account's server.
@@ -72,8 +83,12 @@ public:
 
     [[nodiscard]] TrackListModel* recent() { return &m_recent; }
     [[nodiscard]] TrackListModel* found() { return &m_found; }
+    [[nodiscard]] StationStopModel* stops() { return &m_stopModel; }
+    [[nodiscard]] int tuned() const;
+    [[nodiscard]] bool onAir() const { return m_isOnAir; }
+    [[nodiscard]] int columns() const { return m_columns; }
+    void setColumns(int columns);
     [[nodiscard]] QString name() const { return m_name; }
-    [[nodiscard]] QString heading() const;
     [[nodiscard]] bool ready() const { return m_isReady; }
     [[nodiscard]] bool loading() const { return m_isAsking && m_found.count() == 0; }
     [[nodiscard]] QString error() const { return m_error; }
@@ -86,6 +101,10 @@ public:
     Q_INVOKABLE void refresh();
     // Stations by this name, or the country's again when it is empty.
     Q_INVOKABLE void find(const QString& name);
+    // Turns the dial to a row of `stops`.
+    Q_INVOKABLE void tune(int stop);
+    // Plays the tuned stop's first station, or pauses the one that plays.
+    Q_INVOKABLE void toggleTuned();
     // A code of `countryChoices`; ends a search by name.
     Q_INVOKABLE void chooseCountry(const QString& code);
     // A station of `stations`, which is one of this object's lists.
@@ -94,19 +113,34 @@ public:
 
 signals:
     void changed();
+    void columnsChanged();
+    // `found` holds the stations of another stop.
+    void tunedStationsChanged();
     void countryChoicesChanged();
 
 private:
     void readRecent();
     void askForStations();
-    void showFound(const core::catalog::BroadcastSource::Stations& answer);
+    void showAnswer(const core::catalog::BroadcastSource::Stations& answer);
+    void showCountry(const QList<core::Track>& stations);
+    void showTuned();
+    // Leaves the dial with its first stop alone, and that without stations.
+    void forgetStations();
     void followPlayer();
+    void followState();
+    [[nodiscard]] bool tunedHoldsCurrent() const;
     // Empty for the whole world.
     [[nodiscard]] QString country() const;
 
     Parts m_parts;
     TrackListModel m_recent;
     TrackListModel m_found;
+    StationStopModel m_stopModel;
+    // The first is always there, without stations while they are asked for.
+    // A search by name leaves them as they are.
+    QList<StationStop> m_stops{StationStop{}};
+    core::stations::Sound m_tunedSound = core::stations::Sound::Unknown;
+    int m_columns = 0;
     QString m_name;
     // Picked on this page, for as long as the application runs.
     std::optional<QString> m_pickedCountry;
@@ -118,6 +152,7 @@ private:
     std::uint64_t m_request = 0;
     bool m_isAsking = false;
     bool m_isReady = false;
+    bool m_isOnAir = false;
 };
 
 } // namespace lmp::ui

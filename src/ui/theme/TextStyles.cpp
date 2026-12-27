@@ -186,6 +186,8 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .catalogHeroSubtitle = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
         .catalogHeroMeta = makeTextStyle({.family = text, .pixelSize = 12, .weight = kRegular}),
         .catalogDescToggle = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
+        // The tuned stop's name on the Live radio page.
+        .radioStop = makeTextStyle({.family = display, .pixelSize = 17, .weight = kBold}),
         // The Connect panel (.connect-panel-*).
         .connectTitle = makeTextStyle({.family = text, .pixelSize = 17, .weight = kBold}),
         .connectCurrentName = makeTextStyle({.family = text, .pixelSize = 15, .weight = kBubble}),

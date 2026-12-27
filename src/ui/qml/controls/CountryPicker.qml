@@ -19,6 +19,10 @@ T.Button {
     // .welcome-region-button: no frame of its own, 14px 600, the accent
     // on hover (inside the welcome flow's "Music region" pill).
     property bool bare: false
+    // An icon before the name.
+    property string iconName: ""
+    property color ink: Theme.fg
+    property color quietInk: Theme.fgSecondary
 
     // Maps of name, code and selected, already narrowed to `searchText`.
     property var choices: []
@@ -57,19 +61,33 @@ T.Button {
     }
 
     contentItem: Item {
-        implicitWidth: label.implicitWidth + 8 + chevron.width
+        implicitWidth: symbol.taken + label.implicitWidth + 8 + chevron.width
         implicitHeight: label.implicitHeight
+
+        Icon {
+            id: symbol
+
+            readonly property real taken: visible ? width + 10 : 0
+
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            visible: control.iconName !== ""
+            name: visible ? control.iconName : "globe"
+            size: 16
+            color: control.ink
+        }
 
         AppText {
             id: label
 
             anchors.left: parent.left
+            anchors.leftMargin: symbol.taken
             anchors.right: chevron.left
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             text: control.text
             font: control.bare ? Theme.welcomeRegionButton : control.font
-            color: control.bare && control.hovered ? Theme.accentColor : Theme.fg
+            color: control.bare && control.hovered ? Theme.accentColor : control.ink
             elide: Text.ElideRight
         }
 
@@ -81,7 +99,7 @@ T.Button {
             name: "chevron"
             size: 14
             rotation: 90
-            color: Theme.fgSecondary
+            color: control.quietInk
         }
     }
 

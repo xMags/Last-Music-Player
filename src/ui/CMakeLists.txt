@@ -51,6 +51,13 @@ set(LMP_UI_QML_FILES
     qml/broadcasts/BroadcastGrid.qml
     qml/broadcasts/EpisodeCard.qml
     qml/broadcasts/PodcastsPage.qml
+    qml/broadcasts/RadioDial.qml
+    qml/broadcasts/RadioPlayButton.qml
+    qml/broadcasts/RadioStage.qml
+    qml/broadcasts/RadioStop.qml
+    qml/broadcasts/RadioWaves.qml
+    qml/broadcasts/RecentStations.qml
+    qml/broadcasts/StationTile.qml
     qml/broadcasts/StationsPage.qml
     qml/world/AroundTheWorldPage.qml
     qml/world/CountryCard.qml
@@ -90,6 +97,7 @@ set(LMP_UI_QML_FILES
     qml/controls/DownloadRing.qml
     qml/controls/ConfirmDialog.qml
     qml/controls/FocusRing.qml
+    qml/controls/GlassBox.qml
     qml/controls/Icon.qml
     qml/controls/IconButton.qml
     qml/controls/IconShapePath.qml
@@ -300,6 +308,10 @@ qt_add_qml_module(lmp_ui
         broadcasts/PlayedBroadcasts.h
         broadcasts/PodcastsViewModel.cpp
         broadcasts/PodcastsViewModel.h
+        broadcasts/StationStopModel.cpp
+        broadcasts/StationStopModel.h
+        broadcasts/StationStops.cpp
+        broadcasts/StationStops.h
         broadcasts/StationsViewModel.cpp
         broadcasts/StationsViewModel.h
         catalog/CatalogArtistViewModel.cpp
@@ -555,6 +567,8 @@ target_link_libraries(lmp_ui
 qt_add_shaders(lmp_ui "lmp_ui_shaders"
     PREFIX "/qt/qml/LastMusicPlayer"
     FILES
+        shaders/radioscale.frag
+        shaders/radiostage.frag
         shaders/roundedclip.frag
         shaders/roundedcover.frag)
 

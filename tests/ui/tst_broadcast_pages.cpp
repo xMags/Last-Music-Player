@@ -45,6 +45,17 @@ FakeHttpTransport::Outcome stations(const QByteArray& entries)
     return FakeHttpTransport::ok(R"({"stations":[)" + entries + "]}");
 }
 
+// Six stations with rock and five with jazz.
+QByteArray mixed()
+{
+    QByteArrayList entries;
+    for (int number = 0; number < 11; ++number) {
+        const QByteArray id = QByteArray::number(number);
+        entries.append(R"({"id":"st-)" + id + R"(","name":"FM )" + id + R"(","tags":[")" + (number < 6 ? "rock" : "jazz") + R"("]})");
+    }
+    return entries.join(',');
+}
+
 } // namespace
 
 // The Podcasts and Live radio pages, over addons on a fake network.
@@ -59,6 +70,8 @@ private slots:
     void startedEpisodesAreGoneOnWith();
     void podcastsThatCannotBeReachedAreSaid();
     void stationsOfACountryThenByName();
+    void theDialSortsACountrysStations();
+    void theDialPlaysAndPauses();
     void anOlderAnswerIsDropped();
     void playedStationsComeBack();
     void menusOfferOnlyWhatFits();
@@ -270,7 +283,6 @@ void BroadcastPagesTest::stationsOfACountryThenByName()
     QTRY_COMPARE(m_stations->found()->count(), 1);
     QCOMPARE(m_addons->lastQuery(), QByteArray("country=in"));
     QCOMPARE(m_stations->countryName(), QStringLiteral("India"));
-    QCOMPARE(m_stations->heading(), QStringLiteral("Popular in India"));
     // A country is written as its name.
     QCOMPARE(m_stations->found()->trackAt(0).artist, QStringLiteral("India"));
 
@@ -279,7 +291,6 @@ void BroadcastPagesTest::stationsOfACountryThenByName()
     m_stations->find(QStringLiteral(" jazz "));
     QTRY_COMPARE(m_stations->found()->count(), 1);
     QCOMPARE(m_addons->lastQuery(), QByteArray("q=jazz"));
-    QCOMPARE(m_stations->heading(), QStringLiteral("Stations named \"jazz\""));
 
     transport().script(kStations, stations({}));
     transport().script(kStations, stations({}));
@@ -299,6 +310,72 @@ void BroadcastPagesTest::stationsOfACountryThenByName()
     m_stations->play(m_stations->found(), 0);
     settle();
     QCOMPARE(m_player->currentTrack()->title, QStringLiteral("Radio Drei"));
+}
+
+void BroadcastPagesTest::theDialSortsACountrysStations()
+{
+    transport().script(kStations, stations(mixed()));
+    open(Route::Kind::Stations);
+    QTRY_COMPARE(m_stations->stops()->count(), 3);
+    QCOMPARE(m_stations->tuned(), 0);
+    QCOMPARE(m_stations->found()->count(), 11);
+
+    QSignalSpy retuned(m_stations.get(), &StationsViewModel::tunedStationsChanged);
+    m_stations->tune(1);
+    QCOMPARE(retuned.count(), 1);
+    QCOMPARE(m_stations->tuned(), 1);
+    QCOMPARE(m_stations->found()->count(), 6);
+    // Only full rows.
+    m_stations->setColumns(4);
+    QCOMPARE(m_stations->found()->count(), 4);
+    m_stations->tune(7);
+    QCOMPARE(m_stations->tuned(), 1);
+
+    // A search shows all it finds, and leaves the dial where it is.
+    transport().script(kStations, stations(mixed()));
+    m_stations->find(QStringLiteral("fm"));
+    QTRY_COMPARE(m_stations->found()->count(), 11);
+    QCOMPARE(m_stations->stops()->count(), 3);
+    m_stations->find({});
+    QCOMPARE(m_stations->found()->count(), 4);
+    QCOMPARE(m_stations->tuned(), 1);
+
+    // Another country starts at its popular stations.
+    m_stations->chooseCountry(QStringLiteral("de"));
+    QCOMPARE(m_stations->tuned(), 0);
+    QCOMPARE(m_stations->stops()->count(), 1);
+    QCOMPARE(m_stations->found()->count(), 0);
+}
+
+void BroadcastPagesTest::theDialPlaysAndPauses()
+{
+    transport().script(kStations, stations(mixed()));
+    open(Route::Kind::Stations);
+    QTRY_COMPARE(m_stations->stops()->count(), 3);
+    m_stations->tune(1);
+    QVERIFY(!m_stations->onAir());
+
+    m_stations->toggleTuned();
+    settle();
+    QCOMPARE(m_player->currentTrack()->title, m_stations->found()->trackAt(0).title);
+    // Already while it connects.
+    QVERIFY(m_stations->onAir());
+    m_playback->audio.start();
+    QVERIFY(m_stations->onAir());
+
+    m_stations->toggleTuned();
+    m_playback->audio.paused();
+    QVERIFY(!m_stations->onAir());
+    m_stations->toggleTuned();
+    m_playback->audio.start();
+    QVERIFY(m_stations->onAir());
+
+    // The other sound's stations do not play.
+    m_stations->tune(2);
+    QVERIFY(!m_stations->onAir());
+    // The popular ones hold all of them here.
+    m_stations->tune(0);
+    QVERIFY(m_stations->onAir());
 }
 
 void BroadcastPagesTest::anOlderAnswerIsDropped()

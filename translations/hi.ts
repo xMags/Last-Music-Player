@@ -3376,6 +3376,43 @@
     </message>
 </context>
 <context>
+    <name>RadioPlayButton</name>
+    <message>
+        <source>Pause %1</source>
+        <translation>%1 रोकें</translation>
+    </message>
+    <message>
+        <source>Play %1</source>
+        <translation>%1 चलाएं</translation>
+    </message>
+</context>
+<context>
+    <name>RadioStage</name>
+    <message>
+        <source>Live radio</source>
+        <translation>लाइव रेडियो</translation>
+    </message>
+    <message>
+        <source>Search stations</source>
+        <translation>स्टेशन खोजें</translation>
+    </message>
+    <message>
+        <source>Countries</source>
+        <translation>देश</translation>
+    </message>
+    <message>
+        <source>Country</source>
+        <translation>देश</translation>
+    </message>
+</context>
+<context>
+    <name>RecentStations</name>
+    <message>
+        <source>Recently played</source>
+        <translation>हाल ही में चलाया गया</translation>
+    </message>
+</context>
+<context>
     <name>RightRail</name>
     <message>
         <source>Up Next</source>
@@ -4578,27 +4615,174 @@
     </message>
 </context>
 <context>
-    <name>StationsPage</name>
+    <name>StationSound</name>
     <message>
-        <source>Live radio</source>
-        <translation>लाइव रेडियो</translation>
+        <source>Christmas</source>
+        <translation>क्रिसमस</translation>
     </message>
     <message>
-        <source>Search stations</source>
-        <translation>स्टेशन खोजें</translation>
+        <source>Devotional</source>
+        <translation>भक्ति</translation>
     </message>
     <message>
-        <source>Countries</source>
-        <translation>देश</translation>
+        <source>News</source>
+        <translation>समाचार</translation>
+    </message>
+    <message>
+        <source>Sports</source>
+        <translation>खेल</translation>
+    </message>
+    <message>
+        <source>Comedy and drama</source>
+        <translation>कॉमेडी और ड्रामा</translation>
+    </message>
+    <message>
+        <source>Kids</source>
+        <translation>बच्चे</translation>
+    </message>
+    <message>
+        <source>Talk</source>
+        <translation>बातचीत</translation>
+    </message>
+    <message>
+        <source>Punjabi</source>
+        <translation>पंजाबी</translation>
+    </message>
+    <message>
+        <source>Tamil</source>
+        <translation>तमिल</translation>
+    </message>
+    <message>
+        <source>Malayalam</source>
+        <translation>मलयालम</translation>
+    </message>
+    <message>
+        <source>Kannada</source>
+        <translation>कन्नड़</translation>
+    </message>
+    <message>
+        <source>Telugu</source>
+        <translation>तेलुगु</translation>
+    </message>
+    <message>
+        <source>Bengali</source>
+        <translation>बांग्ला</translation>
+    </message>
+    <message>
+        <source>Marathi</source>
+        <translation>मराठी</translation>
+    </message>
+    <message>
+        <source>Gujarati</source>
+        <translation>गुजराती</translation>
+    </message>
+    <message>
+        <source>Indian classical</source>
+        <translation>शास्त्रीय संगीत</translation>
+    </message>
+    <message>
+        <source>Ghazal and Sufi</source>
+        <translation>ग़ज़ल और सूफ़ी</translation>
+    </message>
+    <message>
+        <source>Old Hindi</source>
+        <translation>पुराने हिंदी गाने</translation>
+    </message>
+    <message>
+        <source>Bollywood</source>
+        <translation>बॉलीवुड</translation>
+    </message>
+    <message>
+        <source>2000s</source>
+        <translation>2000 का दशक</translation>
+    </message>
+    <message>
+        <source>1990s</source>
+        <translation>1990 का दशक</translation>
+    </message>
+    <message>
+        <source>1980s</source>
+        <translation>1980 का दशक</translation>
+    </message>
+    <message>
+        <source>1970s</source>
+        <translation>1970 का दशक</translation>
+    </message>
+    <message>
+        <source>1960s</source>
+        <translation>1960 का दशक</translation>
+    </message>
+    <message>
+        <source>Reggae</source>
+        <translation>रेगे</translation>
+    </message>
+    <message>
+        <source>Metal</source>
+        <translation>मेटल</translation>
+    </message>
+    <message>
+        <source>Hip-hop</source>
+        <translation>हिप-हॉप</translation>
+    </message>
+    <message>
+        <source>Jazz</source>
+        <translation>जैज़</translation>
+    </message>
+    <message>
+        <source>Classical</source>
+        <translation>क्लासिकल</translation>
     </message>
     <message>
         <source>Country</source>
-        <translation>देश</translation>
+        <translation>कंट्री</translation>
     </message>
     <message>
-        <source>Recently played</source>
-        <translation>हाल ही में चलाए गए</translation>
+        <source>Latin</source>
+        <translation>लैटिन</translation>
     </message>
+    <message>
+        <source>Sleep</source>
+        <translation>नींद</translation>
+    </message>
+    <message>
+        <source>Chill</source>
+        <translation>सुकून</translation>
+    </message>
+    <message>
+        <source>Love songs</source>
+        <translation>प्रेम गीत</translation>
+    </message>
+    <message>
+        <source>Oldies</source>
+        <translation>पुराने गाने</translation>
+    </message>
+    <message>
+        <source>Soul</source>
+        <translation>सोल</translation>
+    </message>
+    <message>
+        <source>Soundtracks</source>
+        <translation>फ़िल्मी संगीत</translation>
+    </message>
+    <message>
+        <source>Dance</source>
+        <translation>डांस</translation>
+    </message>
+    <message>
+        <source>Electronic</source>
+        <translation>इलेक्ट्रॉनिक</translation>
+    </message>
+    <message>
+        <source>Rock</source>
+        <translation>रॉक</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>पॉप</translation>
+    </message>
+</context>
+<context>
+    <name>StationsPage</name>
     <message>
         <source>Try again</source>
         <translation>फिर से कोशिश करें</translation>
@@ -7246,22 +7430,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::StationStopModel</name>
+    <message>
+        <source>Popular</source>
+        <translation>लोकप्रिय</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::StationsViewModel</name>
     <message>
         <source>Worldwide</source>
         <translation>पूरी दुनिया</translation>
-    </message>
-    <message>
-        <source>Stations named &quot;%1&quot;</source>
-        <translation>&quot;%1&quot; नाम के स्टेशन</translation>
-    </message>
-    <message>
-        <source>Popular worldwide</source>
-        <translation>दुनिया भर में लोकप्रिय</translation>
-    </message>
-    <message>
-        <source>Popular in %1</source>
-        <translation>%1 में लोकप्रिय</translation>
     </message>
     <message>
         <source>No stations found for this country.</source>

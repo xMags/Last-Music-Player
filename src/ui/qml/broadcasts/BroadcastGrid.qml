@@ -13,10 +13,27 @@ Item {
     property bool pending: false
     // How far the view is scrolled among the placeholders.
     property real pendingOffset: 0
+    // The header reaches past the grid's own width, into the gutters.
+    property bool headerOverflows: false
+    // How far the view is below the header's top.
+    readonly property real scrolled: root.offset()
+    readonly property alias columns: grid.columns
     readonly property alias cardWidth: grid.cardWidth
     readonly property alias cellWidth: grid.cellWidth
     readonly property alias cellHeight: grid.cellHeight
     readonly property alias contentWidth: grid.width
+    // Where the grid starts, from the left.
+    readonly property alias contentX: grid.x
+
+    // Stays as far down as it is while its cards give way to others.
+    function keepPlace() {
+        grid.startAt(root.offset())
+    }
+
+    // Asked while the view moves, when `scrolled` may not have followed yet.
+    function offset(): real {
+        return grid.contentY - grid.originY + grid.topMargin
+    }
 
     // Opens at the top and stays there while the header takes its size: on its
     // own a grid keeps its place by its cards, so placeholders in the header
@@ -44,12 +61,13 @@ Item {
         x: Direction.place(Theme.contentGutter, width, root.width)
         width: root.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         height: root.height
+        clip: !root.headerOverflows
         bottomMargin: 32
         scrollBarHost: root
         scrollLaneTopMargin: Theme.radius2xl
         onContentYChanged: {
             if (root.pending && grid.count === 0)
-                root.pendingOffset = grid.contentY - grid.originY + grid.topMargin
+                root.pendingOffset = root.offset()
         }
     }
 }

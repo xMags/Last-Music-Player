@@ -259,11 +259,27 @@ listener stopped, so `Range` has to work for it too.
 ## `GET /v1/stations`
 
 Live radio, the most popular first. Takes `country` for a country's stations, or `q` to look
-for a name everywhere. The app reads the first 200.
+for a name everywhere. The app reads the first 400.
 
 ```json
-{ "stations": [{ "id": "s1", "name": "Example FM", "country": "IN", "tags": ["pop"] }] }
+{
+  "stations": [
+    {
+      "id": "s1",
+      "name": "Example FM",
+      "country": "IN",
+      "languages": ["tamil"],
+      "tags": ["pop"],
+      "artworkUrl": "https://images.example.com/s1.png"
+    }
+  ]
+}
 ```
+
+The Live radio page sorts a country's stations by what they play. It reads that from the
+name, the first 3 `languages` and the first 12 `tags`, all in English. A sound gets a place
+on the dial with 5 stations or more. `artworkUrl` is the station's logo. It shows when it is
+close to square and at least 120 pixels wide and high. Other stations get a drawn radio.
 
 A station is streamed by its `id`. When it stops sending, the app connects again.
 
@@ -388,7 +404,7 @@ Leave out what isn't known.
 | Playlist | `id`, `title` | `owner`, `songCount`, `artworkUrl` |
 | Podcast | `id`, `title` | `author`, `artworkUrl` |
 | Episode | `id`, `title`, `podcast` | `podcastId`, `publishedOn`, `durationMs`, `artworkUrl` |
-| Station | `id`, `name` | `country`, `tags`, `artworkUrl` |
+| Station | `id`, `name` | `country`, `languages`, `tags`, `artworkUrl` |
 
 - An entry without what is required is left out.
 - `artworkUrl` must open without the key, because the app stores it. It is on the addon's

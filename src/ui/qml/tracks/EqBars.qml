@@ -4,7 +4,7 @@ import QtQuick
 import LastMusicPlayer
 
 // The playing indicator of a track row (.eq-anim, views.css 213-228): three
-// 2px accent bars, 8, 14 and 10px tall, each growing and shrinking between
+// 2px bars, in the accent unless told otherwise, 8, 14 and 10px tall, each growing and shrinking between
 // 40% and full height over 0.9s, a fifth of a second apart. The reference's
 // fallback without audio levels (D12). While playback is paused (`running`
 // false) they sink to 30% in 320 ms instead of bouncing on (motion.css
@@ -13,6 +13,7 @@ Row {
     id: bars
 
     property bool running: true
+    property color color: Theme.accentColor
 
     spacing: 2
     height: 14
@@ -40,7 +41,7 @@ Row {
             width: 2
             height: modelData
             radius: 1
-            color: Theme.accentColor
+            color: bars.color
             transformOrigin: Item.Bottom
             readonly property real rest: Motion.reduced ? 0.6 : 0.3
             readonly property bool moving: bars.running && bars.visible && !Motion.reduced && Motion.windowShown

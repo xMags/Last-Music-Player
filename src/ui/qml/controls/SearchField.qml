@@ -21,6 +21,11 @@ FocusScope {
     property string placeholderText: ""
     property string shortcutHint: ""
     property bool clickOpens: false
+    // On a coloured ground: see-through, with white text.
+    property bool glass: false
+
+    readonly property color ink: glass && !Theme.highContrast ? "white" : Theme.fg
+    readonly property color quietInk: glass && !Theme.highContrast ? Qt.rgba(1, 1, 1, 0.92) : Theme.fgTertiary
 
     signal queryEdited(string text)
     signal clicked()
@@ -61,14 +66,29 @@ FocusScope {
 
     BoxShadow {
         anchors.fill: parent
+        visible: !root.glass
         layers: Theme.shadow
         radius: frame.radius
+    }
+
+    GlassBox {
+        anchors.fill: parent
+        visible: root.glass
+        lit: input.activeFocus || pointer.hovered
+        focused: input.activeFocus
+    }
+
+    HoverHandler {
+        id: pointer
+
+        enabled: root.glass
     }
 
     Rectangle {
         id: frame
 
         anchors.fill: parent
+        visible: !root.glass
         radius: Theme.radiusXl
         color: Theme.surface
         border.width: 1
@@ -83,14 +103,14 @@ FocusScope {
     // padding: 0 14px 0 18px; gap: 12px
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 18
+        anchors.leftMargin: root.glass ? 14 : 18
         anchors.rightMargin: 14
         spacing: 12
 
         Icon {
             name: "browse"
             size: 15
-            color: Theme.fgTertiary
+            color: root.quietInk
         }
 
         TextInput {
@@ -99,9 +119,9 @@ FocusScope {
             Layout.fillWidth: true
             focus: true
             font: Theme.searchInput
-            color: Theme.fg
-            selectionColor: Theme.accentSoft2
-            selectedTextColor: Theme.fg
+            color: root.ink
+            selectionColor: root.glass ? Qt.alpha(root.ink, 0.3) : Theme.accentSoft2
+            selectedTextColor: root.ink
             clip: true
             horizontalAlignment: Direction.mirrored ? TextInput.AlignLeft : undefined
             verticalAlignment: TextInput.AlignVCenter
@@ -123,7 +143,7 @@ FocusScope {
                 verticalAlignment: Text.AlignVCenter
                 text: root.placeholderText
                 font: input.font
-                color: Theme.fgTertiary
+                color: root.quietInk
                 elide: Text.ElideRight
                 visible: input.text.length === 0
             }
@@ -134,6 +154,7 @@ FocusScope {
             visible: input.text.length > 0
             implicitWidth: 28
             implicitHeight: 28
+            shape: root.glass ? IconButton.Overlay : IconButton.Round
             iconName: "close"
             iconSize: 14
             focusPolicy: Qt.NoFocus

@@ -54,6 +54,7 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont catalogHeroSubtitle READ catalogHeroSubtitle CONSTANT FINAL)
     Q_PROPERTY(QFont catalogHeroMeta READ catalogHeroMeta CONSTANT FINAL)
     Q_PROPERTY(QFont catalogDescToggle READ catalogDescToggle CONSTANT FINAL)
+    Q_PROPERTY(QFont radioStop READ radioStop CONSTANT FINAL)
     Q_PROPERTY(QFont connectTitle READ connectTitle CONSTANT FINAL)
     Q_PROPERTY(QFont connectCurrentName READ connectCurrentName CONSTANT FINAL)
     Q_PROPERTY(QFont connectRowName READ connectRowName CONSTANT FINAL)
@@ -254,6 +255,7 @@ public:
     [[nodiscard]] QFont catalogHeroSubtitle() const { return m_text.catalogHeroSubtitle.font; }
     [[nodiscard]] QFont catalogHeroMeta() const { return m_text.catalogHeroMeta.font; }
     [[nodiscard]] QFont catalogDescToggle() const { return m_text.catalogDescToggle.font; }
+    [[nodiscard]] QFont radioStop() const { return m_text.radioStop.font; }
     [[nodiscard]] QFont connectTitle() const { return m_text.connectTitle.font; }
     [[nodiscard]] QFont connectCurrentName() const { return m_text.connectCurrentName.font; }
     [[nodiscard]] QFont connectRowName() const { return m_text.connectRowName.font; }
