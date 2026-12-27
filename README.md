@@ -61,7 +61,7 @@
 - Lyrics that follow the song, read from your files or looked up online
 - Even volume, so you don't reach for the slider between loud and quiet songs
 - Picks up where you stopped, even after a restart
-- Downloads, casting and control of your other devices, depending on [how you listen](#three-ways-to-listen)
+- Downloads, casting and control of your other devices, depending on [how you listen](#two-ways-to-listen)
 
 **At home on Windows**
 
@@ -71,14 +71,13 @@
 - English, Spanish, Hindi, Brazilian Portuguese and Arabic, with a right-to-left layout
 - Discord presence, if you want it
 
-## Three ways to listen
+## Two ways to listen
 
 You choose one in **Settings**, and can switch at any time.
 
 | | What plays | What you need |
 | --- | --- | --- |
 | **Offline** | The music in your folder on this PC | Nothing else |
-| **API key** | Your own files, plus search, streaming, lyrics and downloads from a server you run | A server that follows the [provider API](docs/PROVIDER_API.md) |
 | **Account** | Your own files, plus a library, playlists and likes that stay in sync, streaming, downloads, casting, and control of your other devices | An account, and a build [set up for its service](docs/BUILDING.md#private-configuration) |
 
 This repository holds the Windows app only. It doesn't include a server, music or an account.
@@ -118,7 +117,6 @@ This builds the app and starts it. [Building from source](docs/BUILDING.md) has 
 ## Documentation
 
 - [Building from source](docs/BUILDING.md): setup, tests, translations, packaging and where the code is
-- [Provider API](docs/PROVIDER_API.md): what a server has to offer for the app to stream from it
 
 ## License
 

@@ -31,11 +31,6 @@
       --accent-tertiary: #ec4899; /* Vibrant Pink */
       --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 50%, #ec4899 100%);
       
-      --tag-get: #10b981;
-      --tag-post: #3b82f6;
-      --tag-put: #f59e0b;
-      --tag-delete: #ef4444;
-      
       --code-bg: #090a0f;
       --code-text: #ec4899;
       --font-sans: 'Outfit', sans-serif;
@@ -767,111 +762,7 @@
       color: var(--accent-secondary);
     }
 
-    /* API Explorer Widget */
-    .api-explorer {
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      background: var(--code-bg);
-      overflow: hidden;
-      margin-top: 24px;
-    }
-
-    .api-endpoints-bar {
-      display: flex;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--card-border);
-      background: rgba(255, 255, 255, 0.01);
-    }
-
-    .api-endpoint-btn {
-      padding: 14px 20px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-      border-bottom: 2px solid transparent;
-    }
-
-    .api-endpoint-btn:hover {
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text-primary);
-    }
-
-    .api-endpoint-btn.active {
-      color: var(--text-primary);
-      border-bottom-color: var(--accent-primary);
-      background: rgba(139, 92, 246, 0.05);
-    }
-
-    .method-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: #fff;
-    }
-
-    .method-tag.get { background: var(--tag-get); }
-    .method-tag.post { background: var(--tag-post); }
-
-    .api-details-pane {
-      padding: 24px;
-    }
-
-    .api-path-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      margin-bottom: 20px;
-    }
-
-    .api-path-bar .method-tag {
-      font-size: 0.8rem;
-      padding: 4px 8px;
-    }
-
-    .api-auth-badge {
-      margin-left: auto;
-      font-size: 0.78rem;
-      font-weight: 500;
-      padding: 4px 8px;
-      border-radius: 4px;
-      border: 1px solid var(--card-border);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-    }
-
-    .api-auth-badge.bearer {
-      border-color: rgba(139, 92, 246, 0.3);
-      color: var(--accent-primary);
-      background: rgba(139, 92, 246, 0.05);
-    }
-
-    .api-layout-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-
     @media (max-width: 900px) {
-      .api-layout-cols {
-        grid-template-columns: 1fr;
-      }
       .db-schema-explorer {
         grid-template-columns: 1fr;
       }
@@ -881,50 +772,13 @@
       }
     }
 
-    .api-section-title {
+    .section-label {
       font-size: 0.82rem;
       color: var(--text-muted);
       text-transform: uppercase;
       font-weight: 700;
       letter-spacing: 1.5px;
       margin-bottom: 12px;
-    }
-
-    /* Tabs inside API explorer */
-    .code-tabs {
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      background: var(--code-bg);
-      overflow: hidden;
-    }
-
-    .code-tabs-header {
-      display: flex;
-      background: rgba(255, 255, 255, 0.02);
-      border-bottom: 1px solid var(--card-border);
-    }
-
-    .code-tab-btn {
-      padding: 10px 16px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .code-tab-btn:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .code-tab-btn.active {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.05);
-      border-bottom: 2px solid var(--accent-secondary);
     }
 
     /* Code Block styling with Copy Button */
@@ -1142,7 +996,6 @@
       <div class="nav-category" id="nav-category-specs">
         <div class="nav-category-title">Technical Specifications</div>
         <a class="nav-link" data-target="database"><i class="fa-solid fa-database"></i> SQLite Database</a>
-        <a class="nav-link" data-target="api-contract"><i class="fa-solid fa-code"></i> Provider API Contract</a>
       </div>
 
       <div class="nav-category" id="nav-category-meta">
@@ -1200,7 +1053,6 @@
         <ul class="custom-list">
           <li><strong>Local-First:</strong> Play standard local formats (MP3, FLAC, M4A, WAV, Opus) with a blazing-fast startup time.</li>
           <li><strong>Gapless Engine:</strong> Multi-source native queue manager fetches the next song block in advance for zero gap clicks.</li>
-          <li><strong>Optional Provider System:</strong> Add your own remote catalog (Radio, Lyrics, Streaming, Resolving Links) by meeting a simple HTTP API.</li>
           <li><strong>Windows Shell Sync:</strong> Integrates natively with SMTC (System Media Transport Controls), media keys, and system flyouts.</li>
           <li><strong>Extras Support:</strong> Optional casting to network devices, Discord presence, and closing to the notification area.</li>
         </ul>
@@ -1297,7 +1149,7 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
         <span class="card-title-badge">Guide</span>
         <h3><i class="fa-solid fa-network-wired"></i> Architecture & Component Layout</h3>
         <p>
-          Last Music Player separates components into distinct native layers. The QML screens are drawn by Qt Quick from C++ view models in src/ui; the portable logic (library, playback queue, modes, account and provider clients) lives in src/core, and everything that talks to Windows sits behind small interfaces in src/platform.</p>
+          Last Music Player separates components into distinct native layers. The QML screens are drawn by Qt Quick from C++ view models in src/ui; the portable logic (library, playback queue, modes, account client) lives in src/core, and everything that talks to Windows sits behind small interfaces in src/platform.</p>
 
         <!-- Interactive Architecture diagram -->
         <div class="arch-diagram" style="padding: 20px; overflow: hidden;">
@@ -1317,13 +1169,13 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
               <!-- Qt Quick UI -> DatabaseEngine -->
               <path d="M 400 85 v 79" fill="none" stroke="rgba(139, 92, 246, 0.4)" stroke-width="2.5" class="flow-line" marker-end="url(#arrow)"/>
               
-              <!-- Qt Quick UI -> ProviderClient -->
+              <!-- Qt Quick UI -> AccountClient -->
               <path d="M 400 85 v 35 H 670 v 44" fill="none" stroke="rgba(139, 92, 246, 0.4)" stroke-width="2.5" class="flow-line" marker-end="url(#arrow)"/>
               
               <!-- AudioPlayer <-> Windows SMTC (Bidirectional) -->
               <path d="M 130 251 v 73" fill="none" stroke="rgba(139, 92, 246, 0.4)" stroke-width="2.5" class="flow-line" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
               
-              <!-- ProviderClient <-> User Provider Server (Bidirectional) -->
+              <!-- AccountClient <-> Account service (Bidirectional) -->
               <path d="M 670 251 v 73" fill="none" stroke="rgba(139, 92, 246, 0.4)" stroke-width="2.5" class="flow-line" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
 
               <!-- Nodes Group -->
@@ -1351,11 +1203,11 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
                 </div>
               </foreignObject>
 
-              <!-- Middle Level: ProviderClient -->
+              <!-- Middle Level: AccountClient -->
               <foreignObject x="580" y="170" width="180" height="75">
-                <div class="flow-node" data-ref="provider-layer" style="margin: 0;">
-                  <h4>ProviderClient</h4>
-                  <p>HTTP Music API Client</p>
+                <div class="flow-node" data-ref="account-layer" style="margin: 0;">
+                  <h4>AccountClient</h4>
+                  <p>Account library & streams</p>
                 </div>
               </foreignObject>
 
@@ -1367,10 +1219,10 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
                 </div>
               </foreignObject>
 
-              <!-- Bottom Level: User Provider Server -->
+              <!-- Bottom Level: Account service -->
               <foreignObject x="580" y="330" width="180" height="75">
                 <div class="flow-node" data-ref="external-service" style="margin: 0;">
-                  <h4>User Provider Server</h4>
+                  <h4>Account service</h4>
                   <p>Remote Streams & Lyrics</p>
                 </div>
               </foreignObject>
@@ -1389,7 +1241,7 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
           <tbody>
             <tr>
               <td><code class="font-mono-tag">src/core/</code></td>
-              <td>Portable logic: library and database, playback queue, modes and capabilities, account and provider clients, downloads, casting, presence. No user interface and no Windows calls.</td>
+              <td>Portable logic: library and database, playback queue, modes and capabilities, account client, downloads, casting, presence. No user interface and no Windows calls.</td>
             </tr>
             <tr>
               <td><code class="font-mono-tag">src/platform/</code></td>
@@ -1432,7 +1284,7 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
         <span class="card-title-badge">Specifications</span>
         <h3><i class="fa-solid fa-database"></i> SQLite Database Schema</h3>
         <p>
-          Last Music Player manages the library metadata and user interactions locally using SQLite. The database stores local tracks scanned from disk, remote tracks resolving from the Provider API, local playlists, and configuration logs.
+          Last Music Player manages the library metadata and user interactions locally using SQLite. The database stores local tracks scanned from disk, songs found online, local playlists, and configuration logs.
         </p>
 
         <!-- Interactive DB Schema Browser -->
@@ -1463,7 +1315,7 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
             </div>
 
             <div>
-              <span class="api-section-title">Common Query Pattern</span>
+              <span class="section-label">Common Query Pattern</span>
               <div class="code-block-wrapper">
                 <button class="copy-btn" title="Copy SQL"><i class="fa-regular fa-copy"></i></button>
                 <pre><code id="db-sample-query" class="language-sql">-- SQL query will display here</code></pre>
@@ -1505,90 +1357,13 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
       </div>
     </section>
 
-    <!-- Section 6: Provider API Contract -->
-    <section id="api-contract">
-      <div class="card">
-        <span class="card-title-badge">Specifications</span>
-        <h3><i class="fa-solid fa-code"></i> Music API Provider Contract</h3>
-        <p>
-          If you configure a custom <strong>Music API Provider</strong> under settings, the player offloads catalog searching, album indexing, streaming, related radio, and synchronized lyrics requests to your provider base URL via HTTP.
-        </p>
-
-        <!-- Interactive API Playground -->
-        <div class="api-explorer">
-          <div class="api-endpoints-bar" id="api-tabs-bar">
-            <!-- Buttons dynamically populated -->
-          </div>
-          
-          <div class="api-details-pane">
-            <div class="api-path-bar">
-              <span class="method-tag" id="api-active-method">GET</span>
-              <span id="api-active-path">/v1/endpoint</span>
-              <span class="api-auth-badge" id="api-active-auth">Auth: Bearer Token</span>
-            </div>
-
-            <p id="api-active-desc" style="font-size: 0.95rem; margin-bottom: 20px;">Endpoint description details.</p>
-
-            <div class="api-layout-cols">
-              <div>
-                <span class="api-section-title" id="api-params-title">URL Query Parameters</span>
-                <table class="info-table" style="font-size: 0.85rem;" id="api-params-table">
-                  <thead>
-                    <tr>
-                      <th>Parameter</th>
-                      <th>Type</th>
-                      <th>Status</th>
-                      <th>Description</th>
-                    </tr>
-                  </thead>
-                  <tbody id="api-params-body">
-                    <!-- Parameters dynamically filled -->
-                  </tbody>
-                </table>
-              </div>
-
-              <div>
-                <span class="api-section-title">Request & Response Models</span>
-                <div class="code-tabs">
-                  <div class="code-tabs-header">
-                    <button class="code-tab-btn active" data-tab="curl">cURL</button>
-                    <button class="code-tab-btn" data-tab="js">JavaScript</button>
-                    <button class="code-tab-btn" data-tab="response">Response JSON</button>
-                  </div>
-                  <div class="code-block-wrapper">
-                    <button class="copy-btn" title="Copy snippet"><i class="fa-regular fa-copy"></i></button>
-                    <pre><code id="api-code-snippet" class="language-javascript">-- Code snippet loader</code></pre>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <h4 style="margin: 32px 0 12px 0; font-weight: 600;">Authentication Standard</h4>
-        <p>The client app communicates the API key configure in settings in two ways:</p>
-        <ul class="custom-list">
-          <li><strong>JSON Endpoints:</strong> Rest query API calls from the client pass the key as an HTTP Authorization Bearer token header:
-            <div class="code-block-wrapper" style="margin-top: 10px;">
-              <pre><code>Authorization: Bearer &lt;api_key&gt;</code></pre>
-            </div>
-          </li>
-          <li style="margin-top: 12px;"><strong>Media Streams & Artworks:</strong> Since Windows Media and image rendering pipelines perform native queries direct from the OS stack where custom headers cannot be attached, keys are passed via query strings:
-            <div class="code-block-wrapper" style="margin-top: 10px;">
-              <pre><code>?access_token=&lt;api_key&gt;</code></pre>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- Section 7: Troubleshooting -->
+    <!-- Section 6: Troubleshooting -->
     <section id="troubleshooting">
       <div class="card">
         <span class="card-title-badge">Meta</span>
         <h3><i class="fa-solid fa-bug-slash"></i> Troubleshooting & FAQ</h3>
         <p>
-          Common issues encountered during development, installation, or configuration of Last Music Player client and provider stacks.
+          Common issues encountered during development, installation, or configuration of Last Music Player.
         </p>
 
         <div class="faq-container">
@@ -1624,31 +1399,11 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
 
           <div class="faq-item">
             <div class="faq-header">
-              <span>How are API requests handled if the provider times out?</span>
-              <i class="fa-solid fa-chevron-down"></i>
-            </div>
-            <div class="faq-content">
-              JSON endpoints like search or lyrics checks are hard-capped with a <strong>15-second timeout</strong> inside the client app. If the server does not respond within this window, the client aborts the request. Audio transcoding or file resolving operations should be handled under the streaming path (<code class="font-mono-tag">/v1/stream</code>) which does not enforce this timeout constraint.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <div class="faq-header">
               <span>How does the local library scanner index track metadata?</span>
               <i class="fa-solid fa-chevron-down"></i>
             </div>
             <div class="faq-content">
               The local library scanner (found under <code class="font-mono-tag">MainWindow.LibraryScan.cpp</code>) runs background tasks that recursively crawl configured directories. It parses audio file headers for embedded tags (ID3, Vorbis, MP4 metadata) and saves them to the local SQLite catalog. Track cover artwork is extracted, written to the local app data folder, and referenced as the track's <code class="font-mono-tag">ArtworkUrl</code>.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <div class="faq-header">
-              <span>How is the local disk cache managed for remote music streams?</span>
-              <i class="fa-solid fa-chevron-down"></i>
-            </div>
-            <div class="faq-content">
-              The client app integrates a local cache manager (<code class="font-mono-tag">StreamCache.cpp</code>) which writes remote audio stream segments to temporary disk storage during active playback. If a track's <code class="font-mono-tag">sourceUrl</code> is requested again, the client redirects the media pipeline to fetch bytes directly from local cache, saving bandwidth and preventing network latency gaps.
             </div>
           </div>
 
@@ -1675,7 +1430,7 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
       </div>
     </section>
 
-    <!-- Section 8: Licensing and Terms -->
+    <!-- Section 7: Licensing and Terms -->
     <section id="license">
       <div class="card">
         <span class="card-title-badge">Meta</span>
@@ -1693,13 +1448,13 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
     // Database schema definitions
     const dbSchema = {
       Tracks: {
-        desc: "Stores track metadata for both scanned local media files and indexed remote Provider tracks.",
+        desc: "Stores track metadata for both scanned local media files and songs found online.",
         fields: [
           { name: "Id", type: "INTEGER", key: "PRIMARY KEY AUTOINCREMENT", desc: "Unique local DB identifier." },
           { name: "SourceKey", type: "TEXT", key: "UNIQUE INDEX", desc: "Compound index identifier (e.g. 'local|c:/music/file.mp3' or 'remote|provider|http://url')." },
           { name: "SourceKind", type: "TEXT", key: "DEFAULT 'local'", desc: "Specifies media origin: 'local' or 'remote'." },
-          { name: "Provider", type: "TEXT", key: "NULLABLE", desc: "Identifier of the provider API instance." },
-          { name: "SourceUrl", type: "TEXT", key: "NULLABLE", desc: "Unique stable URL identifier from remote provider API." },
+          { name: "Provider", type: "TEXT", key: "NULLABLE", desc: "Where a song found online came from." },
+          { name: "SourceUrl", type: "TEXT", key: "NULLABLE", desc: "Stable address of a song found online." },
           { name: "FilePath", type: "TEXT", key: "NULLABLE", desc: "Absolute disk path to the media file for local tracks." },
           { name: "Title", type: "TEXT", key: "NULLABLE", desc: "Song title." },
           { name: "Artist", type: "TEXT", key: "NULLABLE", desc: "Artist or band name." },
@@ -1772,131 +1527,6 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
       }
     };
 
-    // API contract definitions
-    const apiEndpoints = [
-      {
-        id: "health",
-        method: "GET",
-        path: "/v1/providers",
-        auth: "Bearer Token",
-        desc: "Test connectivity to custom API provider. Any 2xx status code response validates the settings.",
-        params: [],
-        curl: `curl -X GET "http://127.0.0.1:4527/v1/providers" \\\n  -H "Authorization: Bearer YOUR_API_KEY"`,
-        js: `fetch('http://127.0.0.1:4527/v1/providers', {\n  headers: {\n    'Authorization': 'Bearer YOUR_API_KEY'\n  }\n})\n.then(res => res.json())\n.then(data => console.log(data));`,
-        response: `[\n  {\n    "id": "my_provider",\n    "name": "My Custom Music API",\n    "version": "1.0.0"\n  }\n]`
-      },
-      {
-        id: "search",
-        method: "GET",
-        path: "/v1/search",
-        auth: "Bearer Token",
-        desc: "Perform full-text search across the provider catalog.",
-        params: [
-          { name: "q", type: "String", status: "Required", desc: "URL-encoded search query text." }
-        ],
-        curl: `curl -X GET "http://127.0.0.1:4527/v1/search?q=Example" \\\n  -H "Authorization: Bearer YOUR_API_KEY"`,
-        js: `fetch('http://127.0.0.1:4527/v1/search?q=' + encodeURIComponent('Example'), {\n  headers: {\n    'Authorization': 'Bearer YOUR_API_KEY'\n  }\n})\n.then(res => res.json());`,
-        response: `{\n  "results": [\n    {\n      "title": "Example Song",\n      "artist": "Example Artist",\n      "album": "Example Album",\n      "sourceUrl": "https://catalog.example.com/tracks/abc123",\n      "streamUrl": "http://127.0.0.1:4527/v1/stream/abc123",\n      "durationMs": 213000,\n      "artworkUrl": "http://127.0.0.1:4527/v1/artwork?id=abc123",\n      "provider": "example"\n    }\n  ]\n}`
-      },
-      {
-        id: "related",
-        method: "GET",
-        path: "/v1/related",
-        auth: "Bearer Token",
-        desc: "Fetches autoplay recommendations based on seed track URL.",
-        params: [
-          { name: "sourceUrl", type: "String", status: "Required", desc: "URL-encoded source URL of the seed track." }
-        ],
-        curl: `curl -X GET "http://127.0.0.1:4527/v1/related?sourceUrl=https%3A%2F%2Fcatalog.example.com%2Ftracks%2Fabc123" \\\n  -H "Authorization: Bearer YOUR_API_KEY"`,
-        js: `fetch('http://127.0.0.1:4527/v1/related?sourceUrl=' + encodeURIComponent('https://catalog.example.com/tracks/abc123'), {\n  headers: {\n    'Authorization': 'Bearer YOUR_API_KEY'\n  }\n})\n.then(res => res.json());`,
-        response: `{\n  "results": [\n    {\n      "title": "Related Song",\n      "artist": "Related Artist",\n      "album": "Related Album",\n      "sourceUrl": "https://catalog.example.com/tracks/xyz789",\n      "streamUrl": "http://127.0.0.1:4527/v1/stream/xyz789",\n      "durationMs": 180000,\n      "artworkUrl": "http://127.0.0.1:4527/v1/artwork?id=xyz789",\n      "provider": "example"\n    }\n  ]\n}`
-      },
-      {
-        id: "resolve",
-        method: "POST",
-        path: "/v1/resolve",
-        auth: "Bearer Token",
-        desc: "Resolves a pasted URL link into a playable track schema.",
-        params: [
-          { name: "url", type: "String", status: "Body JSON", desc: "Pasted link web URL to resolve." }
-        ],
-        curl: `curl -X POST "http://127.0.0.1:4527/v1/resolve" \\\n  -H "Authorization: Bearer YOUR_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"url": "https://catalog.example.test/tracks/example"}'`,
-        js: `fetch('http://127.0.0.1:4527/v1/resolve', {\n  method: 'POST',\n  headers: {\n    'Authorization': 'Bearer YOUR_API_KEY',\n    'Content-Type': 'application/json'\n  },\n  body: JSON.stringify({ url: 'https://catalog.example.test/tracks/example' })\n})\n.then(res => res.json());`,
-        response: `{\n  "results": [\n    {\n      "title": "Resolved Song",\n      "artist": "Resolved Artist",\n      "album": "Cloud Sound",\n      "sourceUrl": "https://catalog.example.test/tracks/example",\n      "streamUrl": "http://127.0.0.1:4527/v1/stream/sound123",\n      "durationMs": 240000,\n      "artworkUrl": "http://127.0.0.1:4527/v1/artwork?id=sound123",\n      "provider": "example"\n    }\n  ]\n}`
-      },
-      {
-        id: "import",
-        method: "POST",
-        path: "/v1/import-album",
-        auth: "Bearer Token",
-        desc: "Expands album or playlist URL link into array of track schemas.",
-        params: [
-          { name: "url", type: "String", status: "Body JSON", desc: "Album/Playlist link URL." }
-        ],
-        curl: `curl -X POST "http://127.0.0.1:4527/v1/import-album" \\\n  -H "Authorization: Bearer YOUR_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"url": "https://catalog.example.com/albums/my-album"}'`,
-        js: `fetch('http://127.0.0.1:4527/v1/import-album', {\n  method: 'POST',\n  headers: {\n    'Authorization': 'Bearer YOUR_API_KEY',\n    'Content-Type': 'application/json'\n  },\n  body: JSON.stringify({ url: 'https://catalog.example.com/albums/my-album' })\n})\n.then(res => res.json());`,
-        response: `{\n  "results": [\n    {\n      "title": "Track One",\n      "artist": "Artist A",\n      "album": "My Album",\n      "sourceUrl": "https://catalog.example.com/tracks/1",\n      "streamUrl": "http://127.0.0.1:4527/v1/stream/1",\n      "durationMs": 195000\n    },\n    {\n      "title": "Track Two",\n      "artist": "Artist A",\n      "album": "My Album",\n      "sourceUrl": "https://catalog.example.com/tracks/2",\n      "streamUrl": "http://127.0.0.1:4527/v1/stream/2",\n      "durationMs": 220000\n    }\n  ]\n}`
-      },
-      {
-        id: "lyrics",
-        method: "GET",
-        path: "/v1/lyrics",
-        auth: "Bearer Token",
-        desc: "Fetches plain text or synchronized lyrics timing details for a track.",
-        params: [
-          { name: "artist", type: "String", status: "Required", desc: "Artist name." },
-          { name: "title", type: "String", status: "Required", desc: "Track title." },
-          { name: "album", type: "String", status: "Optional", desc: "Album title." },
-          { name: "durationMs", type: "Number", status: "Optional", desc: "Track length." },
-          { name: "sourceUrl", type: "String", status: "Optional", desc: "Provider source URL." }
-        ],
-        curl: `curl -X GET "http://127.0.0.1:4527/v1/lyrics?artist=Artist&title=Song" \\\n  -H "Authorization: Bearer YOUR_API_KEY"`,
-        js: `fetch('http://127.0.0.1:4527/v1/lyrics?artist=Artist&title=Song', {\n  headers: {\n    'Authorization': 'Bearer YOUR_API_KEY'\n  }\n})\n.then(res => res.json());`,
-        response: `{\n  "found": true,\n  "instrumental": false,\n  "source": "lyrics-db",\n  "trackName": "Song",\n  "artistName": "Artist",\n  "plain": "Line one\\nLine two",\n  "synced": [\n    { "timeMs": 0, "text": "Line one" },\n    { "timeMs": 4000, "text": "Line two" }\n  ]\n}`
-      },
-      {
-        id: "stream",
-        method: "GET",
-        path: "/v1/stream/<streamId>",
-        auth: "Query Parameter",
-        desc: "Streams audio file binary payload. Supports Range headers.",
-        params: [
-          { name: "url", type: "String", status: "Required", desc: "Target stable source URL." },
-          { name: "access_token", type: "String", status: "Required", desc: "Settings API key passed in query parameter." }
-        ],
-        curl: `curl -X GET "http://127.0.0.1:4527/v1/stream/abc123?url=https%3D...&access_token=YOUR_API_KEY" \\\n  -H "Range: bytes=0-1024"`,
-        js: `// Usually called directly by Windows Media Foundation Engine via Url source string\nconst streamUrl = 'http://127.0.0.1:4527/v1/stream/abc123?url=' + encodeURIComponent(sourceUrl) + '&access_token=' + apiKey;`,
-        response: `[Binary Audio Payload (MP3/FLAC/AAC/Opus Bytes)]`
-      },
-      {
-        id: "artwork",
-        method: "GET",
-        path: "/v1/artwork",
-        auth: "Query Parameter",
-        desc: "Serves track cover artwork image files.",
-        params: [
-          { name: "access_token", type: "String", status: "Required", desc: "Settings API key." }
-        ],
-        curl: `curl -X GET "http://127.0.0.1:4527/v1/artwork?id=abc&access_token=YOUR_API_KEY"`,
-        js: `// Rendered by a QML Image`,
-        response: `[Image binary bytes (JPEG/PNG/WebP)]`
-      },
-      {
-        id: "discord",
-        method: "POST",
-        path: "/v1/discord/artwork-url",
-        auth: "Bearer Token",
-        desc: "Optional Discord metadata cover resolver. Used to fetch URLs whitelisted by Discord CDN for Rich Presence badges.",
-        params: [
-          { name: "title", type: "String", status: "Body JSON", desc: "Playing Track title." },
-          { name: "artist", type: "String", status: "Body JSON", desc: "Playing Track artist." }
-        ],
-        curl: `curl -X POST "http://127.0.0.1:4527/v1/discord/artwork-url" \\\n  -H "Authorization: Bearer YOUR_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"title": "Song Title", "artist": "Artist Name"}'`,
-        js: `fetch('http://127.0.0.1:4527/v1/discord/artwork-url', {\n  method: 'POST',\n  headers: {\n    'Authorization': 'Bearer YOUR_API_KEY',\n    'Content-Type': 'application/json'\n  },\n  body: JSON.stringify({ title: 'Song Title', artist: 'Artist Name' })\n})\n.then(res => res.json());`,
-        response: `{\n  "url": "https://img.provider-cdn.com/artwork-cover.jpg"\n}`
-      }
-    ];
-
     // Initialize Database Schema UI
     const dbSidebar = document.getElementById("db-sidebar-list");
     const dbTableTitle = document.getElementById("db-table-title");
@@ -1954,105 +1584,6 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
 
     // Default table display
     selectDbTable("Tracks");
-
-
-    // Initialize API Explorer UI
-    const apiTabsBar = document.getElementById("api-tabs-bar");
-    const apiActiveMethod = document.getElementById("api-active-method");
-    const apiActivePath = document.getElementById("api-active-path");
-    const apiActiveAuth = document.getElementById("api-active-auth");
-    const apiActiveDesc = document.getElementById("api-active-desc");
-    const apiParamsBody = document.getElementById("api-params-body");
-    const apiParamsTitle = document.getElementById("api-params-title");
-    const apiCodeSnippet = document.getElementById("api-code-snippet");
-
-    let activeEndpointIndex = 0;
-    let activeSnippetType = "curl";
-
-    function selectApiEndpoint(index) {
-      activeEndpointIndex = index;
-      const endpoint = apiEndpoints[index];
-
-      // Update tabs active states
-      document.querySelectorAll(".api-endpoint-btn").forEach((btn, idx) => {
-        if (idx === index) {
-          btn.classList.add("active");
-        } else {
-          btn.classList.remove("active");
-        }
-      });
-
-      // Render top details
-      apiActiveMethod.textContent = endpoint.method;
-      apiActiveMethod.className = `method-tag ${endpoint.method.toLowerCase()}`;
-      apiActivePath.textContent = endpoint.path;
-      apiActiveAuth.textContent = `Auth: ${endpoint.auth}`;
-      apiActiveAuth.className = `api-auth-badge ${endpoint.auth.toLowerCase().includes("bearer") ? 'bearer' : ''}`;
-      apiActiveDesc.textContent = endpoint.desc;
-
-      // Parameters list rendering
-      apiParamsBody.innerHTML = "";
-      if (endpoint.params.length === 0) {
-        apiParamsTitle.textContent = "URL Query Parameters (None)";
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td colspan="4" style="text-align: center; color: var(--text-muted);">No arguments required.</td>`;
-        apiParamsBody.appendChild(tr);
-      } else {
-        apiParamsTitle.textContent = "URL Query Parameters";
-        endpoint.params.forEach(param => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><span class="font-mono-tag">${param.name}</span></td>
-            <td><span class="font-mono-type">${param.type}</span></td>
-            <td><span style="font-size:0.75rem; color: ${param.status.includes("Required") ? 'var(--tag-delete)' : 'var(--text-muted)'}; font-weight:600;">${param.status}</span></td>
-            <td>${param.desc}</td>
-          `;
-          apiParamsBody.appendChild(tr);
-        });
-      }
-
-      // Update snippet code
-      renderCodeSnippet();
-    }
-
-    function renderCodeSnippet() {
-      const endpoint = apiEndpoints[activeEndpointIndex];
-      let snippetContent = "";
-      if (activeSnippetType === "curl") {
-        snippetContent = endpoint.curl;
-      } else if (activeSnippetType === "js") {
-        snippetContent = endpoint.js;
-      } else {
-        snippetContent = endpoint.response;
-      }
-      apiCodeSnippet.textContent = snippetContent;
-    }
-
-    // Populate API Tabs Navigation list
-    apiEndpoints.forEach((ep, idx) => {
-      const button = document.createElement("button");
-      button.className = "api-endpoint-btn";
-      if (idx === 0) button.classList.add("active");
-      button.innerHTML = `
-        <span class="method-tag ${ep.method.toLowerCase()}">${ep.method}</span>
-        <span>${ep.path}</span>
-      `;
-      button.addEventListener("click", () => selectApiEndpoint(idx));
-      apiTabsBar.appendChild(button);
-    });
-
-    // Populate API snippet type tab selectors
-    document.querySelectorAll(".code-tab-btn").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        document.querySelectorAll(".code-tab-btn").forEach(b => b.classList.remove("active"));
-        e.target.classList.add("active");
-        activeSnippetType = e.target.getAttribute("data-tab");
-        renderCodeSnippet();
-      });
-    });
-
-    // Set Default endpoint display
-    selectApiEndpoint(0);
 
 
     // Copy to Clipboard feature setup
@@ -2201,9 +1732,6 @@ set(LMP_DISCORD_CLIENT_ID "your-discord-app-id-here")</code></pre>
           const dbSection = document.getElementById("database");
           window.scrollTo({ top: dbSection.offsetTop - 50, behavior: "smooth" });
           selectDbTable("Tracks");
-        } else if (reference === "provider-layer" || reference === "external-service") {
-          const apiSection = document.getElementById("api-contract");
-          window.scrollTo({ top: apiSection.offsetTop - 50, behavior: "smooth" });
         } else if (reference === "audio-layer") {
           const faqItem = document.querySelector(".faq-item:first-child");
           const troubleshootingSection = document.getElementById("troubleshooting");

@@ -45,7 +45,7 @@ to
 cmake/private-config.local.cmake
 ```
 
-(ignored by git), fill in what you need and rebuild with `.\tools\build.ps1 -Reconfigure`. A value left empty keeps the feature that needs it switched off; a build without the file is a complete player for the files on your PC and for your own server. The values are compiled into the program and are not secrets: never put passwords, tokens or keys in this file.
+(ignored by git), fill in what you need and rebuild with `.\tools\build.ps1 -Reconfigure`. A value left empty keeps the feature that needs it switched off; a build without the file is a complete player for the files on your PC. The values are compiled into the program and are not secrets: never put passwords, tokens or keys in this file.
 
 The account service addresses must be origins only (`https://host`, no path). Sign-in uses the system browser with PKCE and a one-time local callback; the session is kept in Windows Credential Manager.
 
@@ -81,7 +81,7 @@ builds Debug, checks every QML file with `qmllint`, and runs all tests through C
 ## Source layout
 
 ```text
-src/core/        Portable logic: library, database, playback queue, modes, account, provider,
+src/core/        Portable logic: library, database, playback queue, modes, account,
                  downloads, casting, presence. No user interface and no Windows calls.
 src/platform/    Small interfaces to the operating system, with the Windows implementations in
                  src/platform/windows/ (audio, media controls, tray, credentials, DNS-SD).
