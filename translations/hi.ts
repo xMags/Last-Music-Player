@@ -1911,10 +1911,117 @@
     </message>
 </context>
 <context>
-    <name>EpisodeCard</name>
+    <name>EpisodeButton</name>
+    <message>
+        <source>Pause %1</source>
+        <translation>%1 रोकें</translation>
+    </message>
     <message>
         <source>Play %1</source>
         <translation>%1 चलाएं</translation>
+    </message>
+</context>
+<context>
+    <name>EpisodeProgress</name>
+    <message>
+        <source>%1% played</source>
+        <translation>%1% चल चुका</translation>
+    </message>
+</context>
+<context>
+    <name>EpisodeText</name>
+    <message>
+        <source>News</source>
+        <translation>समाचार</translation>
+    </message>
+    <message>
+        <source>Comedy</source>
+        <translation>कॉमेडी</translation>
+    </message>
+    <message>
+        <source>True crime</source>
+        <translation>सच्चे अपराध</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>हिस्ट्री</translation>
+    </message>
+    <message>
+        <source>Science</source>
+        <translation>विज्ञान</translation>
+    </message>
+    <message>
+        <source>Technology</source>
+        <translation>टेक्नोलॉजी</translation>
+    </message>
+    <message>
+        <source>Business</source>
+        <translation>बिज़नेस</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>खेल</translation>
+    </message>
+    <message>
+        <source>Stories</source>
+        <translation>कहानियां</translation>
+    </message>
+    <message>
+        <source>Society</source>
+        <translation>समाज</translation>
+    </message>
+    <message>
+        <source>Health</source>
+        <translation>सेहत</translation>
+    </message>
+    <message>
+        <source>Education</source>
+        <translation>शिक्षा</translation>
+    </message>
+    <message>
+        <source>Arts</source>
+        <translation>कला</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>म्यूज़िक</translation>
+    </message>
+    <message>
+        <source>Film and TV</source>
+        <translation>फ़िल्म और टीवी</translation>
+    </message>
+    <message>
+        <source>Kids and family</source>
+        <translation>बच्चे और परिवार</translation>
+    </message>
+    <message>
+        <source>Religion</source>
+        <translation>धर्म</translation>
+    </message>
+    <message>
+        <source>Leisure</source>
+        <translation>शौक</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 मि॰</translation>
+    </message>
+    <message>
+        <source>%1 hr %2 min</source>
+        <translation>%1 घं॰ %2 मि॰</translation>
+    </message>
+    <message>
+        <source>%1 hr</source>
+        <translation>%1 घं॰</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <extracomment>How much of an episode is still to be heard, such as &quot;23 min left&quot;.</extracomment>
+        <translation>%1 बाकी</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>चल चुका</translation>
     </message>
 </context>
 <context>
@@ -1959,6 +2066,17 @@
     </message>
 </context>
 <context>
+    <name>FollowedPodcastsPage</name>
+    <message>
+        <source>Your shows</source>
+        <translation>आपके शो</translation>
+    </message>
+    <message>
+        <source>You don&apos;t follow any shows yet.</source>
+        <translation>आप अभी कोई शो फ़ॉलो नहीं करते।</translation>
+    </message>
+</context>
+<context>
     <name>FullscreenBody</name>
     <message>
         <source>Seek</source>
@@ -1967,6 +2085,13 @@
     <message>
         <source>Shuffle</source>
         <translation>शफ़ल करें</translation>
+    </message>
+    <message numerus="yes">
+        <source>Back %n second(s)</source>
+        <translation>
+            <numerusform>%n सेकंड पीछे</numerusform>
+            <numerusform>%n सेकंड पीछे</numerusform>
+        </translation>
     </message>
     <message>
         <source>Previous</source>
@@ -1980,9 +2105,20 @@
         <source>Play</source>
         <translation>चलाएं</translation>
     </message>
+    <message numerus="yes">
+        <source>Ahead %n second(s)</source>
+        <translation>
+            <numerusform>%n सेकंड आगे</numerusform>
+            <numerusform>%n सेकंड आगे</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Next</source>
         <translation>अगला</translation>
+    </message>
+    <message>
+        <source>Next episode</source>
+        <translation>अगला एपिसोड</translation>
     </message>
     <message>
         <source>Repeat one</source>
@@ -2441,6 +2577,21 @@
     </message>
 </context>
 <context>
+    <name>LeadEpisodeCard</name>
+    <message>
+        <source>Continue</source>
+        <translation>जारी रखें</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>चलाएं</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>पॉज़ करें</translation>
+    </message>
+</context>
+<context>
     <name>LibraryGroups</name>
     <message>
         <source>Following</source>
@@ -2873,6 +3024,17 @@
     </message>
 </context>
 <context>
+    <name>NewEpisodesPage</name>
+    <message>
+        <source>New episodes</source>
+        <translation>नए एपिसोड</translation>
+    </message>
+    <message>
+        <source>No new episodes.</source>
+        <translation>कोई नया एपिसोड नहीं है।</translation>
+    </message>
+</context>
+<context>
     <name>OfflineCollections</name>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -3042,6 +3204,14 @@
         <source>Play</source>
         <translation>चलाएं</translation>
     </message>
+    <message>
+        <source>Continue</source>
+        <translation>जारी रखें</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>पॉज़ करें</translation>
+    </message>
 </context>
 <context>
     <name>PlaybackAddonCard</name>
@@ -3189,6 +3359,13 @@
         <source>Shuffle</source>
         <translation>शफ़ल करें</translation>
     </message>
+    <message numerus="yes">
+        <source>Back %n second(s)</source>
+        <translation>
+            <numerusform>%n सेकंड पीछे</numerusform>
+            <numerusform>%n सेकंड पीछे</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Previous</source>
         <translation>पिछला</translation>
@@ -3201,9 +3378,20 @@
         <source>Play</source>
         <translation>चलाएं</translation>
     </message>
+    <message numerus="yes">
+        <source>Ahead %n second(s)</source>
+        <translation>
+            <numerusform>%n सेकंड आगे</numerusform>
+            <numerusform>%n सेकंड आगे</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Next</source>
         <translation>अगला</translation>
+    </message>
+    <message>
+        <source>Next episode</source>
+        <translation>अगला एपिसोड</translation>
     </message>
     <message>
         <source>Repeat one</source>
@@ -3238,18 +3426,105 @@
     </message>
 </context>
 <context>
-    <name>PodcastsPage</name>
+    <name>PodcastFollowButton</name>
+    <message>
+        <source>Following</source>
+        <translation>फ़ॉलो कर रहे हैं</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>फ़ॉलो करें</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastPage</name>
+    <message>
+        <source>Shuffle</source>
+        <translation>शफ़ल करें</translation>
+    </message>
+    <message>
+        <source>Play next</source>
+        <translation>इसके बाद चलाएं</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>क्यू में जोड़ें</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>डाउनलोड करें</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>वापस</translation>
+    </message>
+    <message>
+        <source>PODCAST</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
+        <source>Oldest first</source>
+        <translation>सबसे पुराने पहले</translation>
+    </message>
+    <message>
+        <source>Newest first</source>
+        <translation>सबसे नए पहले</translation>
+    </message>
+    <message>
+        <source>Episodes</source>
+        <translation>एपिसोड</translation>
+    </message>
+    <message>
+        <source>No episodes here yet.</source>
+        <translation>यहां अभी कोई एपिसोड नहीं है।</translation>
+    </message>
+    <message>
+        <source>More episodes could not be loaded.</source>
+        <translation>और एपिसोड लोड नहीं हो सके।</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastSection</name>
+    <message>
+        <source>See all ›</source>
+        <translation>सभी देखें ›</translation>
+    </message>
+</context>
+<context>
+    <name>Podcasts</name>
+    <message>
+        <source>Your shows could not be changed.</source>
+        <translation>आपके शो बदले नहीं जा सके।</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastsHead</name>
     <message>
         <source>Podcasts</source>
         <translation>पॉडकास्ट</translation>
     </message>
     <message>
-        <source>Continue listening</source>
-        <translation>सुनना जारी रखें</translation>
+        <source>Search podcasts</source>
+        <translation>पॉडकास्ट खोजें</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastsPage</name>
+    <message>
+        <source>New episodes</source>
+        <translation>नए एपिसोड</translation>
+    </message>
+    <message>
+        <source>Your shows</source>
+        <translation>आपके शो</translation>
     </message>
     <message>
         <source>Popular</source>
         <translation>लोकप्रिय</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>फिर से कोशिश करें</translation>
     </message>
 </context>
 <context>
@@ -4609,6 +4884,17 @@
     </message>
 </context>
 <context>
+    <name>SpeedButton</name>
+    <message>
+        <source>Playback speed, %1</source>
+        <translation>चलाने की स्पीड, %1</translation>
+    </message>
+    <message>
+        <source>Playback speed</source>
+        <translation>चलाने की स्पीड</translation>
+    </message>
+</context>
+<context>
     <name>StationSound</name>
     <message>
         <source>Christmas</source>
@@ -4961,6 +5247,22 @@
     <message>
         <source>Add to Liked Songs</source>
         <translation>लाइक किए गानों में जोड़ें</translation>
+    </message>
+    <message>
+        <source>Mark as not played</source>
+        <translation>नहीं चला हुआ मार्क करें</translation>
+    </message>
+    <message>
+        <source>Mark as played</source>
+        <translation>चला हुआ मार्क करें</translation>
+    </message>
+    <message>
+        <source>Hide description</source>
+        <translation>जानकारी छिपाएं</translation>
+    </message>
+    <message>
+        <source>Show description</source>
+        <translation>जानकारी दिखाएं</translation>
     </message>
     <message>
         <source>Download</source>
@@ -5891,10 +6193,6 @@
         <translation>यह एल्बम लोड नहीं हो सका। फिर से कोशिश करें।</translation>
     </message>
     <message>
-        <source>This podcast could not be loaded. Try again.</source>
-        <translation>यह पॉडकास्ट लोड नहीं हो सका। दोबारा कोशिश करें।</translation>
-    </message>
-    <message>
         <source>This playlist could not be loaded. Try again.</source>
         <translation>यह प्लेलिस्ट लोड नहीं हो सकी। फिर से कोशिश करें।</translation>
     </message>
@@ -5967,10 +6265,6 @@
         <translation>आपके लिए</translation>
     </message>
     <message>
-        <source>PODCAST</source>
-        <translation>पॉडकास्ट</translation>
-    </message>
-    <message>
         <source>SINGLE</source>
         <translation>सिंगल</translation>
     </message>
@@ -5993,13 +6287,6 @@
     <message>
         <source>Could not share this item.</source>
         <translation>यह आइटम शेयर नहीं हो सका।</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n episode(s)</source>
-        <translation>
-            <numerusform>%n एपिसोड</numerusform>
-            <numerusform>%n एपिसोड</numerusform>
-        </translation>
     </message>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -6891,6 +7178,18 @@
         <translation>पॉडकास्ट</translation>
     </message>
     <message>
+        <source>New episodes</source>
+        <translation>नए एपिसोड</translation>
+    </message>
+    <message>
+        <source>Your shows</source>
+        <translation>आपके शो</translation>
+    </message>
+    <message>
+        <source>Podcast</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
         <source>Live radio</source>
         <translation>लाइव रेडियो</translation>
     </message>
@@ -7199,17 +7498,70 @@
     </message>
 </context>
 <context>
-    <name>lmp::ui::PodcastsViewModel</name>
+    <name>lmp::ui::PodcastMenu</name>
     <message>
-        <source>Podcasts are not available right now.</source>
-        <translation>पॉडकास्ट अभी उपलब्ध नहीं हैं।</translation>
+        <source>Play now</source>
+        <translation>अभी चलाएं</translation>
+    </message>
+    <message>
+        <source>Unfollow</source>
+        <translation>अनफ़ॉलो करें</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>फ़ॉलो करें</translation>
+    </message>
+    <message>
+        <source>This podcast could not be loaded.</source>
+        <translation>यह पॉडकास्ट लोड नहीं हो सका।</translation>
+    </message>
+    <message>
+        <source>This podcast has no episodes yet.</source>
+        <translation>इस पॉडकास्ट में अभी कोई एपिसोड नहीं है।</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastSpeedViewModel</name>
+    <message>
+        <source>Normal</source>
+        <translation>सामान्य</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastViewModel</name>
+    <message>
+        <source>This podcast could not be loaded.</source>
+        <translation>यह पॉडकास्ट लोड नहीं हो सका।</translation>
     </message>
     <message numerus="yes">
-        <source>%n min left</source>
+        <source>%n episode(s)</source>
         <translation>
-            <numerusform>%n मिनट बाकी</numerusform>
-            <numerusform>%n मिनट बाकी</numerusform>
+            <numerusform>%n एपिसोड</numerusform>
+            <numerusform>%n एपिसोड</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastsViewModel</name>
+    <message>
+        <source>Popular</source>
+        <translation>लोकप्रिय</translation>
+    </message>
+    <message>
+        <source>The podcasts could not be loaded.</source>
+        <translation>पॉडकास्ट लोड नहीं हो सके।</translation>
+    </message>
+    <message>
+        <source>No podcasts here yet.</source>
+        <translation>यहां अभी कोई पॉडकास्ट नहीं है।</translation>
+    </message>
+    <message>
+        <source>The podcasts could not be searched.</source>
+        <translation>पॉडकास्ट में खोज नहीं हो सकी।</translation>
+    </message>
+    <message>
+        <source>No podcasts found for &quot;%1&quot;.</source>
+        <translation>&quot;%1&quot; के लिए कोई पॉडकास्ट नहीं मिला।</translation>
     </message>
 </context>
 <context>

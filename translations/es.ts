@@ -1911,10 +1911,117 @@
     </message>
 </context>
 <context>
-    <name>EpisodeCard</name>
+    <name>EpisodeButton</name>
+    <message>
+        <source>Pause %1</source>
+        <translation>Pausar %1</translation>
+    </message>
     <message>
         <source>Play %1</source>
         <translation>Reproducir %1</translation>
+    </message>
+</context>
+<context>
+    <name>EpisodeProgress</name>
+    <message>
+        <source>%1% played</source>
+        <translation>%1 % reproducido</translation>
+    </message>
+</context>
+<context>
+    <name>EpisodeText</name>
+    <message>
+        <source>News</source>
+        <translation>Noticias</translation>
+    </message>
+    <message>
+        <source>Comedy</source>
+        <translation>Comedia</translation>
+    </message>
+    <message>
+        <source>True crime</source>
+        <translation>Crímenes reales</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Historial</translation>
+    </message>
+    <message>
+        <source>Science</source>
+        <translation>Ciencia</translation>
+    </message>
+    <message>
+        <source>Technology</source>
+        <translation>Tecnología</translation>
+    </message>
+    <message>
+        <source>Business</source>
+        <translation>Negocios</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>Deportes</translation>
+    </message>
+    <message>
+        <source>Stories</source>
+        <translation>Historias</translation>
+    </message>
+    <message>
+        <source>Society</source>
+        <translation>Sociedad</translation>
+    </message>
+    <message>
+        <source>Health</source>
+        <translation>Salud</translation>
+    </message>
+    <message>
+        <source>Education</source>
+        <translation>Educación</translation>
+    </message>
+    <message>
+        <source>Arts</source>
+        <translation>Arte</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Música</translation>
+    </message>
+    <message>
+        <source>Film and TV</source>
+        <translation>Cine y TV</translation>
+    </message>
+    <message>
+        <source>Kids and family</source>
+        <translation>Infantil y familia</translation>
+    </message>
+    <message>
+        <source>Religion</source>
+        <translation>Religión</translation>
+    </message>
+    <message>
+        <source>Leisure</source>
+        <translation>Ocio</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 hr %2 min</source>
+        <translation>%1 h %2 min</translation>
+    </message>
+    <message>
+        <source>%1 hr</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <extracomment>How much of an episode is still to be heard, such as &quot;23 min left&quot;.</extracomment>
+        <translation>Quedan %1</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>Reproducido</translation>
     </message>
 </context>
 <context>
@@ -1959,6 +2066,17 @@
     </message>
 </context>
 <context>
+    <name>FollowedPodcastsPage</name>
+    <message>
+        <source>Your shows</source>
+        <translation>Tus programas</translation>
+    </message>
+    <message>
+        <source>You don&apos;t follow any shows yet.</source>
+        <translation>Aún no sigues ningún programa.</translation>
+    </message>
+</context>
+<context>
     <name>FullscreenBody</name>
     <message>
         <source>Seek</source>
@@ -1967,6 +2085,13 @@
     <message>
         <source>Shuffle</source>
         <translation>Aleatorio</translation>
+    </message>
+    <message numerus="yes">
+        <source>Back %n second(s)</source>
+        <translation>
+            <numerusform>Retroceder %n segundo</numerusform>
+            <numerusform>Retroceder %n segundos</numerusform>
+        </translation>
     </message>
     <message>
         <source>Previous</source>
@@ -1980,9 +2105,20 @@
         <source>Play</source>
         <translation>Reproducir</translation>
     </message>
+    <message numerus="yes">
+        <source>Ahead %n second(s)</source>
+        <translation>
+            <numerusform>Avanzar %n segundo</numerusform>
+            <numerusform>Avanzar %n segundos</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Next</source>
         <translation>Siguiente</translation>
+    </message>
+    <message>
+        <source>Next episode</source>
+        <translation>Episodio siguiente</translation>
     </message>
     <message>
         <source>Repeat one</source>
@@ -2441,6 +2577,21 @@
     </message>
 </context>
 <context>
+    <name>LeadEpisodeCard</name>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Reproducir</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausar</translation>
+    </message>
+</context>
+<context>
     <name>LibraryGroups</name>
     <message>
         <source>Following</source>
@@ -2873,6 +3024,17 @@
     </message>
 </context>
 <context>
+    <name>NewEpisodesPage</name>
+    <message>
+        <source>New episodes</source>
+        <translation>Episodios nuevos</translation>
+    </message>
+    <message>
+        <source>No new episodes.</source>
+        <translation>No hay episodios nuevos.</translation>
+    </message>
+</context>
+<context>
     <name>OfflineCollections</name>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -3042,6 +3204,14 @@
         <source>Play</source>
         <translation>Reproducir</translation>
     </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausar</translation>
+    </message>
 </context>
 <context>
     <name>PlaybackAddonCard</name>
@@ -3189,6 +3359,13 @@
         <source>Shuffle</source>
         <translation>Aleatorio</translation>
     </message>
+    <message numerus="yes">
+        <source>Back %n second(s)</source>
+        <translation>
+            <numerusform>Retroceder %n segundo</numerusform>
+            <numerusform>Retroceder %n segundos</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Previous</source>
         <translation>Anterior</translation>
@@ -3201,9 +3378,20 @@
         <source>Play</source>
         <translation>Reproducir</translation>
     </message>
+    <message numerus="yes">
+        <source>Ahead %n second(s)</source>
+        <translation>
+            <numerusform>Avanzar %n segundo</numerusform>
+            <numerusform>Avanzar %n segundos</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Next</source>
         <translation>Siguiente</translation>
+    </message>
+    <message>
+        <source>Next episode</source>
+        <translation>Episodio siguiente</translation>
     </message>
     <message>
         <source>Repeat one</source>
@@ -3238,18 +3426,105 @@
     </message>
 </context>
 <context>
-    <name>PodcastsPage</name>
+    <name>PodcastFollowButton</name>
+    <message>
+        <source>Following</source>
+        <translation>Siguiendo</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Seguir</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastPage</name>
+    <message>
+        <source>Shuffle</source>
+        <translation>Aleatorio</translation>
+    </message>
+    <message>
+        <source>Play next</source>
+        <translation>Reproducir a continuación</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>Agregar a la cola</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Descargar</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
+    <message>
+        <source>PODCAST</source>
+        <translation>PÓDCAST</translation>
+    </message>
+    <message>
+        <source>Oldest first</source>
+        <translation>Más antiguos primero</translation>
+    </message>
+    <message>
+        <source>Newest first</source>
+        <translation>Más recientes primero</translation>
+    </message>
+    <message>
+        <source>Episodes</source>
+        <translation>Episodios</translation>
+    </message>
+    <message>
+        <source>No episodes here yet.</source>
+        <translation>Aún no hay episodios aquí.</translation>
+    </message>
+    <message>
+        <source>More episodes could not be loaded.</source>
+        <translation>No se pudieron cargar más episodios.</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastSection</name>
+    <message>
+        <source>See all ›</source>
+        <translation>Ver todo ›</translation>
+    </message>
+</context>
+<context>
+    <name>Podcasts</name>
+    <message>
+        <source>Your shows could not be changed.</source>
+        <translation>No se pudieron cambiar tus programas.</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastsHead</name>
     <message>
         <source>Podcasts</source>
         <translation>Pódcasts</translation>
     </message>
     <message>
-        <source>Continue listening</source>
-        <translation>Seguir escuchando</translation>
+        <source>Search podcasts</source>
+        <translation>Buscar pódcasts</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastsPage</name>
+    <message>
+        <source>New episodes</source>
+        <translation>Episodios nuevos</translation>
+    </message>
+    <message>
+        <source>Your shows</source>
+        <translation>Tus programas</translation>
     </message>
     <message>
         <source>Popular</source>
         <translation>Popular</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Reintentar</translation>
     </message>
 </context>
 <context>
@@ -4609,6 +4884,17 @@
     </message>
 </context>
 <context>
+    <name>SpeedButton</name>
+    <message>
+        <source>Playback speed, %1</source>
+        <translation>Velocidad de reproducción, %1</translation>
+    </message>
+    <message>
+        <source>Playback speed</source>
+        <translation>Velocidad de reproducción</translation>
+    </message>
+</context>
+<context>
     <name>StationSound</name>
     <message>
         <source>Christmas</source>
@@ -4961,6 +5247,22 @@
     <message>
         <source>Add to Liked Songs</source>
         <translation>Agregar a favoritas</translation>
+    </message>
+    <message>
+        <source>Mark as not played</source>
+        <translation>Marcar como no reproducido</translation>
+    </message>
+    <message>
+        <source>Mark as played</source>
+        <translation>Marcar como reproducido</translation>
+    </message>
+    <message>
+        <source>Hide description</source>
+        <translation>Ocultar la descripción</translation>
+    </message>
+    <message>
+        <source>Show description</source>
+        <translation>Mostrar la descripción</translation>
     </message>
     <message>
         <source>Download</source>
@@ -5891,10 +6193,6 @@
         <translation>No se pudo cargar este álbum. Inténtalo de nuevo.</translation>
     </message>
     <message>
-        <source>This podcast could not be loaded. Try again.</source>
-        <translation>No se pudo cargar este pódcast. Inténtalo de nuevo.</translation>
-    </message>
-    <message>
         <source>This playlist could not be loaded. Try again.</source>
         <translation>No se pudo cargar esta playlist. Inténtalo de nuevo.</translation>
     </message>
@@ -5967,10 +6265,6 @@
         <translation>PARA TI</translation>
     </message>
     <message>
-        <source>PODCAST</source>
-        <translation>PÓDCAST</translation>
-    </message>
-    <message>
         <source>SINGLE</source>
         <translation>SENCILLO</translation>
     </message>
@@ -5993,13 +6287,6 @@
     <message>
         <source>Could not share this item.</source>
         <translation>No se pudo compartir este elemento.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n episode(s)</source>
-        <translation>
-            <numerusform>%n episodio</numerusform>
-            <numerusform>%n episodios</numerusform>
-        </translation>
     </message>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -6891,6 +7178,18 @@
         <translation>Pódcasts</translation>
     </message>
     <message>
+        <source>New episodes</source>
+        <translation>Episodios nuevos</translation>
+    </message>
+    <message>
+        <source>Your shows</source>
+        <translation>Tus programas</translation>
+    </message>
+    <message>
+        <source>Podcast</source>
+        <translation>Pódcast</translation>
+    </message>
+    <message>
         <source>Live radio</source>
         <translation>Radio en directo</translation>
     </message>
@@ -7199,17 +7498,70 @@
     </message>
 </context>
 <context>
-    <name>lmp::ui::PodcastsViewModel</name>
+    <name>lmp::ui::PodcastMenu</name>
     <message>
-        <source>Podcasts are not available right now.</source>
-        <translation>Los pódcasts no están disponibles en este momento.</translation>
+        <source>Play now</source>
+        <translation>Reproducir ahora</translation>
+    </message>
+    <message>
+        <source>Unfollow</source>
+        <translation>Dejar de seguir</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Seguir</translation>
+    </message>
+    <message>
+        <source>This podcast could not be loaded.</source>
+        <translation>No se pudo cargar este pódcast.</translation>
+    </message>
+    <message>
+        <source>This podcast has no episodes yet.</source>
+        <translation>Este pódcast aún no tiene episodios.</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastSpeedViewModel</name>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastViewModel</name>
+    <message>
+        <source>This podcast could not be loaded.</source>
+        <translation>No se pudo cargar este pódcast.</translation>
     </message>
     <message numerus="yes">
-        <source>%n min left</source>
+        <source>%n episode(s)</source>
         <translation>
-            <numerusform>Queda %n min</numerusform>
-            <numerusform>Quedan %n min</numerusform>
+            <numerusform>%n episodio</numerusform>
+            <numerusform>%n episodios</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastsViewModel</name>
+    <message>
+        <source>Popular</source>
+        <translation>Popular</translation>
+    </message>
+    <message>
+        <source>The podcasts could not be loaded.</source>
+        <translation>No se pudieron cargar los pódcasts.</translation>
+    </message>
+    <message>
+        <source>No podcasts here yet.</source>
+        <translation>Aún no hay pódcasts aquí.</translation>
+    </message>
+    <message>
+        <source>The podcasts could not be searched.</source>
+        <translation>No se pudo buscar en los pódcasts.</translation>
+    </message>
+    <message>
+        <source>No podcasts found for &quot;%1&quot;.</source>
+        <translation>No se encontraron pódcasts para &quot;%1&quot;.</translation>
     </message>
 </context>
 <context>

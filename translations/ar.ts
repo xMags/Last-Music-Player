@@ -1923,10 +1923,117 @@
     </message>
 </context>
 <context>
-    <name>EpisodeCard</name>
+    <name>EpisodeButton</name>
+    <message>
+        <source>Pause %1</source>
+        <translation>إيقاف %1 مؤقتًا</translation>
+    </message>
     <message>
         <source>Play %1</source>
         <translation>تشغيل %1</translation>
+    </message>
+</context>
+<context>
+    <name>EpisodeProgress</name>
+    <message>
+        <source>%1% played</source>
+        <translation>شُغِّل %1%</translation>
+    </message>
+</context>
+<context>
+    <name>EpisodeText</name>
+    <message>
+        <source>News</source>
+        <translation>أخبار</translation>
+    </message>
+    <message>
+        <source>Comedy</source>
+        <translation>كوميديا</translation>
+    </message>
+    <message>
+        <source>True crime</source>
+        <translation>جرائم حقيقية</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>السجل</translation>
+    </message>
+    <message>
+        <source>Science</source>
+        <translation>علوم</translation>
+    </message>
+    <message>
+        <source>Technology</source>
+        <translation>تقنية</translation>
+    </message>
+    <message>
+        <source>Business</source>
+        <translation>أعمال</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>رياضة</translation>
+    </message>
+    <message>
+        <source>Stories</source>
+        <translation>قصص</translation>
+    </message>
+    <message>
+        <source>Society</source>
+        <translation>مجتمع</translation>
+    </message>
+    <message>
+        <source>Health</source>
+        <translation>صحة</translation>
+    </message>
+    <message>
+        <source>Education</source>
+        <translation>تعليم</translation>
+    </message>
+    <message>
+        <source>Arts</source>
+        <translation>فنون</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>الموسيقى</translation>
+    </message>
+    <message>
+        <source>Film and TV</source>
+        <translation>أفلام وتلفزيون</translation>
+    </message>
+    <message>
+        <source>Kids and family</source>
+        <translation>الأطفال والعائلة</translation>
+    </message>
+    <message>
+        <source>Religion</source>
+        <translation>دين</translation>
+    </message>
+    <message>
+        <source>Leisure</source>
+        <translation>ترفيه وهوايات</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 د</translation>
+    </message>
+    <message>
+        <source>%1 hr %2 min</source>
+        <translation>%1 س %2 د</translation>
+    </message>
+    <message>
+        <source>%1 hr</source>
+        <translation>%1 س</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <extracomment>How much of an episode is still to be heard, such as &quot;23 min left&quot;.</extracomment>
+        <translation>بقي %1</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>تم تشغيله</translation>
     </message>
 </context>
 <context>
@@ -1971,6 +2078,17 @@
     </message>
 </context>
 <context>
+    <name>FollowedPodcastsPage</name>
+    <message>
+        <source>Your shows</source>
+        <translation>برامجك</translation>
+    </message>
+    <message>
+        <source>You don&apos;t follow any shows yet.</source>
+        <translation>لا تتابع أي برامج بعد.</translation>
+    </message>
+</context>
+<context>
     <name>FullscreenBody</name>
     <message>
         <source>Seek</source>
@@ -1979,6 +2097,17 @@
     <message>
         <source>Shuffle</source>
         <translation>تشغيل عشوائي</translation>
+    </message>
+    <message numerus="yes">
+        <source>Back %n second(s)</source>
+        <translation>
+            <numerusform>رجوع %n ثانية</numerusform>
+            <numerusform>رجوع ثانية واحدة</numerusform>
+            <numerusform>رجوع ثانيتين</numerusform>
+            <numerusform>رجوع %n ثوانٍ</numerusform>
+            <numerusform>رجوع %n ثانية</numerusform>
+            <numerusform>رجوع %n ثانية</numerusform>
+        </translation>
     </message>
     <message>
         <source>Previous</source>
@@ -1992,9 +2121,24 @@
         <source>Play</source>
         <translation>تشغيل</translation>
     </message>
+    <message numerus="yes">
+        <source>Ahead %n second(s)</source>
+        <translation>
+            <numerusform>تقديم %n ثانية</numerusform>
+            <numerusform>تقديم ثانية واحدة</numerusform>
+            <numerusform>تقديم ثانيتين</numerusform>
+            <numerusform>تقديم %n ثوانٍ</numerusform>
+            <numerusform>تقديم %n ثانية</numerusform>
+            <numerusform>تقديم %n ثانية</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Next</source>
         <translation>التالي</translation>
+    </message>
+    <message>
+        <source>Next episode</source>
+        <translation>الحلقة التالية</translation>
     </message>
     <message>
         <source>Repeat one</source>
@@ -2453,6 +2597,21 @@
     </message>
 </context>
 <context>
+    <name>LeadEpisodeCard</name>
+    <message>
+        <source>Continue</source>
+        <translation>استمرار</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>إيقاف مؤقت</translation>
+    </message>
+</context>
+<context>
     <name>LibraryGroups</name>
     <message>
         <source>Following</source>
@@ -2893,6 +3052,17 @@
     </message>
 </context>
 <context>
+    <name>NewEpisodesPage</name>
+    <message>
+        <source>New episodes</source>
+        <translation>حلقات جديدة</translation>
+    </message>
+    <message>
+        <source>No new episodes.</source>
+        <translation>لا توجد حلقات جديدة.</translation>
+    </message>
+</context>
+<context>
     <name>OfflineCollections</name>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -3074,6 +3244,14 @@
         <source>Play</source>
         <translation>تشغيل</translation>
     </message>
+    <message>
+        <source>Continue</source>
+        <translation>استمرار</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>إيقاف مؤقت</translation>
+    </message>
 </context>
 <context>
     <name>PlaybackAddonCard</name>
@@ -3233,6 +3411,17 @@
         <source>Shuffle</source>
         <translation>تشغيل عشوائي</translation>
     </message>
+    <message numerus="yes">
+        <source>Back %n second(s)</source>
+        <translation>
+            <numerusform>رجوع %n ثانية</numerusform>
+            <numerusform>رجوع ثانية واحدة</numerusform>
+            <numerusform>رجوع ثانيتين</numerusform>
+            <numerusform>رجوع %n ثوانٍ</numerusform>
+            <numerusform>رجوع %n ثانية</numerusform>
+            <numerusform>رجوع %n ثانية</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Previous</source>
         <translation>السابق</translation>
@@ -3245,9 +3434,24 @@
         <source>Play</source>
         <translation>تشغيل</translation>
     </message>
+    <message numerus="yes">
+        <source>Ahead %n second(s)</source>
+        <translation>
+            <numerusform>تقديم %n ثانية</numerusform>
+            <numerusform>تقديم ثانية واحدة</numerusform>
+            <numerusform>تقديم ثانيتين</numerusform>
+            <numerusform>تقديم %n ثوانٍ</numerusform>
+            <numerusform>تقديم %n ثانية</numerusform>
+            <numerusform>تقديم %n ثانية</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Next</source>
         <translation>التالي</translation>
+    </message>
+    <message>
+        <source>Next episode</source>
+        <translation>الحلقة التالية</translation>
     </message>
     <message>
         <source>Repeat one</source>
@@ -3282,18 +3486,105 @@
     </message>
 </context>
 <context>
-    <name>PodcastsPage</name>
+    <name>PodcastFollowButton</name>
+    <message>
+        <source>Following</source>
+        <translation>تتابعه</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>متابعة</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastPage</name>
+    <message>
+        <source>Shuffle</source>
+        <translation>تشغيل عشوائي</translation>
+    </message>
+    <message>
+        <source>Play next</source>
+        <translation>تشغيل تاليًا</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>إضافة إلى قائمة الانتظار</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>تنزيل</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>رجوع</translation>
+    </message>
+    <message>
+        <source>PODCAST</source>
+        <translation>بودكاست</translation>
+    </message>
+    <message>
+        <source>Oldest first</source>
+        <translation>الأقدم أولًا</translation>
+    </message>
+    <message>
+        <source>Newest first</source>
+        <translation>الأحدث أولًا</translation>
+    </message>
+    <message>
+        <source>Episodes</source>
+        <translation>الحلقات</translation>
+    </message>
+    <message>
+        <source>No episodes here yet.</source>
+        <translation>لا توجد حلقات هنا بعد.</translation>
+    </message>
+    <message>
+        <source>More episodes could not be loaded.</source>
+        <translation>تعذّر تحميل المزيد من الحلقات.</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastSection</name>
+    <message>
+        <source>See all ›</source>
+        <translation>عرض الكل ›</translation>
+    </message>
+</context>
+<context>
+    <name>Podcasts</name>
+    <message>
+        <source>Your shows could not be changed.</source>
+        <translation>تعذّر تغيير برامجك.</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastsHead</name>
     <message>
         <source>Podcasts</source>
         <translation>البودكاست</translation>
     </message>
     <message>
-        <source>Continue listening</source>
-        <translation>متابعة الاستماع</translation>
+        <source>Search podcasts</source>
+        <translation>البحث في البودكاست</translation>
+    </message>
+</context>
+<context>
+    <name>PodcastsPage</name>
+    <message>
+        <source>New episodes</source>
+        <translation>حلقات جديدة</translation>
+    </message>
+    <message>
+        <source>Your shows</source>
+        <translation>برامجك</translation>
     </message>
     <message>
         <source>Popular</source>
         <translation>شائع</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>إعادة المحاولة</translation>
     </message>
 </context>
 <context>
@@ -4673,6 +4964,17 @@
     </message>
 </context>
 <context>
+    <name>SpeedButton</name>
+    <message>
+        <source>Playback speed, %1</source>
+        <translation>سرعة التشغيل، %1</translation>
+    </message>
+    <message>
+        <source>Playback speed</source>
+        <translation>سرعة التشغيل</translation>
+    </message>
+</context>
+<context>
     <name>StationSound</name>
     <message>
         <source>Christmas</source>
@@ -5025,6 +5327,22 @@
     <message>
         <source>Add to Liked Songs</source>
         <translation>إضافة إلى الأغاني المفضلة</translation>
+    </message>
+    <message>
+        <source>Mark as not played</source>
+        <translation>وضع علامة &quot;غير مشغّلة&quot;</translation>
+    </message>
+    <message>
+        <source>Mark as played</source>
+        <translation>وضع علامة &quot;مشغّلة&quot;</translation>
+    </message>
+    <message>
+        <source>Hide description</source>
+        <translation>إخفاء الوصف</translation>
+    </message>
+    <message>
+        <source>Show description</source>
+        <translation>إظهار الوصف</translation>
     </message>
     <message>
         <source>Download</source>
@@ -5967,10 +6285,6 @@
         <translation>تعذّر تحميل هذا الألبوم. حاول مرة أخرى.</translation>
     </message>
     <message>
-        <source>This podcast could not be loaded. Try again.</source>
-        <translation>تعذّر تحميل هذا البودكاست. حاول مرة أخرى.</translation>
-    </message>
-    <message>
         <source>This playlist could not be loaded. Try again.</source>
         <translation>تعذّر تحميل قائمة التشغيل هذه. حاول مرة أخرى.</translation>
     </message>
@@ -6043,10 +6357,6 @@
         <translation>من أجلك</translation>
     </message>
     <message>
-        <source>PODCAST</source>
-        <translation>بودكاست</translation>
-    </message>
-    <message>
         <source>SINGLE</source>
         <translation>أغنية منفردة</translation>
     </message>
@@ -6069,17 +6379,6 @@
     <message>
         <source>Could not share this item.</source>
         <translation>تعذّرت مشاركة هذا العنصر.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n episode(s)</source>
-        <translation>
-            <numerusform>لا حلقات</numerusform>
-            <numerusform>حلقة واحدة</numerusform>
-            <numerusform>حلقتان</numerusform>
-            <numerusform>%n حلقات</numerusform>
-            <numerusform>%n حلقة</numerusform>
-            <numerusform>%n حلقة</numerusform>
-        </translation>
     </message>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -7035,6 +7334,18 @@
         <translation>البودكاست</translation>
     </message>
     <message>
+        <source>New episodes</source>
+        <translation>حلقات جديدة</translation>
+    </message>
+    <message>
+        <source>Your shows</source>
+        <translation>برامجك</translation>
+    </message>
+    <message>
+        <source>Podcast</source>
+        <translation>بودكاست</translation>
+    </message>
+    <message>
         <source>Live radio</source>
         <translation>الراديو المباشر</translation>
     </message>
@@ -7351,21 +7662,74 @@
     </message>
 </context>
 <context>
-    <name>lmp::ui::PodcastsViewModel</name>
+    <name>lmp::ui::PodcastMenu</name>
     <message>
-        <source>Podcasts are not available right now.</source>
-        <translation>البودكاست غير متاح حاليًا.</translation>
+        <source>Play now</source>
+        <translation>تشغيل الآن</translation>
+    </message>
+    <message>
+        <source>Unfollow</source>
+        <translation>إلغاء المتابعة</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>متابعة</translation>
+    </message>
+    <message>
+        <source>This podcast could not be loaded.</source>
+        <translation>تعذّر تحميل هذا البودكاست.</translation>
+    </message>
+    <message>
+        <source>This podcast has no episodes yet.</source>
+        <translation>لا توجد حلقات في هذا البودكاست بعد.</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastSpeedViewModel</name>
+    <message>
+        <source>Normal</source>
+        <translation>عادية</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastViewModel</name>
+    <message>
+        <source>This podcast could not be loaded.</source>
+        <translation>تعذّر تحميل هذا البودكاست.</translation>
     </message>
     <message numerus="yes">
-        <source>%n min left</source>
+        <source>%n episode(s)</source>
         <translation>
-            <numerusform>لم يتبقَّ شيء</numerusform>
-            <numerusform>بقيت دقيقة واحدة</numerusform>
-            <numerusform>بقيت دقيقتان</numerusform>
-            <numerusform>بقيت %n دقائق</numerusform>
-            <numerusform>بقيت %n دقيقة</numerusform>
-            <numerusform>بقيت %n دقيقة</numerusform>
+            <numerusform>لا حلقات</numerusform>
+            <numerusform>حلقة واحدة</numerusform>
+            <numerusform>حلقتان</numerusform>
+            <numerusform>%n حلقات</numerusform>
+            <numerusform>%n حلقة</numerusform>
+            <numerusform>%n حلقة</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::PodcastsViewModel</name>
+    <message>
+        <source>Popular</source>
+        <translation>شائع</translation>
+    </message>
+    <message>
+        <source>The podcasts could not be loaded.</source>
+        <translation>تعذّر تحميل البودكاست.</translation>
+    </message>
+    <message>
+        <source>No podcasts here yet.</source>
+        <translation>لا يوجد بودكاست هنا بعد.</translation>
+    </message>
+    <message>
+        <source>The podcasts could not be searched.</source>
+        <translation>تعذّر البحث في البودكاست.</translation>
+    </message>
+    <message>
+        <source>No podcasts found for &quot;%1&quot;.</source>
+        <translation>لم يُعثر على بودكاست لـ &quot;%1&quot;.</translation>
     </message>
 </context>
 <context>

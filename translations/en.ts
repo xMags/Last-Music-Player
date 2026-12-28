@@ -29,6 +29,23 @@
     </message>
 </context>
 <context>
+    <name>FullscreenBody</name>
+    <message numerus="yes">
+        <source>Back %n second(s)</source>
+        <translation>
+            <numerusform>Back %n second</numerusform>
+            <numerusform>Back %n seconds</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Ahead %n second(s)</source>
+        <translation>
+            <numerusform>Ahead %n second</numerusform>
+            <numerusform>Ahead %n seconds</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>LibraryGroups</name>
     <message numerus="yes">
         <source>%n album(s)</source>
@@ -93,6 +110,23 @@
         <translation>
             <numerusform>%n days ago</numerusform>
             <numerusform>%n days ago</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>PlayerTransport</name>
+    <message numerus="yes">
+        <source>Back %n second(s)</source>
+        <translation>
+            <numerusform>Back %n second</numerusform>
+            <numerusform>Back %n seconds</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Ahead %n second(s)</source>
+        <translation>
+            <numerusform>Ahead %n second</numerusform>
+            <numerusform>Ahead %n seconds</numerusform>
         </translation>
     </message>
 </context>
@@ -169,13 +203,6 @@
 </context>
 <context>
     <name>lmp::ui::CatalogPageViewModel</name>
-    <message numerus="yes">
-        <source>%n episode(s)</source>
-        <translation>
-            <numerusform>%n episode</numerusform>
-            <numerusform>%n episodes</numerusform>
-        </translation>
-    </message>
     <message numerus="yes">
         <source>%n song(s)</source>
         <translation>
@@ -328,12 +355,12 @@
     </message>
 </context>
 <context>
-    <name>lmp::ui::PodcastsViewModel</name>
+    <name>lmp::ui::PodcastViewModel</name>
     <message numerus="yes">
-        <source>%n min left</source>
+        <source>%n episode(s)</source>
         <translation>
-            <numerusform>%n min left</numerusform>
-            <numerusform>%n min left</numerusform>
+            <numerusform>%n episode</numerusform>
+            <numerusform>%n episodes</numerusform>
         </translation>
     </message>
 </context>
