@@ -67,7 +67,7 @@ Item {
         LogoBar { x: 1; height: 12; color: Theme.brandLogoBlue; delay: 2 * Motion.logoRippleStep }
         LogoBar { x: 6; height: 18; color: Theme.brandLogoViolet; delay: Motion.logoRippleStep }
         LogoBar { x: 11; height: 24; color: Theme.brandLogoPink }
-        LogoBar { x: 16; height: 16; color: Theme.brandLogoOrange; delay: Motion.logoRippleStep }
-        LogoBar { x: 21; height: 10; color: Theme.brandLogoYellow; delay: 2 * Motion.logoRippleStep }
+        LogoBar { x: 16; height: 18; color: Theme.brandLogoOrange; delay: Motion.logoRippleStep }
+        LogoBar { x: 21; height: 12; color: Theme.brandLogoYellow; delay: 2 * Motion.logoRippleStep }
     }
 }
