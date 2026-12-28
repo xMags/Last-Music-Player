@@ -20,8 +20,10 @@
 #include "core/model/CatalogSourceKey.h"
 #include "core/connect/ConnectSync.h"
 #include "core/connect/ConnectTracks.h"
+#include "core/playback/PodcastSpeed.h"
 #include "core/playback/QueueEngine.h"
 #include "ui/player/PlayerBarViewModel.h"
+#include "ui/player/PodcastSpeedViewModel.h"
 
 using lmp::core::PlayerController;
 using lmp::core::Track;
@@ -39,6 +41,8 @@ private slots:
     void theLengthShowsOnceItIsKnown();
     void aStationIsLive();
     void onlyWhatTheAccountKeepsHasAHeart();
+    void anEpisodeMovesBySeconds();
+    void theSpeedMenuMarksTheOneInUse();
     void showsTheSongThatPlays();
     void followsTheStateAndPosition();
     void commandsGoToTheController();
@@ -128,6 +132,55 @@ void PlayerBarViewModelTest::onlyWhatTheAccountKeepsHasAHeart()
     playSongs({QStringLiteral("One")});
     QVERIFY(m_bar->likeable());
     QVERIFY(m_bar->shareable());
+}
+
+void PlayerBarViewModelTest::anEpisodeMovesBySeconds()
+{
+    m_player->playTrack(lmp::core::catalog::trackOfServiceId(QStringLiteral("episode:7-1a")).value_or(Track{}));
+    settle();
+    m_fixture->audio.start(200.0);
+    QVERIFY(m_bar->episode());
+    m_fixture->audio.position(100.0);
+    m_bar->skipAhead();
+    m_bar->skipBack();
+    QCOMPARE(m_fixture->audio.seeks, (QList<double>{130.0, 115.0}));
+
+    // Not past either end.
+    m_fixture->audio.position(10.0);
+    m_bar->skipBack();
+    QCOMPARE(m_fixture->audio.seeks.last(), 0.0);
+    m_fixture->audio.position(190.0);
+    m_bar->skipAhead();
+    QCOMPARE(m_fixture->audio.seeks.last(), 200.0);
+
+    // How it was recorded says nothing to a listener of talk.
+    m_fixture->audio.format({.codec = lmp::platform::AudioCodec::Flac, .bitsPerSample = 16, .sampleRateHz = 44100});
+    QCOMPARE(m_bar->quality(), QString());
+
+    playSongs({QStringLiteral("One")});
+    QVERIFY(!m_bar->episode());
+}
+
+void PlayerBarViewModelTest::theSpeedMenuMarksTheOneInUse()
+{
+    lmp::core::PodcastSpeed speed(*m_player, m_fixture->settings);
+    lmp::ui::PodcastSpeedViewModel view(speed);
+    QCOMPARE(view.text(), QStringLiteral("1×"));
+    view.choose(QStringLiteral("1.5"));
+    QCOMPARE(view.text(), QStringLiteral("1.5×"));
+
+    view.prepareMenu();
+    QStringList labels;
+    QStringList marked;
+    for (const auto& item : view.menu()->items()) {
+        labels.append(item.label);
+        if (!item.iconName.isEmpty()) {
+            marked.append(item.id);
+        }
+    }
+    QCOMPARE(labels, QStringList({QStringLiteral("0.8×"), QStringLiteral("Normal"), QStringLiteral("1.2×"),
+                                  QStringLiteral("1.5×"), QStringLiteral("1.8×"), QStringLiteral("2×")}));
+    QCOMPARE(marked, QStringList{QStringLiteral("1.5")});
 }
 
 void PlayerBarViewModelTest::aStationIsLive()

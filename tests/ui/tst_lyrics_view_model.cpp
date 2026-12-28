@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "../core/PlayerFixture.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/lyrics/LyricsService.h"
 #include "ui/player/LyricsViewModel.h"
 
@@ -30,6 +31,7 @@ private slots:
     void onlineSourceWithoutAccountAsksForOne();
     void savedLyricsShowInOfflineMode();
     void withoutSavedLyricsOfflineSourceStillShowsNoLyrics();
+    void talkHasNoLyricsToAskFor();
     void timesOfAnotherVersionAreReplaced();
     void timesAreLeftOutWhenNoVersionFits();
     void newWordsShowAlsoWhenTheirTimesDoNotFit();
@@ -151,6 +153,16 @@ void LyricsViewModelTest::withoutSavedLyricsOfflineSourceStillShowsNoLyrics()
     const auto lyrics = makeViewModel(std::nullopt, false, false);
     play(QStringLiteral("Quiet"));
     QCOMPARE(lyrics->state(), QStringLiteral("missing"));
+}
+
+void LyricsViewModelTest::talkHasNoLyricsToAskFor()
+{
+    const LyricsViewModel lyrics(*m_player, *m_lengthAwareService, {}, []() { return true; });
+    m_player->playTrack(lmp::core::catalog::trackOfServiceId(QStringLiteral("episode:7-1a")).value_or(Track{}));
+    settle();
+    QTest::qWait(2 * LyricsViewModel::DebounceMs);
+    QCOMPARE(lyrics.state(), QStringLiteral("idle"));
+    QVERIFY(m_askedLengths.isEmpty());
 }
 
 void LyricsViewModelTest::timesOfAnotherVersionAreReplaced()

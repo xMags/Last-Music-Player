@@ -6,7 +6,8 @@ import LastMusicPlayer
 // The middle of the player bar (.pb-center, styles.css 1386-1447): shuffle,
 // previous, the play button, next and repeat 14px apart, and below them the
 // seek row (elapsed time, seek bar, total), 4px apart. A radio station has no
-// end: it goes without shuffle and repeat, and says that it is live.
+// end: it goes without shuffle and repeat, and says that it is live. A podcast
+// episode has its speed and moves by seconds instead.
 ColumnLayout {
     id: transport
 
@@ -22,8 +23,12 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         spacing: 14
 
+        SpeedButton {
+            visible: App.playerBar.episode
+        }
+
         IconButton {
-            visible: !App.playerBar.live
+            visible: !App.playerBar.live && !App.playerBar.episode
             Accessible.name: qsTr("Shuffle")
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Shuffle")
@@ -35,6 +40,26 @@ ColumnLayout {
 
         // Skipping is greyed out while nothing is loaded.
         IconButton {
+            id: back
+
+            visible: App.playerBar.episode
+            Accessible.name: qsTr("Back %n second(s)", "", App.playerBar.backSeconds)
+            ToolTip.visible: hovered
+            ToolTip.text: Accessible.name
+            ToolTip.delay: 500
+            iconName: "seconds-back"
+            iconSize: 22
+            onClicked: App.playerBar.skipBack()
+
+            SkipSecondsText {
+                seconds: App.playerBar.backSeconds
+                iconSize: back.iconSize
+                color: back.lit ? Theme.fg : Theme.fgSecondary
+            }
+        }
+
+        IconButton {
+            visible: !App.playerBar.episode
             Accessible.name: qsTr("Previous")
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Previous")
@@ -56,12 +81,31 @@ ColumnLayout {
         }
 
         IconButton {
-            Accessible.name: qsTr("Next")
+            id: ahead
+
+            visible: App.playerBar.episode
+            Accessible.name: qsTr("Ahead %n second(s)", "", App.playerBar.aheadSeconds)
             ToolTip.visible: hovered
-            ToolTip.text: qsTr("Next")
+            ToolTip.text: Accessible.name
+            ToolTip.delay: 500
+            iconName: "seconds-ahead"
+            iconSize: 22
+            onClicked: App.playerBar.skipAhead()
+
+            SkipSecondsText {
+                seconds: App.playerBar.aheadSeconds
+                iconSize: ahead.iconSize
+                color: ahead.lit ? Theme.fg : Theme.fgSecondary
+            }
+        }
+
+        IconButton {
+            Accessible.name: App.playerBar.episode ? qsTr("Next episode") : qsTr("Next")
+            ToolTip.visible: hovered
+            ToolTip.text: Accessible.name
             ToolTip.delay: 500
             iconName: "skip-fwd"
-            iconSize: 20
+            iconSize: App.playerBar.episode ? 16 : 20
             enabled: !transport.idle
             opacity: transport.idle ? 0.35 : 1
             onClicked: App.playerBar.next()
@@ -72,7 +116,7 @@ ColumnLayout {
             readonly property string label: App.playerBar.repeatMode === 2 ? qsTr("Repeat one")
                 : App.playerBar.repeatMode === 1 ? qsTr("Repeat all") : qsTr("Repeat off")
 
-            visible: !App.playerBar.live
+            visible: !App.playerBar.live && !App.playerBar.episode
             Accessible.name: label
             ToolTip.visible: hovered
             ToolTip.text: label

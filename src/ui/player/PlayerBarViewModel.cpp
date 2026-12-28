@@ -119,7 +119,7 @@ const core::Track* PlayerBarViewModel::shownTrack() const
 QString PlayerBarViewModel::quality() const
 {
     const std::optional<platform::AudioFormat>& format = m_player.audioFormat();
-    if (remote() || !format) {
+    if (remote() || !format || episode()) {
         return {};
     }
     switch (core::audioQualityOf(*format)) {
@@ -293,6 +293,12 @@ bool PlayerBarViewModel::live() const
     return track != nullptr && core::addon::isStation(*track);
 }
 
+bool PlayerBarViewModel::episode() const
+{
+    const core::Track* track = shownTrack();
+    return track != nullptr && core::addon::isEpisode(*track);
+}
+
 bool PlayerBarViewModel::likeable() const
 {
     const core::Track* track = shownTrack();
@@ -385,7 +391,23 @@ void PlayerBarViewModel::seekToRatio(qreal ratio)
     if (!std::isfinite(ratio) || total <= 0) {
         return;
     }
-    const qreal seconds = std::clamp<qreal>(ratio, 0, 1) * total;
+    seekTo(std::clamp<qreal>(ratio, 0, 1) * total);
+}
+
+void PlayerBarViewModel::skipBack()
+{
+    seekTo(elapsedSeconds() - BackSeconds);
+}
+
+void PlayerBarViewModel::skipAhead()
+{
+    seekTo(elapsedSeconds() + AheadSeconds);
+}
+
+void PlayerBarViewModel::seekTo(double asked)
+{
+    const qreal total = totalSeconds();
+    const double seconds = std::max(0.0, total > 0 ? std::min(asked, total) : asked);
     if (remote()) {
         m_connect->remoteSeek(seconds);
         return;

@@ -211,6 +211,28 @@ void WindowsAudioPlayer::setVolume(double volume)
     static_cast<void>(failure);
 }
 
+void WindowsAudioPlayer::setRate(double rate)
+{
+    if (!std::isfinite(rate) || rate <= 0.0 || rate == m_rate) {
+        return;
+    }
+    m_rate = rate;
+    if (m_opened) {
+        applyRate();
+    }
+}
+
+void WindowsAudioPlayer::applyRate()
+{
+    const std::optional<QString> failure = runPlayerCall("Rate", [this]() {
+        if (m_native->session.PlaybackRate() != m_rate) {
+            m_native->session.PlaybackRate(m_rate);
+        }
+    });
+    // It plays on at the speed it had.
+    static_cast<void>(failure);
+}
+
 void WindowsAudioPlayer::handleOpened(quint64 loadId, double durationSeconds)
 {
     if (loadId != m_loadId || m_state != State::Loading) {
@@ -310,6 +332,8 @@ void WindowsAudioPlayer::finishOpen(double durationSeconds)
 {
     const quint64 loadId = m_loadId;
     m_opened = true;
+    // Windows may start a source at another speed than the one before it.
+    applyRate();
     updateDuration(durationSeconds);
     if (loadId != m_loadId) {
         return;

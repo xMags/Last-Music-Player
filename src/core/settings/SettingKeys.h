@@ -28,6 +28,9 @@ inline constexpr QLatin1StringView DataSaver{"DataSaver"};
 inline constexpr QLatin1StringView Autoplay{"Autoplay"};
 // bool, default false. Play loud and quiet songs at about the same level.
 inline constexpr QLatin1StringView EvenVolume{"EvenVolume"};
+// number, default 1. How fast podcast episodes play (core::PodcastSpeed).
+// Added by this version.
+inline constexpr QLatin1StringView PodcastSpeed{"PodcastSpeed"};
 // bool, default true. Pass over talking in videos.
 inline constexpr QLatin1StringView SkipTalking{"SkipTalking"};
 // bool, default false.

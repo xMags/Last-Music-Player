@@ -45,6 +45,8 @@ ThemeFullscreen::ThemeFullscreen(QObject* parent)
     m_tabActive = makeTextStyle({.family = family, .pixelSize = 13.5, .weight = kSemiBold});
     // .fs-btn .repeat-one-badge: 9px, 700.
     m_repeatBadge = makeTextStyle({.family = family, .pixelSize = 9, .weight = kBold});
+    // The seconds in the arrows of a podcast episode.
+    m_skipSeconds = makeTextStyle({.family = family, .pixelSize = 11.5, .weight = kBold});
 }
 
 QColor ThemeFullscreen::fullscreenBackground()

@@ -321,6 +321,10 @@ lmp_add_test(tst_even_volume
     SOURCES core/tst_even_volume.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_core)
 
+lmp_add_test(tst_podcast_speed
+    SOURCES core/tst_podcast_speed.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_playback_state_file
     SOURCES core/tst_playback_state_file.cpp
     LIBS lmp_core)

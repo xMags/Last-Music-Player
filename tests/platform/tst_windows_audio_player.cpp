@@ -195,6 +195,7 @@ private slots:
     void cleanupTestCase();
     void autoplayPlaysToTheEnd();
     void seekThenPlayFinishesFromThere();
+    void aSlowerRateTakesLonger();
     void supersededLoadIsNotReported();
     void unsupportedAddressFails();
     void filesWithAnyNameOpen_data();
@@ -302,6 +303,27 @@ void WindowsAudioPlayerTest::seekThenPlayFinishesFromThere()
     const EventLog::Event& atEnd = log.events[log.events.size() - 2];
     QCOMPARE(atEnd.type, EventLog::Type::Position);
     QVERIFY(atEnd.seconds >= 0.9);
+}
+
+void WindowsAudioPlayerTest::aSlowerRateTakesLonger()
+{
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+
+    // Set before the source is open, which starts at its own speed.
+    player.setRate(0.5);
+    const quint64 id = player.open(m_silence, true, 0.0);
+    QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Playing) || log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QElapsedTimer clock;
+    clock.start();
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+    QVERIFY(!log.error(id));
+    // The file holds one second.
+    QVERIFY2(clock.elapsed() > 1500, qPrintable(QString::number(clock.elapsed())));
 }
 
 void WindowsAudioPlayerTest::supersededLoadIsNotReported()

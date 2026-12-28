@@ -16,6 +16,8 @@ Rectangle {
 
     required property var choices
     property int currentIndex: 0
+    // A choice that can't be picked now; -1 is none.
+    property int unavailableIndex: -1
     property bool compact: false
     // Set on the first pick, so the pill does not slide in at start-up.
     property bool glide: false
@@ -79,6 +81,8 @@ Rectangle {
 
             width: root.compact ? Math.max(56, implicitWidth) : (strip.width - strip.spacing * (strip.count - 1)) / strip.count
             height: strip.height
+            enabled: index !== root.unavailableIndex
+            opacity: enabled ? 1 : 0.45
             implicitWidth: label.implicitWidth + 2 * 14
             hoverEnabled: true
             focusPolicy: Qt.StrongFocus

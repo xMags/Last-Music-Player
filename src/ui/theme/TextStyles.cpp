@@ -384,6 +384,9 @@ TextStyles TextStyles::build(const FontFamilies& families)
             {.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.08, .uppercase = true}),
         // .repeat-one-badge: 8px, 800.
         .repeatBadge = makeTextStyle({.family = text, .pixelSize = 8, .weight = kExtraBold}),
+        // A podcast episode's buttons: its speed, and the seconds in the arrows.
+        .speedLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kBold, .tabularNumbers = true}),
+        .skipSeconds = makeTextStyle({.family = text, .pixelSize = 8, .weight = kBold}),
         // The player bar's quality label, beside the lossless mark.
         .qualityLabel = makeTextStyle(
             {.family = text, .pixelSize = 12, .weight = kSemiBold, .lineHeight = 16}),

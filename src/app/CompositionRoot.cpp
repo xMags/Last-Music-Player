@@ -354,6 +354,7 @@ CompositionRoot::CompositionRoot()
                             }})
     , m_evenVolume(m_player, m_loudnessFinder,
                    [this]() { return m_settings.boolean(core::settings::keys::EvenVolume, false); })
+    , m_podcastSpeed(m_player, m_settings)
     , m_addonLyrics({.addons = m_addonList,
                      .client = m_addonClient,
                      .builtIn = [this](const core::lyrics::LyricsQuery& query) { return m_melometa.lyrics().find(query); },
@@ -797,6 +798,7 @@ CompositionRoot::CompositionRoot()
                      .actions = m_trackActions,
                      .player = m_player,
                      .toasts = m_toasts})
+    , m_podcastSpeedView(m_podcastSpeed)
     , m_stations({.broadcasts = m_broadcasts,
                   .reader = m_reader,
                   .actions = m_trackActions,
@@ -922,6 +924,7 @@ CompositionRoot::CompositionRoot()
           .podcasts = &m_podcasts,
           .podcast = &m_podcast,
           .podcastMenu = &m_podcastMenu,
+          .podcastSpeed = &m_podcastSpeedView,
           .stations = &m_stations,
           .liveRadio = &m_liveRadio,
           .source = &m_source,

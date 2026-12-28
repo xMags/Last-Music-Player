@@ -85,6 +85,9 @@ public:
     virtual void stop() = 0;
     // 0 is silent, 1 is full volume; values outside are clamped.
     virtual void setVolume(double volume) = 0;
+    // How fast this and every later source plays: 1 is as recorded. The pitch
+    // stays. A player that can't change it plays everything as recorded.
+    virtual void setRate([[maybe_unused]] double rate) {}
     // Sends the sound to the output with this system id; empty, or an id the
     // system no longer knows, is the system default.
     virtual void setOutputDevice(const QString& deviceId) = 0;

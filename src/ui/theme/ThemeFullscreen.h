@@ -71,6 +71,7 @@ class ThemeFullscreen : public ThemeTypography {
     Q_PROPERTY(QFont fullscreenTab READ fullscreenTab CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenTabActive READ fullscreenTabActive CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenRepeatBadge READ fullscreenRepeatBadge CONSTANT FINAL)
+    Q_PROPERTY(QFont fullscreenSkipSeconds READ fullscreenSkipSeconds CONSTANT FINAL)
 
 public:
     explicit ThemeFullscreen(QObject* parent = nullptr);
@@ -119,6 +120,7 @@ public:
     [[nodiscard]] QFont fullscreenTab() const { return m_tab.font; }
     [[nodiscard]] QFont fullscreenTabActive() const { return m_tabActive.font; }
     [[nodiscard]] QFont fullscreenRepeatBadge() const { return m_repeatBadge.font; }
+    [[nodiscard]] QFont fullscreenSkipSeconds() const { return m_skipSeconds.font; }
 
 private:
     TextStyle m_artist;
@@ -128,6 +130,7 @@ private:
     TextStyle m_tab;
     TextStyle m_tabActive;
     TextStyle m_repeatBadge;
+    TextStyle m_skipSeconds;
 };
 
 } // namespace lmp::ui

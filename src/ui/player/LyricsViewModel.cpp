@@ -1,5 +1,6 @@
 #include "ui/player/LyricsViewModel.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/model/DisplayTitle.h"
 #include "core/playback/PlayerController.h"
 
@@ -51,7 +52,8 @@ QStringList LyricsViewModel::lines() const
 void LyricsViewModel::onTrackChanged()
 {
     const std::optional<core::Track>& track = m_player.currentTrack();
-    if (!track) {
+    // Nobody writes lyrics for a radio station or a podcast episode.
+    if (!track || core::addon::isBroadcast(*track)) {
         ++m_request;
         m_debounce.stop();
         m_songKey.clear();

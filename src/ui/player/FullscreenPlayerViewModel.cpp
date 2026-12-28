@@ -3,6 +3,7 @@
 #include <QLatin1StringView>
 #include <QStringList>
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/playback/PlayerController.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
@@ -38,8 +39,20 @@ FullscreenPlayerViewModel::FullscreenPlayerViewModel(core::PlayerController& pla
             setOpen(false);
         }
         emit trackChanged();
+        emit panelChanged();
     });
     connect(&m_player, &core::PlayerController::trackDetailsChanged, this, &FullscreenPlayerViewModel::trackChanged);
+}
+
+FullscreenPlayerViewModel::Panel FullscreenPlayerViewModel::panel() const
+{
+    return m_panel == Panel::Lyrics && !hasLyrics() ? Panel::Queue : m_panel;
+}
+
+bool FullscreenPlayerViewModel::hasLyrics() const
+{
+    const std::optional<core::Track>& track = m_player.currentTrack();
+    return !track || !core::addon::isEpisode(*track);
 }
 
 bool FullscreenPlayerViewModel::panelFits() const
@@ -50,7 +63,8 @@ bool FullscreenPlayerViewModel::panelFits() const
 QString FullscreenPlayerViewModel::albumLine() const
 {
     const std::optional<core::Track>& track = m_player.currentTrack();
-    if (!track) {
+    // An episode's show is named beside it already.
+    if (!track || core::addon::isEpisode(*track)) {
         return {};
     }
     QStringList parts;
@@ -129,7 +143,7 @@ QString FullscreenPlayerViewModel::settingForPanel(Panel panel)
 
 void FullscreenPlayerViewModel::pick(Panel panel)
 {
-    const Panel next = m_panel == panel ? Panel::None : panel;
+    const Panel next = this->panel() == panel ? Panel::None : panel;
     m_panel = next;
     m_settings.setString(keys::FullscreenPanel, settingForPanel(next));
     emit panelChanged();

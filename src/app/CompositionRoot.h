@@ -63,6 +63,7 @@
 #include "core/playback/MediaControlsBridge.h"
 #include "core/playback/PlaybackClock.h"
 #include "core/playback/EvenVolume.h"
+#include "core/playback/PodcastSpeed.h"
 #include "core/playback/HttpStreamDownloader.h"
 #include "core/playback/PlaybackStatePersistence.h"
 #include "core/playback/SongLoudnessFinder.h"
@@ -136,6 +137,7 @@
 #include "ui/player/FullscreenPlayerViewModel.h"
 #include "ui/player/PlaybackNoticeToasts.h"
 #include "ui/player/PlayerBarViewModel.h"
+#include "ui/player/PodcastSpeedViewModel.h"
 #include "ui/player/QueueRailViewModel.h"
 #include "ui/settings/FirstRunViewModel.h"
 #include "ui/home/HomeViewModel.h"
@@ -415,6 +417,7 @@ private:
     platform::windows::WindowsLoudnessReader m_loudnessReader;
     core::SongLoudnessFinder m_loudnessFinder;
     core::EvenVolume m_evenVolume;
+    core::PodcastSpeed m_podcastSpeed;
     core::addon::AddonLyricsFinder m_addonLyrics;
     core::melometa::ListsDownload m_listsDownload;
     // Covers and album names for music files that lack them, from Melometa.
@@ -508,6 +511,7 @@ private:
     ui::PodcastsViewModel m_podcasts;
     ui::PodcastViewModel m_podcast;
     ui::PodcastMenu m_podcastMenu;
+    ui::PodcastSpeedViewModel m_podcastSpeedView;
     ui::StationsViewModel m_stations;
     ui::LiveRadioViewModel m_liveRadio;
     // Browse and search (the local library; remote sources join in P08 and P09).

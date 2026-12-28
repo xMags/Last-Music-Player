@@ -192,8 +192,17 @@ Item {
                 anchors.centerIn: parent
                 spacing: 16
 
+                SpeedButton {
+                    visible: App.playerBar.episode
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitWidth: 46
+                    ink: Theme.fullscreenButtonGlyph
+                    litInk: Theme.fullscreenText
+                    litGround: Theme.fullscreenButtonHover
+                }
+
                 FullscreenButton {
-                    visible: !App.playerBar.live
+                    visible: !App.playerBar.live && !App.playerBar.episode
                     Accessible.name: qsTr("Shuffle")
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "shuffle"
@@ -202,6 +211,26 @@ Item {
                 }
 
                 FullscreenButton {
+                    id: back
+
+                    visible: App.playerBar.episode
+                    Accessible.name: qsTr("Back %n second(s)", "", App.playerBar.backSeconds)
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: "seconds-back"
+                    iconSize: 32
+                    skip: true
+                    onClicked: App.playerBar.skipBack()
+
+                    SkipSecondsText {
+                        seconds: App.playerBar.backSeconds
+                        iconSize: back.iconSize
+                        font: Theme.fullscreenSkipSeconds
+                        color: Theme.fullscreenText
+                    }
+                }
+
+                FullscreenButton {
+                    visible: !App.playerBar.episode
                     Accessible.name: qsTr("Previous")
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "skip-back"
@@ -220,16 +249,35 @@ Item {
                 }
 
                 FullscreenButton {
-                    Accessible.name: qsTr("Next")
+                    id: ahead
+
+                    visible: App.playerBar.episode
+                    Accessible.name: qsTr("Ahead %n second(s)", "", App.playerBar.aheadSeconds)
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: "seconds-ahead"
+                    iconSize: 32
+                    skip: true
+                    onClicked: App.playerBar.skipAhead()
+
+                    SkipSecondsText {
+                        seconds: App.playerBar.aheadSeconds
+                        iconSize: ahead.iconSize
+                        font: Theme.fullscreenSkipSeconds
+                        color: Theme.fullscreenText
+                    }
+                }
+
+                FullscreenButton {
+                    Accessible.name: App.playerBar.episode ? qsTr("Next episode") : qsTr("Next")
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "skip-fwd"
-                    iconSize: 26
-                    skip: true
+                    iconSize: App.playerBar.episode ? 20 : 26
+                    skip: !App.playerBar.episode
                     onClicked: App.playerBar.next()
                 }
 
                 FullscreenButton {
-                    visible: !App.playerBar.live
+                    visible: !App.playerBar.live && !App.playerBar.episode
                     Accessible.name: App.playerBar.repeatMode === 2 ? qsTr("Repeat one")
                         : App.playerBar.repeatMode === 1 ? qsTr("Repeat all") : qsTr("Repeat off")
                     anchors.verticalCenter: parent.verticalCenter

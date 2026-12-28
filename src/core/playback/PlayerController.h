@@ -178,6 +178,8 @@ public:
     // (EvenVolume). The volume shown and saved stays the listener's own.
     void setSongGain(double gain);
     [[nodiscard]] double songGain() const noexcept { return m_songGain; }
+    // How fast this PC plays what is open and what follows: 1 is as recorded.
+    void setRate(double rate) { m_localAudio.setRate(rate); }
     // Saves what is still pending (the volume); called by the composition root.
     void shutdown();
 

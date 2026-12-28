@@ -41,6 +41,7 @@ Rectangle {
         implicitHeight: caption.implicitHeight + 2 * 7
         hoverEnabled: true
         focusPolicy: Qt.StrongFocus
+        opacity: enabled ? 1 : 0.45
 
         HoverHandler {
             cursorShape: Qt.PointingHandCursor
@@ -85,6 +86,7 @@ Rectangle {
         spacing: 2
 
         Tab {
+            enabled: App.fullscreen.hasLyrics
             label: qsTr("Lyrics")
             chosen: App.fullscreen.lyricsChosen
             onClicked: App.fullscreen.pickLyrics()

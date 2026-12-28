@@ -43,6 +43,7 @@ public:
     void seek(double seconds) override;
     void stop() override;
     void setVolume(double volume) override;
+    void setRate(double rate) override;
     void setOutputDevice(const QString& deviceId) override;
 
     [[nodiscard]] quint64 currentLoadId() const override { return m_loadId; }
@@ -69,6 +70,7 @@ private:
     void handleFailed(quint64 loadId, ErrorKind kind, const QString& detail);
 
     void finishOpen(double durationSeconds);
+    void applyRate();
     [[nodiscard]] bool isAtEnd(double positionSeconds) const;
     [[nodiscard]] bool isReadingBroadcast() const;
     [[nodiscard]] bool hasPlayedOutBroadcast() const;
@@ -98,6 +100,7 @@ private:
     // Applied when the source opens; 0 means from the start.
     double m_startAtSeconds = 0.0;
     double m_durationSeconds = 0.0;
+    double m_rate = 1.0;
 };
 
 } // namespace lmp::platform::windows

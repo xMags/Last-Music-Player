@@ -12,6 +12,8 @@ T.Popup {
     id: menu
 
     required property MenuItemListModel items
+    // What is chosen here, above the items; empty for a menu of actions.
+    property string heading: ""
     property int currentIndex: -1
     // The keyboard is driving the menu: show the focus ring on the current item.
     property bool keyboardActive: false
@@ -148,6 +150,18 @@ T.Popup {
             id: column
 
             width: parent.width
+
+            AppText {
+                width: parent.width
+                visible: menu.heading !== ""
+                leftPadding: 10
+                rightPadding: 12
+                topPadding: 8
+                bottomPadding: 6
+                text: menu.heading
+                font: Theme.brandLabel
+                color: Theme.fgTertiary
+            }
 
             Repeater {
                 model: menu.items

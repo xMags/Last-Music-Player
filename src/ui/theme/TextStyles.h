@@ -208,6 +208,8 @@ struct TextStyles {
     TextStyle playerTime;
     TextStyle liveLabel;
     TextStyle repeatBadge;
+    TextStyle speedLabel;
+    TextStyle skipSeconds;
     TextStyle qualityLabel;
     TextStyle nowPlayingArtist;
     TextStyle queueDuration;

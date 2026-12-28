@@ -50,6 +50,10 @@ class PlayerBarViewModel : public QObject {
     Q_PROPERTY(QString previousArtist READ previousArtist NOTIFY trackChanged FINAL)
     // A live radio station, which has no end and can't be downloaded.
     Q_PROPERTY(bool live READ live NOTIFY trackChanged FINAL)
+    // A podcast episode, which moves by seconds and has a speed.
+    Q_PROPERTY(bool episode READ episode NOTIFY trackChanged FINAL)
+    Q_PROPERTY(int backSeconds READ backSeconds CONSTANT FINAL)
+    Q_PROPERTY(int aheadSeconds READ aheadSeconds CONSTANT FINAL)
     // Whether the heart and the share button can do anything for it.
     Q_PROPERTY(bool likeable READ likeable NOTIFY trackChanged FINAL)
     Q_PROPERTY(bool shareable READ shareable NOTIFY trackChanged FINAL)
@@ -87,6 +91,10 @@ class PlayerBarViewModel : public QObject {
     Q_PROPERTY(QString qualityDetail READ qualityDetail NOTIFY qualityChanged FINAL)
 
 public:
+    // How far an episode's two arrows move.
+    static constexpr int BackSeconds = 15;
+    static constexpr int AheadSeconds = 30;
+
     // `player`, and `link` when given, must outlive this view model.
     // `actions`, when given, says whether the song is liked and likes it;
     // without it the heart only follows the song's own field.
@@ -104,6 +112,9 @@ public:
     [[nodiscard]] QString previousTitle() const { return m_previousTitle; }
     [[nodiscard]] QString previousArtist() const { return m_previousArtist; }
     [[nodiscard]] bool live() const;
+    [[nodiscard]] bool episode() const;
+    [[nodiscard]] int backSeconds() const { return BackSeconds; }
+    [[nodiscard]] int aheadSeconds() const { return AheadSeconds; }
     [[nodiscard]] bool likeable() const;
     [[nodiscard]] bool shareable() const;
     [[nodiscard]] bool liked() const { return m_liked; }
@@ -142,6 +153,8 @@ public:
     void refreshLiked();
     Q_INVOKABLE void toggleMute();
     Q_INVOKABLE void share();
+    Q_INVOKABLE void skipBack();
+    Q_INVOKABLE void skipAhead();
     // Seeks to a point along the song, 0 to 1.
     Q_INVOKABLE void seekToRatio(qreal ratio);
     // Sets the level, 0 to 1 (rounded to whole percent); ends mute.
@@ -168,6 +181,8 @@ signals:
 
 private:
     void onTrackChanged();
+    // Within the song, here or on the device that plays.
+    void seekTo(double asked);
     // The heart for `track`: the library's answer, or the song's own field.
     [[nodiscard]] bool likedNow(const core::Track* track) const;
 

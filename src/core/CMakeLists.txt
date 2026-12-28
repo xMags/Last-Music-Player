@@ -461,6 +461,8 @@ qt_add_library(lmp_core STATIC
     playback/PlayerAutoplayQueue.h
     playback/EvenVolume.cpp
     playback/EvenVolume.h
+    playback/PodcastSpeed.cpp
+    playback/PodcastSpeed.h
     playback/HttpStreamDownloader.cpp
     playback/IPlaybackSink.h
     playback/IStreamDownloader.h

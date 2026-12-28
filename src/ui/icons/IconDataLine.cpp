@@ -61,6 +61,17 @@ const std::vector<IconEntry>& lineIcons()
             {"M19 5L19 19",
              IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        // Back and ahead by some seconds: SkipSecondsText writes how many.
+        {"seconds-back",
+         {
+            {"M5.2 7.2A9 9 0 1 1 3 13 M5 3v4.4h4.4",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"seconds-ahead",
+         {
+            {"M18.8 7.2A9 9 0 1 0 21 13 M19 3v4.4h-4.4",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"shuffle",
          {
             {"M16 3 L21 3 L21 8 M4 20L21 3 M21 16 L21 21 L16 21 M15 15L21 21 M4 4L9 9",

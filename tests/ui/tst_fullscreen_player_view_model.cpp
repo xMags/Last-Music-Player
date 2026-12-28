@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "../core/PlayerFixture.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/settings/SettingKeys.h"
 #include "ui/player/FullscreenPlayerViewModel.h"
 #include "ui/shell/ShellLayoutViewModel.h"
@@ -29,6 +30,7 @@ private slots:
     void opensOnlyWithASong();
     void theSidePanelNeedsMoreThan900Pixels();
     void albumLineJoinsAlbumAndYear();
+    void upNextStandsInForAnEpisodesLyrics();
 
 private:
     [[nodiscard]] std::unique_ptr<FullscreenPlayerViewModel> makeViewModel();
@@ -162,6 +164,28 @@ void FullscreenPlayerViewModelTest::albumLineJoinsAlbumAndYear()
     m_player->playTrack(track);
     settle();
     QCOMPARE(fullscreen->albumLine(), QStringLiteral("Album"));
+}
+
+void FullscreenPlayerViewModelTest::upNextStandsInForAnEpisodesLyrics()
+{
+    const auto fullscreen = makeViewModel();
+    const auto playEpisode = [this]() {
+        m_player->playTrack(lmp::core::catalog::trackOfServiceId(QStringLiteral("episode:7-1a")).value_or(Track{}));
+        settle();
+    };
+    playEpisode();
+    QVERIFY(!fullscreen->hasLyrics());
+    QVERIFY(fullscreen->queueChosen());
+    QCOMPARE(fullscreen->albumLine(), QString());
+
+    // The panel chosen for songs waits meanwhile.
+    play({QStringLiteral("One")});
+    QVERIFY(fullscreen->hasLyrics());
+    QVERIFY(fullscreen->lyricsChosen());
+
+    playEpisode();
+    fullscreen->pickQueue();
+    QCOMPARE(fullscreen->panel(), FullscreenPlayerViewModel::Panel::None);
 }
 
 QTEST_GUILESS_MAIN(FullscreenPlayerViewModelTest)

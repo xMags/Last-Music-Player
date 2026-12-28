@@ -3,8 +3,9 @@ import LastMusicPlayer
 
 // The queue rail (index.html 98-105; styles.css 1176-1221): the "Up Next" /
 // "Lyrics" tab strip and the area below it: the Up Next list, or lyrics
-// once they exist. A radio station has neither: the rail then holds the
-// station and others to change to. The shell places it as a column or over the
+// once they exist. A podcast episode has no lyrics, so Up Next stands in for
+// them. A radio station has neither: the rail then holds the station and others
+// to change to. The shell places it as a column or over the
 // content.
 GlassSurface {
     id: rail
@@ -14,6 +15,7 @@ GlassSurface {
     // the rail keeps following the shared setting.
     property int tab: 0
 
+    readonly property int shownTab: App.playerBar.episode ? 0 : tab
     readonly property bool showsRadio: App.playerBar.live && !App.layout.connectOpen
     readonly property bool showsSong: !App.playerBar.live && !App.layout.connectOpen
 
@@ -59,7 +61,8 @@ GlassSurface {
         choices: [qsTr("Up Next"), qsTr("Lyrics")]
         // A song sent to the queue lands on the Up Next half.
         Component.onCompleted: App.effects.addQueueTarget(tabs, 0.25, 1)
-        currentIndex: rail.tab
+        currentIndex: rail.shownTab
+        unavailableIndex: App.playerBar.episode ? 1 : -1
         onActivated: index => App.layout.railTab = index
     }
 
@@ -81,13 +84,13 @@ GlassSurface {
 
         QueueRail {
             anchors.fill: parent
-            visible: rail.tab === 0
+            visible: rail.shownTab === 0
         }
 
         // Made only while its tab is chosen.
         Loader {
             anchors.fill: parent
-            active: rail.tab === 1
+            active: rail.shownTab === 1
             visible: active
 
             sourceComponent: Component {

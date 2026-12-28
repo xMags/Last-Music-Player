@@ -29,6 +29,8 @@ class FullscreenPlayerViewModel : public QObject {
     QML_UNCREATABLE("Provided by App.fullscreen")
 
     Q_PROPERTY(bool open READ isOpen NOTIFY openChanged FINAL)
+    // A podcast episode has none: Up Next then stands in for them.
+    Q_PROPERTY(bool hasLyrics READ hasLyrics NOTIFY panelChanged FINAL)
     Q_PROPERTY(bool lyricsChosen READ lyricsChosen NOTIFY panelChanged FINAL)
     Q_PROPERTY(bool queueChosen READ queueChosen NOTIFY panelChanged FINAL)
     // The window is wider than SidePanelHiddenMaxWidth: the panel switch and
@@ -39,7 +41,7 @@ class FullscreenPlayerViewModel : public QObject {
     // The stations to change to show, in the side panel's place, while a radio
     // station plays; for as long as the application runs.
     Q_PROPERTY(bool stationsShown READ stationsShown NOTIFY panelChanged FINAL)
-    // "Album · 2021", or what of it is known.
+    // "Album · 2021", or what of it is known; nothing for a podcast episode.
     Q_PROPERTY(QString albumLine READ albumLine NOTIFY trackChanged FINAL)
 
 public:
@@ -53,9 +55,10 @@ public:
                               ShellLayoutViewModel& layout, ToastQueue& toasts, QObject* parent = nullptr);
 
     [[nodiscard]] bool isOpen() const { return m_open; }
-    [[nodiscard]] Panel panel() const { return m_panel; }
-    [[nodiscard]] bool lyricsChosen() const { return m_panel == Panel::Lyrics; }
-    [[nodiscard]] bool queueChosen() const { return m_panel == Panel::Queue; }
+    [[nodiscard]] Panel panel() const;
+    [[nodiscard]] bool hasLyrics() const;
+    [[nodiscard]] bool lyricsChosen() const { return panel() == Panel::Lyrics; }
+    [[nodiscard]] bool queueChosen() const { return panel() == Panel::Queue; }
     [[nodiscard]] bool panelFits() const;
     [[nodiscard]] bool sidePanelShown() const { return m_panel != Panel::None && panelFits(); }
     [[nodiscard]] bool stationsShown() const { return m_wantsStations && panelFits(); }
@@ -90,6 +93,7 @@ private:
     core::SettingsStore& m_settings;
     ShellLayoutViewModel& m_layout;
     ToastQueue& m_toasts;
+    // As chosen for songs.
     Panel m_panel = Panel::Lyrics;
     bool m_wantsStations = true;
     bool m_open = false;

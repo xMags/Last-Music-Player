@@ -17,6 +17,7 @@
 #include "ui/shell/SidebarViewModel.h"
 #include "ui/player/FullscreenPlayerViewModel.h"
 #include "ui/player/PlayerBarViewModel.h"
+#include "ui/player/PodcastSpeedViewModel.h"
 #include "ui/player/QueueRailViewModel.h"
 #include "ui/home/HomeViewModel.h"
 #include "ui/home/WorldPagesViewModel.h"
@@ -121,6 +122,7 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::PodcastsViewModel* podcasts READ podcasts CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::PodcastViewModel* podcast READ podcast CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::PodcastMenu* podcastMenu READ podcastMenu CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::PodcastSpeedViewModel* podcastSpeed READ podcastSpeed CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::StationsViewModel* stations READ stations CONSTANT FINAL)
     // What stands beside a radio station while it plays.
     Q_PROPERTY(lmp::ui::LiveRadioViewModel* liveRadio READ liveRadio CONSTANT FINAL)
@@ -176,6 +178,7 @@ public:
         PodcastsViewModel* podcasts = nullptr;
         PodcastViewModel* podcast = nullptr;
         PodcastMenu* podcastMenu = nullptr;
+        PodcastSpeedViewModel* podcastSpeed = nullptr;
         StationsViewModel* stations = nullptr;
         LiveRadioViewModel* liveRadio = nullptr;
         SourceModeViewModel* source = nullptr;
@@ -235,6 +238,7 @@ public:
     [[nodiscard]] PodcastsViewModel* podcasts() const { return m_parts.podcasts; }
     [[nodiscard]] PodcastViewModel* podcast() const { return m_parts.podcast; }
     [[nodiscard]] PodcastMenu* podcastMenu() const { return m_parts.podcastMenu; }
+    [[nodiscard]] PodcastSpeedViewModel* podcastSpeed() const { return m_parts.podcastSpeed; }
     [[nodiscard]] StationsViewModel* stations() const { return m_parts.stations; }
     [[nodiscard]] LiveRadioViewModel* liveRadio() const { return m_parts.liveRadio; }
     [[nodiscard]] AppLanguageViewModel* language() const { return m_parts.language; }
