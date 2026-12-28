@@ -51,6 +51,20 @@ constexpr std::array kOwnObjects{
     OwnObject{QLatin1StringView("flip-phone"), 0xFF8C1A52, 0xFFF0609C},
     OwnObject{QLatin1StringView("smartphone"), 0xFF7A4A06, 0xFFE6A532},
     OwnObject{QLatin1StringView("earbuds"), 0xFF3A2A9C, 0xFF8A78F0},
+    OwnObject{QLatin1StringView("newspaper"), 0xFFA3271C, 0xFFFF6A4D},
+    OwnObject{QLatin1StringView("jester-hat"), 0xFF6A1FB0, 0xFFB765FF},
+    OwnObject{QLatin1StringView("magnifier"), 0xFF2B3A55, 0xFF6C86B5},
+    OwnObject{QLatin1StringView("marble-column"), 0xFF7A4A06, 0xFFE6A532},
+    OwnObject{QLatin1StringView("flask"), 0xFF0F5C63, 0xFF35B0AE},
+    OwnObject{QLatin1StringView("microchip"), 0xFF1C4FB8, 0xFF5AA2FF},
+    OwnObject{QLatin1StringView("briefcase"), 0xFF8A1A4A, 0xFFE0508A},
+    OwnObject{QLatin1StringView("football"), 0xFF0B6B52, 0xFF38BD93},
+    OwnObject{QLatin1StringView("open-book"), 0xFF9C1B4A, 0xFFFF7D9D},
+    OwnObject{QLatin1StringView("speech-bubbles"), 0xFF3A2A9C, 0xFF8A78F0},
+    OwnObject{QLatin1StringView("fruit"), 0xFFB23A12, 0xFFFF9A4D},
+    OwnObject{QLatin1StringView("graduation-cap"), 0xFF173D7A, 0xFF3F7FD6},
+    OwnObject{QLatin1StringView("palette"), 0xFF17603F, 0xFF46B983},
+    OwnObject{QLatin1StringView("candle"), 0xFF7A1640, 0xFFD8497F},
 };
 
 // Any other mood is looked up among the genres.
@@ -89,6 +103,32 @@ constexpr std::array kDecades{
     Decade{2010, QLatin1StringView("smartphone")},   Decade{2020, QLatin1StringView("earbuds")},
 };
 constexpr int kFirstTwoDigitYear = 50;
+
+// By the id of a podcast topic.
+struct TopicObject {
+    QLatin1StringView topic;
+    QLatin1StringView object;
+};
+constexpr std::array kTopicObjects{
+    TopicObject{QLatin1StringView("news"), QLatin1StringView("newspaper")},
+    TopicObject{QLatin1StringView("comedy"), QLatin1StringView("jester-hat")},
+    TopicObject{QLatin1StringView("true-crime"), QLatin1StringView("magnifier")},
+    TopicObject{QLatin1StringView("history"), QLatin1StringView("marble-column")},
+    TopicObject{QLatin1StringView("science"), QLatin1StringView("flask")},
+    TopicObject{QLatin1StringView("technology"), QLatin1StringView("microchip")},
+    TopicObject{QLatin1StringView("business"), QLatin1StringView("briefcase")},
+    TopicObject{QLatin1StringView("sport"), QLatin1StringView("football")},
+    TopicObject{QLatin1StringView("stories"), QLatin1StringView("open-book")},
+    TopicObject{QLatin1StringView("society"), QLatin1StringView("speech-bubbles")},
+    TopicObject{QLatin1StringView("health"), QLatin1StringView("fruit")},
+    TopicObject{QLatin1StringView("education"), QLatin1StringView("graduation-cap")},
+    TopicObject{QLatin1StringView("arts"), QLatin1StringView("palette")},
+    TopicObject{QLatin1StringView("music"), QLatin1StringView("pop")},
+    TopicObject{QLatin1StringView("film-and-tv"), QLatin1StringView("soundtrack")},
+    TopicObject{QLatin1StringView("kids"), QLatin1StringView("kids")},
+    TopicObject{QLatin1StringView("religion"), QLatin1StringView("candle")},
+    TopicObject{QLatin1StringView("leisure"), QLatin1StringView("gaming")},
+};
 
 [[nodiscard]] QJsonObject readList()
 {
@@ -255,6 +295,12 @@ QString ArtworkList::decadeObjectFor(const QString& name) const
     const int year = fullYear(digits.match(name).captured());
     const auto decade = std::ranges::find(kDecades, year - year % 10, &Decade::firstYear);
     return decade != kDecades.end() ? QString(decade->object) : m_unknownGenre.object;
+}
+
+QString ArtworkList::topicObjectFor(const QString& id) const
+{
+    const auto topic = std::ranges::find(kTopicObjects, id, &TopicObject::topic);
+    return topic != kTopicObjects.end() ? QString(topic->object) : m_unknownGenre.object;
 }
 
 } // namespace lmp::ui

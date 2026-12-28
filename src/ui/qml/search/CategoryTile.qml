@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A mood, genre or decade: a 104px tile with its name (two lines at most) and,
+// A mood, genre, decade or podcast topic: a 104px tile with its name (two lines at most) and,
 // at the end, an object in its own glow. A narrow tile has a smaller object
 // under the name. It answers the pointer as every card does (CardFrame).
 T.AbstractButton {

@@ -8,11 +8,11 @@
 #include "core/podcasts/NewEpisodes.h"
 #include "ui/broadcasts/EpisodeText.h"
 #include "ui/catalog/CatalogRoutes.h"
+#include "ui/images/ArtworkList.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/tracks/TrackMenuController.h"
 
 #include <QSet>
-#include <QVariantMap>
 
 #include <optional>
 #include <utility>
@@ -24,7 +24,14 @@ namespace {
 // The pages that show from here.
 [[nodiscard]] bool isPodcastsPage(Route::Kind kind)
 {
-    return kind == Route::Kind::Podcasts || kind == Route::Kind::NewEpisodes || kind == Route::Kind::FollowedPodcasts;
+    return kind == Route::Kind::Podcasts || kind == Route::Kind::NewEpisodes
+        || kind == Route::Kind::FollowedPodcasts || kind == Route::Kind::PodcastTopics;
+}
+
+// Of those, the ones with something from the answer about popular podcasts.
+[[nodiscard]] bool showsPopular(Route::Kind kind)
+{
+    return kind == Route::Kind::Podcasts || kind == Route::Kind::PodcastTopics;
 }
 
 // Those that fill whole rows, or all of them when they don't fill one.
@@ -35,16 +42,19 @@ namespace {
                                                     : podcasts;
 }
 
-[[nodiscard]] QVariantMap topicChoice(const QString& id, const QString& name, bool isSelected)
+[[nodiscard]] CollectionCardModel::Card topicTile(const core::catalog::PodcastTopic& topic)
 {
-    return {{QStringLiteral("id"), id}, {QStringLiteral("name"), name}, {QStringLiteral("selected"), isSelected}};
+    return {.kind = QStringLiteral("topic"),
+            .key = topic.id,
+            .title = EpisodeText::topic(topic),
+            .tileObject = ArtworkList::shared().topicObjectFor(topic.id)};
 }
 
 } // namespace
 
 bool PodcastsViewModel::isPodcastPage(Route::Kind kind)
 {
-    return isPodcastsPage(kind) || kind == Route::Kind::Podcast;
+    return isPodcastsPage(kind) || kind == Route::Kind::PodcastTopic || kind == Route::Kind::Podcast;
 }
 
 PodcastsViewModel::PodcastsViewModel(Parts parts, QObject* parent)
@@ -81,7 +91,7 @@ void PodcastsViewModel::refresh()
     followSource();
     showFollowed();
     askForLatest();
-    if (m_parts.navigator.current().kind() == Route::Kind::Podcasts) {
+    if (showsPopular(m_parts.navigator.current().kind())) {
         askForPodcasts();
     }
 }
@@ -97,7 +107,7 @@ void PodcastsViewModel::followSource()
     m_allLatest.setEpisodes({});
     m_found.setItems({});
     m_chart = {};
-    m_topic.clear();
+    showTopics();
 }
 
 void PodcastsViewModel::setColumns(int columns)
@@ -180,30 +190,6 @@ void PodcastsViewModel::showFollowed()
 
 // ---- The podcasts to browse -------------------------------------------------
 
-QVariantList PodcastsViewModel::topics() const
-{
-    if (m_chart.topics.isEmpty()) {
-        return {};
-    }
-    QVariantList choices{topicChoice({}, tr("Popular"), m_topic.isEmpty())};
-    for (const core::catalog::PodcastTopic& topic : m_chart.topics) {
-        const QString name = EpisodeText::topic(topic.id);
-        choices.append(topicChoice(topic.id, name == topic.id ? topic.name : name, topic.id == m_topic));
-    }
-    return choices;
-}
-
-void PodcastsViewModel::chooseTopic(const QString& id)
-{
-    if (id == m_topic) {
-        return;
-    }
-    m_topic = id;
-    m_chart.podcasts.clear();
-    m_found.setItems({});
-    askForPodcasts();
-}
-
 void PodcastsViewModel::find(const QString& name)
 {
     const QString typed = name.trimmed();
@@ -240,7 +226,7 @@ void PodcastsViewModel::askForPopular()
 {
     using Answer = core::catalog::BroadcastSource::PopularPodcasts;
     m_parts.broadcasts()
-        .popularPodcasts(m_parts.country(), m_topic)
+        .popularPodcasts(m_parts.country(), {})
         .then(this, [this, request = m_request](const Answer& answer) {
             if (request != m_request) {
                 return;
@@ -253,6 +239,7 @@ void PodcastsViewModel::askForPopular()
             m_error = tr("No podcasts here yet.");
             m_canRetry = false;
             m_chart = answer.value();
+            showTopics();
             showPopular();
         });
 }
@@ -274,6 +261,15 @@ void PodcastsViewModel::askForNamed()
             m_canRetry = false;
             showPodcasts(answer.value());
         });
+}
+
+void PodcastsViewModel::showTopics()
+{
+    QList<CollectionCardModel::Card> tiles;
+    for (const core::catalog::PodcastTopic& topic : std::as_const(m_chart.topics)) {
+        tiles.append(topicTile(topic));
+    }
+    m_topics.setCards(tiles);
 }
 
 void PodcastsViewModel::showPopular()
@@ -310,6 +306,21 @@ void PodcastsViewModel::openLatest()
 void PodcastsViewModel::openFollowed()
 {
     m_parts.navigator.push(Route(Route::Kind::FollowedPodcasts));
+}
+
+void PodcastsViewModel::openTopics()
+{
+    m_parts.navigator.push(Route(Route::Kind::PodcastTopics));
+}
+
+void PodcastsViewModel::openTopic(int row)
+{
+    if (row < 0 || row >= m_chart.topics.size()) {
+        return;
+    }
+    const core::catalog::PodcastTopic& topic = m_chart.topics.at(row);
+    m_parts.navigator.push(Route(Route::Kind::PodcastTopic,
+                                 {{QStringLiteral("id"), topic.id}, {QStringLiteral("name"), topic.name}}));
 }
 
 void PodcastsViewModel::openPodcast(CatalogCardModel* podcasts, int row)

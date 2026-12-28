@@ -87,4 +87,10 @@ QString EpisodeText::topic(const QString& idOrName)
     return known == Topics.end() ? idOrName : tr(known->name);
 }
 
+QString EpisodeText::topic(const core::catalog::PodcastTopic& topic)
+{
+    const QString known = EpisodeText::topic(topic.id);
+    return known == topic.id ? topic.name : known;
+}
+
 } // namespace lmp::ui

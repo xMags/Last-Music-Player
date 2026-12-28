@@ -3,12 +3,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// Every mood, genre or decade, of which Home shows the first few.
+// Every mood, genre, decade or podcast topic, of which another page shows the first few.
 Column {
     id: page
 
     required property string title
     required property CollectionCardModel categories
+    // The categories are being asked for.
+    property bool pending: App.home.worldLoading
 
     readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
     readonly property real inner: width - leftPadding - rightPadding
@@ -26,14 +28,14 @@ Column {
 
     CompactEmptyState {
         width: page.inner
-        visible: page.categories.count === 0 && !App.home.worldLoading
+        visible: page.categories.count === 0 && !page.pending
         compact: false
         text: qsTr("This list is not available right now.")
     }
 
     TileSkeletons {
         width: page.inner
-        visible: page.categories.count === 0 && App.home.worldLoading
+        visible: page.categories.count === 0 && page.pending
         columns: grid.columns
         rowCount: 4
     }

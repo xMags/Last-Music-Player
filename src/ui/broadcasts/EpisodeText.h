@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/catalog/BroadcastSource.h"
+
 #include <QCoreApplication>
 #include <QDate>
 #include <QString>
@@ -21,6 +23,8 @@ public:
     [[nodiscard]] static QString date(const QString& day, QDate today);
     // A topic by its id or its English name; one that isn't known stays as it is.
     [[nodiscard]] static QString topic(const QString& idOrName);
+    // The same, by the name its source gave it when it isn't known.
+    [[nodiscard]] static QString topic(const core::catalog::PodcastTopic& topic);
 };
 
 } // namespace lmp::ui

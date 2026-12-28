@@ -176,6 +176,9 @@ QString Navigator::titleFor(Route::Kind kind)
         return tr("New episodes");
     case Route::Kind::FollowedPodcasts:
         return tr("Your shows");
+    case Route::Kind::PodcastTopics:
+    case Route::Kind::PodcastTopic:
+        return tr("Topics");
     case Route::Kind::Podcast:
         return tr("Podcast");
     case Route::Kind::Stations:

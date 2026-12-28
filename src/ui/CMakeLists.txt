@@ -68,7 +68,7 @@ set(LMP_UI_QML_FILES
     qml/broadcasts/PodcastMenus.qml
     qml/broadcasts/PodcastPage.qml
     qml/broadcasts/PodcastSection.qml
-    qml/broadcasts/PodcastTopics.qml
+    qml/broadcasts/PodcastTopicPage.qml
     qml/broadcasts/PodcastsHead.qml
     qml/broadcasts/PodcastsPage.qml
     qml/broadcasts/RadioDial.qml
@@ -80,6 +80,7 @@ set(LMP_UI_QML_FILES
     qml/broadcasts/SideEpisodeCard.qml
     qml/broadcasts/StationTile.qml
     qml/broadcasts/StationsPage.qml
+    qml/broadcasts/TopicBand.qml
     qml/broadcasts/WhitePill.qml
     qml/world/AroundTheWorldPage.qml
     qml/world/CountryCard.qml
@@ -357,6 +358,8 @@ qt_add_qml_module(lmp_ui
         broadcasts/PodcastMenu.h
         broadcasts/PodcastPlayback.cpp
         broadcasts/PodcastPlayback.h
+        broadcasts/PodcastTopicViewModel.cpp
+        broadcasts/PodcastTopicViewModel.h
         broadcasts/PodcastViewModel.cpp
         broadcasts/PodcastViewModel.h
         broadcasts/PodcastsViewModel.cpp

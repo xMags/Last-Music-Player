@@ -7,6 +7,7 @@
 #include "core/mode/Capabilities.h"
 #include "ui/addons/AddonsViewModel.h"
 #include "ui/broadcasts/PodcastMenu.h"
+#include "ui/broadcasts/PodcastTopicViewModel.h"
 #include "ui/broadcasts/PodcastViewModel.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
 #include "ui/broadcasts/LiveRadioViewModel.h"
@@ -120,6 +121,7 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::WorldPagesViewModel* world READ world CONSTANT FINAL)
     // What the user's addons offer besides songs.
     Q_PROPERTY(lmp::ui::PodcastsViewModel* podcasts READ podcasts CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::PodcastTopicViewModel* podcastTopic READ podcastTopic CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::PodcastViewModel* podcast READ podcast CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::PodcastMenu* podcastMenu READ podcastMenu CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::PodcastSpeedViewModel* podcastSpeed READ podcastSpeed CONSTANT FINAL)
@@ -176,6 +178,7 @@ public:
         AddonsViewModel* addons = nullptr;
         WorldPagesViewModel* world = nullptr;
         PodcastsViewModel* podcasts = nullptr;
+        PodcastTopicViewModel* podcastTopic = nullptr;
         PodcastViewModel* podcast = nullptr;
         PodcastMenu* podcastMenu = nullptr;
         PodcastSpeedViewModel* podcastSpeed = nullptr;
@@ -236,6 +239,7 @@ public:
     [[nodiscard]] AddonsViewModel* addons() const { return m_parts.addons; }
     [[nodiscard]] WorldPagesViewModel* world() const { return m_parts.world; }
     [[nodiscard]] PodcastsViewModel* podcasts() const { return m_parts.podcasts; }
+    [[nodiscard]] PodcastTopicViewModel* podcastTopic() const { return m_parts.podcastTopic; }
     [[nodiscard]] PodcastViewModel* podcast() const { return m_parts.podcast; }
     [[nodiscard]] PodcastMenu* podcastMenu() const { return m_parts.podcastMenu; }
     [[nodiscard]] PodcastSpeedViewModel* podcastSpeed() const { return m_parts.podcastSpeed; }

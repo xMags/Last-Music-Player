@@ -4,11 +4,11 @@
 #include "core/model/Track.h"
 #include "ui/broadcasts/EpisodeListModel.h"
 #include "ui/catalog/CatalogCardModel.h"
+#include "ui/library/CollectionCardModel.h"
 #include "ui/navigation/Route.h"
 
 #include <QObject>
 #include <QString>
-#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 #include <cstdint>
@@ -30,12 +30,13 @@ class Navigator;
 class TrackMenuController;
 
 // The Podcasts page (App.podcasts): what to go on with, what is new in the
-// podcasts the listener follows, those podcasts, and the ones people in their
-// country listen to, by topic. A search takes the place of all of it. The
-// pages with every new episode and every followed podcast show from here too.
+// podcasts the listener follows, those podcasts, the topics to browse by, and
+// the podcasts people in their country listen to. A search takes the place of
+// all of it. The pages with every new episode, every followed podcast and every
+// topic show from here too.
 //
 // Follows the navigator; a page returned to shows what it held while it asks
-// again. The topic and the search stay until the application closes.
+// again. The search stays until the application closes.
 //
 // GUI thread only.
 class PodcastsViewModel final : public QObject {
@@ -56,9 +57,9 @@ class PodcastsViewModel final : public QObject {
     Q_PROPERTY(lmp::ui::CatalogCardModel* followed READ followed CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CatalogCardModel* allFollowed READ allFollowed CONSTANT FINAL)
     Q_PROPERTY(bool hasMoreFollowed READ hasMoreFollowed NOTIFY changed FINAL)
-    // Maps of id, name and selected; empty where there is one list only.
-    Q_PROPERTY(QVariantList topics READ topics NOTIFY changed FINAL)
-    // The popular podcasts of the topic, in full rows, or those by `name`.
+    // The tiles of the topics; none where there is one list only.
+    Q_PROPERTY(lmp::ui::CollectionCardModel* topics READ topics CONSTANT FINAL)
+    // The popular podcasts, in full rows, or those by `name`.
     Q_PROPERTY(lmp::ui::CatalogCardModel* found READ found CONSTANT FINAL)
     // What is typed into the search, and whether it is enough to search for.
     Q_PROPERTY(QString name READ name NOTIFY changed FINAL)
@@ -106,7 +107,7 @@ public:
     [[nodiscard]] CatalogCardModel* followed() { return &m_followed; }
     [[nodiscard]] CatalogCardModel* allFollowed() { return &m_allFollowed; }
     [[nodiscard]] bool hasMoreFollowed() const { return m_allFollowed.count() > m_followed.count(); }
-    [[nodiscard]] QVariantList topics() const;
+    [[nodiscard]] CollectionCardModel* topics() { return &m_topics; }
     [[nodiscard]] CatalogCardModel* found() { return &m_found; }
     [[nodiscard]] QString name() const { return m_name; }
     [[nodiscard]] bool searching() const { return m_name.size() >= ShortestName; }
@@ -120,11 +121,12 @@ public:
     Q_INVOKABLE void refresh();
     // Podcasts by this name, or the page again when it is too short.
     Q_INVOKABLE void find(const QString& name);
-    // The id of one of `topics`.
-    Q_INVOKABLE void chooseTopic(const QString& id);
     Q_INVOKABLE void openLatest();
     Q_INVOKABLE void openFollowed();
-    // A podcast of `podcasts`, which is one of this object's lists.
+    Q_INVOKABLE void openTopics();
+    // One of `topics`.
+    Q_INVOKABLE void openTopic(int row);
+    // A podcast of `podcasts`, a list on any of the podcast pages.
     Q_INVOKABLE void openPodcast(lmp::ui::CatalogCardModel* podcasts, int row);
     // Plays an episode of `episodes`, one of this object's lists, with those
     // after it, or pauses the one that plays.
@@ -145,10 +147,11 @@ private:
     void askForLatest();
     void showLatest();
     void showFollowed();
-    // The podcasts of the topic, or those by the name.
+    // The popular podcasts, or those by the name.
     void askForPodcasts();
     void askForPopular();
     void askForNamed();
+    void showTopics();
     void showPopular();
     void showPodcasts(const QList<core::catalog::CatalogItem>& podcasts);
     void showFailure(const core::Failure& failure, const QString& message);
@@ -159,9 +162,9 @@ private:
     EpisodeListModel m_allLatest;
     CatalogCardModel m_followed;
     CatalogCardModel m_allFollowed;
+    CollectionCardModel m_topics;
     CatalogCardModel m_found;
     core::catalog::PodcastChart m_chart;
-    QString m_topic;
     QString m_name;
     QString m_error;
     // Where the last answers came from: another source cannot open them.

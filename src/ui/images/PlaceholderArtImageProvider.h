@@ -21,7 +21,8 @@ namespace lmp::ui {
 // "image://placeholder/genres/<name>" the cover of a genre and
 // "image://placeholder/objects/<name>" an object on a glow, for a genre without a cover.
 // In "raised-objects" the object leaves room for a name under it, and "tiles" and
-// "narrow-tiles" are the end of a browse tile, 210 or 130 wide and 104 high.
+// "narrow-tiles" are the end of a browse tile, 210 or 130 wide and 104 high, and "bands"
+// that of the band on a topic's page, up to 580 wide and 168 high.
 // "image://placeholder/cities/<name>" is the picture of a city's chart and
 // "image://placeholder/mixes/<name>" the cover of a generated mix or a built-in playlist.
 // ArtworkList says which item gets which.

@@ -98,6 +98,7 @@ struct TextStyles {
     TextStyle episodeTitle;
     TextStyle episodeText;
     TextStyle episodeLabel;
+    TextStyle topicTitle;
     TextStyle episodeFact;
     TextStyle pagePill;
     TextStyle connectTitle;

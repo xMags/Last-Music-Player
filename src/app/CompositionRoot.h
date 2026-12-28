@@ -147,6 +147,7 @@
 #include "ui/search/SearchViewModel.h"
 #include "ui/library/AccountArtistsViewModel.h"
 #include "ui/broadcasts/PodcastMenu.h"
+#include "ui/broadcasts/PodcastTopicViewModel.h"
 #include "ui/broadcasts/PodcastViewModel.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
 #include "ui/broadcasts/LiveRadioViewModel.h"
@@ -509,6 +510,7 @@ private:
     ui::HomeViewModel m_home;
     ui::WorldPagesViewModel m_worldPages;
     ui::PodcastsViewModel m_podcasts;
+    ui::PodcastTopicViewModel m_podcastTopic;
     ui::PodcastViewModel m_podcast;
     ui::PodcastMenu m_podcastMenu;
     ui::PodcastSpeedViewModel m_podcastSpeedView;

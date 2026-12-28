@@ -194,6 +194,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .episodeTitle = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold, .lineHeight = 21}),
         .episodeText = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular, .lineHeight = 18}),
         .episodeLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold, .lineHeight = 20}),
+        .topicTitle = makeTextStyle({.family = display, .pixelSize = 42, .weight = kBold, .letterSpacingEm = -0.02}),
         .episodeFact = makeTextStyle(
             {.family = text, .pixelSize = 12, .weight = kRegular, .lineHeight = 18, .tabularNumbers = true}),
         .pagePill = makeTextStyle({.family = text, .pixelSize = 15, .weight = kBold, .lineHeight = 24}),

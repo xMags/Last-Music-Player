@@ -45,6 +45,8 @@ public:
     // The object on the tile of a mood or a decade: by the words in its name, or its year.
     [[nodiscard]] QString moodObjectFor(const QString& name) const;
     [[nodiscard]] QString decadeObjectFor(const QString& name) const;
+    // The same for a podcast topic, by its id.
+    [[nodiscard]] QString topicObjectFor(const QString& id) const;
 
     // By the city's name or another name it goes by; empty for a city without a picture.
     [[nodiscard]] QString cityFor(const QString& name) const { return m_cities.value(normalised(name)); }

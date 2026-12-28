@@ -19,6 +19,7 @@
 #include "core/podcasts/NewEpisodes.h"
 #include "ui/broadcasts/EpisodeText.h"
 #include "ui/broadcasts/PodcastMenu.h"
+#include "ui/broadcasts/PodcastTopicViewModel.h"
 #include "ui/broadcasts/PodcastViewModel.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
 #include "ui/navigation/Navigator.h"
@@ -40,12 +41,14 @@ using lmp::core::podcasts::FollowedPodcasts;
 using lmp::core::podcasts::NewEpisodes;
 using lmp::test::AddonsFixture;
 using lmp::ui::CatalogCardModel;
+using lmp::ui::CollectionCardModel;
 using lmp::ui::EpisodeListModel;
 using lmp::ui::EpisodeText;
 using lmp::ui::MenuItemListModel;
 using lmp::ui::PodcastEpisodes;
 using lmp::ui::PodcastMenu;
 using lmp::ui::PodcastsViewModel;
+using lmp::ui::PodcastTopicViewModel;
 using lmp::ui::PodcastViewModel;
 using lmp::ui::Route;
 using lmp::ui::TrackMenuBuilder;
@@ -165,7 +168,11 @@ private slots:
     void topicsAreNamed();
 
     void popularPodcastsFillWholeRows();
-    void aTopicShowsItsOwn();
+    void aTileForEachTopic();
+    void theTopicsStayOnTheirOwnPage();
+    void aTopicHasItsOwnPage();
+    void anotherTopicsPodcastsLeaveAtOnce();
+    void aTopicThatFailsCanBeTriedAgain();
     void oneLetterIsNotSearchedFor();
     void anOlderSearchIsDropped();
     void aFailureCanBeTriedAgain();
@@ -192,6 +199,10 @@ private:
     [[nodiscard]] Track episode(int number, const QString& podcast = QStringLiteral("p1")) const;
     [[nodiscard]] QList<Track> episodes(int from, int to) const;
     [[nodiscard]] CatalogItem podcast(const QString& id, const QString& title) const;
+    // One podcast by this title, and the topics "true-crime" and "knitting".
+    [[nodiscard]] BroadcastSource::PopularPodcasts chartOf(const QString& title) const;
+    // The page of the topic in this row of the Podcasts page.
+    void openTopic(int row);
     void open(const QString& podcastId);
     // Answers the page asked for last.
     void answerPage(const QList<Track>& episodes, int total = 0, std::optional<int> nextOffset = std::nullopt);
@@ -219,6 +230,7 @@ private:
     QList<Track> m_latest;
     std::vector<PageQuestion> m_pages;
     std::unique_ptr<PodcastsViewModel> m_podcasts;
+    std::unique_ptr<PodcastTopicViewModel> m_topic;
     std::unique_ptr<PodcastViewModel> m_podcast;
     std::unique_ptr<PodcastMenu> m_menu;
     QString m_addon;
@@ -276,6 +288,10 @@ void PodcastPagesTest::init()
         .trackMenu = *m_trackMenu,
         .navigator = *m_navigator,
         .country = [] { return QStringLiteral("in"); }});
+    m_topic = std::make_unique<PodcastTopicViewModel>(PodcastTopicViewModel::Parts{
+        .broadcasts = [this]() -> BroadcastSource& { return m_usesOther ? m_otherSource : m_source; },
+        .navigator = *m_navigator,
+        .country = [] { return QStringLiteral("in"); }});
     m_podcast = std::make_unique<PodcastViewModel>(PodcastViewModel::Parts{.read = read,
                                                                            .places = *m_places,
                                                                            .followed = *m_followed,
@@ -296,6 +312,7 @@ void PodcastPagesTest::cleanup()
 {
     m_menu.reset();
     m_podcast.reset();
+    m_topic.reset();
     m_podcasts.reset();
     m_navigator.reset();
     m_trackMenu.reset();
@@ -344,6 +361,22 @@ CatalogItem PodcastPagesTest::podcast(const QString& id, const QString& title) c
     podcast.collectionTarget = lmp::core::addon::addonPageIdentity({m_addon, AddonItemKind::Podcast, id}, title);
     podcast.sourceUrl = podcast.collectionTarget->sourceUrl;
     return podcast;
+}
+
+BroadcastSource::PopularPodcasts PodcastPagesTest::chartOf(const QString& title) const
+{
+    return BroadcastSource::PopularPodcasts(lmp::core::catalog::PodcastChart{
+        .topics = {{QStringLiteral("true-crime"), QStringLiteral("Crime")},
+                   {QStringLiteral("knitting"), QStringLiteral("Knitting")}},
+        .podcasts = {podcast(QStringLiteral("p1"), title)}});
+}
+
+void PodcastPagesTest::openTopic(int row)
+{
+    m_navigator->push(Route(Route::Kind::Podcasts));
+    finish(m_source.popular, chartOf(QStringLiteral("One")));
+    m_podcasts->openTopic(row);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::PodcastTopic);
 }
 
 void PodcastPagesTest::open(const QString& podcastId)
@@ -427,7 +460,7 @@ void PodcastPagesTest::popularPodcastsFillWholeRows()
                                               podcast(QStringLiteral("p2"), QStringLiteral("Two")),
                                               podcast(QStringLiteral("p3"), QStringLiteral("Three"))}}));
     QVERIFY(!m_podcasts->loading());
-    QVERIFY(m_podcasts->topics().isEmpty());
+    QCOMPARE(m_podcasts->topics()->count(), 0);
     QCOMPARE(titlesOf(*m_podcasts->found()), QStringList({QStringLiteral("One"), QStringLiteral("Two")}));
 
     // A window of another width.
@@ -439,25 +472,97 @@ void PodcastPagesTest::popularPodcastsFillWholeRows()
     QCOMPARE(m_podcast->title(), QStringLiteral("Three"));
 }
 
-void PodcastPagesTest::aTopicShowsItsOwn()
+void PodcastPagesTest::aTileForEachTopic()
 {
     m_navigator->push(Route(Route::Kind::Podcasts));
-    finish(m_source.popular, BroadcastSource::PopularPodcasts(lmp::core::catalog::PodcastChart{
-                                 .topics = {{QStringLiteral("true-crime"), QStringLiteral("Crime")},
-                                            {QStringLiteral("knitting"), QStringLiteral("Knitting")}},
-                                 .podcasts = {podcast(QStringLiteral("p1"), QStringLiteral("One"))}}));
-    QStringList names;
-    for (const QVariant& topic : m_podcasts->topics()) {
-        names.append(topic.toMap().value(QStringLiteral("name")).toString());
-    }
-    QCOMPARE(names, QStringList({QStringLiteral("Popular"), QStringLiteral("True crime"), QStringLiteral("Knitting")}));
+    finish(m_source.popular, chartOf(QStringLiteral("One")));
+    const CollectionCardModel& topics = *m_podcasts->topics();
+    QCOMPARE(topics.count(), 2);
+    // A known one goes by the name it has here, any other by its own.
+    QCOMPARE(topics.cardAt(0).title, QStringLiteral("True crime"));
+    QCOMPARE(topics.cardAt(0).tileObject, QStringLiteral("magnifier"));
+    QCOMPARE(topics.cardAt(1).title, QStringLiteral("Knitting"));
+    QCOMPARE(topics.cardAt(1).tileObject, QStringLiteral("any-name"));
 
-    m_podcasts->chooseTopic(QStringLiteral("knitting"));
-    QCOMPARE(m_source.asked.last(), QStringLiteral("popular in knitting"));
-    QCOMPARE(m_podcasts->found()->count(), 0);
-    // The topics stay while its podcasts are asked for.
-    QCOMPARE(m_podcasts->topics().size(), 3);
-    QVERIFY(m_podcasts->topics().last().toMap().value(QStringLiteral("selected")).toBool());
+    // The next source has one list only.
+    m_usesOther = true;
+    m_podcasts->refresh();
+    QCOMPARE(topics.count(), 0);
+}
+
+void PodcastPagesTest::theTopicsStayOnTheirOwnPage()
+{
+    m_navigator->push(Route(Route::Kind::Podcasts));
+    finish(m_source.popular, chartOf(QStringLiteral("One")));
+    m_podcasts->openTopics();
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::PodcastTopics);
+    QCOMPARE(m_podcasts->topics()->count(), 2);
+
+    m_podcasts->openTopic(1);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("id")), QStringLiteral("knitting"));
+    // There is no such row.
+    m_podcasts->openTopic(2);
+    QCOMPARE(m_topic->title(), QStringLiteral("Knitting"));
+}
+
+void PodcastPagesTest::aTopicHasItsOwnPage()
+{
+    openTopic(0);
+    QCOMPARE(m_source.asked.last(), QStringLiteral("popular in true-crime"));
+    QCOMPARE(m_topic->title(), QStringLiteral("True crime"));
+    QCOMPARE(m_topic->tileObject(), QStringLiteral("magnifier"));
+    QVERIFY(m_topic->tileColor().isValid());
+    QVERIFY(m_topic->loading());
+
+    QSignalSpy arrivals(m_topic.get(), &PodcastTopicViewModel::arrived);
+    finish(m_source.popular, chartOf(QStringLiteral("Cold Cases")));
+    QVERIFY(!m_topic->loading());
+    QVERIFY(m_topic->error().isEmpty());
+    QCOMPARE(titlesOf(*m_topic->podcasts()), QStringList{QStringLiteral("Cold Cases")});
+    QCOMPARE(arrivals.count(), 1);
+    // The Podcasts page keeps its own.
+    QCOMPARE(titlesOf(*m_podcasts->found()), QStringList{QStringLiteral("One")});
+
+    // Back from one of its podcasts, they are still there while it asks again.
+    m_podcasts->openPodcast(m_topic->podcasts(), 0);
+    QCOMPARE(m_podcast->title(), QStringLiteral("Cold Cases"));
+    m_navigator->back();
+    QCOMPARE(m_topic->podcasts()->count(), 1);
+    finish(m_source.popular, chartOf(QStringLiteral("Cold Cases")));
+    QCOMPARE(arrivals.count(), 1);
+}
+
+void PodcastPagesTest::anotherTopicsPodcastsLeaveAtOnce()
+{
+    openTopic(0);
+    QPromise<BroadcastSource::PopularPodcasts> older = std::move(m_source.popular);
+    m_navigator->back();
+    m_podcasts->openTopic(1);
+    finish(older, chartOf(QStringLiteral("Cold Cases")));
+    QCOMPARE(m_topic->podcasts()->count(), 0);
+    QVERIFY(m_topic->loading());
+
+    finish(m_source.popular, chartOf(QStringLiteral("Purl")));
+    QCOMPARE(titlesOf(*m_topic->podcasts()), QStringList{QStringLiteral("Purl")});
+    m_usesOther = true;
+    m_topic->refresh();
+    QCOMPARE(m_topic->podcasts()->count(), 0);
+}
+
+void PodcastPagesTest::aTopicThatFailsCanBeTriedAgain()
+{
+    openTopic(0);
+    finish(m_source.popular,
+           BroadcastSource::PopularPodcasts(Failure::of(FailureKind::Network, QStringLiteral("unreachable"))));
+    QVERIFY(!m_topic->error().isEmpty());
+    QVERIFY(m_topic->canRetry());
+
+    m_topic->refresh();
+    QVERIFY(m_topic->loading());
+    QVERIFY(m_topic->error().isEmpty());
+    finish(m_source.popular, BroadcastSource::PopularPodcasts(lmp::core::catalog::PodcastChart{}));
+    QVERIFY(!m_topic->error().isEmpty());
+    QVERIFY(!m_topic->canRetry());
 }
 
 void PodcastPagesTest::oneLetterIsNotSearchedFor()

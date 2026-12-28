@@ -26,6 +26,7 @@ constexpr QLatin1StringView kRaisedObjectFolder{"raised-objects/"};
 constexpr QLatin1StringView kCutOutFolder{"cut-outs/"};
 constexpr QLatin1StringView kTileFolder{"tiles/"};
 constexpr QLatin1StringView kNarrowTileFolder{"narrow-tiles/"};
+constexpr QLatin1StringView kBandFolder{"bands/"};
 constexpr QLatin1StringView kCityFolder{"cities/"};
 constexpr QLatin1StringView kPlaylistFolder{"mixes/"};
 constexpr QLatin1StringView kSpotFolder{"spots/"};
@@ -51,16 +52,21 @@ constexpr int kPlainAccentAlpha = 31;
 // Where the object and its glow are on a browse tile, in the tile's own pixels. Distances
 // across are from its right edge.
 struct TileLayout {
+    double height;
     double objectSide;
     double objectTop;
+    double objectRight;
     QPointF glow;
     double glowRadius;
 };
-constexpr double kTileHeight = 104;
-constexpr double kTileObjectOverhang = 2;
-constexpr TileLayout kTile{.objectSide = 122, .objectTop = -9, .glow = {54, 47}, .glowRadius = 156};
+constexpr TileLayout kTile{
+    .height = 104, .objectSide = 122, .objectTop = -9, .objectRight = -2, .glow = {54, 47}, .glowRadius = 156};
 // With the name above the object.
-constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38, 88}, .glowRadius = 92};
+constexpr TileLayout kNarrowTile{
+    .height = 104, .objectSide = 84, .objectTop = 30, .objectRight = -2, .glow = {38, 88}, .glowRadius = 92};
+// Across the top of a topic's page.
+constexpr TileLayout kBand{
+    .height = 168, .objectSide = 196, .objectTop = -14, .objectRight = 26, .glow = {140, 76}, .glowRadius = 440};
 
 // The part of `id` after `folder`, only when it is one of `names`: nothing else is read.
 [[nodiscard]] std::optional<QString> nameIn(QLatin1StringView folder, const QString& id, const QStringList& names)
@@ -149,7 +155,7 @@ constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38,
 // The end of a tile that its glow reaches; the rest of the tile has the glow's last colour.
 [[nodiscard]] QImage drawnTile(const QString& object, const QSize& size, const TileLayout& layout)
 {
-    const double scale = size.height() / kTileHeight;
+    const double scale = size.height() / layout.height;
     const ArtworkList::ObjectColours colours = ArtworkList::shared().coloursOf(object);
     QRadialGradient light(QPointF(size.width() - layout.glow.x() * scale, layout.glow.y() * scale),
                           layout.glowRadius * scale);
@@ -161,8 +167,11 @@ constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38,
     QPainter painter(&image);
     painter.fillRect(image.rect(), light);
     const int side = qRound(layout.objectSide * scale);
-    painter.drawImage(size.width() - side + qRound(kTileObjectOverhang * scale), qRound(layout.objectTop * scale),
-                      readPicture(kObjectFolder + object, QSize(side, side)));
+    const QRect place(size.width() - side - qRound(layout.objectRight * scale), qRound(layout.objectTop * scale), side,
+                      side);
+    // On a very dense screen the place is larger than the picture.
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    painter.drawImage(place, readPicture(kObjectFolder + object, place.size()));
     return image;
 }
 
@@ -228,6 +237,9 @@ constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38,
     }
     if (const std::optional<QString> object = nameIn(kNarrowTileFolder, id, list.objects())) {
         return drawnTile(*object, size, kNarrowTile);
+    }
+    if (const std::optional<QString> object = nameIn(kBandFolder, id, list.objects())) {
+        return drawnTile(*object, size, kBand);
     }
     if (nameIn(kArtistFolder, id, list.artists()) || nameIn(kGenreFolder, id, list.genreCovers())
         || nameIn(kCityFolder, id, list.cities()) || nameIn(kPlaylistFolder, id, list.playlistCovers())

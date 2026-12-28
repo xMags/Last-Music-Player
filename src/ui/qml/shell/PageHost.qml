@@ -21,7 +21,7 @@ Item {
     function showsPodcasts(): bool {
         const kind = App.navigator.currentKind
         return kind === Route.Podcasts || kind === Route.NewEpisodes || kind === Route.FollowedPodcasts
-            || kind === Route.Podcast
+            || kind === Route.PodcastTopic || kind === Route.Podcast
     }
 
     // The catalogue's album, playlist, chart and shelf pages (App.catalogPage).
@@ -170,6 +170,8 @@ Item {
                     : App.navigator.currentKind === Route.Podcasts ? podcastsPage
                     : App.navigator.currentKind === Route.NewEpisodes ? newEpisodesPage
                     : App.navigator.currentKind === Route.FollowedPodcasts ? followedPodcastsPage
+                    : App.navigator.currentKind === Route.PodcastTopics ? podcastTopicsPage
+                    : App.navigator.currentKind === Route.PodcastTopic ? podcastTopicPage
                     : App.navigator.currentKind === Route.Podcast ? podcastPage
                     : App.navigator.currentKind === Route.Stations ? stationsPage
                     : App.navigator.currentKind === Route.Charts ? chartsPage
@@ -274,6 +276,23 @@ Item {
         id: followedPodcastsPage
 
         FollowedPodcastsPage {}
+    }
+
+    Component {
+        id: podcastTopicsPage
+
+        MusicCategoriesPage {
+            title: qsTr("Topics")
+            categories: App.podcasts.topics
+            pending: App.podcasts.loading
+            onOpened: index => App.podcasts.openTopic(index)
+        }
+    }
+
+    Component {
+        id: podcastTopicPage
+
+        PodcastTopicPage {}
     }
 
     Component {

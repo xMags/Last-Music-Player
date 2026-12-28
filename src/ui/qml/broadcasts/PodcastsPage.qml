@@ -4,7 +4,7 @@ import QtQuick
 import LastMusicPlayer
 
 // Podcasts (App.podcasts): what to go on with, what is new in the podcasts the
-// listener follows, those podcasts, and the popular ones by topic. A search by name
+// listener follows, those podcasts, the topics, and the popular ones. A search by name
 // takes the place of all of it.
 Item {
     id: page
@@ -147,21 +147,39 @@ Item {
                     }
                 }
 
-                PodcastTopics {
+                PodcastSection {
+                    id: topics
+
                     width: parent.width
-                    visible: App.podcasts.topics.length > 0
-                    topPadding: header.hasOwn ? 30 : 0
-                    bottomPadding: 18
-                    onChosen: id => {
-                        shows.keepPlace()
-                        App.podcasts.chooseTopic(id)
+                    visible: App.podcasts.topics.count > 0
+                    topPadding: header.hasOwn ? 32 : 0
+                    title: qsTr("Browse by topic")
+                    hasMore: tiles.hasMore
+                    onAllRequested: App.podcasts.openTopics()
+
+                    TileGrid {
+                        id: tiles
+
+                        width: parent.width
+                        rowLimit: 2
+                        model: App.podcasts.topics
+
+                        delegate: CategoryTile {
+                            id: topic
+
+                            required property int index
+
+                            visible: tiles.shows(topic.index)
+                            width: tiles.tileWidth
+                            onClicked: App.podcasts.openTopic(topic.index)
+                        }
                     }
                 }
 
                 PodcastSection {
                     width: parent.width
-                    visible: App.podcasts.topics.length === 0 && App.podcasts.found.count > 0
-                    topPadding: header.hasOwn ? 32 : 0
+                    visible: App.podcasts.found.count > 0
+                    topPadding: header.hasOwn || topics.visible ? 32 : 0
                     bottomPadding: 14
                     title: qsTr("Popular")
                 }

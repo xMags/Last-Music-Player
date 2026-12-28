@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <QTest>
 
+#include <cstdlib>
 #include <utility>
 
 #include "core/library/HomeMixBuilder.h"
@@ -40,6 +41,18 @@ constexpr int kSide = 64;
         }
     }
     return true;
+}
+
+// How far apart two pictures of one size are, in brightness levels of 256.
+[[nodiscard]] double meanDifference(const QImage& first, const QImage& second)
+{
+    qint64 sum = 0;
+    for (int y = 0; y < first.height(); ++y) {
+        for (int x = 0; x < first.width(); ++x) {
+            sum += std::abs(qGray(first.pixel(x, y)) - qGray(second.pixel(x, y)));
+        }
+    }
+    return static_cast<double>(sum) / (first.width() * first.height());
 }
 
 // The names of the pictures packed in a folder below ":/placeholderart", in order.
@@ -267,17 +280,46 @@ private slots:
         QVERIFY(list.objects().contains(object));
     }
 
+    void aPodcastTopicHasItsObject()
+    {
+        const ArtworkList& list = ArtworkList::shared();
+        QCOMPARE(list.topicObjectFor(QStringLiteral("true-crime")), QStringLiteral("magnifier"));
+        QCOMPARE(list.topicObjectFor(QStringLiteral("knitting")), QStringLiteral("any-name"));
+        for (const char* topic : {"news", "comedy", "history", "science", "technology", "business", "sport", "stories",
+                                  "society", "health", "education", "arts", "music", "film-and-tv", "kids", "religion",
+                                  "leisure"}) {
+            const QString object = list.topicObjectFor(QString::fromLatin1(topic));
+            QVERIFY2(object != QStringLiteral("any-name") && list.objects().contains(object), topic);
+        }
+    }
+
     // The rest of the tile has the plain colour, so the picture must start with it.
     void theGlowOfATileFadesIntoItsColour()
     {
         const ArtworkList& list = ArtworkList::shared();
         for (const QString& object : list.objects()) {
-            for (const auto& [folder, size] : {std::pair("tiles/", QSize(210, 104)), std::pair("narrow-tiles/", QSize(130, 104))}) {
+            for (const auto& [folder, size] :
+                 {std::pair("tiles/", QSize(210, 104)), std::pair("narrow-tiles/", QSize(130, 104)),
+                  std::pair("bands/", QSize(580, 168))}) {
                 const QImage tile = draw(QString::fromLatin1(folder) + object, size);
                 QCOMPARE(tile.size(), size);
                 QVERIFY2(isOpaque(tile), qPrintable(object));
                 QCOMPARE(tile.pixelColor(0, 0), list.coloursOf(object).edge);
             }
+        }
+    }
+
+    void anObjectKeepsItsPlaceOnADenseScreen()
+    {
+        if (!hasFinishedArtwork()) {
+            QSKIP("This build has no finished artwork.");
+        }
+        for (const auto& [id, size] : {std::pair("tiles/football", QSize(210, 104)),
+                                       std::pair("bands/football", QSize(580, 168))}) {
+            const QImage plain = draw(QString::fromLatin1(id), size);
+            const QImage dense = draw(QString::fromLatin1(id), size * 5)
+                                     .scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            QVERIFY2(meanDifference(plain, dense) < 3, id);
         }
     }
 
@@ -352,7 +394,7 @@ private slots:
         for (const char* id : {"covers/no-such", "covers/../artwork", "covers/", "covers/cat/1", "cat", "no-such/1",
                                "artists/no-such", "artists/../covers/cat", "artists/", "royal-crown",
                                "genres/no-such", "genres/", "objects/no-such", "objects/",
-                               "raised-objects/no-such", "cut-outs/no-such", "tiles/no-such", "narrow-tiles/",
+                               "raised-objects/no-such", "cut-outs/no-such", "tiles/no-such", "narrow-tiles/", "bands/no-such",
                                "cities/no-such", "cities/", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }

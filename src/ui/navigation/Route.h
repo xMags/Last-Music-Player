@@ -28,6 +28,9 @@ public:
         // The new episodes of the followed podcasts, and those podcasts.
         NewEpisodes,
         FollowedPodcasts,
+        // Every topic to browse podcasts by, and one of them: params "id" and "name".
+        PodcastTopics,
+        PodcastTopic,
         // Live radio.
         Stations,
         // An album, song, playlist or artist from the catalogue, by its id.

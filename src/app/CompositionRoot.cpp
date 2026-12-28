@@ -780,6 +780,9 @@ CompositionRoot::CompositionRoot()
                   .trackMenu = m_trackMenu,
                   .navigator = m_navigator,
                   .country = [this]() { return broadcastCountry(); }})
+    , m_podcastTopic({.broadcasts = [this]() -> core::catalog::BroadcastSource& { return broadcastSource(); },
+                      .navigator = m_navigator,
+                      .country = [this]() { return broadcastCountry(); }})
     , m_podcast({.read = podcastReader(),
                  .places = m_episodePlaces,
                  .followed = m_followedPodcasts,
@@ -922,6 +925,7 @@ CompositionRoot::CompositionRoot()
           .addons = &m_addons,
           .world = &m_worldPages,
           .podcasts = &m_podcasts,
+          .podcastTopic = &m_podcastTopic,
           .podcast = &m_podcast,
           .podcastMenu = &m_podcastMenu,
           .podcastSpeed = &m_podcastSpeedView,
@@ -1308,6 +1312,8 @@ CompositionRoot::CompositionRoot()
                      &core::catalog::CatalogService::followScope);
     QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_podcasts,
                      &ui::PodcastsViewModel::refresh);
+    QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_podcastTopic,
+                     &ui::PodcastTopicViewModel::refresh);
     QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_stations,
                      &ui::StationsViewModel::refresh);
     QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_addonHomeRows,
@@ -1416,6 +1422,7 @@ void CompositionRoot::startPodcasts()
                          if (std::exchange(account, inUse) != inUse) {
                              m_podcastSync.refresh();
                              m_podcasts.refresh();
+                             m_podcastTopic.refresh();
                          }
                      });
     QObject::connect(&m_navigator, &ui::Navigator::currentChanged, &m_podcastSync, [this]() {
@@ -1585,6 +1592,18 @@ void CompositionRoot::showViewForReview(const QString& view)
     }
     if (view == QLatin1StringView("your-shows")) {
         m_podcasts.openFollowed();
+        return;
+    }
+    if (view == QLatin1StringView("podcast-topics") || view == QLatin1StringView("podcast-topic")) {
+        // Once the popular podcasts have loaded, and the topics with them.
+        m_navigator.push(ui::Route(ui::Route::Kind::Podcasts));
+        QTimer::singleShot(4000, &m_source, [this, isAll = view == QLatin1StringView("podcast-topics")]() {
+            if (isAll) {
+                m_podcasts.openTopics();
+            } else {
+                m_podcasts.openTopic(0);
+            }
+        });
         return;
     }
     if (view == QLatin1StringView("new-playlist")) {

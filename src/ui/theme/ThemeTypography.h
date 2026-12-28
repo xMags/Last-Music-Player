@@ -66,6 +66,7 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(qreal lineHeightEpisodeText READ lineHeightEpisodeText CONSTANT FINAL)
     Q_PROPERTY(QFont episodeLabel READ episodeLabel CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightEpisodeLabel READ lineHeightEpisodeLabel CONSTANT FINAL)
+    Q_PROPERTY(QFont topicTitle READ topicTitle CONSTANT FINAL)
     Q_PROPERTY(QFont episodeFact READ episodeFact CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightEpisodeFact READ lineHeightEpisodeFact CONSTANT FINAL)
     Q_PROPERTY(QFont pagePill READ pagePill CONSTANT FINAL)
@@ -281,6 +282,7 @@ public:
     [[nodiscard]] qreal lineHeightEpisodeText() const { return m_text.episodeText.lineHeight; }
     [[nodiscard]] QFont episodeLabel() const { return m_text.episodeLabel.font; }
     [[nodiscard]] qreal lineHeightEpisodeLabel() const { return m_text.episodeLabel.lineHeight; }
+    [[nodiscard]] QFont topicTitle() const { return m_text.topicTitle.font; }
     [[nodiscard]] QFont episodeFact() const { return m_text.episodeFact.font; }
     [[nodiscard]] qreal lineHeightEpisodeFact() const { return m_text.episodeFact.lineHeight; }
     [[nodiscard]] QFont pagePill() const { return m_text.pagePill.font; }
