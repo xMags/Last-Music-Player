@@ -46,7 +46,7 @@ class AddonAddingTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void init() { m_modes = std::make_unique<ModeServiceFixture>(true); }
+    void init() { m_modes = std::make_unique<ModeServiceFixture>(); }
     void lookUpFindsTheAddonWithoutAKey();
     void lookUpNamesAnAddonWithoutANameByItsHost();
     void lookUpSaysWhatIsWrong();

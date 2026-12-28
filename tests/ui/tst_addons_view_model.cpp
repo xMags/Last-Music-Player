@@ -70,7 +70,8 @@ private slots:
     void cardColoursAreDark();
     void addonsHavePicturesOfTheirOwn();
     void aClosedPageAsksNothing();
-    void offlineShowsEveryAddonOffAndAsksNothing();
+    void onlyThisPcShowsEveryAddonOffAndAsksNothing();
+    void theSummaryCountsWhatIsOn();
     void addressesAreShownWithoutTheirScheme();
     void addsAnAddonStepByStep();
     void aLinkAddsTheAddonAtOnce();
@@ -114,7 +115,7 @@ void AddonsViewModelTest::init()
 {
     m_page.reset();
     m_status.reset();
-    m_modes = std::make_unique<ModeServiceFixture>(true);
+    m_modes = std::make_unique<ModeServiceFixture>();
     QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
     m_status = std::make_unique<AddonStatusCheck>(
         AddonStatusCheck::Dependencies{m_modes->addons, m_modes->addonClient});
@@ -238,7 +239,28 @@ void AddonsViewModelTest::aClosedPageAsksNothing()
     QCOMPARE(transport().requestCount(kManifest), 1);
 }
 
-void AddonsViewModelTest::offlineShowsEveryAddonOffAndAsksNothing()
+void AddonsViewModelTest::theSummaryCountsWhatIsOn()
+{
+    QSignalSpy changed(m_page.get(), &AddonsViewModel::changed);
+    QCOMPARE(m_page->summary(), QStringLiteral("2 on"));
+    const QString id = addAddon(1);
+    QVERIFY(changed.count() >= 1);
+    QCOMPARE(m_page->summary(), QStringLiteral("3 on"));
+    m_page->setPlaybackAddonOn(id, false);
+    m_page->setRadiometaOn(false);
+    QCOMPARE(m_page->summary(), QStringLiteral("1 on"));
+    m_page->setMelometaOn(false);
+    QCOMPARE(m_page->summary(), QStringLiteral("All off"));
+    QVERIFY(!m_page->anyOn());
+
+    m_page->setMelometaOn(true);
+    QVERIFY(m_page->anyOn());
+    m_modes->modes.setOnlyThisPc(true);
+    QCOMPARE(m_page->summary(), QStringLiteral("Paused"));
+    QVERIFY(!m_page->anyOn());
+}
+
+void AddonsViewModelTest::onlyThisPcShowsEveryAddonOffAndAsksNothing()
 {
     addAddon(1);
     QVERIFY(m_modes->modes.setMode(SourceMode::LocalOnly));

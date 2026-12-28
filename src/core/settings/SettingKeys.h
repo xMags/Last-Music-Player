@@ -71,7 +71,8 @@ inline constexpr QLatin1StringView WindowWidth{"WindowWidth"};
 inline constexpr QLatin1StringView WindowHeight{"WindowHeight"};
 inline constexpr QLatin1StringView WindowX{"WindowX"};
 inline constexpr QLatin1StringView WindowY{"WindowY"};
-// string "LocalOnly", "Account" or "Addons"; "LocalOnly" on a first run.
+// string "LocalOnly", "Account" or "Addons"; "LocalOnly" until the first-start
+// page shows. LocalOnly is the user's "Only play music on this PC".
 // Earlier versions also stored "ApiKey" (ModeService replaces it).
 inline constexpr QLatin1StringView RemoteAccessMode{"RemoteAccessMode"};
 // strings earlier versions stored for a music server reached with an API key:

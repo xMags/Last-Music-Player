@@ -14,6 +14,8 @@ T.AbstractButton {
     property string description: ""
     // The icon left of the words (an Icons name), or none.
     property string iconName: ""
+    // Other words a search finds the row by.
+    property string keywords: ""
     property bool shown: true
 
     signal changeRequested(bool value)
@@ -44,7 +46,7 @@ T.AbstractButton {
         id: search
 
         row: row
-        searchText: row.title + "\n" + row.description
+        searchText: [row.title, row.description, row.keywords].join("\n")
     }
 
     HoverHandler {

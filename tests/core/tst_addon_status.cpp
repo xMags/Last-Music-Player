@@ -69,7 +69,7 @@ private:
 void AddonStatusTest::init()
 {
     m_check.reset();
-    m_modes = std::make_unique<ModeServiceFixture>(true);
+    m_modes = std::make_unique<ModeServiceFixture>();
     m_now = std::chrono::steady_clock::now();
     m_check = std::make_unique<AddonStatusCheck>(
         AddonStatusCheck::Dependencies{m_modes->addons, m_modes->addonClient, [this]() { return m_now; }});

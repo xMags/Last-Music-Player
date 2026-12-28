@@ -302,7 +302,7 @@ void AccountPlaybackTest::refreshAlwaysAsksTheService()
 
 void AccountPlaybackTest::routerSendsRadiometasStationsToIt()
 {
-    lmp::test::ModeServiceFixture modes(true);
+    lmp::test::ModeServiceFixture modes;
     modes.modes.start();
     QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     FakeSourceResolver local;

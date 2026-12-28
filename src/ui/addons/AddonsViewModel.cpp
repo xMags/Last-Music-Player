@@ -21,6 +21,7 @@ AddonsViewModel::AddonsViewModel(const Parts& parts, QObject* parent)
 {
     showCards();
     connect(&m_addons, &core::addon::AddonList::changed, this, &AddonsViewModel::showCards);
+    connect(&m_addons, &core::addon::AddonList::changed, this, &AddonsViewModel::changed);
     connect(&m_status, &core::addon::AddonStatusCheck::changed, this, &AddonsViewModel::showCards);
     connect(&m_colours, &AddonCardColours::changed, this, &AddonsViewModel::showCards);
     connect(&m_mode, &core::mode::ModeService::changed, this, &AddonsViewModel::followMode);
@@ -46,11 +47,34 @@ bool AddonsViewModel::radiometaPaused() const
     return !m_mode.radiometaOffered();
 }
 
+qsizetype AddonsViewModel::countOn() const
+{
+    const qsizetype builtIn = qsizetype{melometaOn()} + qsizetype{radiometaOn()};
+    if (paused()) {
+        return builtIn;
+    }
+    return builtIn + std::ranges::count_if(m_addons.addons(), &core::addon::PlaybackAddon::enabled);
+}
+
+QString AddonsViewModel::summary() const
+{
+    switch (m_mode.mode()) {
+    case SourceMode::LocalOnly:
+        return tr("Paused");
+    case SourceMode::Account:
+        return radiometaOn() ? tr("Only Radiometa while you're signed in") : pausedTitle();
+    case SourceMode::Addons:
+        break;
+    }
+    //: How many addons are switched on.
+    return anyOn() ? tr("%1 on").arg(countOn()) : tr("All off");
+}
+
 QString AddonsViewModel::pausedTitle() const
 {
     switch (m_mode.mode()) {
     case SourceMode::LocalOnly:
-        return tr("Paused while Offline is in use");
+        return tr("Paused while only this PC's music plays");
     case SourceMode::Account:
         return tr("Paused while you're signed in");
     case SourceMode::Addons:
@@ -63,11 +87,11 @@ QString AddonsViewModel::pausedText() const
 {
     switch (m_mode.mode()) {
     case SourceMode::LocalOnly:
-        return tr("Only the music on this PC plays. Addons come back when you turn Offline off in Settings.");
+        return tr("Addons come back when you turn off This PC only.");
     case SourceMode::Account:
         return radiometaPaused()
-            ? tr("Your account finds and plays the music. Addons come back when you sign out.")
-            : tr("Your account finds and plays the music. Only Radiometa works beside it, for live radio. "
+            ? tr("Your account brings the music now. Addons come back when you sign out.")
+            : tr("Your account brings the music now. Only Radiometa works beside it, for live radio. "
                  "The other addons come back when you sign out.");
     case SourceMode::Addons:
         break;

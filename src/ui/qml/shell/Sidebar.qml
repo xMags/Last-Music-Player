@@ -6,7 +6,8 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // The left sidebar (index.html 72-93; styles.css 250-406): the brand row, the
-// navigation, the playlists section and the profile card. At 899px and below
+// navigation, the playlists section, a label while only this PC's music plays
+// and the profile card. At 899px and below
 // it is a 64px icon rail: labels, the section title and the profile text hide
 // and the rows centre their icons.
 GlassSurface {
@@ -54,7 +55,7 @@ GlassSurface {
 
         y: brand.height
         width: sidebar.width
-        height: profile.y - y
+        height: (thisPcOnly.visible ? thisPcOnly.y - 8 : profile.y) - y
         contentHeight: column.implicitHeight + column.y + (sidebar.collapsed ? 8 : 8)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -88,7 +89,7 @@ GlassSurface {
                     count: kind === Route.Offline ? App.offline.waitingCount : 0
                     countLabel: qsTr("%1 downloading").arg(count)
                     leading: Icon {
-                        // Offline uses the plain download glyph; the others have nav icons.
+                        // Downloads uses the plain download glyph; the others have nav icons.
                         name: navRow.iconName === "download" ? "download"
                             : navRow.active ? "nav-" + navRow.iconName + "-active" : "nav-" + navRow.iconName
                         size: 20
@@ -200,6 +201,16 @@ GlassSurface {
                 onClicked: App.sidebar.openAllPlaylists()
             }
         }
+    }
+
+    ThisPcOnlyLabel {
+        id: thisPcOnly
+
+        x: sidebar.collapsed ? 8 : 16
+        y: profile.y - height - (sidebar.collapsed ? 8 : 14)
+        width: sidebar.width - 2 * x
+        visible: App.source.onlyThisPc
+        collapsed: sidebar.collapsed
     }
 
     ProfileButton {

@@ -4,10 +4,10 @@ import LastMusicPlayer
 
 // Settings: one continuous, centred column up to 820px wide, 32px from the
 // top and 40px from the sides. The 30px title with the search box across
-// from it, then the groups 48px apart: music source (the three sources and
-// the card of the one in use), playback and sound, library and downloads,
-// look and language, connections, privacy and data, and About. Typing in
-// the search box keeps only the rows, cards and groups that match.
+// from it, then the groups 48px apart: where the music comes from, playback
+// and sound, library and downloads, look and language, connections, privacy
+// and data, and About. Typing in the search box keeps only the rows, cards
+// and groups that match.
 Item {
     id: page
 
@@ -15,6 +15,7 @@ Item {
 
     Component.onCompleted: {
         App.settingsAbout.refresh()
+        App.source.countSongs()
         if (App.capabilities.chooseRegion) {
             App.regionLanguages.refresh()
         }
@@ -182,35 +183,28 @@ Item {
 
                 width: groups.width
                 opacity: sourceInView.inView ? 1 : 0
-                title: qsTr("Music source")
-                note: App.source.addonsOffered
-                    ? qsTr("One source at a time, or none to use your addons. Songs on this PC always play.")
-                    : qsTr("One source at a time. Songs on this PC and downloads play in both.")
+                title: qsTr("Your music")
+                note: qsTr("Where your songs, radio and podcasts come from.")
 
-                SourceModeCards {
+                Column {
                     width: parent.width
-                }
+                    spacing: 12
 
-                AccountBlock {
-                    width: parent.width
-                    shown: App.source.accountShown
-                    onSignInRequested: signIn.open()
-                }
+                    MusicSources {
+                        width: parent.width
+                        onFilesRequested: page.scrollTo(libraryGroup)
+                    }
 
-                // Offline: where its songs come from.
-                SettingsSection {
-                    width: parent.width
-                    shown: App.source.libraryOnThisPc
-                    title: qsTr("This PC")
+                    SettingsSection {
+                        width: parent.width
 
-                    SettingsRow {
-                        title: qsTr("Your music folder and downloads")
-                        iconName: "laptop"
-                        description: qsTr("Library shows both. Likes from your account carry over to downloaded songs.")
-
-                        SettingsButton {
-                            text: qsTr("Library settings")
-                            onClicked: page.scrollTo(libraryGroup)
+                        SettingsSwitchRow {
+                            title: qsTr("Only play music on this PC")
+                            iconName: "laptop"
+                            description: qsTr("Pauses your addons and account until you turn it off")
+                            keywords: qsTr("Offline")
+                            checked: App.source.onlyThisPc
+                            onChangeRequested: value => App.source.setOnlyThisPc(value)
                         }
                     }
                 }
@@ -253,7 +247,7 @@ Item {
 
                 width: groups.width
                 opacity: libraryInView.inView ? 1 : 0
-                // Downloads only where songs can be downloaded (not in Offline mode).
+                // Downloads only where songs can be downloaded.
                 title: App.capabilities.downloadSongs ? qsTr("Library and downloads") : qsTr("Library")
 
                 SettingsLibraryCard {

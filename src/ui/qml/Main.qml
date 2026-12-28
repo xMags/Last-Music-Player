@@ -32,7 +32,7 @@ ApplicationWindow {
         Shell {}
     }
 
-    // The one-time music source choice of a first run.
+    // The first start: signing in, or going on without an account.
     Component {
         id: firstRun
 

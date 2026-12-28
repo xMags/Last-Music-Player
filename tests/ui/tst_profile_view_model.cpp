@@ -111,7 +111,7 @@ void ProfileViewModelTest::accountModeShowsTheAccount()
     QCOMPARE(m_model->plan(), QStringLiteral("PREMIUM"));
     QCOMPARE(m_model->avatarUrl(), QUrl(QStringLiteral("https://cdn.example.test/a.png")));
 
-    // Back to Offline: the typed name returns as it was.
+    // Back to only this PC: the typed name returns as it was.
     QVERIFY(m_fixture->modes.setMode(SourceMode::LocalOnly));
     QCOMPARE(m_model->name(), QStringLiteral("Typed"));
     QVERIFY(m_model->avatarUrl().isEmpty());
@@ -142,7 +142,7 @@ void ProfileViewModelTest::menuOffersSignOutOnlyWhenSignedIn()
     QCOMPARE(m_model->menu()->count(), 2);
     QCOMPARE(m_model->menu()->idAt(1), QStringLiteral("signout"));
     m_model->triggerMenu(QStringLiteral("signout"));
-    QVERIFY(QTest::qWaitFor([this]() { return m_fixture->modes.mode() == SourceMode::LocalOnly; }, 3000));
+    QVERIFY(QTest::qWaitFor([this]() { return m_fixture->modes.mode() == SourceMode::Addons; }, 3000));
     QCOMPARE(m_fixture->session.storedSession(), QStringLiteral("<none>"));
     QCOMPARE(m_model->name(), QStringLiteral("Listener"));
 }

@@ -50,6 +50,9 @@ public:
     [[nodiscard]] QList<Track> loadRecentlyAddedTracks(int limit);
 
     [[nodiscard]] LibraryStats libraryStats();
+    // The songs whose files are on this PC, downloads among them, whichever
+    // library is active.
+    [[nodiscard]] int countSongsOnThisPc();
     // Active songs with any play count or history position.
     [[nodiscard]] QList<PlaybackStat> loadPlaybackStats();
 

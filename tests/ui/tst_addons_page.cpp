@@ -146,7 +146,7 @@ private slots:
     void backReturnsToTheAddress();
     void theCardsStandOneUnderAnother();
     void aCardOffersWhatHelps();
-    void pausedHidesTheAddButton();
+    void pausedSaysWhatBringsTheAddonsBack();
 
 private:
     [[nodiscard]] QQuickItem* find(const QString& text) { return findText(m_window->contentItem(), text); }
@@ -187,7 +187,7 @@ private:
 void AddonsPageTest::init()
 {
     QTest::failOnWarning(QRegularExpression(QStringLiteral("^qrc:|TypeError|ReferenceError")));
-    m_modes = std::make_unique<ModeServiceFixture>(true);
+    m_modes = std::make_unique<ModeServiceFixture>();
     QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
     m_status = std::make_unique<lmp::core::addon::AddonStatusCheck>(
         lmp::core::addon::AddonStatusCheck::Dependencies{m_modes->addons, m_modes->addonClient});
@@ -370,14 +370,16 @@ void AddonsPageTest::aCardOffersWhatHelps()
     QVERIFY(!find(QStringLiteral("Try again")));
 }
 
-void AddonsPageTest::pausedHidesTheAddButton()
+void AddonsPageTest::pausedSaysWhatBringsTheAddonsBack()
 {
     addAddon(1);
     QTRY_VERIFY(find(QStringLiteral("Add addon")));
     QVERIFY(m_modes->modes.setMode(SourceMode::LocalOnly));
-    QTRY_VERIFY(find(QStringLiteral("Paused while Offline is in use")));
-    QVERIFY(!find(QStringLiteral("Add addon")));
+    QTRY_VERIFY(find(QStringLiteral("Paused while only this PC's music plays")));
+    QVERIFY(find(QStringLiteral("Addons come back when you turn off This PC only.")));
     QVERIFY(find(QStringLiteral("Off")));
+    // One can still be added, for when they come back.
+    QVERIFY(find(QStringLiteral("Add addon")));
 }
 
 QTEST_MAIN(AddonsPageTest)

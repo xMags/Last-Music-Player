@@ -5,7 +5,6 @@
 #include <QFuture>
 #include <QObject>
 #include <QString>
-#include <QVariantList>
 #include <optional>
 #include <QtQml/qqmlregistration.h>
 
@@ -30,10 +29,9 @@ class IExternalLinks;
 
 namespace lmp::ui {
 
-// The music source part of Settings (`App.source`): the source cards, the
-// account block and the browser sign-in dialog. Offline switches at once;
-// Account needs a session, so picking it without one opens the sign-in, and a
-// sign-in that succeeds switches to Account itself.
+// Where the music comes from (`App.source`): the account with its sign-in, the
+// files on this PC, and the switch that leaves only those. A sign-in that
+// succeeds takes over from the addons and turns that switch off.
 //
 // GUI thread only.
 class SourceModeViewModel : public QObject {
@@ -41,30 +39,24 @@ class SourceModeViewModel : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.source")
 
-    // "LocalOnly", "Account" or "Addons".
-    Q_PROPERTY(QString mode READ mode NOTIFY changed FINAL)
-    // The library is this PC's files and the downloads (Offline, Addons).
-    Q_PROPERTY(bool libraryOnThisPc READ libraryOnThisPc NOTIFY changed FINAL)
-    // One map per card, in the order Offline, Account: mode, title,
-    // description, iconName, selected, enabled, badge ("ACTIVE", "READY" or
-    // "SET UP"), status, statusReady (the status dot is green) and canTurnOff
-    // (choosing the card in use leaves it for another source).
-    Q_PROPERTY(QVariantList cards READ cards NOTIFY changed FINAL)
+    // Only the music on this PC plays; the addons and the account pause.
+    Q_PROPERTY(bool onlyThisPc READ onlyThisPc NOTIFY changed FINAL)
+    // The songs on this PC as last counted, and the same in words.
+    Q_PROPERTY(int songsOnThisPc READ songsOnThisPc NOTIFY songsOnThisPcChanged FINAL)
+    Q_PROPERTY(QString filesStatus READ filesStatus NOTIFY songsOnThisPcChanged FINAL)
 
-    // With no card in use, addons find the music.
-    Q_PROPERTY(bool addonsOffered READ addonsOffered NOTIFY changed FINAL)
-
-    // The account block, shown in Account mode.
+    // This build has an account service to sign in to.
+    Q_PROPERTY(bool signInOffered READ signInOffered NOTIFY changed FINAL)
+    // The account is what the music comes from now.
     Q_PROPERTY(bool accountShown READ accountShown NOTIFY changed FINAL)
     Q_PROPERTY(bool signedIn READ signedIn NOTIFY changed FINAL)
     Q_PROPERTY(bool signingIn READ signingIn NOTIFY changed FINAL)
     Q_PROPERTY(bool accountOffline READ accountOffline NOTIFY changed FINAL)
     Q_PROPERTY(QString accountName READ accountName NOTIFY changed FINAL)
-    // "@name", or empty.
-    Q_PROPERTY(QString accountUsername READ accountUsername NOTIFY changed FINAL)
     Q_PROPERTY(QString accountPlan READ accountPlan NOTIFY changed FINAL)
+    // Who is signed in, or why nobody is.
     Q_PROPERTY(QString accountStatus READ accountStatus NOTIFY changed FINAL)
-    // accountStatus is why the last sign-in or restore failed.
+    // accountStatus is why the last sign-in, restore or sign-out failed.
     Q_PROPERTY(bool accountStatusError READ accountStatusError NOTIFY changed FINAL)
     // The build names an account page to send the user to.
     Q_PROPERTY(bool canManageAccount READ canManageAccount NOTIFY changed FINAL)
@@ -72,7 +64,6 @@ class SourceModeViewModel : public QObject {
     // The sign-in dialog's error line; empty when there is none.
     Q_PROPERTY(QString signInError READ signInError NOTIFY signInErrorChanged FINAL)
     Q_PROPERTY(bool signingOut READ signingOut NOTIFY changed FINAL)
-    Q_PROPERTY(QString signOutError READ signOutError NOTIFY changed FINAL)
     // The account server: the built-in service, or one the user chose by
     // address ("customServer"), with its name, address (host and port) and
     // which sign-ins it offers.
@@ -99,23 +90,21 @@ public:
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit SourceModeViewModel(Parts parts, QObject* parent = nullptr);
 
-    [[nodiscard]] QString mode() const;
-    [[nodiscard]] bool libraryOnThisPc() const;
-    [[nodiscard]] bool addonsOffered() const;
-    [[nodiscard]] QVariantList cards() const;
+    [[nodiscard]] bool onlyThisPc() const;
+    [[nodiscard]] int songsOnThisPc() const { return m_songsOnThisPc; }
+    [[nodiscard]] QString filesStatus() const;
+    [[nodiscard]] bool signInOffered() const;
     [[nodiscard]] bool accountShown() const;
     [[nodiscard]] bool signedIn() const;
     [[nodiscard]] bool signingIn() const;
     [[nodiscard]] bool accountOffline() const;
     [[nodiscard]] QString accountName() const;
-    [[nodiscard]] QString accountUsername() const;
     [[nodiscard]] QString accountPlan() const;
     [[nodiscard]] QString accountStatus() const;
     [[nodiscard]] bool accountStatusError() const;
     [[nodiscard]] bool canManageAccount() const;
     [[nodiscard]] QString signInError() const { return m_signInError; }
     [[nodiscard]] bool signingOut() const { return m_signingOut; }
-    [[nodiscard]] QString signOutError() const { return m_signOutError; }
     [[nodiscard]] bool customServer() const;
     [[nodiscard]] QString serverName() const;
     [[nodiscard]] QString serverAddress() const;
@@ -131,10 +120,12 @@ public:
     // Goes back to the service built into the app (only while signed out).
     Q_INVOKABLE void useBuiltInServer();
 
-    // A card was picked. Account without a session asks for the sign-in
-    // dialog (signInRequested) and stays where it was.
-    Q_INVOKABLE void choose(const QString& mode);
+    Q_INVOKABLE void setOnlyThisPc(bool only);
+    // Counts the songs on this PC again.
+    Q_INVOKABLE void countSongs();
 
+    // Asks the page for the sign-in dialog (signInRequested).
+    Q_INVOKABLE void requestSignIn();
     // Opens the browser sign-in (again, when one is waiting). Success
     // switches to Account mode and reports signInFinished.
     Q_INVOKABLE void beginSignIn();
@@ -144,11 +135,12 @@ public:
 
     Q_INVOKABLE void manageAccount();
     // Signs out; signingOut holds meanwhile. A sign-out that did not happen
-    // leaves its message in signOutError, which the next attempt clears.
+    // leaves its message in accountStatus, which the next attempt clears.
     Q_INVOKABLE void signOut();
 
 signals:
     void changed();
+    void songsOnThisPcChanged();
     void signInErrorChanged();
     void signInRequested();
     // A song was asked to play that this source only finds.
@@ -165,7 +157,9 @@ private:
     void watchSignIn(quint64 attempt, const QFuture<core::Result<void>>& outcome, ServerSignIn method);
     void setCheckingServer(bool checking);
     void setSignInError(const QString& error);
-    [[nodiscard]] QString localStatus() const;
+    [[nodiscard]] QString signedInText() const;
+    // The last sign-out did not happen, and the account is still there.
+    [[nodiscard]] bool signOutFailed() const;
     // The message for the last failed sign-in or restore, while signed out.
     [[nodiscard]] std::optional<QString> failureText() const;
 
@@ -177,6 +171,7 @@ private:
     platform::IExternalLinks& m_links;
     core::db::LibraryQueries* m_library;
 
+    int m_songsOnThisPc = 0;
     bool m_signingOut = false;
     bool m_checkingServer = false;
     QString m_signOutError;

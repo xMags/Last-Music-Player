@@ -15,11 +15,10 @@ class ModeService;
 
 namespace lmp::ui {
 
-// The one-time "Choose your music source" page (`App.firstRun`), shown
-// before the shell on a first run (core::mode::shouldOfferSourceChoice). It
-// ends when an account is chosen or when the user continues with addons or
-// Offline; SourceChoiceSeen then records it. Addons are picked beforehand where
-// they are offered.
+// The page of the first start (`App.firstRun`), shown before the shell
+// (core::mode::shouldOfferSourceChoice): signing in, or going on without an
+// account, where the addons find the music. SourceChoiceSeen records that it
+// was answered.
 //
 // GUI thread only.
 class FirstRunViewModel : public QObject {
@@ -44,7 +43,7 @@ public:
 
     [[nodiscard]] bool shown() const { return m_shown; }
 
-    // Keeps the current source and goes on to the app.
+    // Goes on to the app without an account.
     Q_INVOKABLE void finish();
 
 signals:

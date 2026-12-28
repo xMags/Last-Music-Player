@@ -27,9 +27,7 @@ QList<SidebarNavListModel::Item> mainViews(const SidebarViewModel::ShownViews& s
     if (shown.offline) {
         views.append({static_cast<int>(Route::Kind::Offline), Navigator::tr("Downloads"), QStringLiteral("download")});
     }
-    if (shown.addons) {
-        views.append({static_cast<int>(Route::Kind::Addons), Navigator::tr("Addons"), QStringLiteral("addons")});
-    }
+    views.append({static_cast<int>(Route::Kind::Addons), Navigator::tr("Addons"), QStringLiteral("addons")});
     views.append({static_cast<int>(Route::Kind::Settings), Navigator::tr("Settings"), QStringLiteral("settings")});
     return views;
 }

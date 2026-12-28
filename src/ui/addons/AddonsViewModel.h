@@ -21,8 +21,8 @@ namespace lmp::ui {
 
 // The Addons page (App.addons): the two addons every copy of the app has,
 // Melometa, which finds music, and Radiometa, which finds live radio and plays
-// it, and the playback addons the user added. An account or Offline pauses
-// them all.
+// it, and the playback addons the user added. An account pauses them, and so
+// does playing only the music on this PC.
 //
 // GUI thread only.
 class AddonsViewModel final : public QObject {
@@ -38,6 +38,9 @@ class AddonsViewModel final : public QObject {
     Q_PROPERTY(bool paused READ paused NOTIFY changed FINAL)
     // Radiometa may go on beside an account while the others pause.
     Q_PROPERTY(bool radiometaPaused READ radiometaPaused NOTIFY changed FINAL)
+    // Any addon is at work; `summary` says how many, or why none is.
+    Q_PROPERTY(bool anyOn READ anyOn NOTIFY changed FINAL)
+    Q_PROPERTY(QString summary READ summary NOTIFY changed FINAL)
     // Which source pauses the addons, and what brings them back; empty while
     // none does.
     Q_PROPERTY(QString pausedTitle READ pausedTitle NOTIFY changed FINAL)
@@ -60,6 +63,8 @@ public:
     [[nodiscard]] bool radiometaOn() const;
     [[nodiscard]] bool paused() const;
     [[nodiscard]] bool radiometaPaused() const;
+    [[nodiscard]] bool anyOn() const { return countOn() > 0; }
+    [[nodiscard]] QString summary() const;
     [[nodiscard]] QString pausedTitle() const;
     [[nodiscard]] QString pausedText() const;
 
@@ -84,6 +89,7 @@ signals:
     void removeFailed(const QString& message);
 
 private:
+    [[nodiscard]] qsizetype countOn() const;
     void followMode();
     void showCards();
     void lookAtLogos();

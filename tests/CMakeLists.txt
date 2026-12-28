@@ -938,6 +938,10 @@ lmp_add_test(tst_addons_page
     SOURCES ui/tst_addons_page.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_music_sources
+    SOURCES ui/tst_music_sources.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_stations_page
     SOURCES ui/tst_stations_page.cpp ui/StationsFixture.h core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/PlayerFixture.h core/FakeAudioPlayer.h core/InlineDatabaseReadRunner.h core/TempLibrary.h
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)

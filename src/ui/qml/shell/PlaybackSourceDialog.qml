@@ -19,8 +19,9 @@ Item {
 
         title: qsTr("Add a playback source")
         description: qsTr("Melometa finds music but doesn't play it. Choose where your songs should play from.")
-        choices: [qsTr("Add a playback addon"), qsTr("Sign in")]
-        onChoiceMade: index => [root.addAddon, root.useAccount][index]()
+        choices: App.source.signInOffered ? [qsTr("Add a playback addon"), qsTr("Sign in")]
+                                          : [qsTr("Add a playback addon")]
+        onChoiceMade: index => [addon, signIn][index].open()
     }
 
     AddAddonDialog {
@@ -29,16 +30,5 @@ Item {
 
     SignInDialog {
         id: signIn
-    }
-
-    function addAddon() {
-        addon.open()
-    }
-
-    function useAccount() {
-        if (App.source.signedIn)
-            App.source.choose("Account")
-        else
-            signIn.open()
     }
 }

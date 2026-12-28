@@ -50,12 +50,11 @@ public:
         core::TrackActions& actions;
     };
 
-    // The main views beside Home, Browse, Library and Settings.
+    // The main views that come and go with where the music comes from.
     struct ShownViews {
-        // While the music source is this PC, Library lists the downloads and
-        // Offline is left out (Settings still opens it).
+        // The downloads. Without an account Library lists them, and the page
+        // shows only where addons bring downloads.
         bool offline = true;
-        bool addons = false;
         bool podcasts = false;
         bool stations = false;
 

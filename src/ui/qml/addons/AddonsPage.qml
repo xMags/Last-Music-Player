@@ -46,7 +46,6 @@ Item {
             }
 
             AppButton {
-                visible: !page.paused
                 text: qsTr("Add addon")
                 iconName: "plus"
                 iconSize: 14

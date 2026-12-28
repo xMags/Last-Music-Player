@@ -90,7 +90,7 @@ void AddonPlaybackTest::init()
 {
     m_resolver.reset();
     m_tracks.reset();
-    m_modes = std::make_unique<ModeServiceFixture>(true);
+    m_modes = std::make_unique<ModeServiceFixture>();
     m_modes->modes.start();
     QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
     m_tracks = std::make_unique<lmp::core::db::TrackRepository>(m_modes->library.database());

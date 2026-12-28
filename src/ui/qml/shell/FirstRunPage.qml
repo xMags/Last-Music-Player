@@ -2,12 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The one-time "Choose your music source" page, shown before the shell on a
-// first run (App.firstRun). It uses the Settings source cards: Offline, or no
-// card where addons are offered, goes on with "Continue", and Account opens
-// the browser sign-in, whose success switches and goes on.
+// The page of the first start (App.firstRun), before the shell: the sign-in
+// screen, which can be continued from without an account. A build without an
+// account service says hello instead.
 Item {
-    id: page
+    Component.onCompleted: {
+        if (App.source.signInOffered)
+            signIn.open()
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -27,6 +29,7 @@ Item {
 
         anchors.fill: parent
         anchors.topMargin: strip.visible ? strip.height : 0
+        visible: !App.source.signInOffered
         contentWidth: width
         contentHeight: Math.max(height, column.implicitHeight + 2 * 48)
         boundsBehavior: Flickable.StopAtBounds
@@ -38,7 +41,7 @@ Item {
         ColumnLayout {
             id: column
 
-            width: Math.min(parent.width - 2 * 32, 900)
+            width: Math.min(parent.width - 2 * 32, 620)
             anchors.horizontalCenter: parent.horizontalCenter
             y: Math.max(48, (parent.height - implicitHeight) / 2)
             spacing: 24
@@ -54,7 +57,7 @@ Item {
                 AppText {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Choose your music source")
+                    text: qsTr("Welcome to %1").arg(AppInfo.displayName)
                     font: Theme.settingsHeading
                     lineHeight: Theme.lineHeightSettingsHeading
                     lineHeightMode: Text.FixedHeight
@@ -65,25 +68,11 @@ Item {
                 AppText {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("You can change it any time in Settings.")
+                    text: qsTr("Find music from around the world, listen to live radio, and play the songs on your PC.")
                     font: Theme.body
                     color: Theme.fgSecondary
                     wrapMode: Text.Wrap
                 }
-            }
-
-            SourceModeCards {
-                Layout.fillWidth: true
-            }
-
-            AppText {
-                Layout.fillWidth: true
-                visible: App.source.addonsOffered
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Or continue without one. Melometa finds music and lyrics for you, and Radiometa live radio. They send your searches, the songs and stations you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB, Radio Browser and related services.")
-                font: Theme.modalDescription
-                color: Theme.fgSecondary
-                wrapMode: Text.Wrap
             }
 
             AppButton {
@@ -95,15 +84,10 @@ Item {
         }
     }
 
-    Connections {
-        target: App.source
-
-        function onSignInRequested() {
-            signIn.open()
-        }
-    }
-
     SignInDialog {
         id: signIn
+
+        firstStart: true
+        onContinued: App.firstRun.finish()
     }
 }

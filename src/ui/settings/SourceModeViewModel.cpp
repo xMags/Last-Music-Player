@@ -2,7 +2,6 @@
 
 #include <QFuture>
 #include <QUrl>
-#include <QVariantMap>
 
 #include <optional>
 
@@ -13,7 +12,6 @@
 #include "core/account/AccountSignOutCoordinator.h"
 #include "core/async/Result.h"
 #include "core/db/LibraryQueries.h"
-#include "core/db/LibraryQueryTypes.h"
 #include "core/mode/ModeService.h"
 #include "core/mode/SourceMode.h"
 #include "core/net/UserMessages.h"
@@ -21,44 +19,7 @@
 
 namespace lmp::ui {
 
-namespace {
-
 using core::account::AccountSessionState;
-using core::mode::SourceMode;
-
-std::optional<SourceMode> modeFromName(const QString& name)
-{
-    if (name == core::mode::LocalOnlyModeName) {
-        return SourceMode::LocalOnly;
-    }
-    if (name == core::mode::AccountModeName) {
-        return SourceMode::Account;
-    }
-    return std::nullopt;
-}
-
-QVariantMap card(SourceMode mode, const QString& title, const QString& description, const QString& iconName)
-{
-    return {
-        {QStringLiteral("mode"), QString(core::mode::sourceModeName(mode))},
-        {QStringLiteral("title"), title},
-        {QStringLiteral("description"), description},
-        {QStringLiteral("iconName"), iconName},
-    };
-}
-
-void setState(QVariantMap& card, bool selected, bool ready, bool enabled, const QString& status, bool statusReady)
-{
-    card.insert(QStringLiteral("selected"), selected);
-    card.insert(QStringLiteral("enabled"), enabled);
-    card.insert(QStringLiteral("badge"), selected ? SourceModeViewModel::tr("ACTIVE")
-                                                  : (ready ? SourceModeViewModel::tr("READY")
-                                                           : SourceModeViewModel::tr("SET UP")));
-    card.insert(QStringLiteral("status"), status);
-    card.insert(QStringLiteral("statusReady"), statusReady);
-}
-
-} // namespace
 
 SourceModeViewModel::SourceModeViewModel(Parts parts, QObject* parent)
     : QObject(parent)
@@ -75,59 +36,41 @@ SourceModeViewModel::SourceModeViewModel(Parts parts, QObject* parent)
     connect(&m_serverChoice, &core::account::AccountServerChoice::changed, this, &SourceModeViewModel::changed);
 }
 
-QString SourceModeViewModel::mode() const
+bool SourceModeViewModel::onlyThisPc() const
 {
-    return QString(core::mode::sourceModeName(m_mode.mode()));
+    return m_mode.onlyThisPc();
 }
 
-QString SourceModeViewModel::localStatus() const
+void SourceModeViewModel::setOnlyThisPc(bool only)
 {
-    if (m_library == nullptr) {
-        return tr("Local library ready");
+    m_mode.setOnlyThisPc(only);
+}
+
+QString SourceModeViewModel::filesStatus() const
+{
+    return m_songsOnThisPc > 0 ? tr("%n song(s)", nullptr, m_songsOnThisPc) : tr("No songs yet");
+}
+
+void SourceModeViewModel::countSongs()
+{
+    const int count = m_library == nullptr ? 0 : m_library->countSongsOnThisPc();
+    if (count == m_songsOnThisPc) {
+        return;
     }
-    const core::db::LibraryStats stats = m_library->libraryStats();
-    return tr("%1 tracks · %2 albums indexed").arg(stats.songCount).arg(stats.albumCount);
+    m_songsOnThisPc = count;
+    emit songsOnThisPcChanged();
 }
 
-QVariantList SourceModeViewModel::cards() const
+bool SourceModeViewModel::signInOffered() const
 {
-    const SourceMode current = m_mode.mode();
-    const bool accountAvailable = m_session.isAvailable();
+    return m_session.isAvailable();
+}
 
-    QVariantMap offline = card(SourceMode::LocalOnly, tr("Offline"),
-                               tr("Everything plays from your music folder. Nothing leaves this PC."),
-                               QStringLiteral("laptop"));
-    setState(offline, current == SourceMode::LocalOnly, true, true, localStatus(), true);
-
-    QVariantMap account = card(SourceMode::Account, tr("Account"),
-                               tr("Sync your library and playlists across your devices."), QStringLiteral("person"));
-    QString accountStatusLine;
-    if (signedIn()) {
-        const QString username = m_session.profile().username;
-        if (const std::optional<core::account::AccountServer>& server = m_serverChoice.server()) {
-            accountStatusLine = tr("Signed in · %1").arg(server->name);
-        } else {
-            accountStatusLine = username.isEmpty() ? tr("Signed in") : tr("Signed in as @%1").arg(username);
-        }
-    } else {
-        accountStatusLine = accountAvailable ? tr("Not signed in") : tr("Unavailable in this build");
+void SourceModeViewModel::requestSignIn()
+{
+    if (signInOffered()) {
+        emit signInRequested();
     }
-    setState(account, current == SourceMode::Account, signedIn(), accountAvailable, accountStatusLine, signedIn());
-
-    // An account ends where it is managed.
-    offline.insert(QStringLiteral("canTurnOff"), addonsOffered() && current == SourceMode::LocalOnly);
-    account.insert(QStringLiteral("canTurnOff"), false);
-    return {offline, account};
-}
-
-bool SourceModeViewModel::libraryOnThisPc() const
-{
-    return core::mode::keepsLibraryOnThisPc(m_mode.mode());
-}
-
-bool SourceModeViewModel::addonsOffered() const
-{
-    return m_mode.addonsOffered();
 }
 
 bool SourceModeViewModel::accountShown() const
@@ -158,12 +101,6 @@ QString SourceModeViewModel::accountName() const
     return name.isEmpty() ? tr("Account") : name;
 }
 
-QString SourceModeViewModel::accountUsername() const
-{
-    const QString username = m_session.profile().username;
-    return username.isEmpty() ? QString() : QStringLiteral("@") + username;
-}
-
 QString SourceModeViewModel::accountPlan() const
 {
     const QString plan = m_session.profile().planLabel;
@@ -172,25 +109,38 @@ QString SourceModeViewModel::accountPlan() const
 
 QString SourceModeViewModel::accountStatus() const
 {
-    if (!m_session.isAvailable()) {
-        return tr("Account integration is unavailable in this build.");
+    if (signOutFailed()) {
+        return m_signOutError;
     }
-    switch (m_session.state()) {
-    case AccountSessionState::SigningIn:
+    if (!signInOffered()) {
+        return tr("Unavailable in this build");
+    }
+    if (signingIn()) {
         return tr("Waiting for browser sign-in...");
-    case AccountSessionState::Validated:
-        return tr("Connected");
-    case AccountSessionState::Offline:
-        return tr("Offline. Showing the cached account library.");
-    case AccountSessionState::SignedOut:
-        break;
     }
-    return failureText().value_or(tr("Not signed in"));
+    if (!signedIn()) {
+        return failureText().value_or(tr("Not signed in"));
+    }
+    return onlyThisPc() ? tr("Paused") : signedInText();
+}
+
+QString SourceModeViewModel::signedInText() const
+{
+    if (const std::optional<core::account::AccountServer>& server = m_serverChoice.server()) {
+        return tr("Signed in · %1").arg(server->name);
+    }
+    const QString username = m_session.profile().username;
+    return username.isEmpty() ? tr("Signed in") : tr("Signed in as %1").arg(username);
 }
 
 bool SourceModeViewModel::accountStatusError() const
 {
-    return m_session.isAvailable() && failureText().has_value();
+    return signOutFailed() || (signInOffered() && failureText().has_value());
+}
+
+bool SourceModeViewModel::signOutFailed() const
+{
+    return signedIn() && !m_signOutError.isEmpty();
 }
 
 std::optional<QString> SourceModeViewModel::failureText() const
@@ -212,33 +162,6 @@ std::optional<QString> SourceModeViewModel::failureText() const
 bool SourceModeViewModel::canManageAccount() const
 {
     return signedIn() && m_accountClient.managementUrl().isValid();
-}
-
-void SourceModeViewModel::choose(const QString& name)
-{
-    const std::optional<SourceMode> wanted = modeFromName(name);
-    if (!wanted) {
-        return;
-    }
-    if (*wanted == m_mode.mode()) {
-        const bool connected = *wanted != SourceMode::LocalOnly && m_mode.isAvailable(*wanted);
-        if (addonsOffered() && !connected) {
-            m_mode.turnOffSource();
-        }
-        return;
-    }
-    // Its session comes from a browser round trip, so signing in comes
-    // first and switches the mode itself.
-    if (*wanted == SourceMode::Account && !m_mode.isAvailable(SourceMode::Account)) {
-        if (m_session.isAvailable()) {
-            emit signInRequested();
-        }
-        return;
-    }
-    if (!m_mode.setMode(*wanted)) {
-        // Refused: the cards still show the mode the service kept.
-        emit changed();
-    }
 }
 
 void SourceModeViewModel::beginSignIn()
@@ -273,7 +196,8 @@ void SourceModeViewModel::watchSignIn(quint64 attempt, const QFuture<core::Resul
             setSignInError(message ? core::net::userMessageText(*message) : QString());
             return;
         }
-        if (!m_mode.setMode(SourceMode::Account)) {
+        // The session taking over from the addons may have switched already.
+        if (!m_mode.accountSelected() && !m_mode.setMode(core::mode::SourceMode::Account)) {
             setSignInError(tr("Could not activate the account library."));
             return;
         }
@@ -427,7 +351,7 @@ void SourceModeViewModel::signOut()
     m_signOut.signOut().then(this, [this](const core::account::AccountLogoutResult& result) {
         m_signingOut = false;
         if (!result.signedOut) {
-            // Nothing changed; the hero keeps showing the session and why.
+            // Nothing changed; the account keeps showing the session and why.
             m_signOutError =
                 result.safeError.isEmpty() ? tr("The action could not be completed.") : result.safeError;
         }

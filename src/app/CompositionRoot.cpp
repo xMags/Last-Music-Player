@@ -58,12 +58,6 @@ namespace lmp::app {
 
 namespace {
 
-// Melometa is shown to nobody else until its lists can be downloaded.
-[[nodiscard]] bool addonsOffered()
-{
-    return QCoreApplication::arguments().contains(QStringLiteral("--melometa"));
-}
-
 // The system material the stored WindowBackdrop choice asks for.
 lmp::platform::WindowBackdrop windowBackdropFor(const QString& stored)
 {
@@ -165,8 +159,7 @@ CompositionRoot::CompositionRoot()
                  .operationGate = m_userDataGate})
     , m_mode({.settings = m_settings,
               .session = m_session,
-              .accounts = m_accounts,
-              .addonsOffered = addonsOffered()})
+              .accounts = m_accounts})
     , m_accountServerChoice(
           {.client = m_accountClient, .session = m_session, .mode = m_mode, .settings = m_settings})
     // Asked only once a server is chosen, long after the country is made.
@@ -1339,7 +1332,6 @@ void CompositionRoot::followShownViews()
     const core::mode::Capabilities capabilities = m_mode.capabilities();
     const ui::SidebarViewModel::ShownViews shown{
         .offline = !core::mode::keepsLibraryOnThisPc(m_mode.mode()) || capabilities.downloadSongs,
-        .addons = m_mode.addonsOffered(),
         .podcasts = capabilities.playPodcasts,
         .stations = capabilities.playStations,
     };
@@ -1686,6 +1678,7 @@ void CompositionRoot::refreshLibraryViews()
     m_sidebar.refreshPlaylists();
     m_libraryPage.refresh();
     m_home.refresh();
+    m_source.countSongs();
 }
 
 void CompositionRoot::leaveOldSource()
@@ -1706,10 +1699,10 @@ void CompositionRoot::removeUnplayableSongs()
     if (m_mode.mode() == core::mode::SourceMode::Addons && (removal.stoppedCurrent || removal.removedFromQueue > 0)) {
         m_toasts.show(QCoreApplication::translate("SourceSwitch", "Online songs left the queue. Melometa doesn't play them."));
     } else if (removal.stoppedCurrent) {
-        m_toasts.show(QCoreApplication::translate("SourceSwitch", "Playback stopped. Online songs can't play offline."));
+        m_toasts.show(QCoreApplication::translate("SourceSwitch", "Playback stopped. Only the music on this PC plays now."));
     } else if (removal.removedFromQueue > 0) {
         m_toasts.show(QCoreApplication::translate(
-            "SourceSwitch", "Removed %n online song(s) from the queue. They can't play offline.", nullptr,
+            "SourceSwitch", "Removed %n online song(s) from the queue. Only the music on this PC plays now.", nullptr,
             static_cast<int>(removal.removedFromQueue)));
     }
 }

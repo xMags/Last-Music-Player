@@ -373,6 +373,15 @@ LibraryStats LibraryQueries::libraryStats()
     return stats;
 }
 
+int LibraryQueries::countSongsOnThisPc()
+{
+    auto count = m_connection.prepare("SELECT COUNT(*) FROM Tracks WHERE SourceKind='local' AND IsActive=1;");
+    if (!count || !count.value().step().valueOr(false)) {
+        return 0;
+    }
+    return columnInt(count.value(), 0);
+}
+
 QList<PlaybackStat> LibraryQueries::loadPlaybackStats()
 {
     QList<PlaybackStat> result;

@@ -16,7 +16,8 @@ using lmp::core::mode::SourceMode;
 using lmp::ui::FirstRunViewModel;
 namespace keys = lmp::core::settings::keys;
 
-// The first-run page records SourceChoiceSeen and ends on a choice.
+// The first-start page records SourceChoiceSeen, and ends once the user signed
+// in or went on without an account.
 class FirstRunViewModelTest : public QObject {
     Q_OBJECT
 
@@ -25,13 +26,11 @@ private slots:
     void cleanup();
     void cleanFolderShowsThePageAndMarksIt();
     void upgradingUserNeverSeesIt();
-    void continueKeepsOfflineAndRecordsIt();
+    void continuingLeavesTheAddonsAndRecordsIt();
     void signingInEndsIt();
-    void addonsArePickedBeforehandWhereOffered();
     void anUpgradingUserKeepsTheirSource();
 
 private:
-    void start(bool addonsOffered);
     [[nodiscard]] QString seenValue() const;
 
     std::unique_ptr<lmp::test::ModeServiceFixture> m_fixture;
@@ -40,13 +39,7 @@ private:
 
 void FirstRunViewModelTest::init()
 {
-    start(false);
-}
-
-void FirstRunViewModelTest::start(bool addonsOffered)
-{
-    cleanup();
-    m_fixture = std::make_unique<lmp::test::ModeServiceFixture>(addonsOffered);
+    m_fixture = std::make_unique<lmp::test::ModeServiceFixture>();
     m_fixture->modes.start();
     m_model = std::make_unique<FirstRunViewModel>(
         FirstRunViewModel::Parts{.settings = m_fixture->session.settings, .mode = m_fixture->modes});
@@ -85,46 +78,29 @@ void FirstRunViewModelTest::upgradingUserNeverSeesIt()
     QCOMPARE(seenValue(), QStringLiteral("<none>"));
 }
 
-void FirstRunViewModelTest::continueKeepsOfflineAndRecordsIt()
+void FirstRunViewModelTest::continuingLeavesTheAddonsAndRecordsIt()
 {
     m_model->decide(SourceChoiceInputs{});
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
+    QVERIFY(m_model->shown());
+
     m_model->finish();
     QVERIFY(!m_model->shown());
     QCOMPARE(seenValue(), QStringLiteral("true"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
 }
 
 void FirstRunViewModelTest::signingInEndsIt()
 {
     m_model->decide(SourceChoiceInputs{});
     QVERIFY(m_fixture->validate(QStringLiteral("owner-a")));
-    QVERIFY(m_model->shown());
-    QVERIFY(m_fixture->modes.setMode(SourceMode::Account));
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Account);
     QVERIFY(!m_model->shown());
     QCOMPARE(seenValue(), QStringLiteral("true"));
 }
 
-void FirstRunViewModelTest::addonsArePickedBeforehandWhereOffered()
-{
-    start(true);
-    m_model->decide(SourceChoiceInputs{});
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
-    QVERIFY(m_model->shown());
-
-    // Trying the other cards that need nothing leaves the page open.
-    QVERIFY(m_fixture->modes.setMode(SourceMode::LocalOnly));
-    QVERIFY(m_fixture->modes.setMode(SourceMode::Addons));
-    QVERIFY(m_model->shown());
-    QCOMPARE(seenValue(), QStringLiteral("false"));
-
-    m_model->finish();
-    QCOMPARE(seenValue(), QStringLiteral("true"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
-}
-
 void FirstRunViewModelTest::anUpgradingUserKeepsTheirSource()
 {
-    start(true);
     m_model->decide(SourceChoiceInputs{.modeStoredBefore = true});
     QVERIFY(!m_model->shown());
     QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);

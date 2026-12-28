@@ -68,7 +68,6 @@ SettingsSection {
     }
 
     SettingsRow {
-        shown: App.source.addonsOffered
         title: qsTr("Music information in Melometa")
         iconName: "browse"
         description: qsTr("From MusicBrainz, ListenBrainz, the Cover Art Archive, Wikipedia and LRCLIB")
@@ -81,7 +80,6 @@ SettingsSection {
     }
 
     SettingsRow {
-        shown: App.source.addonsOffered
         title: qsTr("Live radio in Radiometa")
         iconName: "radio"
         description: qsTr("From Radio Browser, a public directory that listeners keep up to date")

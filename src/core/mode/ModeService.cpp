@@ -26,7 +26,6 @@ ModeService::ModeService(const Dependencies& dependencies, QObject* parent)
     , m_settings(dependencies.settings)
     , m_session(dependencies.session)
     , m_accounts(dependencies.accounts)
-    , m_addonsOffered(dependencies.addonsOffered)
 {
     connect(&m_session, &account::AccountSessionService::stateChanged, this, &ModeService::onSessionStateChanged);
     connect(&m_session, &account::AccountSessionService::ownerChanged, this, &ModeService::onOwnerChanged);
@@ -46,7 +45,8 @@ SourceMode ModeService::resolveStoredMode()
     if (!stored.isEmpty() && !usedApiKey) {
         return sourceModeFromStored(stored);
     }
-    const SourceMode initial = usedApiKey && m_addonsOffered ? SourceMode::Addons : SourceMode::LocalOnly;
+    // Nothing goes online for a new user before the first-start page asked them.
+    const SourceMode initial = usedApiKey ? SourceMode::Addons : SourceMode::LocalOnly;
     m_settings.setString(keys::RemoteAccessMode, QString(sourceModeName(initial)));
     return initial;
 }
@@ -74,26 +74,23 @@ bool ModeService::setMode(SourceMode mode)
     if (!commitMode(mode) && mode == SourceMode::Account) {
         // Without its library context Account mode would show another
         // owner's (or no) data, so it is not kept.
-        turnOffSource();
+        commitMode(SourceMode::Addons);
         return false;
     }
     return true;
 }
 
-SourceMode ModeService::sourceWithout(SourceMode gone) const
+void ModeService::setOnlyThisPc(bool only)
 {
-    if (!addonsOffered()) {
-        return SourceMode::LocalOnly;
+    if (only == onlyThisPc()) {
+        return;
     }
-    return gone != SourceMode::Account && isAvailable(SourceMode::Account) ? SourceMode::Account
-                                                                          : SourceMode::Addons;
-}
-
-void ModeService::turnOffSource()
-{
-    const SourceMode next = sourceWithout(m_mode);
-    if (!commitMode(next) && next == SourceMode::Account) {
+    if (only) {
         commitMode(SourceMode::LocalOnly);
+        return;
+    }
+    if (!setMode(SourceMode::Account)) {
+        commitMode(SourceMode::Addons);
     }
 }
 
@@ -209,6 +206,9 @@ bool ModeService::isCurrent(const RemoteScope& scope) const
 
 void ModeService::onSessionStateChanged()
 {
+    if (m_mode == SourceMode::Addons && setMode(SourceMode::Account)) {
+        return;
+    }
     if (m_mode != SourceMode::Account) {
         // Only the availability of Account mode changed.
         emit changed();
@@ -217,7 +217,7 @@ void ModeService::onSessionStateChanged()
     if (m_session.state() == AccountSessionState::SignedOut) {
         // Signed out, rejected or a failed restore: Account mode has no
         // session left to serve it.
-        turnOffSource();
+        commitMode(SourceMode::Addons);
         return;
     }
     // Requests made for the previous session state must not land.
@@ -229,7 +229,7 @@ void ModeService::onOwnerChanged(const QString& ownerId)
 {
     ++m_generation;
     if (m_mode == SourceMode::Account && ownerId.isEmpty()) {
-        turnOffSource();
+        commitMode(SourceMode::Addons);
         return;
     }
     applyDatabaseContext();

@@ -30,9 +30,9 @@ struct RemoteScope {
     quint64 generation = 0;
 };
 
-// The current music source: the stored mode, which modes can be used, the
-// switch to another source when the account goes away, and the database's
-// active library context, which follows every change.
+// Where the music comes from now. A signed-in account comes before the addons,
+// which need nothing, and the user's onlyThisPc() switch before both. Also the
+// database's active library context, which follows every change.
 //
 // Scope generation: every mode change, change of account owner, and change of
 // session state while in Account mode makes every earlier RemoteScope stale.
@@ -49,9 +49,6 @@ public:
         SettingsStore& settings;
         account::AccountSessionService& session;
         db::AccountRepository& accounts;
-        // Whether Addons takes over when no other source is in use; if not,
-        // LocalOnly does.
-        bool addonsOffered = false;
     };
 
     // Every dependency must outlive this object.
@@ -73,14 +70,12 @@ public:
     // The current mode is remote and available.
     [[nodiscard]] bool hasRemoteAccess() const;
     // False (and nothing changes) when the mode is not available. Also false
-    // when the database refused the account context; the service is then
-    // in the source that is left (as after leaving Offline).
+    // when the database refused the account context; the addons are then in use.
     [[nodiscard]] bool setMode(SourceMode mode);
-    // Addons can be used, or are in use.
-    [[nodiscard]] bool addonsOffered() const { return m_addonsOffered || m_mode == SourceMode::Addons; }
-    // Leaves the source in use for the best one that is ready: the account,
-    // then the addons. LocalOnly where addons are not offered.
-    void turnOffSource();
+    // The user's switch: only the files on this PC play, and nothing is asked of
+    // the account or the addons. Off, whichever of them is ready is in use again.
+    [[nodiscard]] bool onlyThisPc() const { return m_mode == SourceMode::LocalOnly; }
+    void setOnlyThisPc(bool only);
 
     // The user's switch for the Melometa addon.
     [[nodiscard]] bool melometaEnabled() const;
@@ -126,8 +121,6 @@ private:
     // Stores and publishes the mode and sets the database context; false
     // when the database refused the context.
     bool commitMode(SourceMode mode);
-    // The source to use once `gone` no longer is.
-    [[nodiscard]] SourceMode sourceWithout(SourceMode gone) const;
     bool applyDatabaseContext();
     void onSessionStateChanged();
     void onOwnerChanged(const QString& ownerId);
@@ -135,7 +128,6 @@ private:
     SettingsStore& m_settings;
     account::AccountSessionService& m_session;
     db::AccountRepository& m_accounts;
-    const bool m_addonsOffered;
 
     SourceMode m_mode = SourceMode::LocalOnly;
     addon::AddonAbilities m_addonAbilities;

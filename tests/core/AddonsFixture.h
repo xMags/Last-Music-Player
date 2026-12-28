@@ -22,7 +22,7 @@ namespace lmp::test {
 class AddonsFixture : public ModeServiceFixture {
 public:
     AddonsFixture()
-        : ModeServiceFixture(true)
+        : ModeServiceFixture()
     {
         (void)modes.start();
         isReady = modes.setMode(core::mode::SourceMode::Addons);

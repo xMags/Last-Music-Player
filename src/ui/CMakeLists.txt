@@ -215,7 +215,8 @@ set(LMP_UI_QML_FILES
     qml/addons/PlaybackAddonCard.qml
     qml/addons/RadiometaCard.qml
     qml/addons/RadiometaLogo.qml
-    qml/settings/AccountBlock.qml
+    qml/settings/MusicSourceCard.qml
+    qml/settings/MusicSources.qml
     qml/settings/SettingsAboutCard.qml
     qml/settings/SettingsAppearanceCard.qml
     qml/settings/SettingsAppLanguageRow.qml
@@ -256,12 +257,12 @@ set(LMP_UI_QML_FILES
     qml/settings/SettingsLanguagePill.qml
     qml/settings/SettingsLanguageOption.qml
     qml/settings/SettingsSwitchRow.qml
-    qml/settings/SourceModeCards.qml
     qml/settings/ThemeTile.qml
     qml/shell/BrandMark.qml
     qml/shell/ContentPanel.qml
     qml/shell/Direction.qml
     qml/shell/FirstRunPage.qml
+    qml/shell/ThisPcOnlyLabel.qml
     qml/shell/GlassSurface.qml
     qml/shell/InViewWatch.qml
     qml/shell/CaptionButton.qml

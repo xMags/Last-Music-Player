@@ -9,12 +9,12 @@ namespace lmp::core::mode {
 // RemoteAccessMode with exactly the names below; installed versions read the
 // same value, so the names must never change.
 enum class SourceMode {
-    // Only files on this PC.
+    // Only files on this PC, because the user switched the rest off.
     LocalOnly,
     // The signed-in account service.
     Account,
-    // No source of the user's own: addons find the music, beside the files
-    // on this PC.
+    // No account is signed in: addons find the music, beside the files on
+    // this PC.
     Addons,
 };
 

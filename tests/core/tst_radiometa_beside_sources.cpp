@@ -87,7 +87,7 @@ private:
 void RadiometaBesideSourcesTest::init()
 {
     m_broadcasts.reset();
-    m_fixture = std::make_unique<ModeServiceFixture>(true);
+    m_fixture = std::make_unique<ModeServiceFixture>();
     m_fixture->modes.start();
     QVERIFY(m_fixture->modes.setMode(SourceMode::Addons));
     m_source = {};

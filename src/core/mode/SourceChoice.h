@@ -4,7 +4,7 @@
 
 namespace lmp::core::mode {
 
-// What decides whether the first-run "Choose your music source" page shows.
+// What decides whether the page of the first start shows.
 // Everything is read at launch, before the mode service stores its first-run
 // default.
 struct SourceChoiceInputs {

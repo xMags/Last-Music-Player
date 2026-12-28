@@ -23,9 +23,9 @@ namespace lmp::test {
 // folder.
 class ModeServiceFixture {
 public:
-    explicit ModeServiceFixture(bool addonsOffered = false)
+    ModeServiceFixture()
         : accounts(library.database())
-        , modes({session.settings, session.service, accounts, addonsOffered})
+        , modes({session.settings, session.service, accounts})
         , addonClient(session.transport)
         , addons({session.settings, session.secrets, addonClient, session.gate})
     {

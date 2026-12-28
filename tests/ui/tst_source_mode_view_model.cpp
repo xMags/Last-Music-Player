@@ -2,13 +2,14 @@
 #include <QSignalSpy>
 #include <QString>
 #include <QTest>
-#include <QVariantMap>
 
 #include <memory>
 
 #include "../core/ModeServiceFixture.h"
 #include "core/account/AccountSignOutCoordinator.h"
 #include "core/async/Result.h"
+#include "core/db/LibraryQueries.h"
+#include "core/db/TrackRepository.h"
 #include "core/mode/SourceMode.h"
 #include "core/net/UserMessages.h"
 #include "core/account/AccountServerChoice.h"
@@ -24,31 +25,31 @@ using lmp::test::kProfilePath;
 using lmp::test::kTokenPath;
 using lmp::ui::SourceModeViewModel;
 
-// The music source cards, account block and sign-in, over a fake network and
-// credential store.
+// Where the music comes from: the account with its sign-in, the files, and the
+// switch that leaves only those, over a fake network and credential store.
 class SourceModeViewModelTest : public QObject {
     Q_OBJECT
 
 private slots:
     void init();
     void cleanup();
-    void cardsShowTheStartState();
-    void theCardInUseTurnsOffWhereAddonsAreOffered();
+    void nobodyIsSignedInAtTheStart();
+    void onlyThisPcPausesTheAccount();
     void addonsPauseForEveryOtherSource();
-    void anUnknownSourceChangesNothing();
-    void accountWithoutSessionAsksForSignIn();
+    void aRequestOpensTheSignIn();
     void signInSwitchesToAccount();
-    void signOutReturnsToOffline();
+    void signInTurnsOnlyThisPcOff();
+    void signOutReturnsToTheAddons();
+    void countsTheSongsOnThisPc();
     void cancelledSignInShowsNoError();
     void failedSignInShowsWhy();
     void refreshesTheChosenServerAtStart();
 
 private:
-    [[nodiscard]] QVariantMap card(int index) const { return m_model->cards().at(index).toMap(); }
-    void start(bool addonsOffered);
     [[nodiscard]] bool signIn(const QString& owner);
 
     std::unique_ptr<lmp::test::ModeServiceFixture> m_fixture;
+    std::unique_ptr<lmp::core::db::LibraryQueries> m_library;
     std::unique_ptr<lmp::core::account::LocalAccountSignOut> m_signOut;
     std::unique_ptr<lmp::core::account::AccountServerChoice> m_serverChoice;
     std::unique_ptr<SourceModeViewModel> m_model;
@@ -56,14 +57,10 @@ private:
 
 void SourceModeViewModelTest::init()
 {
-    start(false);
-}
-
-void SourceModeViewModelTest::start(bool addonsOffered)
-{
-    cleanup();
-    m_fixture = std::make_unique<lmp::test::ModeServiceFixture>(addonsOffered);
+    m_fixture = std::make_unique<lmp::test::ModeServiceFixture>();
     m_fixture->modes.start();
+    m_fixture->modes.setOnlyThisPc(false);
+    m_library = std::make_unique<lmp::core::db::LibraryQueries>(m_fixture->library.database());
     m_signOut = std::make_unique<lmp::core::account::LocalAccountSignOut>(m_fixture->session.service);
     m_serverChoice = std::make_unique<lmp::core::account::AccountServerChoice>(
         lmp::core::account::AccountServerChoice::Dependencies{.client = m_fixture->session.client,
@@ -78,7 +75,7 @@ void SourceModeViewModelTest::start(bool addonsOffered)
         .signOut = *m_signOut,
         .serverChoice = *m_serverChoice,
         .links = m_fixture->session.links,
-        .library = nullptr,
+        .library = m_library.get(),
     });
 }
 
@@ -87,6 +84,7 @@ void SourceModeViewModelTest::cleanup()
     m_model.reset();
     m_serverChoice.reset();
     m_signOut.reset();
+    m_library.reset();
     m_fixture.reset();
 }
 
@@ -100,60 +98,43 @@ bool SourceModeViewModelTest::signIn(const QString& owner)
         && QTest::qWaitFor([&finished]() { return finished.count() == 1; }, 3000);
 }
 
-void SourceModeViewModelTest::cardsShowTheStartState()
+void SourceModeViewModelTest::nobodyIsSignedInAtTheStart()
 {
-    QCOMPARE(m_model->mode(), QStringLiteral("LocalOnly"));
-    QCOMPARE(m_model->cards().size(), 2);
-
-    const QVariantMap offline = card(0);
-    QCOMPARE(offline.value(QStringLiteral("mode")).toString(), QStringLiteral("LocalOnly"));
-    QVERIFY(offline.value(QStringLiteral("selected")).toBool());
-    QCOMPARE(offline.value(QStringLiteral("badge")).toString(), QStringLiteral("ACTIVE"));
-
-    const QVariantMap account = card(1);
-    QCOMPARE(account.value(QStringLiteral("mode")).toString(), QStringLiteral("Account"));
-    QVERIFY(account.value(QStringLiteral("enabled")).toBool());
-    QCOMPARE(account.value(QStringLiteral("badge")).toString(), QStringLiteral("SET UP"));
-    QCOMPARE(account.value(QStringLiteral("status")).toString(), QStringLiteral("Not signed in"));
-
+    QVERIFY(m_model->signInOffered());
+    QVERIFY(!m_model->onlyThisPc());
     QVERIFY(!m_model->accountShown());
+    QCOMPARE(m_model->accountStatus(), QStringLiteral("Not signed in"));
+    QVERIFY(!m_model->accountStatusError());
 }
 
-void SourceModeViewModelTest::theCardInUseTurnsOffWhereAddonsAreOffered()
+void SourceModeViewModelTest::onlyThisPcPausesTheAccount()
 {
-    // Without addons there is nothing to turn it off for.
-    QVERIFY(!card(0).value(QStringLiteral("canTurnOff")).toBool());
-    m_model->choose(QStringLiteral("LocalOnly"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
-
-    start(true);
-    QVERIFY(card(0).value(QStringLiteral("canTurnOff")).toBool());
-    m_model->choose(QStringLiteral("LocalOnly"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
-    QCOMPARE(m_model->cards().size(), 2);
-    for (int index = 0; index < 2; ++index) {
-        QVERIFY(!card(index).value(QStringLiteral("selected")).toBool());
-    }
-    QVERIFY(m_model->libraryOnThisPc());
-
-    // A connected account ends with signing out, not with its card.
     QVERIFY(signIn(QStringLiteral("owner-a")));
-    m_model->choose(QStringLiteral("Account"));
+    m_model->setOnlyThisPc(true);
+    QVERIFY(m_model->onlyThisPc());
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
+    // Still signed in, only not in use.
+    QVERIFY(m_model->signedIn());
+    QVERIFY(!m_model->accountShown());
+    QCOMPARE(m_model->accountStatus(), QStringLiteral("Paused"));
+
+    m_model->setOnlyThisPc(false);
     QCOMPARE(m_fixture->modes.mode(), SourceMode::Account);
+    QCOMPARE(m_model->accountStatus(), QStringLiteral("Signed in as user"));
 }
 
 void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
 {
-    start(true);
     lmp::core::addon::AddonStatusCheck status({m_fixture->addons, m_fixture->addonClient});
     lmp::ui::AddonsViewModel addons({m_fixture->modes, m_fixture->addons, status});
+    m_model->setOnlyThisPc(true);
     QVERIFY(addons.paused());
     QVERIFY(!addons.melometaOn());
-    QCOMPARE(addons.pausedTitle(), QStringLiteral("Paused while Offline is in use"));
+    QCOMPARE(addons.pausedTitle(), QStringLiteral("Paused while only this PC's music plays"));
     addons.setMelometaOn(false);
 
     // The switch did nothing while paused.
-    m_model->choose(QStringLiteral("LocalOnly"));
+    m_model->setOnlyThisPc(false);
     QVERIFY(!addons.paused());
     QVERIFY(addons.melometaOn());
     QVERIFY(addons.radiometaOn());
@@ -169,7 +150,9 @@ void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
     QVERIFY(!addons.melometaOn());
     QVERIFY(!addons.radiometaOn());
     QCOMPARE(addons.pausedTitle(), QStringLiteral("Paused while you're signed in"));
+    QCOMPARE(addons.summary(), addons.pausedTitle());
     QVERIFY(addons.radiometaPaused());
+    QVERIFY(!addons.anyOn());
     QVERIFY(!addons.pausedText().contains(QStringLiteral("Radiometa")));
 
     // Beside a server the user chose, Radiometa goes on.
@@ -178,6 +161,8 @@ void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
     QVERIFY(!addons.radiometaPaused());
     QVERIFY(addons.radiometaOn());
     QVERIFY(addons.pausedText().contains(QStringLiteral("Radiometa")));
+    QCOMPARE(addons.summary(), QStringLiteral("Only Radiometa while you're signed in"));
+    QVERIFY(addons.anyOn());
     addons.setRadiometaOn(false);
     QVERIFY(!addons.radiometaOn());
     addons.setRadiometaOn(true);
@@ -187,21 +172,12 @@ void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
     QCOMPARE(addons.pausedText(), QString());
 }
 
-void SourceModeViewModelTest::anUnknownSourceChangesNothing()
-{
-    m_model->choose(QStringLiteral("Nonsense"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
-    // The retired API key mode is unknown too.
-    m_model->choose(QStringLiteral("ApiKey"));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
-}
-
-void SourceModeViewModelTest::accountWithoutSessionAsksForSignIn()
+void SourceModeViewModelTest::aRequestOpensTheSignIn()
 {
     QSignalSpy requested(m_model.get(), &SourceModeViewModel::signInRequested);
-    m_model->choose(QStringLiteral("Account"));
+    m_model->requestSignIn();
     QCOMPARE(requested.count(), 1);
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
 }
 
 void SourceModeViewModelTest::signInSwitchesToAccount()
@@ -211,38 +187,63 @@ void SourceModeViewModelTest::signInSwitchesToAccount()
     QVERIFY(m_model->accountShown());
     QVERIFY(m_model->signedIn());
     QCOMPARE(m_model->accountName(), QStringLiteral("Name owner-a"));
-    QCOMPARE(m_model->accountUsername(), QStringLiteral("@user"));
     QCOMPARE(m_model->accountPlan(), QStringLiteral("Test"));
-    QCOMPARE(m_model->accountStatus(), QStringLiteral("Connected"));
+    QCOMPARE(m_model->accountStatus(), QStringLiteral("Signed in as user"));
     QVERIFY(!m_model->accountStatusError());
     QCOMPARE(m_model->signInError(), QString());
 
-    const QVariantMap account = card(1);
-    QCOMPARE(account.value(QStringLiteral("badge")).toString(), QStringLiteral("ACTIVE"));
-    QCOMPARE(account.value(QStringLiteral("status")).toString(), QStringLiteral("Signed in as @user"));
     // The browser was asked to open the service's sign-in page, nothing else.
     QCOMPARE(m_fixture->session.links.opened.size(), 1);
 }
 
-void SourceModeViewModelTest::signOutReturnsToOffline()
+void SourceModeViewModelTest::signInTurnsOnlyThisPcOff()
+{
+    m_model->setOnlyThisPc(true);
+    QVERIFY(signIn(QStringLiteral("owner-a")));
+    QVERIFY(!m_model->onlyThisPc());
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Account);
+}
+
+void SourceModeViewModelTest::countsTheSongsOnThisPc()
+{
+    QCOMPARE(m_model->filesStatus(), QStringLiteral("No songs yet"));
+    lmp::core::db::TrackRepository tracks(m_fixture->library.database());
+    lmp::core::Track song;
+    song.title = QStringLiteral("Song");
+    QVERIFY(tracks.upsertLocalTrack(song, QStringLiteral("local|song")).isOk());
+
+    QSignalSpy counted(m_model.get(), &SourceModeViewModel::songsOnThisPcChanged);
+    m_model->countSongs();
+    m_model->countSongs();
+    QCOMPARE(counted.count(), 1);
+    QCOMPARE(m_model->songsOnThisPc(), 1);
+
+    // The files are the same whoever is signed in.
+    QVERIFY(signIn(QStringLiteral("owner-a")));
+    m_model->countSongs();
+    QCOMPARE(m_model->songsOnThisPc(), 1);
+}
+
+void SourceModeViewModelTest::signOutReturnsToTheAddons()
 {
     QVERIFY(signIn(QStringLiteral("owner-a")));
     m_model->signOut();
-    QVERIFY(QTest::qWaitFor([this]() { return m_fixture->modes.mode() == SourceMode::LocalOnly; }, 3000));
+    QVERIFY(QTest::qWaitFor([this]() { return m_fixture->modes.mode() == SourceMode::Addons; }, 3000));
     QVERIFY(!m_model->signedIn());
     QVERIFY(!m_model->accountShown());
     QCOMPARE(m_fixture->session.storedSession(), QStringLiteral("<none>"));
-    QCOMPARE(card(1).value(QStringLiteral("badge")).toString(), QStringLiteral("SET UP"));
+    QCOMPARE(m_model->accountStatus(), QStringLiteral("Not signed in"));
 }
 
 void SourceModeViewModelTest::cancelledSignInShowsNoError()
 {
     m_model->beginSignIn();
     QVERIFY(QTest::qWaitFor([this]() { return m_model->signingIn(); }, 3000));
+    QCOMPARE(m_model->accountStatus(), QStringLiteral("Waiting for browser sign-in..."));
     m_model->cancelSignIn();
     QVERIFY(QTest::qWaitFor([this]() { return !m_model->signingIn(); }, 3000));
     QCOMPARE(m_model->signInError(), QString());
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
 }
 
 void SourceModeViewModelTest::failedSignInShowsWhy()
@@ -252,7 +253,7 @@ void SourceModeViewModelTest::failedSignInShowsWhy()
     QVERIFY(m_fixture->session.returnFromBrowser("code-x"));
     QTRY_VERIFY_WITH_TIMEOUT(!m_model->signInError().isEmpty(), 3000);
     QCOMPARE(m_model->signInError(), lmp::core::net::userMessageText(lmp::core::net::UserMessage::SignInFailed));
-    QCOMPARE(m_fixture->modes.mode(), SourceMode::LocalOnly);
+    QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
     QVERIFY(m_model->accountStatusError());
 
     m_model->clearSignInError();
