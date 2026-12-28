@@ -125,10 +125,6 @@
 <context>
     <name>AddonAbility</name>
     <message>
-        <source>Plays songs</source>
-        <translation>يشغّل الأغاني</translation>
-    </message>
-    <message>
         <source>Search</source>
         <translation>بحث</translation>
     </message>
@@ -207,20 +203,8 @@
 <context>
     <name>AddonCard</name>
     <message>
-        <source>Asked first</source>
-        <translation>الخيار الأول</translation>
-    </message>
-    <message>
-        <source>Change key</source>
-        <translation>تغيير المفتاح</translation>
-    </message>
-    <message>
-        <source>Try again</source>
-        <translation>إعادة المحاولة</translation>
-    </message>
-    <message>
-        <source>More for %1</source>
-        <translation>خيارات أخرى لـ %1</translation>
+        <source>Built in</source>
+        <translation>مدمج</translation>
     </message>
 </context>
 <context>
@@ -236,29 +220,6 @@
     <message>
         <source>Your addon could not read that link. Try again later.</source>
         <translation>تعذّر على ملحقك قراءة هذا الرابط. حاول مرة أخرى لاحقًا.</translation>
-    </message>
-</context>
-<context>
-    <name>AddonStatusLine</name>
-    <message>
-        <source>Off</source>
-        <translation>متوقف</translation>
-    </message>
-    <message>
-        <source>Checking…</source>
-        <translation>جارٍ التحقق…</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>جاهز</translation>
-    </message>
-    <message>
-        <source>Can&apos;t be reached</source>
-        <translation>تعذّر الوصول إليه</translation>
-    </message>
-    <message>
-        <source>Wrong key</source>
-        <translation>مفتاح غير صحيح</translation>
     </message>
 </context>
 <context>
@@ -461,13 +422,6 @@
     <message>
         <source>Sort by</source>
         <translation>ترتيب حسب</translation>
-    </message>
-</context>
-<context>
-    <name>BuiltInAddonCard</name>
-    <message>
-        <source>Built in</source>
-        <translation>مدمج</translation>
     </message>
 </context>
 <context>
@@ -2085,14 +2039,6 @@
         <translation>موضع التشغيل</translation>
     </message>
     <message>
-        <source>Remove from Liked Songs</source>
-        <translation>إزالة من الأغاني المفضلة</translation>
-    </message>
-    <message>
-        <source>Add to Liked Songs</source>
-        <translation>إضافة إلى الأغاني المفضلة</translation>
-    </message>
-    <message>
         <source>Shuffle</source>
         <translation>تشغيل عشوائي</translation>
     </message>
@@ -2134,6 +2080,13 @@
     <message>
         <source>Exit full screen</source>
         <translation>إنهاء ملء الشاشة</translation>
+    </message>
+</context>
+<context>
+    <name>FullscreenStations</name>
+    <message>
+        <source>Hide</source>
+        <translation>إخفاء</translation>
     </message>
 </context>
 <context>
@@ -2698,6 +2651,24 @@
     </message>
 </context>
 <context>
+    <name>LiveLine</name>
+    <message>
+        <source>Live</source>
+        <translation>مباشر</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>متوقف مؤقتًا</translation>
+    </message>
+</context>
+<context>
+    <name>LiveRail</name>
+    <message>
+        <source>On air</source>
+        <translation>على الهواء</translation>
+    </message>
+</context>
+<context>
     <name>LyricsPanel</name>
     <message>
         <source>Lyrics didn&apos;t load</source>
@@ -3092,6 +3063,41 @@
     </message>
 </context>
 <context>
+    <name>PlaybackAddonCard</name>
+    <message>
+        <source>Off</source>
+        <translation>متوقف</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>جارٍ التحقق…</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>جاهز</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be reached</source>
+        <translation>تعذّر الوصول إليه</translation>
+    </message>
+    <message>
+        <source>Wrong key</source>
+        <translation>مفتاح غير صحيح</translation>
+    </message>
+    <message>
+        <source>Change key</source>
+        <translation>تغيير المفتاح</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>إعادة المحاولة</translation>
+    </message>
+    <message>
+        <source>More for %1</source>
+        <translation>خيارات أخرى لـ %1</translation>
+    </message>
+</context>
+<context>
     <name>PlaybackSourceDialog</name>
     <message>
         <source>Add a playback source</source>
@@ -3198,14 +3204,6 @@
     <message>
         <source>Playing on %1</source>
         <translation>التشغيل على %1</translation>
-    </message>
-    <message>
-        <source>Remove from Liked Songs</source>
-        <translation>إزالة من الأغاني المفضلة</translation>
-    </message>
-    <message>
-        <source>Add to Liked Songs</source>
-        <translation>إضافة إلى الأغاني المفضلة</translation>
     </message>
     <message>
         <source>Share</source>
@@ -4637,6 +4635,13 @@
     </message>
 </context>
 <context>
+    <name>SongOnAirButton</name>
+    <message>
+        <source>Find this song</source>
+        <translation>البحث عن هذه الأغنية</translation>
+    </message>
+</context>
+<context>
     <name>SourceModeCards</name>
     <message>
         <source>Music source</source>
@@ -4845,6 +4850,17 @@
     </message>
 </context>
 <context>
+    <name>StationTile</name>
+    <message>
+        <source>Remove from your stations</source>
+        <translation>إزالة من محطاتك</translation>
+    </message>
+    <message>
+        <source>Save to your stations</source>
+        <translation>حفظ في محطاتك</translation>
+    </message>
+</context>
+<context>
     <name>StationsPage</name>
     <message>
         <source>Try again</source>
@@ -4992,6 +5008,14 @@
     <message>
         <source>Remove from Liked Songs</source>
         <translation>إزالة من الأغاني المفضلة</translation>
+    </message>
+    <message>
+        <source>Remove from your stations</source>
+        <translation>إزالة من محطاتك</translation>
+    </message>
+    <message>
+        <source>Save to your stations</source>
+        <translation>حفظ في محطاتك</translation>
     </message>
     <message>
         <source>Add to Liked Songs</source>
@@ -5233,6 +5257,10 @@
     <message>
         <source>Sign in to your account to share songs.</source>
         <translation>سجّل الدخول إلى حسابك لمشاركة الأغاني.</translation>
+    </message>
+    <message>
+        <source>Its addon is off</source>
+        <translation>ملحقها متوقف</translation>
     </message>
 </context>
 <context>
@@ -5693,6 +5721,19 @@
     <message>
         <source>The addon could not be removed. Try again.</source>
         <translation>تعذّرت إزالة الملحق. حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>%1.</source>
+        <extracomment>A sentence and its full stop.</extracomment>
+        <translation>%1.</translation>
+    </message>
+    <message>
+        <source>Asked first when you play a song.</source>
+        <translation>الخيار الأول عند تشغيل أغنية.</translation>
+    </message>
+    <message>
+        <source>Asked when the ones above don&apos;t have a song.</source>
+        <translation>يُستخدم عندما لا تتوفر الأغنية في الملحقات التي فوقه.</translation>
     </message>
 </context>
 <context>
@@ -6883,6 +6924,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::LiveRadioViewModel</name>
+    <message>
+        <source>Your stations</source>
+        <translation>محطاتك</translation>
+    </message>
+    <message>
+        <source>More stations</source>
+        <translation>محطات أخرى</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::LocalArtistViewModel</name>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -7245,6 +7297,22 @@
         <translation>مباشر</translation>
     </message>
     <message>
+        <source>Remove from your stations</source>
+        <translation>إزالة من محطاتك</translation>
+    </message>
+    <message>
+        <source>Save to your stations</source>
+        <translation>حفظ في محطاتك</translation>
+    </message>
+    <message>
+        <source>Remove from Liked Songs</source>
+        <translation>إزالة من الأغاني المفضلة</translation>
+    </message>
+    <message>
+        <source>Add to Liked Songs</source>
+        <translation>إضافة إلى الأغاني المفضلة</translation>
+    </message>
+    <message>
         <source>%1 of %2</source>
         <translation>%1 من %2</translation>
     </message>
@@ -7360,6 +7428,21 @@
     <message>
         <source>%1 of %2 chosen</source>
         <translation>تم اختيار %1 من %2</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SavedStationToasts</name>
+    <message>
+        <source>Saved to your stations</source>
+        <translation>حُفظت في محطاتك</translation>
+    </message>
+    <message>
+        <source>Removed from your stations</source>
+        <translation>أُزيلت من محطاتك</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>تراجع</translation>
     </message>
 </context>
 <context>
@@ -7609,6 +7692,10 @@
 </context>
 <context>
     <name>lmp::ui::StationStopModel</name>
+    <message>
+        <source>Your stations</source>
+        <translation>محطاتك</translation>
+    </message>
     <message>
         <source>Popular</source>
         <translation>شائع</translation>

@@ -125,10 +125,6 @@
 <context>
     <name>AddonAbility</name>
     <message>
-        <source>Plays songs</source>
-        <translation>गाने चलाता है</translation>
-    </message>
-    <message>
         <source>Search</source>
         <translation>खोजें</translation>
     </message>
@@ -207,20 +203,8 @@
 <context>
     <name>AddonCard</name>
     <message>
-        <source>Asked first</source>
-        <translation>पहले इससे पूछा जाता है</translation>
-    </message>
-    <message>
-        <source>Change key</source>
-        <translation>कुंजी बदलें</translation>
-    </message>
-    <message>
-        <source>Try again</source>
-        <translation>फिर से कोशिश करें</translation>
-    </message>
-    <message>
-        <source>More for %1</source>
-        <translation>%1 के और विकल्प</translation>
+        <source>Built in</source>
+        <translation>ऐप में पहले से मौजूद</translation>
     </message>
 </context>
 <context>
@@ -236,29 +220,6 @@
     <message>
         <source>Your addon could not read that link. Try again later.</source>
         <translation>आपका ऐड-ऑन वह लिंक नहीं पढ़ सका। बाद में दोबारा कोशिश करें।</translation>
-    </message>
-</context>
-<context>
-    <name>AddonStatusLine</name>
-    <message>
-        <source>Off</source>
-        <translation>बंद</translation>
-    </message>
-    <message>
-        <source>Checking…</source>
-        <translation>जांच हो रही है…</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>तैयार</translation>
-    </message>
-    <message>
-        <source>Can&apos;t be reached</source>
-        <translation>संपर्क नहीं हो पा रहा</translation>
-    </message>
-    <message>
-        <source>Wrong key</source>
-        <translation>गलत कुंजी</translation>
     </message>
 </context>
 <context>
@@ -461,13 +422,6 @@
     <message>
         <source>Sort by</source>
         <translation>इससे क्रम में लगाएं</translation>
-    </message>
-</context>
-<context>
-    <name>BuiltInAddonCard</name>
-    <message>
-        <source>Built in</source>
-        <translation>ऐप में पहले से मौजूद</translation>
     </message>
 </context>
 <context>
@@ -2073,14 +2027,6 @@
         <translation>गाने की जगह</translation>
     </message>
     <message>
-        <source>Remove from Liked Songs</source>
-        <translation>लाइक किए गानों से हटाएं</translation>
-    </message>
-    <message>
-        <source>Add to Liked Songs</source>
-        <translation>लाइक किए गानों में जोड़ें</translation>
-    </message>
-    <message>
         <source>Shuffle</source>
         <translation>शफ़ल करें</translation>
     </message>
@@ -2122,6 +2068,13 @@
     <message>
         <source>Exit full screen</source>
         <translation>फ़ुल स्क्रीन से बाहर निकलें</translation>
+    </message>
+</context>
+<context>
+    <name>FullscreenStations</name>
+    <message>
+        <source>Hide</source>
+        <translation>छिपाएं</translation>
     </message>
 </context>
 <context>
@@ -2678,6 +2631,24 @@
     </message>
 </context>
 <context>
+    <name>LiveLine</name>
+    <message>
+        <source>Live</source>
+        <translation>लाइव</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>पॉज़ है</translation>
+    </message>
+</context>
+<context>
+    <name>LiveRail</name>
+    <message>
+        <source>On air</source>
+        <translation>ऑन एयर</translation>
+    </message>
+</context>
+<context>
     <name>LyricsPanel</name>
     <message>
         <source>Lyrics didn&apos;t load</source>
@@ -3060,6 +3031,41 @@
     </message>
 </context>
 <context>
+    <name>PlaybackAddonCard</name>
+    <message>
+        <source>Off</source>
+        <translation>बंद</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>जांच हो रही है…</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>तैयार</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be reached</source>
+        <translation>संपर्क नहीं हो पा रहा</translation>
+    </message>
+    <message>
+        <source>Wrong key</source>
+        <translation>गलत कुंजी</translation>
+    </message>
+    <message>
+        <source>Change key</source>
+        <translation>कुंजी बदलें</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>फिर से कोशिश करें</translation>
+    </message>
+    <message>
+        <source>More for %1</source>
+        <translation>%1 के और विकल्प</translation>
+    </message>
+</context>
+<context>
     <name>PlaybackSourceDialog</name>
     <message>
         <source>Add a playback source</source>
@@ -3154,14 +3160,6 @@
     <message>
         <source>Playing on %1</source>
         <translation>%1 पर चल रहा है</translation>
-    </message>
-    <message>
-        <source>Remove from Liked Songs</source>
-        <translation>लाइक किए गानों से हटाएं</translation>
-    </message>
-    <message>
-        <source>Add to Liked Songs</source>
-        <translation>लाइक किए गानों में जोड़ें</translation>
     </message>
     <message>
         <source>Share</source>
@@ -4577,6 +4575,13 @@
     </message>
 </context>
 <context>
+    <name>SongOnAirButton</name>
+    <message>
+        <source>Find this song</source>
+        <translation>यह गाना खोजें</translation>
+    </message>
+</context>
+<context>
     <name>SourceModeCards</name>
     <message>
         <source>Music source</source>
@@ -4781,6 +4786,17 @@
     </message>
 </context>
 <context>
+    <name>StationTile</name>
+    <message>
+        <source>Remove from your stations</source>
+        <translation>अपने स्टेशन से हटाएँ</translation>
+    </message>
+    <message>
+        <source>Save to your stations</source>
+        <translation>अपने स्टेशन में सेव करें</translation>
+    </message>
+</context>
+<context>
     <name>StationsPage</name>
     <message>
         <source>Try again</source>
@@ -4928,6 +4944,14 @@
     <message>
         <source>Remove from Liked Songs</source>
         <translation>लाइक किए गानों से हटाएं</translation>
+    </message>
+    <message>
+        <source>Remove from your stations</source>
+        <translation>अपने स्टेशन से हटाएँ</translation>
+    </message>
+    <message>
+        <source>Save to your stations</source>
+        <translation>अपने स्टेशन में सेव करें</translation>
     </message>
     <message>
         <source>Add to Liked Songs</source>
@@ -5169,6 +5193,10 @@
     <message>
         <source>Sign in to your account to share songs.</source>
         <translation>गाने शेयर करने के लिए अपने अकाउंट में साइन इन करें।</translation>
+    </message>
+    <message>
+        <source>Its addon is off</source>
+        <translation>इसका ऐड-ऑन बंद है</translation>
     </message>
 </context>
 <context>
@@ -5617,6 +5645,19 @@
     <message>
         <source>The addon could not be removed. Try again.</source>
         <translation>ऐड-ऑन नहीं हटाया जा सका। फिर से कोशिश करें।</translation>
+    </message>
+    <message>
+        <source>%1.</source>
+        <extracomment>A sentence and its full stop.</extracomment>
+        <translation>%1।</translation>
+    </message>
+    <message>
+        <source>Asked first when you play a song.</source>
+        <translation>गाना चलाने पर पहले इससे पूछा जाता है।</translation>
+    </message>
+    <message>
+        <source>Asked when the ones above don&apos;t have a song.</source>
+        <translation>जब ऊपर वालों के पास गाना न हो, तब इससे पूछा जाता है।</translation>
     </message>
 </context>
 <context>
@@ -6751,6 +6792,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::LiveRadioViewModel</name>
+    <message>
+        <source>Your stations</source>
+        <translation>आपके स्टेशन</translation>
+    </message>
+    <message>
+        <source>More stations</source>
+        <translation>और स्टेशन</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::LocalArtistViewModel</name>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -7097,6 +7149,22 @@
         <translation>लाइव</translation>
     </message>
     <message>
+        <source>Remove from your stations</source>
+        <translation>अपने स्टेशन से हटाएँ</translation>
+    </message>
+    <message>
+        <source>Save to your stations</source>
+        <translation>अपने स्टेशन में सेव करें</translation>
+    </message>
+    <message>
+        <source>Remove from Liked Songs</source>
+        <translation>लाइक किए गानों से हटाएं</translation>
+    </message>
+    <message>
+        <source>Add to Liked Songs</source>
+        <translation>लाइक किए गानों में जोड़ें</translation>
+    </message>
+    <message>
         <source>%1 of %2</source>
         <translation>%2 में से %1</translation>
     </message>
@@ -7204,6 +7272,21 @@
     <message>
         <source>%1 of %2 chosen</source>
         <translation>%2 में से %1 चुनी गईं</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SavedStationToasts</name>
+    <message>
+        <source>Saved to your stations</source>
+        <translation>आपके स्टेशन में सेव हो गया</translation>
+    </message>
+    <message>
+        <source>Removed from your stations</source>
+        <translation>आपके स्टेशन से हट गया</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>वापस लाएं</translation>
     </message>
 </context>
 <context>
@@ -7449,6 +7532,10 @@
 </context>
 <context>
     <name>lmp::ui::StationStopModel</name>
+    <message>
+        <source>Your stations</source>
+        <translation>आपके स्टेशन</translation>
+    </message>
     <message>
         <source>Popular</source>
         <translation>लोकप्रिय</translation>

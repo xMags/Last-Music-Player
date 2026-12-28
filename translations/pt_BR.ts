@@ -125,10 +125,6 @@
 <context>
     <name>AddonAbility</name>
     <message>
-        <source>Plays songs</source>
-        <translation>Toca músicas</translation>
-    </message>
-    <message>
         <source>Search</source>
         <translation>Buscar</translation>
     </message>
@@ -207,20 +203,8 @@
 <context>
     <name>AddonCard</name>
     <message>
-        <source>Asked first</source>
-        <translation>Primeira opção</translation>
-    </message>
-    <message>
-        <source>Change key</source>
-        <translation>Mudar chave</translation>
-    </message>
-    <message>
-        <source>Try again</source>
-        <translation>Tentar de novo</translation>
-    </message>
-    <message>
-        <source>More for %1</source>
-        <translation>Mais opções para %1</translation>
+        <source>Built in</source>
+        <translation>Integrado</translation>
     </message>
 </context>
 <context>
@@ -236,29 +220,6 @@
     <message>
         <source>Your addon could not read that link. Try again later.</source>
         <translation>Seu complemento não conseguiu ler esse link. Tente de novo mais tarde.</translation>
-    </message>
-</context>
-<context>
-    <name>AddonStatusLine</name>
-    <message>
-        <source>Off</source>
-        <translation>Desativado</translation>
-    </message>
-    <message>
-        <source>Checking…</source>
-        <translation>Verificando…</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>PRONTA</translation>
-    </message>
-    <message>
-        <source>Can&apos;t be reached</source>
-        <translation>Sem resposta</translation>
-    </message>
-    <message>
-        <source>Wrong key</source>
-        <translation>Chave incorreta</translation>
     </message>
 </context>
 <context>
@@ -461,13 +422,6 @@
     <message>
         <source>Sort by</source>
         <translation>Ordenar por</translation>
-    </message>
-</context>
-<context>
-    <name>BuiltInAddonCard</name>
-    <message>
-        <source>Built in</source>
-        <translation>Integrado</translation>
     </message>
 </context>
 <context>
@@ -2073,14 +2027,6 @@
         <translation>Posição da música</translation>
     </message>
     <message>
-        <source>Remove from Liked Songs</source>
-        <translation>Remover das Músicas curtidas</translation>
-    </message>
-    <message>
-        <source>Add to Liked Songs</source>
-        <translation>Adicionar às Músicas curtidas</translation>
-    </message>
-    <message>
         <source>Shuffle</source>
         <translation>Aleatório</translation>
     </message>
@@ -2122,6 +2068,13 @@
     <message>
         <source>Exit full screen</source>
         <translation>Sair da tela cheia</translation>
+    </message>
+</context>
+<context>
+    <name>FullscreenStations</name>
+    <message>
+        <source>Hide</source>
+        <translation>Ocultar</translation>
     </message>
 </context>
 <context>
@@ -2678,6 +2631,24 @@
     </message>
 </context>
 <context>
+    <name>LiveLine</name>
+    <message>
+        <source>Live</source>
+        <translation>Ao vivo</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>Pausado</translation>
+    </message>
+</context>
+<context>
+    <name>LiveRail</name>
+    <message>
+        <source>On air</source>
+        <translation>No ar</translation>
+    </message>
+</context>
+<context>
     <name>LyricsPanel</name>
     <message>
         <source>Lyrics didn&apos;t load</source>
@@ -3060,6 +3031,41 @@
     </message>
 </context>
 <context>
+    <name>PlaybackAddonCard</name>
+    <message>
+        <source>Off</source>
+        <translation>Desativado</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>Verificando…</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>PRONTA</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be reached</source>
+        <translation>Sem resposta</translation>
+    </message>
+    <message>
+        <source>Wrong key</source>
+        <translation>Chave incorreta</translation>
+    </message>
+    <message>
+        <source>Change key</source>
+        <translation>Mudar chave</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Tentar de novo</translation>
+    </message>
+    <message>
+        <source>More for %1</source>
+        <translation>Mais opções para %1</translation>
+    </message>
+</context>
+<context>
     <name>PlaybackSourceDialog</name>
     <message>
         <source>Add a playback source</source>
@@ -3154,14 +3160,6 @@
     <message>
         <source>Playing on %1</source>
         <translation>Tocando em %1</translation>
-    </message>
-    <message>
-        <source>Remove from Liked Songs</source>
-        <translation>Remover das Músicas curtidas</translation>
-    </message>
-    <message>
-        <source>Add to Liked Songs</source>
-        <translation>Adicionar às Músicas curtidas</translation>
     </message>
     <message>
         <source>Share</source>
@@ -4577,6 +4575,13 @@
     </message>
 </context>
 <context>
+    <name>SongOnAirButton</name>
+    <message>
+        <source>Find this song</source>
+        <translation>Buscar esta música</translation>
+    </message>
+</context>
+<context>
     <name>SourceModeCards</name>
     <message>
         <source>Music source</source>
@@ -4781,6 +4786,17 @@
     </message>
 </context>
 <context>
+    <name>StationTile</name>
+    <message>
+        <source>Remove from your stations</source>
+        <translation>Remover das suas estações</translation>
+    </message>
+    <message>
+        <source>Save to your stations</source>
+        <translation>Salvar nas suas estações</translation>
+    </message>
+</context>
+<context>
     <name>StationsPage</name>
     <message>
         <source>Try again</source>
@@ -4928,6 +4944,14 @@
     <message>
         <source>Remove from Liked Songs</source>
         <translation>Remover das Músicas curtidas</translation>
+    </message>
+    <message>
+        <source>Remove from your stations</source>
+        <translation>Remover das suas estações</translation>
+    </message>
+    <message>
+        <source>Save to your stations</source>
+        <translation>Salvar nas suas estações</translation>
     </message>
     <message>
         <source>Add to Liked Songs</source>
@@ -5169,6 +5193,10 @@
     <message>
         <source>Sign in to your account to share songs.</source>
         <translation>Entre na sua conta para compartilhar músicas.</translation>
+    </message>
+    <message>
+        <source>Its addon is off</source>
+        <translation>O complemento dela está desativado</translation>
     </message>
 </context>
 <context>
@@ -5617,6 +5645,19 @@
     <message>
         <source>The addon could not be removed. Try again.</source>
         <translation>Não foi possível remover o complemento. Tente de novo.</translation>
+    </message>
+    <message>
+        <source>%1.</source>
+        <extracomment>A sentence and its full stop.</extracomment>
+        <translation>%1.</translation>
+    </message>
+    <message>
+        <source>Asked first when you play a song.</source>
+        <translation>Primeira opção quando você toca uma música.</translation>
+    </message>
+    <message>
+        <source>Asked when the ones above don&apos;t have a song.</source>
+        <translation>Usado quando os de cima não têm uma música.</translation>
     </message>
 </context>
 <context>
@@ -6751,6 +6792,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::LiveRadioViewModel</name>
+    <message>
+        <source>Your stations</source>
+        <translation>Suas estações</translation>
+    </message>
+    <message>
+        <source>More stations</source>
+        <translation>Mais estações</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::LocalArtistViewModel</name>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -7097,6 +7149,22 @@
         <translation>Ao vivo</translation>
     </message>
     <message>
+        <source>Remove from your stations</source>
+        <translation>Remover das suas estações</translation>
+    </message>
+    <message>
+        <source>Save to your stations</source>
+        <translation>Salvar nas suas estações</translation>
+    </message>
+    <message>
+        <source>Remove from Liked Songs</source>
+        <translation>Remover das Músicas curtidas</translation>
+    </message>
+    <message>
+        <source>Add to Liked Songs</source>
+        <translation>Adicionar às Músicas curtidas</translation>
+    </message>
+    <message>
         <source>%1 of %2</source>
         <translation>%1 de %2</translation>
     </message>
@@ -7204,6 +7272,21 @@
     <message>
         <source>%1 of %2 chosen</source>
         <translation>%1 de %2 escolhidos</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SavedStationToasts</name>
+    <message>
+        <source>Saved to your stations</source>
+        <translation>Salva nas suas estações</translation>
+    </message>
+    <message>
+        <source>Removed from your stations</source>
+        <translation>Removida das suas estações</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Desfazer</translation>
     </message>
 </context>
 <context>
@@ -7449,6 +7532,10 @@
 </context>
 <context>
     <name>lmp::ui::StationStopModel</name>
+    <message>
+        <source>Your stations</source>
+        <translation>Suas estações</translation>
+    </message>
     <message>
         <source>Popular</source>
         <translation>Popular</translation>
