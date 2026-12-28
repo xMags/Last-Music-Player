@@ -3,6 +3,7 @@
 #include <QAbstractNativeEventFilter>
 #include <QByteArray>
 #include <QObject>
+#include <QString>
 
 namespace lmp::platform::windows {
 
@@ -11,7 +12,8 @@ namespace lmp::platform::windows {
 // main window instead of showing it from outside, which would leave Qt
 // believing the window is still hidden (and Close then does nothing). Here
 // the message becomes activationRequested(), which the app answers by
-// restoring its window the way the tray icon does.
+// restoring its window the way the tray icon does. A link the second copy was
+// started with arrives next, as linkReceived().
 //
 // Install on the application (QCoreApplication::installNativeEventFilter).
 // GUI thread only.
@@ -25,6 +27,8 @@ public:
 
 signals:
     void activationRequested();
+    // Unchecked text: any program on this PC can send it.
+    void linkReceived(const QString& link);
 
 private:
     unsigned int m_message = 0;

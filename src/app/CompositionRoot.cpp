@@ -692,6 +692,10 @@ CompositionRoot::CompositionRoot()
                      .addonRows = &m_addonHomeRows,
                      .personalRows = &m_personalRows,
                      .addonPages = &m_addonPages})
+    , m_albumLinks({.navigator = m_navigator,
+                    .page = m_catalogPage,
+                    .catalogueReady = [this]() { return m_mode.capabilities().browseCatalogue; },
+                    .accountSelected = [this]() { return m_mode.accountSelected(); }})
     , m_collectionEditor(m_collectionActions, m_navigator, m_toasts)
     , m_catalogItemMenu({.catalog = m_catalog,
                          .actions = m_trackActions,
@@ -927,6 +931,11 @@ CompositionRoot::CompositionRoot()
     QObject::connect(&m_collectionActions, &core::CollectionActions::albumsChanged, &m_catalogPage,
                      &ui::CatalogPageViewModel::changed);
     QObject::connect(&m_catalogPage, &ui::CatalogPageViewModel::saveFailed, &m_toasts,
+                     [this](const QString& message) { (void)m_toasts.show(message, true); });
+    // Queued: a change of source also starts the page history over.
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_albumLinks, &ui::AlbumLinkOpener::followWaiting,
+                     Qt::QueuedConnection);
+    QObject::connect(&m_albumLinks, &ui::AlbumLinkOpener::refused, &m_toasts,
                      [this](const QString& message) { (void)m_toasts.show(message, true); });
     QObject::connect(&m_trackActions, &core::TrackActions::playbackSourceNeeded, &m_source,
                      &ui::SourceModeViewModel::playbackSourceNeeded);
@@ -1514,6 +1523,11 @@ void CompositionRoot::showViewForReview(const QString& view)
     }
 }
 
+void CompositionRoot::openLink(const QString& link)
+{
+    m_albumLinks.open(link);
+}
+
 void CompositionRoot::showSearchForReview(const QString& query)
 {
     m_navigator.openView(static_cast<int>(ui::Route::Kind::Browse));
@@ -1721,6 +1735,8 @@ bool CompositionRoot::showMainWindow(QQmlApplicationEngine& engine)
     QCoreApplication::instance()->installNativeEventFilter(&m_activationRequests);
     QObject::connect(&m_activationRequests, &platform::windows::WindowsActivationRequests::activationRequested,
                      &m_closeToTray, &CloseToTrayController::restore);
+    QObject::connect(&m_activationRequests, &platform::windows::WindowsActivationRequests::linkReceived,
+                     &m_albumLinks, &ui::AlbumLinkOpener::open);
     // Looping animations stop while the window is minimised or in the tray.
     QObject::connect(window, &QWindow::visibilityChanged, window, [this](QWindow::Visibility visibility) {
         if (m_motion) {

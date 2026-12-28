@@ -5616,6 +5616,13 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::AlbumLinkOpener</name>
+    <message>
+        <source>Sign in to the server this album is on to open it here.</source>
+        <translation>इस एल्बम को यहाँ खोलने के लिए उस सर्वर में साइन इन करें जिस पर यह है।</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::AppLanguageViewModel</name>
     <message>
         <source>Automatic (%1)</source>

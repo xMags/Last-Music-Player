@@ -32,6 +32,7 @@
 #include "core/library/UserDataOperationGate.h"
 #include "core/melometa/DailyLists.h"
 #include "core/remote/RemoteMusicService.h"
+#include "ui/catalog/AlbumLinkOpener.h"
 #include "ui/catalog/CatalogPageViewModel.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/navigation/Navigator.h"
@@ -39,6 +40,7 @@
 #include "ui/tracks/TrackMenuController.h"
 
 using lmp::test::FakeHttpTransport;
+using lmp::ui::AlbumLinkOpener;
 using lmp::ui::Navigator;
 using lmp::ui::Route;
 
@@ -167,6 +169,27 @@ struct PageFixture {
     lmp::ui::CatalogPageViewModel page;
 };
 
+const QString kLinkedAlbumPath = QStringLiteral("/v1/music/catalog/albums/album1");
+
+// An album of two songs, as a server's catalogue answers it.
+FakeHttpTransport::Outcome linkedAlbum()
+{
+    return FakeHttpTransport::ok(lmp::test::json(
+        "{'album':{'resourceType':'album','catalogId':'album1','title':'Harbour Lights','artistName':'Mira Sol'},"
+        "'tracks':[{'resourceType':'song','id':'song1','catalogId':'song1','title':'One','artistName':'Mira Sol',"
+        "'sourceUrl':'https://music.example.test/song1'},"
+        "{'resourceType':'song','id':'song2','catalogId':'song2','title':'Two','artistName':'Mira Sol',"
+        "'sourceUrl':'https://music.example.test/song2'}]}"));
+}
+
+AlbumLinkOpener::Dependencies linksOf(PageFixture& fixture)
+{
+    return {.navigator = fixture.navigator,
+            .page = fixture.page,
+            .catalogueReady = [&fixture] { return fixture.modes.modes.capabilities().browseCatalogue; },
+            .accountSelected = [&fixture] { return fixture.modes.modes.accountSelected(); }};
+}
+
 } // namespace
 
 // The catalogue page's requests and the page the user is on.
@@ -185,6 +208,9 @@ private slots:
     void aLoadingPageKnowsWhatItWillList();
     void aServersMoodListsItsPlaylists();
     void aServersCountryListsItsSongs();
+    void aLinkPlaysTheSongItNames();
+    void aLinkWaitsForTheAccount();
+    void aLinkWithoutAnAccountSaysSo();
 };
 
 void CatalogPageViewModelTest::aServersMoodListsItsPlaylists()
@@ -513,6 +539,70 @@ void CatalogPageViewModelTest::aLateAlbumLookupLeavesTheNewPageAlone()
         kSongAlbumPath, FakeHttpTransport::ok(R"({"album":{"provider":"tag-a","catalogId":"123"}})")));
     settle();
     QCOMPARE(fixture.navigator.current().kind(), Route::Kind::Home);
+}
+
+void CatalogPageViewModelTest::aLinkPlaysTheSongItNames()
+{
+    PageFixture fixture;
+    AlbumLinkOpener links(linksOf(fixture));
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+    settle();
+
+    links.open(QStringLiteral("lastmusicplayer://play/album/album1?track=song2"));
+    settle();
+    QVERIFY(fixture.modes.session.transport.answer(kLinkedAlbumPath, linkedAlbum()));
+    QTRY_VERIFY(fixture.controller->currentTrack().has_value());
+    QCOMPARE(fixture.controller->currentTrack()->title, QStringLiteral("Two"));
+    QCOMPARE(fixture.page.title(), QStringLiteral("Harbour Lights"));
+
+    // The page is there already: the album plays from its start, and no
+    // second page opens.
+    const qsizetype depth = fixture.navigator.depth();
+    links.open(QStringLiteral("lastmusicplayer://play/album/album1"));
+    QTRY_COMPARE(fixture.controller->currentTrack()->title, QStringLiteral("One"));
+    QCOMPARE(fixture.navigator.depth(), depth);
+}
+
+void CatalogPageViewModelTest::aLinkWaitsForTheAccount()
+{
+    PageFixture fixture;
+    bool ready = false;
+    AlbumLinkOpener::Dependencies dependencies = linksOf(fixture);
+    dependencies.catalogueReady = [&ready] { return ready; };
+    dependencies.accountSelected = [] { return true; };
+    AlbumLinkOpener links(std::move(dependencies));
+
+    links.open(QStringLiteral("lastmusicplayer://open/album/album1"));
+    QCOMPARE(fixture.navigator.current().kind(), Route::Kind::Home);
+
+    ready = true;
+    links.followWaiting();
+    QCOMPARE(fixture.navigator.current().kind(), Route::Kind::CatalogDetail);
+    QCOMPARE(fixture.navigator.current().param(QStringLiteral("id")), QStringLiteral("album1"));
+
+    // Followed once: later changes of the account open nothing more.
+    const qsizetype depth = fixture.navigator.depth();
+    links.followWaiting();
+    QCOMPARE(fixture.navigator.depth(), depth);
+}
+
+void CatalogPageViewModelTest::aLinkWithoutAnAccountSaysSo()
+{
+    PageFixture fixture;
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    AlbumLinkOpener links(linksOf(fixture));
+    const QSignalSpy refused(&links, &AlbumLinkOpener::refused);
+
+    links.open(QStringLiteral("lastmusicplayer://open/album/album1"));
+    QCOMPARE(refused.count(), 1);
+    QCOMPARE(fixture.navigator.current().kind(), Route::Kind::Home);
+
+    // Any other text is no link, and nothing to talk about.
+    links.open(QStringLiteral("https://example.test/album/album1"));
+    QCOMPARE(refused.count(), 1);
 }
 
 QTEST_GUILESS_MAIN(CatalogPageViewModelTest)

@@ -5692,6 +5692,13 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::AlbumLinkOpener</name>
+    <message>
+        <source>Sign in to the server this album is on to open it here.</source>
+        <translation>سجّل الدخول إلى الخادم الذي يوجد عليه هذا الألبوم لفتحه هنا.</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::AppLanguageViewModel</name>
     <message>
         <source>Automatic (%1)</source>

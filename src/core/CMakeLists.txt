@@ -441,6 +441,8 @@ qt_add_library(lmp_core STATIC
     playback/PlaybackStateRestore.h
     playback/PlaybackStateSnapshot.cpp
     playback/PlaybackStateSnapshot.h
+    links/AlbumLink.cpp
+    links/AlbumLink.h
     share/ShareLinks.cpp
     share/ShareLinks.h
     playback/AutoplayService.cpp

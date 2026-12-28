@@ -18,6 +18,8 @@
 #include <QWindow>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include <algorithm>
+
 #include "app/CompositionRoot.h"
 #include "core/app/AppIdentity.h"
 #include "core/app/AppPaths.h"
@@ -37,6 +39,9 @@ struct LaunchCommand {
     QStringList arguments;
 };
 
+// What a link's handler starts the app with (installer/LastMusicPlayer.iss).
+constexpr QLatin1StringView LinkOption("--link=");
+
 int runApp(int argc, char* argv[], LaunchCommand& command);
 
 } // namespace
@@ -54,6 +59,17 @@ int main(int argc, char* argv[])
 }
 
 namespace {
+
+// The link this copy was started with, taken out of its arguments: a restart
+// must not follow it again. Empty when there is none.
+QString takeLink(QStringList& arguments)
+{
+    const auto isLink = [](const QString& argument) { return argument.startsWith(LinkOption); };
+    const auto found = std::ranges::find_if(arguments, isLink);
+    const QString link = found == arguments.end() ? QString() : found->sliced(LinkOption.size());
+    arguments.removeIf(isLink);
+    return link;
+}
 
 // The language chosen in Settings, or the best of the languages Windows lists.
 void useChosenLanguage()
@@ -92,6 +108,7 @@ int runApp(int argc, char* argv[], LaunchCommand& command)
 {
     QGuiApplication app(argc, argv);
     command = {.program = QCoreApplication::applicationFilePath(), .arguments = QCoreApplication::arguments().mid(1)};
+    const QString link = takeLink(command.arguments);
     QCoreApplication::setApplicationName(lmp::core::AppIdentity::displayName());
     QCoreApplication::setApplicationVersion(lmp::core::AppIdentity::version());
 
@@ -110,7 +127,7 @@ int runApp(int argc, char* argv[], LaunchCommand& command)
                                                                  lmp::core::AppIdentity::displayName());
     if (!singleInstance.tryAcquire()) {
         // Another copy is running: bring it to the front and leave.
-        singleInstance.activateExistingWindow();
+        singleInstance.activateExistingWindow(link);
         return 0;
     }
 
@@ -155,6 +172,9 @@ int runApp(int argc, char* argv[], LaunchCommand& command)
     }
     if (auto* window = qobject_cast<QWindow*>(engine.rootObjects().constFirst())) {
         singleInstance.markMainWindow(static_cast<quintptr>(window->winId()));
+    }
+    if (!link.isEmpty()) {
+        root.openLink(link);
     }
 
 #ifndef NDEBUG

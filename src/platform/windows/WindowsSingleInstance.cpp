@@ -1,5 +1,6 @@
 #include "platform/windows/WindowsSingleInstance.h"
 
+#include <QByteArray>
 #include <QLoggingCategory>
 
 #include <string>
@@ -34,6 +35,23 @@ BOOL CALLBACK findMarkedWindow(HWND window, LPARAM parameter)
     }
     search->window = window;
     return FALSE;
+}
+
+// How long the running copy may take to accept a link. It is only read there,
+// so longer means that copy hangs.
+constexpr UINT LinkTimeoutMs = 2000;
+
+void sendLink(HWND window, const QString& link)
+{
+    QByteArray text = link.toUtf8();
+    COPYDATASTRUCT data{.dwData = WindowsSingleInstance::activationMessage(),
+                        .cbData = static_cast<DWORD>(text.size()),
+                        .lpData = text.data()};
+    if (SendMessageTimeoutW(window, WM_COPYDATA, 0, reinterpret_cast<LPARAM>(&data), SMTO_ABORTIFHUNG,
+                            LinkTimeoutMs, nullptr)
+        == 0) {
+        qCWarning(lcSingleInstance) << "Could not hand the link to the running copy, error" << GetLastError();
+    }
 }
 
 } // namespace
@@ -88,7 +106,7 @@ unsigned int WindowsSingleInstance::activationMessage()
     return message;
 }
 
-void WindowsSingleInstance::activateExistingWindow()
+void WindowsSingleInstance::activateExistingWindow(const QString& link)
 {
     // The marked window; a copy that does not mark it (an earlier version) is
     // found by its title.
@@ -111,6 +129,9 @@ void WindowsSingleInstance::activateExistingWindow()
     const UINT message = activationMessage();
     if (message == 0 || !PostMessageW(window, message, 0, 0)) {
         qCWarning(lcSingleInstance) << "Could not ask the running copy to show itself, error" << GetLastError();
+    }
+    if (message != 0 && !link.isEmpty()) {
+        sendLink(window, link);
     }
 }
 

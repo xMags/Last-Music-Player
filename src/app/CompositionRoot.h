@@ -144,6 +144,7 @@
 #include "ui/player/LyricsViewModel.h"
 #include "ui/share/ShareController.h"
 #include "ui/catalog/CatalogItemMenu.h"
+#include "ui/catalog/AlbumLinkOpener.h"
 #include "ui/catalog/CatalogPageViewModel.h"
 #include "ui/settings/RegionLanguagesViewModel.h"
 #include "ui/shell/ConnectivityViewModel.h"
@@ -209,6 +210,8 @@ public:
     // Acrylic, else the default opaque one.
     void prepareWindowSurface();
     [[nodiscard]] bool showMainWindow(QQmlApplicationEngine& engine);
+    // Follows a link another app opened (core/links/AlbumLink.h).
+    void openLink(const QString& link);
 
     // Opens the welcome flow for review (the Debug build's --show-welcome).
     void showWelcomeForReview();
@@ -433,6 +436,7 @@ private:
     ui::RegionLanguagesViewModel m_regionLanguages;
     // The catalogue's album, playlist, chart and shelf pages, and its artists.
     ui::CatalogPageViewModel m_catalogPage;
+    ui::AlbumLinkOpener m_albumLinks;
     ui::CatalogArtistViewModel m_catalogArtist;
     // Lyrics of the playing song, asked for in the account's scope.
     core::lyrics::LyricsService m_lyricsService;

@@ -76,6 +76,14 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID:
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppUserModelId}"; Tasks: desktopicon
 
+[Registry]
+; Links another app opens the player with (src\core\links\AlbumLink.h). The link
+; is one argument, so nothing in it can be read as another option.
+Root: HKA; Subkey: "Software\Classes\lastmusicplayer"; ValueType: string; ValueData: "URL:{#MyAppName}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\lastmusicplayer"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\lastmusicplayer\shell\open\command"; ValueType: string; \
+  ValueData: """{app}\{#MyAppExeName}"" ""--link=%1"""
+
 [InstallDelete]
 ; The end-user terms of earlier versions no longer apply.
 Type: files; Name: "{app}\TERMS.txt"

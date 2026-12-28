@@ -1,12 +1,16 @@
+#include <QByteArray>
 #include <QObject>
+#include <QSignalSpy>
 #include <QString>
 #include <QTest>
 #include <QUuid>
 
+#include "platform/windows/WindowsActivationRequests.h"
 #include "platform/windows/WindowsSingleInstance.h"
 
 #include <windows.h>
 
+using lmp::platform::windows::WindowsActivationRequests;
 using lmp::platform::windows::WindowsSingleInstance;
 
 class WindowsSingleInstanceTest : public QObject {
@@ -17,6 +21,7 @@ private slots:
     void claimIsReleasedOnDestruction();
     void activatingWithoutAWindowDoesNothing();
     void activatingReachesOnlyTheWindowOfTheSameCopy();
+    void aLinkReachesTheRunningCopy();
 
 private:
     // A name no other process uses, so the test never meets a running app.
@@ -65,7 +70,7 @@ void WindowsSingleInstanceTest::activatingWithoutAWindowDoesNothing()
 {
     WindowsSingleInstance instance(uniqueMutexName(),
                                    QUuid::createUuid().toString(QUuid::WithoutBraces));
-    instance.activateExistingWindow();
+    instance.activateExistingWindow({});
     QVERIFY(true);
 }
 
@@ -81,12 +86,34 @@ void WindowsSingleInstanceTest::activatingReachesOnlyTheWindowOfTheSameCopy()
     other.markMainWindow(reinterpret_cast<quintptr>(otherWindow));
 
     WindowsSingleInstance second(name, QUuid::createUuid().toString(QUuid::WithoutBraces));
-    second.activateExistingWindow();
+    second.activateExistingWindow({});
 
     QVERIFY(takeActivation(runningWindow));
     QVERIFY(!takeActivation(otherWindow));
     DestroyWindow(runningWindow);
     DestroyWindow(otherWindow);
+}
+
+void WindowsSingleInstanceTest::aLinkReachesTheRunningCopy()
+{
+    WindowsActivationRequests requests;
+    const QSignalSpy links(&requests, &WindowsActivationRequests::linkReceived);
+    const QString link = QStringLiteral("lastmusicplayer://open/album/12345");
+    QByteArray text = link.toUtf8();
+    COPYDATASTRUCT data{.dwData = WindowsSingleInstance::activationMessage(),
+                        .cbData = static_cast<DWORD>(text.size()),
+                        .lpData = text.data()};
+    MSG message{.message = WM_COPYDATA, .lParam = reinterpret_cast<LPARAM>(&data)};
+    qintptr answer = 0;
+    QVERIFY(requests.nativeEventFilter("windows_generic_MSG", &message, &answer));
+    QCOMPARE(answer, TRUE);
+    QCOMPARE(links.count(), 0); // the sender is not kept waiting
+    QTRY_COMPARE(links.count(), 1);
+    QCOMPARE(links.first().first().toString(), link);
+
+    // What another program sends the window is not ours to read.
+    data.dwData = 0;
+    QVERIFY(!requests.nativeEventFilter("windows_generic_MSG", &message, &answer));
 }
 
 QTEST_GUILESS_MAIN(WindowsSingleInstanceTest)

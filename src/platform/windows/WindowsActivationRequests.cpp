@@ -2,9 +2,31 @@
 
 #include "platform/windows/WindowsSingleInstance.h"
 
+#include <optional>
+
 #include <windows.h>
 
 namespace lmp::platform::windows {
+
+namespace {
+
+// More than any link of ours; anything longer is not read.
+constexpr DWORD LongestLinkBytes = 4096;
+
+// The link in `message`, or nothing when it carries none of ours.
+std::optional<QString> linkIn(const MSG& message, unsigned int mark)
+{
+    if (message.message != WM_COPYDATA) {
+        return std::nullopt;
+    }
+    const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(message.lParam);
+    if (data == nullptr || data->dwData != mark || data->lpData == nullptr || data->cbData > LongestLinkBytes) {
+        return std::nullopt;
+    }
+    return QString::fromUtf8(static_cast<const char*>(data->lpData), static_cast<qsizetype>(data->cbData));
+}
+
+} // namespace
 
 WindowsActivationRequests::WindowsActivationRequests(QObject* parent)
     : QObject(parent)
@@ -18,6 +40,14 @@ bool WindowsActivationRequests::nativeEventFilter(const QByteArray& eventType, v
         return false;
     }
     const MSG* msg = static_cast<const MSG*>(message);
+    if (const std::optional<QString> link = linkIn(*msg, m_message)) {
+        // The other copy waits for the answer: the link is followed after it.
+        QMetaObject::invokeMethod(this, [this, link]() { emit linkReceived(*link); }, Qt::QueuedConnection);
+        if (result != nullptr) {
+            *result = TRUE;
+        }
+        return true;
+    }
     if (msg->message != m_message) {
         return false;
     }

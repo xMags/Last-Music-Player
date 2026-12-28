@@ -12,7 +12,8 @@ namespace lmp::platform::windows {
 // part of the installed identity. The second copy does not show that window
 // itself: it posts the activation message, and the running copy restores its
 // own window (Qt would otherwise still take a window shown from outside as
-// hidden).
+// hidden). A link the second copy was started with follows as WM_COPYDATA,
+// marked with the same message number.
 class WindowsSingleInstance final : public ISingleInstance {
 public:
     WindowsSingleInstance(QString mutexName, QString windowTitle);
@@ -22,7 +23,7 @@ public:
     WindowsSingleInstance& operator=(const WindowsSingleInstance&) = delete;
 
     [[nodiscard]] bool tryAcquire() override;
-    void activateExistingWindow() override;
+    void activateExistingWindow(const QString& link) override;
 
     // The registered message a second copy posts to the running copy's
     // window (WindowsActivationRequests); 0 when it could not be registered.

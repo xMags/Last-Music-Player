@@ -316,6 +316,8 @@ qt_add_qml_module(lmp_ui
         broadcasts/StationStops.h
         broadcasts/StationsViewModel.cpp
         broadcasts/StationsViewModel.h
+        catalog/AlbumLinkOpener.cpp
+        catalog/AlbumLinkOpener.h
         catalog/CatalogArtistViewModel.cpp
         catalog/CatalogArtistViewModel.h
         catalog/SingleSongLookup.cpp
