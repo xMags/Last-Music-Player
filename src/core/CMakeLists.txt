@@ -488,6 +488,17 @@ qt_add_library(lmp_core STATIC
     presence/PresenceProtocol.h
     presence/PresenceService.cpp
     presence/PresenceService.h
+    radiometa/DirectoryServers.cpp
+    radiometa/DirectoryServers.h
+    radiometa/RadiometaSource.cpp
+    radiometa/RadiometaSource.h
+    radiometa/StationEntry.h
+    radiometa/StationList.cpp
+    radiometa/StationList.h
+    radiometa/StationName.cpp
+    radiometa/StationName.h
+    radiometa/StationRanking.cpp
+    radiometa/StationRanking.h
     remote/ArtworkDiskCache.cpp
     remote/ArtworkDiskCache.h
     remote/ArtworkService.cpp

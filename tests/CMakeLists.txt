@@ -477,6 +477,10 @@ lmp_add_test(tst_broadcast_reader
     SOURCES core/tst_broadcast_reader.cpp
     LIBS lmp_core)
 
+lmp_add_test(tst_radiometa
+    SOURCES core/tst_radiometa.cpp core/FakeHttpTransport.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_sound_frame_splitter
     SOURCES core/tst_sound_frame_splitter.cpp
     LIBS lmp_core)
