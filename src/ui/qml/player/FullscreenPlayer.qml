@@ -28,6 +28,8 @@ Rectangle {
     readonly property real sideWidth: Math.max(360, Math.min(500, width * 0.34))
     readonly property real sideHeight: Math.max(0, Math.min(832, stageHeight))
     readonly property real bodyWidth: panelShown ? Math.max(0, Math.min(560, stageWidth - gap - sideWidth)) : Math.min(620, width * 0.92)
+    // The stations stand farther from the column, by a part of the room beside them.
+    readonly property real stationsShift: live && panelShown ? (width - bodyWidth - gap - sideWidth) / 2 * 0.3 : 0
 
     color: Theme.fullscreenBackground
     clip: true
@@ -84,8 +86,10 @@ Rectangle {
 
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
+        // Keeps the column where it is.
+        anchors.horizontalCenterOffset: player.stationsShift / 2
         y: player.stageTop + (player.stageHeight - height) / 2
-        spacing: player.gap
+        spacing: player.gap + player.stationsShift
 
         FullscreenBody {
             id: body
