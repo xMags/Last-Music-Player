@@ -148,6 +148,23 @@ void StationsViewModel::find(const QString& name)
     askForStations();
 }
 
+bool StationsViewModel::openSaved()
+{
+    const bool isOpen = m_parts.navigator.current().kind() == Route::Kind::Stations;
+    const bool showsThem = m_name.isEmpty() && (!m_stops.constFirst().isSaved || tuned() == 0);
+    if (isOpen && showsThem) {
+        return false;
+    }
+    find({});
+    if (m_stops.constFirst().isSaved) {
+        tune(0);
+    }
+    if (!isOpen) {
+        m_parts.navigator.push(Route(Route::Kind::Stations));
+    }
+    return true;
+}
+
 void StationsViewModel::tune(int stop)
 {
     if (stop < 0 || stop >= m_stops.size() || stop == tuned()) {

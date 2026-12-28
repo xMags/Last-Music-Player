@@ -91,6 +91,7 @@ private slots:
     void moreStationsFollowTheFirstOnes();
     void theDialPlaysAndPauses();
     void savedStationsComeFirstOnTheDial();
+    void theSavedStationsOpenFromElsewhere();
     void aSavedStationIsKnownInEveryList();
     void aRemovedStationCanBePutBack();
     void aSavedStationWithoutItsAddonSaysSo();
@@ -546,6 +547,38 @@ void BroadcastPagesTest::savedStationsComeFirstOnTheDial()
     QCOMPARE(m_stations->stops()->count(), 3);
     QCOMPARE(m_stations->tuned(), 0);
     QCOMPARE(m_stations->found()->count(), 10);
+}
+
+void BroadcastPagesTest::theSavedStationsOpenFromElsewhere()
+{
+    // With none saved the page opens as it was.
+    transport().script(kStations, stations(mixed()));
+    open(Route::Kind::Settings);
+    QVERIFY(m_stations->openSaved());
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Stations);
+    QTRY_COMPARE(m_stations->stops()->count(), 3);
+    QVERIFY(!m_stations->openSaved());
+
+    m_stations->toggleSaved(1);
+    QCOMPARE(m_stations->tuned(), 1);
+    transport().script(kStations, stations(mixed()));
+    open(Route::Kind::Settings);
+    QVERIFY(m_stations->openSaved());
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Stations);
+    QCOMPARE(m_stations->tuned(), 0);
+    QCOMPARE(m_stations->found()->count(), 1);
+
+    // On the page itself: from another stop, and from a search. Then nothing is left to do.
+    m_stations->tune(2);
+    QVERIFY(m_stations->openSaved());
+    QCOMPARE(m_stations->tuned(), 0);
+    m_stations->find(QStringLiteral("jazz"));
+    QVERIFY(m_stations->openSaved());
+    QVERIFY(m_stations->name().isEmpty());
+    QCOMPARE(m_stations->found()->count(), 1);
+    const qsizetype depth = m_navigator->depth();
+    QVERIFY(!m_stations->openSaved());
+    QCOMPARE(m_navigator->depth(), depth);
 }
 
 void BroadcastPagesTest::aSavedStationIsKnownInEveryList()

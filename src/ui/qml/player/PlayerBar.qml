@@ -75,17 +75,23 @@ GlassSurface {
 
         // The reference's order (index.html 135-141): Queue, Devices, Full
         // screen, Mute; each with its title as a tooltip. A radio station
-        // has other stations in the place of a queue.
+        // has other stations in the place of a queue: the button opens their
+        // page, and there the side panel, as it does for the queue.
         IconButton {
             id: queueButton
 
+            readonly property bool opensStations: App.playerBar.live && App.capabilities.playStations
+
             Accessible.name: App.playerBar.live ? App.liveRadio.title : qsTr("Queue")
             iconName: App.playerBar.live ? "radio" : "queue"
-            active: App.layout.railOpen
+            active: opensStations ? App.navigator.currentKind === Route.Stations : App.layout.railOpen
             ToolTip.visible: hovered
             ToolTip.text: Accessible.name
             ToolTip.delay: 500
-            onClicked: App.layout.toggleRail()
+            onClicked: {
+                if (!opensStations || !App.stations.openSaved())
+                    App.layout.toggleRail()
+            }
             // Where a song sent to the queue lands while the side panel is shut.
             Component.onCompleted: App.effects.addQueueTarget(queueButton, 0.5, 0)
         }
