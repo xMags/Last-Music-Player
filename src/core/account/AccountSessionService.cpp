@@ -21,6 +21,14 @@ AccountSessionService::AccountSessionService(const Dependencies& dependencies, Q
 {
 }
 
+AccountSessionService::~AccountSessionService()
+{
+    // The listener ends its wait when it is destroyed, which would continue a
+    // sign-in whose own parts are already gone.
+    m_signIn.reset();
+    m_callback.cancel();
+}
+
 bool AccountSessionService::isAvailable() const
 {
     return m_client.isConfigured();

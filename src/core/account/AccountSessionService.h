@@ -57,6 +57,10 @@ public:
 
     // Every dependency must outlive this object.
     explicit AccountSessionService(const Dependencies& dependencies, QObject* parent = nullptr);
+    ~AccountSessionService() override;
+
+    AccountSessionService(const AccountSessionService&) = delete;
+    AccountSessionService& operator=(const AccountSessionService&) = delete;
 
     // Whether this build can sign in at all.
     [[nodiscard]] bool isAvailable() const;

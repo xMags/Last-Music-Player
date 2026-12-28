@@ -7,6 +7,8 @@
 #include <QTest>
 #include <QUrl>
 
+#include <memory>
+
 #include "AccountSessionFixture.h"
 #include "core/account/Pkce.h"
 #include "core/app/AppIdentity.h"
@@ -67,6 +69,7 @@ private slots:
     void exchangeFailureIsReported();
     void unconfiguredBuildCannotSignIn();
     void closedGateRefusesSignIn();
+    void aWaitingSignInEndsWithTheService();
 };
 
 void AccountSessionSignInTest::signInStoresAndValidatesTheSession()
@@ -262,6 +265,15 @@ void AccountSessionSignInTest::closedGateRefusesSignIn()
     QCOMPARE(failureOf(future), FailureKind::NotAvailable);
     QCOMPARE(fixture.service.state(), AccountSessionState::SignedOut);
     QCOMPARE(fixture.links.opened.size(), 0);
+}
+
+void AccountSessionSignInTest::aWaitingSignInEndsWithTheService()
+{
+    auto fixture = std::make_unique<AccountSessionFixture>();
+    const SignIn future = fixture->service.beginSignIn();
+    QCOMPARE(fixture->service.state(), AccountSessionState::SigningIn);
+    fixture.reset();
+    QVERIFY(future.isCanceled());
 }
 
 QTEST_GUILESS_MAIN(AccountSessionSignInTest)
