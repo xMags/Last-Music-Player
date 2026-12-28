@@ -16,7 +16,7 @@
 
 namespace lmp::ui {
 
-// Countries as cards: the name, and the artists who lead there.
+// Countries as cards: a picture, the name, and the artists who lead there.
 //
 // GUI thread only.
 class CountryCardModel : public KeyedListModel {
@@ -45,6 +45,7 @@ public:
         ArtistsRole,
         // Picks each artist's drawing (ArtTile::artworkId).
         FacesRole,
+        ArtworkUrlRole,
     };
     Q_ENUM(Role)
 

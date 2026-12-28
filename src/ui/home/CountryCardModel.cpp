@@ -2,6 +2,9 @@
 
 #include "core/catalog/ContentLanguages.h"
 #include "ui/catalog/CatalogRoutes.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
+
+#include <QUrl>
 
 #include <algorithm>
 
@@ -48,6 +51,8 @@ QVariant CountryCardModel::data(const QModelIndex& index, int role) const
         }
         return faces;
     }
+    case ArtworkUrlRole:
+        return QUrl(PlaceholderArtImageProvider::countrySource(card.code));
     default:
         return {};
     }
@@ -55,7 +60,7 @@ QVariant CountryCardModel::data(const QModelIndex& index, int role) const
 
 QHash<int, QByteArray> CountryCardModel::roleNames() const
 {
-    return {{NameRole, "name"}, {ArtistsRole, "artists"}, {FacesRole, "faces"}};
+    return {{NameRole, "name"}, {ArtistsRole, "artists"}, {FacesRole, "faces"}, {ArtworkUrlRole, "artworkUrl"}};
 }
 
 QString CountryCardModel::codeAt(int row) const

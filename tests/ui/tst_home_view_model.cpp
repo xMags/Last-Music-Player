@@ -1366,6 +1366,8 @@ void HomeViewModelTest::anAccountsHomeHasTheExploreTiles()
     };
     QTRY_COMPARE(titlesAndKinds(home), expected);
     QVERIFY(home.worldCountries()->hasArtists());
+    QCOMPARE(home.worldCountries()->index(0).data(lmp::ui::CountryCardModel::ArtworkUrlRole).toUrl(),
+             QUrl(QStringLiteral("image://placeholder/countries/br")));
 
     home.openMood(0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("served-mood:feel-good"));

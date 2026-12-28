@@ -26,6 +26,7 @@ namespace lmp::ui {
 // "image://placeholder/cities/<name>" is the picture of a city's chart and
 // "image://placeholder/mixes/<name>" the cover of a generated mix or a built-in playlist;
 // "tall-mixes" has the mix as a tall card, dark at the foot for the words on it.
+// "image://placeholder/countries/<code>" is the picture of a country (CountryPictures).
 // ArtworkList says which item gets which.
 // "image://placeholder/spots/<name>" is a picture made for one place, and
 // "image://placeholder/accents/<name>/<rrggbb>" one in the accent colour.
@@ -59,6 +60,9 @@ public:
     [[nodiscard]] static QString playlistSource(const QString& cover);
     // The same for a generated mix as a tall card.
     [[nodiscard]] static QString tallMixSource(const QString& cover);
+
+    // The image source for a country by its two-letter code; any city for one without a picture.
+    [[nodiscard]] static QString countrySource(const QString& code);
 
     // The image source for a picture in the accent colour.
     [[nodiscard]] static QString accentSource(QLatin1StringView name, const QColor& accent);

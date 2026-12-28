@@ -12,6 +12,7 @@
 #include <optional>
 
 #include "ui/images/ArtworkList.h"
+#include "ui/images/CountryPictures.h"
 #include "ui/images/CoverResize.h"
 #include "ui/images/RadioArt.h"
 
@@ -30,6 +31,7 @@ constexpr QLatin1StringView kTileFolder{"tiles/"};
 constexpr QLatin1StringView kNarrowTileFolder{"narrow-tiles/"};
 constexpr QLatin1StringView kBandFolder{"bands/"};
 constexpr QLatin1StringView kCityFolder{"cities/"};
+constexpr QLatin1StringView kCountryFolder{"countries/"};
 constexpr QLatin1StringView kPlaylistFolder{"mixes/"};
 constexpr QLatin1StringView kTallMixFolder{"tall-mixes/"};
 constexpr QLatin1StringView kSpotFolder{"spots/"};
@@ -52,6 +54,9 @@ constexpr double kObjectRaise = 0.09;
 // The dark foot of a flat cover on a tall card: from where, and how dark at the end.
 constexpr double kFootTop = 0.45;
 constexpr QColor kFootEnd{6, 10, 22, 217};
+// Of what a wide place cuts off a country's picture, the share at its top: the sights reach
+// up there, while the foot is water.
+constexpr double kCountryCutAbove = 0.25;
 // Of the accent that stands in for a picture in its colour.
 constexpr int kPlainAccentAlpha = 31;
 
@@ -94,6 +99,17 @@ constexpr TileLayout kBand{
 [[nodiscard]] QImage readPicture(const QString& path, const QSize& fit)
 {
     return shrinkCover(QImage(QStringLiteral(":/placeholderart/%1.webp").arg(path)), fit);
+}
+
+[[nodiscard]] QImage readCountry(const QString& code, const QSize& fit)
+{
+    const QImage picture = readPicture(countryPicture(code), fit);
+    if (picture.isNull() || fit.isEmpty()) {
+        return picture;
+    }
+    const QSize shown = fit.scaled(picture.size(), Qt::KeepAspectRatio);
+    const QSize cut = picture.size() - shown;
+    return picture.copy(QRect(QPoint(cut.width() / 2, qRound(cut.height() * kCountryCutAbove)), shown));
 }
 
 [[nodiscard]] QImage readRadio(const QString& radio, const QSize& fit)
@@ -261,6 +277,9 @@ constexpr TileLayout kBand{
     if (const std::optional<QString> object = nameIn(kBandFolder, id, list.objects())) {
         return drawnTile(*object, size, kBand);
     }
+    if (const std::optional<QString> country = nameIn(kCountryFolder, id, countriesWithPicture())) {
+        return readCountry(*country, size);
+    }
     if (nameIn(kArtistFolder, id, list.artists()) || nameIn(kGenreFolder, id, list.genreCovers())
         || nameIn(kCityFolder, id, list.cities()) || nameIn(kPlaylistFolder, id, list.playlistCovers())
         || nameIn(kTallMixFolder, id, list.playlistCovers()) || nameIn(kSpotFolder, id, list.spots())) {
@@ -347,6 +366,14 @@ QString PlaceholderArtImageProvider::playlistSource(const QString& cover)
 QString PlaceholderArtImageProvider::tallMixSource(const QString& cover)
 {
     return QStringLiteral("image://%1/%2%3").arg(ProviderId, kTallMixFolder, cover);
+}
+
+QString PlaceholderArtImageProvider::countrySource(const QString& code)
+{
+    if (countryPicture(code).isEmpty()) {
+        return QStringLiteral("image://%1/%2%3").arg(ProviderId, kCityFolder, kAnyCityPicture);
+    }
+    return QStringLiteral("image://%1/%2%3").arg(ProviderId, kCountryFolder, code);
 }
 
 QString PlaceholderArtImageProvider::accentSource(QLatin1StringView name, const QColor& accent)

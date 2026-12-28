@@ -455,6 +455,8 @@ qt_add_qml_module(lmp_ui
         images/ArtworkImageProvider.cpp
         images/ArtworkList.cpp
         images/ArtworkList.h
+        images/CountryPictures.cpp
+        images/CountryPictures.h
         images/CoverResize.cpp
         images/CoverResize.h
         images/CoverWash.cpp

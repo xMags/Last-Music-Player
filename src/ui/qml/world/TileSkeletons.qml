@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// Moods, genres or decades on their way: blocks of their tiles' size.
+// Moods, genres, decades or countries on their way: blocks of their tiles' size.
 Item {
     id: root
 
@@ -11,7 +11,7 @@ Item {
     property int spacing: 12
     property int rowCount: 2
 
-    readonly property int tileHeight: 104
+    property int tileHeight: 104
 
     implicitWidth: 760
     implicitHeight: tiles.implicitHeight

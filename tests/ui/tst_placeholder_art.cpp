@@ -11,6 +11,7 @@
 
 #include "core/library/HomeMixBuilder.h"
 #include "ui/images/ArtworkList.h"
+#include "ui/images/CountryPictures.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/library/SystemPlaylists.h"
 #include "ui/theme/ThemePalette.h"
@@ -243,6 +244,42 @@ private slots:
         }
     }
 
+    void everyCountryFillsItsCard()
+    {
+        if (!hasFinishedArtwork()) {
+            QSKIP("This build has no finished artwork.");
+        }
+        const QStringList codes = lmp::ui::countriesWithPicture();
+        QVERIFY(codes.contains(QStringLiteral("jp")));
+        for (const QString& code : codes) {
+            const QImage image = draw(QStringLiteral("countries/") + code);
+            QCOMPARE(image.size(), QSize(kSide, kSide));
+            QVERIFY2(isOpaque(image), qPrintable(code));
+        }
+    }
+
+    // The sights reach high up, so a wide card loses more of the foot than of the top.
+    void aWideCardCutsACountryMostlyAtTheFoot()
+    {
+        if (!hasFinishedArtwork()) {
+            QSKIP("This build has no finished artwork.");
+        }
+        constexpr int kWideHeight = kSide / 2;
+        constexpr int kCutAbove = (kSide - kWideHeight) / 4;
+        const QString france = QStringLiteral("countries/fr");
+        const QImage wide = draw(france, QSize(kSide, kWideHeight));
+        QCOMPARE(wide.size(), QSize(kSide, kWideHeight));
+        QCOMPARE(wide, draw(france).copy(0, kCutAbove, kSide, kWideHeight));
+    }
+
+    void aCountryWithoutAPictureShowsACity()
+    {
+        QCOMPARE(PlaceholderArtImageProvider::countrySource(QStringLiteral("jp")),
+                 QStringLiteral("image://placeholder/countries/jp"));
+        QCOMPARE(PlaceholderArtImageProvider::countrySource(QStringLiteral("aq")),
+                 QStringLiteral("image://placeholder/cities/any-city"));
+    }
+
     void aPictureTakesTheAccentColour()
     {
         const auto listenerIn = [](const QColor& accent) {
@@ -427,7 +464,7 @@ private slots:
                                "genres/no-such", "genres/", "objects/no-such", "objects/",
                                "tall-mixes/no-such", "tall-mixes/", "raised-objects/no-such",
                                "cut-outs/no-such", "tiles/no-such", "narrow-tiles/", "bands/no-such",
-                               "cities/no-such", "cities/", ""}) {
+                               "cities/no-such", "cities/", "countries/no-such", "countries/", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }
     }

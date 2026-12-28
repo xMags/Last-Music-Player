@@ -3,7 +3,7 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // A card that is all picture: its words stand on the picture's foot, a small
-// label over the name and up to two lines under it. It answers the pointer as
+// label over the name and a line or two under it. It answers the pointer as
 // every card does (CardFrame).
 T.AbstractButton {
     id: card
@@ -13,6 +13,7 @@ T.AbstractButton {
     property string label: ""
     property string title: ""
     property string subtitle: ""
+    property int subtitleLines: 2
     // Darkens the foot, so the words read over any picture; not for a picture
     // that is already dark there.
     property bool shaded: true
@@ -118,7 +119,7 @@ T.AbstractButton {
                 visible: card.subtitle !== ""
                 text: Direction.parts(card.subtitle)
                 font.pixelSize: 13
-                maximumLineCount: 2
+                maximumLineCount: card.subtitleLines
                 wrapMode: Text.Wrap
                 elide: Text.ElideRight
                 color: Qt.rgba(1, 1, 1, 0.9)
