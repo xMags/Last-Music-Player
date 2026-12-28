@@ -3,6 +3,15 @@
 
 namespace lmp::ui::icondata {
 
+namespace {
+
+const std::vector<IconPartData> kPodcasts{
+    {"M12 8.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0 -5.2Z M10.6 20.5l-.5 -4a2 2 0 0 1 3.8 0l-.5 4Z M7.6 14.6a5.6 5.6 0 1 1 8.8 0 M5 17.5a9.5 9.5 0 1 1 14 0",
+     IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+};
+
+} // namespace
+
 // Filled icons: navigation glyphs with an active variant, and solid glyphs.
 const std::vector<IconEntry>& solidIcons()
 {
@@ -57,18 +66,9 @@ const std::vector<IconEntry>& solidIcons()
             {"M4 6h5a1.5 1.5 0 0 1 1.5 1.5V13H2V8a2 2 0 0 1 2-2Z M2 14.5H9A1.5 1.5 0 0 1 10.5 16V22H4a2 2 0 0 1-2-2Z M12 13.500h4.500A1.5 1.5 0 0 1 18 15v5a2 2 0 0 1-2 2H12Z M15 2h5.500A1.5 1.5 0 0 1 22 3.500V9a1.500 1.500 0 0 1-1.500 1.500H15A1.500 1.500 0 0 1 13.500 9V3.500A1.500 1.500 0 0 1 15 2Z",
              IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
          }},
-        {"nav-podcasts",
-         {
-            {"M12 2.500a3 3 0 0 0-3 3V11.500a3 3 0 0 0 6 0V5.500a3 3 0 0 0-3-3Z M5 10.500v1a7 7 0 0 0 14 0v-1 M12 18.500V21.500 M8.500 21.500h7",
-             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
-         }},
-        {"nav-podcasts-active",
-         {
-            {"M12 1.500A4 4 0 0 0 8 5.500V11.500a4 4 0 0 0 8 0V5.500A4 4 0 0 0 12 1.500Z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
-            {"M5 10.500v1a7 7 0 0 0 14 0v-1 M12 18.500V21.500 M8.500 21.500h7",
-             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
-         }},
+        {"nav-podcasts", kPodcasts},
+        // Chosen, it only takes the accent colour.
+        {"nav-podcasts-active", kPodcasts},
         {"nav-stations",
          {
             {"M4.500 8.500H19.500A2 2 0 0 1 21.500 10.500V18.500A2 2 0 0 1 19.500 20.500H4.500A2 2 0 0 1 2.500 18.500V10.500A2 2 0 0 1 4.500 8.500Z M6.500 8.500L16.500 3.500 M6 14.500A2 2 0 1 0 10 14.500A2 2 0 1 0 6 14.500Z M14 12.500h3.500 M14 16.500h3.500",
