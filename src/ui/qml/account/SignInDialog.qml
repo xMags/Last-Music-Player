@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 import QtQuick.Templates as T
@@ -11,16 +10,15 @@ import LastMusicPlayer
 // always-dark stage with a record sleeve, the record spinning behind it and
 // a tonearm that swings onto it, then a line for help. The sleeve holds the
 // title, tagline, the platforms, a waveform, any error, the light button
-// and the status line. This app also runs without an account, so it can be
-// closed, or on the first start continued from without one; the button
+// and the status line. This app also runs without an account, so there is a
+// way on without one under the sleeve; the button
 // opens the browser, and while the browser is open it reads "Open the
 // browser again" and starts a fresh sign-in. A sign-in that succeeds
 // switches to Account mode and closes it.
 T.Popup {
     id: dialog
 
-    // On the first start: the window's own buttons instead of the close button,
-    // and a way on without an account.
+    // On the first start there is nothing behind it to go back to with Escape.
     property bool firstStart: false
 
     signal continued()
@@ -175,7 +173,7 @@ T.Popup {
     readonly property real smallestDeckScale: 0.7
     readonly property real stageMargin: 48
     readonly property real stageSpacing: compact ? 28 : 36
-    readonly property real deckRoom: height - 2 * stageMargin - (firstStart ? onward.height + stageSpacing : 0)
+    readonly property real deckRoom: height - 2 * stageMargin - onward.height - stageSpacing
     // The help line and the space above it.
     readonly property real helpRoom: 100
     readonly property real deckScale: Math.max(smallestDeckScale,
@@ -269,53 +267,12 @@ T.Popup {
     }
 
     contentItem: Item {
-        // Kept from the dialog this replaced: this app runs without an
-        // account, so the gate can be left.
-        T.Button {
-            id: closeButton
-
-            visible: !dialog.firstStart
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 16
-            z: 5
-            implicitWidth: 40
-            implicitHeight: 40
-            hoverEnabled: true
-            focusPolicy: Qt.StrongFocus
-            Accessible.name: qsTr("Close")
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Close")
-            ToolTip.delay: 500
-            onClicked: dialog.close()
-
-            HoverHandler { cursorShape: Qt.PointingHandCursor }
-
-            contentItem: Item {
-                Icon {
-                    anchors.centerIn: parent
-                    name: "close"
-                    size: 18
-                    color: dialog.ink
-                }
-            }
-
-            // The caption buttons' hover on the dark gate (rgba(244,241,234,.1)).
-            background: Rectangle {
-                radius: width / 2
-                color: closeButton.hovered ? Qt.rgba(244 / 255, 241 / 255, 234 / 255, 0.1) : "transparent"
-
-                FocusRing {
-                    shown: closeButton.visualFocus
-                    controlRadius: width / 2
-                }
-            }
-        }
-
+        // The window's own buttons, which this screen would cover. Only while it
+        // is open: a strip that isn't shown would report them in the wrong place.
         Loader {
             width: parent.width
             z: 5
-            active: dialog.firstStart && App.windowChrome.custom
+            active: dialog.visible && App.windowChrome.custom
             sourceComponent: TitleStrip {
                 overPlayer: true
             }
@@ -1217,12 +1174,11 @@ T.Popup {
                     }
                 }
 
-                // On the first start: on to the app without an account.
+                // On to the app without an account.
                 StageButton {
                     id: onward
 
                     anchors.horizontalCenter: parent.horizontalCenter
-                    visible: dialog.firstStart
                     text: qsTr("Continue without an account")
                     onClicked: {
                         dialog.close()

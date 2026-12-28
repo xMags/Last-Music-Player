@@ -4496,10 +4496,6 @@
 <context>
     <name>SignInDialog</name>
     <message>
-        <source>Close</source>
-        <translation>إغلاق</translation>
-    </message>
-    <message>
         <source>YOUR SERVER</source>
         <translation>خادمك</translation>
     </message>

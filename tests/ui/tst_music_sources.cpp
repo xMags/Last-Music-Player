@@ -68,6 +68,24 @@ Window {
 }
 )";
 
+// The sign-in screen as Settings opens it.
+constexpr char SignInQml[] = R"(
+import QtQuick
+import LastMusicPlayer
+Window {
+    width: 1200
+    height: 900
+    visible: true
+    SignInDialog {
+        id: signIn
+    }
+    Component.onCompleted: {
+        Motion.reduced = true
+        signIn.open()
+    }
+}
+)";
+
 // The visible item with this text.
 QQuickItem* findText(QQuickItem* root, const QString& text)
 {
@@ -99,6 +117,7 @@ private slots:
     void theCardsLeadToTheirSources();
     void theLabelTurnsOnlyThisPcOff();
     void theFirstStartGoesOnWithoutAnAccount();
+    void theSignInScreenGoesOnWithoutAnAccount();
 
 private:
     void show(const char* qml);
@@ -262,6 +281,15 @@ void MusicSourcesTest::theFirstStartGoesOnWithoutAnAccount()
     QTRY_VERIFY(!m_firstRun->shown());
     QCOMPARE(m_modes->modes.mode(), SourceMode::Addons);
     QVERIFY(!find(QStringLiteral("Sign in with Magneto")));
+}
+
+void MusicSourcesTest::theSignInScreenGoesOnWithoutAnAccount()
+{
+    show(SignInQml);
+    QTRY_VERIFY(find(QStringLiteral("Sign in with Magneto")));
+    click(QStringLiteral("Continue without an account"));
+    QTRY_VERIFY(!find(QStringLiteral("Sign in with Magneto")));
+    QVERIFY(!m_source->signedIn());
 }
 
 QTEST_MAIN(MusicSourcesTest)

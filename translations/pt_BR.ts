@@ -4436,10 +4436,6 @@
 <context>
     <name>SignInDialog</name>
     <message>
-        <source>Close</source>
-        <translation>Fechar</translation>
-    </message>
-    <message>
         <source>YOUR SERVER</source>
         <translation>SEU SERVIDOR</translation>
     </message>

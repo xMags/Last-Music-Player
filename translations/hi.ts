@@ -4436,10 +4436,6 @@
 <context>
     <name>SignInDialog</name>
     <message>
-        <source>Close</source>
-        <translation>बंद करें</translation>
-    </message>
-    <message>
         <source>YOUR SERVER</source>
         <translation>आपका सर्वर</translation>
     </message>
