@@ -53,6 +53,7 @@ Item {
         // The stage reaches past the grid to both sides of the panel.
         headerOverflows: true
         model: App.stations.found
+        onEndNeared: App.stations.showMore()
 
         header: Column {
             id: header

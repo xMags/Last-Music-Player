@@ -4,6 +4,7 @@
 #include <QQuickWindow>
 #include <QRegularExpression>
 #include <QTest>
+#include <QWheelEvent>
 #include <QtQml/qqmlextensionplugin.h>
 
 #include <memory>
@@ -142,6 +143,7 @@ private slots:
     void cleanup();
     void opensAtItsTop();
     void staysAtItsTopWhileItsHeaderGrows();
+    void moreStationsComeNearTheEnd();
     void neighboursTuneTheDial();
     void arrowKeysTuneTheDial();
     void draggingTunesTheDial();
@@ -244,6 +246,21 @@ void StationsPageTest::staysAtItsTopWhileItsHeaderGrows()
     // Once all is still: on the way it passes the top anyway.
     QTest::qWait(200);
     QCOMPARE(m_window->property("scrolled").toReal(), 0.0);
+}
+
+void StationsPageTest::moreStationsComeNearTheEnd()
+{
+    // 72 stations, of which the first full rows show.
+    const int atFirst = m_fixture->stations.found()->count();
+    QVERIFY(atFirst <= 60);
+    const QPoint below(m_window->width() / 2, 700);
+    for (int turn = 0; turn < 40 && m_fixture->stations.found()->count() == atFirst; ++turn) {
+        QWheelEvent wheel(below, m_window->mapToGlobal(below), {}, QPoint(0, -240), Qt::NoButton, Qt::NoModifier,
+                          Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(m_window.get(), &wheel);
+        QTest::qWait(20);
+    }
+    QTRY_VERIFY(m_fixture->stations.found()->count() > atFirst);
 }
 
 void StationsPageTest::neighboursTuneTheDial()

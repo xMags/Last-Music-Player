@@ -15,10 +15,8 @@ namespace lmp::core::radiometa {
 namespace {
 
 constexpr qsizetype MaxNamed = 60;
-// Enough of a country to sort by language or music.
-constexpr qsizetype MaxInCountry = 400;
-// The directory's own order is by clicks alone; see ranked().
-constexpr int MaxAsked = 1000;
+// More than most countries have. The directory's own order is by clicks alone; see ranked().
+constexpr int MaxAsked = 1500;
 constexpr qsizetype LongestName = 100;
 
 constexpr std::chrono::seconds ListTimeout{12};
@@ -88,7 +86,7 @@ QFuture<RadiometaSource::Stations> RadiometaSource::stations(const QString& name
     request.timeout = ListTimeout;
     request.maxResponseBytes = MostListBytes;
 
-    const qsizetype limit = wanted.isEmpty() ? MaxInCountry : MaxNamed;
+    const qsizetype limit = wanted.isEmpty() ? MaxAsked : MaxNamed;
     return m_storedLists.send(request)
         .then(this,
               [limit](const Result<net::HttpResponse>& answer) {

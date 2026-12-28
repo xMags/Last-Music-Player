@@ -51,6 +51,16 @@ FakeHttpTransport::Outcome stations(const QByteArray& entries)
     return FakeHttpTransport::ok(R"({"stations":[)" + entries + "]}");
 }
 
+QByteArray numbered(int count)
+{
+    QByteArrayList entries;
+    for (int number = 0; number < count; ++number) {
+        const QByteArray id = QByteArray::number(number);
+        entries.append(R"({"id":"st-)" + id + R"(","name":"FM )" + id + R"("})");
+    }
+    return entries.join(',');
+}
+
 // Six stations with rock and five with jazz.
 QByteArray mixed()
 {
@@ -78,6 +88,7 @@ private slots:
     void stationsOfACountryThenByName();
     void radiometaComesAfterTheAddons();
     void theDialSortsACountrysStations();
+    void moreStationsFollowTheFirstOnes();
     void theDialPlaysAndPauses();
     void savedStationsComeFirstOnTheDial();
     void aSavedStationIsKnownInEveryList();
@@ -415,6 +426,39 @@ void BroadcastPagesTest::theDialSortsACountrysStations()
     QCOMPARE(m_stations->tuned(), 0);
     QCOMPARE(m_stations->stops()->count(), 1);
     QCOMPARE(m_stations->found()->count(), 0);
+}
+
+void BroadcastPagesTest::moreStationsFollowTheFirstOnes()
+{
+    transport().script(kStations, stations(numbered(150)));
+    open(Route::Kind::Stations);
+    m_stations->setColumns(7);
+    QTRY_COMPARE(m_stations->found()->count(), 56);
+
+    // Those on screen stay as they are.
+    const QStringList first = foundTitles();
+    QSignalSpy redrawn(m_stations->found(), &QAbstractItemModel::modelReset);
+    m_stations->showMore();
+    QCOMPARE(m_stations->found()->count(), 119);
+    QCOMPARE(foundTitles().first(first.size()), first);
+    QCOMPARE(redrawn.count(), 0);
+
+    // Up to the last full row.
+    m_stations->showMore();
+    QCOMPARE(m_stations->found()->count(), 147);
+    m_stations->showMore();
+    QCOMPARE(m_stations->found()->count(), 147);
+
+    // Asked again, the page keeps what it showed.
+    transport().script(kStations, stations(numbered(150)));
+    m_stations->refresh();
+    settle();
+    QCOMPARE(m_stations->found()->count(), 147);
+
+    // Another country starts small.
+    transport().script(kStations, stations(numbered(150)));
+    m_stations->chooseCountry(QStringLiteral("de"));
+    QTRY_COMPARE(m_stations->found()->count(), 56);
 }
 
 void BroadcastPagesTest::theDialPlaysAndPauses()

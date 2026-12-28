@@ -54,7 +54,7 @@ void StationStopsTest::popularFirstThenTheFullestSounds()
     const QList<StationStop> stops = lmp::ui::stationStops(all);
     QCOMPARE(stops.size(), 3);
     QCOMPARE(stops.at(0).sound, Sound::Unknown);
-    QCOMPARE(stops.at(0).stations.size(), 60);
+    QCOMPARE(stops.at(0).stations.size(), all.size());
     QCOMPARE(stops.at(0).stations.first().title, all.first().title);
     QCOMPARE(stops.at(1).sound, Sound::Rock);
     QCOMPARE(stops.at(1).stations.size(), 9);
@@ -84,7 +84,7 @@ void StationStopsTest::looksStayApart()
 {
     // Many stations of one sound with four radios.
     const QList<Track> before = stations(QStringLiteral("Bollywood"), 60);
-    const QList<Track> after = lmp::ui::withLooksApart(before);
+    const QList<Track> after = lmp::ui::withLooksApart(before, before.size());
     QStringList sortedBefore = titlesOf(before);
     QStringList sortedAfter = titlesOf(after);
     sortedBefore.sort();
@@ -97,6 +97,9 @@ void StationStopsTest::looksStayApart()
         neighbours += look == lmp::ui::radioLookOf(after.at(place - 1)) ? 1 : 0;
     }
     QCOMPARE(neighbours, 0);
+
+    // Fewer of them are the same ones from the start.
+    QCOMPARE(titlesOf(lmp::ui::withLooksApart(before, 20)), titlesOf(after).first(20));
 }
 
 void StationStopsTest::onlyFullRows()

@@ -40,7 +40,7 @@ class StationsViewModel final : public QObject {
     QML_UNCREATABLE("Provided by App.stations")
 
     Q_PROPERTY(lmp::ui::TrackListModel* recent READ recent CONSTANT FINAL)
-    // The stations of the tuned stop, or those by `name`.
+    // The first stations of the tuned stop, with more after showMore(), or those by `name`.
     Q_PROPERTY(lmp::ui::TrackListModel* found READ found CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::StationStopModel* stops READ stops CONSTANT FINAL)
     // The row of `stops` the dial is on; one that goes away gives way to the
@@ -65,6 +65,8 @@ class StationsViewModel final : public QObject {
 
 public:
     static constexpr qsizetype RecentLimit = 4;
+    // How many of a stop show at first, and how many more each time.
+    static constexpr qsizetype StationsPerStep = 60;
 
     struct Parts {
         // Asks whoever has stations now. followSource() tells of another one.
@@ -105,6 +107,8 @@ public:
     Q_INVOKABLE void find(const QString& name);
     // Turns the dial to a row of `stops`.
     Q_INVOKABLE void tune(int stop);
+    // The page came near the last of `found`: more of the tuned stop follow, if there are any.
+    Q_INVOKABLE void showMore();
     // Plays the tuned stop from its first station, or pauses the one that plays.
     Q_INVOKABLE void toggleTuned();
     // A code of `countryChoices`; ends a search by name.
@@ -151,6 +155,7 @@ private:
     QList<StationStop> m_stops;
     // The one the dial is on, without its stations.
     StationStop m_tunedStop{.isSaved = true};
+    qsizetype m_shownLimit = StationsPerStep;
     int m_columns = 0;
     QString m_name;
     // Picked on this page, for as long as the application runs.

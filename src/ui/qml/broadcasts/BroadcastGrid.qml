@@ -25,6 +25,14 @@ Item {
     // Where the grid starts, from the left.
     readonly property alias contentX: grid.x
 
+    // Less than a screen of cards is left below the view: time for more of them.
+    signal endNeared()
+
+    function checkEnd() {
+        if (grid.nearEnd)
+            root.endNeared()
+    }
+
     // Stays as far down as it is while its cards give way to others.
     function keepPlace() {
         grid.startAt(grid.place.holding ? grid.place.offset : root.offset())
@@ -58,6 +66,8 @@ Item {
     CardGrid {
         id: grid
 
+        readonly property bool nearEnd: count > 0 && contentHeight - (contentY - originY) < 2 * height
+
         x: Direction.place(Theme.contentGutter, width, root.width)
         width: root.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         height: root.height
@@ -65,6 +75,10 @@ Item {
         bottomMargin: 32
         scrollBarHost: root
         scrollLaneTopMargin: Theme.radius2xl
+        // Later, as neither is a moment to add cards in. The height tells when those that
+        // came were too few to fill the view.
+        onNearEndChanged: Qt.callLater(root.checkEnd)
+        onContentHeightChanged: Qt.callLater(root.checkEnd)
         // While it holds its place, it moves on its own as the header takes its
         // size: none of that is the user's scrolling.
         onContentYChanged: {

@@ -154,9 +154,19 @@ void StationsViewModel::tune(int stop)
         return;
     }
     m_tunedStop = {.sound = m_stops.at(stop).sound, .isSaved = m_stops.at(stop).isSaved};
+    m_shownLimit = StationsPerStep;
     emit tunedStationsChanged();
     showTuned();
     emit changed();
+}
+
+void StationsViewModel::showMore()
+{
+    if (!m_name.isEmpty() || m_shownLimit >= m_stops.at(tuned()).stations.size()) {
+        return;
+    }
+    m_shownLimit += StationsPerStep;
+    showTuned();
 }
 
 void StationsViewModel::toggleTuned()
@@ -250,7 +260,7 @@ void StationsViewModel::showTuned()
     const StationStop& stop = m_stops.at(tuned());
     // The saved ones all show, in their own order.
     const QList<core::Track> stations =
-        stop.isSaved ? stop.stations : fullRowsOf(withLooksApart(stop.stations), m_columns);
+        stop.isSaved ? stop.stations : fullRowsOf(withLooksApart(stop.stations, m_shownLimit), m_columns);
     m_found.setTracks(m_parts.actions.withLikes(stations));
     followState();
 }
@@ -260,6 +270,7 @@ void StationsViewModel::forgetStations()
     if (!m_name.isEmpty()) {
         m_found.setTracks({});
     }
+    m_shownLimit = StationsPerStep;
     showCountry({StationStop{}});
 }
 

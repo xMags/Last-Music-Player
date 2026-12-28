@@ -11,7 +11,6 @@ namespace {
 
 using core::stations::Sound;
 
-constexpr qsizetype kPopularStations = 60;
 constexpr qsizetype kFewestStations = 5;
 constexpr qsizetype kMostSounds = 14;
 
@@ -69,22 +68,24 @@ QList<StationStop> stationStops(const QList<core::Track>& stations)
     std::ranges::stable_sort(sounds, std::ranges::greater{},
                              [](const StationStop& stop) { return stop.stations.size(); });
     sounds.resize(qMin(sounds.size(), kMostSounds));
-    sounds.prepend({.sound = Sound::Unknown, .stations = stations.first(qMin(stations.size(), kPopularStations))});
+    sounds.prepend({.sound = Sound::Unknown, .stations = stations});
     return sounds;
 }
 
-QList<core::Track> withLooksApart(QList<core::Track> stations)
+QList<core::Track> withLooksApart(const QList<core::Track>& stations, qsizetype count)
 {
+    // Those that the last places are chosen from too.
+    QList<core::Track> candidates = stations.first(qMin(stations.size(), count + kLookAhead));
     QList<RadioLook> waiting;
-    for (const core::Track& station : std::as_const(stations)) {
+    for (const core::Track& station : std::as_const(candidates)) {
         waiting.append(radioLookOf(station));
     }
 
     QList<core::Track> ordered;
     QList<RadioLook> shown;
-    while (!stations.isEmpty()) {
+    while (!candidates.isEmpty() && ordered.size() < count) {
         const qsizetype next = nextDifferent(waiting, shown);
-        ordered.append(stations.takeAt(next));
+        ordered.append(candidates.takeAt(next));
         shown.append(waiting.takeAt(next));
     }
     return ordered;
