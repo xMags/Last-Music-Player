@@ -75,6 +75,25 @@ private slots:
         QCOMPARE(clicked.count(), clicks);
     }
 
+    // The page's query fills the box, but its own answer to the typing never
+    // takes back a letter or a space typed since.
+    void thePagesQueryNeverUndoesTheTyping()
+    {
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        component.setData(FieldQml, QUrl());
+        std::unique_ptr<QObject> field(component.createWithInitialProperties({{QStringLiteral("query"), "sitar"}}));
+        QVERIFY2(field, qPrintable(component.errorString()));
+        QCOMPARE(field->property("text").toString(), QStringLiteral("sitar"));
+
+        field->setProperty("text", QStringLiteral("radio "));
+        field->setProperty("query", QStringLiteral("radio"));
+        QCOMPARE(field->property("text").toString(), QStringLiteral("radio "));
+
+        field->setProperty("query", QString());
+        QCOMPARE(field->property("text").toString(), QString());
+    }
+
     // With text in the box an × shows; pressing it empties the box and
     // reports the empty query, so the page drops its results. (The window is
     // never shown, so the box's row is not laid out: the × is pressed through

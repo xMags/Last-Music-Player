@@ -157,16 +157,8 @@ Item {
                     Layout.preferredWidth: 280
                     visible: App.library.tab === "songs"
                     placeholderText: qsTr("Filter songs")
-                    text: App.library.songsFilter
-                    onQueryCommitted: query => App.library.songsFilter = query
-                    onTextChanged: filterDelay.restart()
-
-                    Timer {
-                        id: filterDelay
-
-                        interval: 350
-                        onTriggered: App.library.songsFilter = parent.text
-                    }
+                    query: App.library.songsFilter
+                    onQueryCommitted: text => App.library.songsFilter = text
                 }
 
                 Item { Layout.fillWidth: true }

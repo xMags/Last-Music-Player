@@ -11,6 +11,9 @@ import LastMusicPlayer
 // paused for Motion.searchCommitDelay, or at once on Enter; `submitted` only
 // on Enter. Deciding what a query is worth searching for is the caller's job.
 //
+// A page that takes only the committed query binds `query`, not `text`: `text`
+// would write the query back over the letters typed since.
+//
 // With `clickOpens` a click does not put the caret here: the box only emits
 // `clicked`, for a box that stands in for a search held elsewhere (Home's
 // box, which opens Browse). Keyboard focus and typing still work.
@@ -18,6 +21,9 @@ FocusScope {
     id: root
 
     property alias text: input.text
+    // What the page searches for. Taken into the field when it changes by
+    // other means than the typing here.
+    property string query: ""
     property string placeholderText: ""
     property string shortcutHint: ""
     property bool clickOpens: false
@@ -26,6 +32,13 @@ FocusScope {
 
     readonly property color ink: glass && !Theme.highContrast ? "white" : Theme.fg
     readonly property color quietInk: glass && !Theme.highContrast ? Qt.rgba(1, 1, 1, 0.92) : Theme.fgTertiary
+
+    onQueryChanged: {
+        if (query.trim() === input.text.trim())
+            return
+        commitTimer.stop()
+        input.text = query
+    }
 
     signal queryEdited(string text)
     signal clicked()

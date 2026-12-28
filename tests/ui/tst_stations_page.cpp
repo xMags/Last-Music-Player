@@ -147,6 +147,10 @@ private slots:
     void draggingTunesTheDial();
     void theDialEndsAtItsSides();
     void aSearchPutsTheDialAway();
+    void typingGoesOnWhileAnswersComeIn();
+    void aSpaceAtTheEndStaysWhileTyping();
+    void choosingACountryEmptiesTheSearch();
+    void theSearchKeepsTheCaretAfterTheCardsHadIt();
     void theButtonPlaysTheStop();
 
 private:
@@ -158,6 +162,11 @@ private:
     [[nodiscard]] QQuickItem* text(const QString& value) { return find("text", value); }
     // Where something stands in the window, from its middle.
     [[nodiscard]] QPoint placeOf(const QString& value) { return centreOf(text(value)); }
+    // Puts the caret in the search box and returns the box.
+    QQuickItem* openSearch();
+    void type(const QByteArray& letters);
+    // The next question for stations gets this answer, once it was asked.
+    void answer(const QByteArray& stations);
     void click(const QPoint& at) { QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, at); }
 
     std::unique_ptr<StationsFixture> m_fixture;
@@ -300,6 +309,81 @@ void StationsPageTest::aSearchPutsTheDialAway()
     m_fixture->stations.find({});
     QTRY_VERIFY(text(QStringLiteral("Rock")));
     QTRY_VERIFY(placeOf(QStringLiteral("Live radio")).y() < 80);
+}
+
+QQuickItem* StationsPageTest::openSearch()
+{
+    QQuickItem* box = findMadeFrom(m_window->contentItem(), "SearchField");
+    click(centreOf(box));
+    return box;
+}
+
+void StationsPageTest::type(const QByteArray& letters)
+{
+    for (const char letter : letters) {
+        QTest::keyClick(m_window.get(), letter);
+    }
+}
+
+void StationsPageTest::answer(const QByteArray& stations)
+{
+    FakeHttpTransport& transport = m_fixture->addons.transport();
+    const QString path(StationsFixture::Path);
+    QTRY_COMPARE(transport.waitingCount(path), 1);
+    QVERIFY(transport.answer(path, FakeHttpTransport::ok(stations)));
+}
+
+void StationsPageTest::typingGoesOnWhileAnswersComeIn()
+{
+    const QQuickItem* box = openSearch();
+    type("aka");
+    QTRY_COMPARE(m_fixture->stations.name(), QStringLiteral("aka"));
+
+    // The next letters are typed before the first ones have their answer.
+    type("sh");
+    answer(R"({"stations":[{"id":"st-9","name":"Akash Radio"}]})");
+    QTRY_COMPARE(m_fixture->stations.found()->count(), 1);
+    QCOMPARE(box->property("text").toString(), QStringLiteral("akash"));
+
+    // Nor do the cards take the caret away.
+    QTRY_VERIFY(text(QStringLiteral("Akash Radio")));
+    type("vani");
+    QCOMPARE(box->property("text").toString(), QStringLiteral("akashvani"));
+    QTRY_COMPARE(m_fixture->stations.name(), QStringLiteral("akashvani"));
+}
+
+void StationsPageTest::aSpaceAtTheEndStaysWhileTyping()
+{
+    const QQuickItem* box = openSearch();
+    type("radio ");
+    QTRY_COMPARE(m_fixture->stations.name(), QStringLiteral("radio"));
+    type("mirchi");
+    QCOMPARE(box->property("text").toString(), QStringLiteral("radio mirchi"));
+}
+
+void StationsPageTest::choosingACountryEmptiesTheSearch()
+{
+    const QQuickItem* box = openSearch();
+    type("aka");
+    QTRY_COMPARE(m_fixture->stations.name(), QStringLiteral("aka"));
+    m_fixture->stations.chooseCountry(QStringLiteral("fr"));
+    QCOMPARE(box->property("text").toString(), QString());
+}
+
+void StationsPageTest::theSearchKeepsTheCaretAfterTheCardsHadIt()
+{
+    openSearch();
+    type("aka");
+    answer(R"({"stations":[{"id":"st-9","name":"Akash Radio"}]})");
+    QTRY_VERIFY(text(QStringLiteral("Akash Radio")));
+    QTest::keyClick(m_window.get(), Qt::Key_Down);
+
+    const QQuickItem* box = openSearch();
+    type("sh");
+    answer(R"({"stations":[{"id":"st-8","name":"Akash FM"}]})");
+    QTRY_VERIFY(text(QStringLiteral("Akash FM")));
+    type("vani");
+    QCOMPARE(box->property("text").toString(), QStringLiteral("akashvani"));
 }
 
 void StationsPageTest::theButtonPlaysTheStop()

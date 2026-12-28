@@ -78,9 +78,9 @@ Item {
 
                     Layout.preferredWidth: 280
                     placeholderText: page.model.findPlaceholder
-                    text: page.model.findText
+                    query: page.model.findText
                     onTextChanged: findDelay.restart()
-                    onQueryCommitted: query => page.model.findText = query
+                    onQueryCommitted: text => page.model.findText = text
 
                     // The current app waits a moment after typing.
                     Timer {

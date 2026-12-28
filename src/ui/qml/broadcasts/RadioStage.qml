@@ -82,7 +82,7 @@ Item {
             Layout.fillHeight: true
             glass: true
             placeholderText: qsTr("Search stations")
-            text: App.stations.name
+            query: App.stations.name
             onQueryCommitted: text => App.stations.find(text)
             onSubmitted: text => App.stations.find(text)
         }
