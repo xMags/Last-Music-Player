@@ -5,7 +5,9 @@
 #include <QTest>
 
 #include "TempLibrary.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/db/AccountPlaylistPage.h"
+#include "core/db/AccountRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/LibraryQueries.h"
 #include "core/db/TrackRepository.h"
@@ -98,6 +100,7 @@ private slots:
     void flatPageFiltersSortsAndPages();
     void searchEscapesWildcards();
     void statsAndTopGenres();
+    void playedStationsAreOnlyHistory();
     void recentlyAddedSkipsUndatedSongs();
     void accountPlaylistPageUsesTheSource();
 };
@@ -225,6 +228,44 @@ void LibraryQueriesTest::statsAndTopGenres()
     QCOMPARE(groups.loadTopGenres(5), (QStringList{QStringLiteral("Jazz"), QStringLiteral("Rock")}));
     QCOMPARE(groups.loadTopGenres(1), (QStringList{QStringLiteral("Jazz")}));
     QVERIFY(groups.loadTopGenres(0).isEmpty());
+}
+
+void LibraryQueriesTest::playedStationsAreOnlyHistory()
+{
+    using lmp::core::addon::AddonSongKind;
+    TempLibrary library;
+    QVERIFY(library.ok());
+    QVERIFY(addLibrary(library));
+    // The rows of songs found online show in this mode.
+    lmp::core::db::AccountRepository accounts(library.database());
+    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("Addons")).isOk());
+    TrackRepository tracks(library.database());
+    quint64 order = 0;
+    for (const auto& [name, kind] :
+         {std::pair(QStringLiteral("Radio"), AddonSongKind::Station), {QStringLiteral("Song"), AddonSongKind::Song}}) {
+        Track track;
+        track.title = name;
+        track.artist = name;
+        track.sourceUrl = lmp::core::addon::addonSongSourceUrl(
+            {.addonId = QStringLiteral("a"), .songId = name, .kind = kind});
+        QVERIFY(tracks.upsertRemoteTrack(track, name).isOk());
+        QVERIFY(tracks.recordPlayback(name, ++order).isOk());
+    }
+    LibraryQueries queries(library.database());
+
+    TrackQuery query;
+    query.searchText = QStringLiteral("o");
+    query.sort = QStringLiteral("title");
+    QVERIFY(!titles(queries.loadTracksForQuery(query)).contains(QStringLiteral("Radio")));
+    query.searchText.clear();
+    QCOMPARE(queries.loadTrackPage(query).totalCount, 7);
+    QCOMPARE(queries.libraryStats().songCount, 7);
+    QCOMPARE(queries.libraryStats().artistCount, 4);
+    query.filter = QStringLiteral("Most");
+    QCOMPARE(titles(queries.loadTracksForQuery(query)), QStringList{QStringLiteral("Song")});
+    query.filter = QStringLiteral("History");
+    QCOMPARE(queries.loadTrackPage(query).totalCount, 2);
+    QCOMPARE(titles(queries.loadHistoryTracks()), (QStringList{QStringLiteral("Song"), QStringLiteral("Radio")}));
 }
 
 void LibraryQueriesTest::recentlyAddedSkipsUndatedSongs()

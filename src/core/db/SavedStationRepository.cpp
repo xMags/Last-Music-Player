@@ -13,8 +13,10 @@ constexpr char kSaveSql[] =
     "INSERT INTO SavedStations (StationKey, Station, SavedAt) VALUES (?1, ?2, ?3) "
     "ON CONFLICT(StationKey) DO UPDATE SET Station=excluded.Station, SavedAt=excluded.SavedAt;";
 
-// The links of addonSongSourceUrl() for stations.
-constexpr char kIsLikedStation[] = "COALESCE(IsLiked,0)=1 AND SourceUrl LIKE 'https://%.addon.invalid/stations/%'";
+[[nodiscard]] QByteArray isLikedStation()
+{
+    return QByteArray("COALESCE(IsLiked,0)=1 AND ") + track_rows::kIsStation;
+}
 
 } // namespace
 
@@ -81,14 +83,14 @@ QSet<QString> SavedStationRepository::keys()
 QList<Track> SavedStationRepository::likedStations()
 {
     const QByteArray sql = QByteArray("SELECT ") + track_rows::kJoinedTrackColumns + " FROM Tracks t WHERE "
-        + kIsLikedStation + " ORDER BY t.Id;";
+        + isLikedStation() + " ORDER BY t.Id;";
     Result<SqliteStatement> prepared = m_connection.prepare(sql);
     return prepared ? track_rows::readTracks(prepared.value()) : QList<Track>();
 }
 
 Result<void> SavedStationRepository::clearLikesOfStations()
 {
-    return m_connection.exec((QByteArray("UPDATE Tracks SET IsLiked=0 WHERE ") + kIsLikedStation + ';').constData());
+    return m_connection.exec((QByteArray("UPDATE Tracks SET IsLiked=0 WHERE ") + isLikedStation() + ';').constData());
 }
 
 } // namespace lmp::core::db

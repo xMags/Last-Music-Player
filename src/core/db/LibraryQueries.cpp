@@ -54,7 +54,7 @@ constexpr char kLibraryStatsSql[] =
     "(SELECT COUNT(*) FROM Albums) + COUNT(DISTINCT CASE WHEN Id NOT IN (SELECT at.TrackId FROM AlbumTracks at JOIN Albums a ON a.Id=at.AlbumId WHERE a.SourceKind<>'manual') THEN CASE WHEN Album IS NULL OR Album='' THEN CASE WHEN SourceKind='remote' THEN 'Remote Singles' ELSE 'Unknown Album' END ELSE Album END END), "
     "COUNT(DISTINCT CASE WHEN Artist IS NULL OR Artist='' THEN 'Unknown Artist' ELSE Artist END), "
     "COUNT(DISTINCT CASE WHEN Genre IS NULL OR Genre='' THEN 'Unknown Genre' ELSE Genre END), "
-    "COALESCE(SUM(DurationSeconds),0) FROM EffectiveTracks WHERE IsActive=1;";
+    "COALESCE(SUM(DurationSeconds),0) FROM EffectiveTracks WHERE IsActive=1 AND NOT ";
 
 constexpr QLatin1StringView kAccountPlaylistPrefix{"account-playlist|"};
 
@@ -355,7 +355,8 @@ QList<Track> LibraryQueries::loadRecentlyAddedTracks(int limit)
 LibraryStats LibraryQueries::libraryStats()
 {
     LibraryStats stats;
-    auto totals = m_connection.prepare(kLibraryStatsSql);
+    const std::string sql = std::string(kLibraryStatsSql) + track_rows::kIsStation + ";";
+    auto totals = m_connection.prepare(sql.c_str());
     if (!totals || !totals.value().step().valueOr(false)) {
         return stats;
     }

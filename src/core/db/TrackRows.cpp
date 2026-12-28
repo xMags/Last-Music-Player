@@ -139,13 +139,14 @@ std::string trackFilterClause(const QString& filter)
     if (normalizedFilter == QLatin1StringView("history")) {
         return " AND COALESCE(LastPlayedOrder,0)>0";
     }
+    const std::string onlySongs = std::string(" AND NOT ") + kIsStation;
     if (normalizedFilter == QLatin1StringView("most")) {
-        return " AND COALESCE(PlayCount,0)>0";
+        return onlySongs + " AND COALESCE(PlayCount,0)>0";
     }
     if (normalizedFilter == QLatin1StringView("fav") || normalizedFilter == QLatin1StringView("liked")) {
-        return " AND COALESCE(IsLiked,0)=1";
+        return onlySongs + " AND COALESCE(IsLiked,0)=1";
     }
-    return {};
+    return onlySongs;
 }
 
 std::string groupFilterClause(const QString& groupKind)
