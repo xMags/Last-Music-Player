@@ -59,6 +59,7 @@
 
 - A queue you can reorder, with shuffle, repeat and autoplay
 - Lyrics that follow the song, read from your files or looked up online
+- Podcasts you can follow, that continue where you stopped and play at your speed
 - Even volume, so you don't reach for the slider between loud and quiet songs
 - Picks up where you stopped, even after a restart
 - Downloads, casting and control of your other devices, depending on [where your music comes from](#where-your-music-comes-from)
