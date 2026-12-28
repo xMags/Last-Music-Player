@@ -36,6 +36,7 @@ class GroupQueries;
 } // namespace lmp::core::db
 
 namespace lmp::core::catalog {
+class BroadcastSource;
 class CatalogService;
 }
 
@@ -135,6 +136,10 @@ public:
         // songs first, then what the addons find, as they find it.
         core::catalog::OnlineSearch* addonSearch = nullptr;
         std::function<bool()> addonsInUse = {};
+        // Asked for live radio beside the search above, used while
+        // `stationsApart` says that search finds none.
+        core::catalog::BroadcastSource* broadcasts = nullptr;
+        std::function<bool()> stationsApart = {};
     };
 
     // The pause after typing (views/search.ts and the current app: 350 ms)
@@ -226,6 +231,8 @@ private:
 
     void refreshAccountLanding(const core::home::HomeLibrary& library);
     void startSearch(quint64 generation, const QString& query);
+    void searchStations(quint64 generation, const QString& query);
+    void showStations(const QList<core::Track>& stations);
     // A page of placeholders: nothing of this search is known yet.
     void showWaiting();
     void applyOnline(quint64 generation, const QString& query, const core::catalog::SearchAll& found);
@@ -284,6 +291,10 @@ private:
     std::function<QFuture<core::Result<QList<core::Track>>>(const QString&)> m_remoteSongs;
     core::catalog::OnlineSearch* m_addonSearch = nullptr;
     std::function<bool()> m_addonsInUse;
+    core::catalog::BroadcastSource* m_broadcasts = nullptr;
+    std::function<bool()> m_stationsApart;
+    // What m_broadcasts found for this search, which may come first or last.
+    QList<core::Track> m_stationsFound;
     QString m_artistsState;
     QString m_albumsState;
     bool m_topPending = false;

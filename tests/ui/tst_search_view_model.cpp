@@ -1,5 +1,6 @@
 #include <QFile>
 #include <QObject>
+#include <QPromise>
 #include <QSet>
 #include <QSignalSpy>
 #include <QString>
@@ -14,6 +15,7 @@
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
 #include "../core/SongListFixture.h"
+#include "core/catalog/BroadcastSource.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/catalog/OnlineSearch.h"
@@ -104,6 +106,39 @@ private:
     OnResults m_onResults;
 };
 
+// Live radio that answers when the test tells it to.
+class LateStations final : public lmp::core::catalog::BroadcastSource {
+public:
+    QFuture<Podcasts> popularPodcasts(const QString&) override
+    {
+        return QtFuture::makeReadyValueFuture(Podcasts(QList<lmp::core::catalog::CatalogItem>()));
+    }
+    QFuture<Stations> popularStations(const QString&) override { return stationsNamed({}); }
+    QFuture<Stations> stationsNamed(const QString&) override
+    {
+        m_pending = QPromise<Stations>();
+        m_pending.start();
+        return m_pending.future();
+    }
+
+    [[nodiscard]] QPromise<Stations> takePending() { return std::move(m_pending); }
+    void answer(const QString& title) { answer(m_pending, title); }
+
+    static void answer(QPromise<Stations>& asked, const QString& title)
+    {
+        Track station;
+        station.title = title;
+        station.sourceKind = QStringLiteral("remote");
+        station.sourceUrl =
+            QStringLiteral("https://radiometa.addon.invalid/stations/960cf833-0601-11e8-ae97-52543be04c81");
+        asked.addResult(Stations(QList<Track>{station}));
+        asked.finish();
+    }
+
+private:
+    QPromise<Stations> m_pending;
+};
+
 CatalogItem online(ResourceType type, const QString& title)
 {
     CatalogItem item;
@@ -167,6 +202,7 @@ private slots:
     void theTopResultStaysOnceShown();
     void ownPlaylistsComeWithTheFoundOnes();
     void aServersVideosAndPodcastsStandApart();
+    void stationsJoinAServersSearch();
 
 private:
     // A view model that searches the addons through m_online.
@@ -514,6 +550,66 @@ void SearchViewModelTest::aServersVideosAndPodcastsStandApart()
     search.searchNow();
     QTRY_COMPARE(search.state(), QStringLiteral("empty"));
     QCOMPARE(search.videos()->count(), 0);
+}
+
+void SearchViewModelTest::stationsJoinAServersSearch()
+{
+    using lmp::test::FakeHttpTransport;
+    const QString path = QStringLiteral("/v1/music/search/all");
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    FakePlaybackClock clock;
+    lmp::core::catalog::CatalogClient client(m_modes->session.client);
+    lmp::core::catalog::CatalogService service({client, m_modes->session.service, m_modes->accounts,
+                                                m_modes->session.settings, clock, lmp::test::testTags()});
+    LateStations stations;
+    bool isApart = true;
+    SearchViewModel search(SearchViewModel::Parts{
+        .source = *m_source,
+        .groups = *m_groups,
+        .actions = *m_actions,
+        .player = *m_controller,
+        .settings = m_player->settings,
+        .trackMenu = *m_menu,
+        .navigator = *m_navigator,
+        .catalog = &service,
+        .online = [] { return true; },
+        .broadcasts = &stations,
+        .stationsApart = [&isApart] { return isApart; }});
+    const auto searchFor = [&search](const QString& query) {
+        search.setQuery(query);
+        search.searchNow();
+    };
+    const auto serverFindsNothing = [this, &path] {
+        FakeHttpTransport& network = m_modes->session.transport;
+        QTRY_VERIFY(network.waitingCount(path) > 0);
+        QVERIFY(network.answer(path, FakeHttpTransport::ok(R"({"songs":[]})")));
+    };
+
+    // After the server, which found nothing.
+    searchFor(QStringLiteral("jazz"));
+    serverFindsNothing();
+    QTRY_COMPARE(search.state(), QStringLiteral("empty"));
+    stations.answer(QStringLiteral("Jazz FM"));
+    QTRY_COMPARE(search.state(), QStringLiteral("results"));
+    QCOMPARE(search.stations()->trackAt(0).title, QStringLiteral("Jazz FM"));
+
+    // Before it.
+    searchFor(QStringLiteral("rock"));
+    stations.answer(QStringLiteral("Rock FM"));
+    serverFindsNothing();
+    QTRY_COMPARE(search.stations()->trackAt(0).title, QStringLiteral("Rock FM"));
+    QCOMPARE(search.state(), QStringLiteral("results"));
+
+    // Never for a later search.
+    searchFor(QStringLiteral("folk"));
+    QPromise<LateStations::Stations> late = stations.takePending();
+    isApart = false;
+    searchFor(QStringLiteral("soul"));
+    LateStations::answer(late, QStringLiteral("Folk FM"));
+    serverFindsNothing();
+    serverFindsNothing();
+    QTRY_COMPARE(search.state(), QStringLiteral("empty"));
+    QCOMPARE(search.stations()->count(), 0);
 }
 
 void SearchViewModelTest::theLastResultsStayUntilSomethingIsFound()

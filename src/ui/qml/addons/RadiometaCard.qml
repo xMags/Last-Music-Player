@@ -14,6 +14,7 @@ BuiltInAddonCard {
         { icon: "browse", label: qsTr("Search") }
     ]
     switchedOn: App.addons.radiometaOn
+    paused: App.addons.radiometaPaused
     colour: AddonsStyle.radiometa
     roomyWidth: 648
     wordsWidth: 390

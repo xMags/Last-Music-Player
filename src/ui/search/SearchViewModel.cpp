@@ -19,6 +19,7 @@
 #include "core/playback/PlayerController.h"
 #include "core/settings/SettingsStore.h"
 #include "core/text/StoredTexts.h"
+#include "core/catalog/BroadcastSource.h"
 #include "core/catalog/CatalogService.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/images/ArtworkList.h"
@@ -103,6 +104,8 @@ SearchViewModel::SearchViewModel(Parts parts, QObject* parent)
     , m_remoteSongs(std::move(parts.remoteSongs))
     , m_addonSearch(parts.addonSearch)
     , m_addonsInUse(std::move(parts.addonsInUse))
+    , m_broadcasts(parts.broadcasts)
+    , m_stationsApart(std::move(parts.stationsApart))
 {
     m_typing.setSingleShot(true);
     m_typing.setInterval(TypingDelayMs);
@@ -194,6 +197,7 @@ void SearchViewModel::run()
 
 void SearchViewModel::startSearch(quint64 generation, const QString& query)
 {
+    searchStations(generation, query);
     if (m_catalog != nullptr && m_online && m_online()) {
         m_catalog->searchAll(query).then(this, [this, generation, query](const core::Result<core::catalog::SearchAll>& found) {
             if (generation != m_generation) {
@@ -225,6 +229,32 @@ void SearchViewModel::startSearch(quint64 generation, const QString& query)
             self->joinRemote(generation, query, hits);
         }
     });
+}
+
+void SearchViewModel::searchStations(quint64 generation, const QString& query)
+{
+    m_stationsFound.clear();
+    if (m_broadcasts == nullptr || !m_stationsApart || !m_stationsApart()) {
+        return;
+    }
+    m_broadcasts->stationsNamed(query).then(
+        this, [this, generation](const core::catalog::BroadcastSource::Stations& found) {
+            if (generation != m_generation || !found || found.value().isEmpty()) {
+                return;
+            }
+            m_stationsFound = found.value();
+            const bool isAnswered = m_answeredGeneration == generation && m_state != QLatin1StringView("error");
+            if (isAnswered && m_stations.count() == 0) {
+                showStations(m_stationsFound);
+                emit resultsChanged();
+                setState(QStringLiteral("results"));
+            }
+        });
+}
+
+void SearchViewModel::showStations(const QList<core::Track>& stations)
+{
+    m_stations.setTracks(m_actions.withLikes(stations.mid(0, ExtrasShown)));
 }
 
 void SearchViewModel::showWaiting()
@@ -363,7 +393,7 @@ bool SearchViewModel::hasResults() const
 void SearchViewModel::showExtras(const core::catalog::SearchAll& found)
 {
     m_videos.setTracks(m_actions.withLikes(found.videos.mid(0, ExtrasShown)));
-    m_stations.setTracks(m_actions.withLikes(found.stations.mid(0, ExtrasShown)));
+    showStations(found.stations.isEmpty() ? m_stationsFound : found.stations);
     m_podcasts.setCards(cardsOf(found.podcasts, Shape::Square));
     m_onlinePodcasts = found.podcasts;
 }
@@ -519,7 +549,7 @@ void SearchViewModel::apply(quint64 generation, const QString& query, SearchHits
     showSongs();
     followPlayer();
     emit resultsChanged();
-    const bool any = !m_hits.isEmpty() || m_playlists.count() > 0;
+    const bool any = !m_hits.isEmpty() || m_playlists.count() > 0 || m_stations.count() > 0;
     setState(any ? QStringLiteral("results") : QStringLiteral("empty"));
 }
 

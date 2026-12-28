@@ -327,6 +327,16 @@ void AccountPlaybackTest::routerSendsRadiometasStationsToIt()
     QVERIFY(!router.canPlay(station));
     QCOMPARE(resultOf(router.resolve(station)).failure().kind, lmp::core::FailureKind::NotAvailable);
     QCOMPARE(addons.calls, 0);
+
+    // An account's server is not asked either.
+    QVERIFY(modes.validate(QStringLiteral("owner-a")));
+    modes.modes.setAccountServerFeatures(QStringList{QStringLiteral("catalog")});
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+    QVERIFY(!router.canPlay(station));
+    modes.modes.setRadiometaEnabled(true);
+    QVERIFY(resultOf(router.resolve(station)).isOk());
+    QCOMPARE(radiometa.calls, 2);
+    QCOMPARE(account.calls, 0);
 }
 
 void AccountPlaybackTest::routerSendsSongsByModeAndKind()

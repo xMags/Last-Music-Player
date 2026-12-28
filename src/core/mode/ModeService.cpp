@@ -1,5 +1,6 @@
 #include "core/mode/ModeService.h"
 
+#include "core/account/AccountServer.h"
 #include "core/account/AccountSessionService.h"
 #include "core/db/AccountRepository.h"
 #include "core/settings/SettingKeys.h"
@@ -123,6 +124,14 @@ void ModeService::setRadiometaEnabled(bool enabled)
         m_settings.setBoolean(keys::RadiometaEnabled, enabled);
         emit changed();
     }
+}
+
+bool ModeService::otherStationsOffered() const
+{
+    if (m_mode == SourceMode::Account) {
+        return m_accountServerFeatures && m_accountServerFeatures->contains(account::features::Stations);
+    }
+    return playbackAddonOffers(addon::AddonAbility::Stations);
 }
 
 void ModeService::setPlaybackAddonReady(bool ready, addon::AddonAbilities abilities)

@@ -131,6 +131,7 @@ private slots:
     void anAccountLendsNothingToOfflineMode();
     void melometaFindsMusicButPlaysNone();
     void radiometaPlaysStationsByItself();
+    void radiometaWorksBesideAChosenServer();
     void aPlaybackAddonPlaysWhatMelometaFinds();
     void aPlaybackAddonOffersWhatItNames_data();
     void aPlaybackAddonOffersWhatItNames();
@@ -283,6 +284,23 @@ void CapabilitiesTest::radiometaPlaysStationsByItself()
     // The page stays without a network, but nothing plays.
     inputs.connectivity.online = false;
     expectOnly(inputs, {QStringLiteral("playStations"), QStringLiteral("offerPlaybackSource")});
+}
+
+void CapabilitiesTest::radiometaWorksBesideAChosenServer()
+{
+    CapabilityInputs inputs = readyInputs(SourceMode::Account);
+    QVERIFY(!Capabilities::compute(inputs).playStations);
+
+    inputs.accountServerFeatures = QStringList();
+    QVERIFY(Capabilities::compute(inputs).playStations);
+    QVERIFY(Capabilities::compute(inputs).playRadiometa);
+    inputs.connectivity.online = false;
+    QVERIFY(!Capabilities::compute(inputs).playRadiometa);
+
+    inputs.radiometaEnabled = false;
+    QVERIFY(!Capabilities::compute(inputs).playStations);
+    inputs.accountServerFeatures = QStringList{QStringLiteral("stations")};
+    QVERIFY(Capabilities::compute(inputs).playStations);
 }
 
 void CapabilitiesTest::aPlaybackAddonPlaysWhatMelometaFinds()

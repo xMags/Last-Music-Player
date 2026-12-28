@@ -22,8 +22,13 @@ inline constexpr QLatin1StringView RadiometaId{"radiometa"};
 // once, the best known first. Any thread.
 [[nodiscard]] Result<QList<Track>> stationsIn(const QByteArray& answer, qsizetype limit);
 
-// What the directory calls the station; nothing for any other track.
-[[nodiscard]] std::optional<QString> radiometaStationId(const Track& track);
 [[nodiscard]] bool isRadiometaStation(const Track& track);
+// What the directory calls the station: one of Radiometa's, or one that a
+// playback addon took from the same directory. Nothing for any other track.
+[[nodiscard]] std::optional<QString> directoryStationId(const Track& track);
+
+// With an id for the account's likes and history. The server knows a station
+// by its address and answers with an id of its own.
+[[nodiscard]] Track asAccountStation(Track station);
 
 } // namespace lmp::core::radiometa

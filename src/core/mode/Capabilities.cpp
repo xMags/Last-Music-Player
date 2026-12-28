@@ -31,6 +31,11 @@ bool isSourceModeAvailable(SourceMode mode, const ModeConditions& conditions)
     return true;
 }
 
+bool isRadiometaOffered(SourceMode mode, const std::optional<QStringList>& accountServerFeatures)
+{
+    return mode == SourceMode::Addons || (mode == SourceMode::Account && accountServerFeatures);
+}
+
 Capabilities Capabilities::compute(const CapabilityInputs& inputs)
 {
     const bool available = isSourceModeAvailable(inputs.mode, inputs.conditions);
@@ -40,7 +45,8 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     // Finds music in public databases; plays none of it.
     const bool melometa = addons && inputs.melometaEnabled;
     // Finds live radio and plays it, but nothing else.
-    const bool radiometa = addons && inputs.radiometaEnabled;
+    const bool radiometa =
+        available && isRadiometaOffered(inputs.mode, inputs.accountServerFeatures) && inputs.radiometaEnabled;
     const auto addonHas = [addonPlays, &inputs](addon::AddonAbility ability) {
         return addonPlays && inputs.addonAbilities.testFlag(ability);
     };

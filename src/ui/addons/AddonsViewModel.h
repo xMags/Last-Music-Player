@@ -35,6 +35,8 @@ class AddonsViewModel final : public QObject {
     Q_PROPERTY(bool radiometaOn READ radiometaOn NOTIFY changed FINAL)
     // Another source is in use, so the switches do nothing.
     Q_PROPERTY(bool paused READ paused NOTIFY changed FINAL)
+    // Radiometa may go on beside an account while the others pause.
+    Q_PROPERTY(bool radiometaPaused READ radiometaPaused NOTIFY changed FINAL)
     // Which source pauses the addons, and what brings them back; empty while
     // none does.
     Q_PROPERTY(QString pausedTitle READ pausedTitle NOTIFY changed FINAL)
@@ -55,6 +57,7 @@ public:
     [[nodiscard]] bool melometaOn() const;
     [[nodiscard]] bool radiometaOn() const;
     [[nodiscard]] bool paused() const;
+    [[nodiscard]] bool radiometaPaused() const;
     [[nodiscard]] QString pausedTitle() const;
     [[nodiscard]] QString pausedText() const;
 

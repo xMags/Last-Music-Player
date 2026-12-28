@@ -58,13 +58,9 @@ struct StationsFixture {
     core::TrackActions actions{core::TrackActions::Dependencies{*player, tracks, collections, groups, addons.modes, gate}};
     ui::TrackMenuController menu{actions};
     ui::Navigator navigator;
-    core::addon::AddonBroadcasts broadcasts{{.addons = addons.addons,
-                                             .client = addons.addonClient,
-                                             .builtIn = {},
-                                             .builtInOn = [] { return false; }}};
+    core::addon::AddonBroadcasts broadcasts{{.addons = addons.addons, .client = addons.addonClient}};
     ui::StationsViewModel stations{ui::StationsViewModel::Parts{
-        [this]() -> core::catalog::BroadcastSource& { return broadcasts; }, reader, actions, *player, menu, navigator,
-        [] { return QStringLiteral("in"); }}};
+        broadcasts, reader, actions, *player, menu, navigator, [] { return QStringLiteral("in"); }}};
 };
 
 } // namespace lmp::test

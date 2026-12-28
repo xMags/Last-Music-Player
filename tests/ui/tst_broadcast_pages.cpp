@@ -15,6 +15,7 @@
 #include "core/db/TrackRepository.h"
 #include "core/library/TrackActions.h"
 #include "core/model/CatalogSourceKey.h"
+#include "core/radiometa/BroadcastsWithRadiometa.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/navigation/Navigator.h"
@@ -119,9 +120,8 @@ private:
     std::unique_ptr<lmp::core::addon::AddonBroadcasts> m_broadcasts;
     SilentSource m_server;
     bool m_usesServer = false;
-    // Radiometa's.
-    bool m_builtInOn = false;
-    lmp::core::catalog::BroadcastSource::Stations m_builtInAnswer{QList<Track>()};
+    std::unique_ptr<lmp::core::radiometa::BroadcastsWithRadiometa> m_withRadiometa;
+    lmp::core::catalog::BroadcastSource::Stations m_radiometaAnswer{QList<Track>()};
     std::unique_ptr<PodcastsViewModel> m_podcasts;
     std::unique_ptr<StationsViewModel> m_stations;
     QString m_first;
@@ -150,30 +150,34 @@ void BroadcastPagesTest::init()
     m_menu = std::make_unique<lmp::ui::TrackMenuController>(*m_actions);
     m_navigator = std::make_unique<lmp::ui::Navigator>();
     m_broadcasts = std::make_unique<lmp::core::addon::AddonBroadcasts>(lmp::core::addon::AddonBroadcasts::Dependencies{
-        .addons = m_addons->addons,
-        .client = m_addons->addonClient,
-        .builtIn = [this](const QString&, const QString&) { return QtFuture::makeReadyValueFuture(m_builtInAnswer); },
-        .builtInOn = [this] { return m_builtInOn; }});
-
-    const auto india = [] { return QStringLiteral("in"); };
+        .addons = m_addons->addons, .client = m_addons->addonClient});
     m_usesServer = false;
-    m_builtInOn = false;
+    m_addons->modes.setRadiometaEnabled(false);
     const auto source = [this]() -> lmp::core::catalog::BroadcastSource& {
         if (m_usesServer) {
             return m_server;
         }
         return *m_broadcasts;
     };
+    m_withRadiometa = std::make_unique<lmp::core::radiometa::BroadcastsWithRadiometa>(
+        lmp::core::radiometa::BroadcastsWithRadiometa::Dependencies{
+            .sourceInUse = source,
+            .radiometa = [this](const QString&,
+                                const QString&) { return QtFuture::makeReadyValueFuture(m_radiometaAnswer); },
+            .mode = m_addons->modes});
+
+    const auto india = [] { return QStringLiteral("in"); };
     m_podcasts = std::make_unique<PodcastsViewModel>(PodcastsViewModel::Parts{
         source, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
     m_stations = std::make_unique<StationsViewModel>(StationsViewModel::Parts{
-        source, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
+        *m_withRadiometa, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
 }
 
 void BroadcastPagesTest::cleanup()
 {
     m_stations.reset();
     m_podcasts.reset();
+    m_withRadiometa.reset();
     m_broadcasts.reset();
     m_navigator.reset();
     m_menu.reset();
@@ -327,7 +331,7 @@ void BroadcastPagesTest::radiometaComesAfterTheAddons()
     own.title = QStringLiteral("Radiometa's");
     own.sourceKind = QStringLiteral("remote");
     own.sourceUrl = QStringLiteral("https://radiometa.addon.invalid/stations/960cf833-0601-11e8-ae97-52543be04c81");
-    m_builtInAnswer = QList<Track>{own};
+    m_radiometaAnswer = QList<Track>{own};
     const auto nothing = FakeHttpTransport::ok(R"({"stations":[]})");
 
     // Switched off, it is not asked.
@@ -337,7 +341,7 @@ void BroadcastPagesTest::radiometaComesAfterTheAddons()
     QTRY_VERIFY(!m_stations->error().isEmpty());
     QCOMPARE(m_stations->found()->count(), 0);
 
-    m_builtInOn = true;
+    m_addons->modes.setRadiometaEnabled(true);
     transport().script(kStations, nothing);
     transport().script(kStations, nothing);
     m_stations->followSource();

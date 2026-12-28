@@ -39,14 +39,7 @@ QFuture<AddonBroadcasts::Stations> AddonBroadcasts::askForStations(const QString
         return m_deps.client.stations(addon, name, country);
     };
     const auto hasSome = [](const QList<Track>& stations) { return !stations.isEmpty(); };
-    return askInOrder<QList<Track>>(this, m_deps.addons.connections(AddonAbility::Stations), ask, hasSome)
-        .then(this,
-              [this, name, country, hasSome](const Stations& answer) {
-                  const bool isGood = answer && hasSome(answer.value());
-                  return isGood || !m_deps.builtInOn() ? QtFuture::makeReadyValueFuture(answer)
-                                                       : m_deps.builtIn(name, country);
-              })
-        .unwrap();
+    return askInOrder<QList<Track>>(this, m_deps.addons.connections(AddonAbility::Stations), ask, hasSome);
 }
 
 } // namespace lmp::core::addon

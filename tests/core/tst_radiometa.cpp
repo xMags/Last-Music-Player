@@ -63,6 +63,7 @@ private slots:
     void aStationPlaysFromItsBroadcaster();
     void aStationPlaysWhileTheDirectoryIsAway();
     void otherTracksAreRefused();
+    void addonsNameTheSameStations();
 
 private:
     [[nodiscard]] static Track station();
@@ -208,7 +209,9 @@ void RadiometaTest::onlyPlayableStationsAreListed()
     QCOMPARE(station.artworkUrl, QStringLiteral("https://example.com/logo.png"));
     QVERIFY(station.isRemote());
     QVERIFY(lmp::core::addon::isStation(station));
-    QCOMPARE(radiometa::radiometaStationId(station), std::optional(kUuid));
+    QVERIFY(radiometa::isRadiometaStation(station));
+    QCOMPARE(radiometa::directoryStationId(station), std::optional(kUuid));
+    QCOMPARE(radiometa::asAccountStation(station).remoteId, QStringLiteral("radiometa-") + kUuid);
     // A picture is only fetched over a safe connection.
     QCOMPARE(listed.value().last().artworkUrl, QString());
 
@@ -323,6 +326,26 @@ void RadiometaTest::otherTracksAreRefused()
 
     other.sourceUrl = QStringLiteral("https://another.addon.invalid/stations/") + kUuid;
     QVERIFY(!radiometa::isRadiometaStation(other));
+    QVERIFY(!radiometa::directoryStationId(other));
+    QCOMPARE(radiometa::asAccountStation(other).remoteId, QString());
+}
+
+void RadiometaTest::addonsNameTheSameStations()
+{
+    Track theirs = station();
+    theirs.sourceUrl = QStringLiteral("https://another.addon.invalid/stations/st-") + kUuid;
+    QVERIFY(!radiometa::isRadiometaStation(theirs));
+    QCOMPARE(radiometa::directoryStationId(theirs), std::optional(kUuid));
+
+    listServers("[]");
+    m_network->script(kAddressPath, FakeHttpTransport::ok(R"({"url":"http://radio.example.com/live"})"));
+    const auto source = m_source->resolve(theirs);
+    QTRY_VERIFY(source.isFinished());
+    QCOMPARE(source.result().value().url, QUrl(QStringLiteral("http://radio.example.com/live")));
+
+    // A song of the addon that happens to be called the same.
+    theirs.sourceUrl = QStringLiteral("https://another.addon.invalid/st-") + kUuid;
+    QVERIFY(!radiometa::directoryStationId(theirs));
 }
 
 QTEST_GUILESS_MAIN(RadiometaTest)

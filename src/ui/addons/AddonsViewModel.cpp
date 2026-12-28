@@ -35,6 +35,11 @@ bool AddonsViewModel::paused() const
     return m_mode.mode() != SourceMode::Addons;
 }
 
+bool AddonsViewModel::radiometaPaused() const
+{
+    return !m_mode.radiometaOffered();
+}
+
 QString AddonsViewModel::pausedTitle() const
 {
     switch (m_mode.mode()) {
@@ -54,7 +59,10 @@ QString AddonsViewModel::pausedText() const
     case SourceMode::LocalOnly:
         return tr("Only the music on this PC plays. Addons come back when you turn Offline off in Settings.");
     case SourceMode::Account:
-        return tr("Your account finds and plays the music. Addons come back when you sign out.");
+        return radiometaPaused()
+            ? tr("Your account finds and plays the music. Addons come back when you sign out.")
+            : tr("Your account finds and plays the music. Only Radiometa works beside it, for live radio. "
+                 "The other addons come back when you sign out.");
     case SourceMode::Addons:
         break;
     }
@@ -82,7 +90,7 @@ void AddonsViewModel::setMelometaOn(bool on)
 
 void AddonsViewModel::setRadiometaOn(bool on)
 {
-    if (!paused()) {
+    if (!radiometaPaused()) {
         m_mode.setRadiometaEnabled(on);
     }
 }

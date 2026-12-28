@@ -2,7 +2,7 @@
 
 #include "core/mode/ModeService.h"
 #include "core/model/DisplayTitle.h"
-#include "core/radiometa/StationList.h"
+#include "core/radiometa/StationOwner.h"
 #include "ui/toasts/ToastQueue.h"
 
 namespace lmp::ui {
@@ -23,7 +23,7 @@ void PlaybackNoticeToasts::show(core::PlayerController::PlaybackNotice notice, c
                                 core::FailureKind reason)
 {
     using Notice = core::PlayerController::PlaybackNotice;
-    if (notice == Notice::NeedsMusicSource && core::radiometa::isRadiometaStation(track)) {
+    if (notice == Notice::NeedsMusicSource && core::radiometa::isForRadiometa(track, m_mode)) {
         m_toasts.show(tr("Switch on Radiometa under Addons to play this station."), true);
         return;
     }

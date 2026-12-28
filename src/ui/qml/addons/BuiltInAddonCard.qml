@@ -15,6 +15,8 @@ Item {
     // What it brings: maps of `icon` and `label`.
     required property var abilities
     required property bool switchedOn
+    // Another source is in use, so the switch does nothing.
+    required property bool paused
     // The card's own colour, which is dark in both themes.
     required property color colour
     required property Component logo
@@ -201,7 +203,7 @@ Item {
 
                 anchors.centerIn: parent
                 checkable: false
-                enabled: !App.addons.paused
+                enabled: !card.paused
                 checked: card.switchedOn
                 onColor: card.ink
                 onKnobColor: card.fill

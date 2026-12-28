@@ -101,10 +101,10 @@ QFuture<RadiometaSource::Stations> RadiometaSource::stations(const QString& name
 
 QFuture<Result<TrackSource>> RadiometaSource::resolve(const Track& station)
 {
-    const std::optional<QString> id = radiometaStationId(station);
+    const std::optional<QString> id = directoryStationId(station);
     if (!id) {
         return QtFuture::makeReadyValueFuture(
-            Result<TrackSource>(Failure::of(FailureKind::NotFound, QStringLiteral("not a station of Radiometa"))));
+            Result<TrackSource>(Failure::of(FailureKind::NotFound, QStringLiteral("not a station of the directory"))));
     }
     net::HttpRequest request;
     request.url = directoryUrl(QStringLiteral("/json/url/") + *id);

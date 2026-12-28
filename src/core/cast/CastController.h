@@ -48,8 +48,8 @@ public:
     struct Dependencies {
         platform::IDnsServiceBrowser& browser;
         PlayerController& player;
-        // Account mode's stream addresses (AccountTrackSourceResolver).
-        TrackSourceResolver& accountResolver;
+        // Who knows a track's web address: the account, or Radiometa.
+        std::function<TrackSourceResolver&(const Track&)> resolverFor;
         // The castToDevices capability.
         std::function<bool()> castAllowed;
         std::function<std::unique_ptr<ICastTransport>()> makeTransport;

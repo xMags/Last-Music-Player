@@ -244,6 +244,14 @@ void TrackActionsTest::radiometaPlaysItsStationsByItself()
     m_modes->modes.setPlaybackAddonReady(true);
     QVERIFY(m_actions->canPlay(remoteSong()));
     QVERIFY(!m_actions->canPlay(station));
+
+    // Also beside an account's server.
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    m_modes->modes.setAccountServerFeatures(QStringList{QStringLiteral("catalog")});
+    QVERIFY(m_modes->modes.setMode(SourceMode::Account));
+    QVERIFY(!m_actions->canPlay(station));
+    m_modes->modes.setRadiometaEnabled(true);
+    QVERIFY(m_actions->canPlay(station));
 }
 
 void TrackActionsTest::melometaOpensOnlyThePagesItNames()

@@ -23,6 +23,8 @@ namespace {
 constexpr qsizetype MaxTextLength = 200;
 constexpr qsizetype MaxTags = 12;
 constexpr qsizetype MaxLanguages = 3;
+// Playback addons put this before the directory's id.
+constexpr QLatin1StringView AddonStationPrefix{"st-"};
 
 [[nodiscard]] QString textOf(const QJsonObject& object, QLatin1StringView key)
 {
@@ -130,16 +132,32 @@ Result<QList<Track>> stationsIn(const QByteArray& answer, qsizetype limit)
     return stations;
 }
 
-std::optional<QString> radiometaStationId(const Track& track)
-{
-    const std::optional<addon::AddonSongIdentity> identity = addon::addonSongIdentity(track);
-    const bool isOurs = identity && identity->addonId == RadiometaId && isStationId(identity->songId);
-    return isOurs ? std::optional(identity->songId) : std::nullopt;
-}
-
 bool isRadiometaStation(const Track& track)
 {
-    return radiometaStationId(track).has_value();
+    const std::optional<addon::AddonSongIdentity> identity = addon::addonSongIdentity(track);
+    return identity && identity->addonId == RadiometaId && directoryStationId(track);
+}
+
+std::optional<QString> directoryStationId(const Track& track)
+{
+    const std::optional<addon::AddonSongIdentity> identity = addon::addonSongIdentity(track);
+    if (!identity || identity->kind != addon::AddonSongKind::Station) {
+        return std::nullopt;
+    }
+    const bool isOurs = identity->addonId == RadiometaId;
+    if (!isOurs && !identity->songId.startsWith(AddonStationPrefix)) {
+        return std::nullopt;
+    }
+    const QString id = isOurs ? identity->songId : identity->songId.sliced(AddonStationPrefix.size());
+    return isStationId(id) ? std::optional(id) : std::nullopt;
+}
+
+Track asAccountStation(Track station)
+{
+    if (const std::optional<QString> id = directoryStationId(station)) {
+        station.remoteId = RadiometaId + QLatin1Char('-') + *id;
+    }
+    return station;
 }
 
 } // namespace lmp::core::radiometa

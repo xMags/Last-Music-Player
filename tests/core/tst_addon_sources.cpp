@@ -153,9 +153,7 @@ void AddonSourcesTest::init()
     m_results.clear();
     const auto india = [] { return QStringLiteral("in"); };
     m_broadcasts = std::make_unique<AddonBroadcasts>(AddonBroadcasts::Dependencies{.addons = m_addons->addons,
-                                                                                   .client = m_addons->addonClient,
-                                                                                   .builtIn = {},
-                                                                                   .builtInOn = [] { return false; }});
+                                                                                   .client = m_addons->addonClient});
     m_search = std::make_unique<AddonSearch>(
         AddonSearch::Dependencies{.addons = m_addons->addons,
                                   .client = m_addons->addonClient,

@@ -5611,6 +5611,10 @@
         <translation>आपका अकाउंट म्यूज़िक खोजता और चलाता है। साइन आउट करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
     </message>
     <message>
+        <source>Your account finds and plays the music. Only Radiometa works beside it, for live radio. The other addons come back when you sign out.</source>
+        <translation>आपका अकाउंट म्यूज़िक खोजता और चलाता है। उसके साथ सिर्फ़ Radiometa काम करता है, लाइव रेडियो के लिए। साइन आउट करने पर बाकी ऐड-ऑन वापस आ जाते हैं।</translation>
+    </message>
+    <message>
         <source>The addon could not be removed. Try again.</source>
         <translation>ऐड-ऑन नहीं हटाया जा सका। फिर से कोशिश करें।</translation>
     </message>

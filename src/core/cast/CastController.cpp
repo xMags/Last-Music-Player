@@ -9,14 +9,22 @@
 
 namespace lmp::core::cast {
 
-// The account resolver, with only web addresses let through. The format is
+// The resolvers for casting, with only web addresses let through. The format is
 // left out: what the Cast device plays it as is not known.
 class CastController::Resolver final : public TrackSourceResolver {
 public:
-    explicit Resolver(TrackSourceResolver& account) : m_account(account) {}
+    using ResolverFor = std::function<TrackSourceResolver&(const Track&)>;
 
-    [[nodiscard]] QFuture<Result<TrackSource>> resolve(const Track& track) override { return checked(m_account.resolve(track)); }
-    [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override { return checked(m_account.refresh(track)); }
+    explicit Resolver(ResolverFor resolverFor) : m_resolverFor(std::move(resolverFor)) {}
+
+    [[nodiscard]] QFuture<Result<TrackSource>> resolve(const Track& track) override
+    {
+        return checked(m_resolverFor(track).resolve(track));
+    }
+    [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override
+    {
+        return checked(m_resolverFor(track).refresh(track));
+    }
 
 private:
     [[nodiscard]] static QFuture<Result<TrackSource>> checked(QFuture<Result<TrackSource>> future)
@@ -33,7 +41,7 @@ private:
         });
     }
 
-    TrackSourceResolver& m_account;
+    ResolverFor m_resolverFor;
 };
 
 class CastController::Sink final : public IPlaybackSink {
@@ -51,7 +59,7 @@ private:
 CastController::CastController(Dependencies dependencies, QObject* parent)
     : QObject(parent)
     , m_deps(std::move(dependencies))
-    , m_resolver(std::make_unique<Resolver>(m_deps.accountResolver))
+    , m_resolver(std::make_unique<Resolver>(m_deps.resolverFor))
     , m_sink(std::make_unique<Sink>(*this))
 {
     connect(&m_deps.player, &PlayerController::sinkRefused, this, &CastController::onSinkRefused);

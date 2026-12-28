@@ -291,16 +291,16 @@ CompositionRoot::CompositionRoot()
                   .homeCountry = [this]() { return m_homeCountry.wanted(); },
                   .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/melometa"),
                   .languages = core::melometa::wikipediaLanguages(QLocale::system().name())})
-    , m_addonBroadcasts({.addons = m_addonList,
-                         .client = m_addonClient,
-                         .builtIn = [this](const QString& name,
-                                           const QString& country) { return m_radiometa.stations(name, country); },
-                         .builtInOn = [this]() { return m_mode.radiometaInUse(); }})
+    , m_addonBroadcasts({.addons = m_addonList, .client = m_addonClient})
+    , m_broadcasts({.sourceInUse = [this]() -> core::catalog::BroadcastSource& { return broadcastSource(); },
+                    .radiometa = [this](const QString& name,
+                                        const QString& country) { return m_radiometa.stations(name, country); },
+                    .mode = m_mode})
     , m_addonSearch({.addons = m_addonList,
                      .client = m_addonClient,
                      .fallback = m_melometa.search(),
                      .fallbackOn = [this]() { return m_mode.melometaInUse(); },
-                     .broadcasts = m_addonBroadcasts,
+                     .broadcasts = m_broadcasts,
                      .country = [this]() { return m_homeCountry.wanted(); }})
     , m_addonPages({.addons = m_addonList,
                     .client = m_addonClient,
@@ -752,7 +752,7 @@ CompositionRoot::CompositionRoot()
                   .trackMenu = m_trackMenu,
                   .navigator = m_navigator,
                   .country = [this]() { return m_homeCountry.wanted(); }})
-    , m_stations({.broadcasts = [this]() -> core::catalog::BroadcastSource& { return broadcastSource(); },
+    , m_stations({.broadcasts = m_broadcasts,
                   .reader = m_reader,
                   .actions = m_trackActions,
                   .player = m_player,
@@ -783,7 +783,13 @@ CompositionRoot::CompositionRoot()
                         return m_remote.search(query).then(&core::catalog::parseProviderTrackListResult);
                     },
                 .addonSearch = &m_addonSearch,
-                .addonsInUse = [this]() { return usesAddons(); }})
+                .addonsInUse = [this]() { return usesAddons(); },
+                .broadcasts = &m_broadcasts,
+                .stationsApart =
+                    [this]() {
+                        // The addons' search asks for them itself.
+                        return !usesAddons() && m_mode.radiometaInUse() && !m_mode.otherStationsOffered();
+                    }})
     , m_cleanup({.gate = m_userDataGate,
                  .scanner = m_scanner,
                  .player = m_player,
@@ -818,7 +824,12 @@ CompositionRoot::CompositionRoot()
     , m_presence(m_privateConfig.discordClientId)
     , m_cast({.browser = m_dnsBrowser,
               .player = m_player,
-              .accountResolver = m_accountResolver,
+              .resolverFor = [this](const core::Track& track) -> core::TrackSourceResolver& {
+                  if (core::radiometa::isForRadiometa(track, m_mode)) {
+                      return m_radiometa;
+                  }
+                  return m_accountResolver;
+              },
               .castAllowed = [this]() { return m_mode.capabilities().castToDevices; },
               .makeTransport = []() -> std::unique_ptr<core::cast::ICastTransport> {
                   return std::make_unique<core::cast::SslCastTransport>();
@@ -1338,7 +1349,11 @@ void CompositionRoot::followShownViews()
 
 QStringList CompositionRoot::stationSources() const
 {
-    QStringList ids;
+    QStringList ids{QString(core::mode::sourceModeName(m_mode.mode()))};
+    // A server's stations may come and go with what is linked to it.
+    if (m_mode.accountSelected() && m_mode.otherStationsOffered()) {
+        ids.append(QStringLiteral("server"));
+    }
     for (const core::addon::AddonConnection& addon : m_addonList.connections(core::addon::AddonAbility::Stations)) {
         ids.append(addon.addonId);
     }
@@ -1357,8 +1372,8 @@ void CompositionRoot::followStationSources()
     m_stations.followSource();
 
     // Another music source takes away more than the stations (leaveOldSource).
-    if (lostRadiometa && usesAddons()
-        && m_player.removeTracks(&core::radiometa::isRadiometaStation).stoppedCurrent) {
+    const auto isLost = [this](const core::Track& track) { return core::radiometa::isForRadiometa(track, m_mode); };
+    if (lostRadiometa && m_mode.radiometaOffered() && m_player.removeTracks(isLost).stoppedCurrent) {
         m_toasts.show(QCoreApplication::translate("SourceSwitch", "The radio stopped because Radiometa is off."));
     }
 }

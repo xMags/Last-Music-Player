@@ -6,7 +6,6 @@
 #include <QObject>
 #include <QString>
 
-#include <functional>
 
 namespace lmp::core::addon {
 
@@ -14,7 +13,7 @@ class AddonClient;
 class AddonList;
 
 // Podcasts and live radio stations, from the addons in the user's order; the
-// next one is asked when one has none. For stations, Radiometa is the last.
+// next one is asked when one has none.
 //
 // GUI thread only, where futures finish.
 class AddonBroadcasts final : public QObject, public catalog::BroadcastSource {
@@ -24,9 +23,6 @@ public:
     struct Dependencies {
         const AddonList& addons;
         AddonClient& client;
-        // Radiometa, asked for a name or for a country while `builtInOn`.
-        std::function<QFuture<Stations>(const QString& name, const QString& country)> builtIn;
-        std::function<bool()> builtInOn;
     };
 
     // Everything in `dependencies` outlives this object.

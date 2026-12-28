@@ -481,6 +481,10 @@ lmp_add_test(tst_radiometa
     SOURCES core/tst_radiometa.cpp core/FakeHttpTransport.h
     LIBS lmp_core)
 
+lmp_add_test(tst_radiometa_beside_sources
+    SOURCES core/tst_radiometa_beside_sources.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_sound_frame_splitter
     SOURCES core/tst_sound_frame_splitter.cpp
     LIBS lmp_core)

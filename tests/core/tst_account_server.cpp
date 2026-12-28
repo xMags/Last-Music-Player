@@ -276,8 +276,9 @@ void AccountServerTest::featuresGateTheAccountRows()
         QStringLiteral("podcasts"), QStringLiteral("stations"), QStringLiteral("skips"), QStringLiteral("countries")});
     QVERIFY(linked.playPodcasts && linked.playStations && linked.skipTalking && linked.serverTakesCountry);
     for (const Capabilities& without : {builtIn, core, withCatalog}) {
-        QVERIFY(!without.playPodcasts && !without.playStations && !without.skipTalking && !without.serverTakesCountry);
+        QVERIFY(!without.playPodcasts && !without.skipTalking && !without.serverTakesCountry);
     }
+    QVERIFY(!builtIn.playStations && !builtIn.playRadiometa);
 }
 
 void AccountServerTest::clientFollowsTheChosenServer()

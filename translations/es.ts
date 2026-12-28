@@ -5611,6 +5611,10 @@
         <translation>Tu cuenta busca y reproduce la música. Los complementos vuelven cuando cierres sesión.</translation>
     </message>
     <message>
+        <source>Your account finds and plays the music. Only Radiometa works beside it, for live radio. The other addons come back when you sign out.</source>
+        <translation>Tu cuenta busca y reproduce la música. Solo Radiometa funciona junto a ella, para la radio en directo. Los demás complementos vuelven cuando cierres sesión.</translation>
+    </message>
+    <message>
         <source>The addon could not be removed. Try again.</source>
         <translation>No se pudo quitar el complemento. Inténtalo de nuevo.</translation>
     </message>

@@ -24,6 +24,11 @@ struct ModeConditions {
 // validated or offline.
 [[nodiscard]] bool isSourceModeAvailable(SourceMode mode, const ModeConditions& conditions);
 
+// Whether Radiometa has a place beside a source: beside the addons, and beside
+// an account server the user chose (`accountServerFeatures` as in
+// CapabilityInputs). The built-in service goes without it.
+[[nodiscard]] bool isRadiometaOffered(SourceMode mode, const std::optional<QStringList>& accountServerFeatures);
+
 // The state of this machine's network.
 struct Connectivity {
     bool online = true;

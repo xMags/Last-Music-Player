@@ -87,10 +87,14 @@ public:
     void setMelometaEnabled(bool enabled);
     // Melometa is on, and the addons are the source in use.
     [[nodiscard]] bool melometaInUse() const { return m_mode == SourceMode::Addons && melometaEnabled(); }
-    // The same for Radiometa, the built-in addon for live radio.
+    // The same for Radiometa, the built-in addon for live radio, which also
+    // works beside some account servers (isRadiometaOffered()).
     [[nodiscard]] bool radiometaEnabled() const;
     void setRadiometaEnabled(bool enabled);
-    [[nodiscard]] bool radiometaInUse() const { return m_mode == SourceMode::Addons && radiometaEnabled(); }
+    [[nodiscard]] bool radiometaOffered() const { return isRadiometaOffered(m_mode, m_accountServerFeatures); }
+    [[nodiscard]] bool radiometaInUse() const { return radiometaOffered() && radiometaEnabled(); }
+    // The source in use has stations of its own, which come before Radiometa's.
+    [[nodiscard]] bool otherStationsOffered() const;
 
     // Whether the user has a playback addon switched on.
     [[nodiscard]] bool playbackAddonReady() const { return m_playbackAddonReady; }

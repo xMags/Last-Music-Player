@@ -101,8 +101,10 @@
 #include "core/melometa/ListsAddress.h"
 #include "core/melometa/ListsDownload.h"
 #include "core/melometa/MelometaSource.h"
+#include "core/radiometa/BroadcastsWithRadiometa.h"
 #include "core/radiometa/RadiometaSource.h"
 #include "core/radiometa/StationList.h"
+#include "core/radiometa/StationOwner.h"
 #include "core/remote/ArtworkDiskCache.h"
 #include "core/remote/ArtworkService.h"
 #include "core/catalog/CatalogDetailParser.h"
@@ -244,13 +246,13 @@ private:
     // Keeps Melometa's lists up to date, and has the views show new ones.
     // Whether songs, pages and Home come from the user's addons.
     [[nodiscard]] bool usesAddons() const;
-    // Who has podcasts and live radio: the addons or the account's server.
+    // Who has podcasts, and stations of its own: the addons or the account's server.
     [[nodiscard]] core::catalog::BroadcastSource& broadcastSource();
     // Library lists the downloads while it is kept on this PC. Offline stays
     // then only where songs can still be downloaded.
     // Which main views the music source offers.
     void followShownViews();
-    // Who gives the live radio stations now: the addons' ids, Radiometa's last.
+    // Who gives the live radio stations now, the last one asked last.
     [[nodiscard]] QStringList stationSources() const;
     // The page asks the new ones, and a station nobody plays any more stops.
     void followStationSources();
@@ -371,6 +373,8 @@ private:
     core::melometa::MelometaSource m_melometa;
     // What the user's addons find comes before Melometa's and Radiometa's.
     core::addon::AddonBroadcasts m_addonBroadcasts;
+    // For the Live radio page, and for the stations in a search.
+    core::radiometa::BroadcastsWithRadiometa m_broadcasts;
     // As followStationSources() last saw them.
     QStringList m_stationSources;
     core::addon::AddonSearch m_addonSearch;

@@ -169,6 +169,18 @@ void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
     QVERIFY(!addons.melometaOn());
     QVERIFY(!addons.radiometaOn());
     QCOMPARE(addons.pausedTitle(), QStringLiteral("Paused while you're signed in"));
+    QVERIFY(addons.radiometaPaused());
+    QVERIFY(!addons.pausedText().contains(QStringLiteral("Radiometa")));
+
+    // Beside a server the user chose, Radiometa goes on.
+    m_fixture->modes.setAccountServerFeatures(QStringList{QStringLiteral("catalog")});
+    QVERIFY(addons.paused());
+    QVERIFY(!addons.radiometaPaused());
+    QVERIFY(addons.radiometaOn());
+    QVERIFY(addons.pausedText().contains(QStringLiteral("Radiometa")));
+    addons.setRadiometaOn(false);
+    QVERIFY(!addons.radiometaOn());
+    addons.setRadiometaOn(true);
     m_model->signOut();
     QTRY_VERIFY(addons.melometaOn());
     QCOMPARE(addons.pausedTitle(), QString());

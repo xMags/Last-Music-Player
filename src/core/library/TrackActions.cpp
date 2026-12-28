@@ -23,7 +23,7 @@
 #include "core/model/CatalogSourceKey.h"
 #include "core/net/RemoteUrlPolicy.h"
 #include "core/playback/PlayerController.h"
-#include "core/radiometa/StationList.h"
+#include "core/radiometa/StationOwner.h"
 
 namespace lmp::core {
 
@@ -64,14 +64,13 @@ bool TrackActions::canPlay(const Track& track) const
         return true;
     }
     const mode::Capabilities can = m_mode.capabilities();
-    const bool needsRadiometa = radiometa::isRadiometaStation(track) && !m_mode.accountSelected();
-    return needsRadiometa ? can.playRadiometa : can.streamRemoteSongs;
+    return radiometa::isForRadiometa(track, m_mode) ? can.playRadiometa : can.streamRemoteSongs;
 }
 
 bool TrackActions::needsPlaybackSource(const Track& track) const
 {
-    // No playback source of the user's would play a station of Radiometa.
-    const bool couldPlay = track.isRemote() && !track.unavailable && !radiometa::isRadiometaStation(track);
+    // No playback source of the user's would play a station that waits for Radiometa.
+    const bool couldPlay = track.isRemote() && !track.unavailable && !radiometa::isForRadiometa(track, m_mode);
     return couldPlay && !canPlay(track) && asksForPlaybackSource();
 }
 

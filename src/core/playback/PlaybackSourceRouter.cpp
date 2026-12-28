@@ -2,7 +2,7 @@
 
 #include "core/mode/ModeService.h"
 #include "core/net/RemoteUrlPolicy.h"
-#include "core/radiometa/StationList.h"
+#include "core/radiometa/StationOwner.h"
 
 #include <QFileInfo>
 #include <QFuture>
@@ -66,11 +66,11 @@ QString PlaybackSourceRouter::localFile(const Track& track) const
 
 TrackSourceResolver* PlaybackSourceRouter::remoteResolver(const Track& track) const
 {
+    if (radiometa::isForRadiometa(track, m_mode)) {
+        return m_mode.radiometaInUse() ? &m_radiometa : nullptr;
+    }
     if (m_mode.accountSelected()) {
         return &m_account;
-    }
-    if (radiometa::isRadiometaStation(track)) {
-        return m_mode.radiometaInUse() ? &m_radiometa : nullptr;
     }
     return addonPlays() ? &m_addons : nullptr;
 }

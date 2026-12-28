@@ -16,6 +16,7 @@ BuiltInAddonCard {
         { icon: "picture", label: qsTr("Covers") }
     ]
     switchedOn: App.addons.melometaOn
+    paused: App.addons.paused
     colour: AddonsStyle.melometa
     logo: MelometaLogo {
         quiet: card.quiet

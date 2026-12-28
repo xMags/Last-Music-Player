@@ -5687,6 +5687,10 @@
         <translation>يعثر حسابك على الموسيقى ويشغّلها. تعود الملحقات عند تسجيل الخروج.</translation>
     </message>
     <message>
+        <source>Your account finds and plays the music. Only Radiometa works beside it, for live radio. The other addons come back when you sign out.</source>
+        <translation>يعثر حسابك على الموسيقى ويشغّلها. لا يعمل بجانبه إلا Radiometa للراديو المباشر. تعود الملحقات الأخرى عند تسجيل الخروج.</translation>
+    </message>
+    <message>
         <source>The addon could not be removed. Try again.</source>
         <translation>تعذّرت إزالة الملحق. حاول مرة أخرى.</translation>
     </message>
