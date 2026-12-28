@@ -14,6 +14,14 @@ bool WindowPlacement::usableSize(const QSize& size)
     return size.width() >= MinimumWidth && size.height() >= MinimumHeight;
 }
 
+bool WindowPlacement::reachable(const QRect& frame, const QRect& workArea)
+{
+    const QRect topEdge(frame.topLeft(), QSize(frame.width(), GrabHeight));
+    const QRect shown = topEdge.intersected(workArea);
+    // A window pushed a little over the top of the screen still counts.
+    return shown.width() >= GrabWidth && shown.height() >= GrabHeight / 2;
+}
+
 WindowPlacement::Saved WindowPlacement::load(const SettingsStore& settings)
 {
     Saved saved;

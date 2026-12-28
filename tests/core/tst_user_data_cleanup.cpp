@@ -38,6 +38,7 @@ private slots:
     void busyOperationsStopIt();
     void waitsForARunningOperation();
     void windowFrameRules();
+    void windowPlaceMustBeReachable();
     void developerRunsUseTheirOwnCredentials();
 
 private:
@@ -207,6 +208,22 @@ void UserDataCleanupTest::windowFrameRules()
     QVERIFY(!lmp::core::WindowPlacement::load(settings).maximized);
     settings.setInteger(lmp::core::settings::keys::WindowHeight, 500);
     QVERIFY(!lmp::core::WindowPlacement::load(settings).size);
+}
+
+void UserDataCleanupTest::windowPlaceMustBeReachable()
+{
+    using lmp::core::WindowPlacement;
+    const QRect workArea(0, 0, 2560, 1380);
+    const QSize size(1919, 1237);
+    QVERIFY(WindowPlacement::reachable(QRect(QPoint(320, 72), size), workArea));
+    // Mostly over an edge, with enough of its top left to drag it back.
+    QVERIFY(WindowPlacement::reachable(QRect(QPoint(2400, 1300), size), workArea));
+    QVERIFY(WindowPlacement::reachable(QRect(QPoint(-1700, -8), size), workArea));
+    // A sliver in the corner, and a top edge above the screen or behind the taskbar.
+    QVERIFY(!WindowPlacement::reachable(QRect(QPoint(2551, 1439), size), workArea));
+    QVERIFY(!WindowPlacement::reachable(QRect(QPoint(2551, 100), size), workArea));
+    QVERIFY(!WindowPlacement::reachable(QRect(QPoint(320, -200), size), workArea));
+    QVERIFY(!WindowPlacement::reachable(QRect(QPoint(320, 1385), size), workArea));
 }
 
 void UserDataCleanupTest::developerRunsUseTheirOwnCredentials()
