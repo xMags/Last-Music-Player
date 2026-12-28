@@ -5,7 +5,7 @@
 
   <p>
     <strong>A fast, good-looking music player for Windows.</strong><br>
-    Play the music on your PC, or stream your own collection from a server you run.
+    Find music from around the world, listen to live radio, and play the songs on your PC.
   </p>
 
   <p>
@@ -14,7 +14,7 @@
 
   <p>
     <a href="#features">Features</a> ·
-    <a href="#three-ways-to-listen">Ways to listen</a> ·
+    <a href="#where-your-music-comes-from">Where your music comes from</a> ·
     <a href="#keyboard-shortcuts">Shortcuts</a> ·
     <a href="#build-it-yourself">Build it yourself</a> ·
     <a href="#documentation">Documentation</a>
@@ -61,7 +61,7 @@
 - Lyrics that follow the song, read from your files or looked up online
 - Even volume, so you don't reach for the slider between loud and quiet songs
 - Picks up where you stopped, even after a restart
-- Downloads, casting and control of your other devices, depending on [how you listen](#two-ways-to-listen)
+- Downloads, casting and control of your other devices, depending on [where your music comes from](#where-your-music-comes-from)
 
 **At home on Windows**
 
@@ -71,14 +71,20 @@
 - English, Spanish, Hindi, Brazilian Portuguese and Arabic, with a right-to-left layout
 - Discord presence, if you want it
 
-## Two ways to listen
+## Where your music comes from
 
-You choose one in **Settings**, and can switch at any time.
+There is nothing to choose first. Search, browse and live radio work as soon as the app is installed, and you can add more at any time.
 
-| | What plays | What you need |
+| | What you get | What you need |
 | --- | --- | --- |
-| **Offline** | The music in your folder on this PC | Nothing else |
-| **Account** | Your own files, plus a library, playlists and likes that stay in sync, streaming, downloads, casting, and control of your other devices | An account, and a build [set up for its service](docs/BUILDING.md#private-configuration) |
+| **Built in** | Search and browse music from around the world, and live radio from more than 200 countries | Nothing else |
+| **Addons** | What each addon brings, such as playing the songs you find, podcasts or more lyrics | The link of an addon, or [one you write](https://github.com/xMags/Last-Music-Addons) |
+| **Account** | A library, playlists and likes that stay in sync, streaming, downloads, casting, and control of your other devices. It takes over from the addons while you're signed in | An account, and a build [set up for its service](docs/BUILDING.md#private-configuration) |
+| **Your files** | The songs in your music folder, which always play | A folder with music |
+
+The built-in search finds songs but doesn't play them. For that you need an addon or an account.
+
+To keep to your own files, turn on **Only play music on this PC** in Settings.
 
 This repository holds the Windows app only. It doesn't include a server, music or an account.
 
