@@ -120,13 +120,23 @@ public:
     [[nodiscard]] QFuture<Result<QByteArray>> stations(const QString& bearer, const QString& country);
     // GET /v1/music/stations?q=: stations of any country.
     [[nodiscard]] QFuture<Result<QByteArray>> stationsNamed(const QString& bearer, const QString& name);
-    // GET /v1/music/catalog/moods/<id>: the playlists behind a tile that
-    // leads to playlists.
-    [[nodiscard]] QFuture<Result<QByteArray>> mood(const QString& bearer, const QString& id);
+    // GET /v1/music/catalog/moods/<id>?storefront=: the playlists behind a
+    // mood's or genre's tile that leads to playlists.
+    [[nodiscard]] QFuture<Result<QByteArray>> mood(const QString& bearer, const QString& region, const QString& id);
+    // GET /v1/music/catalog/decades/<first year>?storefront=
+    [[nodiscard]] QFuture<Result<QByteArray>> decade(const QString& bearer, const QString& region,
+                                                     const QString& firstYear);
+    // GET /v1/music/catalog/world: every country with a page of its own.
+    [[nodiscard]] QFuture<Result<QByteArray>> countries(const QString& bearer);
+    // GET /v1/music/catalog/world/<country>
+    [[nodiscard]] QFuture<Result<QByteArray>> countryMusic(const QString& bearer, const QString& country);
     // GET /v1/music/skips?sourceUrl=
     [[nodiscard]] QFuture<Result<QByteArray>> skips(const QString& bearer, const QString& sourceUrl);
 
 private:
+    // What a tile of `kind` ("moods", "decades") leads to.
+    [[nodiscard]] QFuture<Result<QByteArray>> tilePlaylists(const QString& bearer, const QString& region,
+                                                            QLatin1StringView kind, const QString& id);
     // For the country picked in this app, where the server takes one.
     [[nodiscard]] QFuture<Result<QByteArray>> get(const QString& bearer, const QString& pathAndQuery);
     [[nodiscard]] QFuture<Result<QByteArray>> send(const QString& bearer, const QString& pathAndQuery);

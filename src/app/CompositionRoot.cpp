@@ -372,6 +372,7 @@ CompositionRoot::CompositionRoot()
                  .settings = m_settings,
                  .clock = m_clock,
                  .tags = core::catalog::SourceTags::fromConfig(m_privateConfig)})
+    , m_servedWorld(m_catalog)
     , m_trackActions({.player = m_player,
                       .tracks = m_tracks,
                       .collections = m_collections,
@@ -688,6 +689,7 @@ CompositionRoot::CompositionRoot()
                      .dailyLists = &m_homeLists,
                      .similarSongs = &m_melometa.similarSongs(),
                      .addonsInUse = [this]() { return usesAddons(); },
+                     .servedWorld = &m_servedWorld,
                      .addonRows = &m_addonHomeRows,
                      .personalRows = &m_personalRows,
                      .addonPages = &m_addonPages})
@@ -738,7 +740,8 @@ CompositionRoot::CompositionRoot()
                     .trackMenu = m_trackMenu,
                     .navigator = m_navigator,
                     .fetchCountry = [this](const QString& code) { return m_listsDownload.fetchCountry(code); },
-                    .servedLists = [this]() { return m_home.servedLists(); }})
+                    .servedLists = [this]() { return m_home.servedLists(); },
+                    .servedWorld = &m_servedWorld})
     , m_podcasts({.broadcasts = [this]() -> core::catalog::BroadcastSource& { return broadcastSource(); },
                   .reader = m_reader,
                   .actions = m_trackActions,

@@ -126,6 +126,14 @@ struct ArtistPageTarget {
     friend bool operator==(const ArtistPageTarget&, const ArtistPageTarget&) = default;
 };
 
+// What a playlist card leads to instead of songs: a mood's or genre's
+// playlists, or a decade's.
+enum class PlaylistGroup {
+    None,
+    Mood,
+    Decade,
+};
+
 struct CatalogItem {
     QString catalogId;
     ResourceType type = ResourceType::Unknown;
@@ -149,8 +157,7 @@ struct CatalogItem {
     QString externalPlaylistId;
     // Set on playlist cards that hold a country's music: two lower-case letters.
     QString countryCode;
-    // Set on playlist cards that lead to playlists instead of songs: a mood.
-    bool opensPlaylists = false;
+    PlaylistGroup leadsTo = PlaylistGroup::None;
     // Songs on an album, when the catalogue says; 0 otherwise.
     int trackCount = 0;
     ReleaseKind releaseKind = ReleaseKind::None;
@@ -183,6 +190,18 @@ struct Chart {
     bool stale = false;
 };
 
+// A country and the artists people there listen to most.
+struct CountryArtists {
+    // Two lower-case letters.
+    QString code;
+    QList<CatalogItem> artists;
+};
+
+struct CountryMusic {
+    CountryArtists popular;
+    QList<CatalogItem> topSongs;
+};
+
 struct Discovery {
     QString region;
     QString regionName;
@@ -194,6 +213,8 @@ struct Discovery {
     std::optional<Shelf> newReleaseSongsShelf;
     std::optional<Shelf> hitsShelf;
     std::optional<Shelf> popularArtistsShelf;
+    // A few other countries, from a service that has a page of each.
+    QList<CountryArtists> countries;
     bool stale = false;
 };
 

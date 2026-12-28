@@ -94,7 +94,8 @@ struct ChartRefOptions {
 
 // The discovery answer for `region`. Fails when it is not JSON or names
 // another region. The region's name comes from `regions`, else the upper-case
-// code.
+// code. The tiles of moods, genres and decades become shelves of those
+// categories (home::categories).
 [[nodiscard]] Result<Discovery> parseDiscovery(const QByteArray& payload, const QString& region,
                                                const QList<Region>& regions, const SourceTags& tags);
 
@@ -133,10 +134,18 @@ struct SearchAll {
 // "Artist"; a single or EP says so.
 [[nodiscard]] SearchAll parseSearchAll(const QByteArray& payload, const SourceTags& tags);
 
-// {"podcasts": [...]}, {"stations": [...]} and {"title", "playlists": [...]},
-// from a chosen account server. Each fails without its list.
+// {"podcasts": [...]}, {"stations": [...]}, {"title", "playlists": [...]} for a
+// mood or genre and {"title", "items": [...]} for a decade, from an account
+// server. Each fails without its list.
 [[nodiscard]] Result<QList<CatalogItem>> parsePodcasts(const QByteArray& payload, const SourceTags& tags);
 [[nodiscard]] Result<QList<Track>> parseStations(const QByteArray& payload);
 [[nodiscard]] Result<Shelf> parseMoodPlaylists(const QByteArray& payload, const SourceTags& tags);
+[[nodiscard]] Result<Shelf> parseDecadePlaylists(const QByteArray& payload, const SourceTags& tags);
+
+// {"items": [{"country", "artists": [...]}]}: every country that has artists.
+[[nodiscard]] Result<QList<CountryArtists>> parseCountries(const QByteArray& payload);
+// {"popularArtistsShelf", "topSongsShelf"} of `country`; fails without both.
+[[nodiscard]] Result<CountryMusic> parseCountryMusic(const QByteArray& payload, const QString& country,
+                                                     const SourceTags& tags);
 
 } // namespace lmp::core::catalog

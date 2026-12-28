@@ -383,13 +383,41 @@ QFuture<Result<QByteArray>> CatalogClient::stationsNamed(const QString& bearer, 
     return send(bearer, QStringLiteral("/v1/music/stations?q=") + encoded(trimmed));
 }
 
-QFuture<Result<QByteArray>> CatalogClient::mood(const QString& bearer, const QString& id)
+QFuture<Result<QByteArray>> CatalogClient::mood(const QString& bearer, const QString& region, const QString& id)
 {
+    return tilePlaylists(bearer, region, QLatin1StringView("moods"), id);
+}
+
+QFuture<Result<QByteArray>> CatalogClient::decade(const QString& bearer, const QString& region,
+                                                  const QString& firstYear)
+{
+    return tilePlaylists(bearer, region, QLatin1StringView("decades"), firstYear);
+}
+
+QFuture<Result<QByteArray>> CatalogClient::tilePlaylists(const QString& bearer, const QString& region,
+                                                         QLatin1StringView kind, const QString& id)
+{
+    const std::optional<QString> code = normalizeRegionCode(region);
     const QString trimmed = id.trimmed();
-    if (trimmed.isEmpty()) {
+    if (!code || trimmed.isEmpty()) {
         return refused(QStringLiteral("Invalid list."));
     }
-    return get(bearer, QStringLiteral("/v1/music/catalog/moods/") + encoded(trimmed));
+    return get(bearer, QStringLiteral("/v1/music/catalog/") + kind + QLatin1Char('/') + encoded(trimmed)
+                           + QStringLiteral("?storefront=") + *code);
+}
+
+QFuture<Result<QByteArray>> CatalogClient::countries(const QString& bearer)
+{
+    return get(bearer, QStringLiteral("/v1/music/catalog/world"));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::countryMusic(const QString& bearer, const QString& country)
+{
+    const std::optional<QString> code = normalizeRegionCode(country);
+    if (!code) {
+        return refused(QStringLiteral("Invalid country."));
+    }
+    return get(bearer, QStringLiteral("/v1/music/catalog/world/") + *code);
 }
 
 QFuture<Result<QByteArray>> CatalogClient::skips(const QString& bearer, const QString& sourceUrl)

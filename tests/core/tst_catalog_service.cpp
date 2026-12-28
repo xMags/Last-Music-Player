@@ -111,6 +111,7 @@ private slots:
     void aRegionChangeClearsTheCache();
     void aServerAnswersForThePickedCountry();
     void aServerHasPodcastsStationsAndMoods();
+    void decadesAndCountriesHavePages();
     void discoveryIsKeptForTheNextLaunch();
     void aGlobalChartUsesTheDescriptorDiscoveryHolds();
     void anArtistMissIsRememberedForFiveMinutes();
@@ -353,11 +354,36 @@ void CatalogServiceTest::aServerHasPodcastsStationsAndMoods()
     const auto mood = fixture.outcome(fixture.service.moodPlaylists(QStringLiteral("calm")));
     QCOMPARE(mood->value().title, QStringLiteral("Calm"));
     QCOMPARE(mood->value().items.at(0).title, QStringLiteral("Slow evening"));
+    QVERIFY(fixture.lastQuery(QStringLiteral("/v1/music/catalog/moods/calm"))
+                .startsWith(QStringLiteral("storefront=")));
 
     // Something else than such a list is a failure, not an empty page.
     fixture.transport().script(kStationsPath, FakeHttpTransport::ok("{}"));
     QCOMPARE(fixture.outcome(fixture.service.popularStations(QStringLiteral("de")))->failure().kind,
              FailureKind::InvalidResponse);
+}
+
+void CatalogServiceTest::decadesAndCountriesHavePages()
+{
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+
+    const QString decadePath = QStringLiteral("/v1/music/catalog/decades/1980");
+    fixture.transport().script(decadePath, FakeHttpTransport::ok(json(
+        "{'title':'1980s','items':[{'resourceType':'playlist','catalogId':'list-1','title':'Synth years'}]}")));
+    const auto decade = fixture.outcome(fixture.service.decadePlaylists(QStringLiteral("1980")));
+    QCOMPARE(decade->value().title, QStringLiteral("1980s"));
+    QCOMPARE(decade->value().items.at(0).title, QStringLiteral("Synth years"));
+    QVERIFY(fixture.lastQuery(decadePath).startsWith(QStringLiteral("storefront=")));
+
+    fixture.transport().script(QStringLiteral("/v1/music/catalog/world"), FakeHttpTransport::ok(json(
+        "{'items':[{'country':'br','artists':[{'provider':'tag-b','catalogId':'a','name':'Some Singer'}]}]}")));
+    QCOMPARE(fixture.outcome(fixture.service.countries())->value().at(0).code, QStringLiteral("br"));
+
+    fixture.transport().script(QStringLiteral("/v1/music/catalog/world/br"), FakeHttpTransport::ok(json(
+        "{'popularArtistsShelf':{'items':[{'provider':'tag-b','catalogId':'a','name':'Some Singer'}]}}")));
+    QCOMPARE(fixture.outcome(fixture.service.countryMusic(QStringLiteral("br")))->value().popular.artists.size(), 1);
+    QVERIFY(!fixture.outcome(fixture.service.countryMusic(QStringLiteral("nowhere")))->isOk());
 }
 
 void CatalogServiceTest::discoveryIsKeptForTheNextLaunch()

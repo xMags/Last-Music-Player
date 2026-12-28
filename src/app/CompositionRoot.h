@@ -20,6 +20,7 @@
 #include "core/app/AppPaths.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/home/HomeModel.h"
+#include "core/home/ServedWorld.h"
 #include "core/catalog/CatalogService.h"
 #include "core/config/PrivateConfig.h"
 #include "core/db/AccountOutboxRepository.h"
@@ -375,6 +376,7 @@ private:
     core::MissingDetailsFinder m_missingDetails;
     // The account service's catalogue: the cache over its calls.
     core::catalog::CatalogService m_catalog;
+    core::home::ServedWorld m_servedWorld;
     platform::windows::WindowsFolderPicker m_folderPicker;
     // What a song's menu and buttons do.
     core::TrackActions m_trackActions;

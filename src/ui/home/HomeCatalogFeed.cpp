@@ -130,6 +130,7 @@ void HomeCatalogFeed::apply(catalog::Discovery discovery, bool cached)
     core::PerfScope perf("home feed applied");
     m_cached = cached;
     m_titles.clear();
+    m_served = core::home::sortServedShelves(discovery.shelves, discovery.countries);
     const auto set = [this](const QString& key, const std::optional<catalog::Shelf>& shelf, const QString& fallback,
                             int limit) {
         QList<catalog::CatalogItem> items = shelf ? shelf->items : QList<catalog::CatalogItem>();
@@ -143,7 +144,9 @@ void HomeCatalogFeed::apply(catalog::Discovery discovery, bool cached)
     set(QStringLiteral("newAlbums"), discovery.newReleasesShelf, tr("New Albums"), 0);
     set(QStringLiteral("biggestHits"), discovery.hitsShelf, tr("Biggest hits"), 0);
     set(QStringLiteral("popularArtists"), discovery.popularArtistsShelf, tr("Popular artists"), PopularArtistsLimit);
-    set(QStringLiteral("moods"), discovery.moodShelf, tr("Moods & Activities"), MoodLimit);
+    // Its playlists stand in for the moods to open, which newer servers have.
+    set(QStringLiteral("moods"), m_served.lists.moods.isEmpty() ? discovery.moodShelf : std::nullopt,
+        tr("Moods & Activities"), MoodLimit);
     // The discovery's own shelves; the Top Songs one names the region.
     QSet<QString> current;
     for (const catalog::Shelf& shelf : discovery.shelves) {
@@ -174,7 +177,6 @@ void HomeCatalogFeed::apply(catalog::Discovery discovery, bool cached)
     }
     charts(QStringLiteral("genreCharts"))->setCharts(explore);
     charts(QStringLiteral("cityCharts"))->setCharts(cities);
-    m_served = core::home::sortServedShelves(discovery.shelves);
     for (const catalog::Shelf& shelf : m_served.broadcasts) {
         m_titles.insert(keyOf(shelf), shelf.title);
     }

@@ -45,7 +45,7 @@ struct ShelfLook {
 // One of the lists of a country, or of HomeCountry::Worldwide.
 [[nodiscard]] Route routeForCountryShelf(const QString& key, const QString& country, const ShelfLook& look = {});
 [[nodiscard]] Route routeForCountry(const QString& country);
-// The playlists behind a tile, by the account server's id for it.
-[[nodiscard]] Route routeForServedMood(const QString& id, const QString& title);
+// The playlists behind a tile of the account server's (CatalogItem::leadsTo).
+[[nodiscard]] Route routeForServedTile(const core::catalog::CatalogItem& item);
 
 } // namespace lmp::ui::catalog_routes

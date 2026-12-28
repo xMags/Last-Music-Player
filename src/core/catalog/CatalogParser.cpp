@@ -6,6 +6,7 @@
 #include "core/catalog/CatalogValues.h"
 #include "core/catalog/ContentLanguages.h"
 #include "core/catalog/MusicGenres.h"
+#include "core/home/HomeCategories.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/stations/StationSound.h"
 #include "core/text/CaseFold.h"
@@ -312,7 +313,8 @@ std::optional<CatalogItem> parseCatalogItem(const QJsonValue& value, const Sourc
     item.recordLabel = values::text(raw, "recordLabel");
     if (type == ResourceType::Playlist) {
         item.countryCode = normalizeRegionCode(values::text(raw, "countryCode")).value_or(QString());
-        item.opensPlaylists = values::text(raw, "opens") == QLatin1StringView("playlists");
+        item.leadsTo = values::text(raw, "opens") == QLatin1StringView("playlists") ? PlaylistGroup::Mood
+                                                                                    : PlaylistGroup::None;
     }
     if (type == ResourceType::Album) {
         item.trackCount = values::nonNegativeInteger(raw.value(QLatin1StringView("trackCount")));
@@ -399,7 +401,7 @@ std::optional<CatalogItem> parseExternalPlaylistItem(const QJsonValue& value, co
 {
     const QJsonObject raw = value.toObject();
     const QString catalogId = values::text(raw, "catalogId");
-    const QString title = values::text(raw, "title");
+    const QString title = values::textOr(raw, "title", values::text(raw, "name"));
     if (!tags.isStreamTag(values::text(raw, "provider")) || !tags.isExternalPlaylistId(catalogId) || title.isEmpty()) {
         return std::nullopt;
     }
@@ -760,10 +762,13 @@ Result<QList<Track>> parseStations(const QByteArray& payload)
     return stationTracks(stations);
 }
 
-Result<Shelf> parseMoodPlaylists(const QByteArray& payload, const SourceTags& tags)
+namespace {
+
+[[nodiscard]] Result<Shelf> namedPlaylists(const QByteArray& payload, QLatin1StringView listName,
+                                           const SourceTags& tags)
 {
     const QJsonObject root = QJsonDocument::fromJson(payload).object();
-    const QJsonValue playlists = root.value(QLatin1StringView("playlists"));
+    const QJsonValue playlists = root.value(listName);
     if (!playlists.isArray()) {
         return listNotFound();
     }
@@ -772,6 +777,101 @@ Result<Shelf> parseMoodPlaylists(const QByteArray& payload, const SourceTags& ta
     shelf.type = ResourceType::Playlist;
     shelf.items = searchPlaylists(playlists, tags);
     return shelf;
+}
+
+// A country whose artists aren't known is left out: its card would be empty.
+[[nodiscard]] QList<CountryArtists> countriesIn(const QJsonValue& shelf)
+{
+    QList<CountryArtists> countries;
+    for (const QJsonValue& entry : shelf.toObject().value(QLatin1StringView("items")).toArray()) {
+        const QJsonObject raw = entry.toObject();
+        const std::optional<QString> code = normalizeRegionCode(values::text(raw, "country"));
+        QList<CatalogItem> artists = collectItems(raw.value(QLatin1StringView("artists")), parseProviderArtistItem);
+        if (code && !artists.isEmpty()) {
+            countries.append({.code = *code, .artists = std::move(artists)});
+        }
+    }
+    return countries;
+}
+
+// Moods and genres, each a tile that leads to its playlists.
+void addTiles(QList<Shelf>& shelves, const QJsonValue& value, QLatin1StringView category, const SourceTags& tags)
+{
+    if (std::optional<Shelf> tiles = parseShelf(value, {}, tags)) {
+        tiles->category = category;
+        shelves.append(*std::move(tiles));
+    }
+}
+
+// Decades come by their first year: {"decade": 1980, "title"}.
+void addDecades(QList<Shelf>& shelves, const QJsonValue& value)
+{
+    const QJsonObject raw = value.toObject();
+    Shelf decades;
+    decades.id = values::text(raw, "id");
+    decades.title = values::text(raw, "title");
+    decades.category = home::categories::Decades;
+    decades.type = ResourceType::Playlist;
+    for (const QJsonValue& entry : raw.value(QLatin1StringView("items")).toArray()) {
+        const QJsonObject tile = entry.toObject();
+        const int firstYear = values::nonNegativeInteger(tile.value(QLatin1StringView("decade")));
+        const QString title = values::text(tile, "title");
+        if (firstYear == 0 || title.isEmpty()) {
+            continue;
+        }
+        CatalogItem decade;
+        decade.catalogId = QString::number(firstYear);
+        decade.type = ResourceType::Playlist;
+        decade.title = title;
+        decade.leadsTo = PlaylistGroup::Decade;
+        decades.items.append(std::move(decade));
+    }
+    if (!decades.items.isEmpty()) {
+        shelves.append(std::move(decades));
+    }
+}
+
+} // namespace
+
+Result<Shelf> parseMoodPlaylists(const QByteArray& payload, const SourceTags& tags)
+{
+    return namedPlaylists(payload, QLatin1StringView("playlists"), tags);
+}
+
+Result<Shelf> parseDecadePlaylists(const QByteArray& payload, const SourceTags& tags)
+{
+    return namedPlaylists(payload, QLatin1StringView("items"), tags);
+}
+
+Result<QList<CountryArtists>> parseCountries(const QByteArray& payload)
+{
+    const QJsonObject root = QJsonDocument::fromJson(payload).object();
+    if (!root.value(QLatin1StringView("items")).isArray()) {
+        return listNotFound();
+    }
+    return countriesIn(root);
+}
+
+Result<CountryMusic> parseCountryMusic(const QByteArray& payload, const QString& country, const SourceTags& tags)
+{
+    const QJsonObject root = QJsonDocument::fromJson(payload).object();
+    const std::optional<Shelf> artists =
+        parsePopularArtistsShelf(root.value(QLatin1StringView("popularArtistsShelf")), tags);
+    const std::optional<Shelf> songs = parseShelf(root.value(QLatin1StringView("topSongsShelf")), country, tags);
+    const bool hasSongs = songs && songs->type == ResourceType::Song;
+    if (!artists && !hasSongs) {
+        return listNotFound();
+    }
+
+    CountryMusic music;
+    music.popular.code = country;
+    if (artists) {
+        music.popular.artists = artists->items;
+    }
+    if (hasSongs) {
+        music.topSongs = songs->items;
+    }
+    return music;
 }
 
 QList<Region> parseRegions(const QByteArray& payload)
@@ -845,6 +945,10 @@ Result<Discovery> parseDiscovery(const QByteArray& payload, const QString& regio
     discovery.hitsShelf = parseHitsShelf(root.value(QLatin1StringView("hitsShelf")), tags);
     discovery.popularArtistsShelf =
         parsePopularArtistsShelf(root.value(QLatin1StringView("popularArtistsShelf")), tags);
+    addTiles(discovery.shelves, root.value(QLatin1StringView("moodsShelf")), home::categories::Moods, tags);
+    addTiles(discovery.shelves, root.value(QLatin1StringView("genresShelf")), home::categories::Genres, tags);
+    addDecades(discovery.shelves, root.value(QLatin1StringView("decadesShelf")));
+    discovery.countries = countriesIn(root.value(QLatin1StringView("worldShelf")));
     discovery.stale = root.value(QLatin1StringView("stale")).toBool(false);
     return discovery;
 }

@@ -24,6 +24,7 @@
 #include "core/db/AccountOutboxRepository.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
+#include "core/home/ServedWorld.h"
 #include "core/library/CollectionActions.h"
 #include "core/library/LinkImportService.h"
 #include "core/library/SavedAlbums.h"
@@ -65,6 +66,17 @@ lmp::core::catalog::Detail releasePage(const QString& id, int songs)
     return detail;
 }
 
+[[nodiscard]] lmp::core::catalog::CatalogItem tileOf(const QString& id, const QString& title,
+                                                     lmp::core::catalog::PlaylistGroup leadsTo)
+{
+    lmp::core::catalog::CatalogItem tile;
+    tile.catalogId = id;
+    tile.type = lmp::core::catalog::ResourceType::Playlist;
+    tile.title = title;
+    tile.leadsTo = leadsTo;
+    return tile;
+}
+
 struct PageFixture {
     PageFixture()
         : outbox(modes.library.database())
@@ -99,6 +111,7 @@ struct PageFixture {
         , collectionActions(collections, gate)
         , savedAlbums(importer, collections, collectionActions)
         , dailyLists(dailyFolder.filePath(QStringLiteral("daily.json")))
+        , servedWorld(catalog)
         , addonRows({modes.addons, modes.addonClient, modes.modes, clock})
         , menu(actions)
         , page({.catalog = catalog,
@@ -119,6 +132,7 @@ struct PageFixture {
                 .savedAlbums = &savedAlbums,
                 .dailyLists = &dailyLists,
                 .addonsInUse = [this] { return modes.modes.mode() == lmp::core::mode::SourceMode::Addons; },
+                .servedWorld = &servedWorld,
                 .addonRows = &addonRows})
     {
     }
@@ -146,6 +160,7 @@ struct PageFixture {
     lmp::core::SavedAlbums savedAlbums;
     QTemporaryDir dailyFolder;
     lmp::core::melometa::DailyListsStore dailyLists;
+    lmp::core::home::ServedWorld servedWorld;
     lmp::core::addon::AddonHomeRows addonRows;
     lmp::ui::TrackMenuController menu;
     Navigator navigator;
@@ -169,6 +184,7 @@ private slots:
     void aSongsAlbumOpensInMelometaAndCanBeTriedAgain();
     void aLoadingPageKnowsWhatItWillList();
     void aServersMoodListsItsPlaylists();
+    void aServersCountryListsItsSongs();
 };
 
 void CatalogPageViewModelTest::aServersMoodListsItsPlaylists()
@@ -178,7 +194,8 @@ void CatalogPageViewModelTest::aServersMoodListsItsPlaylists()
     QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
     QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
     settle();
-    fixture.navigator.push(lmp::ui::catalog_routes::routeForServedMood(QStringLiteral("m-1"), QStringLiteral("Calm")));
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForServedTile(
+        tileOf(QStringLiteral("m-1"), QStringLiteral("Calm"), lmp::core::catalog::PlaylistGroup::Mood)));
     QVERIFY(fixture.page.loading());
     QCOMPARE(fixture.page.expected(), QStringLiteral("playlist"));
 
@@ -190,6 +207,38 @@ void CatalogPageViewModelTest::aServersMoodListsItsPlaylists()
     QCOMPARE(fixture.page.eyebrow(), QStringLiteral("PLAYLISTS"));
     QVERIFY(fixture.page.showsCards());
     QCOMPARE(fixture.page.cards()->count(), 1);
+
+    // A decade does too, by its first year.
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForServedTile(
+        tileOf(QStringLiteral("1980"), QStringLiteral("1980s"), lmp::core::catalog::PlaylistGroup::Decade)));
+    QVERIFY(fixture.modes.session.transport.answer(
+        QStringLiteral("/v1/music/catalog/decades/1980"),
+        FakeHttpTransport::ok(R"({"title":"1980s","items":[)"
+                              R"({"resourceType":"playlist","catalogId":"list-1","title":"Synth years"},)"
+                              R"({"resourceType":"playlist","catalogId":"list-2","title":"Big choruses"}]})")));
+    QTRY_COMPARE(fixture.page.cards()->count(), 2);
+    QCOMPARE(fixture.page.title(), QStringLiteral("1980s"));
+}
+
+void CatalogPageViewModelTest::aServersCountryListsItsSongs()
+{
+    PageFixture fixture;
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+    settle();
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForCountryShelf(
+        lmp::core::melometa::DailyLists::TopSongs, QStringLiteral("br"),
+        {.title = QStringLiteral("Top songs"), .type = lmp::core::catalog::ResourceType::Song}));
+    const QByteArray music = lmp::test::json(
+        "{'topSongsShelf':{'id':'top-songs','resourceType':'song','items':[{'resourceType':'song','catalogId':'1',"
+        "'title':'One','artistName':'A','sourceUrl':'https://music.example.test/1'}]}}");
+    QVERIFY(fixture.modes.session.transport.answer(QStringLiteral("/v1/music/catalog/world/br"),
+                                                   FakeHttpTransport::ok(music)));
+    QTRY_VERIFY(!fixture.page.loading());
+    QCOMPARE(fixture.page.error(), QString());
+    QCOMPARE(fixture.page.tracks()->count(), 1);
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("BRAZIL"));
 }
 
 void CatalogPageViewModelTest::aLoadingPageKnowsWhatItWillList()

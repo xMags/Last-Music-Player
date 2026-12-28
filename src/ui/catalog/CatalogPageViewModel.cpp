@@ -118,7 +118,7 @@ namespace {
         return catalog::ResourceType::Album;
     }
     if (key == QLatin1StringView("moods") || key == QLatin1StringView("biggestHits") || key == DailyLists::BiggestHits
-        || key.startsWith(core::addon::AddonHomeRows::TilePrefix) || key.startsWith(core::home::ServedMoodPrefix)) {
+        || key.startsWith(core::addon::AddonHomeRows::TilePrefix) || core::home::leadsToPlaylists(key)) {
         return catalog::ResourceType::Playlist;
     }
     return catalog::ResourceType::Song;
@@ -139,6 +139,7 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     , m_melometa(parts.melometa)
     , m_savedAlbums(parts.savedAlbums)
     , m_dailyLists(parts.dailyLists)
+    , m_servedWorld(parts.servedWorld)
     , m_similarSongs(parts.similarSongs)
     , m_addonsInUse(std::move(parts.addonsInUse))
     , m_addonRows(parts.addonRows)
@@ -504,12 +505,12 @@ void CatalogPageViewModel::load(const Route& route, bool force)
         loadAddonMood(m_shelfKey);
         return;
     }
-    if (m_shelfKey.startsWith(core::home::ServedMoodPrefix)) {
-        loadServedMood(m_shelfKey.sliced(core::home::ServedMoodPrefix.size()));
+    if (core::home::leadsToPlaylists(m_shelfKey)) {
+        loadServedTile(m_shelfKey);
         return;
     }
-    if (m_dailyLists != nullptr && m_addonsInUse && m_addonsInUse()) {
-        loadDailyList(route);
+    if (core::melometa::DailyListsSource* lists = listsFor(route)) {
+        loadDailyList(*lists, route);
         return;
     }
     m_catalog.discovery().then(this, [this, current](const core::Result<catalog::Discovery>& result) {
@@ -595,7 +596,15 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     });
 }
 
-void CatalogPageViewModel::loadDailyList(const Route& route)
+core::melometa::DailyListsSource* CatalogPageViewModel::listsFor(const Route& route) const
+{
+    if (m_addonsInUse && m_addonsInUse()) {
+        return m_dailyLists;
+    }
+    return route.param(QStringLiteral("country")).isEmpty() ? nullptr : m_servedWorld;
+}
+
+void CatalogPageViewModel::loadDailyList(core::melometa::DailyListsSource& lists, const Route& route)
 {
     using core::melometa::DailyLists;
     const QString id = route.param(QStringLiteral("key"));
@@ -611,12 +620,12 @@ void CatalogPageViewModel::loadDailyList(const Route& route)
     const std::uint64_t request = m_request;
     const QString country = route.param(QStringLiteral("country"));
     const QString code = country == core::melometa::HomeCountry::Worldwide ? QString() : country;
-    QFuture<core::Result<DailyLists>> loaded = country.isEmpty() ? m_dailyLists->load() : m_dailyLists->load(code);
-    loaded.then(this, [this, request, id](const core::Result<DailyLists>& lists) {
+    QFuture<core::Result<DailyLists>> loaded = country.isEmpty() ? lists.load() : lists.load(code);
+    loaded.then(this, [this, request, id](const core::Result<DailyLists>& answer) {
         if (request != m_request) {
             return;
         }
-        const std::optional<catalog::Shelf> shelf = lists ? lists.value().shelf(id) : std::nullopt;
+        const std::optional<catalog::Shelf> shelf = answer ? answer.value().shelf(id) : std::nullopt;
         if (!shelf) {
             fail(tr("This list is not available right now."));
             return;
@@ -682,17 +691,23 @@ void CatalogPageViewModel::loadAddonMood(const QString& key)
     });
 }
 
-void CatalogPageViewModel::loadServedMood(const QString& id)
+void CatalogPageViewModel::loadServedTile(const QString& tileId)
 {
-    m_catalog.moodPlaylists(id).then(this, [this, request = m_request](const core::Result<catalog::Shelf>& mood) {
+    using core::home::ServedDecadePrefix;
+    using core::home::ServedMoodPrefix;
+
+    QFuture<core::Result<catalog::Shelf>> loaded = tileId.startsWith(ServedDecadePrefix)
+        ? m_catalog.decadePlaylists(tileId.sliced(ServedDecadePrefix.size()))
+        : m_catalog.moodPlaylists(tileId.sliced(ServedMoodPrefix.size()));
+    loaded.then(this, [this, request = m_request](const core::Result<catalog::Shelf>& playlists) {
         if (request != m_request) {
             return;
         }
-        if (!mood) {
+        if (!playlists) {
             fail(tr("This list could not be loaded. Try again."));
             return;
         }
-        showDailyList(mood.value(), tr("PLAYLISTS"));
+        showDailyList(playlists.value(), tr("PLAYLISTS"));
     });
 }
 

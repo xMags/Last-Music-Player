@@ -28,6 +28,8 @@ private slots:
     void discoveryIsRead();
     void shelvesSayWhenTheyOpenInFull();
     void shelvesSayWhatTheyAreAbout();
+    void exploreTilesAreRead();
+    void aCountrysMusicIsRead();
     void songsCarryTheirTrack();
     void sourceLabelsAreNeverBylines();
     void discoveryForAnotherRegionFails();
@@ -109,6 +111,64 @@ void CatalogParserTest::shelvesSayWhatTheyAreAbout()
     QCOMPARE(lands.items.at(0).countryCode, QStringLiteral("in"));
     QVERIFY(lands.items.at(1).countryCode.isEmpty());
     QVERIFY(discovery.shelves.at(1).category.isEmpty());
+}
+
+void CatalogParserTest::exploreTilesAreRead()
+{
+    const QByteArray payload = json(
+        "{'storefront':'in','moodsShelf':{'id':'moods','title':'Moods','category':'moods','resourceType':'playlist',"
+        "'items':[{'resourceType':'playlist','catalogId':'feel-good','title':'Feel good','opens':'playlists'}]},"
+        "'genresShelf':{'id':'genres','title':'Genres','category':'genres','resourceType':'playlist',"
+        "'items':[{'resourceType':'playlist','catalogId':'pop','title':'Pop','opens':'playlists'}]},"
+        "'decadesShelf':{'id':'decades','title':'Decades','resourceType':'decade','items':["
+        "{'decade':1980,'title':'1980s'},{'title':'No year'},{'decade':1970}]},"
+        "'worldShelf':{'id':'around-the-world','title':'Around the world','resourceType':'country','items':["
+        "{'country':'BR','title':'Brazil','artists':["
+        "{'provider':'tag-b','catalogId':'artist-1','name':'Some Singer'}]},"
+        "{'country':'jp','title':'Japan','artists':[]},"
+        "{'country':'nowhere','artists':[{'provider':'tag-b','catalogId':'artist-2','name':'Another'}]}]}}");
+    const catalog::Discovery discovery =
+        catalog::parseDiscovery(payload, QStringLiteral("in"), {}, testTags()).value();
+
+    QStringList categories;
+    for (const catalog::Shelf& shelf : discovery.shelves) {
+        categories.append(shelf.category);
+    }
+    QCOMPARE(categories, (QStringList{QStringLiteral("moods"), QStringLiteral("genres"), QStringLiteral("decades")}));
+    QCOMPARE(discovery.shelves.at(0).items.at(0).leadsTo, catalog::PlaylistGroup::Mood);
+    const catalog::Shelf& decades = discovery.shelves.at(2);
+    QCOMPARE(decades.type, ResourceType::Playlist);
+    QCOMPARE(decades.items.size(), 1);
+    QCOMPARE(decades.items.at(0).catalogId, QStringLiteral("1980"));
+    QCOMPARE(decades.items.at(0).leadsTo, catalog::PlaylistGroup::Decade);
+
+    // A country without artists has nothing to show.
+    QCOMPARE(discovery.countries.size(), 1);
+    QCOMPARE(discovery.countries.at(0).code, QStringLiteral("br"));
+    QCOMPARE(discovery.countries.at(0).artists.at(0).title, QStringLiteral("Some Singer"));
+}
+
+void CatalogParserTest::aCountrysMusicIsRead()
+{
+    const QString brazil = QStringLiteral("br");
+    const auto read = [&brazil](const char* payload) {
+        return catalog::parseCountryMusic(json(payload), brazil, testTags());
+    };
+    const auto both = read(
+        "{'country':'br','popularArtistsShelf':{'items':[{'provider':'tag-b','catalogId':'a','name':'Some Singer'}]},"
+        "'topSongsShelf':{'id':'top-songs','resourceType':'song','items':["
+        "{'resourceType':'song','catalogId':'1','title':'One'}]}}");
+    QVERIFY(both.isOk());
+    QCOMPARE(both.value().popular.code, brazil);
+    QCOMPARE(both.value().popular.artists.size(), 1);
+    QCOMPARE(both.value().topSongs.size(), 1);
+
+    const auto artistsOnly =
+        read("{'popularArtistsShelf':{'items':[{'provider':'tag-b','catalogId':'a','name':'Some Singer'}]}}");
+    QVERIFY(artistsOnly.isOk());
+    QVERIFY(artistsOnly.value().topSongs.isEmpty());
+    QVERIFY(!read("{'country':'br','title':'Brazil'}").isOk());
+    QVERIFY(!catalog::parseCountries("{}").isOk());
 }
 
 void CatalogParserTest::songsCarryTheirTrack()

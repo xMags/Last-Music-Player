@@ -10,6 +10,7 @@ namespace lmp::core::home {
 namespace {
 
 using catalog::CatalogItem;
+using catalog::PlaylistGroup;
 using catalog::ResourceType;
 using catalog::Shelf;
 using melometa::DailyLists;
@@ -40,7 +41,7 @@ using melometa::DailyLists;
     }
     for (const CatalogItem& item : shelf.items) {
         Shelf tile;
-        tile.id = item.opensPlaylists ? ServedMoodPrefix + item.catalogId : item.catalogId;
+        tile.id = servedTileId(item);
         tile.title = item.title;
         tile.type = item.type;
         tiles->append(std::move(tile));
@@ -59,6 +60,15 @@ using melometa::DailyLists;
         }
     }
     return !lists.countries.isEmpty();
+}
+
+[[nodiscard]] QList<DailyLists::Country> countriesWithPages(const QList<catalog::CountryArtists>& countries)
+{
+    QList<DailyLists::Country> cards;
+    for (const auto& [code, artists] : countries) {
+        cards.append({.code = code, .artists = artists});
+    }
+    return cards;
 }
 
 [[nodiscard]] bool addBroadcasts(ServedHome& home, const Shelf& shelf)
@@ -84,7 +94,25 @@ void appendWhileFew(QList<Shelf>& rows, const Shelf& shelf)
 
 } // namespace
 
-ServedHome sortServedShelves(const QList<Shelf>& shelves)
+QString servedTileId(const CatalogItem& item)
+{
+    switch (item.leadsTo) {
+    case PlaylistGroup::Mood:
+        return ServedMoodPrefix + item.catalogId;
+    case PlaylistGroup::Decade:
+        return ServedDecadePrefix + item.catalogId;
+    case PlaylistGroup::None:
+        break;
+    }
+    return item.catalogId;
+}
+
+bool leadsToPlaylists(const QString& tileId)
+{
+    return tileId.startsWith(ServedMoodPrefix) || tileId.startsWith(ServedDecadePrefix);
+}
+
+ServedHome sortServedShelves(const QList<Shelf>& shelves, const QList<catalog::CountryArtists>& countries)
 {
     ServedHome home;
     QSet<QString> filled;
@@ -106,6 +134,9 @@ ServedHome sortServedShelves(const QList<Shelf>& shelves)
             continue;
         }
         appendWhileFew(home.others, shelf);
+    }
+    if (home.lists.countries.isEmpty()) {
+        home.lists.countries = countriesWithPages(countries);
     }
     return home;
 }

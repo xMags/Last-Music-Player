@@ -129,6 +129,8 @@ public:
         core::melometa::DailyListsSource* dailyLists = nullptr;
         core::melometa::SimilarSongs* similarSongs = nullptr;
         std::function<bool()> addonsInUse = {};
+        // The lists of one country, from the account's server.
+        core::melometa::DailyListsSource* servedWorld = nullptr;
         // Home's rows of the user's playback addons, in full.
         core::addon::AddonHomeRows* addonRows = nullptr;
         core::addon::PersonalRows* personalRows = nullptr;
@@ -213,15 +215,18 @@ private:
     // Whether Save keeps the album on this PC (else on the account).
     [[nodiscard]] bool savesHere() const;
     void toggleSaveHere();
+    // Where the list a route names is; nothing when it is a shelf of the
+    // account's Home.
+    [[nodiscard]] core::melometa::DailyListsSource* listsFor(const Route& route) const;
     // One of the day's lists in full.
-    void loadDailyList(const Route& route);
+    void loadDailyList(core::melometa::DailyListsSource& lists, const Route& route);
     void showDailyList(const core::catalog::Shelf& shelf, const QString& eyebrow);
     // A playback addon's Home row in full.
     void showAddonRow(const std::optional<core::addon::AddonHomeRow>& row);
     // The playlists behind one of a playback addon's mood or genre tiles.
     void loadAddonMood(const QString& key);
     // The same of the account's server.
-    void loadServedMood(const QString& id);
+    void loadServedTile(const QString& tileId);
     // Opens `item`'s own page.
     void openRelease(const core::catalog::CatalogItem& item);
     void showItems(QList<core::catalog::CatalogItem> items);
@@ -261,6 +266,7 @@ private:
     core::melometa::MelometaPages* m_melometa = nullptr;
     core::SavedAlbums* m_savedAlbums = nullptr;
     core::melometa::DailyListsSource* m_dailyLists = nullptr;
+    core::melometa::DailyListsSource* m_servedWorld = nullptr;
     core::melometa::SimilarSongs* m_similarSongs = nullptr;
     std::function<bool()> m_addonsInUse;
     core::addon::AddonHomeRows* m_addonRows = nullptr;

@@ -207,6 +207,8 @@ qt_add_library(lmp_core STATIC
     home/PlayedWhen.h
     home/ServedHome.cpp
     home/ServedHome.h
+    home/ServedWorld.cpp
+    home/ServedWorld.h
     config/PrivateConfig.cpp
     config/PrivateConfig.h
     db/AccountOutboxRecords.h

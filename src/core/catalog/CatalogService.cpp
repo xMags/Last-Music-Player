@@ -549,9 +549,36 @@ QFuture<BroadcastSource::Stations> CatalogService::stationsNamed(const QString& 
 
 QFuture<Result<Shelf>> CatalogService::moodPlaylists(const QString& id)
 {
+    const QString code = region();
     return cached<Shelf>(
-        QStringLiteral("mood:") + id, [this, id](const QString& bearer) { return m_deps.client.mood(bearer, id); },
+        QStringLiteral("mood:") + code + QLatin1Char(':') + id,
+        [this, code, id](const QString& bearer) { return m_deps.client.mood(bearer, code, id); },
         [this](const QByteArray& payload) { return parseMoodPlaylists(payload, m_deps.tags); }, false, CatalogFresh);
+}
+
+QFuture<Result<Shelf>> CatalogService::decadePlaylists(const QString& firstYear)
+{
+    const QString code = region();
+    return cached<Shelf>(
+        QStringLiteral("decade:") + code + QLatin1Char(':') + firstYear,
+        [this, code, firstYear](const QString& bearer) { return m_deps.client.decade(bearer, code, firstYear); },
+        [this](const QByteArray& payload) { return parseDecadePlaylists(payload, m_deps.tags); }, false, CatalogFresh);
+}
+
+QFuture<Result<QList<CountryArtists>>> CatalogService::countries()
+{
+    return cached<QList<CountryArtists>>(
+        QStringLiteral("countries"), [this](const QString& bearer) { return m_deps.client.countries(bearer); },
+        &parseCountries, false, DiscoveryFresh);
+}
+
+QFuture<Result<CountryMusic>> CatalogService::countryMusic(const QString& country)
+{
+    return cached<CountryMusic>(
+        QStringLiteral("country:") + country,
+        [this, country](const QString& bearer) { return m_deps.client.countryMusic(bearer, country); },
+        [this, country](const QByteArray& payload) { return parseCountryMusic(payload, country, m_deps.tags); }, false,
+        CatalogFresh);
 }
 
 QFuture<Result<QByteArray>> CatalogService::skips(const QString& sourceUrl)

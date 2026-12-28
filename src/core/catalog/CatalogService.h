@@ -138,8 +138,13 @@ public:
     // Not kept.
     [[nodiscard]] QFuture<Stations> stationsNamed(const QString& name) override;
     // The playlists behind a tile that leads to playlists
-    // (CatalogItem::opensPlaylists), under the server's name for it.
+    // (CatalogItem::leadsTo), under the server's name for it. A decade goes by
+    // its first year.
     [[nodiscard]] QFuture<Result<Shelf>> moodPlaylists(const QString& id);
+    [[nodiscard]] QFuture<Result<Shelf>> decadePlaylists(const QString& firstYear);
+    // The countries the server has a page of, and one's page.
+    [[nodiscard]] QFuture<Result<QList<CountryArtists>>> countries();
+    [[nodiscard]] QFuture<Result<CountryMusic>> countryMusic(const QString& country);
     // The parts of a song's recording that are not the song, as the server
     // sends them (not kept).
     [[nodiscard]] QFuture<Result<QByteArray>> skips(const QString& sourceUrl);

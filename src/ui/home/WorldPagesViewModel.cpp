@@ -44,6 +44,7 @@ WorldPagesViewModel::WorldPagesViewModel(const Parts& parts, QObject* parent)
     , m_navigator(parts.navigator)
     , m_fetchCountry(parts.fetchCountry)
     , m_servedLists(parts.servedLists)
+    , m_servedWorld(parts.servedWorld)
 {
     connect(&m_navigator, &Navigator::currentChanged, this, &WorldPagesViewModel::followNavigator);
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &WorldPagesViewModel::followPlayer);
@@ -74,9 +75,7 @@ void WorldPagesViewModel::followNavigator()
 void WorldPagesViewModel::readCountries()
 {
     if (const std::optional<DailyLists> served = m_servedLists ? m_servedLists() : std::nullopt) {
-        // Without the whole world: a server has a playlist of each country only.
-        m_countries.setCards(cardsByName(served->countries));
-        finishLoading(m_countries.count() > 0 ? QString() : tr("The countries are not available right now."));
+        readServedCountries(*served);
         return;
     }
     m_loading = m_countries.count() == 0;
@@ -91,6 +90,36 @@ void WorldPagesViewModel::readCountries()
         }
         finishLoading(lists ? QString() : tr("The countries are not available right now."));
     });
+}
+
+void WorldPagesViewModel::readServedCountries(const DailyLists& home)
+{
+    const bool havePages = std::ranges::any_of(
+        home.countries, [](const DailyLists::Country& country) { return country.playlistId.isEmpty(); });
+    if (!havePages || m_servedWorld == nullptr) {
+        showServedCountries(home.countries);
+        return;
+    }
+
+    // Home has only some: the page waits for all of them rather than rearrange
+    // itself.
+    m_loading = m_countries.count() == 0;
+    m_error.clear();
+    emit changed();
+    m_servedWorld->load().then(this, [this, onHome = home.countries, request = m_request](const Lists& lists) {
+        if (request != m_request) {
+            return;
+        }
+        const bool haveAll = lists && !lists.value().countries.isEmpty();
+        showServedCountries(haveAll ? lists.value().countries : onHome);
+    });
+}
+
+void WorldPagesViewModel::showServedCountries(const QList<DailyLists::Country>& countries)
+{
+    // Without the whole world: a server has no page of it.
+    m_countries.setCards(cardsByName(countries));
+    finishLoading(m_countries.count() > 0 ? QString() : tr("The countries are not available right now."));
 }
 
 void WorldPagesViewModel::showCountries(const DailyLists& lists)
@@ -113,6 +142,11 @@ void WorldPagesViewModel::readCountry(const QString& code)
     m_loading = m_popularArtists.count() == 0 && m_topSongs.count() == 0;
     m_error.clear();
     emit changed();
+    if (m_servedWorld != nullptr && m_servedLists && m_servedLists()) {
+        loadCountry(*m_servedWorld, code, Missing::IsAnError);
+        return;
+    }
+
     const QString wanted = code == HomeCountry::Worldwide ? QString() : code;
     QFuture<void> fetched = m_fetchCountry ? m_fetchCountry(wanted) : QtFuture::makeReadyVoidFuture();
     if (fetched.isFinished()) {
@@ -130,14 +164,19 @@ void WorldPagesViewModel::readCountry(const QString& code)
 
 void WorldPagesViewModel::showStoredCountry(const QString& country, Missing missing)
 {
-    m_lists.load(country).then(this, [this, country, missing, request = m_request](const Lists& lists) {
+    loadCountry(m_lists, country, missing);
+}
+
+void WorldPagesViewModel::loadCountry(core::melometa::DailyListsSource& lists, const QString& country, Missing missing)
+{
+    lists.load(country).then(this, [this, country, missing, request = m_request](const Lists& answer) {
         if (request != m_request) {
             return;
         }
         // A country whose file is missing is answered with the world's lists.
-        const bool found = lists && lists.value().country == country;
+        const bool found = answer && answer.value().country == country;
         if (found) {
-            showCountry(lists.value());
+            showCountry(answer.value());
         }
         if (found || missing == Missing::IsAnError) {
             finishLoading(found ? QString() : tr("This country's music is not available right now."));

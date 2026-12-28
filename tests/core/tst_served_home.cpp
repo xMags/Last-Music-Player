@@ -5,6 +5,8 @@
 
 namespace categories = lmp::core::home::categories;
 using lmp::core::catalog::CatalogItem;
+using lmp::core::catalog::CountryArtists;
+using lmp::core::catalog::PlaylistGroup;
 using lmp::core::catalog::ResourceType;
 using lmp::core::catalog::Shelf;
 using lmp::core::home::MaxOwnRows;
@@ -53,6 +55,7 @@ private slots:
     void rowsWithoutACategoryStayAsTheyAre();
     void listsKeepTheAppsNames();
     void tilesOpenTheServersPlaylists();
+    void countriesWithPagesFillTheirRow();
     void aCategoryIsTakenOnce();
     void theWrongKindOfListFillsNothing();
     void rowsOfAddonsAreFew();
@@ -107,8 +110,30 @@ void ServedHomeTest::tilesOpenTheServersPlaylists()
 
     // One with playlists behind it is told apart.
     Shelf moods = shelfOf(QStringLiteral("x-3"), categories::Moods, ResourceType::Playlist);
-    moods.items.first().opensPlaylists = true;
-    QCOMPARE(idsOf(sortServedShelves({moods}).lists.moods), QStringList{QStringLiteral("served-mood:x-3-1")});
+    moods.items.first().leadsTo = PlaylistGroup::Mood;
+    Shelf decades = shelfOf(QStringLiteral("x-4"), categories::Decades, ResourceType::Playlist);
+    decades.items.first().leadsTo = PlaylistGroup::Decade;
+    const ServedHome groups = sortServedShelves({moods, decades});
+    QCOMPARE(idsOf(groups.lists.moods), QStringList{QStringLiteral("served-mood:x-3-1")});
+    QCOMPARE(idsOf(groups.lists.decades), QStringList{QStringLiteral("served-decade:x-4-1")});
+}
+
+void ServedHomeTest::countriesWithPagesFillTheirRow()
+{
+    const QList<CountryArtists> withPages{
+        {.code = QStringLiteral("br"), .artists = {itemOf(ResourceType::Artist, QStringLiteral("a"))}}};
+    const ServedHome home = sortServedShelves({}, withPages);
+    QCOMPARE(home.lists.countries.size(), 1);
+    QCOMPARE(home.lists.countries.first().code, QStringLiteral("br"));
+    QCOMPARE(home.lists.countries.first().artists.size(), 1);
+    QVERIFY(home.lists.countries.first().playlistId.isEmpty());
+
+    // Those with a playlist have the row to themselves.
+    Shelf playlists = shelfOf(QStringLiteral("x-1"), categories::Countries, ResourceType::Playlist);
+    playlists.items.first().countryCode = QStringLiteral("in");
+    const ServedHome both = sortServedShelves({playlists}, withPages);
+    QCOMPARE(both.lists.countries.size(), 1);
+    QCOMPARE(both.lists.countries.first().code, QStringLiteral("in"));
 }
 
 void ServedHomeTest::aCategoryIsTakenOnce()

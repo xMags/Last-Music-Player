@@ -26,6 +26,7 @@
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/LibraryQueries.h"
+#include "core/home/ServedWorld.h"
 #include "core/library/ArtworkCache.h"
 #include "core/library/CollectionActions.h"
 #include "core/library/HomeMixService.h"
@@ -84,6 +85,7 @@ private slots:
     void lateMixesFollowTheOnesOnThePage();
     void aServersHomeKeepsTheAppsDesign();
     void aServerWithoutCategoriesKeepsItsHome();
+    void anAccountsHomeHasTheExploreTiles();
     void homeEndsWithTheLibrary();
 
 private:
@@ -1306,6 +1308,91 @@ void HomeViewModelTest::aServerWithoutCategoriesKeepsItsHome()
     };
     QTRY_COMPARE(titlesAndKinds(home), expected);
     QCOMPARE(home.chartRow(QStringLiteral("genreCharts"))->count(), 1);
+}
+
+void HomeViewModelTest::anAccountsHomeHasTheExploreTiles()
+{
+    using lmp::test::FakeHttpTransport;
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Account));
+    AccountParts parts(*m_modes, *m_player);
+    HomeViewModel home({.library = *m_queries,
+                        .actions = *m_actions,
+                        .collections = *m_collectionActions,
+                        .player = *m_controller,
+                        .scanner = *m_scanner,
+                        .mixes = *m_mixes,
+                        .trackMenu = *m_menu,
+                        .navigator = *m_navigator,
+                        .now = [this] { return m_now; },
+                        .catalog = &parts.catalog,
+                        .mode = &m_modes->modes,
+                        .sync = &parts.sync,
+                        .session = &m_modes->session.service,
+                        .dailyLists = &parts.world.lists,
+                        .homeCountry = &parts.world.country,
+                        .similarSongs = &parts.world.similar});
+    const QByteArray singer = R"([{"provider":"tag-b","catalogId":"a","name":"Some Singer"}])";
+    const auto tiles = [](const QByteArray& id, const QByteArray& tile) {
+        return servedShelf(id, id, "playlist", {cardItem("playlist", tile, R"(,"opens":"playlists")")});
+    };
+    // The old row of playlists still comes, for older apps.
+    m_modes->session.transport.script(
+        kDiscovery,
+        FakeHttpTransport::ok(R"({"shelves":[],"moodActivityShelf":)"
+                              + servedShelf("mood-activity", {}, "playlist", {cardItem("playlist", "old")})
+                              + R"(,"moodsShelf":)" + tiles("moods", "feel-good") + R"(,"genresShelf":)"
+                              + tiles("genres", "pop")
+                              + R"(,"decadesShelf":{"id":"decades","items":[{"decade":1980,"title":"1980s"}]})"
+                              + R"(,"worldShelf":{"items":[{"country":"br","artists":)" + singer + "}]}}"));
+    home.open();
+    const QList<std::pair<QString, QString>> expected{
+        {QString(), QStringLiteral("welcome")},
+        {QStringLiteral("Moods"), QStringLiteral("moods")},
+        {QStringLiteral("Genres"), QStringLiteral("genres")},
+        {QStringLiteral("Decades"), QStringLiteral("decades")},
+        {QStringLiteral("Around the world"), QStringLiteral("countries")},
+    };
+    QTRY_COMPARE(titlesAndKinds(home), expected);
+    QVERIFY(home.worldCountries()->hasArtists());
+
+    home.openMood(0);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("served-mood:feel-good"));
+    home.openGenre(0);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("served-mood:pop"));
+    home.openDecade(0);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("served-decade:1980"));
+
+    lmp::core::home::ServedWorld servedWorld(parts.catalog);
+    lmp::ui::WorldPagesViewModel world({.lists = parts.world.lists,
+                                        .actions = *m_actions,
+                                        .player = *m_controller,
+                                        .trackMenu = *m_menu,
+                                        .navigator = *m_navigator,
+                                        .servedLists = [&home] { return home.servedLists(); },
+                                        .servedWorld = &servedWorld});
+    // Home has only some of the countries; the page waits for all of them.
+    home.seeAll(lmp::ui::WorldHome::Countries);
+    QCOMPARE(world.countries()->count(), 0);
+    QVERIFY(world.loading());
+    QVERIFY(m_modes->session.transport.answer(
+        QStringLiteral("/v1/music/catalog/world"),
+        FakeHttpTransport::ok(R"({"items":[{"country":"jp","artists":)" + singer + R"(},{"country":"br","artists":)"
+                              + singer + "}]}")));
+    QTRY_COMPARE(world.countries()->count(), 2);
+    QVERIFY(!world.loading());
+    QCOMPARE(world.countries()->codeAt(0), QStringLiteral("br"));
+
+    // A country's page is the server's too.
+    world.openCountry(0);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Country);
+    QVERIFY(m_modes->session.transport.answer(
+        QStringLiteral("/v1/music/catalog/world/br"),
+        FakeHttpTransport::ok(R"({"popularArtistsShelf":{"items":)" + singer + R"(},"topSongsShelf":)"
+                              + servedShelf("top-songs", {}, "song", {songItem("one"), songItem("two")}) + "}")));
+    QTRY_COMPARE(world.topSongs()->count(), 2);
+    QCOMPARE(world.popularArtists()->count(), 1);
+    QVERIFY(world.error().isEmpty());
 }
 
 void HomeViewModelTest::homeEndsWithTheLibrary()

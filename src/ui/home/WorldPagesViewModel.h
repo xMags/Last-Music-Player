@@ -66,6 +66,9 @@ public:
         // What the account's server has in place of `lists`, while it is used
         // (HomeViewModel::servedLists); may be empty.
         std::function<std::optional<core::melometa::DailyLists>()> servedLists = {};
+        // The pages of the countries that server has in `servedLists` without
+        // a playlist that stands for them.
+        core::melometa::DailyListsSource* servedWorld = nullptr;
     };
 
     // Everything in `parts` outlives this.
@@ -103,9 +106,14 @@ private:
 
     void followNavigator();
     void readCountries();
+    // All of the account's server; those on Home when they do not come.
+    void readServedCountries(const core::melometa::DailyLists& home);
+    void showServedCountries(const QList<core::melometa::DailyLists::Country>& countries);
     void readCountry(const QString& code);
     // Shows the country as it is on this PC.
     void showStoredCountry(const QString& country, Missing missing);
+    // Shows the country as `lists` has it.
+    void loadCountry(core::melometa::DailyListsSource& lists, const QString& country, Missing missing);
     void showCountries(const core::melometa::DailyLists& lists);
     // An empty one clears the page.
     void showCountry(const core::melometa::DailyLists& lists);
@@ -121,6 +129,7 @@ private:
     Navigator& m_navigator;
     const std::function<QFuture<void>(const QString& code)> m_fetchCountry;
     const std::function<std::optional<core::melometa::DailyLists>()> m_servedLists;
+    core::melometa::DailyListsSource* m_servedWorld;
     // Answers for a page since left are dropped.
     std::uint64_t m_request = 0;
     QString m_code;

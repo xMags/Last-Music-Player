@@ -939,7 +939,7 @@ void HomeViewModel::openTile(const CollectionCardModel::Card& tile)
 {
     // The addons' tiles and a server's moods are shelves; a server's others
     // are its playlists.
-    if (accountHome() && !tile.key.startsWith(core::home::ServedMoodPrefix)) {
+    if (accountHome() && !core::home::leadsToPlaylists(tile.key)) {
         m_navigator.push(catalog_routes::routeForPlaylist(tile.key, tile.title));
         return;
     }
