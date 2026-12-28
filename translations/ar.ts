@@ -3226,6 +3226,10 @@
         <source>Decades</source>
         <translation>العقود الزمنية</translation>
     </message>
+    <message>
+        <source>Topics</source>
+        <translation>المواضيع</translation>
+    </message>
 </context>
 <context>
     <name>PersonalRows</name>
@@ -3551,6 +3555,13 @@
     </message>
 </context>
 <context>
+    <name>PodcastTopicPage</name>
+    <message>
+        <source>Try again</source>
+        <translation>إعادة المحاولة</translation>
+    </message>
+</context>
+<context>
     <name>Podcasts</name>
     <message>
         <source>Your shows could not be changed.</source>
@@ -3577,6 +3588,10 @@
     <message>
         <source>Your shows</source>
         <translation>برامجك</translation>
+    </message>
+    <message>
+        <source>Browse by topic</source>
+        <translation>تصفّح حسب الموضوع</translation>
     </message>
     <message>
         <source>Popular</source>
@@ -7342,6 +7357,10 @@
         <translation>برامجك</translation>
     </message>
     <message>
+        <source>Topics</source>
+        <translation>المواضيع</translation>
+    </message>
+    <message>
         <source>Podcast</source>
         <translation>بودكاست</translation>
     </message>
@@ -7692,6 +7711,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::PodcastTopicViewModel</name>
+    <message>
+        <source>No podcasts here yet.</source>
+        <translation>لا يوجد بودكاست هنا بعد.</translation>
+    </message>
+    <message>
+        <source>The podcasts could not be loaded.</source>
+        <translation>تعذّر تحميل البودكاست.</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::PodcastViewModel</name>
     <message>
         <source>This podcast could not be loaded.</source>
@@ -7711,10 +7741,6 @@
 </context>
 <context>
     <name>lmp::ui::PodcastsViewModel</name>
-    <message>
-        <source>Popular</source>
-        <translation>شائع</translation>
-    </message>
     <message>
         <source>The podcasts could not be loaded.</source>
         <translation>تعذّر تحميل البودكاست.</translation>

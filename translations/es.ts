@@ -3186,6 +3186,10 @@
         <source>Decades</source>
         <translation>Décadas</translation>
     </message>
+    <message>
+        <source>Topics</source>
+        <translation>Temas</translation>
+    </message>
 </context>
 <context>
     <name>PersonalRows</name>
@@ -3491,6 +3495,13 @@
     </message>
 </context>
 <context>
+    <name>PodcastTopicPage</name>
+    <message>
+        <source>Try again</source>
+        <translation>Reintentar</translation>
+    </message>
+</context>
+<context>
     <name>Podcasts</name>
     <message>
         <source>Your shows could not be changed.</source>
@@ -3517,6 +3528,10 @@
     <message>
         <source>Your shows</source>
         <translation>Tus programas</translation>
+    </message>
+    <message>
+        <source>Browse by topic</source>
+        <translation>Explorar por tema</translation>
     </message>
     <message>
         <source>Popular</source>
@@ -7186,6 +7201,10 @@
         <translation>Tus programas</translation>
     </message>
     <message>
+        <source>Topics</source>
+        <translation>Temas</translation>
+    </message>
+    <message>
         <source>Podcast</source>
         <translation>Pódcast</translation>
     </message>
@@ -7528,6 +7547,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::PodcastTopicViewModel</name>
+    <message>
+        <source>No podcasts here yet.</source>
+        <translation>Aún no hay pódcasts aquí.</translation>
+    </message>
+    <message>
+        <source>The podcasts could not be loaded.</source>
+        <translation>No se pudieron cargar los pódcasts.</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::PodcastViewModel</name>
     <message>
         <source>This podcast could not be loaded.</source>
@@ -7543,10 +7573,6 @@
 </context>
 <context>
     <name>lmp::ui::PodcastsViewModel</name>
-    <message>
-        <source>Popular</source>
-        <translation>Popular</translation>
-    </message>
     <message>
         <source>The podcasts could not be loaded.</source>
         <translation>No se pudieron cargar los pódcasts.</translation>

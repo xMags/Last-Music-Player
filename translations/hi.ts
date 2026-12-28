@@ -3186,6 +3186,10 @@
         <source>Decades</source>
         <translation>दशक</translation>
     </message>
+    <message>
+        <source>Topics</source>
+        <translation>विषय</translation>
+    </message>
 </context>
 <context>
     <name>PersonalRows</name>
@@ -3491,6 +3495,13 @@
     </message>
 </context>
 <context>
+    <name>PodcastTopicPage</name>
+    <message>
+        <source>Try again</source>
+        <translation>फिर से कोशिश करें</translation>
+    </message>
+</context>
+<context>
     <name>Podcasts</name>
     <message>
         <source>Your shows could not be changed.</source>
@@ -3517,6 +3528,10 @@
     <message>
         <source>Your shows</source>
         <translation>आपके शो</translation>
+    </message>
+    <message>
+        <source>Browse by topic</source>
+        <translation>विषय के अनुसार ब्राउज़ करें</translation>
     </message>
     <message>
         <source>Popular</source>
@@ -7186,6 +7201,10 @@
         <translation>आपके शो</translation>
     </message>
     <message>
+        <source>Topics</source>
+        <translation>विषय</translation>
+    </message>
+    <message>
         <source>Podcast</source>
         <translation>पॉडकास्ट</translation>
     </message>
@@ -7528,6 +7547,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::PodcastTopicViewModel</name>
+    <message>
+        <source>No podcasts here yet.</source>
+        <translation>यहां अभी कोई पॉडकास्ट नहीं है।</translation>
+    </message>
+    <message>
+        <source>The podcasts could not be loaded.</source>
+        <translation>पॉडकास्ट लोड नहीं हो सके।</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::PodcastViewModel</name>
     <message>
         <source>This podcast could not be loaded.</source>
@@ -7543,10 +7573,6 @@
 </context>
 <context>
     <name>lmp::ui::PodcastsViewModel</name>
-    <message>
-        <source>Popular</source>
-        <translation>लोकप्रिय</translation>
-    </message>
     <message>
         <source>The podcasts could not be loaded.</source>
         <translation>पॉडकास्ट लोड नहीं हो सके।</translation>
