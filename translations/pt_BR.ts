@@ -5995,6 +5995,13 @@
         <translation>Não foi possível compartilhar este item.</translation>
     </message>
     <message numerus="yes">
+        <source>%n episode(s)</source>
+        <translation>
+            <numerusform>%n episódio</numerusform>
+            <numerusform>%n episódios</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>%n song(s)</source>
         <translation>
             <numerusform>%n música</numerusform>

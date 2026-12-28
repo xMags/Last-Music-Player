@@ -5995,6 +5995,13 @@
         <translation>यह आइटम शेयर नहीं हो सका।</translation>
     </message>
     <message numerus="yes">
+        <source>%n episode(s)</source>
+        <translation>
+            <numerusform>%n एपिसोड</numerusform>
+            <numerusform>%n एपिसोड</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>%n song(s)</source>
         <translation>
             <numerusform>%n गाना</numerusform>

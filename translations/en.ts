@@ -170,6 +170,13 @@
 <context>
     <name>lmp::ui::CatalogPageViewModel</name>
     <message numerus="yes">
+        <source>%n episode(s)</source>
+        <translation>
+            <numerusform>%n episode</numerusform>
+            <numerusform>%n episodes</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>%n song(s)</source>
         <translation>
             <numerusform>%n song</numerusform>

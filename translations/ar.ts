@@ -6071,6 +6071,17 @@
         <translation>تعذّرت مشاركة هذا العنصر.</translation>
     </message>
     <message numerus="yes">
+        <source>%n episode(s)</source>
+        <translation>
+            <numerusform>لا حلقات</numerusform>
+            <numerusform>حلقة واحدة</numerusform>
+            <numerusform>حلقتان</numerusform>
+            <numerusform>%n حلقات</numerusform>
+            <numerusform>%n حلقة</numerusform>
+            <numerusform>%n حلقة</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>%n song(s)</source>
         <translation>
             <numerusform>لا أغاني</numerusform>
