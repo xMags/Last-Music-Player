@@ -1,6 +1,7 @@
 #include "core/connect/ConnectProtocol.h"
 
 #include <limits>
+#include "core/app/AppIdentity.h"
 #include "core/net/Json.h"
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -322,7 +323,7 @@ QByteArray helloMessage(const QString& deviceId, const QString& name)
     object.insert(QLatin1StringView("protocol"), ProtocolVersion);
     object.insert(QLatin1StringView("deviceId"), deviceId);
     const QString trimmed = name.trimmed().left(60);
-    object.insert(QLatin1StringView("name"), trimmed.isEmpty() ? QStringLiteral("Windows PC") : trimmed);
+    object.insert(QLatin1StringView("name"), trimmed.isEmpty() ? AppIdentity::displayName() : trimmed);
     object.insert(QLatin1StringView("kind"), QLatin1StringView("windows"));
     object.insert(QLatin1StringView("canPlay"), true);
     return compact(object);

@@ -389,7 +389,7 @@ CompositionRoot::CompositionRoot()
                        .clock = m_clock,
                        .random = []() { return QRandomGenerator::global()->generateDouble(); },
                        .deviceId = connectDeviceId(m_settings),
-                       .deviceName = QStringLiteral("Windows PC")})
+                       .deviceName = core::AppIdentity::displayName()})
     , m_connectSync({.client = m_connectClient,
                      .player = m_player,
                      .clock = m_clock,

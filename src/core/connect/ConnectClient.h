@@ -52,7 +52,8 @@ public:
         PlaybackClock& clock;
         // Numbers in [0, 1) for the back-off jitter.
         std::function<double()> random;
-        // A valid id (isValidDeviceId) kept across restarts, and this PC's name.
+        // A valid id (isValidDeviceId) kept across restarts, and what the account's
+        // other devices call this one.
         QString deviceId;
         QString deviceName;
     };

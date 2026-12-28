@@ -178,7 +178,7 @@ private slots:
         QCOMPARE(hello.value("type").toString(), QStringLiteral("hello"));
         QCOMPARE(hello.value("protocol").toInt(), 1);
         QCOMPARE(hello.value("kind").toString(), QStringLiteral("windows"));
-        QCOMPARE(hello.value("name").toString(), QStringLiteral("Windows PC"));
+        QCOMPARE(hello.value("name").toString(), QStringLiteral("Last Music Player"));
         QVERIFY(hello.value("canPlay").toBool());
 
         connect::Playback state;
