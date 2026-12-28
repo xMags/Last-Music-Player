@@ -6,8 +6,8 @@ import LastMusicPlayer
 // The tuner of the Live radio page (App.stations.stops): a radio for each kind of
 // station on a scale, the tuned one large in the middle over a button that plays it.
 // A click on a neighbour, a drag, a sideways wheel or the arrow keys turn it. It goes
-// round where there are enough stops to fill the width, and ends at both sides where
-// there are not.
+// round where there are enough stops to fill every place that shows one, and ends at
+// both sides where there are not.
 Item {
     id: dial
 
@@ -35,7 +35,10 @@ Item {
     readonly property int direction: Direction.mirrored ? -1 : 1
 
     readonly property int count: stops.count
-    readonly property bool goesRound: dial.count * dial.stopGap >= width + dial.stopGap
+    // How far from the middle a radio has faded out, in stops.
+    readonly property real visibleTo: 3.9
+    // A stop changes sides out of sight: beyond the edge, or where it has faded out.
+    readonly property bool goesRound: dial.count >= Math.min(width / dial.stopGap + 1, 2 * dial.visibleTo)
     // Under a drag the nearest stop already lends the stage its name and colours.
     readonly property int shownIndex: dial.stopAt(drag.active ? Math.round(dial.position) : dial.destination)
     readonly property RadioStop shownStop: dial.count > 0 ? stops.itemAt(dial.shownIndex) as RadioStop : null
@@ -186,6 +189,7 @@ Item {
                 readonly property real away: dial.distanceOf(stop.index)
 
                 distance: Math.abs(stop.away)
+                visibleTo: dial.visibleTo
                 ink: dial.ink
                 x: dial.centre + stop.away * dial.stopGap * dial.direction - width / 2
                 y: 72

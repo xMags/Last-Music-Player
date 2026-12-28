@@ -12,14 +12,14 @@ T.AbstractButton {
     required property color edge
     required property color middle
     required property color ink
-    // From the middle of the dial, in stops.
+    // From the middle of the dial, in stops: where it stands, and where it has faded out.
     required property real distance
+    required property real visibleTo
 
     readonly property bool tuned: stop.distance < 0.5
     readonly property int pictureSide: 196
-    // Beyond these the Tab key passes a stop by, and it fades out.
+    // Beyond this the Tab key passes a stop by.
     readonly property real reachable: 2.5
-    readonly property real visibleTo: 3.9
 
     // Comes in once the stations are known.
     property real arrival: Motion.reduced ? 1 : 0
