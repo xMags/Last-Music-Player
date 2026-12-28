@@ -2,9 +2,6 @@
 
 #include "platform/windows/WindowsBroadcastQueue.h"
 
-#include <QNetworkReply>
-#include <QNetworkRequest>
-
 #include <chrono>
 #include <utility>
 
@@ -27,7 +24,6 @@ constexpr double StartSeconds = 2.0;
 constexpr std::chrono::seconds PlayerBuffer{2};
 // More is left waiting at the station, for example while paused.
 constexpr double MostSecondsAhead = 90.0;
-constexpr qint64 NetworkBufferBytes = 256 * 1024;
 
 // By then a stream of frames has shown some.
 constexpr qint64 BytesToUnderstand = 64 * 1024;
@@ -47,14 +43,13 @@ constexpr std::chrono::milliseconds ProgressInterval = 500ms;
 
 } // namespace
 
-WindowsBroadcastFeed::WindowsBroadcastFeed(const QUrl& address, QObject* parent)
+WindowsBroadcastFeed::WindowsBroadcastFeed(const QUrl& address, core::net::AddressCheck mayOpen, QObject* parent)
     : QObject(parent)
+    , m_reader(std::make_unique<core::broadcast::BroadcastReader>(address, std::move(mayOpen)))
     , m_queue(std::make_shared<BroadcastQueue>())
 {
-    m_reply = m_network.get(QNetworkRequest(address));
-    m_reply->setReadBufferSize(NetworkBufferBytes);
-    connect(m_reply, &QNetworkReply::readyRead, this, &WindowsBroadcastFeed::read);
-    connect(m_reply, &QNetworkReply::finished, this, &WindowsBroadcastFeed::handleFinished);
+    connect(m_reader.get(), &core::broadcast::BroadcastReader::arrived, this, &WindowsBroadcastFeed::read);
+    connect(m_reader.get(), &core::broadcast::BroadcastReader::finished, this, &WindowsBroadcastFeed::handleFinished);
 
     m_opening.start();
     m_progressTimer.setInterval(ProgressInterval);
@@ -69,7 +64,7 @@ WindowsBroadcastFeed::~WindowsBroadcastFeed()
 
 bool WindowsBroadcastFeed::hasPlayedOut() const
 {
-    return !m_reply && m_queue->seconds() <= 0.0;
+    return !m_reader && m_queue->seconds() <= 0.0;
 }
 
 wmc::MediaSource WindowsBroadcastFeed::makeSource() const
@@ -89,8 +84,8 @@ wmc::MediaSource WindowsBroadcastFeed::makeSource() const
 void WindowsBroadcastFeed::read()
 {
     // The timer comes back for what is left.
-    if (m_reply && m_queue->seconds() < MostSecondsAhead) {
-        take(m_reply->readAll());
+    if (m_reader && m_queue->seconds() < MostSecondsAhead) {
+        take(m_reader->take());
     }
 }
 
@@ -118,33 +113,29 @@ void WindowsBroadcastFeed::take(const QByteArray& arrived)
         emit ready();
     } else if (m_format.codec == AudioCodec::Unknown && m_bytesRead >= BytesToUnderstand) {
         stop();
-        emit notUnderstood();
+        emit notUnderstood(QStringLiteral("the station sends neither MP3 nor AAC"));
     }
 }
 
-void WindowsBroadcastFeed::handleFinished()
+void WindowsBroadcastFeed::handleFinished(core::broadcast::BroadcastEnding ending, const QString& detail)
 {
-    const int status = m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-    const bool wasRefused = m_reply->error() != QNetworkReply::NoError;
-    if (!wasRefused) {
-        take(m_reply->readAll());
-    }
-    const bool wasOpening = !m_isReady && m_reply;
+    take(m_reader->take());
+    const bool wasOpening = !m_isReady && m_reader;
     stop();
     if (!wasOpening) {
         return;
     }
-    if (wasRefused) {
-        emit failed(QStringLiteral("the station answered %1").arg(status));
+    if (ending == core::broadcast::BroadcastEnding::Failed) {
+        emit failed(detail);
     } else {
-        emit notUnderstood();
+        emit notUnderstood(detail);
     }
 }
 
 void WindowsBroadcastFeed::checkProgress()
 {
     read();
-    if (!m_reply) {
+    if (!m_reader) {
         return;
     }
     if (m_isReady && m_queue->silence() >= SilenceTimeout) {
@@ -158,12 +149,10 @@ void WindowsBroadcastFeed::checkProgress()
 void WindowsBroadcastFeed::stop()
 {
     m_progressTimer.stop();
-    if (m_reply) {
-        QNetworkReply* reply = m_reply;
-        m_reply = nullptr;
-        reply->disconnect(this);
-        reply->abort();
-        reply->deleteLater();
+    if (m_reader) {
+        // It may be the one calling.
+        m_reader->disconnect(this);
+        m_reader.release()->deleteLater();
     }
     m_queue->end();
 }

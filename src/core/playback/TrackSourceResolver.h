@@ -3,6 +3,7 @@
 #include "core/async/Result.h"
 #include "core/model/Track.h"
 #include "platform/AudioFormat.h"
+#include "platform/BroadcastReach.h"
 
 #include <QFuture>
 #include <QUrl>
@@ -24,6 +25,8 @@ struct TrackSource {
 
     QUrl url;
     std::optional<platform::AudioFormat> format;
+    // For a live station.
+    platform::BroadcastReach reach = platform::BroadcastReach::Anywhere;
 };
 
 // Finds the address the audio player opens for a song: a local file, or a

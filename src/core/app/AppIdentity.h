@@ -22,6 +22,11 @@ struct AppIdentity {
 
     [[nodiscard]] static QString version();
 
+    // How the application introduces itself to the free databases, which ask
+    // for a way to reach whoever runs it, and to radio stations, some of which
+    // turn away whoever does not say who they are.
+    [[nodiscard]] static QByteArray publicUserAgent();
+
     // Public values the account service knows this application by. They
     // name the client, are not secrets, and match earlier versions.
 

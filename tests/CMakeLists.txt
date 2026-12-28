@@ -469,6 +469,14 @@ lmp_add_test(tst_song_skipper
     SOURCES core/tst_song_skipper.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_core)
 
+lmp_add_test(tst_broadcast_pieces
+    SOURCES core/tst_broadcast_pieces.cpp
+    LIBS lmp_core)
+
+lmp_add_test(tst_broadcast_reader
+    SOURCES core/tst_broadcast_reader.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_sound_frame_splitter
     SOURCES core/tst_sound_frame_splitter.cpp
     LIBS lmp_core)

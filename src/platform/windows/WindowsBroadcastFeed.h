@@ -2,12 +2,12 @@
 
 // Internal to the Windows audio player, like WindowsAudioPlayerNative.h.
 
+#include "core/broadcast/BroadcastReader.h"
+#include "core/net/PublicAddress.h"
 #include "core/playback/SoundFrameSplitter.h"
 
 #include <QElapsedTimer>
-#include <QNetworkAccessManager>
 #include <QObject>
-#include <QPointer>
 #include <QTimer>
 #include <QUrl>
 
@@ -16,8 +16,6 @@
 #pragma warning(push, 0)
 #include <winrt/Windows.Media.Core.h>
 #pragma warning(pop)
-
-class QNetworkReply;
 
 namespace lmp::platform::windows {
 
@@ -34,7 +32,7 @@ class WindowsBroadcastFeed final : public QObject {
     Q_OBJECT
 
 public:
-    explicit WindowsBroadcastFeed(const QUrl& address, QObject* parent = nullptr);
+    WindowsBroadcastFeed(const QUrl& address, core::net::AddressCheck mayOpen, QObject* parent = nullptr);
     ~WindowsBroadcastFeed() override;
 
     WindowsBroadcastFeed(const WindowsBroadcastFeed&) = delete;
@@ -50,18 +48,18 @@ signals:
     // Exactly one of these comes, once. After ready, a broadcast that stops
     // plays to the end of what arrived.
     void ready();
-    void notUnderstood(); // neither MP3 nor AAC frames
+    void notUnderstood(const QString& detail); // neither MP3 nor AAC frames
     void failed(const QString& detail);
 
 private:
     void read();
     void take(const QByteArray& arrived);
-    void handleFinished();
+    void handleFinished(core::broadcast::BroadcastEnding ending, const QString& detail);
     void checkProgress();
     void stop();
 
-    QNetworkAccessManager m_network;
-    QPointer<QNetworkReply> m_reply;
+    // Gone once nothing more is to come.
+    std::unique_ptr<core::broadcast::BroadcastReader> m_reader;
     QTimer m_progressTimer;
     QElapsedTimer m_opening;
     core::SoundFrameSplitter m_splitter;

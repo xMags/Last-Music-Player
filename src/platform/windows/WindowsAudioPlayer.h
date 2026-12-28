@@ -37,7 +37,7 @@ public:
 
     [[nodiscard]] quint64 open(const QUrl& source, bool autoplay,
                                double startAtSeconds) override;
-    [[nodiscard]] quint64 openBroadcast(const QUrl& source, bool autoplay) override;
+    [[nodiscard]] quint64 openBroadcast(const QUrl& source, BroadcastReach reach, bool autoplay) override;
     void play() override;
     void pause() override;
     void seek(double seconds) override;

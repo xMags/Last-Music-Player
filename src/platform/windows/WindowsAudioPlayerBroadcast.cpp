@@ -4,13 +4,25 @@
 #include "platform/windows/WindowsAudioPlayerNative.h"
 #include "platform/windows/WindowsBroadcastFeed.h"
 
+#include "core/net/PublicAddress.h"
+
 namespace lmp::platform::windows {
 
-quint64 WindowsAudioPlayer::openBroadcast(const QUrl& source, bool autoplay)
+namespace {
+
+[[nodiscard]] core::net::AddressCheck checkFor(BroadcastReach reach)
+{
+    return reach == BroadcastReach::InternetOnly ? &core::net::leadsToInternet : &core::net::isWebAddress;
+}
+
+} // namespace
+
+quint64 WindowsAudioPlayer::openBroadcast(const QUrl& source, BroadcastReach reach, bool autoplay)
 {
     const quint64 loadId = beginLoad(autoplay, 0.0);
+    // Any other kind of address, such as a file's, is refused by the check for InternetOnly.
     const bool isRemote = source.scheme() == u"http" || source.scheme() == u"https";
-    if (!m_native->player || !isRemote) {
+    if (!m_native->player || (!isRemote && reach == BroadcastReach::Anywhere)) {
         openSource(loadId, source, autoplay);
         return loadId;
     }
@@ -25,7 +37,7 @@ quint64 WindowsAudioPlayer::openBroadcast(const QUrl& source, bool autoplay)
     }
 
     // Closed when another load begins, so none of this comes too late.
-    m_native->broadcast = std::make_unique<WindowsBroadcastFeed>(source);
+    m_native->broadcast = std::make_unique<WindowsBroadcastFeed>(source, checkFor(reach));
     WindowsBroadcastFeed* feed = m_native->broadcast.get();
     connect(feed, &WindowsBroadcastFeed::ready, this, [this, loadId, feed]() {
         const std::optional<QString> openFailure = media::runPlayerCall(
@@ -34,8 +46,13 @@ quint64 WindowsAudioPlayer::openBroadcast(const QUrl& source, bool autoplay)
             fail(ErrorKind::SourceNotSupported, *openFailure);
         }
     });
-    connect(feed, &WindowsBroadcastFeed::notUnderstood, this, [this, loadId, source]() {
+    connect(feed, &WindowsBroadcastFeed::notUnderstood, this, [this, loadId, source, reach](const QString& detail) {
         closeBroadcast();
+        if (reach == BroadcastReach::InternetOnly) {
+            // The system's player opens what it is led to without a check.
+            fail(ErrorKind::SourceNotSupported, detail);
+            return;
+        }
         openSource(loadId, source, m_wantsPlay);
     });
     connect(feed, &WindowsBroadcastFeed::failed, this,

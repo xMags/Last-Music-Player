@@ -27,6 +27,11 @@ QString AppIdentity::version()
     return QStringLiteral(LMP_VERSION_STRING);
 }
 
+QByteArray AppIdentity::publicUserAgent()
+{
+    return "LastMusicPlayer/" + version().toLatin1() + " (https://github.com/xMags/Last-Music-Player)";
+}
+
 QString AppIdentity::accountClientId()
 {
     return QStringLiteral("last-music-desktop");

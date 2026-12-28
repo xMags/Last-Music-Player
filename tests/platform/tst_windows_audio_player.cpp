@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QList>
 #include <QObject>
+#include <QSignalSpy>
 #include <QString>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -19,6 +20,7 @@
 #include <windows.h>
 #include <objbase.h>
 
+using lmp::platform::BroadcastReach;
 using lmp::platform::IAudioPlayer;
 using lmp::platform::windows::WindowsAudioPlayer;
 
@@ -201,6 +203,8 @@ private slots:
     void aBroadcastPlaysUntilItStops();
     void aBroadcastOfAnotherKindOpensToo();
     void aBroadcastThatIsRefusedFails();
+    void aBroadcastFromTheInternetStaysThere_data();
+    void aBroadcastFromTheInternetStaysThere();
     void aBroadcastWaitsForPlay();
 
 private:
@@ -416,7 +420,7 @@ void WindowsAudioPlayerTest::aBroadcastPlaysUntilItStops()
     connect(&player, &IAudioPlayer::formatChanged, this,
             [&formats](quint64, const lmp::platform::AudioFormat& format) { formats.append(format); });
 
-    const quint64 id = player.openBroadcast(station.address(), true);
+    const quint64 id = player.openBroadcast(station.address(), BroadcastReach::Anywhere, true);
     QVERIFY2(log.events.isEmpty(), "nothing is reported from inside openBroadcast()");
     QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Playing) || log.finished(id), EventTimeoutMs);
     if (log.error(id) == ErrorKind::OutputDevice) {
@@ -443,7 +447,7 @@ void WindowsAudioPlayerTest::aBroadcastOfAnotherKindOpensToo()
     player.setVolume(0.0);
     EventLog log(player);
 
-    const quint64 id = player.openBroadcast(station.address(), true);
+    const quint64 id = player.openBroadcast(station.address(), BroadcastReach::Anywhere, true);
     QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
     if (log.error(id) == ErrorKind::OutputDevice) {
         QSKIP("This machine has no usable audio output device.");
@@ -458,10 +462,35 @@ void WindowsAudioPlayerTest::aBroadcastThatIsRefusedFails()
     WindowsAudioPlayer player;
     EventLog log(player);
 
-    const quint64 id = player.openBroadcast(station.address(), true);
+    const quint64 id = player.openBroadcast(station.address(), BroadcastReach::Anywhere, true);
     QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
     QCOMPARE(log.error(id), std::optional<ErrorKind>(ErrorKind::Network));
     QCOMPARE(log.states(id), (QList<State>{State::Loading, State::Error}));
+}
+
+void WindowsAudioPlayerTest::aBroadcastFromTheInternetStaysThere_data()
+{
+    QTest::addColumn<bool>("isFile");
+    QTest::newRow("a device at home") << false;
+    QTest::newRow("a file on this PC") << true;
+}
+
+// Strangers enter the addresses that are opened like this.
+void WindowsAudioPlayerTest::aBroadcastFromTheInternetStaysThere()
+{
+    QFETCH(const bool, isFile);
+    LocalStation station(SoundAnswer + silentMp3(2.5));
+    QVERIFY(station.isListening);
+    QSignalSpy visited(&station, &QTcpServer::newConnection);
+    WindowsAudioPlayer player;
+    EventLog log(player);
+
+    const quint64 id =
+        player.openBroadcast(isFile ? m_silence : station.address(), BroadcastReach::InternetOnly, true);
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+    QCOMPARE(log.error(id), std::optional<ErrorKind>(ErrorKind::Network));
+    QCOMPARE(log.states(id), (QList<State>{State::Loading, State::Error}));
+    QCOMPARE(visited.count(), 0);
 }
 
 // What played before must not come back when play arrives early.
@@ -478,7 +507,7 @@ void WindowsAudioPlayerTest::aBroadcastWaitsForPlay()
     if (log.error(song) == ErrorKind::OutputDevice) {
         QSKIP("This machine has no usable audio output device.");
     }
-    const quint64 id = player.openBroadcast(station.address(), false);
+    const quint64 id = player.openBroadcast(station.address(), BroadcastReach::Anywhere, false);
     player.play();
     QTest::qWait(500);
     QCOMPARE(log.states(id), QList<State>{State::Loading});

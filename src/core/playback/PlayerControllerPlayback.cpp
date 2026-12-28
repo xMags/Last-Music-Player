@@ -118,7 +118,7 @@ void PlayerController::handleResolved(RequestScope::Token token, const Result<Tr
 void PlayerController::openAudio(const TrackSource& source, double startAtSeconds)
 {
     m_declaredFormat = source.format;
-    m_audioLoadId = playsStation() ? m_audio->openBroadcast(source.url, m_wantsPlay)
+    m_audioLoadId = playsStation() ? m_audio->openBroadcast(source.url, source.reach, m_wantsPlay)
                                    : m_audio->open(source.url, m_wantsPlay, startAtSeconds);
     // Re-applied for every song, as before, in case the player reset it.
     applyVolume();

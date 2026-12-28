@@ -16,6 +16,7 @@ public:
         bool autoplay = false;
         double startAtSeconds = 0.0;
         bool isBroadcast = false;
+        lmp::platform::BroadcastReach reach = lmp::platform::BroadcastReach::Anywhere;
     };
 
     quint64 open(const QUrl& source, bool autoplay, double startAtSeconds) override
@@ -24,10 +25,11 @@ public:
         m_state = State::Loading;
         return ++m_loadId;
     }
-    quint64 openBroadcast(const QUrl& source, bool autoplay) override
+    quint64 openBroadcast(const QUrl& source, lmp::platform::BroadcastReach reach, bool autoplay) override
     {
         const quint64 loadId = open(source, autoplay, 0.0);
         opens.last().isBroadcast = true;
+        opens.last().reach = reach;
         return loadId;
     }
     void play() override { ++playCalls; }

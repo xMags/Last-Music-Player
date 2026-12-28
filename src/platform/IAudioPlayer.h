@@ -6,6 +6,7 @@
 #include <QtGlobal>
 
 #include "platform/AudioFormat.h"
+#include "platform/BroadcastReach.h"
 
 namespace lmp::platform {
 
@@ -64,8 +65,9 @@ public:
     [[nodiscard]] virtual quint64 open(const QUrl& source, bool autoplay,
                                        double startAtSeconds) = 0;
     // The same for a live broadcast, which has no end and no places to go to.
+    // `reach` says where the address, and each one it leads to, may point.
     // A player that needs nothing special for one opens it like any address.
-    [[nodiscard]] virtual quint64 openBroadcast(const QUrl& source, bool autoplay)
+    [[nodiscard]] virtual quint64 openBroadcast(const QUrl& source, [[maybe_unused]] BroadcastReach reach, bool autoplay)
     {
         return open(source, autoplay, 0.0);
     }

@@ -123,6 +123,15 @@ qt_add_library(lmp_core STATIC
     async/RequestScope.cpp
     async/RequestScope.h
     async/Result.h
+    broadcast/BroadcastEnding.h
+    broadcast/BroadcastReader.cpp
+    broadcast/BroadcastReader.h
+    broadcast/PiecePlaylist.cpp
+    broadcast/PiecePlaylist.h
+    broadcast/PieceReader.cpp
+    broadcast/PieceReader.h
+    broadcast/PieceSound.cpp
+    broadcast/PieceSound.h
     catalog/ArtistPageLoader.cpp
     catalog/ArtistPageLoader.h
     catalog/BroadcastSource.h
@@ -374,6 +383,8 @@ qt_add_library(lmp_core STATIC
     model/TrackKeys.h
     net/ArtworkUrl.cpp
     net/ArtworkUrl.h
+    net/CheckedDownload.cpp
+    net/CheckedDownload.h
     net/HttpClient.cpp
     net/HttpClient.h
     net/HttpMessage.cpp
@@ -385,6 +396,8 @@ qt_add_library(lmp_core STATIC
     net/Json.h
     net/ProviderUrlCredential.cpp
     net/ProviderUrlCredential.h
+    net/PublicAddress.cpp
+    net/PublicAddress.h
     net/RemoteUrlPolicy.cpp
     net/RemoteUrlPolicy.h
     net/RetryAfter.cpp
@@ -502,6 +515,7 @@ qt_add_library(lmp_core STATIC
     text/StrictUtf8.h
     ../platform/IAudioOutputs.h
     ../platform/AudioFormat.h
+    ../platform/BroadcastReach.h
     ../platform/IAudioPlayer.h
     ../platform/ICredentialStore.h
     ../platform/IExternalLinks.h
