@@ -28,7 +28,7 @@ Item {
         anchors.bottomMargin: 20
         width: side
         height: side
-        sourceSize: Qt.size(Math.ceil(side * Screen.devicePixelRatio), Math.ceil(side * Screen.devicePixelRatio))
+        sourceSize: Qt.size(side, side)
         source: `${shelf.objects[place]}`
         asynchronous: true
         mipmap: true

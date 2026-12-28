@@ -57,7 +57,7 @@ T.AbstractButton {
         x: (stop.width - width) / 2
         width: stop.pictureSide
         height: stop.pictureSide
-        sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
+        sourceSize: Qt.size(stop.pictureSide, stop.pictureSide)
         source: stop.picture
         asynchronous: true
         mipmap: true

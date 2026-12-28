@@ -9,9 +9,9 @@ CoverPicture {
     property bool person: false
     // In the full-screen player's colours.
     property bool onDark: false
-    // The longer side in screen pixels. Must be known before this is made: an
-    // image without a size loads at the wrong one first.
-    required property int pixelSide
+    // Must be known before this is made: an image without a size loads at the
+    // wrong one first.
+    required property int longerSide
 
     picture: drawing
 
@@ -21,7 +21,7 @@ CoverPicture {
         visible: false
         asynchronous: true
         retainWhileLoading: true
-        sourceSize: Qt.size(root.pixelSide, root.pixelSide)
+        sourceSize: Qt.size(root.longerSide, root.longerSide)
         source: root.person ? Theme.loadingArtist : root.onDark ? Theme.fullscreenLoadingCover : Theme.loadingCover
     }
 }

@@ -42,7 +42,6 @@ Item {
         visible: false
         asynchronous: true
         retainWhileLoading: true
-        // Pictures drawn for the app are asked for at the screen's own scale already.
         sourceSize: Qt.size(Math.ceil(end.width), Math.ceil(end.height))
         source: end.width > 0 && band.tileObject !== "" ? "image://placeholder/bands/" + band.tileObject : ""
     }

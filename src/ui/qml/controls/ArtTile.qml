@@ -51,17 +51,18 @@ Item {
     // The drawing that stands in for a missing picture has loaded.
     readonly property bool placeholderReady: (missing.item as ArtPlaceholder)?.ready ?? false
     readonly property bool round: root.radius >= Math.min(root.width, root.height) / 2 - 0.5
-    // Pictures are decoded at the tile's size in pixels. A zero size means
-    // "full resolution" to an image, so the size is only known while the tile
-    // is laid out and in a window (Screen.devicePixelRatio is 0 outside one):
+    // Pictures are decoded at the tile's size. A zero size means "full
+    // resolution" to an image, so the size is only known while the tile is
+    // laid out and in a window (Screen.devicePixelRatio is 0 outside one):
     // nothing loads before that, and the last size is kept after it, so a
     // tile being torn down does not load its picture again at full size.
     readonly property bool sized: root.width > 0 && root.height > 0 && Screen.devicePixelRatio > 0
     property size decodeSize
+    readonly property real screenScale: Screen.devicePixelRatio
 
     Binding on decodeSize {
         when: root.sized
-        value: Qt.size(Math.ceil(root.width * Screen.devicePixelRatio), Math.ceil(root.height * Screen.devicePixelRatio))
+        value: Qt.size(Math.ceil(root.width), Math.ceil(root.height))
         restoreMode: Binding.RestoreNone
     }
 
@@ -70,6 +71,7 @@ Item {
 
     onSourceChanged: root.load()
     onDecodeSizeChanged: root.load()
+    onScreenScaleChanged: root.load()
     // The id may change before the source or after it, in the same turn.
     onArtworkIdChanged: {
         if (!root.canCrossfade())
@@ -107,11 +109,17 @@ Item {
             root.loadingArtShown = true
     }
 
+    // An image provider is asked at the screen's own scale already, a file is not.
+    function sizeToAskFor(): size {
+        const scale = root.source.toString().startsWith("file:") ? root.screenScale : 1
+        return Qt.size(Math.ceil(root.decodeSize.width * scale), Math.ceil(root.decodeSize.height * scale))
+    }
+
     // The only place the images get a source or a size, always the size
     // first: a bound size can lag behind the source and load the picture at
     // the old size (or at full size) before the right one.
     function load() {
-        const size = root.decodeSize
+        const size = root.sizeToAskFor()
         if (size.width <= 0 || size.height <= 0)
             return
         if (current.source.toString() === root.source.toString() && current.sourceSize.width === size.width
@@ -173,7 +181,7 @@ Item {
                 person: root.round
                 onDark: root.onDark
                 radius: root.radius
-                pixelSide: Math.max(root.decodeSize.width, root.decodeSize.height)
+                longerSide: Math.max(root.decodeSize.width, root.decodeSize.height)
             }
         }
     }
@@ -198,7 +206,7 @@ Item {
             person: root.round
             plain: root.bare
             radius: root.radius
-            pixelSide: Math.max(root.decodeSize.width, root.decodeSize.height)
+            longerSide: Math.max(root.decodeSize.width, root.decodeSize.height)
         }
     }
 
@@ -217,6 +225,7 @@ Item {
     Image {
         id: current
 
+        objectName: "currentPicture"
         anchors.fill: parent
         asynchronous: true
         visible: false

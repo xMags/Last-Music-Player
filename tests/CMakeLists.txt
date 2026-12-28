@@ -878,6 +878,10 @@ lmp_add_test(tst_art_tile
     SOURCES ui/tst_art_tile.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_dense_screen_pictures
+    SOURCES ui/tst_dense_screen_pictures.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_brand_mark
     SOURCES ui/tst_brand_mark.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)

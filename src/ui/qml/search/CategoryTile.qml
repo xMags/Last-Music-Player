@@ -59,13 +59,11 @@ T.AbstractButton {
             Image {
                 id: drawing
 
-                readonly property real ratio: Screen.devicePixelRatio
-
                 visible: false
                 asynchronous: true
                 retainWhileLoading: true
-                sourceSize: Qt.size(Math.ceil(end.width * ratio), Math.ceil(end.height * ratio))
-                source: ratio > 0 && tile.width > 0
+                sourceSize: Qt.size(Math.ceil(end.width), Math.ceil(end.height))
+                source: tile.width > 0
                     ? "image://placeholder/" + (tile.narrow ? "narrow-tiles/" : "tiles/") + tile.tileObject : ""
             }
         }

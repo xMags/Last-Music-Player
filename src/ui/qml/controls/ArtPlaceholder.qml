@@ -17,9 +17,9 @@ Item {
     property bool person: false
     property bool plain: false
     property real radius: 0
-    // The item's longer side in screen pixels. Must be known before the item
-    // is made: an image without a size loads at the wrong one first.
-    required property int pixelSide
+    // Of the item. Must be known before the item is made: an image without a
+    // size loads at the wrong one first.
+    required property int longerSide
 
     readonly property bool ready: root.plain || drawing.status === Image.Ready
 
@@ -32,7 +32,7 @@ Item {
         asynchronous: true
         // Resizing the window keeps the drawing up while the new size loads.
         retainWhileLoading: true
-        sourceSize: Qt.size(root.pixelSide, root.pixelSide)
+        sourceSize: Qt.size(root.longerSide, root.longerSide)
         source: root.plain ? "" : root.standIn.toString() !== "" ? root.standIn
             : Theme.placeholderArt(root.artworkId, root.person)
     }

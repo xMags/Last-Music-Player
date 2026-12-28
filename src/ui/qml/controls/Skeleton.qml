@@ -25,7 +25,7 @@ Rectangle {
         sourceComponent: LoadingPicture {
             person: block.artist
             radius: block.radius
-            pixelSide: Math.ceil(block.width * Screen.devicePixelRatio)
+            longerSide: Math.ceil(block.width)
         }
     }
 
