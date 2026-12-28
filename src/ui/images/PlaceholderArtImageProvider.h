@@ -29,6 +29,7 @@ namespace lmp::ui {
 // "image://placeholder/accents/<name>/<rrggbb>" one in the accent colour.
 // "image://placeholder/radios/<radio>/<colours>" is a radio station's (RadioArt), and
 // "image://placeholder/radio/<radio>" the same radio with nothing behind it.
+// "image://placeholder/cut-outs/<name>" the same for an object; see-through in a build without it.
 //
 // Thread safety: requestImage may run on QML's loader threads; it reads only
 // resources, constant tables and its arguments.
@@ -47,6 +48,8 @@ public:
 
     // A radio with nothing behind it.
     [[nodiscard]] static QString radioSource(const QString& radio);
+    // An object with nothing behind it.
+    [[nodiscard]] static QString cutOutSource(const QString& object);
     // The image source for a genre's picture, by the genre's name as it is stored.
     [[nodiscard]] static QString genreSource(const QString& genre);
 

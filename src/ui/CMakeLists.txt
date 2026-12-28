@@ -199,23 +199,23 @@ set(LMP_UI_QML_FILES
     qml/addons/AddAddonDialog.qml
     qml/addons/AddonButton.qml
     qml/addons/AddonCard.qml
+    qml/addons/AddonCardButton.qml
     qml/addons/AddonConnection.qml
     qml/addons/AddonField.qml
     qml/addons/AddonLogo.qml
-    qml/addons/AddonStatusLine.qml
+    qml/addons/AddonShelf.qml
     qml/addons/AddonsPage.qml
     qml/addons/AddonsPausedBanner.qml
     qml/addons/AddonsStyle.qml
     qml/addons/CoverWall.qml
     qml/addons/DashedFrame.qml
-    qml/addons/BuiltInAddonCard.qml
     qml/addons/AddonLogoPart.qml
     qml/addons/AddonLogoTile.qml
     qml/addons/MelometaCard.qml
     qml/addons/MelometaLogo.qml
+    qml/addons/PlaybackAddonCard.qml
     qml/addons/RadiometaCard.qml
     qml/addons/RadiometaLogo.qml
-    qml/addons/RadioShelf.qml
     qml/settings/AccountBlock.qml
     qml/settings/SettingsAboutCard.qml
     qml/settings/SettingsAppearanceCard.qml
@@ -444,6 +444,10 @@ qt_add_qml_module(lmp_ui
         addons/AddAddonViewModel.h
         addons/AddonAbilityTexts.cpp
         addons/AddonAbilityTexts.h
+        addons/AddonCardColours.cpp
+        addons/AddonCardColours.h
+        addons/AddonCardPictures.cpp
+        addons/AddonCardPictures.h
         addons/AddonsViewModel.cpp
         addons/AddonsViewModel.h
         addons/PlaybackAddonModel.cpp

@@ -3,12 +3,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// The drawn radios on Radiometa's card: a large one on air, and a small one on each
-// side of it where they fit.
+// The objects at the end of an addon's card: a large one on air, and a small one on
+// each side of it where they fit.
 Item {
     id: shelf
 
-    // How far the radios may reach from the end of the card.
+    // A small one, the large one and another small one.
+    required property list<string> objects
+    // How far they may reach from the end of the card.
     required property real room
 
     readonly property int smallSide: 150
@@ -17,8 +19,8 @@ Item {
 
     Accessible.ignored: true
 
-    component Radio: Image {
-        required property string radio
+    component ShelfObject: Image {
+        required property int place
         required property int side
 
         anchors.right: parent.right
@@ -27,12 +29,12 @@ Item {
         width: side
         height: side
         sourceSize: Qt.size(Math.ceil(side * Screen.devicePixelRatio), Math.ceil(side * Screen.devicePixelRatio))
-        source: "image://placeholder/radio/" + radio
+        source: `${shelf.objects[place]}`
         asynchronous: true
         mipmap: true
     }
 
-    // Around the middle of the large radio.
+    // Around the middle of the large one.
     Repeater {
         model: [230, 330, 440, 560]
 
@@ -51,25 +53,25 @@ Item {
         }
     }
 
-    Radio {
-        radio: "old-hindi"
+    ShelfObject {
+        place: 0
         side: shelf.smallSide
         anchors.rightMargin: 326
         visible: shelf.hasFirst
     }
 
-    Radio {
-        radio: "two-thousands"
+    ShelfObject {
+        place: 2
         side: shelf.smallSide
         anchors.rightMargin: 14
         visible: shelf.hasLast
     }
 
     // Alone it is smaller, to stay clear of the switch above it.
-    Radio {
+    ShelfObject {
         id: large
 
-        radio: "seventies"
+        place: 1
         side: shelf.hasLast ? 214 : 160
         anchors.rightMargin: shelf.hasLast ? 138 : 48
     }

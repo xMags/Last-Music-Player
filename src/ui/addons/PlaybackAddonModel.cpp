@@ -1,7 +1,6 @@
 #include "ui/addons/PlaybackAddonModel.h"
 
 #include "ui/addons/AddonAbilityTexts.h"
-
 #include "ui/player/CoverSource.h"
 
 namespace lmp::ui {
@@ -29,18 +28,20 @@ QVariant PlaybackAddonModel::data(const QModelIndex& index, int role) const
         return card.addon.name;
     case AddressRole:
         return shownAddress(card.addon.baseUrl);
-    case EnabledRole:
-        return card.addon.enabled;
+    case SentenceRole:
+        return card.sentence;
     case AbilitiesRole:
-        return addonAbilityNames(card.addon.abilities);
+        return addonAbilityLabels(card.addon.abilities);
     case LogoRole:
         return shownLogo(card.addon.logoUrl);
+    case ColourRole:
+        return card.colour;
+    case PicturesRole:
+        return card.pictures;
     case StatusRole:
         return QVariant::fromValue(card.status);
     case NeedsKeyRole:
         return card.addon.needsKey;
-    case AskedFirstRole:
-        return card.askedFirst;
     default:
         return {};
     }
@@ -51,12 +52,13 @@ QHash<int, QByteArray> PlaybackAddonModel::roleNames() const
     return {{AddonIdRole, "addonId"},
             {NameRole, "name"},
             {AddressRole, "address"},
-            {EnabledRole, "switchedOn"},
+            {SentenceRole, "sentence"},
             {AbilitiesRole, "abilities"},
-            {LogoRole, "logo"},
+            {LogoRole, "logoSource"},
+            {ColourRole, "colour"},
+            {PicturesRole, "pictures"},
             {StatusRole, "status"},
-            {NeedsKeyRole, "needsKey"},
-            {AskedFirstRole, "askedFirst"}};
+            {NeedsKeyRole, "needsKey"}};
 }
 
 QString PlaybackAddonModel::shownAddress(const QString& baseUrl)

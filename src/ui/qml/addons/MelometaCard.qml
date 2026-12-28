@@ -4,7 +4,7 @@ import QtQuick
 import LastMusicPlayer
 
 // Melometa, which finds music, over a wall of covers.
-BuiltInAddonCard {
+AddonCard {
     id: card
 
     name: qsTr("Melometa")

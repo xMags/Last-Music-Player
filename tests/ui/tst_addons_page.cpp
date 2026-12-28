@@ -35,7 +35,7 @@ import QtQuick
 import LastMusicPlayer
 Window {
     width: 900
-    height: 1000
+    height: 1400
     visible: true
     AddonsPage {
         anchors.fill: parent
@@ -119,6 +119,12 @@ public:
     }
 };
 
+QFuture<lmp::core::Result<QByteArray>> noPicture(const QString&)
+{
+    return QtFuture::makeReadyValueFuture(
+        lmp::core::Result<QByteArray>(lmp::core::Failure{.kind = FailureKind::NotFound}));
+}
+
 QPoint centreOf(const QQuickItem* item)
 {
     return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
@@ -138,7 +144,8 @@ private slots:
     void theAddonsLogoShowsInTheDialogAndOnItsCard();
     void escapeEndsTheRequest();
     void backReturnsToTheAddress();
-    void theCardsFitTheirWidth();
+    void theCardsStandOneUnderAnother();
+    void aCardOffersWhatHelps();
     void pausedHidesTheAddCard();
 
 private:
@@ -185,7 +192,7 @@ void AddonsPageTest::init()
     m_status = std::make_unique<lmp::core::addon::AddonStatusCheck>(
         lmp::core::addon::AddonStatusCheck::Dependencies{m_modes->addons, m_modes->addonClient});
     m_addons = std::make_unique<lmp::ui::AddonsViewModel>(
-        lmp::ui::AddonsViewModel::Parts{m_modes->modes, m_modes->addons, *m_status});
+        lmp::ui::AddonsViewModel::Parts{m_modes->modes, m_modes->addons, *m_status, &noPicture});
     m_app = std::make_unique<lmp::ui::AppRoot>(
         lmp::ui::AppRoot::Parts{.addons = m_addons.get(), .effects = &m_effects});
     lmp::ui::AppRoot::registerInstance(m_app.get());
@@ -327,18 +334,40 @@ void AddonsPageTest::backReturnsToTheAddress()
     QVERIFY(find(QStringLiteral("127.0.0.1:4680")));
 }
 
-void AddonsPageTest::theCardsFitTheirWidth()
+void AddonsPageTest::theCardsStandOneUnderAnother()
 {
     addAddon(1);
     addAddon(2);
-    QTRY_VERIFY(find(QStringLiteral("Addon 2")));
     const auto placeOf = [this](const QString& text) { return find(text)->mapToScene(QPointF()); };
-    QTRY_COMPARE(placeOf(QStringLiteral("Addon 2")).y(), placeOf(QStringLiteral("Addon 1")).y());
-    QVERIFY(find(QStringLiteral("Asked first")));
+    for (const int width : {900, 560}) {
+        m_window->setWidth(width);
+        QTRY_VERIFY(find(QStringLiteral("Addon 2")));
+        QTRY_VERIFY(placeOf(QStringLiteral("Addon 2")).y() > placeOf(QStringLiteral("Addon 1")).y());
+        QCOMPARE(placeOf(QStringLiteral("Addon 2")).x(), placeOf(QStringLiteral("Addon 1")).x());
 
-    m_window->setWidth(560);
-    QTRY_VERIFY(placeOf(QStringLiteral("Addon 2")).y() > placeOf(QStringLiteral("Addon 1")).y());
-    QCOMPARE(placeOf(QStringLiteral("Addon 2")).x(), placeOf(QStringLiteral("Addon 1")).x());
+        // The menu at the end of the card stays inside the window.
+        const QQuickItem* more = findNamed(m_window->contentItem(), QStringLiteral("addonMenuButton"));
+        QVERIFY(more != nullptr);
+        QTRY_VERIFY(more->mapToScene(QPointF(more->width(), 0)).x() < width);
+    }
+
+    const double first = placeOf(QStringLiteral("Asked first when you play a song.")).y();
+    QVERIFY(first < placeOf(QStringLiteral("Addon 2")).y());
+    QVERIFY(first < placeOf(QStringLiteral("Asked when the ones above don't have a song.")).y());
+}
+
+void AddonsPageTest::aCardOffersWhatHelps()
+{
+    addAddon(1);
+    QTRY_VERIFY(find(QStringLiteral("Plays the songs you find.")));
+    QVERIFY(transport().answer(kManifest, FakeHttpTransport::failed(FailureKind::Network)));
+    QTRY_VERIFY(find(QStringLiteral("Can't be reached")));
+
+    transport().script(kMatch, keyAccepted());
+    click(QStringLiteral("Try again"));
+    QVERIFY(transport().answer(kManifest, manifest()));
+    QTRY_VERIFY(find(QStringLiteral("Ready")));
+    QVERIFY(!find(QStringLiteral("Try again")));
 }
 
 void AddonsPageTest::pausedHidesTheAddCard()

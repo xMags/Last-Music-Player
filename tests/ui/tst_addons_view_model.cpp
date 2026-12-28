@@ -1,10 +1,15 @@
+#include <QBuffer>
+#include <QImage>
 #include <QSignalSpy>
 #include <QTest>
 
+#include <cmath>
 #include <memory>
 
 #include "../core/ModeServiceFixture.h"
 #include "core/addon/AddonStatusCheck.h"
+#include "ui/addons/AddonCardColours.h"
+#include "ui/addons/AddonCardPictures.h"
 #include "ui/addons/AddonsViewModel.h"
 
 using lmp::core::FailureKind;
@@ -35,6 +40,17 @@ FakeHttpTransport::Outcome radioManifest()
         R"({"name":"Radio","contract":1,"capabilities":["stations","stream"],"needsKey":false})");
 }
 
+QByteArray pictureOf(const QColor& colour)
+{
+    QImage picture(32, 32, QImage::Format_RGB32);
+    picture.fill(colour);
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    buffer.open(QIODevice::WriteOnly);
+    picture.save(&buffer, "PNG");
+    return bytes;
+}
+
 FakeHttpTransport::Outcome keyAccepted()
 {
     return FakeHttpTransport::failed(FailureKind::InvalidResponse, 400);
@@ -50,6 +66,9 @@ private slots:
     void init();
     void cardsSayHowTheAddonsAre();
     void cardsShowTheAddonsLogo();
+    void cardsTakeTheColourOfTheLogo();
+    void cardColoursAreDark();
+    void addonsHavePicturesOfTheirOwn();
     void aClosedPageAsksNothing();
     void offlineShowsEveryAddonOffAndAsksNothing();
     void addressesAreShownWithoutTheirScheme();
@@ -71,6 +90,14 @@ private:
     {
         return m_page->playbackAddons()->index(row).data(role);
     }
+    [[nodiscard]] QStringList abilities(int row)
+    {
+        QStringList labels;
+        for (const QVariant& ability : card(row, PlaybackAddonModel::AbilitiesRole).toList()) {
+            labels.append(ability.toMap().value(QStringLiteral("label")).toString());
+        }
+        return labels;
+    }
     [[nodiscard]] Status status(int row) { return card(row, PlaybackAddonModel::StatusRole).value<Status>(); }
     [[nodiscard]] FakeHttpTransport& transport() { return m_modes->session.transport; }
     [[nodiscard]] AddAddonViewModel& adding() { return *m_page->adding(); }
@@ -78,6 +105,9 @@ private:
     std::unique_ptr<ModeServiceFixture> m_modes;
     std::unique_ptr<AddonStatusCheck> m_status;
     std::unique_ptr<AddonsViewModel> m_page;
+    // What a logo looks like; none can be loaded while this is empty.
+    QByteArray m_logo;
+    int m_logoRequests = 0;
 };
 
 void AddonsViewModelTest::init()
@@ -89,7 +119,15 @@ void AddonsViewModelTest::init()
     m_status = std::make_unique<AddonStatusCheck>(
         AddonStatusCheck::Dependencies{m_modes->addons, m_modes->addonClient});
     m_page = std::make_unique<AddonsViewModel>(
-        AddonsViewModel::Parts{m_modes->modes, m_modes->addons, *m_status});
+        AddonsViewModel::Parts{m_modes->modes, m_modes->addons, *m_status, [this](const QString&) {
+                                   ++m_logoRequests;
+                                   using Logo = lmp::core::Result<QByteArray>;
+                                   return QtFuture::makeReadyValueFuture(
+                                       m_logo.isEmpty() ? Logo(lmp::core::Failure{.kind = FailureKind::Network})
+                                                        : Logo(m_logo));
+                               }});
+    m_logo.clear();
+    m_logoRequests = 0;
 }
 
 QString AddonsViewModelTest::addAddon(int number)
@@ -106,8 +144,7 @@ void AddonsViewModelTest::cardsSayHowTheAddonsAre()
 {
     const QString id = addAddon(1);
     QCOMPARE(status(0), Status::Unknown);
-    QCOMPARE(card(0, PlaybackAddonModel::AbilitiesRole).toStringList(),
-             QStringList({QStringLiteral("Plays songs"), QStringLiteral("Home")}));
+    QCOMPARE(abilities(0), QStringList{QStringLiteral("Home")});
 
     m_page->openPage();
     QVERIFY(transport().answer(kManifest, FakeHttpTransport::failed(FailureKind::Network)));
@@ -137,6 +174,59 @@ void AddonsViewModelTest::cardsShowTheAddonsLogo()
     QCOMPARE(card(0, PlaybackAddonModel::LogoRole).toUrl(), logo);
 }
 
+void AddonsViewModelTest::cardsTakeTheColourOfTheLogo()
+{
+    addAddon(1);
+    const auto colour = [this] { return card(0, PlaybackAddonModel::ColourRole).value<QColor>(); };
+    const QColor plain = colour();
+    QVERIFY(plain.isValid());
+
+    // The addon is away: its logo is asked for again once the addon answers.
+    m_page->openPage();
+    QVERIFY(transport().answer(kManifest, manifest()));
+    QTRY_VERIFY(m_logoRequests > 0);
+    QCOMPARE(colour(), plain);
+
+    m_logo = pictureOf(QColor(200, 30, 60));
+    QTest::qWait(0);
+    m_page->closePage();
+    m_page->openPage();
+    QTRY_COMPARE(colour(), lmp::ui::AddonCardColours::cardColour(m_logo));
+
+    // Known from now on.
+    const int requests = m_logoRequests;
+    m_page->closePage();
+    m_page->openPage();
+    QCOMPARE(m_logoRequests, requests);
+}
+
+void AddonsViewModelTest::cardColoursAreDark()
+{
+    for (const QColor& logo : {QColor(200, 30, 60), QColor(240, 220, 40), QColor(120, 240, 200), QColor(30, 40, 220)}) {
+        const QColor colour = lmp::ui::AddonCardColours::cardColour(pictureOf(logo));
+        QVERIFY(colour.lightnessF() < 0.2F);
+        QVERIFY(std::abs(colour.hslHueF() - logo.hslHueF()) < 0.02F);
+    }
+    const QColor plain = lmp::ui::AddonCardColours::cardColour(pictureOf(Qt::white));
+    QVERIFY(plain.isValid() && plain.lightnessF() < 0.25F);
+}
+
+void AddonsViewModelTest::addonsHavePicturesOfTheirOwn()
+{
+    const QStringList four{QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c"), QStringLiteral("d")};
+    const QHash<QString, QStringList> pictures = lmp::ui::addonCardPictures(four);
+    QSet<QString> large;
+    for (const QString& id : four) {
+        QCOMPARE(pictures.value(id).size(), 3);
+        large.insert(pictures.value(id).at(1));
+    }
+    QCOMPARE(large.size(), 4);
+
+    // The order of the list changes nothing, and there can be more addons than sets.
+    QCOMPARE(lmp::ui::addonCardPictures({four.rbegin(), four.rend()}), pictures);
+    QCOMPARE(lmp::ui::addonCardPictures(four + QStringList{QStringLiteral("e"), QStringLiteral("f")}).size(), 6);
+}
+
 void AddonsViewModelTest::aClosedPageAsksNothing()
 {
     addAddon(1);
@@ -155,7 +245,7 @@ void AddonsViewModelTest::offlineShowsEveryAddonOffAndAsksNothing()
     m_page->openPage();
     QCOMPARE(transport().requestCount(kManifest), 0);
     QCOMPARE(status(0), Status::Off);
-    QVERIFY(card(0, PlaybackAddonModel::EnabledRole).toBool());
+    QVERIFY(m_modes->addons.addons().first().enabled);
 
     QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
     QCOMPARE(transport().requestCount(kManifest), 1);
@@ -285,12 +375,15 @@ void AddonsViewModelTest::onlyAddonsThatFindSongsHaveAnOrder()
         {QStringLiteral("Radio"), QStringLiteral("https://radio.example.test"),
          lmp::core::addon::AddonAbility::Stations | lmp::core::addon::AddonAbility::Stream, {}, false}, QString())));
     addAddon(1);
-    const auto isFirst = [this](int row) { return card(row, PlaybackAddonModel::AskedFirstRole).toBool(); };
-    QVERIFY(!isFirst(0) && !isFirst(1));
-    QCOMPARE(card(0, PlaybackAddonModel::AbilitiesRole).toStringList(), QStringList{QStringLiteral("Live radio")});
+    const auto sentence = [this](int row) { return card(row, PlaybackAddonModel::SentenceRole).toString(); };
+    QCOMPARE(sentence(0), QStringLiteral("Plays live radio stations."));
+    QCOMPARE(sentence(1), QStringLiteral("Plays the songs you find."));
+    QCOMPARE(abilities(0), QStringList{QStringLiteral("Live radio")});
 
     addAddon(2);
-    QVERIFY(!isFirst(0) && isFirst(1) && !isFirst(2));
+    QCOMPARE(sentence(0), QStringLiteral("Plays live radio stations."));
+    QCOMPARE(sentence(1), QStringLiteral("Asked first when you play a song."));
+    QCOMPARE(sentence(2), QStringLiteral("Asked when the ones above don't have a song."));
 }
 
 void AddonsViewModelTest::backKeepsNothingUnderWay()

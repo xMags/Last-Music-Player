@@ -3,8 +3,10 @@
 #include "core/addon/AddonList.h"
 #include "ui/models/KeyedListModel.h"
 
+#include <QColor>
 #include <QList>
 #include <QString>
+#include <QStringList>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
@@ -21,12 +23,13 @@ public:
         AddonIdRole = Qt::UserRole + 1,
         NameRole,
         AddressRole,
-        EnabledRole,
+        SentenceRole,
         AbilitiesRole,
         LogoRole,
+        ColourRole,
+        PicturesRole,
         StatusRole,
         NeedsKeyRole,
-        AskedFirstRole,
     };
 
     enum class Status {
@@ -44,8 +47,11 @@ public:
     struct Card {
         core::addon::PlaybackAddon addon;
         Status status = Status::Unknown;
-        // The app asks this one for a song before the others.
-        bool askedFirst = false;
+        // What it is there for.
+        QString sentence;
+        QColor colour;
+        // The objects on the card: a small one, the large one and another small one.
+        QStringList pictures;
 
         friend bool operator==(const Card&, const Card&) = default;
     };

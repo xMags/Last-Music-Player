@@ -1,6 +1,7 @@
 #include "ui/addons/AddonAbilityTexts.h"
 
 #include <QCoreApplication>
+#include <QVariantMap>
 
 namespace lmp::ui {
 
@@ -16,24 +17,24 @@ using core::addon::AddonAbility;
 
 } // namespace
 
-QStringList addonAbilityNames(AddonAbilities abilities)
+QVariantList addonAbilityLabels(AddonAbilities abilities)
 {
-    QStringList names;
-    const auto add = [abilities, &names](AddonAbilities needed, const char* name) {
+    QVariantList labels;
+    const auto add = [abilities, &labels](AddonAbilities needed, const char* icon, const char* label) {
         if (abilities.testAnyFlags(needed)) {
-            names.append(text(name));
+            labels.append(QVariantMap{{QStringLiteral("icon"), QString::fromLatin1(icon)},
+                                      {QStringLiteral("label"), text(label)}});
         }
     };
-    add(AddonAbility::Match, QT_TRANSLATE_NOOP("AddonAbility", "Plays songs"));
-    add(AddonAbility::Search, QT_TRANSLATE_NOOP("AddonAbility", "Search"));
-    add(AddonAbility::HomeRows | AddonAbility::Moods, QT_TRANSLATE_NOOP("AddonAbility", "Home"));
-    add(AddonAbility::Radio, QT_TRANSLATE_NOOP("AddonAbility", "Similar songs"));
-    add(AddonAbility::Lyrics, QT_TRANSLATE_NOOP("AddonAbility", "Lyrics"));
-    add(AddonAbility::Download, QT_TRANSLATE_NOOP("AddonAbility", "Downloads"));
-    add(AddonAbility::Import, QT_TRANSLATE_NOOP("AddonAbility", "Imports"));
-    add(AddonAbility::Podcasts, QT_TRANSLATE_NOOP("AddonAbility", "Podcasts"));
-    add(AddonAbility::Stations, QT_TRANSLATE_NOOP("AddonAbility", "Live radio"));
-    return names;
+    add(AddonAbility::Search, "browse", QT_TRANSLATE_NOOP("AddonAbility", "Search"));
+    add(AddonAbility::HomeRows | AddonAbility::Moods, "home", QT_TRANSLATE_NOOP("AddonAbility", "Home"));
+    add(AddonAbility::Radio, "infinity", QT_TRANSLATE_NOOP("AddonAbility", "Similar songs"));
+    add(AddonAbility::Lyrics, "lyrics", QT_TRANSLATE_NOOP("AddonAbility", "Lyrics"));
+    add(AddonAbility::Download, "download", QT_TRANSLATE_NOOP("AddonAbility", "Downloads"));
+    add(AddonAbility::Import, "playlist-add", QT_TRANSLATE_NOOP("AddonAbility", "Imports"));
+    add(AddonAbility::Podcasts, "nav-podcasts", QT_TRANSLATE_NOOP("AddonAbility", "Podcasts"));
+    add(AddonAbility::Stations, "radio", QT_TRANSLATE_NOOP("AddonAbility", "Live radio"));
+    return labels;
 }
 
 QStringList addonAbilitySentences(AddonAbilities abilities)

@@ -3,22 +3,19 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// The place where the next playback addon goes: a dashed card that adds one.
-// Wide, the mark and the words stand side by side in a low row; else the
-// words are under the mark.
+// The place where the next playback addon goes: a low dashed row that adds one.
 T.AbstractButton {
     id: card
 
     // There is no playback addon yet.
     property bool first: false
-    property bool wide: false
 
     text: first ? qsTr("Add a playback addon") : qsTr("Add another")
     readonly property string description: first
         ? qsTr("Run your own and add its address here. It plays the songs you find.")
         : qsTr("Asked when the others don't have a song.")
 
-    implicitHeight: Math.max(wide ? 92 : 156, words.implicitHeight + 2 * 18)
+    implicitHeight: Math.max(92, words.implicitHeight + 2 * 18)
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     Accessible.name: text
@@ -43,16 +40,12 @@ T.AbstractButton {
     }
 
     contentItem: Item {
-        GridLayout {
+        RowLayout {
             id: words
 
             anchors.centerIn: parent
             width: Math.min(implicitWidth, card.width - 2 * 18)
-            flow: card.wide ? GridLayout.LeftToRight : GridLayout.TopToBottom
-            rows: card.wide ? 1 : 2
-            columns: card.wide ? 2 : 1
-            columnSpacing: 16
-            rowSpacing: 12
+            spacing: 16
 
             Rectangle {
                 Layout.alignment: Qt.AlignCenter
@@ -78,7 +71,7 @@ T.AbstractButton {
                     text: card.text
                     font: Theme.searchTopTitle
                     color: Theme.fg
-                    horizontalAlignment: card.wide ? Text.AlignLeft : Text.AlignHCenter
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.Wrap
                 }
 
@@ -87,7 +80,7 @@ T.AbstractButton {
                     text: card.description
                     font: Theme.viewSubtitle
                     color: Theme.fgSecondary
-                    horizontalAlignment: card.wide ? Text.AlignLeft : Text.AlignHCenter
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.Wrap
                 }
             }

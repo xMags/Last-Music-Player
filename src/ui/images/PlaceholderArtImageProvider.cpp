@@ -23,6 +23,7 @@ constexpr QLatin1StringView kArtistFolder{"artists/"};
 constexpr QLatin1StringView kGenreFolder{"genres/"};
 constexpr QLatin1StringView kObjectFolder{"objects/"};
 constexpr QLatin1StringView kRaisedObjectFolder{"raised-objects/"};
+constexpr QLatin1StringView kCutOutFolder{"cut-outs/"};
 constexpr QLatin1StringView kTileFolder{"tiles/"};
 constexpr QLatin1StringView kNarrowTileFolder{"narrow-tiles/"};
 constexpr QLatin1StringView kCityFolder{"cities/"};
@@ -133,6 +134,18 @@ constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38,
     return picture.isNull() ? QImage() : drawnOn(light, picture, size, raise);
 }
 
+// The object with nothing behind it. A build without it shows nothing: its place is on
+// another picture.
+[[nodiscard]] QImage cutOut(const QString& object, const QSize& size)
+{
+    QImage picture = readPicture(kObjectFolder + object, size);
+    if (picture.isNull()) {
+        picture = QImage(size, QImage::Format_ARGB32_Premultiplied);
+        picture.fill(Qt::transparent);
+    }
+    return picture;
+}
+
 // The end of a tile that its glow reaches; the rest of the tile has the glow's last colour.
 [[nodiscard]] QImage drawnTile(const QString& object, const QSize& size, const TileLayout& layout)
 {
@@ -207,6 +220,9 @@ constexpr TileLayout kNarrowTile{.objectSide = 84, .objectTop = 30, .glow = {38,
     if (const std::optional<QString> object = nameIn(kRaisedObjectFolder, id, list.objects())) {
         return drawnObject(*object, size, kObjectRaise);
     }
+    if (const std::optional<QString> object = nameIn(kCutOutFolder, id, list.objects())) {
+        return cutOut(*object, size);
+    }
     if (const std::optional<QString> object = nameIn(kTileFolder, id, list.objects())) {
         return drawnTile(*object, size, kTile);
     }
@@ -265,6 +281,11 @@ QString PlaceholderArtImageProvider::sourceFor(const QString& artworkId, bool pe
 QString PlaceholderArtImageProvider::radioSource(const QString& radio)
 {
     return QStringLiteral("image://%1/%2%3").arg(ProviderId, kRadioFolder, radio);
+}
+
+QString PlaceholderArtImageProvider::cutOutSource(const QString& object)
+{
+    return QStringLiteral("image://%1/%2%3").arg(ProviderId, kCutOutFolder, object);
 }
 
 QString PlaceholderArtImageProvider::genreSource(const QString& genre)

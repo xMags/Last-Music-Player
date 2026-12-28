@@ -2,6 +2,8 @@
 
 #include "core/addon/AddonStatusCheck.h"
 #include "core/mode/ModeService.h"
+#include "ui/addons/AddonAbilityTexts.h"
+#include "ui/addons/AddonCardPictures.h"
 
 #include <algorithm>
 
@@ -14,11 +16,13 @@ AddonsViewModel::AddonsViewModel(const Parts& parts, QObject* parent)
     , m_mode(parts.mode)
     , m_addons(parts.addons)
     , m_status(parts.status)
+    , m_colours(parts.fetchPicture)
     , m_adding(parts.mode, parts.addons)
 {
     showCards();
     connect(&m_addons, &core::addon::AddonList::changed, this, &AddonsViewModel::showCards);
     connect(&m_status, &core::addon::AddonStatusCheck::changed, this, &AddonsViewModel::showCards);
+    connect(&m_colours, &AddonCardColours::changed, this, &AddonsViewModel::showCards);
     connect(&m_mode, &core::mode::ModeService::changed, this, &AddonsViewModel::followMode);
 }
 
@@ -75,6 +79,7 @@ void AddonsViewModel::openPage()
 {
     m_pageOpen = true;
     m_status.setActive(!paused());
+    lookAtLogos();
 }
 
 void AddonsViewModel::closePage()
@@ -136,17 +141,50 @@ void AddonsViewModel::followMode()
 void AddonsViewModel::showCards()
 {
     const QList<core::addon::PlaybackAddon>& addons = m_addons.addons();
-    const auto findsSongs = [](const core::addon::PlaybackAddon& addon) {
-        return addon.abilities.testFlag(core::addon::AddonAbility::Match);
-    };
-    const auto first = std::find_if(addons.cbegin(), addons.cend(), findsSongs);
-    const bool haveAnOrder = std::count_if(addons.cbegin(), addons.cend(), findsSongs) > 1;
+    QStringList ids;
+    for (const core::addon::PlaybackAddon& addon : addons) {
+        ids.append(addon.id);
+    }
+    const QHash<QString, QStringList> pictures = addonCardPictures(ids);
 
     QList<PlaybackAddonModel::Card> cards;
-    for (auto addon = addons.cbegin(); addon != addons.cend(); ++addon) {
-        cards.append({*addon, statusOf(*addon), haveAnOrder && addon == first});
+    for (const core::addon::PlaybackAddon& addon : addons) {
+        cards.append({.addon = addon,
+                      .status = statusOf(addon),
+                      .sentence = sentenceOf(addon),
+                      .colour = m_colours.colourFor(addon.logoUrl),
+                      .pictures = pictures.value(addon.id)});
     }
     m_playbackAddons.show(cards);
+    lookAtLogos();
+}
+
+void AddonsViewModel::lookAtLogos()
+{
+    if (!m_pageOpen) {
+        return;
+    }
+    for (const core::addon::PlaybackAddon& addon : m_addons.addons()) {
+        m_colours.lookAt(addon.logoUrl);
+    }
+}
+
+// Addons that find songs are asked one after another, so theirs says when.
+QString AddonsViewModel::sentenceOf(const core::addon::PlaybackAddon& addon) const
+{
+    const QList<core::addon::PlaybackAddon>& addons = m_addons.addons();
+    const auto findsSongs = [](const core::addon::PlaybackAddon& each) {
+        return each.abilities.testFlag(core::addon::AddonAbility::Match);
+    };
+    const bool haveAnOrder = std::ranges::count_if(addons, findsSongs) > 1;
+    if (!haveAnOrder || !findsSongs(addon)) {
+        const QStringList sentences = addonAbilitySentences(addon.abilities);
+        //: A sentence and its full stop.
+        return sentences.isEmpty() ? QString() : tr("%1.").arg(sentences.first());
+    }
+    return std::ranges::find_if(addons, findsSongs)->id == addon.id
+        ? tr("Asked first when you play a song.")
+        : tr("Asked when the ones above don't have a song.");
 }
 
 PlaybackAddonModel::Status AddonsViewModel::statusOf(const core::addon::PlaybackAddon& addon) const

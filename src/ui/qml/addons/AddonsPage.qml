@@ -11,7 +11,6 @@ Item {
 
     readonly property PlaybackAddonModel playbackAddons: App.addons.playbackAddons
     readonly property bool paused: App.addons.paused
-    readonly property int narrowestPair: 656
 
     implicitHeight: content.implicitHeight + content.anchors.topMargin + 40
 
@@ -73,39 +72,29 @@ Item {
             Accessible.role: Accessible.Heading
         }
 
-        GridLayout {
+        ColumnLayout {
             id: cards
 
             readonly property int count: addonCards.count
 
             Layout.fillWidth: true
             visible: count > 0 || !page.paused
-            columns: page.width - content.anchors.leftMargin - content.anchors.rightMargin >= page.narrowestPair ? 2 : 1
-            columnSpacing: 16
-            rowSpacing: 16
+            spacing: 16
 
             Repeater {
                 id: addonCards
 
                 model: page.playbackAddons
 
-                AddonCard {
+                PlaybackAddonCard {
                     id: card
 
                     required property int index
                     required property string addonId
-                    required property string name
-                    required property bool switchedOn
                     required property bool needsKey
 
-                    Layout.row: Math.floor(index / cards.columns)
-                    Layout.column: index % cards.columns
                     Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: 1
-                    title: name
                     paused: page.paused
-                    checked: switchedOn && !paused
                     onSwitchRequested: value => App.addons.setPlaybackAddonOn(addonId, value)
                     onRetryRequested: App.addons.retryPlaybackAddon(addonId)
                     onKeyChangeRequested: addDialog.openForKey(addonId)
@@ -114,17 +103,9 @@ Item {
             }
 
             AddAddonCard {
-                readonly property bool besideACard: cards.columns === 2 && cards.count % 2 === 1
-
-                Layout.row: Math.floor(cards.count / cards.columns)
-                Layout.column: cards.count % cards.columns
-                Layout.columnSpan: besideACard ? 1 : cards.columns
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredWidth: 1
                 visible: !page.paused
                 first: cards.count === 0
-                wide: !besideACard
                 onClicked: addDialog.open()
             }
         }

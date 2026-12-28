@@ -281,6 +281,15 @@ private slots:
         }
     }
 
+    void aCutOutHasNothingBehindIt()
+    {
+        const QImage object = draw(QStringLiteral("cut-outs/pop"));
+        QCOMPARE(object.size(), QSize(kSide, kSide));
+        QCOMPARE(object.pixelColor(0, 0).alpha(), 0);
+        // Not even a drawing where the build has no artwork.
+        QCOMPARE(object.pixelColor(kSide / 2, kSide / 2).alpha() > 0, hasFinishedArtwork());
+    }
+
     void aChartWithoutAPictureGetsOne_data()
     {
         QTest::addColumn<ChartKind>("kind");
@@ -343,7 +352,8 @@ private slots:
         for (const char* id : {"covers/no-such", "covers/../artwork", "covers/", "covers/cat/1", "cat", "no-such/1",
                                "artists/no-such", "artists/../covers/cat", "artists/", "royal-crown",
                                "genres/no-such", "genres/", "objects/no-such", "objects/",
-                               "raised-objects/no-such", "tiles/no-such", "narrow-tiles/", "cities/no-such", "cities/", ""}) {
+                               "raised-objects/no-such", "cut-outs/no-such", "tiles/no-such", "narrow-tiles/",
+                               "cities/no-such", "cities/", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }
     }

@@ -4,7 +4,7 @@ import QtQuick
 import LastMusicPlayer
 
 // Radiometa, which finds live radio and plays it, beside a few radios.
-BuiltInAddonCard {
+AddonCard {
     id: card
 
     name: qsTr("Radiometa")
@@ -21,7 +21,8 @@ BuiltInAddonCard {
     logo: RadiometaLogo {
         quiet: card.quiet
     }
-    picture: RadioShelf {
+    picture: AddonShelf {
+        objects: ["old-hindi", "seventies", "two-thousands"].map(radio => "image://placeholder/radio/" + radio)
         room: card.room
     }
     onSwitchRequested: value => App.addons.setRadiometaOn(value)

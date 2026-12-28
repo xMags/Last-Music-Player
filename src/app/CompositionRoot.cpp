@@ -432,7 +432,8 @@ CompositionRoot::CompositionRoot()
                 .library = m_databaseOpen ? &m_library : nullptr})
     , m_addons({.mode = m_mode,
                 .addons = m_addonList,
-                .status = m_addonStatus})
+                .status = m_addonStatus,
+                .fetchPicture = [this](const QString& url) { return m_artwork.fetch(url); }})
     , m_firstRun({.settings = m_settings,
                   .mode = m_mode})
     , m_profile({.settings = m_settings,

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/addons/AddAddonViewModel.h"
+#include "ui/addons/AddonCardColours.h"
 #include "ui/addons/PlaybackAddonModel.h"
 
 #include <QObject>
@@ -49,6 +50,7 @@ public:
         core::mode::ModeService& mode;
         core::addon::AddonList& addons;
         core::addon::AddonStatusCheck& status;
+        AddonCardColours::FetchPicture fetchPicture;
     };
 
     // Everything in `parts` outlives this.
@@ -84,11 +86,14 @@ signals:
 private:
     void followMode();
     void showCards();
+    void lookAtLogos();
     [[nodiscard]] PlaybackAddonModel::Status statusOf(const core::addon::PlaybackAddon& addon) const;
+    [[nodiscard]] QString sentenceOf(const core::addon::PlaybackAddon& addon) const;
 
     core::mode::ModeService& m_mode;
     core::addon::AddonList& m_addons;
     core::addon::AddonStatusCheck& m_status;
+    AddonCardColours m_colours;
     PlaybackAddonModel m_playbackAddons;
     AddAddonViewModel m_adding;
     bool m_pageOpen = false;
