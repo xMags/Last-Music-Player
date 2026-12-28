@@ -468,6 +468,13 @@
     </message>
 </context>
 <context>
+    <name>BuiltInAddonCard</name>
+    <message>
+        <source>Built in</source>
+        <translation>مدمج</translation>
+    </message>
+</context>
+<context>
     <name>Card</name>
     <message>
         <source>%1, %2</source>
@@ -2048,8 +2055,8 @@
         <translation>يمكنك تغييره في أي وقت من الإعدادات.</translation>
     </message>
     <message>
-        <source>Or continue without one. Melometa finds music and lyrics for you. It sends your searches, the songs you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB and related services.</source>
-        <translation>أو استمر بدون مصدر. يعثر Melometa على الموسيقى وكلمات الأغاني من أجلك، ويرسل عمليات بحثك والأغاني التي تشغّلها وأسماء أغانيك وألبوماتك التي ليس لها غلاف إلى MusicBrainz وListenBrainz وLRCLIB وخدمات ذات صلة.</translation>
+        <source>Or continue without one. Melometa finds music and lyrics for you, and Radiometa live radio. They send your searches, the songs and stations you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB, Radio Browser and related services.</source>
+        <translation>أو استمر بدون مصدر. يعثر Melometa على الموسيقى وكلمات الأغاني من أجلك، ويعثر Radiometa على الراديو المباشر. ويرسلان عمليات بحثك والأغاني والمحطات التي تشغّلها وأسماء أغانيك وألبوماتك التي ليس لها غلاف إلى MusicBrainz وListenBrainz وLRCLIB وRadio Browser وخدمات ذات صلة.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -2787,10 +2794,6 @@
         <translation>Melometa</translation>
     </message>
     <message>
-        <source>Built in</source>
-        <translation>مدمج</translation>
-    </message>
-    <message>
         <source>Search and browse music from around the world.</source>
         <translation>ابحث عن الموسيقى من جميع أنحاء العالم وتصفّحها.</translation>
     </message>
@@ -3419,6 +3422,25 @@
     </message>
 </context>
 <context>
+    <name>RadiometaCard</name>
+    <message>
+        <source>Radiometa</source>
+        <translation>Radiometa</translation>
+    </message>
+    <message>
+        <source>Listen to stations from more than 200 countries.</source>
+        <translation>استمع إلى محطات من أكثر من 200 دولة.</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>الراديو المباشر</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>بحث</translation>
+    </message>
+</context>
+<context>
     <name>RecentStations</name>
     <message>
         <source>Recently played</source>
@@ -3542,6 +3564,18 @@
     <message>
         <source>Open MusicBrainz</source>
         <translation>فتح MusicBrainz</translation>
+    </message>
+    <message>
+        <source>Live radio in Radiometa</source>
+        <translation>الراديو المباشر في Radiometa</translation>
+    </message>
+    <message>
+        <source>From Radio Browser, a public directory that listeners keep up to date</source>
+        <translation>من Radio Browser، وهو دليل عام يحدّثه المستمعون</translation>
+    </message>
+    <message>
+        <source>Open Radio Browser</source>
+        <translation>فتح Radio Browser</translation>
     </message>
     <message>
         <source>Licenses and credits</source>
@@ -4623,6 +4657,10 @@
 </context>
 <context>
     <name>SourceSwitch</name>
+    <message>
+        <source>The radio stopped because Radiometa is off.</source>
+        <translation>توقف الراديو لأن Radiometa غير مفعّل.</translation>
+    </message>
     <message>
         <source>Online songs left the queue. Melometa doesn&apos;t play them.</source>
         <translation>تمت إزالة الأغاني عبر الإنترنت من قائمة الانتظار، لأن Melometa لا يشغّلها.</translation>
@@ -7140,6 +7178,10 @@
 </context>
 <context>
     <name>lmp::ui::PlaybackNoticeToasts</name>
+    <message>
+        <source>Switch on Radiometa under Addons to play this station.</source>
+        <translation>فعّل Radiometa ضمن الملحقات لتشغيل هذه المحطة.</translation>
+    </message>
     <message>
         <source>The key of your playback addon is missing. Add the addon again.</source>
         <translation>مفتاح ملحق التشغيل مفقود. أضف الملحق مرة أخرى.</translation>

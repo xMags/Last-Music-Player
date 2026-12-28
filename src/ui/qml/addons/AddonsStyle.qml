@@ -3,9 +3,9 @@ pragma Singleton
 import QtQuick
 import LastMusicPlayer
 
-// The colours of the Addons page that the theme has no name for. The
-// Melometa card is dark in both themes; Windows' high contrast replaces its
-// colours with the system's.
+// The colours of the Addons page that the theme has no name for. The cards of
+// the built-in addons are dark in both themes; Windows' high contrast replaces
+// their colours with the system's.
 QtObject {
     // Small print. The theme's tertiary text is too faint on a card in the
     // light theme.
@@ -14,14 +14,21 @@ QtObject {
     readonly property color danger: Theme.danger
     readonly property color dash: Theme.highContrast ? Theme.fg : Qt.alpha(Theme.fg, 0.3)
 
+    readonly property color builtInInk: Theme.highContrast ? Theme.fg : "#FFFFFF"
+    // Switched off or paused.
+    readonly property color builtInQuiet: Theme.dark ? "#3A3F41" : "#666C6F"
     readonly property color melometa: "#06303A"
-    // The same card switched off or paused.
-    readonly property color melometaQuiet: Theme.dark ? "#3A3F41" : "#666C6F"
-    readonly property color melometaInk: Theme.highContrast ? Theme.fg : "#FFFFFF"
-    readonly property color logoStart: "#7C8CFF"
-    readonly property color logoEnd: "#4326C9"
+    readonly property color melometaLogoStart: "#7C8CFF"
+    readonly property color melometaLogoEnd: "#4326C9"
+    readonly property color radiometa: "#3D1026"
+    readonly property color radiometaLogoStart: "#FFA25C"
+    readonly property color radiometaLogoEnd: "#D21F5B"
     readonly property color logoQuietStart: "#A3A9AB"
     readonly property color logoQuietEnd: "#7B8184"
 
     readonly property int cardRadius: 18
+
+    function logoRadius(size: real): real {
+        return size * 0.28
+    }
 }

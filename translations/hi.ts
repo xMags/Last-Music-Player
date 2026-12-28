@@ -468,6 +468,13 @@
     </message>
 </context>
 <context>
+    <name>BuiltInAddonCard</name>
+    <message>
+        <source>Built in</source>
+        <translation>ऐप में पहले से मौजूद</translation>
+    </message>
+</context>
+<context>
     <name>Card</name>
     <message>
         <source>%1, %2</source>
@@ -2036,8 +2043,8 @@
         <translation>आप इसे सेटिंग में कभी भी बदल सकते हैं।</translation>
     </message>
     <message>
-        <source>Or continue without one. Melometa finds music and lyrics for you. It sends your searches, the songs you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB and related services.</source>
-        <translation>या सोर्स चुने बिना आगे बढ़ें। Melometa आपके लिए म्यूज़िक और लिरिक्स खोजता है। यह आपकी खोजें, आपके चलाए गाने और जिन गानों और एल्बम के कवर नहीं हैं उनके नाम MusicBrainz, ListenBrainz, LRCLIB और उनसे जुड़ी सेवाओं को भेजता है।</translation>
+        <source>Or continue without one. Melometa finds music and lyrics for you, and Radiometa live radio. They send your searches, the songs and stations you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB, Radio Browser and related services.</source>
+        <translation>या सोर्स चुने बिना आगे बढ़ें। Melometa आपके लिए म्यूज़िक और लिरिक्स खोजता है, और Radiometa लाइव रेडियो। ये आपकी खोजें, आपके चलाए गाने और स्टेशन, और जिन गानों और एल्बम के कवर नहीं हैं उनके नाम MusicBrainz, ListenBrainz, LRCLIB, Radio Browser और उनसे जुड़ी सेवाओं को भेजते हैं।</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -2767,10 +2774,6 @@
         <translation>Melometa</translation>
     </message>
     <message>
-        <source>Built in</source>
-        <translation>ऐप में पहले से मौजूद</translation>
-    </message>
-    <message>
         <source>Search and browse music from around the world.</source>
         <translation>दुनिया भर का म्यूज़िक खोजें और ब्राउज़ करें।</translation>
     </message>
@@ -3371,6 +3374,25 @@
     </message>
 </context>
 <context>
+    <name>RadiometaCard</name>
+    <message>
+        <source>Radiometa</source>
+        <translation>Radiometa</translation>
+    </message>
+    <message>
+        <source>Listen to stations from more than 200 countries.</source>
+        <translation>200 से ज़्यादा देशों के स्टेशन सुनें।</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>लाइव रेडियो</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>खोजें</translation>
+    </message>
+</context>
+<context>
     <name>RecentStations</name>
     <message>
         <source>Recently played</source>
@@ -3482,6 +3504,18 @@
     <message>
         <source>Open MusicBrainz</source>
         <translation>MusicBrainz खोलें</translation>
+    </message>
+    <message>
+        <source>Live radio in Radiometa</source>
+        <translation>Radiometa में लाइव रेडियो</translation>
+    </message>
+    <message>
+        <source>From Radio Browser, a public directory that listeners keep up to date</source>
+        <translation>Radio Browser से, एक सार्वजनिक डायरेक्टरी जिसे श्रोता अप टू डेट रखते हैं</translation>
+    </message>
+    <message>
+        <source>Open Radio Browser</source>
+        <translation>Radio Browser खोलें</translation>
     </message>
     <message>
         <source>Licenses and credits</source>
@@ -4563,6 +4597,10 @@
 </context>
 <context>
     <name>SourceSwitch</name>
+    <message>
+        <source>The radio stopped because Radiometa is off.</source>
+        <translation>Radiometa बंद है, इसलिए रेडियो रुक गया।</translation>
+    </message>
     <message>
         <source>Online songs left the queue. Melometa doesn&apos;t play them.</source>
         <translation>ऑनलाइन गाने क्यू से हट गए। Melometa उन्हें नहीं चलाता।</translation>
@@ -6992,6 +7030,10 @@
 </context>
 <context>
     <name>lmp::ui::PlaybackNoticeToasts</name>
+    <message>
+        <source>Switch on Radiometa under Addons to play this station.</source>
+        <translation>यह स्टेशन चलाने के लिए ऐड-ऑन में Radiometa चालू करें।</translation>
+    </message>
     <message>
         <source>The key of your playback addon is missing. Add the addon again.</source>
         <translation>आपके प्लेबैक ऐड-ऑन की कुंजी नहीं मिली। ऐड-ऑन फिर से जोड़ें।</translation>

@@ -199,8 +199,14 @@ set(LMP_UI_QML_FILES
     qml/addons/AddonsStyle.qml
     qml/addons/CoverWall.qml
     qml/addons/DashedFrame.qml
+    qml/addons/BuiltInAddonCard.qml
+    qml/addons/AddonLogoPart.qml
+    qml/addons/AddonLogoTile.qml
     qml/addons/MelometaCard.qml
     qml/addons/MelometaLogo.qml
+    qml/addons/RadiometaCard.qml
+    qml/addons/RadiometaLogo.qml
+    qml/addons/RadioShelf.qml
     qml/settings/AccountBlock.qml
     qml/settings/SettingsAboutCard.qml
     qml/settings/SettingsAppearanceCard.qml

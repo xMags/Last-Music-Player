@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The addons that find and play music for the app: Melometa, then the
+// The addons that find and play music for the app: the built-in ones, then the
 // playback addons in the order they are asked, and the card that adds one.
 Item {
     id: page
@@ -52,6 +52,11 @@ Item {
 
         MelometaCard {
             Layout.fillWidth: true
+        }
+
+        RadiometaCard {
+            Layout.fillWidth: true
+            Layout.topMargin: 16
         }
 
         AppText {

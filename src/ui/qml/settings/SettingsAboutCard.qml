@@ -81,6 +81,19 @@ SettingsSection {
     }
 
     SettingsRow {
+        shown: App.source.addonsOffered
+        title: qsTr("Live radio in Radiometa")
+        iconName: "radio"
+        description: qsTr("From Radio Browser, a public directory that listeners keep up to date")
+
+        SettingsButton {
+            text: qsTr("Open Radio Browser")
+            trailingIconName: "open"
+            onClicked: Qt.openUrlExternally("https://www.radio-browser.info")
+        }
+    }
+
+    SettingsRow {
         title: qsTr("Licenses and credits")
         iconName: "scroll"
         description: qsTr("The open-source parts this app is built with")

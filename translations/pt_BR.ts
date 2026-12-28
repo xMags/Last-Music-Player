@@ -468,6 +468,13 @@
     </message>
 </context>
 <context>
+    <name>BuiltInAddonCard</name>
+    <message>
+        <source>Built in</source>
+        <translation>Integrado</translation>
+    </message>
+</context>
+<context>
     <name>Card</name>
     <message>
         <source>%1, %2</source>
@@ -2036,8 +2043,8 @@
         <translation>Você pode mudar isso quando quiser nas Configurações.</translation>
     </message>
     <message>
-        <source>Or continue without one. Melometa finds music and lyrics for you. It sends your searches, the songs you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB and related services.</source>
-        <translation>Ou continue sem nenhuma. O Melometa encontra músicas e letras para você. Ele envia suas buscas, as músicas que você toca e os nomes das suas músicas e álbuns sem capa para MusicBrainz, ListenBrainz, LRCLIB e serviços relacionados.</translation>
+        <source>Or continue without one. Melometa finds music and lyrics for you, and Radiometa live radio. They send your searches, the songs and stations you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB, Radio Browser and related services.</source>
+        <translation>Ou continue sem nenhuma. O Melometa encontra músicas e letras para você, e o Radiometa, rádio ao vivo. Eles enviam suas buscas, as músicas e estações que você toca e os nomes das suas músicas e álbuns sem capa para MusicBrainz, ListenBrainz, LRCLIB, Radio Browser e serviços relacionados.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -2767,10 +2774,6 @@
         <translation>Melometa</translation>
     </message>
     <message>
-        <source>Built in</source>
-        <translation>Integrado</translation>
-    </message>
-    <message>
         <source>Search and browse music from around the world.</source>
         <translation>Busque e explore músicas do mundo todo.</translation>
     </message>
@@ -3371,6 +3374,25 @@
     </message>
 </context>
 <context>
+    <name>RadiometaCard</name>
+    <message>
+        <source>Radiometa</source>
+        <translation>Radiometa</translation>
+    </message>
+    <message>
+        <source>Listen to stations from more than 200 countries.</source>
+        <translation>Ouça estações de mais de 200 países.</translation>
+    </message>
+    <message>
+        <source>Live radio</source>
+        <translation>Rádio ao vivo</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Buscar</translation>
+    </message>
+</context>
+<context>
     <name>RecentStations</name>
     <message>
         <source>Recently played</source>
@@ -3482,6 +3504,18 @@
     <message>
         <source>Open MusicBrainz</source>
         <translation>Abrir o MusicBrainz</translation>
+    </message>
+    <message>
+        <source>Live radio in Radiometa</source>
+        <translation>Rádio ao vivo no Radiometa</translation>
+    </message>
+    <message>
+        <source>From Radio Browser, a public directory that listeners keep up to date</source>
+        <translation>Do Radio Browser, um diretório público que os ouvintes mantêm atualizado</translation>
+    </message>
+    <message>
+        <source>Open Radio Browser</source>
+        <translation>Abrir o Radio Browser</translation>
     </message>
     <message>
         <source>Licenses and credits</source>
@@ -4563,6 +4597,10 @@
 </context>
 <context>
     <name>SourceSwitch</name>
+    <message>
+        <source>The radio stopped because Radiometa is off.</source>
+        <translation>O rádio parou porque o Radiometa está desativado.</translation>
+    </message>
     <message>
         <source>Online songs left the queue. Melometa doesn&apos;t play them.</source>
         <translation>As músicas online saíram da fila. O Melometa não as toca.</translation>
@@ -6992,6 +7030,10 @@
 </context>
 <context>
     <name>lmp::ui::PlaybackNoticeToasts</name>
+    <message>
+        <source>Switch on Radiometa under Addons to play this station.</source>
+        <translation>Ative o Radiometa em Complementos para tocar esta estação.</translation>
+    </message>
     <message>
         <source>The key of your playback addon is missing. Add the addon again.</source>
         <translation>A chave do seu complemento de reprodução está faltando. Adicione o complemento de novo.</translation>
