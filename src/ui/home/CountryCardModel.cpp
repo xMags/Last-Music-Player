@@ -6,8 +6,6 @@
 
 #include <QUrl>
 
-#include <algorithm>
-
 namespace lmp::ui {
 
 CountryCardModel::CountryCardModel(QObject* parent)
@@ -43,14 +41,6 @@ QVariant CountryCardModel::data(const QModelIndex& index, int role) const
         return card.name;
     case ArtistsRole:
         return card.artists.join(QStringLiteral(", "));
-    case FacesRole: {
-        // As the artists' own cards name them, so both show the same person.
-        QStringList faces;
-        for (const QString& artist : card.artists) {
-            faces.append(QStringLiteral("artist:") + artist);
-        }
-        return faces;
-    }
     case ArtworkUrlRole:
         return QUrl(PlaceholderArtImageProvider::countrySource(card.code));
     default:
@@ -60,17 +50,12 @@ QVariant CountryCardModel::data(const QModelIndex& index, int role) const
 
 QHash<int, QByteArray> CountryCardModel::roleNames() const
 {
-    return {{NameRole, "name"}, {ArtistsRole, "artists"}, {FacesRole, "faces"}, {ArtworkUrlRole, "artworkUrl"}};
+    return {{NameRole, "name"}, {ArtistsRole, "artists"}, {ArtworkUrlRole, "artworkUrl"}};
 }
 
 QString CountryCardModel::codeAt(int row) const
 {
     return row >= 0 && row < count() ? m_cards.at(row).code : QString();
-}
-
-bool CountryCardModel::hasArtists() const
-{
-    return std::ranges::any_of(m_cards, [](const Card& card) { return !card.artists.isEmpty(); });
 }
 
 std::optional<Route> CountryCardModel::routeAt(int row) const

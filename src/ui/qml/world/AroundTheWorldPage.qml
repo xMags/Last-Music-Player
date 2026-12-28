@@ -43,6 +43,7 @@ Column {
         width: page.inner
         visible: App.world.loading
         columns: page.columns
+        rowCount: 4
         spacing: page.spacingBetween
     }
 
@@ -57,10 +58,7 @@ Column {
             CountryCard {
                 id: country
 
-                required property int index
-
                 width: (page.inner - page.spacingBetween * (page.columns - 1)) / page.columns
-                showsArtists: App.world.countries.hasArtists
                 onClicked: App.world.openCountry(country.index)
             }
         }

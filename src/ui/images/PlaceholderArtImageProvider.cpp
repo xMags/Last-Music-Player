@@ -56,7 +56,7 @@ constexpr double kFootTop = 0.45;
 constexpr QColor kFootEnd{6, 10, 22, 217};
 // Of what a wide place cuts off a country's picture, the share at its top: the sights reach
 // up there, while the foot is water.
-constexpr double kCountryCutAbove = 0.25;
+constexpr double kCountryCutAbove = 0.1;
 // Of the accent that stands in for a picture in its colour.
 constexpr int kPlainAccentAlpha = 31;
 

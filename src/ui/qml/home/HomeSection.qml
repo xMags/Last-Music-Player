@@ -38,8 +38,6 @@ Column {
     // are behind "See all".
     readonly property int categoryRows: 2
     readonly property int decadeCount: 4
-    // Their pictures are square until this height, then grow wider only.
-    readonly property int tallestCountry: 224
 
     // This section's turn in the staged build (0 until it has one).
     property int ticket: 0
@@ -218,8 +216,6 @@ Column {
         TileSection {
             id: countries
 
-            readonly property int cardHeight: Math.min(countries.tileWidth, section.tallestCountry)
-
             width: section.width
             bottomPadding: 32
             title: section.title
@@ -227,27 +223,17 @@ Column {
             rowLimit: section.categoryRows
             model: App.home.worldCountries
             pending: section.pending
-            skeleton: TileSkeletons {
+            skeleton: CountryCardSkeletons {
                 columns: countries.columns
                 rowCount: section.categoryRows
-                tileHeight: countries.cardHeight
             }
             onLinkClicked: App.home.seeAll(section.key)
 
-            delegate: PictureCard {
+            delegate: CountryCard {
                 id: country
-
-                required property int index
-                required property string name
-                required property string artists
-                required artworkUrl
 
                 visible: countries.shows(country.index)
                 width: countries.tileWidth
-                height: countries.cardHeight
-                title: country.name
-                subtitle: country.artists
-                subtitleLines: 1
                 onClicked: App.home.openCountry(country.index)
             }
         }

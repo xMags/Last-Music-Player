@@ -69,6 +69,20 @@ constexpr int kDarkEnoughForWhite = 118;
     return names;
 }
 
+// The countries drawn for themselves; the others show a city.
+[[nodiscard]] QStringList ownCountryPictures()
+{
+    const QString folder = QStringLiteral("countries/");
+    QStringList names;
+    for (const QString& code : lmp::ui::countriesWithPicture()) {
+        const QString picture = lmp::ui::countryPicture(code);
+        if (picture.startsWith(folder)) {
+            names.append(picture.sliced(folder.size()));
+        }
+    }
+    return names;
+}
+
 // The finished artwork is not part of the repository, so a build may lack it.
 [[nodiscard]] bool hasFinishedArtwork()
 {
@@ -156,6 +170,7 @@ private slots:
         QCOMPARE(sorted(list.spots()), packedIn(QStringLiteral("spots"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.accentLayers()), packedIn(QStringLiteral("accents"), QStringLiteral(".webp")));
         QCOMPARE(sorted(list.objects()), packedIn(QStringLiteral("objects"), QStringLiteral(".webp")));
+        QCOMPARE(sorted(ownCountryPictures()), packedIn(QStringLiteral("countries"), QStringLiteral(".webp")));
         QCOMPARE(static_cast<std::size_t>(list.covers().size()) % lmp::ui::kArtworkGradientCount, std::size_t{0});
     }
 
@@ -167,9 +182,9 @@ private slots:
         }
         QCOMPARE(sorted(QDir(QStringLiteral(":/placeholderart")).entryList()),
                  QStringList({QStringLiteral("accents"), QStringLiteral("artists"), QStringLiteral("artwork.json"),
-                              QStringLiteral("cities"), QStringLiteral("covers"), QStringLiteral("genres"),
-                              QStringLiteral("mixes"), QStringLiteral("objects"), QStringLiteral("radios"),
-                              QStringLiteral("spots"), QStringLiteral("tall-mixes")}));
+                              QStringLiteral("cities"), QStringLiteral("countries"), QStringLiteral("covers"),
+                              QStringLiteral("genres"), QStringLiteral("mixes"), QStringLiteral("objects"),
+                              QStringLiteral("radios"), QStringLiteral("spots"), QStringLiteral("tall-mixes")}));
         QVERIFY(!QDir(QStringLiteral(":/chartart")).exists());
     }
 
@@ -265,7 +280,7 @@ private slots:
             QSKIP("This build has no finished artwork.");
         }
         constexpr int kWideHeight = kSide / 2;
-        constexpr int kCutAbove = (kSide - kWideHeight) / 4;
+        constexpr int kCutAbove = (kSide - kWideHeight) / 10;
         const QString france = QStringLiteral("countries/fr");
         const QImage wide = draw(france, QSize(kSide, kWideHeight));
         QCOMPARE(wide.size(), QSize(kSide, kWideHeight));

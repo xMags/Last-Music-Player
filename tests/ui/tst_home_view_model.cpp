@@ -1231,7 +1231,7 @@ void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
                                          QStringLiteral("Explore: Moods")}));
     QCOMPARE(chartsOn(home), (QStringList{QStringLiteral("Top songs, India"), QStringLiteral("Top songs, Card tamil")}));
     QCOMPARE(home.worldMoods()->count(), 3);
-    QVERIFY(!home.worldCountries()->hasArtists());
+    QCOMPARE(home.worldCountries()->index(0).data(lmp::ui::CountryCardModel::ArtistsRole).toString(), QString());
     // This one picks the country itself.
     QVERIFY(!home.worldCountry()->offered());
 
@@ -1365,7 +1365,7 @@ void HomeViewModelTest::anAccountsHomeHasTheExploreTiles()
         {QStringLiteral("Around the world"), QStringLiteral("countries")},
     };
     QTRY_COMPARE(titlesAndKinds(home), expected);
-    QVERIFY(home.worldCountries()->hasArtists());
+    QVERIFY(!home.worldCountries()->index(0).data(lmp::ui::CountryCardModel::ArtistsRole).toString().isEmpty());
     QCOMPARE(home.worldCountries()->index(0).data(lmp::ui::CountryCardModel::ArtworkUrlRole).toUrl(),
              QUrl(QStringLiteral("image://placeholder/countries/br")));
 

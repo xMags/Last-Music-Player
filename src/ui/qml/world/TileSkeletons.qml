@@ -10,8 +10,9 @@ Item {
     required property int columns
     property int spacing: 12
     property int rowCount: 2
+    property real tileHeight: 104
 
-    property int tileHeight: 104
+    readonly property real tileWidth: (width - spacing * (columns - 1)) / columns
 
     implicitWidth: 760
     implicitHeight: tiles.implicitHeight
@@ -29,7 +30,7 @@ Item {
                 model: root.columns * root.rowCount
 
                 Skeleton {
-                    width: (root.width - root.spacing * (root.columns - 1)) / root.columns
+                    width: root.tileWidth
                     height: root.tileHeight
                     radius: 16
                 }

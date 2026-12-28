@@ -25,8 +25,6 @@ class CountryCardModel : public KeyedListModel {
     QML_UNCREATABLE("Provided by the pages")
 
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
-    // Whether any country has artists to show.
-    Q_PROPERTY(bool hasArtists READ hasArtists NOTIFY countChanged FINAL)
 
 public:
     struct Card {
@@ -43,8 +41,6 @@ public:
         NameRole = Qt::UserRole + 1,
         // The artists' names in one line.
         ArtistsRole,
-        // Picks each artist's drawing (ArtTile::artworkId).
-        FacesRole,
         ArtworkUrlRole,
     };
     Q_ENUM(Role)
@@ -58,7 +54,6 @@ public:
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
 
     [[nodiscard]] int count() const { return static_cast<int>(m_cards.size()); }
-    [[nodiscard]] bool hasArtists() const;
     // Empty for a row that is not there.
     [[nodiscard]] QString codeAt(int row) const;
     // The page of the country in a row; nothing when there is no such row.
