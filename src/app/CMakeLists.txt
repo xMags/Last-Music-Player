@@ -9,6 +9,11 @@ qt_add_executable(lmp_app WIN32
     AppIcon.rc
     app.manifest)
 
+# The build does not see which files a resource script reads, so without this a
+# new icon would leave the old one in the exe.
+set_source_files_properties(AppIcon.rc
+    PROPERTIES OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/assets/AppIcon.ico")
+
 # Installed copies and their shortcuts refer to this exact file name.
 # The multi-config generator adds the configuration, so the app lands in
 # x64\Debug or x64\Release at the repository root.
