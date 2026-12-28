@@ -79,7 +79,7 @@ There is nothing to choose first. Search, browse and live radio work as soon as 
 | --- | --- | --- |
 | **Built in** | Search and browse music from around the world, and live radio from more than 200 countries | Nothing else |
 | **Addons** | What each addon brings, such as playing the songs you find, podcasts or more lyrics | The link of an addon, or [one you write](https://github.com/xMags/Last-Music-Addons) |
-| **Account** | A library, playlists and likes that stay in sync, streaming, downloads, casting, and control of your other devices. It takes over from the addons while you're signed in | An account, and a build [set up for its service](docs/BUILDING.md#private-configuration) |
+| **Account** | A library, playlists and likes that stay in sync, streaming, live radio, podcasts, downloads, casting, and control of your other devices. It takes over from the addons while you're signed in | An account, and a build [set up for its service](docs/BUILDING.md#private-configuration) |
 | **Your files** | The songs in your music folder, which always play | A folder with music |
 
 The built-in search finds songs but doesn't play them. For that you need an addon or an account.
