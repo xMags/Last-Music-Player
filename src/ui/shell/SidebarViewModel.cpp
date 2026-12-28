@@ -25,8 +25,7 @@ QList<SidebarNavListModel::Item> mainViews(const SidebarViewModel::ShownViews& s
         views.append({static_cast<int>(Route::Kind::Stations), Navigator::tr("Live radio"), QStringLiteral("stations")});
     }
     if (shown.offline) {
-        // The Windows app's Offline page: the songs downloaded on this PC.
-        views.append({static_cast<int>(Route::Kind::Offline), Navigator::tr("Offline"), QStringLiteral("download")});
+        views.append({static_cast<int>(Route::Kind::Offline), Navigator::tr("Downloads"), QStringLiteral("download")});
     }
     if (shown.addons) {
         views.append({static_cast<int>(Route::Kind::Addons), Navigator::tr("Addons"), QStringLiteral("addons")});
