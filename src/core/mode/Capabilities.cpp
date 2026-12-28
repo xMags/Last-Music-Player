@@ -41,15 +41,16 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool available = isSourceModeAvailable(inputs.mode, inputs.conditions);
     const bool account = inputs.mode == SourceMode::Account && available;
     const bool addons = inputs.mode == SourceMode::Addons;
-    const bool addonPlays = addons && inputs.playbackAddonReady;
     // Finds music in public databases; plays none of it.
     const bool melometa = addons && inputs.melometaEnabled;
     // Finds live radio and plays it, but nothing else.
     const bool radiometa =
         available && isRadiometaOffered(inputs.mode, inputs.accountServerFeatures) && inputs.radiometaEnabled;
-    const auto addonHas = [addonPlays, &inputs](addon::AddonAbility ability) {
-        return addonPlays && inputs.addonAbilities.testFlag(ability);
+    const auto addonHas = [addons, &inputs](addon::AddonAbility ability) {
+        return addons && inputs.addonAbilities.testFlag(ability);
     };
+    // Plays any song; without it an addon plays only what it offers itself.
+    const bool addonPlays = addonHas(addon::AddonAbility::Match);
     const bool addonSearch = addonHas(addon::AddonAbility::Search);
     const bool addonPages = addonHas(addon::AddonAbility::Pages);
     // Background sync and the history offer need a session the service has
@@ -86,8 +87,9 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool accountRadio = account && (offers(core::account::features::Related) || accountSearch);
     result.playRadio = (accountRadio || addonHas(addon::AddonAbility::Radio)) && online;
     result.streamRemoteSongs = (account || addonPlays) && online;
+    result.playAddonSongs = addonHas(addon::AddonAbility::Stream) && online;
     result.playRadiometa = radiometa && online;
-    result.prepareUpcomingSongs = addonPlays && online;
+    result.prepareUpcomingSongs = (addonPlays || addonHas(addon::AddonAbility::Prepare)) && online;
     result.downloadSongs = account || addonHas(addon::AddonAbility::Download);
     result.castToDevices = account;
     result.createShareLinks = account && offers(core::account::features::Shares);

@@ -64,7 +64,10 @@ bool TrackActions::canPlay(const Track& track) const
         return true;
     }
     const mode::Capabilities can = m_mode.capabilities();
-    return radiometa::isForRadiometa(track, m_mode) ? can.playRadiometa : can.streamRemoteSongs;
+    if (radiometa::isForRadiometa(track, m_mode)) {
+        return can.playRadiometa;
+    }
+    return can.streamRemoteSongs || (can.playAddonSongs && addon::isAddonSong(track));
 }
 
 bool TrackActions::needsPlaybackSource(const Track& track) const

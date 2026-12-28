@@ -36,6 +36,10 @@ class AddAddonViewModel final : public QObject {
     // What it can do, a short sentence each.
     Q_PROPERTY(QStringList addonAbilities READ addonAbilities NOTIFY changed FINAL)
     Q_PROPERTY(QUrl addonLogo READ addonLogo NOTIFY changed FINAL)
+    // False for an addon that anybody may use: there is nothing to type.
+    Q_PROPERTY(bool needsKey READ needsKey NOTIFY changed FINAL)
+    // What to do with the addon once it is added.
+    Q_PROPERTY(QString readyText READ readyText NOTIFY changed FINAL)
 
 public:
     enum class Step { Address, Key, Done };
@@ -52,12 +56,15 @@ public:
     [[nodiscard]] QString addonAddress() const;
     [[nodiscard]] QStringList addonAbilities() const;
     [[nodiscard]] QUrl addonLogo() const;
+    [[nodiscard]] bool needsKey() const { return m_addon.needsKey; }
+    [[nodiscard]] QString readyText() const;
 
     Q_INVOKABLE void start();
     Q_INVOKABLE void startKeyChange(const QString& addonId);
     // Asks what answers at this address, or adds the addon this link leads to.
     Q_INVOKABLE void lookUp(const QString& addressOrLink);
-    // Adds the addon with this key, or gives it the key.
+    // Adds the addon with this key, or gives it the key. An addon that needs
+    // none is added whatever it is.
     Q_INVOKABLE void submitKey(const QString& key);
     // To the address again.
     Q_INVOKABLE void back();
@@ -72,7 +79,10 @@ signals:
 private:
     void reset(Step step);
     void beginAsking();
+    void lookUpAddress(const QString& address);
     void addFromLink(const core::addon::AddonLink& link);
+    void addFromLinkWithKey(const core::addon::AddonLink& link);
+    void addFound(const core::addon::FoundAddon& addon, const QString& key);
     void finishLink(core::addon::AddOutcome outcome);
     void finishAdding(core::addon::AddOutcome outcome);
     void finishKeyChange(core::addon::AddOutcome outcome);

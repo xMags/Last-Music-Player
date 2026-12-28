@@ -73,7 +73,7 @@ void SongSkipperTest::init()
     m_player = m_playback->makeController();
     m_addon = m_addons->add(QStringLiteral("one.example.test"), AddonAbility::Skips);
     QVERIFY(!m_addon.isEmpty());
-    m_addons->modes.setPlaybackAddonReady(true, AddonAbility::Skips);
+    m_addons->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong | AddonAbility::Skips);
     m_found.reset();
     m_isOn = true;
     m_skipper = std::make_unique<SongSkipper>(SongSkipper::Dependencies{
@@ -201,7 +201,7 @@ void SongSkipperTest::nothingIsAskedWhenSwitchedOff()
 
     // Nor when the addon does not know such parts.
     m_isOn = true;
-    m_addons->modes.setPlaybackAddonReady(true, {});
+    m_addons->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong);
     play(video);
     QCOMPARE(transport().requestCount(kSkips), 0);
 }

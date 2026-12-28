@@ -6,7 +6,7 @@
 
 namespace lmp::core::addon {
 
-// What an addon may offer besides playing songs (docs/PLAYBACK_ADDONS.md).
+// What an addon may offer (docs/PLAYBACK_ADDONS.md).
 enum class AddonAbility : quint16 {
     Search = 1 << 0,
     // Artist, album and playlist pages.
@@ -24,13 +24,25 @@ enum class AddonAbility : quint16 {
     Skips = 1 << 8,
     Podcasts = 1 << 9,
     Stations = 1 << 10,
+    // Finds the songs that came from somewhere else.
+    Match = 1 << 11,
+    // Sends the sound of what it offers.
+    Stream = 1 << 12,
+    // Gets a song ready before it is played.
+    Prepare = 1 << 13,
 };
 Q_DECLARE_FLAGS(AddonAbilities, AddonAbility)
 Q_DECLARE_OPERATORS_FOR_FLAGS(AddonAbilities)
 
-// The abilities among the names a manifest lists; unknown names are left out.
+// An addon with both plays every song, not only its own.
+inline constexpr AddonAbilities PlaysAnySong = AddonAbility::Match | AddonAbility::Stream;
+
+// The abilities among the names a manifest lists. Unknown names are left out,
+// and so is what works only together with an ability that isn't there.
 [[nodiscard]] AddonAbilities abilitiesFrom(const QJsonArray& names);
 // Their names, as abilitiesFrom() reads them.
 [[nodiscard]] QJsonArray abilityNames(AddonAbilities abilities);
+// Whether they are any use without another addon: some only add to the rest.
+[[nodiscard]] bool areUseful(AddonAbilities abilities);
 
 } // namespace lmp::core::addon

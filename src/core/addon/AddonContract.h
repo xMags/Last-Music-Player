@@ -14,8 +14,7 @@ namespace lmp::core {
 struct Track;
 }
 
-// What playback addons and the app say to each other
-// (docs/PLAYBACK_ADDONS.md).
+// What addons and the app say to each other (docs/PLAYBACK_ADDONS.md).
 namespace lmp::core::addon {
 
 // The only version of the contract this app speaks.
@@ -24,15 +23,15 @@ inline constexpr int ContractVersion = 1;
 struct AddonManifest {
     QString name;
     int contract = 0;
-    // The addon finds songs and streams them.
-    bool playsSongs = false;
-    // What else it offers to whoever asked.
+    // What it offers to whoever asked.
     AddonAbilities abilities;
+    // False for an addon that anybody may use.
+    bool needsKey = true;
     // Where its logo is; empty when it has none this app may fetch.
     QString logoUrl;
 
-    // It speaks this app's version and plays songs.
-    [[nodiscard]] bool worksHere() const { return contract == ContractVersion && playsSongs; }
+    // It speaks this app's version and offers something of its own.
+    [[nodiscard]] bool worksHere() const { return contract == ContractVersion && areUseful(abilities); }
 };
 
 // A song an addon offers for the one asked for. Only a guess: the app
@@ -52,10 +51,14 @@ struct AddonSong {
 // outside the home network, where the key could be read on the way.
 [[nodiscard]] std::optional<QString> addonAddress(const QString& typed);
 
-// An addon's address and key in one, as its page may give them:
-// <address>/<key>/manifest.json.
+// An addon's link, as its page gives it: <address>/<key>/manifest.json, or
+// <address>/manifest.json when it needs no key. Only the addon can tell which.
 struct AddonLink {
-    // As addonAddress() returns it.
+    // Everything before /manifest.json, as addonAddress() returns it: the
+    // address of an addon that needs no key.
+    QString addressWithoutKey;
+    // The two parts for an addon that needs one; empty when there is only an
+    // address.
     QString address;
     QString key;
 };

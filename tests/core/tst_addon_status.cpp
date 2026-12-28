@@ -50,6 +50,8 @@ private slots:
     void answersForRemovedAddonsAreDropped();
     void nothingMoreIsSentOnceInactive();
     void answersBringTheLogoUpToDate();
+    void theManifestIsEnoughForAnAddonThatFindsNoSongs();
+    void anAddonForEverybodyIsAskedWithoutAKey();
 
 private:
     // Adds an addon with a made-up address, without asking it.
@@ -79,7 +81,7 @@ QString AddonStatusTest::addAddon(int number)
     transport().script(kMatch, keyAccepted());
     const QString address = QStringLiteral("https://addon%1.example.test").arg(number);
     const auto outcome = ModeServiceFixture::outcomeOf(
-        m_modes->addons.add({QStringLiteral("Example"), address, {}, {}}, QStringLiteral("key")));
+        m_modes->addons.add({QStringLiteral("Example"), address, lmp::core::addon::PlaysAnySong, {}}, QStringLiteral("key")));
     return outcome == AddOutcome::Added ? m_modes->addons.addons().last().id : QString();
 }
 
@@ -269,6 +271,41 @@ void AddonStatusTest::answersBringTheLogoUpToDate()
     m_check->askAgain(m_id);
     QVERIFY(answerWith({}));
     QTRY_VERIFY(logo().isEmpty());
+}
+
+void AddonStatusTest::theManifestIsEnoughForAnAddonThatFindsNoSongs()
+{
+    const auto lyrics = FakeHttpTransport::ok(R"({"name":"Lyrics","contract":1,"capabilities":["lyrics"]})");
+    m_check->setActive(true);
+    QVERIFY(transport().answer(kManifest, lyrics));
+    QTRY_COMPARE(m_check->status(m_id), AddonStatus::Ready);
+
+    m_check->askAgain(m_id);
+    QVERIFY(transport().answer(kManifest, FakeHttpTransport::failed(FailureKind::Unauthorized, 401)));
+    QTRY_COMPARE(m_check->status(m_id), AddonStatus::WrongKey);
+    QCOMPARE(transport().waitingCount(kMatch), 0);
+}
+
+void AddonStatusTest::anAddonForEverybodyIsAskedWithoutAKey()
+{
+    QVERIFY(m_modes->addons.removeAll());
+    const auto added = ModeServiceFixture::outcomeOf(m_modes->addons.add(
+        {QStringLiteral("Radio"), QStringLiteral("https://radio.example.test"), lmp::core::addon::PlaysAnySong, {}, false},
+        QString()));
+    QVERIFY(added == AddOutcome::Added);
+    m_id = m_modes->addons.addons().first().id;
+
+    m_check->setActive(true);
+    QVERIFY(transport().answer(kManifest, FakeHttpTransport::ok(
+        R"({"name":"Radio","contract":1,"capabilities":["match","stream"],"needsKey":false})")));
+    QTRY_COMPARE(m_check->status(m_id), AddonStatus::Ready);
+    QVERIFY(transport().requests.last().header("Authorization").isEmpty());
+    QCOMPARE(transport().waitingCount(kMatch), 0);
+
+    // Its owner asks for a key from now on.
+    m_check->askAgain(m_id);
+    QVERIFY(transport().answer(kManifest, manifest()));
+    QTRY_COMPARE(m_check->status(m_id), AddonStatus::WrongKey);
 }
 
 QTEST_GUILESS_MAIN(AddonStatusTest)

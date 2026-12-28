@@ -134,7 +134,7 @@ void BroadcastPagesTest::init()
     m_addons = std::make_unique<AddonsFixture>();
     m_first = m_addons->add(QStringLiteral("one.example.test"), both);
     m_second = m_addons->add(QStringLiteral("two.example.test"), both);
-    m_addons->modes.setPlaybackAddonReady(true, both);
+    m_addons->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong | both);
 
     m_playback = std::make_unique<PlayerFixture>();
     lmp::core::db::Database& database = m_addons->library.database();
@@ -446,7 +446,7 @@ void BroadcastPagesTest::playedStationsComeBack()
 void BroadcastPagesTest::menusOfferOnlyWhatFits()
 {
     using lmp::ui::TrackMenuBuilder;
-    m_addons->modes.setPlaybackAddonReady(true, AddonAbility::Radio | AddonAbility::Pages | AddonAbility::Podcasts);
+    m_addons->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong | AddonAbility::Radio | AddonAbility::Pages | AddonAbility::Podcasts);
     Track song = AddonsFixture::addonSong(m_first, QStringLiteral("s1"));
     const QStringList songMenu = menuOf(song);
     QVERIFY(songMenu.contains(QString(TrackMenuBuilder::Mix)));

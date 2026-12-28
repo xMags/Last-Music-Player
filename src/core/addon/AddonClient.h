@@ -22,6 +22,7 @@ namespace lmp::core::addon {
 struct AddonConnection {
     QString addonId;
     QString baseUrl;
+    // Empty for an addon that needs none.
     QString key;
 };
 
@@ -44,7 +45,7 @@ struct AddonRadioSeed {
     Track song;
 };
 
-// The calls of a playback addon (docs/PLAYBACK_ADDONS.md). Requests carry the
+// The calls of an addon (docs/PLAYBACK_ADDONS.md). Requests carry the
 // key in a header and are never redirected, so it cannot reach another host.
 // Failures are the transport's; details never quote the key or the address.
 //
@@ -67,8 +68,9 @@ public:
     [[nodiscard]] QFuture<Result<AddonManifest>> manifest(const QString& baseUrl);
     // The same for the owner of the key, who may be allowed less.
     [[nodiscard]] QFuture<Result<AddonManifest>> manifest(const AddonConnection& connection);
-    // Whether the addon takes the key: Unauthorized when it does not.
-    [[nodiscard]] QFuture<Result<void>> checkKey(const AddonConnection& connection);
+    // Whether an addon with these abilities takes the key: Unauthorized when
+    // it does not.
+    [[nodiscard]] QFuture<Result<void>> checkKey(const AddonConnection& connection, AddonAbilities abilities);
     [[nodiscard]] QFuture<Result<QList<AddonSong>>> findSongs(const AddonConnection& connection, const Track& track);
     // The addon's rows for Home.
     [[nodiscard]] QFuture<Result<QList<AddonRow>>> homeRows(const AddonConnection& connection,

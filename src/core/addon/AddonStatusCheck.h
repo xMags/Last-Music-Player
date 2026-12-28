@@ -77,7 +77,7 @@ private:
     void askWhereDue();
     [[nodiscard]] bool isDue(const AddonConnection& connection) const;
     void ask(const AddonConnection& connection);
-    void checkKey(const AddonConnection& connection, quint64 question);
+    void checkKey(const AddonConnection& connection, AddonAbilities abilities, quint64 question);
     void finish(const QString& addonId, AddonStatus status);
     void show(const QString& addonId, AddonStatus status);
     [[nodiscard]] bool isUnderWay(const QString& addonId, quint64 question) const;

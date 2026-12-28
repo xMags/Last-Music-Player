@@ -4,7 +4,10 @@
 #include "core/addon/AddonSongMatch.h"
 
 using lmp::core::Track;
+using lmp::core::addon::AddonAbilities;
+using lmp::core::addon::AddonAbility;
 using lmp::core::addon::AddonSong;
+using lmp::core::addon::PlaysAnySong;
 
 // What the app sends to and reads from an addon, and which songs it takes.
 class AddonSongsTest : public QObject {
@@ -16,6 +19,8 @@ private slots:
     void linksHoldAnAddressAndAKey_data();
     void linksHoldAnAddressAndAKey();
     void readsAManifest();
+    void someAbilitiesNeedAnother_data();
+    void someAbilitiesNeedAnother();
     void logosComeFromTheAddonOrOverHttps_data();
     void logosComeFromTheAddonOrOverHttps();
     void readsSongsAndSkipsBrokenOnes();
@@ -50,28 +55,34 @@ void AddonSongsTest::addressesAreHomeOrSecure()
 void AddonSongsTest::linksHoldAnAddressAndAKey_data()
 {
     QTest::addColumn<QString>("typed");
+    QTest::addColumn<QString>("withoutKey");
     QTest::addColumn<QString>("address");
     QTest::addColumn<QString>("key");
-    QTest::newRow("this PC") << " http://127.0.0.1:4680/KEY/manifest.json " << "http://127.0.0.1:4680" << "KEY";
-    QTest::newRow("no scheme") << "addon.example.test/KEY/manifest.json" << "https://addon.example.test" << "KEY";
-    QTest::newRow("under a path") << "https://example.test/addon/KEY/manifest.json" << "https://example.test/addon"
-                                  << "KEY";
-    QTest::newRow("encoded key") << "https://example.test/a%2Fb/manifest.json" << "https://example.test" << "a/b";
-    QTest::newRow("no key") << "https://example.test/manifest.json" << "" << "";
-    QTest::newRow("empty key") << "https://example.test//manifest.json" << "" << "";
-    QTest::newRow("plain http elsewhere") << "http://example.test/KEY/manifest.json" << "" << "";
-    QTest::newRow("only an address") << "https://example.test/addon" << "" << "";
-    QTest::newRow("only the ending") << "/manifest.json" << "" << "";
+    QTest::newRow("this PC") << " http://127.0.0.1:4680/KEY/manifest.json " << "http://127.0.0.1:4680/KEY"
+                             << "http://127.0.0.1:4680" << "KEY";
+    QTest::newRow("no scheme") << "addon.example.test/KEY/manifest.json" << "https://addon.example.test/KEY"
+                               << "https://addon.example.test" << "KEY";
+    QTest::newRow("under a path") << "https://example.test/addon/KEY/manifest.json" << "https://example.test/addon/KEY"
+                                  << "https://example.test/addon" << "KEY";
+    QTest::newRow("encoded key") << "https://example.test/a%2Fb/manifest.json" << "https://example.test/a%2Fb"
+                                 << "https://example.test" << "a/b";
+    QTest::newRow("no key") << "https://example.test/manifest.json" << "https://example.test" << "" << "";
+    QTest::newRow("empty key") << "https://example.test//manifest.json" << "https://example.test" << "" << "";
+    QTest::newRow("plain http elsewhere") << "http://example.test/KEY/manifest.json" << "" << "" << "";
+    QTest::newRow("only an address") << "https://example.test/addon" << "" << "" << "";
+    QTest::newRow("only the ending") << "/manifest.json" << "" << "" << "";
 }
 
 void AddonSongsTest::linksHoldAnAddressAndAKey()
 {
     QFETCH(const QString, typed);
+    QFETCH(const QString, withoutKey);
     QFETCH(const QString, address);
     QFETCH(const QString, key);
     const auto link = lmp::core::addon::addonLink(typed);
-    QCOMPARE(link.has_value(), !address.isEmpty());
+    QCOMPARE(link.has_value(), !withoutKey.isEmpty());
     if (link) {
+        QCOMPARE(link->addressWithoutKey, withoutKey);
         QCOMPARE(link->address, address);
         QCOMPARE(link->key, key);
     }
@@ -85,15 +96,48 @@ void AddonSongsTest::readsAManifest()
     QVERIFY(manifest.has_value());
     QCOMPARE(manifest->name, QStringLiteral("Some addon"));
     QCOMPARE(manifest->contract, 1);
-    QVERIFY(manifest->playsSongs);
-    QVERIFY(!manifest->abilities);
+    QVERIFY(manifest->worksHere());
+    QVERIFY(manifest->needsKey);
+    QCOMPARE(manifest->abilities, PlaysAnySong | AddonAbility::Prepare);
     QVERIFY(manifest->logoUrl.isEmpty());
 
     const auto parse = [&address](const QByteArray& body) { return lmp::core::addon::parseManifest(body, address); };
-    QVERIFY(!parse(R"({"contract":1,"capabilities":["match"]})")->playsSongs);
     QCOMPARE(parse(R"({"contract":1,"capabilities":["match","stream","home"]})")->abilities,
-             lmp::core::addon::AddonAbilities(lmp::core::addon::AddonAbility::HomeRows));
+             PlaysAnySong | AddonAbility::HomeRows);
+    QVERIFY(!parse(R"({"contract":1,"capabilities":["home"],"needsKey":false})")->needsKey);
     QVERIFY(!parse("<html></html>").has_value());
+}
+
+void AddonSongsTest::someAbilitiesNeedAnother_data()
+{
+    QTest::addColumn<QByteArray>("names");
+    QTest::addColumn<AddonAbilities>("abilities");
+    QTest::addColumn<bool>("works");
+    QTest::newRow("live radio") << QByteArray(R"("stations","stream")")
+                                << (AddonAbility::Stations | AddonAbility::Stream) << true;
+    QTest::newRow("radio without sound") << QByteArray(R"("stations")") << AddonAbilities() << false;
+    QTest::newRow("a list of podcasts") << QByteArray(R"("podcasts","lyrics")")
+                                        << AddonAbilities(AddonAbility::Lyrics) << true;
+    QTest::newRow("only lyrics") << QByteArray(R"("lyrics")") << AddonAbilities(AddonAbility::Lyrics) << true;
+    QTest::newRow("moods without pages") << QByteArray(R"("home","moods")") << AddonAbilities(AddonAbility::HomeRows)
+                                         << true;
+    QTest::newRow("only additions") << QByteArray(R"("stream","prepare","download","skips")")
+                                    << (AddonAbility::Stream | AddonAbility::Prepare | AddonAbility::Download
+                                        | AddonAbility::Skips)
+                                    << false;
+    QTest::newRow("nothing known") << QByteArray(R"("later")") << AddonAbilities() << false;
+}
+
+void AddonSongsTest::someAbilitiesNeedAnother()
+{
+    QFETCH(const QByteArray, names);
+    QFETCH(const AddonAbilities, abilities);
+    QFETCH(const bool, works);
+    const auto manifest = lmp::core::addon::parseManifest(R"({"contract":1,"capabilities":[)" + names + "]}",
+                                                          QStringLiteral("https://addon.example.test"));
+    QVERIFY(manifest.has_value());
+    QCOMPARE(manifest->abilities, abilities);
+    QCOMPARE(manifest->worksHere(), works);
 }
 
 void AddonSongsTest::logosComeFromTheAddonOrOverHttps_data()

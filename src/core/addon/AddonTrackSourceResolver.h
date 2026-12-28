@@ -84,7 +84,8 @@ private:
     void askNextAddon(const std::shared_ptr<Search>& search);
     void tryNextSong(const std::shared_ptr<Search>& search);
     void finish(Search& search, const QString& songId);
-    void startWithKnownSong(Search& search) const;
+    // `addons`: those that could play a song of their own.
+    void startWithKnownSong(Search& search, const QList<AddonConnection>& addons) const;
 
     Dependencies m_deps;
     // By the song's catalogSourceKey.

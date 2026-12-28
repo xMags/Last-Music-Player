@@ -74,8 +74,8 @@
         <translation>Cambiar clave</translation>
     </message>
     <message>
-        <source>It plays the songs you find.</source>
-        <translation>Reproduce las canciones que encuentres.</translation>
+        <source>For songs, live radio, podcasts or lyrics.</source>
+        <translation>Para canciones, radio en directo, pódcasts o letras.</translation>
     </message>
     <message>
         <source>Link or address</source>
@@ -116,10 +116,6 @@
     <message>
         <source>%1 is ready</source>
         <translation>%1: todo listo</translation>
-    </message>
-    <message>
-        <source>Press play on any song.</source>
-        <translation>Reproduce cualquier canción.</translation>
     </message>
     <message>
         <source>Done</source>
@@ -5555,6 +5551,10 @@
 </context>
 <context>
     <name>lmp::ui::AddAddonViewModel</name>
+    <message>
+        <source>Press play on any song.</source>
+        <translation>Reproduce cualquier canción.</translation>
+    </message>
     <message>
         <source>The addon didn&apos;t accept this link. Ask for a new one.</source>
         <translation>El complemento no aceptó este enlace. Pide uno nuevo.</translation>

@@ -98,7 +98,7 @@ void PlaybackNoticeToastsTest::anAddonsFaultIsNamed()
     QFETCH(QString, words);
     QSignalSpy needed(m_notices.get(), &PlaybackNoticeToasts::playbackSourceNeeded);
     QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
-    m_modes->modes.setPlaybackAddonReady(true);
+    m_modes->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong);
     const QString toast = toastAfter(reason);
     QVERIFY2(toast.contains(words), qPrintable(toast));
     QCOMPARE(needed.count(), 0);

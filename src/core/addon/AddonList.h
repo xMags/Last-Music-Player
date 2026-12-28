@@ -29,10 +29,12 @@ struct PlaybackAddon {
     QString name;
     QString baseUrl;
     bool enabled = true;
-    // What it offers besides playing songs, as it last said.
+    // What it offers, as it last said.
     AddonAbilities abilities;
     // The logo its manifest names; empty when it has none.
     QString logoUrl;
+    // False for one that anybody may use; it is asked without a key.
+    bool needsKey = true;
 
     friend bool operator==(const PlaybackAddon&, const PlaybackAddon&) = default;
 };
@@ -45,7 +47,7 @@ enum class AddOutcome {
     Unreachable,
     // Something else answers at the address.
     NotAnAddon,
-    // An addon, but one that plays nothing or speaks another version.
+    // An addon, but one that offers nothing or speaks another version.
     Unsupported,
     WrongKey,
     // User data is being cleaned up; nothing was stored.
@@ -62,6 +64,7 @@ struct FoundAddon {
     QString baseUrl;
     AddonAbilities abilities;
     QString logoUrl;
+    bool needsKey = true;
 };
 
 struct AddonLookup {
@@ -77,7 +80,7 @@ enum class KeyCheck {
     Skip,
 };
 
-// The playback addons the user added, in the order they are asked. Kept in
+// The addons the user added, in the order they are asked. Kept in
 // the settings file, their keys in the credential store.
 //
 // Adding one takes two steps: lookUp() finds out what answers at an address,
@@ -101,9 +104,7 @@ public:
     explicit AddonList(Dependencies dependencies, QObject* parent = nullptr);
 
     [[nodiscard]] const QList<PlaybackAddon>& addons() const { return m_addons; }
-    // At least one is switched on.
-    [[nodiscard]] bool canPlay() const;
-    // Those switched on whose key can be read, in order.
+    // Those switched on whose key can be read or that need none, in order.
     [[nodiscard]] QList<AddonConnection> connections() const;
     // Those of them that have all of these abilities.
     [[nodiscard]] QList<AddonConnection> connections(AddonAbilities needed) const;
@@ -114,9 +115,9 @@ public:
 
     // Asks the address what it is; sends no key.
     [[nodiscard]] QFuture<AddonLookup> lookUp(const QString& address);
-    // Asks the addon whether it takes the key, then keeps it, last in the
-    // order. An address already in the list keeps its place and gets the new
-    // key.
+    // Asks the addon whether it takes the key, unless it needs none, then
+    // keeps it, last in the order. An address already in the list keeps its
+    // place and gets the new key.
     [[nodiscard]] QFuture<AddOutcome> add(const FoundAddon& addon, const QString& key);
     // Both steps at once.
     [[nodiscard]] QFuture<AddOutcome> add(const QString& address, const QString& key);
@@ -137,8 +138,9 @@ signals:
     void changed();
 
 private:
-    // Asks the addon about the key and runs `store` when it takes it.
-    [[nodiscard]] QFuture<AddOutcome> askAboutKey(const QString& baseUrl, const QString& key,
+    // Asks an addon with these abilities about the key and runs `store` when
+    // it takes it.
+    [[nodiscard]] QFuture<AddOutcome> askAboutKey(const AddonConnection& connection, AddonAbilities abilities,
                                                   const std::function<AddOutcome()>& store);
     [[nodiscard]] AddOutcome keep(const FoundAddon& found, const QString& key);
     [[nodiscard]] AddOutcome storeKey(const QString& id, const QString& key);

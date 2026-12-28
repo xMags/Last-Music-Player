@@ -28,8 +28,15 @@ public:
         isReady = modes.setMode(core::mode::SourceMode::Addons);
     }
 
-    // The addon's id, or nothing when it could not be added.
+    // An addon that plays any song and offers this too: its id, or nothing
+    // when it could not be added.
     [[nodiscard]] QString add(const QString& host, core::addon::AddonAbilities abilities)
+    {
+        return addOnly(host, abilities | core::addon::PlaysAnySong);
+    }
+
+    // One that offers nothing else.
+    [[nodiscard]] QString addOnly(const QString& host, core::addon::AddonAbilities abilities)
     {
         transport().script(QStringLiteral("/v1/match"), FakeHttpTransport::failed(core::FailureKind::InvalidResponse, 400));
         const auto outcome = outcomeOf(addons.add(

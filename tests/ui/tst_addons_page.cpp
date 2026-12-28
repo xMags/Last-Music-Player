@@ -72,6 +72,23 @@ QQuickItem* findText(QQuickItem* root, const QString& text)
     return nullptr;
 }
 
+// The visible item with this object name.
+QQuickItem* findNamed(QQuickItem* root, const QString& name)
+{
+    if (!root->isVisible()) {
+        return nullptr;
+    }
+    if (root->objectName() == name) {
+        return root;
+    }
+    for (QQuickItem* child : root->childItems()) {
+        if (QQuickItem* found = findNamed(child, name)) {
+            return found;
+        }
+    }
+    return nullptr;
+}
+
 // Whether the picture of the addon with this name is showing, not a drawing.
 bool showsLogo(const QQuickItem* root, const QString& addonName)
 {
@@ -117,6 +134,7 @@ private slots:
     void init();
     void cleanup();
     void theKeyboardAddsAnAddon();
+    void theKeyboardAddsAnAddonForEverybody();
     void theAddonsLogoShowsInTheDialogAndOnItsCard();
     void escapeEndsTheRequest();
     void backReturnsToTheAddress();
@@ -197,7 +215,8 @@ void AddonsPageTest::addAddon(int number)
     transport().script(kMatch, keyAccepted());
     const QString address = QStringLiteral("https://addon%1.example.test").arg(number);
     QCOMPARE(ModeServiceFixture::outcomeOf(m_modes->addons.add(
-                 {QStringLiteral("Addon %1").arg(number), address, {}, {}}, QStringLiteral("key"))),
+                 {QStringLiteral("Addon %1").arg(number), address, lmp::core::addon::PlaysAnySong, {}},
+                 QStringLiteral("key"))),
              AddOutcome::Added);
 }
 
@@ -225,6 +244,32 @@ void AddonsPageTest::theKeyboardAddsAnAddon()
     QTest::keyClick(m_window.get(), Qt::Key_Space);
     QTRY_VERIFY(!find(QStringLiteral("Example is ready")));
     QVERIFY(find(QStringLiteral("Add another")));
+}
+
+void AddonsPageTest::theKeyboardAddsAnAddonForEverybody()
+{
+    openAddDialog();
+    transport().script(kManifest, FakeHttpTransport::ok(
+        R"({"name":"Radio","contract":1,"capabilities":["stations","stream"],"needsKey":false})"));
+    type("127.0.0.1:4680");
+    QTest::keyClick(m_window.get(), Qt::Key_Return);
+    QTRY_VERIFY(find(QStringLiteral("Add addon")));
+    QVERIFY(!find(QStringLiteral("Key")));
+    QVERIFY(find(QStringLiteral("Only add an addon you run yourself or trust.")));
+
+    // Nothing to type, so the button has the keyboard.
+    QTest::keyClick(m_window.get(), Qt::Key_Space);
+    QTRY_VERIFY(find(QStringLiteral("Radio is ready")));
+    QVERIFY(find(QStringLiteral("Plays live radio stations")));
+    QTest::keyClick(m_window.get(), Qt::Key_Space);
+    QTRY_VERIFY(!find(QStringLiteral("Radio is ready")));
+
+    // Its card has no key to change.
+    const QQuickItem* more = findNamed(m_window->contentItem(), QStringLiteral("addonMenuButton"));
+    QVERIFY(more != nullptr);
+    QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, centreOf(more));
+    QTRY_VERIFY(find(QStringLiteral("Remove")));
+    QVERIFY(!find(QStringLiteral("Change key")));
 }
 
 void AddonsPageTest::theAddonsLogoShowsInTheDialogAndOnItsCard()

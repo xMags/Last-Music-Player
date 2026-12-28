@@ -35,6 +35,12 @@ QUrl AddAddonViewModel::addonLogo() const
     return PlaybackAddonModel::shownLogo(m_addon.logoUrl);
 }
 
+QString AddAddonViewModel::readyText() const
+{
+    return m_addon.abilities.testFlag(core::addon::AddonAbility::Match) ? tr("Press play on any song.")
+                                                                         : addonAbilities().join(QLatin1Char('\n'));
+}
+
 void AddAddonViewModel::start()
 {
     m_changedAddonId.clear();
@@ -51,7 +57,7 @@ void AddAddonViewModel::startKeyChange(const QString& addonId)
         return;
     }
     m_changedAddonId = addonId;
-    m_addon = {addon->name, addon->baseUrl, addon->abilities, addon->logoUrl};
+    m_addon = {addon->name, addon->baseUrl, addon->abilities, addon->logoUrl, true};
     reset(Step::Key);
 }
 
@@ -65,7 +71,12 @@ void AddAddonViewModel::lookUp(const QString& addressOrLink)
         addFromLink(*link);
         return;
     }
-    m_addons.lookUp(addressOrLink).then(this, [this](const core::addon::AddonLookup& lookup) {
+    lookUpAddress(addressOrLink);
+}
+
+void AddAddonViewModel::lookUpAddress(const QString& address)
+{
+    m_addons.lookUp(address).then(this, [this](const core::addon::AddonLookup& lookup) {
         if (lookup.problem) {
             fail(*lookup.problem);
             return;
@@ -77,14 +88,41 @@ void AddAddonViewModel::lookUp(const QString& addressOrLink)
 
 void AddAddonViewModel::addFromLink(const core::addon::AddonLink& link)
 {
+    if (link.key.isEmpty()) {
+        lookUpAddress(link.addressWithoutKey);
+        return;
+    }
+    m_addons.lookUp(link.addressWithoutKey).then(this, [this, link](const core::addon::AddonLookup& lookup) {
+        if (!lookup.problem && !lookup.addon.needsKey) {
+            addFound(lookup.addon, {});
+            return;
+        }
+        const bool noUseAskingAgain =
+            lookup.problem == AddOutcome::Cancelled || lookup.problem == AddOutcome::Unreachable;
+        if (noUseAskingAgain) {
+            fail(*lookup.problem);
+            return;
+        }
+        // Nothing answers there, so the last part is a key.
+        addFromLinkWithKey(link);
+    });
+}
+
+void AddAddonViewModel::addFromLinkWithKey(const core::addon::AddonLink& link)
+{
     m_addons.lookUp(link.address).then(this, [this, key = link.key](const core::addon::AddonLookup& lookup) {
         if (lookup.problem) {
             fail(*lookup.problem);
             return;
         }
-        m_addon = lookup.addon;
-        m_addons.add(m_addon, key).then(this, [this](AddOutcome outcome) { finishLink(outcome); });
+        addFound(lookup.addon, key);
     });
+}
+
+void AddAddonViewModel::addFound(const core::addon::FoundAddon& addon, const QString& key)
+{
+    m_addon = addon;
+    m_addons.add(addon, key).then(this, [this](AddOutcome outcome) { finishLink(outcome); });
 }
 
 void AddAddonViewModel::submitKey(const QString& key)

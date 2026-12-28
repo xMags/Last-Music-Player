@@ -1,5 +1,6 @@
 #include "core/playback/PlaybackSourceRouter.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/mode/ModeService.h"
 #include "core/net/RemoteUrlPolicy.h"
 #include "core/radiometa/StationOwner.h"
@@ -48,9 +49,10 @@ bool PlaybackSourceRouter::canPlay(const Track& track) const
     return !isRemote(track) || !localFile(track).isEmpty() || remoteResolver(track) != nullptr;
 }
 
-bool PlaybackSourceRouter::addonPlays() const
+bool PlaybackSourceRouter::addonPlays(const Track& track) const
 {
-    return m_mode.mode() == mode::SourceMode::Addons && m_mode.playbackAddonReady();
+    const auto offers = [this](addon::AddonAbility ability) { return m_mode.playbackAddonOffers(ability); };
+    return offers(addon::AddonAbility::Match) || (addon::isAddonSong(track) && offers(addon::AddonAbility::Stream));
 }
 
 QString PlaybackSourceRouter::localFile(const Track& track) const
@@ -72,7 +74,7 @@ TrackSourceResolver* PlaybackSourceRouter::remoteResolver(const Track& track) co
     if (m_mode.accountSelected()) {
         return &m_account;
     }
-    return addonPlays() ? &m_addons : nullptr;
+    return addonPlays(track) ? &m_addons : nullptr;
 }
 
 QFuture<Result<TrackSource>> PlaybackSourceRouter::resolve(const Track& track)

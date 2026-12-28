@@ -100,13 +100,13 @@ QFuture<Result<TrackSource>> AddonTrackSourceResolver::startSearch(const Track& 
     search->key = catalogSourceKey(track);
     search->purpose = purpose;
     search->scope = m_deps.mode.captureScope();
-    search->waiting = m_deps.addons.connections(
-        purpose == Purpose::Download ? AddonAbilities(AddonAbility::Download) : AddonAbilities());
+    const AddonAbility needed = purpose == Purpose::Download ? AddonAbility::Download : AddonAbility::Stream;
+    search->waiting = m_deps.addons.connections(needed | AddonAbility::Match);
     search->answer.start();
     if (search->waiting.isEmpty()) {
         search->failure = Failure::of(FailureKind::NotAvailable, QStringLiteral("no playback addon"));
     }
-    startWithKnownSong(*search);
+    startWithKnownSong(*search, m_deps.addons.connections(needed));
     if (isEpisode(track) || isStation(track)) {
         // Others can only find songs, and one of the same name is not it.
         search->waiting.clear();
@@ -116,13 +116,13 @@ QFuture<Result<TrackSource>> AddonTrackSourceResolver::startSearch(const Track& 
     return search->answer.future();
 }
 
-void AddonTrackSourceResolver::startWithKnownSong(Search& search) const
+void AddonTrackSourceResolver::startWithKnownSong(Search& search, const QList<AddonConnection>& addons) const
 {
-    const auto startWith = [&search](const QString& addonId, const QString& songId) {
+    const auto startWith = [&search, &addons](const QString& addonId, const QString& songId) {
         const auto addon =
-            std::find_if(search.waiting.cbegin(), search.waiting.cend(),
+            std::find_if(addons.cbegin(), addons.cend(),
                          [&addonId](const AddonConnection& connection) { return connection.addonId == addonId; });
-        if (addon == search.waiting.cend()) {
+        if (addon == addons.cend()) {
             return false;
         }
         search.addon = *addon;
@@ -171,6 +171,12 @@ void AddonTrackSourceResolver::tryNextSong(const std::shared_ptr<Search>& search
         return;
     }
     const QString songId = search->songIds.takeFirst();
+    const AddonAbilities abilities = m_deps.addons.abilitiesOf(search->addon.addonId);
+    if (search->purpose == Purpose::Prepare && !abilities.testFlag(AddonAbility::Prepare)) {
+        // Knowing which song it is already saves the search.
+        finish(*search, songId);
+        return;
+    }
     QFuture<Result<void>> tried = search->purpose == Purpose::Prepare
         ? m_deps.client.prepare(search->addon, songId)
         : m_deps.client.checkStream(search->addon, songId);

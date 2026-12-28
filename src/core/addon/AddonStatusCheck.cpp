@@ -127,17 +127,24 @@ void AddonStatusCheck::ask(const AddonConnection& connection)
                 return;
             }
             if (!manifest || !manifest.value().worksHere()) {
-                finish(connection.addonId, AddonStatus::Unreachable);
+                const bool refused = !manifest && manifest.failure().kind == FailureKind::Unauthorized;
+                finish(connection.addonId, refused ? AddonStatus::WrongKey : AddonStatus::Unreachable);
                 return;
             }
-            checkKey(connection, question);
+            const AddonAbilities abilities = manifest.value().abilities;
+            if (connection.key.isEmpty() || !abilities.testFlag(AddonAbility::Match)) {
+                // Its manifest is all there is to test a key with.
+                finish(connection.addonId, AddonStatus::Ready);
+            } else {
+                checkKey(connection, abilities, question);
+            }
             m_deps.addons.setManifest(connection.addonId, manifest.value());
         });
 }
 
-void AddonStatusCheck::checkKey(const AddonConnection& connection, quint64 question)
+void AddonStatusCheck::checkKey(const AddonConnection& connection, AddonAbilities abilities, quint64 question)
 {
-    m_deps.client.checkKey(connection)
+    m_deps.client.checkKey(connection, abilities)
         .then(this, [this, id = connection.addonId, question](const Result<void>& checked) {
             if (!isUnderWay(id, question)) {
                 return;

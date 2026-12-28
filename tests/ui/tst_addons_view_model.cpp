@@ -29,6 +29,12 @@ FakeHttpTransport::Outcome manifest()
     return FakeHttpTransport::ok(R"({"name":"Example","contract":1,"capabilities":["match","stream","home"],"logo":"/logo.svg"})");
 }
 
+FakeHttpTransport::Outcome radioManifest()
+{
+    return FakeHttpTransport::ok(
+        R"({"name":"Radio","contract":1,"capabilities":["stations","stream"],"needsKey":false})");
+}
+
 FakeHttpTransport::Outcome keyAccepted()
 {
     return FakeHttpTransport::failed(FailureKind::InvalidResponse, 400);
@@ -50,6 +56,10 @@ private slots:
     void addsAnAddonStepByStep();
     void aLinkAddsTheAddonAtOnce();
     void aRefusedLinkStaysAtTheFirstStep();
+    void aLinkWithoutAKeyAddsAnAddonForEverybody();
+    void aLinkOfAnUnreachableAddonIsAskedOnce();
+    void anAddonForEverybodyAsksForNoKey();
+    void onlyAddonsThatFindSongsHaveAnOrder();
     void backKeepsNothingUnderWay();
     void aClosedDialogIgnoresTheAnswer();
     void changesAKey();
@@ -87,7 +97,8 @@ QString AddonsViewModelTest::addAddon(int number)
     transport().script(kMatch, keyAccepted());
     const QString address = QStringLiteral("https://addon%1.example.test").arg(number);
     const auto outcome = ModeServiceFixture::outcomeOf(
-        m_modes->addons.add({QStringLiteral("Example"), address, lmp::core::addon::AddonAbility::HomeRows, {}}, QStringLiteral("key")));
+        m_modes->addons.add({QStringLiteral("Example"), address, lmp::core::addon::PlaysAnySong | lmp::core::addon::AddonAbility::HomeRows, {}},
+                              QStringLiteral("key")));
     return outcome == AddOutcome::Added ? m_modes->addons.addons().last().id : QString();
 }
 
@@ -194,11 +205,14 @@ void AddonsViewModelTest::addsAnAddonStepByStep()
 void AddonsViewModelTest::aLinkAddsTheAddonAtOnce()
 {
     adding().start();
+    // First as if there were no key in the link.
+    transport().script(QStringLiteral("/link-key/manifest"), FakeHttpTransport::failed(FailureKind::NotFound, 404));
     transport().script(kManifest, manifest());
     transport().script(kMatch, keyAccepted());
     adding().lookUp(QStringLiteral("http://127.0.0.1:4680/link-key/manifest.json"));
     QTRY_COMPARE(adding().step(), Step::Done);
     QCOMPARE(adding().addonName(), QStringLiteral("Example"));
+    QCOMPARE(adding().readyText(), QStringLiteral("Press play on any song."));
 
     const auto connections = m_modes->addons.connections();
     QCOMPARE(connections.size(), 1);
@@ -209,6 +223,7 @@ void AddonsViewModelTest::aLinkAddsTheAddonAtOnce()
 void AddonsViewModelTest::aRefusedLinkStaysAtTheFirstStep()
 {
     adding().start();
+    transport().script(QStringLiteral("/old-key/manifest"), FakeHttpTransport::failed(FailureKind::NotFound, 404));
     transport().script(kManifest, manifest());
     transport().script(kMatch, FakeHttpTransport::failed(FailureKind::Unauthorized, 401));
     adding().lookUp(QStringLiteral("http://127.0.0.1:4680/old-key/manifest.json"));
@@ -217,6 +232,65 @@ void AddonsViewModelTest::aRefusedLinkStaysAtTheFirstStep()
     QVERIFY(!adding().busy());
     QVERIFY(adding().addonName().isEmpty());
     QCOMPARE(m_page->playbackAddons()->rowCount(), 0);
+}
+
+void AddonsViewModelTest::aLinkWithoutAKeyAddsAnAddonForEverybody()
+{
+    adding().start();
+    transport().script(QStringLiteral("/radio/manifest"), radioManifest());
+    adding().lookUp(QStringLiteral("https://example.test/radio/manifest.json"));
+    QTRY_COMPARE(adding().step(), Step::Done);
+    QCOMPARE(adding().readyText(), QStringLiteral("Plays live radio stations"));
+    QCOMPARE(transport().requests.size(), 1);
+
+    const auto connections = m_modes->addons.connections();
+    QCOMPARE(connections.size(), 1);
+    QCOMPARE(connections.first().baseUrl, QStringLiteral("https://example.test/radio"));
+    QVERIFY(connections.first().key.isEmpty());
+    QVERIFY(!card(0, PlaybackAddonModel::NeedsKeyRole).toBool());
+
+    // An address alone, whose addon wants a key after all.
+    adding().start();
+    transport().script(kManifest, manifest());
+    adding().lookUp(QStringLiteral("https://example.test/manifest.json"));
+    QTRY_COMPARE(adding().step(), Step::Key);
+    QVERIFY(adding().needsKey());
+}
+
+void AddonsViewModelTest::aLinkOfAnUnreachableAddonIsAskedOnce()
+{
+    adding().start();
+    adding().lookUp(QStringLiteral("http://127.0.0.1:4680/link-key/manifest.json"));
+    QVERIFY(transport().answer(QStringLiteral("/link-key/manifest"), FakeHttpTransport::failed(FailureKind::Network)));
+    QTRY_VERIFY(!adding().error().isEmpty());
+    QCOMPARE(transport().requests.size(), 1);
+    QCOMPARE(adding().step(), Step::Address);
+}
+
+void AddonsViewModelTest::anAddonForEverybodyAsksForNoKey()
+{
+    adding().start();
+    transport().script(kManifest, radioManifest());
+    adding().lookUp(QStringLiteral("127.0.0.1:4680"));
+    QTRY_COMPARE(adding().step(), Step::Key);
+    QVERIFY(!adding().needsKey());
+    adding().submitKey(QString());
+    QTRY_COMPARE(adding().step(), Step::Done);
+    QCOMPARE(m_page->playbackAddons()->rowCount(), 1);
+}
+
+void AddonsViewModelTest::onlyAddonsThatFindSongsHaveAnOrder()
+{
+    QVERIFY(ModeServiceFixture::outcomeOf(m_modes->addons.add(
+        {QStringLiteral("Radio"), QStringLiteral("https://radio.example.test"),
+         lmp::core::addon::AddonAbility::Stations | lmp::core::addon::AddonAbility::Stream, {}, false}, QString())));
+    addAddon(1);
+    const auto isFirst = [this](int row) { return card(row, PlaybackAddonModel::AskedFirstRole).toBool(); };
+    QVERIFY(!isFirst(0) && !isFirst(1));
+    QCOMPARE(card(0, PlaybackAddonModel::AbilitiesRole).toStringList(), QStringList{QStringLiteral("Live radio")});
+
+    addAddon(2);
+    QVERIFY(!isFirst(0) && isFirst(1) && !isFirst(2));
 }
 
 void AddonsViewModelTest::backKeepsNothingUnderWay()

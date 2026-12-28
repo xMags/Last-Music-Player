@@ -96,6 +96,7 @@ Item {
                     required property string addonId
                     required property string name
                     required property bool switchedOn
+                    required property bool needsKey
 
                     Layout.row: Math.floor(index / cards.columns)
                     Layout.column: index % cards.columns
@@ -105,11 +106,10 @@ Item {
                     title: name
                     paused: page.paused
                     checked: switchedOn && !paused
-                    askedFirst: index === 0 && cards.count > 1
                     onSwitchRequested: value => App.addons.setPlaybackAddonOn(addonId, value)
                     onRetryRequested: App.addons.retryPlaybackAddon(addonId)
                     onKeyChangeRequested: addDialog.openForKey(addonId)
-                    onMenuRequested: (button, byKeyboard) => cardMenu.openFor(card.addonId, card.name, card.index, button, byKeyboard)
+                    onMenuRequested: (button, byKeyboard) => cardMenu.openFor(card, button, byKeyboard)
                 }
             }
 
@@ -136,15 +136,16 @@ Item {
         property string addonId: ""
         property string addonName: ""
 
-        function openFor(id, name, index, button, byKeyboard) {
-            addonId = id
-            addonName = name
+        function openFor(card, button, byKeyboard) {
+            addonId = card.addonId
+            addonName = card.name
             menuItems.clear()
             if (cards.count > 1) {
-                menuItems.addItem("up", qsTr("Move up"), "arrow-up", false, false, index > 0)
-                menuItems.addItem("down", qsTr("Move down"), "arrow-down", false, false, index < cards.count - 1)
+                menuItems.addItem("up", qsTr("Move up"), "arrow-up", false, false, card.index > 0)
+                menuItems.addItem("down", qsTr("Move down"), "arrow-down", false, false, card.index < cards.count - 1)
             }
-            menuItems.addItem("key", qsTr("Change key"), "key")
+            if (card.needsKey)
+                menuItems.addItem("key", qsTr("Change key"), "key")
             menuItems.addItem("remove", qsTr("Remove"), "trash", true, true)
 
             const below = button.mapToItem(parent, Direction.place(button.width - width, 0, button.width), button.height + 4)

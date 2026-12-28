@@ -770,7 +770,7 @@ void HomeViewModelTest::playbackAddonsBringTheirRows()
     // Liked and played as any other song; its artist and album have no page.
     home.likeSong(key, 0);
     QVERIFY(shelf->trackAt(0).liked);
-    m_modes->modes.setPlaybackAddonReady(true);
+    m_modes->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong);
     home.playSong(key, 1);
     QCOMPARE(m_controller->currentTrack()->title, QStringLiteral("Song 2"));
     home.prepareSongMenu(key, 1);
@@ -819,7 +819,7 @@ void HomeViewModelTest::musicChosenForTheListenerComesFirst()
     network.script(QStringLiteral("/v1/match"), FakeHttpTransport::failed(lmp::core::FailureKind::InvalidResponse, 400));
     QVERIFY(lmp::test::ModeServiceFixture::outcomeOf(
                 m_modes->addons.add(addon::FoundAddon{QStringLiteral("Attic"), QStringLiteral("http://127.0.0.1:4680"),
-                                                      addon::AddonAbility::Radio, {}},
+                                                      addon::PlaysAnySong | addon::AddonAbility::Radio, {}},
                                     QStringLiteral("key")))
                 .has_value());
     for (const QString& title : {QStringLiteral("Mine"), QStringLiteral("Mine too")}) {

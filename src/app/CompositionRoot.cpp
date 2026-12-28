@@ -1231,9 +1231,10 @@ CompositionRoot::CompositionRoot()
     QObject::connect(&m_sync, &core::account::MusicSyncService::libraryChanged, &m_sync,
                      [this]() { refreshLibraryViewsSoon(); });
     const auto followPlaybackAddons = [this]() {
-        const bool couldPlay = m_mode.playbackAddonReady();
-        m_mode.setPlaybackAddonReady(m_addonList.canPlay(), m_addonList.abilities());
-        if (couldPlay && !m_mode.playbackAddonReady() && m_mode.mode() == core::mode::SourceMode::Addons) {
+        const core::addon::AddonAbilities before = m_mode.addonAbilities();
+        m_mode.setAddonAbilities(m_addonList.abilities());
+        const core::addon::AddonAbilities lost = before & ~m_mode.addonAbilities();
+        if (lost.testAnyFlags(core::addon::PlaysAnySong) && m_mode.mode() == core::mode::SourceMode::Addons) {
             removeUnplayableSongs();
         }
     };

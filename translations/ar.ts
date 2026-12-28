@@ -74,8 +74,8 @@
         <translation>تغيير المفتاح</translation>
     </message>
     <message>
-        <source>It plays the songs you find.</source>
-        <translation>يشغّل الأغاني التي تعثر عليها.</translation>
+        <source>For songs, live radio, podcasts or lyrics.</source>
+        <translation>للأغاني أو الراديو المباشر أو البودكاست أو كلمات الأغاني.</translation>
     </message>
     <message>
         <source>Link or address</source>
@@ -116,10 +116,6 @@
     <message>
         <source>%1 is ready</source>
         <translation>%1 جاهز</translation>
-    </message>
-    <message>
-        <source>Press play on any song.</source>
-        <translation>شغّل أي أغنية.</translation>
     </message>
     <message>
         <source>Done</source>
@@ -5631,6 +5627,10 @@
 </context>
 <context>
     <name>lmp::ui::AddAddonViewModel</name>
+    <message>
+        <source>Press play on any song.</source>
+        <translation>شغّل أي أغنية.</translation>
+    </message>
     <message>
         <source>The addon didn&apos;t accept this link. Ask for a new one.</source>
         <translation>لم يقبل الملحق هذا الرابط. اطلب رابطًا جديدًا.</translation>

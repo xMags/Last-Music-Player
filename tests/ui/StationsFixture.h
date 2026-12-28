@@ -26,7 +26,7 @@ struct StationsFixture {
         : addonId(addons.add(QStringLiteral("one.example.test"), core::addon::AddonAbility::Stations))
         , player(playback.makeController())
     {
-        addons.modes.setPlaybackAddonReady(true, core::addon::AddonAbility::Stations);
+        addons.modes.setAddonAbilities(lmp::core::addon::PlaysAnySong | core::addon::AddonAbility::Stations);
         for (int number = 1; number <= 4; ++number) {
             addPlayed(number);
         }

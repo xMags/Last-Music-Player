@@ -79,17 +79,17 @@ std::optional<AddonLink> addonLink(const QString& typed)
     if (!trimmed.endsWith(ending)) {
         return std::nullopt;
     }
-    const std::optional<QString> withKey = addonAddress(trimmed.chopped(ending.size()));
-    if (!withKey || QUrl(*withKey).path().isEmpty()) {
+    const std::optional<QString> whole = addonAddress(trimmed.chopped(ending.size()));
+    if (!whole) {
         return std::nullopt;
+    }
+    if (QUrl(*whole).path().isEmpty()) {
+        return AddonLink{*whole, {}, {}};
     }
 
-    const qsizetype slash = withKey->lastIndexOf(QLatin1Char('/'));
-    const std::optional<QString> address = addonAddress(withKey->first(slash));
-    if (!address) {
-        return std::nullopt;
-    }
-    return AddonLink{*address, QUrl::fromPercentEncoding(withKey->sliced(slash + 1).toUtf8())};
+    const qsizetype slash = whole->lastIndexOf(QLatin1Char('/'));
+    const QString key = QUrl::fromPercentEncoding(whole->sliced(slash + 1).toUtf8());
+    return AddonLink{*whole, addonAddress(whole->first(slash)).value_or(QString()), key};
 }
 
 bool mayFetchPicture(const QString& pictureUrl, const QString& baseUrl)
@@ -115,9 +115,8 @@ std::optional<AddonManifest> parseManifest(const QByteArray& body, const QString
     AddonManifest manifest;
     manifest.name = root.value(QLatin1StringView("name")).toString().simplified().left(kMaxNameLength);
     manifest.contract = root.value(QLatin1StringView("contract")).toInt();
-    manifest.playsSongs =
-        capabilities.contains(QStringLiteral("match")) && capabilities.contains(QStringLiteral("stream"));
     manifest.abilities = abilitiesFrom(capabilities);
+    manifest.needsKey = root.value(QLatin1StringView("needsKey")).toBool(true);
     manifest.logoUrl = logoUrlOf(root, baseUrl);
     return manifest;
 }

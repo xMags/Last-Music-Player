@@ -27,6 +27,7 @@ using lmp::core::addon::AddonPages;
 using lmp::core::addon::AddonRadio;
 using lmp::core::addon::AddonSearch;
 using lmp::core::addon::AddonSongKind;
+using lmp::core::addon::PlaysAnySong;
 using lmp::core::catalog::OnlineResults;
 using lmp::core::catalog::Progress;
 using lmp::core::lyrics::LyricsQuery;
@@ -487,7 +488,7 @@ void AddonSourcesTest::manifestsFollowTheKey()
     // The owner switched the search off for this key, and radio on.
     const QByteArray less = R"({"name":"One","contract":1,"capabilities":["match","stream","radio"],"logo":"/logo.svg"})";
     QVERIFY(transport().answer(kManifest, FakeHttpTransport::ok(less)));
-    QTRY_COMPARE(m_addons->addons.abilitiesOf(addon), AddonAbilities(AddonAbility::Radio));
+    QTRY_COMPARE(m_addons->addons.abilitiesOf(addon), PlaysAnySong | AddonAbility::Radio);
     QCOMPARE(m_addons->addons.addons().first().logoUrl, QStringLiteral("https://one.example.test/logo.svg"));
 
     // Another key: asked at once, and the answer for the old one is dropped.
@@ -506,7 +507,7 @@ void AddonSourcesTest::manifestsAreAskedAgainLater()
     QCOMPARE(transport().requestCount(kManifest), 1);
     // It did not answer: what is known of it stays.
     QVERIFY(transport().answer(kManifest, unreachable()));
-    QCOMPARE(m_addons->addons.abilities(), AddonAbilities(AddonAbility::Search));
+    QCOMPARE(m_addons->addons.abilities(), PlaysAnySong | AddonAbility::Search);
 
     m_addons->clock.advance(static_cast<std::uint64_t>(AddonManifests::RefreshInterval.count()));
     manifests.refresh();

@@ -134,14 +134,12 @@ bool ModeService::otherStationsOffered() const
     return playbackAddonOffers(addon::AddonAbility::Stations);
 }
 
-void ModeService::setPlaybackAddonReady(bool ready, addon::AddonAbilities abilities)
+void ModeService::setAddonAbilities(addon::AddonAbilities abilities)
 {
-    if (ready == m_playbackAddonReady && abilities == m_addonAbilities) {
-        return;
+    if (abilities != m_addonAbilities) {
+        m_addonAbilities = abilities;
+        emit changed();
     }
-    m_playbackAddonReady = ready;
-    m_addonAbilities = abilities;
-    emit changed();
 }
 
 bool ModeService::commitMode(SourceMode mode)
@@ -201,7 +199,6 @@ Capabilities ModeService::capabilities() const
                                                   .connectivity = m_connectivity,
                                                   .melometaEnabled = melometaEnabled(),
                                                   .radiometaEnabled = radiometaEnabled(),
-                                                  .playbackAddonReady = m_playbackAddonReady,
                                                   .addonAbilities = m_addonAbilities});
 }
 

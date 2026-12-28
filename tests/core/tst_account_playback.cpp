@@ -322,7 +322,7 @@ void AccountPlaybackTest::routerSendsRadiometasStationsToIt()
     QCOMPARE(radiometa.refreshCalls, 1);
 
     // Nobody else can play it, also not a playback addon.
-    modes.modes.setPlaybackAddonReady(true);
+    modes.modes.setAddonAbilities(lmp::core::addon::PlaysAnySong);
     modes.modes.setRadiometaEnabled(false);
     QVERIFY(!router.canPlay(station));
     QCOMPARE(resultOf(router.resolve(station)).failure().kind, lmp::core::FailureKind::NotAvailable);
@@ -374,7 +374,9 @@ void AccountPlaybackTest::routerSendsSongsByModeAndKind()
     QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
     QVERIFY(!router.canPlay(remoteSong()));
     QCOMPARE(resultOf(router.resolve(remoteSong())).failure().kind, FailureKind::NotAvailable);
-    modes.modes.setPlaybackAddonReady(true);
+    modes.modes.setAddonAbilities(lmp::core::addon::AddonAbility::Stream);
+    QVERIFY(!router.canPlay(remoteSong()));
+    modes.modes.setAddonAbilities(lmp::core::addon::PlaysAnySong);
     QVERIFY(router.canPlay(remoteSong()));
     QVERIFY(resultOf(router.resolve(remoteSong())).isOk());
     QCOMPARE(addons.calls, 1);

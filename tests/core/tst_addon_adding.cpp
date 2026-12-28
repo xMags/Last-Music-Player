@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "ModeServiceFixture.h"
+#include "core/settings/SettingKeys.h"
 
 using lmp::core::FailureKind;
 using lmp::core::addon::AddonAbilities;
@@ -20,7 +21,7 @@ const QString kManifest = QStringLiteral("/manifest");
 const QString kMatch = QStringLiteral("/v1/match");
 const QString kAddress = QStringLiteral("http://127.0.0.1:4680");
 const QString kKey = QStringLiteral("key a");
-const FoundAddon kFound{QStringLiteral("Example addon"), kAddress, AddonAbility::HomeRows, kAddress + QStringLiteral("/logo.svg")};
+const FoundAddon kFound{QStringLiteral("Example addon"), kAddress, lmp::core::addon::PlaysAnySong | AddonAbility::HomeRows, kAddress + QStringLiteral("/logo.svg")};
 
 FakeHttpTransport::Outcome manifest(const QByteArray& body = R"({"name":"Example addon","contract":1,"capabilities":["match","stream","home"],"logo":"/logo.svg"})")
 {
@@ -57,6 +58,9 @@ private slots:
     void changeKeySaysWhatIsWrong();
     void aRemovedAddonGetsNoKey();
     void movesBothWays();
+    void anAddonForEverybodyIsKeptWithoutAKey();
+    void anAddonThatFindsNoSongsTestsItsKeyOnTheManifest();
+    void anAddonKeptBySomeOlderVersionStillPlays();
 
 private:
     [[nodiscard]] std::optional<AddOutcome> problemAt(const QString& address)
@@ -95,7 +99,7 @@ void AddonAddingTest::lookUpFindsTheAddonWithoutAKey()
     QVERIFY(!lookup->problem);
     QCOMPARE(lookup->addon.name, kFound.name);
     QCOMPARE(lookup->addon.baseUrl, kAddress);
-    QCOMPARE(lookup->addon.abilities, AddonAbilities(AddonAbility::HomeRows));
+    QCOMPARE(lookup->addon.abilities, kFound.abilities);
     QCOMPARE(lookup->addon.logoUrl, kFound.logoUrl);
     QCOMPARE(transport().requests.size(), 1);
     QVERIFY(transport().requests.first().header("Authorization").isEmpty());
@@ -108,7 +112,7 @@ void AddonAddingTest::lookUpNamesAnAddonWithoutANameByItsHost()
     const auto lookup = ModeServiceFixture::outcomeOf(addons().lookUp(kAddress));
     QVERIFY(lookup);
     QCOMPARE(lookup->addon.name, QStringLiteral("127.0.0.1"));
-    QVERIFY(!lookup->addon.abilities);
+    QCOMPARE(lookup->addon.abilities, lmp::core::addon::PlaysAnySong);
 }
 
 void AddonAddingTest::lookUpSaysWhatIsWrong()
@@ -125,7 +129,10 @@ void AddonAddingTest::lookUpSaysWhatIsWrong()
     QCOMPARE(problemAt(kAddress), AddOutcome::NotAnAddon);
     transport().script(kManifest, manifest(R"({"contract":2,"capabilities":["match","stream"]})"));
     QCOMPARE(problemAt(kAddress), AddOutcome::Unsupported);
-    transport().script(kManifest, manifest(R"({"contract":1,"capabilities":["home"]})"));
+    // Neither does anything without the other half.
+    transport().script(kManifest, manifest(R"({"contract":1,"capabilities":["match"]})"));
+    QCOMPARE(problemAt(kAddress), AddOutcome::Unsupported);
+    transport().script(kManifest, manifest(R"({"contract":1,"capabilities":["stream","prepare"]})"));
     QCOMPARE(problemAt(kAddress), AddOutcome::Unsupported);
 }
 
@@ -242,7 +249,8 @@ void AddonAddingTest::movesBothWays()
 {
     addExample();
     transport().script(kMatch, keyAccepted());
-    QCOMPARE(add({QStringLiteral("Second"), QStringLiteral("https://second.example.test"), {}, {}}), AddOutcome::Added);
+    QCOMPARE(add({QStringLiteral("Second"), QStringLiteral("https://second.example.test"), kFound.abilities, {}}),
+             AddOutcome::Added);
     const QString first = addons().addons().first().id;
 
     addons().moveUp(first);
@@ -253,6 +261,57 @@ void AddonAddingTest::movesBothWays()
     QCOMPARE(addons().addons().last().id, first);
     addons().moveUp(first);
     QCOMPARE(addons().addons().first().id, first);
+}
+
+void AddonAddingTest::anAddonForEverybodyIsKeptWithoutAKey()
+{
+    addExample();
+    transport().script(kManifest, manifest(
+        R"({"name":"Radio","contract":1,"capabilities":["stations","stream"],"needsKey":false})"));
+    const auto lookup = ModeServiceFixture::outcomeOf(addons().lookUp(kAddress));
+    QVERIFY(lookup && !lookup->problem);
+    QVERIFY(!lookup->addon.needsKey);
+
+    // The address had an addon with a key before; the key goes.
+    const qsizetype sent = transport().requests.size();
+    QCOMPARE(add(lookup->addon, QString()), AddOutcome::Added);
+    QCOMPARE(transport().requests.size(), sent);
+    QVERIFY(m_modes->session.credentials.values.isEmpty());
+    QCOMPARE(addons().connections().size(), 1);
+    QVERIFY(addons().connections().first().key.isEmpty());
+
+    const lmp::core::addon::AddonList again({m_modes->session.settings, m_modes->session.secrets,
+                                             m_modes->addonClient, m_modes->session.gate});
+    QCOMPARE(again.addons(), addons().addons());
+    QVERIFY(!again.addons().first().needsKey);
+    QVERIFY(addons().removeAll());
+}
+
+void AddonAddingTest::anAddonThatFindsNoSongsTestsItsKeyOnTheManifest()
+{
+    FoundAddon lyrics = kFound;
+    lyrics.abilities = AddonAbility::Lyrics;
+    transport().script(kManifest, keyRefused());
+    QCOMPARE(add(lyrics), AddOutcome::WrongKey);
+    QVERIFY(nothingKept());
+
+    transport().script(kManifest, manifest(R"({"contract":1,"capabilities":["lyrics"]})"));
+    QCOMPARE(add(lyrics), AddOutcome::Added);
+    QCOMPARE(transport().requests.last().header("Authorization"), QByteArrayLiteral("Bearer key a"));
+    QCOMPARE(transport().requestCount(kMatch), 0);
+}
+
+void AddonAddingTest::anAddonKeptBySomeOlderVersionStillPlays()
+{
+    const QByteArray stored =
+        R"([{"id":"a","name":"Old","address":"https://old.example.test","abilities":["stations"]}])";
+    m_modes->session.settings.setString(lmp::core::settings::keys::PlaybackAddons, QString::fromUtf8(stored));
+    const lmp::core::addon::AddonList again({m_modes->session.settings, m_modes->session.secrets,
+                                             m_modes->addonClient, m_modes->session.gate});
+    QCOMPARE(again.addons().size(), 1);
+    QVERIFY(again.addons().first().needsKey);
+    QCOMPARE(again.addons().first().abilities,
+             lmp::core::addon::PlaysAnySong | AddonAbility::Prepare | AddonAbility::Stations);
 }
 
 QTEST_GUILESS_MAIN(AddonAddingTest)

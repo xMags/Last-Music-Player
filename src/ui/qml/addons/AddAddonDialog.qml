@@ -5,9 +5,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// Adds a playback addon in three steps (App.addons.adding): its address,
-// then the addon found there and its key, then that it is ready. A link holds
-// the key too, so it skips the second step. Opened with openForKey it gives
+// Adds an addon in three steps (App.addons.adding): its address, then the
+// addon found there and its key, if it needs one, then that it is ready. A
+// link says all that at once, so it skips the second step. Opened with
+// openForKey it gives
 // an addon already in the list another key instead. A step fades into the
 // next while the dialog grows or shrinks to it.
 T.Popup {
@@ -44,8 +45,10 @@ T.Popup {
     function focusStep() {
         if (dialog.shownStep === AddAddonViewModel.Address)
             addressField.takeFocus()
-        else if (dialog.shownStep === AddAddonViewModel.Key)
+        else if (dialog.shownStep === AddAddonViewModel.Key && dialog.adding.needsKey)
             keyField.takeFocus()
+        else if (dialog.shownStep === AddAddonViewModel.Key)
+            addButton.forceActiveFocus(Qt.TabFocusReason)
         else
             doneButton.forceActiveFocus(Qt.TabFocusReason)
     }
@@ -245,7 +248,7 @@ T.Popup {
                 Heading {
                     Layout.fillWidth: true
                     title: qsTr("Add a playback addon")
-                    text: qsTr("It plays the songs you find.")
+                    text: qsTr("For songs, live radio, podcasts or lyrics.")
                 }
 
                 AddonField {
@@ -331,6 +334,7 @@ T.Popup {
 
                     Layout.fillWidth: true
                     Layout.topMargin: 22
+                    visible: dialog.adding.needsKey
                     secret: true
                     label: qsTr("Key")
                     hint: dialog.adding.changesKey ? "" : qsTr("Only add an addon you run yourself or trust.")
@@ -338,6 +342,19 @@ T.Popup {
                     readOnly: dialog.adding.busy
                     onEdited: dialog.adding.clearError()
                     onAccepted: dialog.adding.submitKey(text)
+                }
+
+                // The key's field says this, or shows what went wrong.
+                AppText {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 16
+                    visible: !dialog.adding.needsKey
+                    text: keyStep.visible && dialog.adding.error !== "" ? dialog.adding.error
+                        : qsTr("Only add an addon you run yourself or trust.")
+                    font: Theme.errorText
+                    color: dialog.adding.error !== "" ? AddonsStyle.danger : Theme.fgSecondary
+                    horizontalAlignment: Text.AlignLeft
+                    wrapMode: Text.Wrap
                 }
 
                 RowLayout {
@@ -358,6 +375,8 @@ T.Popup {
                     }
 
                     AddonButton {
+                        id: addButton
+
                         primary: true
                         busy: keyStep.visible && dialog.adding.busy
                         text: dialog.adding.changesKey ? qsTr("Save key") : qsTr("Add addon")
@@ -377,7 +396,7 @@ T.Popup {
                 Heading {
                     Layout.fillWidth: true
                     title: qsTr("%1 is ready").arg(dialog.adding.addonName)
-                    text: qsTr("Press play on any song.")
+                    text: dialog.adding.readyText
                 }
 
                 AddonButton {

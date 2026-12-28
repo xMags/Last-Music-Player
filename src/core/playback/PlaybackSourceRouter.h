@@ -49,7 +49,7 @@ public:
     [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override;
 
 private:
-    [[nodiscard]] bool addonPlays() const;
+    [[nodiscard]] bool addonPlays(const Track& track) const;
     // Nothing when `track` has to be refused.
     [[nodiscard]] TrackSourceResolver* remoteResolver(const Track& track) const;
 

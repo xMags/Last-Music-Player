@@ -39,6 +39,7 @@ const std::array kRows{
     Row{"lookUpMissingDetails", &Capabilities::lookUpMissingDetails, {false, false}},
     Row{"playRadio", &Capabilities::playRadio, {false, true}},
     Row{"streamRemoteSongs", &Capabilities::streamRemoteSongs, {false, true}},
+    Row{"playAddonSongs", &Capabilities::playAddonSongs, {false, false}},
     Row{"playRadiometa", &Capabilities::playRadiometa, {false, false}},
     Row{"prepareUpcomingSongs", &Capabilities::prepareUpcomingSongs, {false, false}},
     Row{"downloadSongs", &Capabilities::downloadSongs, {false, true}},
@@ -135,6 +136,7 @@ private slots:
     void aPlaybackAddonPlaysWhatMelometaFinds();
     void aPlaybackAddonOffersWhatItNames_data();
     void aPlaybackAddonOffersWhatItNames();
+    void anAddonForOneThingPlaysOnlyItsOwn();
 };
 
 void CapabilitiesTest::matrixWithEveryConditionMet_data()
@@ -308,15 +310,16 @@ void CapabilitiesTest::aPlaybackAddonPlaysWhatMelometaFinds()
     CapabilityInputs inputs = readyInputs(SourceMode::Addons);
     inputs.melometaEnabled = false;
     inputs.radiometaEnabled = false;
-    inputs.playbackAddonReady = true;
-    expectOnly(inputs, {QStringLiteral("streamRemoteSongs"), QStringLiteral("prepareUpcomingSongs")});
+    inputs.addonAbilities = lmp::core::addon::PlaysAnySong;
+    expectOnly(inputs, {QStringLiteral("streamRemoteSongs"), QStringLiteral("playAddonSongs"),
+                        QStringLiteral("prepareUpcomingSongs")});
 
     inputs.connectivity.online = false;
     expectOnly(inputs, {});
 
     // It lends nothing to the other sources.
     CapabilityInputs offline = readyInputs(SourceMode::LocalOnly);
-    offline.playbackAddonReady = true;
+    offline.addonAbilities = lmp::core::addon::PlaysAnySong;
     expectOnly(offline, {});
 }
 
@@ -350,20 +353,33 @@ void CapabilitiesTest::aPlaybackAddonOffersWhatItNames()
     CapabilityInputs inputs = readyInputs(SourceMode::Addons);
     inputs.melometaEnabled = false;
     inputs.radiometaEnabled = false;
-    inputs.playbackAddonReady = true;
-    inputs.addonAbilities = ability;
+    inputs.addonAbilities = lmp::core::addon::PlaysAnySong | ability;
     QSet<QString> expected(features.begin(), features.end());
     expected.insert(QStringLiteral("streamRemoteSongs"));
+    expected.insert(QStringLiteral("playAddonSongs"));
     expected.insert(QStringLiteral("prepareUpcomingSongs"));
     expectOnly(inputs, expected);
 
     // Not while it is switched off, and not for the other sources.
-    inputs.playbackAddonReady = false;
+    inputs.addonAbilities = {};
     expectOnly(inputs, {QStringLiteral("offerPlaybackSource")});
     CapabilityInputs offline = readyInputs(SourceMode::LocalOnly);
-    offline.playbackAddonReady = true;
-    offline.addonAbilities = ability;
+    offline.addonAbilities = lmp::core::addon::PlaysAnySong | ability;
     expectOnly(offline, {});
+}
+
+void CapabilitiesTest::anAddonForOneThingPlaysOnlyItsOwn()
+{
+    using lmp::core::addon::AddonAbility;
+    CapabilityInputs inputs = readyInputs(SourceMode::Addons);
+    inputs.melometaEnabled = false;
+    inputs.radiometaEnabled = false;
+    inputs.addonAbilities = AddonAbility::Stations | AddonAbility::Stream;
+    expectOnly(inputs, {QStringLiteral("playStations"), QStringLiteral("playAddonSongs"),
+                        QStringLiteral("offerPlaybackSource")});
+
+    inputs.addonAbilities = AddonAbility::Lyrics;
+    expectOnly(inputs, {QStringLiteral("showLyrics"), QStringLiteral("offerPlaybackSource")});
 }
 
 QTEST_GUILESS_MAIN(CapabilitiesTest)

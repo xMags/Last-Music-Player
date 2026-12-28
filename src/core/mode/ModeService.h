@@ -96,16 +96,15 @@ public:
     // The source in use has stations of its own, which come before Radiometa's.
     [[nodiscard]] bool otherStationsOffered() const;
 
-    // Whether the user has a playback addon switched on.
-    [[nodiscard]] bool playbackAddonReady() const { return m_playbackAddonReady; }
+    // What the user's addons that are switched on offer together.
+    [[nodiscard]] addon::AddonAbilities addonAbilities() const { return m_addonAbilities; }
+    void setAddonAbilities(addon::AddonAbilities abilities);
     // One of them is in use and offers this. capabilities() counts Melometa
     // in, which knows nothing of an addon's own songs.
     [[nodiscard]] bool playbackAddonOffers(addon::AddonAbility ability) const
     {
-        return m_mode == SourceMode::Addons && m_playbackAddonReady && m_addonAbilities.testFlag(ability);
+        return m_mode == SourceMode::Addons && m_addonAbilities.testFlag(ability);
     }
-    // `abilities`: what those switched on offer together.
-    void setPlaybackAddonReady(bool ready, addon::AddonAbilities abilities = {});
 
     void setConnectivity(Connectivity connectivity);
     // What the chosen account server offers beyond the core, or nothing for
@@ -139,7 +138,6 @@ private:
     const bool m_addonsOffered;
 
     SourceMode m_mode = SourceMode::LocalOnly;
-    bool m_playbackAddonReady = false;
     addon::AddonAbilities m_addonAbilities;
     std::optional<QStringList> m_accountServerFeatures;
     Connectivity m_connectivity;

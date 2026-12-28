@@ -14,7 +14,9 @@ using lmp::core::Shuffle;
 using lmp::core::Track;
 using lmp::core::TrackSource;
 using lmp::core::addon::AddonSongPreparer;
+using lmp::core::addon::AddonAbility;
 using lmp::core::addon::AddOutcome;
+using lmp::core::addon::PlaysAnySong;
 using lmp::core::mode::SourceMode;
 using lmp::test::FakeHttpTransport;
 using lmp::test::ModeServiceFixture;
@@ -25,6 +27,7 @@ const QString kManifest = QStringLiteral("/manifest");
 const QString kMatch = QStringLiteral("/v1/match");
 const QString kFirst = QStringLiteral("http://127.0.0.1:4680");
 const QString kSecond = QStringLiteral("https://second.example.test");
+constexpr lmp::core::addon::AddonAbilities kPlays = PlaysAnySong | AddonAbility::Prepare;
 
 Track song()
 {
@@ -64,6 +67,8 @@ private slots:
     void aSongOutlivesItsAddon();
     void anEpisodePlaysOnlyFromItsOwnAddon();
     void copiesComeFromAnAddonThatAllowsThem();
+    void aRadioAddonPlaysOnlyItsStations();
+    void anAddonThatPreparesNothingIsOnlySearched();
 
 private:
     [[nodiscard]] AddOutcome add(const QString& address, const QString& key = QStringLiteral("key a"),
@@ -97,7 +102,7 @@ void AddonPlaybackTest::init()
 AddOutcome AddonPlaybackTest::add(const QString& address, const QString& key, const QByteArray& abilities)
 {
     transport().script(kManifest, FakeHttpTransport::ok(
-        R"({"name":"Example addon","contract":1,"capabilities":["match","stream")" + abilities + "]}"));
+        R"({"name":"Example addon","contract":1,"capabilities":["match","stream","prepare")" + abilities + "]}"));
     // A search without a title is refused, with a key that is accepted.
     transport().script(kMatch, FakeHttpTransport::failed(FailureKind::InvalidResponse, 400));
     return ModeServiceFixture::outcomeOf(m_modes->addons.add(address, key)).value_or(AddOutcome::Busy);
@@ -106,7 +111,7 @@ AddOutcome AddonPlaybackTest::add(const QString& address, const QString& key, co
 void AddonPlaybackTest::keepsAnAddonWithItsKeyOutsideTheSettings()
 {
     QCOMPARE(add(kFirst), AddOutcome::Added);
-    QVERIFY(m_modes->addons.canPlay());
+    QCOMPARE(m_modes->addons.abilities(), kPlays);
     QVERIFY(transport().requests.first().header("Authorization").isEmpty());
     const QString stored = m_modes->session.settings.string(lmp::core::settings::keys::PlaybackAddons);
     QVERIFY(stored.contains(kFirst));
@@ -119,7 +124,7 @@ void AddonPlaybackTest::keepsAnAddonWithItsKeyOutsideTheSettings()
     QCOMPARE(again.connections().first().key, QStringLiteral("key a"));
 
     m_modes->addons.setEnabled(again.addons().first().id, false);
-    QVERIFY(!m_modes->addons.canPlay());
+    QVERIFY(!m_modes->addons.abilities());
     QVERIFY(m_modes->addons.connections().isEmpty());
 
     QVERIFY(m_modes->addons.removeAll());
@@ -130,12 +135,12 @@ void AddonPlaybackTest::keepsAnAddonWithItsKeyOutsideTheSettings()
 void AddonPlaybackTest::remembersAbilitiesAndTheLogo()
 {
     QCOMPARE(add(kFirst), AddOutcome::Added);
-    QVERIFY(!m_modes->addons.addons().first().abilities);
+    QCOMPARE(m_modes->addons.addons().first().abilities, kPlays);
     transport().script(kManifest, FakeHttpTransport::ok(
         R"({"name":"Example addon","contract":1,"capabilities":["match","stream","home","search","later"],"logo":"/logo.svg"})"));
     QCOMPARE(add(kFirst), AddOutcome::Added);
     const lmp::core::addon::AddonAbilities both =
-        lmp::core::addon::AddonAbility::HomeRows | lmp::core::addon::AddonAbility::Search;
+        PlaysAnySong | lmp::core::addon::AddonAbility::HomeRows | lmp::core::addon::AddonAbility::Search;
     QCOMPARE(m_modes->addons.addons().first().abilities, both);
     QCOMPARE(m_modes->addons.abilities(), both);
 
@@ -263,7 +268,7 @@ void AddonPlaybackTest::anAddonThatStopsWorkingSaysWhy()
     // Its key was deleted outside the app.
     m_modes->session.credentials.values.clear();
     QCOMPARE(resolve().failure().kind, FailureKind::NotAvailable);
-    QVERIFY(m_modes->addons.canPlay());
+    QCOMPARE(m_modes->addons.abilities(), kPlays);
 }
 
 void AddonPlaybackTest::preparesASongOnce()
@@ -293,7 +298,7 @@ void AddonPlaybackTest::preparesASongOnce()
 void AddonPlaybackTest::eachSongPreparesTheNextOnesAgain()
 {
     QCOMPARE(add(kFirst), AddOutcome::Added);
-    m_modes->modes.setPlaybackAddonReady(true);
+    m_modes->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong);
     PlayerFixture fixture;
     const auto player = fixture.makeController();
     const AddonSongPreparer preparer(*player, m_modes->modes, *m_resolver);
@@ -375,6 +380,43 @@ void AddonPlaybackTest::copiesComeFromAnAddonThatAllowsThem()
     for (const lmp::core::net::HttpRequest& request : transport().requests) {
         QCOMPARE(request.url.host(), QUrl(kSecond).host());
     }
+}
+
+void AddonPlaybackTest::aRadioAddonPlaysOnlyItsStations()
+{
+    const lmp::core::addon::FoundAddon radio{QStringLiteral("Radio"), kFirst,
+                                             AddonAbility::Stations | AddonAbility::Stream, {}, false};
+    QCOMPARE(ModeServiceFixture::outcomeOf(m_modes->addons.add(radio, {})).value_or(AddOutcome::Busy),
+             AddOutcome::Added);
+    transport().requests.clear();
+    QCOMPARE(resolve().failure().kind, FailureKind::NotAvailable);
+    QVERIFY(transport().requests.isEmpty());
+
+    Track station = song();
+    station.sourceUrl = lmp::core::addon::addonSongSourceUrl({m_modes->addons.addons().first().id, QStringLiteral("s1"),
+                                                              lmp::core::addon::AddonSongKind::Station});
+    transport().script(QStringLiteral("/v1/stream/s1"), FakeHttpTransport::ok({}));
+    const Result<TrackSource> source = finished(m_resolver->resolve(station));
+    QVERIFY(source.isOk());
+    QCOMPARE(source.value().url.toString(), kFirst + QStringLiteral("/v1/stream/s1"));
+    QVERIFY(transport().requests.last().header("Authorization").isEmpty());
+    QCOMPARE(transport().requests.size(), 1);
+}
+
+void AddonPlaybackTest::anAddonThatPreparesNothingIsOnlySearched()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    m_modes->addons.setManifest(m_modes->addons.addons().first().id, {QStringLiteral("Example"), 1, PlaysAnySong});
+    transport().requests.clear();
+    transport().script(kMatch, offers("a"));
+    m_resolver->prepare(song());
+    QTRY_COMPARE(transport().requestCount(kMatch), 1);
+
+    // Playing it then needs no search.
+    transport().script(QStringLiteral("/v1/stream/a"), FakeHttpTransport::ok({}));
+    QVERIFY(resolve().isOk());
+    QCOMPARE(transport().requestCount(kMatch), 1);
+    QCOMPARE(transport().requestCount(QStringLiteral("/v1/prepare/a")), 0);
 }
 
 QTEST_GUILESS_MAIN(AddonPlaybackTest)

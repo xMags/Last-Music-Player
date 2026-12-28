@@ -74,8 +74,8 @@
         <translation>कुंजी बदलें</translation>
     </message>
     <message>
-        <source>It plays the songs you find.</source>
-        <translation>यह आपके खोजे हुए गाने चलाता है।</translation>
+        <source>For songs, live radio, podcasts or lyrics.</source>
+        <translation>गानों, लाइव रेडियो, पॉडकास्ट या लिरिक्स के लिए।</translation>
     </message>
     <message>
         <source>Link or address</source>
@@ -116,10 +116,6 @@
     <message>
         <source>%1 is ready</source>
         <translation>%1 तैयार है</translation>
-    </message>
-    <message>
-        <source>Press play on any song.</source>
-        <translation>कोई भी गाना चलाएं।</translation>
     </message>
     <message>
         <source>Done</source>
@@ -5555,6 +5551,10 @@
 </context>
 <context>
     <name>lmp::ui::AddAddonViewModel</name>
+    <message>
+        <source>Press play on any song.</source>
+        <translation>कोई भी गाना चलाएं।</translation>
+    </message>
     <message>
         <source>The addon didn&apos;t accept this link. Ask for a new one.</source>
         <translation>ऐड-ऑन ने यह लिंक स्वीकार नहीं किया। नया लिंक माँगें।</translation>

@@ -3,6 +3,8 @@
 #include "core/addon/AddonStatusCheck.h"
 #include "core/mode/ModeService.h"
 
+#include <algorithm>
+
 namespace lmp::ui {
 
 using core::mode::SourceMode;
@@ -133,9 +135,16 @@ void AddonsViewModel::followMode()
 
 void AddonsViewModel::showCards()
 {
+    const QList<core::addon::PlaybackAddon>& addons = m_addons.addons();
+    const auto findsSongs = [](const core::addon::PlaybackAddon& addon) {
+        return addon.abilities.testFlag(core::addon::AddonAbility::Match);
+    };
+    const auto first = std::find_if(addons.cbegin(), addons.cend(), findsSongs);
+    const bool haveAnOrder = std::count_if(addons.cbegin(), addons.cend(), findsSongs) > 1;
+
     QList<PlaybackAddonModel::Card> cards;
-    for (const core::addon::PlaybackAddon& addon : m_addons.addons()) {
-        cards.append({addon, statusOf(addon)});
+    for (auto addon = addons.cbegin(); addon != addons.cend(); ++addon) {
+        cards.append({*addon, statusOf(*addon), haveAnOrder && addon == first});
     }
     m_playbackAddons.show(cards);
 }

@@ -125,7 +125,7 @@ void RadiometaBesideSourcesTest::addonsWithStationsComeFirst()
     QCOMPARE(m_source.asked, 0);
     QCOMPARE(m_asked, (QList<QPair<QString, QString>>{{QString(), QStringLiteral("in")}}));
 
-    m_fixture->modes.setPlaybackAddonReady(true, AddonAbility::Stations);
+    m_fixture->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong | AddonAbility::Stations);
     m_source.answer = QList<Track>{station(QStringLiteral("Addon FM"), kAddons)};
     QCOMPARE(found().value().constFirst().title, QStringLiteral("Addon FM"));
     QCOMPARE(m_asked.size(), 1);
@@ -141,7 +141,7 @@ void RadiometaBesideSourcesTest::addonsWithStationsComeFirst()
 
     m_fixture->modes.setRadiometaEnabled(false);
     QVERIFY(!found());
-    m_fixture->modes.setPlaybackAddonReady(false);
+    m_fixture->modes.setAddonAbilities({});
     QVERIFY(found().value().isEmpty());
 }
 
@@ -185,9 +185,9 @@ void RadiometaBesideSourcesTest::theBuiltInServiceGoesWithoutRadiometa()
 
 void RadiometaBesideSourcesTest::anAddonsOldStationsPlayThroughRadiometa()
 {
-    m_fixture->modes.setPlaybackAddonReady(true, AddonAbility::Search);
+    m_fixture->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong | AddonAbility::Search);
     QVERIFY(isRadiometas(kAddons));
-    m_fixture->modes.setPlaybackAddonReady(true, AddonAbility::Search | AddonAbility::Stations);
+    m_fixture->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong | AddonAbility::Search | AddonAbility::Stations);
     QVERIFY(!isRadiometas(kAddons));
     QVERIFY(!isRadiometas(QStringLiteral("https://music.addon.invalid/stations/st-1")));
 

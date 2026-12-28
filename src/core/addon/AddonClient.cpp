@@ -17,9 +17,20 @@ constexpr qint64 kMaxPageBytes = 4 * 1024 * 1024;
 constexpr qint64 kMaxImportBytes = 16 * 1024 * 1024;
 constexpr int kStatusBadRequest = 400;
 
-[[nodiscard]] QByteArray bearer(const AddonConnection& connection)
+void addKey(net::HttpRequest& request, const AddonConnection& connection)
 {
-    return QByteArrayLiteral("Bearer ") + connection.key.toUtf8();
+    if (!connection.key.isEmpty()) {
+        request.headers.append({"Authorization", QByteArrayLiteral("Bearer ") + connection.key.toUtf8()});
+    }
+}
+
+// Some addons say that they know a key, only not for this.
+[[nodiscard]] Failure refusedKey(Failure failure)
+{
+    if (failure.kind == FailureKind::Forbidden) {
+        failure.kind = FailureKind::Unauthorized;
+    }
+    return failure;
 }
 
 [[nodiscard]] QString encoded(const QString& id)
@@ -32,10 +43,11 @@ constexpr int kStatusBadRequest = 400;
     return QStringLiteral("/v1/stream/") + encoded(songId);
 }
 
-[[nodiscard]] QUrl keyedUrl(const AddonConnection& connection, const QString& path)
+[[nodiscard]] QUrl soundUrl(const AddonConnection& connection, const QString& path)
 {
-    return QUrl(connection.baseUrl + path + QStringLiteral("?access_token=") + encoded(connection.key),
-                QUrl::StrictMode);
+    const QString key =
+        connection.key.isEmpty() ? QString() : QStringLiteral("?access_token=") + encoded(connection.key);
+    return QUrl(connection.baseUrl + path + key, QUrl::StrictMode);
 }
 
 // QUrlQuery leaves a plus as it is, which servers read as a space.
@@ -154,8 +166,13 @@ QFuture<Result<AddonManifest>> AddonClient::manifest(const AddonConnection& conn
         [baseUrl = connection.baseUrl](const QByteArray& body) { return parseManifest(body, baseUrl); });
 }
 
-QFuture<Result<void>> AddonClient::checkKey(const AddonConnection& connection)
+QFuture<Result<void>> AddonClient::checkKey(const AddonConnection& connection, AddonAbilities abilities)
 {
+    if (!abilities.testFlag(AddonAbility::Match)) {
+        return manifest(connection).then([](const Result<AddonManifest>& answer) -> Result<void> {
+            return answer ? Result<void>::success() : Result<void>(refusedKey(answer.failure()));
+        });
+    }
     // The contract has no call just for this. A search for nothing is
     // refused as a bad request, but only once the key was accepted.
     return post(connection, QStringLiteral("/v1/match"), QByteArrayLiteral("{}"), {SearchTimeout, kMaxAnswerBytes})
@@ -163,12 +180,7 @@ QFuture<Result<void>> AddonClient::checkKey(const AddonConnection& connection)
             if (!response && response.failure().httpStatus == kStatusBadRequest) {
                 return Result<void>::success();
             }
-            if (!response && response.failure().kind == FailureKind::Forbidden) {
-                Failure refused = response.failure();
-                refused.kind = FailureKind::Unauthorized;
-                return refused;
-            }
-            return withoutBody(response);
+            return response ? withoutBody(response) : Result<void>(refusedKey(response.failure()));
         });
 }
 
@@ -292,7 +304,7 @@ QFuture<Result<void>> AddonClient::checkStream(const AddonConnection& connection
 {
     net::HttpRequest request;
     request.url = QUrl(connection.baseUrl + streamPath(songId), QUrl::StrictMode);
-    request.headers = {{"Authorization", bearer(connection)}};
+    addKey(request, connection);
     request.timeout = StreamTimeout;
     request.maxResponseBytes = kMaxAnswerBytes;
     request.headersOnly = true;
@@ -301,12 +313,12 @@ QFuture<Result<void>> AddonClient::checkStream(const AddonConnection& connection
 
 QUrl AddonClient::streamUrl(const AddonConnection& connection, const QString& songId)
 {
-    return keyedUrl(connection, streamPath(songId));
+    return soundUrl(connection, streamPath(songId));
 }
 
 QUrl AddonClient::downloadUrl(const AddonConnection& connection, const QString& songId)
 {
-    return keyedUrl(connection, QStringLiteral("/v1/download/") + encoded(songId));
+    return soundUrl(connection, QStringLiteral("/v1/download/") + encoded(songId));
 }
 
 QFuture<Result<net::HttpResponse>> AddonClient::get(const AddonConnection& connection, const QString& path,
@@ -318,9 +330,7 @@ QFuture<Result<net::HttpResponse>> AddonClient::get(const AddonConnection& conne
         request.url.setQuery(query);
     }
     request.headers = {{"Accept", "application/json"}};
-    if (!connection.key.isEmpty()) {
-        request.headers.append({"Authorization", bearer(connection)});
-    }
+    addKey(request, connection);
     request.timeout = limits.timeout;
     request.maxResponseBytes = limits.maxBytes;
     return m_transport.send(request);
@@ -332,9 +342,8 @@ QFuture<Result<net::HttpResponse>> AddonClient::post(const AddonConnection& conn
     net::HttpRequest request;
     request.method = net::HttpMethod::Post;
     request.url = QUrl(connection.baseUrl + path, QUrl::StrictMode);
-    request.headers = {{"Authorization", bearer(connection)},
-                       {"Accept", "application/json"},
-                       {"Content-Type", "application/json"}};
+    request.headers = {{"Accept", "application/json"}, {"Content-Type", "application/json"}};
+    addKey(request, connection);
     request.body = jsonBody;
     request.timeout = limits.timeout;
     request.maxResponseBytes = limits.maxBytes;

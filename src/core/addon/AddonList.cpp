@@ -27,6 +27,7 @@ constexpr QLatin1StringView kAddress{"address"};
 constexpr QLatin1StringView kEnabled{"enabled"};
 constexpr QLatin1StringView kAbilities{"abilities"};
 constexpr QLatin1StringView kLogo{"logo"};
+constexpr QLatin1StringView kNeedsKey{"needsKey"};
 
 [[nodiscard]] QFuture<AddOutcome> ready(AddOutcome outcome)
 {
@@ -50,6 +51,19 @@ constexpr QLatin1StringView kLogo{"logo"};
     return hasControlCharacters(key) ? std::optional(AddOutcome::WrongKey) : std::nullopt;
 }
 
+// Entries from before kNeedsKey was kept are of addons that play any song,
+// which went without saying.
+[[nodiscard]] AddonAbilities storedAbilities(const QJsonObject& entry)
+{
+    QJsonArray names = entry.value(kAbilities).toArray();
+    if (!entry.contains(kNeedsKey)) {
+        for (const QJsonValue& name : abilityNames(PlaysAnySong | AddonAbility::Prepare)) {
+            names.append(name);
+        }
+    }
+    return abilitiesFrom(names);
+}
+
 [[nodiscard]] AddonLookup lookupFrom(const Result<AddonManifest>& manifest, const QString& baseUrl)
 {
     if (!manifest) {
@@ -64,7 +78,7 @@ constexpr QLatin1StringView kLogo{"logo"};
         return {{}, AddOutcome::Unsupported};
     }
     const QString name = found.name.isEmpty() ? QUrl(baseUrl).host() : found.name;
-    return {{name, baseUrl, found.abilities, found.logoUrl}, std::nullopt};
+    return {{name, baseUrl, found.abilities, found.logoUrl, found.needsKey}, std::nullopt};
 }
 
 } // namespace
@@ -74,11 +88,6 @@ AddonList::AddonList(Dependencies dependencies, QObject* parent)
     , m_deps(dependencies)
 {
     load();
-}
-
-bool AddonList::canPlay() const
-{
-    return std::any_of(m_addons.cbegin(), m_addons.cend(), [](const PlaybackAddon& addon) { return addon.enabled; });
 }
 
 QList<AddonConnection> AddonList::connections() const
@@ -104,6 +113,9 @@ std::optional<AddonConnection> AddonList::connectionTo(const PlaybackAddon& addo
 {
     if (!addon.enabled) {
         return std::nullopt;
+    }
+    if (!addon.needsKey) {
+        return AddonConnection{addon.id, addon.baseUrl, {}};
     }
     const Result<std::optional<QString>> key = m_deps.secrets.readAddonKey(addon.id);
     if (!key || !key.value()) {
@@ -147,11 +159,15 @@ QFuture<AddonLookup> AddonList::lookUp(const QString& address)
 
 QFuture<AddOutcome> AddonList::add(const FoundAddon& addon, const QString& key)
 {
+    if (!addon.needsKey) {
+        return ready(keep(addon, {}));
+    }
     const QString cleanKey = key.trimmed();
     if (const std::optional<AddOutcome> problem = problemWithKey(cleanKey)) {
         return ready(*problem);
     }
-    return askAboutKey(addon.baseUrl, cleanKey, [this, addon, cleanKey]() { return keep(addon, cleanKey); });
+    return askAboutKey({{}, addon.baseUrl, cleanKey}, addon.abilities,
+                       [this, addon, cleanKey]() { return keep(addon, cleanKey); });
 }
 
 QFuture<AddOutcome> AddonList::add(const QString& address, const QString& key)
@@ -181,7 +197,9 @@ QFuture<AddOutcome> AddonList::changeKey(const QString& id, const QString& key, 
     if (check == KeyCheck::Skip) {
         return ready(storeKey(id, cleanKey));
     }
-    return askAboutKey(m_addons.at(index).baseUrl, cleanKey, [this, id, cleanKey]() { return storeKey(id, cleanKey); });
+    const PlaybackAddon& addon = m_addons.at(index);
+    return askAboutKey({id, addon.baseUrl, cleanKey}, addon.abilities,
+                       [this, id, cleanKey]() { return storeKey(id, cleanKey); });
 }
 
 void AddonList::cancelAdding()
@@ -189,19 +207,21 @@ void AddonList::cancelAdding()
     m_requests.invalidate();
 }
 
-QFuture<AddOutcome> AddonList::askAboutKey(const QString& baseUrl, const QString& key,
+QFuture<AddOutcome> AddonList::askAboutKey(const AddonConnection& connection, AddonAbilities abilities,
                                            const std::function<AddOutcome()>& store)
 {
     const RequestScope::Token request = m_requests.next();
-    return m_deps.client.checkKey({{}, baseUrl, key}).then(this, [this, request, store](const Result<void>& checked) {
-        if (!m_requests.isCurrent(request)) {
-            return AddOutcome::Cancelled;
-        }
-        if (checked) {
-            return store();
-        }
-        return checked.failure().kind == FailureKind::Unauthorized ? AddOutcome::WrongKey : AddOutcome::Unreachable;
-    });
+    return m_deps.client.checkKey(connection, abilities)
+        .then(this, [this, request, store](const Result<void>& checked) {
+            if (!m_requests.isCurrent(request)) {
+                return AddOutcome::Cancelled;
+            }
+            if (checked) {
+                return store();
+            }
+            return checked.failure().kind == FailureKind::Unauthorized ? AddOutcome::WrongKey
+                                                                       : AddOutcome::Unreachable;
+        });
 }
 
 AddOutcome AddonList::keep(const FoundAddon& found, const QString& key)
@@ -221,8 +241,11 @@ AddOutcome AddonList::keep(const FoundAddon& found, const QString& key)
     addon->enabled = true;
     addon->abilities = found.abilities;
     addon->logoUrl = found.logoUrl;
+    addon->needsKey = found.needsKey;
 
-    if (!m_deps.secrets.writeAddonKey(addon->id, key)) {
+    const Result<void> stored = found.needsKey ? m_deps.secrets.writeAddonKey(addon->id, key)
+                                               : m_deps.secrets.removeAddonKey(addon->id);
+    if (!stored) {
         return AddOutcome::StorageFailed;
     }
     return save(addons) ? AddOutcome::Added : AddOutcome::StorageFailed;
@@ -271,6 +294,7 @@ void AddonList::setManifest(const QString& id, const AddonManifest& manifest)
     edit(id, [&manifest](PlaybackAddon& addon) {
         addon.abilities = manifest.abilities;
         addon.logoUrl = manifest.logoUrl;
+        addon.needsKey = manifest.needsKey;
     });
 }
 
@@ -327,7 +351,8 @@ void AddonList::load()
             continue;
         }
         m_addons.append({id, object.value(kName).toString(), *address, object.value(kEnabled).toBool(true),
-                         abilitiesFrom(object.value(kAbilities).toArray()), object.value(kLogo).toString()});
+                         storedAbilities(object), object.value(kLogo).toString(),
+                         object.value(kNeedsKey).toBool(true)});
     }
 }
 
@@ -340,7 +365,8 @@ bool AddonList::save(const QList<PlaybackAddon>& addons)
                                   {kAddress, addon.baseUrl},
                                   {kEnabled, addon.enabled},
                                   {kAbilities, abilityNames(addon.abilities)},
-                                  {kLogo, addon.logoUrl}});
+                                  {kLogo, addon.logoUrl},
+                                  {kNeedsKey, addon.needsKey}});
     }
     const QByteArray text = QJsonDocument(stored).toJson(QJsonDocument::Compact);
     if (!m_deps.settings.trySetString(keys::PlaybackAddons, QString::fromUtf8(text))) {

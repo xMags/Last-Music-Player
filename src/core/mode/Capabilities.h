@@ -49,10 +49,8 @@ struct CapabilityInputs {
     bool melometaEnabled = true;
     // The same for the Radiometa addon.
     bool radiometaEnabled = true;
-    // The user has a playback addon switched on; only read in Addons mode.
-    bool playbackAddonReady = false;
-    // What the playback addons switched on offer together besides playing;
-    // only read while one is ready.
+    // What the user's addons that are switched on offer together; only read in
+    // Addons mode.
     addon::AddonAbilities addonAbilities;
 };
 
@@ -73,6 +71,7 @@ struct Capabilities {
     Q_PROPERTY(bool lookUpMissingDetails MEMBER lookUpMissingDetails FINAL)
     Q_PROPERTY(bool playRadio MEMBER playRadio FINAL)
     Q_PROPERTY(bool streamRemoteSongs MEMBER streamRemoteSongs FINAL)
+    Q_PROPERTY(bool playAddonSongs MEMBER playAddonSongs FINAL)
     Q_PROPERTY(bool playRadiometa MEMBER playRadiometa FINAL)
     Q_PROPERTY(bool prepareUpcomingSongs MEMBER prepareUpcomingSongs FINAL)
     Q_PROPERTY(bool downloadSongs MEMBER downloadSongs FINAL)
@@ -121,6 +120,9 @@ public:
     bool playRadio = false;
     // Play songs that have no downloaded file.
     bool streamRemoteSongs = false;
+    // Play what the user's addons offer themselves, also when none of them
+    // plays any other song.
+    bool playAddonSongs = false;
     // Play the stations of Radiometa, which come with no playback addon.
     bool playRadiometa = false;
     // Have the playback addon get the next songs ready.

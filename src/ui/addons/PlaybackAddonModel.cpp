@@ -37,6 +37,10 @@ QVariant PlaybackAddonModel::data(const QModelIndex& index, int role) const
         return shownLogo(card.addon.logoUrl);
     case StatusRole:
         return QVariant::fromValue(card.status);
+    case NeedsKeyRole:
+        return card.addon.needsKey;
+    case AskedFirstRole:
+        return card.askedFirst;
     default:
         return {};
     }
@@ -50,7 +54,9 @@ QHash<int, QByteArray> PlaybackAddonModel::roleNames() const
             {EnabledRole, "switchedOn"},
             {AbilitiesRole, "abilities"},
             {LogoRole, "logo"},
-            {StatusRole, "status"}};
+            {StatusRole, "status"},
+            {NeedsKeyRole, "needsKey"},
+            {AskedFirstRole, "askedFirst"}};
 }
 
 QString PlaybackAddonModel::shownAddress(const QString& baseUrl)

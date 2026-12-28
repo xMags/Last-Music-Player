@@ -74,8 +74,8 @@
         <translation>Mudar chave</translation>
     </message>
     <message>
-        <source>It plays the songs you find.</source>
-        <translation>Ele toca as músicas que você encontrar.</translation>
+        <source>For songs, live radio, podcasts or lyrics.</source>
+        <translation>Para músicas, rádio ao vivo, podcasts ou letras.</translation>
     </message>
     <message>
         <source>Link or address</source>
@@ -116,10 +116,6 @@
     <message>
         <source>%1 is ready</source>
         <translation>%1: tudo pronto</translation>
-    </message>
-    <message>
-        <source>Press play on any song.</source>
-        <translation>Toque qualquer música.</translation>
     </message>
     <message>
         <source>Done</source>
@@ -5555,6 +5551,10 @@
 </context>
 <context>
     <name>lmp::ui::AddAddonViewModel</name>
+    <message>
+        <source>Press play on any song.</source>
+        <translation>Toque qualquer música.</translation>
+    </message>
     <message>
         <source>The addon didn&apos;t accept this link. Ask for a new one.</source>
         <translation>O complemento não aceitou este link. Peça um novo.</translation>

@@ -19,7 +19,7 @@ Rectangle {
     property bool checked: false
     property bool paused: false
     // The app asks this one for a song before the others.
-    property bool askedFirst: false
+    required property bool askedFirst
 
     readonly property bool unreachable: status === PlaybackAddonModel.Unreachable
     readonly property bool wrongKey: status === PlaybackAddonModel.WrongKey
@@ -193,6 +193,7 @@ Rectangle {
             IconButton {
                 id: more
 
+                objectName: "addonMenuButton"
                 iconName: "more"
                 iconSize: 20
                 Accessible.name: qsTr("More for %1").arg(card.title)

@@ -40,6 +40,7 @@ private slots:
     void melometaOpensOnlyThePagesItNames();
     void anAddonsOwnSongOpensItsPages();
     void radiometaPlaysItsStationsByItself();
+    void anAddonMayPlayOnlyItsOwnSongs();
 
 private:
     [[nodiscard]] Track remoteSong() const;
@@ -219,7 +220,7 @@ void TrackActionsTest::songsWithoutASourceStayOutOfTheList()
     QVERIFY(m_actions->play(one, {one, remoteSong(), two}));
     QCOMPARE(visibleTitles(*m_controller), QStringList{QStringLiteral("Two")});
 
-    m_modes->modes.setPlaybackAddonReady(true);
+    m_modes->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong);
     QVERIFY(m_actions->play(one, {one, remoteSong(), two}));
     QCOMPARE(m_controller->visibleQueue().size(), 2);
 }
@@ -241,7 +242,7 @@ void TrackActionsTest::radiometaPlaysItsStationsByItself()
     m_modes->modes.setRadiometaEnabled(false);
     QVERIFY(!m_actions->canPlay(station));
     QVERIFY(!m_actions->needsPlaybackSource(station));
-    m_modes->modes.setPlaybackAddonReady(true);
+    m_modes->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong);
     QVERIFY(m_actions->canPlay(remoteSong()));
     QVERIFY(!m_actions->canPlay(station));
 
@@ -252,6 +253,25 @@ void TrackActionsTest::radiometaPlaysItsStationsByItself()
     QVERIFY(!m_actions->canPlay(station));
     m_modes->modes.setRadiometaEnabled(true);
     QVERIFY(m_actions->canPlay(station));
+}
+
+void TrackActionsTest::anAddonMayPlayOnlyItsOwnSongs()
+{
+    using lmp::core::addon::AddonAbility;
+    QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
+    m_modes->modes.setConnectivity({.online = true, .metered = false});
+    Track own = remoteSong();
+    own.origin = lmp::core::addon::AddonOrigin;
+    own.sourceUrl = lmp::core::addon::addonSongSourceUrl({QStringLiteral("archive"), QStringLiteral("a")});
+
+    m_modes->modes.setAddonAbilities(AddonAbility::Search | AddonAbility::Stream);
+    QVERIFY(m_actions->canPlay(own));
+    QVERIFY(!m_actions->canPlay(remoteSong()));
+    QVERIFY(m_actions->needsPlaybackSource(remoteSong()));
+
+    m_modes->modes.setAddonAbilities(AddonAbility::Search);
+    QVERIFY(!m_actions->canPlay(own));
+    QVERIFY(m_actions->needsPlaybackSource(own));
 }
 
 void TrackActionsTest::melometaOpensOnlyThePagesItNames()
@@ -300,7 +320,7 @@ void TrackActionsTest::anAddonsOwnSongOpensItsPages()
     QVERIFY(m_actions->canOpenAlbum(offered));
 
     // An addon with pages opens the artist by name, the album only by its id.
-    m_modes->modes.setPlaybackAddonReady(true, AddonAbility::Search | AddonAbility::Pages);
+    m_modes->modes.setAddonAbilities(lmp::core::addon::PlaysAnySong | AddonAbility::Search | AddonAbility::Pages);
     QCOMPARE(m_actions->artistPageSource(offered), Source::Provider);
     QCOMPARE(m_actions->albumPageSource(offered), Source::Library);
     offered.albumCatalogId = QStringLiteral("b");

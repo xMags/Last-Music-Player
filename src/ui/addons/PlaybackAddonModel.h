@@ -17,7 +17,17 @@ class PlaybackAddonModel : public KeyedListModel {
     QML_UNCREATABLE("Provided by App.addons")
 
 public:
-    enum Role { AddonIdRole = Qt::UserRole + 1, NameRole, AddressRole, EnabledRole, AbilitiesRole, LogoRole, StatusRole };
+    enum Role {
+        AddonIdRole = Qt::UserRole + 1,
+        NameRole,
+        AddressRole,
+        EnabledRole,
+        AbilitiesRole,
+        LogoRole,
+        StatusRole,
+        NeedsKeyRole,
+        AskedFirstRole,
+    };
 
     enum class Status {
         // Switched off, or paused with the others.
@@ -34,6 +44,8 @@ public:
     struct Card {
         core::addon::PlaybackAddon addon;
         Status status = Status::Unknown;
+        // The app asks this one for a song before the others.
+        bool askedFirst = false;
 
         friend bool operator==(const Card&, const Card&) = default;
     };
