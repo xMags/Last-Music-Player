@@ -229,10 +229,6 @@
         <translation>Complementos</translation>
     </message>
     <message>
-        <source>Playback</source>
-        <translation>Reprodução</translation>
-    </message>
-    <message>
         <source>Move up</source>
         <translation>Mover para cima</translation>
     </message>

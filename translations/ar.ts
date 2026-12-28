@@ -229,10 +229,6 @@
         <translation>الملحقات</translation>
     </message>
     <message>
-        <source>Playback</source>
-        <translation>التشغيل</translation>
-    </message>
-    <message>
         <source>Move up</source>
         <translation>نقل لأعلى</translation>
     </message>

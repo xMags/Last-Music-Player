@@ -229,10 +229,6 @@
         <translation>ऐड-ऑन</translation>
     </message>
     <message>
-        <source>Playback</source>
-        <translation>प्लेबैक</translation>
-    </message>
-    <message>
         <source>Move up</source>
         <translation>ऊपर ले जाएं</translation>
     </message>

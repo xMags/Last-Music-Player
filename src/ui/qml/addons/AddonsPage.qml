@@ -58,26 +58,13 @@ Item {
             Layout.topMargin: 16
         }
 
-        AppText {
-            Layout.fillWidth: true
-            Layout.topMargin: 34
-            Layout.bottomMargin: 16
-            visible: cards.visible
-            text: qsTr("Playback")
-            font: Theme.sectionTitle
-            lineHeight: Theme.lineHeightSectionTitle
-            lineHeightMode: Text.FixedHeight
-            color: Theme.fg
-            horizontalAlignment: Text.AlignLeft
-            Accessible.role: Accessible.Heading
-        }
-
         ColumnLayout {
             id: cards
 
             readonly property int count: addonCards.count
 
             Layout.fillWidth: true
+            Layout.topMargin: 16
             visible: count > 0 || !page.paused
             spacing: 16
 
