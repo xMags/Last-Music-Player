@@ -21,7 +21,7 @@ constexpr int WindowSize = 80;
 
 } // namespace
 
-// The application logo: five bars that ripple while music plays.
+// The application logo, whose note floats while music plays.
 class BrandMarkTest : public QObject {
     Q_OBJECT
 
@@ -46,7 +46,7 @@ private slots:
         m_engine.reset();
     }
 
-    void barsMoveOnlyWhileMusicPlays()
+    void noteMovesOnlyWhileMusicPlays()
     {
         const QImage still = m_window->grabWindow();
         QVERIFY(!still.isNull());

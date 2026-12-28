@@ -86,10 +86,8 @@ class Motion : public QObject {
     // How long a cover crossfade waits for the new picture.
     Q_PROPERTY(int artRevealTimeout READ artRevealTimeout CONSTANT FINAL)
     Q_PROPERTY(int navItemFade READ navItemFade CONSTANT FINAL)
-    // The logo's bars while music plays: one ripple, and the delay per bar
-    // outward from the middle.
-    Q_PROPERTY(int logoRipple READ logoRipple CONSTANT FINAL)
-    Q_PROPERTY(int logoRippleStep READ logoRippleStep CONSTANT FINAL)
+    // The logo's note while music plays: once up and back down.
+    Q_PROPERTY(int logoFloat READ logoFloat CONSTANT FINAL)
     // A new song in the player bar: the old title and artist leave (ease-in),
     // the new ones rise in after a short delay and the cover settles (water).
     Q_PROPERTY(int songChangeOut READ songChangeOut CONSTANT FINAL)
@@ -200,8 +198,7 @@ public:
     [[nodiscard]] int loadingArtDelay() const { return 200; }
     [[nodiscard]] int artRevealTimeout() const { return 2500; }
     [[nodiscard]] int navItemFade() const { return 100; }
-    [[nodiscard]] int logoRipple() const { return 1900; }
-    [[nodiscard]] int logoRippleStep() const { return 160; }
+    [[nodiscard]] int logoFloat() const { return 1900; }
     [[nodiscard]] int songChangeOut() const { return 220; }
     [[nodiscard]] int songChangeIn() const { return 320; }
     [[nodiscard]] int songChangeInDelay() const { return 90; }

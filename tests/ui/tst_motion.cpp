@@ -98,8 +98,7 @@ void MotionTest::durationsMatchReference()
     QCOMPARE(motion.skeletonSweep(), 2200);
     QCOMPARE(motion.artRevealTimeout(), 2500);
     QCOMPARE(motion.navItemFade(), 100);
-    QCOMPARE(motion.logoRipple(), 1900);
-    QCOMPARE(motion.logoRippleStep(), 160);
+    QCOMPARE(motion.logoFloat(), 1900);
 }
 
 void MotionTest::songChangeMatchesReference()
