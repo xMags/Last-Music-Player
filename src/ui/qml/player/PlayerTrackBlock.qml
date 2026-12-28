@@ -183,7 +183,7 @@ RowLayout {
         readonly property string markState: mark.state !== undefined ? mark.state : ""
         readonly property bool listed: markState !== "" && markState !== "failed"
 
-        visible: App.capabilities.downloadSongs
+        visible: App.capabilities.downloadSongs && !App.playerBar.live
         opacity: block.idle ? 0 : 1
         // Another device's song can be downloaded to this PC as well.
         enabled: !block.idle

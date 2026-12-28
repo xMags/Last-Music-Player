@@ -212,9 +212,7 @@ qreal PlayerBarViewModel::totalSeconds() const
 
 QString PlayerBarViewModel::totalText() const
 {
-    const core::Track* track = shownTrack();
-    const bool isLive = track != nullptr && core::addon::isStation(*track);
-    return isLive ? tr("Live") : core::songLengthText(totalSeconds());
+    return live() ? tr("Live") : core::songLengthText(totalSeconds());
 }
 
 qreal PlayerBarViewModel::progress() const
@@ -284,6 +282,12 @@ void PlayerBarViewModel::cycleRepeat()
         return;
     }
     m_player.setRepeatMode(static_cast<core::RepeatMode>((repeatMode() + 1) % 3));
+}
+
+bool PlayerBarViewModel::live() const
+{
+    const core::Track* track = shownTrack();
+    return track != nullptr && core::addon::isStation(*track);
 }
 
 QString PlayerBarViewModel::downloadAddress() const

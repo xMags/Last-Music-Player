@@ -11,6 +11,7 @@
 #include "../core/FakeConnectSocket.h"
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/library/TrackActions.h"
@@ -35,6 +36,7 @@ private slots:
 
     void startsIdleWithTheSavedVolume();
     void theLengthShowsOnceItIsKnown();
+    void aStationIsLive();
     void showsTheSongThatPlays();
     void followsTheStateAndPosition();
     void commandsGoToTheController();
@@ -110,6 +112,23 @@ void PlayerBarViewModelTest::theLengthShowsOnceItIsKnown()
     m_fixture->audio.start(200.0);
     QCOMPARE(m_bar->totalText(), QStringLiteral("3:20"));
     QCOMPARE(m_bar->seekText(), QStringLiteral("0:00 of 3:20"));
+}
+
+void PlayerBarViewModelTest::aStationIsLive()
+{
+    Track station = m_fixture->song(QStringLiteral("Example FM"));
+    station.sourceKind = QStringLiteral("remote");
+    station.origin = lmp::core::addon::AddonOrigin;
+    station.sourceUrl = lmp::core::addon::addonSongSourceUrl({.addonId = QStringLiteral("addon-1"),
+                                                              .songId = QStringLiteral("s1"),
+                                                              .kind = lmp::core::addon::AddonSongKind::Station});
+    m_player->playTrack(station);
+    settle();
+    QVERIFY(m_bar->live());
+    QCOMPARE(m_bar->totalText(), QStringLiteral("Live"));
+
+    playSongs({QStringLiteral("One")});
+    QVERIFY(!m_bar->live());
 }
 
 void PlayerBarViewModelTest::showsTheSongThatPlays()
