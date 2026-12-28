@@ -74,15 +74,16 @@ GlassSurface {
         Item { Layout.fillWidth: true }
 
         // The reference's order (index.html 135-141): Queue, Devices, Full
-        // screen, Mute; each with its title as a tooltip.
+        // screen, Mute; each with its title as a tooltip. A radio station
+        // has other stations in the place of a queue.
         IconButton {
-            Accessible.name: qsTr("Queue")
             id: queueButton
 
-            iconName: "queue"
+            Accessible.name: App.playerBar.live ? App.liveRadio.title : qsTr("Queue")
+            iconName: App.playerBar.live ? "radio" : "queue"
             active: App.layout.railOpen
             ToolTip.visible: hovered
-            ToolTip.text: qsTr("Queue")
+            ToolTip.text: Accessible.name
             ToolTip.delay: 500
             onClicked: App.layout.toggleRail()
             // Where a song sent to the queue lands while the side panel is shut.

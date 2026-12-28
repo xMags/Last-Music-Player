@@ -45,6 +45,9 @@ public:
     [[nodiscard]] winrt::Windows::Media::Core::MediaSource makeSource() const;
 
 signals:
+    // The song the station names, once what arrived before it has played.
+    void songTitleChanged(const QString& title);
+
     // Exactly one of these comes, once. After ready, a broadcast that stops
     // plays to the end of what arrived.
     void ready();
@@ -54,6 +57,7 @@ signals:
 private:
     void read();
     void take(const QByteArray& arrived);
+    void announce(const QString& songTitle);
     void handleFinished(core::broadcast::BroadcastEnding ending, const QString& detail);
     void checkProgress();
     void stop();
@@ -67,6 +71,7 @@ private:
     // What the player was told to expect; without bytes.
     core::SoundFrame m_format;
     qint64 m_bytesRead = 0;
+    QString m_songTitle;
     bool m_isReady = false;
 };
 

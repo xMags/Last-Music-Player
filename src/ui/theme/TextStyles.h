@@ -198,6 +198,7 @@ struct TextStyles {
     TextStyle profileTier;
     TextStyle profileDots;
     TextStyle playerTime;
+    TextStyle liveLabel;
     TextStyle repeatBadge;
     TextStyle qualityLabel;
     TextStyle nowPlayingArtist;

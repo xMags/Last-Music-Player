@@ -47,6 +47,7 @@ class ThemeColors : public ThemeConstants {
     Q_PROPERTY(QColor playBg READ playBg NOTIFY changed FINAL)
     Q_PROPERTY(QColor playFg READ playFg NOTIFY changed FINAL)
     Q_PROPERTY(QColor danger READ danger NOTIFY changed FINAL)
+    Q_PROPERTY(QColor live READ live NOTIFY changed FINAL)
     // The confirm button of a Settings dialog (.settings-confirm-danger):
     // its hover fill and its text.
     Q_PROPERTY(QColor dangerConfirmHover READ dangerConfirmHover NOTIFY changed FINAL)
@@ -113,6 +114,7 @@ public:
     [[nodiscard]] QColor playBg() const { return palette().playBg; }
     [[nodiscard]] QColor playFg() const { return palette().playFg; }
     [[nodiscard]] QColor danger() const { return palette().danger; }
+    [[nodiscard]] QColor live() const { return palette().live; }
     [[nodiscard]] QColor dangerConfirmHover() const;
     [[nodiscard]] QColor dangerConfirmInk() const;
     [[nodiscard]] QColor artGrad1() const { return palette().artGrad1; }

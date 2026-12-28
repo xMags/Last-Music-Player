@@ -3,6 +3,8 @@
 #include "core/net/PublicAddress.h"
 
 #include <QByteArray>
+#include <QByteArrayView>
+#include <QHttpHeaders>
 #include <QObject>
 #include <QPointer>
 #include <QString>
@@ -30,6 +32,8 @@ public:
         qint64 bufferBytes = 0;
         // A download that stands still for this long has failed; 0 for never.
         std::chrono::milliseconds timeout{0};
+        // Sent beside those of every request.
+        QHttpHeaders headers;
     };
 
     // The network outlives this.
@@ -47,6 +51,8 @@ public:
     // Once opened: where the content really is, and what kind it is.
     [[nodiscard]] QUrl address() const;
     [[nodiscard]] QByteArray contentType() const;
+    // As the server sent it; empty without one.
+    [[nodiscard]] QByteArray header(QByteArrayView name) const;
 
 signals:
     void opened();

@@ -12,6 +12,14 @@ namespace {
 constexpr qint64 BufferBytes = 256 * 1024;
 constexpr qsizetype MostPlaylistBytes = 2 * 1024 * 1024;
 
+// Asks for song titles in the sound. The answer says how far apart they stand.
+[[nodiscard]] QHttpHeaders askingForSongTitles()
+{
+    QHttpHeaders headers;
+    headers.append("Icy-MetaData", "1");
+    return headers;
+}
+
 } // namespace
 
 BroadcastReader::BroadcastReader(const QUrl& address, net::AddressCheck mayOpen, QObject* parent)
@@ -19,11 +27,10 @@ BroadcastReader::BroadcastReader(const QUrl& address, net::AddressCheck mayOpen,
     , m_mayOpen(std::move(mayOpen))
     , m_stream(m_network, m_mayOpen)
 {
-    connect(&m_stream, &net::CheckedDownload::opened, this,
-            [this]() { m_isPlaylist = isPiecePlaylist(m_stream.contentType(), m_stream.address()); });
+    connect(&m_stream, &net::CheckedDownload::opened, this, &BroadcastReader::handleOpened);
     connect(&m_stream, &net::CheckedDownload::arrived, this, &BroadcastReader::handleArrived);
     connect(&m_stream, &net::CheckedDownload::finished, this, &BroadcastReader::handleFinished);
-    m_stream.open(address, {.bufferBytes = BufferBytes, .timeout = {}});
+    m_stream.open(address, {.bufferBytes = BufferBytes, .timeout = {}, .headers = askingForSongTitles()});
 }
 
 BroadcastReader::~BroadcastReader() = default;
@@ -33,7 +40,13 @@ QByteArray BroadcastReader::take()
     if (m_pieces) {
         return m_pieces->take();
     }
-    return m_isPlaylist ? QByteArray() : m_stream.take();
+    return m_isPlaylist ? QByteArray() : m_songTitles.split(m_stream.take());
+}
+
+void BroadcastReader::handleOpened()
+{
+    m_isPlaylist = isPiecePlaylist(m_stream.contentType(), m_stream.address());
+    m_songTitles = SongTitleSplitter(m_stream.header("icy-metaint").toLongLong());
 }
 
 void BroadcastReader::handleArrived()

@@ -175,6 +175,7 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont profileTier READ profileTier CONSTANT FINAL)
     Q_PROPERTY(QFont profileDots READ profileDots CONSTANT FINAL)
     Q_PROPERTY(QFont playerTime READ playerTime CONSTANT FINAL)
+    Q_PROPERTY(QFont liveLabel READ liveLabel CONSTANT FINAL)
     Q_PROPERTY(QFont repeatBadge READ repeatBadge CONSTANT FINAL)
     Q_PROPERTY(QFont qualityLabel READ qualityLabel CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightQualityLabel READ lineHeightQualityLabel CONSTANT FINAL)
@@ -371,6 +372,7 @@ public:
     [[nodiscard]] QFont profileTier() const { return m_text.profileTier.font; }
     [[nodiscard]] QFont profileDots() const { return m_text.profileDots.font; }
     [[nodiscard]] QFont playerTime() const { return m_text.playerTime.font; }
+    [[nodiscard]] QFont liveLabel() const { return m_text.liveLabel.font; }
     [[nodiscard]] QFont repeatBadge() const { return m_text.repeatBadge.font; }
     [[nodiscard]] QFont qualityLabel() const { return m_text.qualityLabel.font; }
     [[nodiscard]] qreal lineHeightQualityLabel() const { return m_text.qualityLabel.lineHeight; }

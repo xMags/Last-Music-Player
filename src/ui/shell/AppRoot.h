@@ -7,6 +7,7 @@
 #include "core/mode/Capabilities.h"
 #include "ui/addons/AddonsViewModel.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
+#include "ui/broadcasts/LiveRadioViewModel.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/shell/ProfileViewModel.h"
@@ -117,6 +118,8 @@ class AppRoot : public QObject {
     // What the user's addons offer besides songs.
     Q_PROPERTY(lmp::ui::PodcastsViewModel* podcasts READ podcasts CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::StationsViewModel* stations READ stations CONSTANT FINAL)
+    // What stands beside a radio station while it plays.
+    Q_PROPERTY(lmp::ui::LiveRadioViewModel* liveRadio READ liveRadio CONSTANT FINAL)
     // Browse and search.
     Q_PROPERTY(lmp::ui::SearchViewModel* search READ search CONSTANT FINAL)
     // The Settings Data card.
@@ -168,6 +171,7 @@ public:
         WorldPagesViewModel* world = nullptr;
         PodcastsViewModel* podcasts = nullptr;
         StationsViewModel* stations = nullptr;
+        LiveRadioViewModel* liveRadio = nullptr;
         SourceModeViewModel* source = nullptr;
         FirstRunViewModel* firstRun = nullptr;
         ProfileViewModel* profile = nullptr;
@@ -224,6 +228,7 @@ public:
     [[nodiscard]] WorldPagesViewModel* world() const { return m_parts.world; }
     [[nodiscard]] PodcastsViewModel* podcasts() const { return m_parts.podcasts; }
     [[nodiscard]] StationsViewModel* stations() const { return m_parts.stations; }
+    [[nodiscard]] LiveRadioViewModel* liveRadio() const { return m_parts.liveRadio; }
     [[nodiscard]] AppLanguageViewModel* language() const { return m_parts.language; }
     [[nodiscard]] SettingsAboutViewModel* settingsAbout() const { return m_parts.settingsAbout; }
     [[nodiscard]] SourceModeViewModel* source() const { return m_parts.source; }

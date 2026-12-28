@@ -33,6 +33,8 @@ struct ThemePalette {
     QColor playBg;
     QColor playFg;
     QColor danger;
+    // "Live" beside a radio station that plays.
+    QColor live;
     // Placeholder tint behind artwork that has not loaded yet.
     QColor artGrad1;
     QColor artGrad2;

@@ -5,7 +5,8 @@ import LastMusicPlayer
 // dark: the blurred cover behind everything, the exit button (and the panel
 // switch while no side panel is chosen) at the top right, and the stage: the
 // player column and, when chosen and the window is wider than 900px, the
-// side panel beside it.
+// side panel beside it. A radio station has its own colours behind it, and the
+// stations to change to in the side panel's place.
 //
 // The stage is padded 84px 48px 44px (with the custom title strip, its
 // height plus 72px at the top); the column and the panel are
@@ -18,12 +19,14 @@ Rectangle {
     // The height of the custom title strip, 0 with the system frame.
     required property int titleHeight
 
-    readonly property bool panelShown: App.fullscreen.sidePanelShown
+    readonly property bool live: App.playerBar.live
+    readonly property bool panelShown: live ? App.fullscreen.stationsShown : App.fullscreen.sidePanelShown
     readonly property real stageTop: titleHeight > 0 ? titleHeight + 72 : 84
     readonly property real stageWidth: width - 2 * 48
     readonly property real stageHeight: height - stageTop - 44
     readonly property real gap: Math.max(32, Math.min(96, width * 0.05))
     readonly property real sideWidth: Math.max(360, Math.min(500, width * 0.34))
+    readonly property real sideHeight: Math.max(0, Math.min(832, stageHeight))
     readonly property real bodyWidth: panelShown ? Math.max(0, Math.min(560, stageWidth - gap - sideWidth)) : Math.min(620, width * 0.92)
 
     color: Theme.fullscreenBackground
@@ -60,7 +63,15 @@ Rectangle {
 
         FullscreenTabs {
             anchors.verticalCenter: parent.verticalCenter
-            visible: App.fullscreen.panelFits && !App.fullscreen.lyricsChosen && !App.fullscreen.queueChosen
+            visible: !player.live && App.fullscreen.panelFits && !App.fullscreen.lyricsChosen
+                && !App.fullscreen.queueChosen
+        }
+
+        FullscreenTextButton {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: player.live && App.fullscreen.panelFits && !App.fullscreen.stationsShown
+            text: App.liveRadio.title
+            onClicked: App.fullscreen.toggleStations()
         }
 
         FullscreenButton {
@@ -86,9 +97,16 @@ Rectangle {
 
         FullscreenSidePanel {
             anchors.verticalCenter: parent.verticalCenter
-            visible: player.panelShown
+            visible: player.panelShown && !player.live
             width: player.sideWidth
-            height: Math.max(0, Math.min(832, player.stageHeight))
+            height: player.sideHeight
+        }
+
+        FullscreenStations {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: player.panelShown && player.live
+            width: player.sideWidth
+            height: player.sideHeight
         }
     }
 }

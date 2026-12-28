@@ -89,6 +89,9 @@ public:
     {
         return m_audioFormat;
     }
+    // What the playing radio station says it plays, as it wrote it
+    // (broadcast::songOnAir() cleans it); empty for one that names no songs.
+    [[nodiscard]] const QString& broadcastTitle() const noexcept { return m_broadcastTitle; }
     [[nodiscard]] double volume() const noexcept { return m_volume; } // kept while muted
     [[nodiscard]] bool muted() const noexcept { return m_muted; }
     [[nodiscard]] Shuffle shuffle() const noexcept;
@@ -209,6 +212,7 @@ signals:
     void positionChanged();
     void durationChanged();
     void audioFormatChanged();
+    void broadcastTitleChanged();
     void volumeChanged();
     void mutedChanged();
     void shuffleChanged();
@@ -254,6 +258,7 @@ private:
     void onAudioPosition(quint64 loadId, double seconds);
     void onAudioDuration(quint64 loadId, double seconds);
     void onAudioFormat(quint64 loadId, const platform::AudioFormat& format);
+    void onBroadcastTitle(quint64 loadId, const QString& title);
     void onAudioError(quint64 loadId);
     // Remote streams (PlayerControllerRecovery.cpp).
     void noticeResolveFailure(const Failure& failure);
@@ -272,6 +277,9 @@ private:
     void setPosition(double seconds);
     void setDuration(double seconds);
     void setAudioFormat(const std::optional<platform::AudioFormat>& format);
+    void setBroadcastTitle(const QString& title);
+    // What the audio player told about the stream that was open.
+    void forgetStreamDetails();
     void setStoppedAfterBrokenTracks(bool stopped);
 
     void connectAudio();
@@ -306,6 +314,7 @@ private:
     std::optional<platform::AudioFormat> m_audioFormat;
     // What the service said about the open stream, if it did.
     std::optional<platform::AudioFormat> m_declaredFormat;
+    QString m_broadcastTitle;
     double m_volume = PlaybackPreferences::LaunchVolumeAfterSilence;
     double m_songGain = 1.0;
     bool m_muted = false;

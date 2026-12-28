@@ -30,6 +30,8 @@ namespace lmp::platform {
 // the duration is still unknown and is repeated if it later changes.
 // formatChanged comes once, before that Paused, when the player can tell what
 // the source decodes to; a player that cannot tell never sends it.
+// broadcastTitleChanged comes at any time while a live broadcast is open whose
+// station names its songs, as the song begins to sound.
 class IAudioPlayer : public QObject {
     Q_OBJECT
 
@@ -95,6 +97,8 @@ signals:
     void positionChanged(quint64 loadId, double seconds);
     void durationChanged(quint64 loadId, double seconds);
     void formatChanged(quint64 loadId, const lmp::platform::AudioFormat& format);
+    // `title` is what the station wrote; empty when it names no song any more.
+    void broadcastTitleChanged(quint64 loadId, const QString& title);
     // `detail` is for logs only.
     void errorOccurred(quint64 loadId, lmp::platform::IAudioPlayer::ErrorKind kind,
                        const QString& detail);

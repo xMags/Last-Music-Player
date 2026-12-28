@@ -3,7 +3,9 @@ import LastMusicPlayer
 
 // The queue rail (index.html 98-105; styles.css 1176-1221): the "Up Next" /
 // "Lyrics" tab strip and the area below it: the Up Next list, or lyrics
-// once they exist. The shell places it as a column or over the content.
+// once they exist. A radio station has neither: the rail then holds the
+// station and others to change to. The shell places it as a column or over the
+// content.
 GlassSurface {
     id: rail
 
@@ -11,6 +13,9 @@ GlassSurface {
     // Shown from App.layout.railTab; a press writes there, never here, so
     // the rail keeps following the shared setting.
     property int tab: 0
+
+    readonly property bool showsRadio: App.playerBar.live && !App.layout.connectOpen
+    readonly property bool showsSong: !App.playerBar.live && !App.layout.connectOpen
 
     // padding: 8px 0 16px; the tab strip has margin 0 24px 24px.
     // Connect holds the column in place of the tabs while it is open.
@@ -29,10 +34,24 @@ GlassSurface {
         }
     }
 
+    // Its rows reach 8px past the text on both sides, as those of the queue.
+    Loader {
+        anchors.fill: parent
+        anchors.leftMargin: 24 - 8
+        anchors.rightMargin: 24 - 8
+        anchors.topMargin: 16
+        active: rail.showsRadio
+        visible: active
+
+        sourceComponent: Component {
+            LiveRail {}
+        }
+    }
+
     SegmentedControl {
         id: tabs
 
-        visible: !App.layout.connectOpen
+        visible: rail.showsSong
 
         x: 24
         y: 8
@@ -49,7 +68,7 @@ GlassSurface {
     Item {
         id: body
 
-        visible: !App.layout.connectOpen
+        visible: rail.showsSong
 
         x: 24
         y: tabs.y + tabs.height + 24

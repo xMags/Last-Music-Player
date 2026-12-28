@@ -49,6 +49,7 @@ ThemePalette ThemePalette::highContrast(const QPalette& system)
         .playBg = highlight,
         .playFg = highlightText,
         .danger = text,
+        .live = text,
         .artGrad1 = window,
         .artGrad2 = window,
     };
@@ -78,6 +79,7 @@ ThemePalette ThemePalette::light()
         .playBg = hex("#1A202C"),
         .playFg = hex("#FFFFFF"),
         .danger = hex("#D83B3B"),
+        .live = hex("#C42B1C"),
         .artGrad1 = hex("#F3EDFC"),
         .artGrad2 = hex("#FCF4FE"),
     };
@@ -107,6 +109,7 @@ ThemePalette ThemePalette::dark()
         .playBg = hex("#EDEDED"),
         .playFg = hex("#1A1A1A"),
         .danger = hex("#FF6B6B"),
+        .live = hex("#FF9C93"),
         .artGrad1 = hex("#2a2233"),
         .artGrad2 = hex("#1f1d2a"),
     };

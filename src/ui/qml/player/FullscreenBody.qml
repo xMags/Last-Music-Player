@@ -6,11 +6,16 @@ import LastMusicPlayer
 // large cover with its deep shadow, the title, artist and album line, the
 // seek row, and the controls (like at the start, the transport in the
 // middle, share at the end), in a centred column 6px apart inside 24px of
-// padding. The owner sets the width and the cover size.
+// padding. A radio station has rings around its picture while it plays, its heart
+// beside its name, and says that it is live where a song has the seek row. The
+// owner sets the width and the cover size.
 Item {
     id: body
 
     required property real artSize
+    // How far the rings go out, in covers.
+    readonly property real wavesReach: 1.7
+
     // Moves keyboard focus to the play button (when the player opens).
     function focusPlay() {
         play.forceActiveFocus(Qt.OtherFocusReason)
@@ -25,22 +30,60 @@ Item {
         anchors.margins: 24
         spacing: 6
 
-        ArtTile {
+        Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: body.artSize
             Layout.preferredHeight: body.artSize
             Layout.bottomMargin: 22
-            radius: Theme.fullscreenArtRadius
-            shadow: true
-            shadowLayers: Theme.shadowFullscreenArt
-            source: App.playerBar.artworkUrl
-            artworkId: App.playerBar.artworkId
-            successive: true
-            onDark: true
+
+            RadioWaves {
+                anchors.centerIn: parent
+                width: body.artSize * body.wavesReach
+                height: width
+                color: Theme.fullscreenText
+                running: App.playerBar.live && App.playerBar.playing
+            }
+
+            ArtTile {
+                anchors.fill: parent
+                radius: Theme.fullscreenArtRadius
+                shadow: true
+                shadowLayers: Theme.shadowFullscreenArt
+                source: App.playerBar.artworkUrl
+                artworkId: App.playerBar.artworkId
+                successive: true
+                onDark: true
+            }
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: false
+            Layout.maximumWidth: column.width
+            visible: App.playerBar.live
+            spacing: 8
+
+            // Keeps the name in the middle.
+            Item {
+                implicitWidth: stationHeart.implicitWidth
+            }
+
+            AppText {
+                Layout.fillWidth: true
+                text: App.playerBar.displayTitle
+                font: Theme.fullScreenTitle
+                color: Theme.fullscreenText
+                elide: Text.ElideRight
+            }
+
+            FullscreenHeart {
+                id: stationHeart
+            }
         }
 
         AppText {
             Layout.fillWidth: true
+            visible: !App.playerBar.live
             text: App.playerBar.displayTitle
             font: Theme.fullScreenTitle
             lineHeight: Theme.lineHeightFullScreenTitle
@@ -72,10 +115,20 @@ Item {
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
 
+        LiveLine {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: false
+            Layout.maximumWidth: column.width
+            Layout.topMargin: 18
+            visible: App.playerBar.live
+            onDark: true
+        }
+
         // .fs-seek: gap 12px, 18px below the text.
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: 18
+            visible: !App.playerBar.live
             spacing: 12
             // Playback runs from left to right in every language.
             LayoutMirroring.enabled: false
@@ -124,20 +177,10 @@ Item {
             Layout.topMargin: 16
             implicitHeight: transport.implicitHeight
 
-            FullscreenButton {
-                Accessible.name: App.playerBar.likeText
-                id: fullscreenLike
-
+            FullscreenHeart {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                iconName: App.playerBar.liked ? "heart-fill" : "heart"
-                iconSize: 22
-                active: App.playerBar.liked
-                onClicked: {
-                    if (!App.playerBar.liked)
-                        App.effects.heartLiked(fullscreenLike)
-                    App.playerBar.toggleLike()
-                }
+                visible: !App.playerBar.live
             }
 
             // .fs-transport: 16px apart.
@@ -150,6 +193,7 @@ Item {
                 spacing: 16
 
                 FullscreenButton {
+                    visible: !App.playerBar.live
                     Accessible.name: qsTr("Shuffle")
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "shuffle"
@@ -185,6 +229,7 @@ Item {
                 }
 
                 FullscreenButton {
+                    visible: !App.playerBar.live
                     Accessible.name: App.playerBar.repeatMode === 2 ? qsTr("Repeat one")
                         : App.playerBar.repeatMode === 1 ? qsTr("Repeat all") : qsTr("Repeat off")
                     anchors.verticalCenter: parent.verticalCenter

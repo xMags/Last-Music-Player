@@ -2,19 +2,21 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The top of the Up Next tab (views/queue.ts 155-161; styles.css 1247-1269):
+// The top of the Up Next tab, and of the rail beside a radio station (views/queue.ts 155-161; styles.css 1247-1269):
 // the "Now playing" label, the cover as wide as the rail with its breathing
 // glow behind it (16px radius, card shadow), then the title and, in the
 // accent colour, the artist.
 ColumnLayout {
     id: header
 
+    property string label: qsTr("NOW PLAYING")
+
     spacing: 0
 
     RailSectionLabel {
         Layout.fillWidth: true
         Layout.bottomMargin: 16
-        text: qsTr("NOW PLAYING")
+        text: header.label
     }
 
     // .np-art-stage: margin-bottom 18px; the cover is square.
@@ -42,6 +44,16 @@ ColumnLayout {
             source: App.playerBar.artworkUrl
             artworkId: App.playerBar.artworkId
             successive: true
+        }
+
+        // For a station's white logo on a white panel.
+        Rectangle {
+            anchors.fill: parent
+            visible: App.playerBar.live
+            radius: Theme.radius2xl
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.stroke
         }
     }
 

@@ -36,6 +36,9 @@ class FullscreenPlayerViewModel : public QObject {
     Q_PROPERTY(bool panelFits READ panelFits NOTIFY panelChanged FINAL)
     // A panel is chosen and fits.
     Q_PROPERTY(bool sidePanelShown READ sidePanelShown NOTIFY panelChanged FINAL)
+    // The stations to change to show, in the side panel's place, while a radio
+    // station plays; for as long as the application runs.
+    Q_PROPERTY(bool stationsShown READ stationsShown NOTIFY panelChanged FINAL)
     // "Album · 2021", or what of it is known.
     Q_PROPERTY(QString albumLine READ albumLine NOTIFY trackChanged FINAL)
 
@@ -55,6 +58,7 @@ public:
     [[nodiscard]] bool queueChosen() const { return m_panel == Panel::Queue; }
     [[nodiscard]] bool panelFits() const;
     [[nodiscard]] bool sidePanelShown() const { return m_panel != Panel::None && panelFits(); }
+    [[nodiscard]] bool stationsShown() const { return m_wantsStations && panelFits(); }
     [[nodiscard]] QString albumLine() const;
 
     // Opens the player, or says "Play something first." with no song.
@@ -64,6 +68,7 @@ public:
     // Shows that panel; picking the one shown hides the panel.
     Q_INVOKABLE void pickLyrics();
     Q_INVOKABLE void pickQueue();
+    Q_INVOKABLE void toggleStations();
 
     // The stored form of a panel choice; an unknown value reads as Lyrics.
     [[nodiscard]] static Panel panelFromSetting(const QString& value);
@@ -86,6 +91,7 @@ private:
     ShellLayoutViewModel& m_layout;
     ToastQueue& m_toasts;
     Panel m_panel = Panel::Lyrics;
+    bool m_wantsStations = true;
     bool m_open = false;
 };
 

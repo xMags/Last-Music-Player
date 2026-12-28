@@ -17,10 +17,12 @@
 #include "core/model/CatalogSourceKey.h"
 #include "core/radiometa/BroadcastsWithRadiometa.h"
 #include "core/stations/SavedStations.h"
+#include "ui/broadcasts/LiveRadioViewModel.h"
 #include "ui/broadcasts/SavedStationToasts.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/navigation/Navigator.h"
+#include "ui/player/PlayerBarViewModel.h"
 #include "ui/toasts/ToastQueue.h"
 #include "ui/tracks/TrackMenuBuilder.h"
 #include "ui/tracks/TrackMenuController.h"
@@ -81,6 +83,7 @@ private slots:
     void aSavedStationIsKnownInEveryList();
     void aRemovedStationCanBePutBack();
     void aSavedStationWithoutItsAddonSaysSo();
+    void aPlayingStationHasOthersBesideIt();
     void anOlderAnswerIsDropped();
     void playedStationsComeBack();
     void menusOfferOnlyWhatFits();
@@ -551,6 +554,53 @@ void BroadcastPagesTest::aSavedStationWithoutItsAddonSaysSo()
     m_addons->modes.setAddonAbilities({});
     QVERIFY(m_actions->savedStations().first().unavailable);
     QVERIFY(!m_actions->savedStations().first().unavailableReason.isEmpty());
+}
+
+void BroadcastPagesTest::aPlayingStationHasOthersBesideIt()
+{
+    lmp::ui::PlayerBarViewModel bar(*m_player, nullptr, m_actions.get());
+    QString searched;
+    lmp::ui::LiveRadioViewModel beside(bar, *m_player, *m_actions, *m_menu,
+                                       [&searched](const QString& words) { searched = words; });
+    lmp::ui::TrackListModel& offered = *beside.stations();
+    const auto isPlaying = [&offered](int row) {
+        return offered.data(offered.index(row), lmp::ui::TrackListModel::PlayingRole).toBool();
+    };
+    QCOMPARE(offered.count(), 0);
+
+    // With none saved: those it was started among.
+    transport().script(kStations, stations(mixed()));
+    open(Route::Kind::Stations);
+    QTRY_COMPARE(m_stations->stops()->count(), 3);
+    m_stations->play(m_stations->found(), 2);
+    settle();
+    QVERIFY(bar.live());
+    QCOMPARE(beside.title(), QStringLiteral("More stations"));
+    QCOMPARE(offered.count(), 11);
+    QVERIFY(isPlaying(2));
+    QCOMPARE(bar.likeText(), QStringLiteral("Save to your stations"));
+
+    // The song on air, for as long as the station is.
+    m_playback->audio.broadcastTitle(QStringLiteral("Unknown - Neel Gagan"));
+    QCOMPARE(beside.song(), QStringLiteral("Neel Gagan"));
+    beside.findSong();
+    QCOMPARE(searched, QStringLiteral("Neel Gagan"));
+
+    // The heart of the player saves it, and only the saved ones show from then on.
+    bar.toggleLike();
+    QVERIFY(bar.liked());
+    QCOMPARE(bar.likeText(), QStringLiteral("Remove from your stations"));
+    QCOMPARE(beside.title(), QStringLiteral("Your stations"));
+    QCOMPARE(offered.count(), 1);
+    QVERIFY(isPlaying(0));
+
+    m_stations->toggleSaved(5);
+    QCOMPARE(offered.count(), 2);
+    beside.play(1);
+    settle();
+    QVERIFY(isPlaying(1));
+    QCOMPARE(m_player->currentTrack()->title, offered.trackAt(1).title);
+    QCOMPARE(beside.song(), QString());
 }
 
 void BroadcastPagesTest::menusOfferOnlyWhatFits()

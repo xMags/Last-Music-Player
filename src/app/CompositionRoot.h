@@ -140,6 +140,7 @@
 #include "ui/search/SearchViewModel.h"
 #include "ui/library/AccountArtistsViewModel.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
+#include "ui/broadcasts/LiveRadioViewModel.h"
 #include "ui/broadcasts/SavedStationToasts.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/catalog/CatalogArtistViewModel.h"
@@ -225,7 +226,8 @@ public:
     // For reviewing a page: "library", "settings", "offline", "charts", "shelf" (New Albums)
     // "artist" (a catalogue artist page), "connect" (the Connect panel)
     // or "signin" (the sign-in gate), "library-" and a tab's name, "queue"
-    // (Up Next), "player" (the full-screen player), "new-playlist" (a dialog)
+    // (Up Next), "player" (the full-screen player), "new-playlist" (a dialog),
+    // "station" (one plays, muted) or "saved-stations", also with "-player"
     // (others are ignored).
     void showViewForReview(const QString& view);
 
@@ -251,6 +253,9 @@ private:
     [[nodiscard]] bool usesAddons() const;
     // Who has podcasts, and stations of its own: the addons or the account's server.
     [[nodiscard]] core::catalog::BroadcastSource& broadcastSource();
+    // Leaves the full-screen player for the search page.
+    void searchFor(const QString& words);
+    void playStationForReview(bool isSaved, bool isFullscreen);
     // Library lists the downloads while it is kept on this PC. Offline stays
     // then only where songs can still be downloaded.
     // Which main views the music source offers.
@@ -481,6 +486,7 @@ private:
     ui::WorldPagesViewModel m_worldPages;
     ui::PodcastsViewModel m_podcasts;
     ui::StationsViewModel m_stations;
+    ui::LiveRadioViewModel m_liveRadio;
     // Browse and search (the local library; remote sources join in P08 and P09).
     ui::LocalSearchSource m_localSearch;
     ui::SearchViewModel m_search;

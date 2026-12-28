@@ -367,6 +367,9 @@ TextStyles TextStyles::build(const FontFamilies& families)
         // .pb-time: 11px, 500, tabular figures.
         .playerTime = makeTextStyle(
             {.family = text, .pixelSize = 11, .weight = kMedium, .tabularNumbers = true}),
+        // "Live" in the place of the times, beside a radio station.
+        .liveLabel = makeTextStyle(
+            {.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.08, .uppercase = true}),
         // .repeat-one-badge: 8px, 800.
         .repeatBadge = makeTextStyle({.family = text, .pixelSize = 8, .weight = kExtraBold}),
         // The player bar's quality label, beside the lossless mark.

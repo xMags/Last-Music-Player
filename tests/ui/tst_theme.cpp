@@ -85,6 +85,7 @@ void ThemeTest::lightTokens()
     LMP_CHECK_COLOR(theme.fg4(), QColor(QStringLiteral("#B4B4B4")));
     LMP_CHECK_COLOR(theme.playBg(), QColor(QStringLiteral("#1A202C")));
     LMP_CHECK_COLOR(theme.danger(), QColor(QStringLiteral("#D83B3B")));
+    LMP_CHECK_COLOR(theme.live(), QColor(QStringLiteral("#C42B1C")));
     LMP_CHECK_COLOR(theme.onPrimary(), QColor(QStringLiteral("#FFFFFF")));
     LMP_CHECK_COLOR(theme.artGrad1(), QColor(QStringLiteral("#F3EDFC")));
 }
@@ -131,6 +132,7 @@ void ThemeTest::darkTokens()
     LMP_CHECK_COLOR(theme.playBg(), QColor(QStringLiteral("#EDEDED")));
     LMP_CHECK_COLOR(theme.playFg(), QColor(QStringLiteral("#1A1A1A")));
     LMP_CHECK_COLOR(theme.danger(), QColor(QStringLiteral("#FF6B6B")));
+    LMP_CHECK_COLOR(theme.live(), QColor(QStringLiteral("#FF9C93")));
     LMP_CHECK_COLOR(theme.onPrimary(), QColor(QStringLiteral("#101415")));
     LMP_CHECK_COLOR(theme.artGrad2(), QColor(QStringLiteral("#1f1d2a")));
 }

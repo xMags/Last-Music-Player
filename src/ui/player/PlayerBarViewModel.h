@@ -120,6 +120,8 @@ public:
     [[nodiscard]] QString playingOn() const;
     [[nodiscard]] QString quality() const;
     [[nodiscard]] QString qualityDetail() const;
+    // The song shown: the other device's while remote, else the player's.
+    [[nodiscard]] const core::Track* shownTrack() const;
 
     Q_INVOKABLE void togglePlay();
     Q_INVOKABLE void previous();
@@ -163,8 +165,6 @@ private:
     void onTrackChanged();
     // The heart for `track`: the library's answer, or the song's own field.
     [[nodiscard]] bool likedNow(const core::Track* track) const;
-    // The song shown: the other device's while remote, else the player's.
-    [[nodiscard]] const core::Track* shownTrack() const;
 
     core::PlayerController& m_player;
     core::TrackActions* m_actions = nullptr;

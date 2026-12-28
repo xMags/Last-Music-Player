@@ -763,6 +763,8 @@ CompositionRoot::CompositionRoot()
                   .trackMenu = m_trackMenu,
                   .navigator = m_navigator,
                   .country = [this]() { return m_homeCountry.wanted(); }})
+    , m_liveRadio(m_playerBar, m_player, m_trackActions, m_trackMenu,
+                  [this](const QString& words) { searchFor(words); })
     , m_localSearch(m_library, m_groups)
     , m_search({.source = m_localSearch,
                 .groups = m_groups,
@@ -877,6 +879,7 @@ CompositionRoot::CompositionRoot()
           .world = &m_worldPages,
           .podcasts = &m_podcasts,
           .stations = &m_stations,
+          .liveRadio = &m_liveRadio,
           .source = &m_source,
           .firstRun = &m_firstRun,
           .profile = &m_profile,
@@ -1458,6 +1461,14 @@ void CompositionRoot::showViewForReview(const QString& view)
         m_fullscreen.openPlayer();
         return;
     }
+    if (view == QLatin1StringView("station") || view == QLatin1StringView("station-player")) {
+        playStationForReview(false, view == QLatin1StringView("station-player"));
+        return;
+    }
+    if (view == QLatin1StringView("saved-stations") || view == QLatin1StringView("saved-stations-player")) {
+        playStationForReview(true, view == QLatin1StringView("saved-stations-player"));
+        return;
+    }
     if (view == QLatin1StringView("new-playlist")) {
         m_collectionEditor.requestCreatePlaylist();
         return;
@@ -1549,10 +1560,36 @@ void CompositionRoot::openLink(const QString& link)
     m_albumLinks.open(link);
 }
 
+void CompositionRoot::searchFor(const QString& words)
+{
+    m_fullscreen.close();
+    m_navigator.openView(static_cast<int>(ui::Route::Kind::Browse));
+    m_search.setQuery(words);
+}
+
 void CompositionRoot::showSearchForReview(const QString& query)
 {
-    m_navigator.openView(static_cast<int>(ui::Route::Kind::Browse));
-    m_search.setQuery(query);
+    searchFor(query);
+}
+
+void CompositionRoot::playStationForReview(bool isSaved, bool isFullscreen)
+{
+    m_navigator.openView(static_cast<int>(ui::Route::Kind::Stations));
+    QTimer::singleShot(3000, &m_source, [this, isSaved, isFullscreen]() {
+        if (isSaved) {
+            for (const int row : {3, 4, 6, 7}) {
+                m_stations.toggleSaved(row);
+            }
+            m_stations.tune(0);
+        }
+        // Beside the player in use: seen, not heard.
+        m_player.setMuted(true);
+        m_layout.setRailOpen(true);
+        m_stations.play(m_stations.found(), 0);
+        if (isFullscreen) {
+            m_fullscreen.openPlayer();
+        }
+    });
 }
 
 QFuture<core::Result<QByteArray>> CompositionRoot::sendAccount(core::net::HttpMethod method, const QString& pathAndQuery,

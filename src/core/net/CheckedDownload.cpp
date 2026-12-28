@@ -56,7 +56,12 @@ QUrl CheckedDownload::address() const
 
 QByteArray CheckedDownload::contentType() const
 {
-    return m_reply ? m_reply->rawHeader("Content-Type").toLower() : QByteArray();
+    return header("Content-Type").toLower();
+}
+
+QByteArray CheckedDownload::header(QByteArrayView name) const
+{
+    return m_reply ? m_reply->rawHeader(name) : QByteArray();
 }
 
 void CheckedDownload::check(const QUrl& address, const Options& options)
@@ -73,6 +78,7 @@ void CheckedDownload::check(const QUrl& address, const Options& options)
 void CheckedDownload::start(const QUrl& address, const Options& options)
 {
     QNetworkRequest request(address);
+    request.setHeaders(options.headers);
     request.setHeader(QNetworkRequest::UserAgentHeader, AppIdentity::publicUserAgent());
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::UserVerifiedRedirectPolicy);
     request.setTransferTimeout(options.timeout);

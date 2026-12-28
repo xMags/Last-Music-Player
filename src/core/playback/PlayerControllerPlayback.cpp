@@ -32,7 +32,7 @@ void PlayerController::load(const Track& track, double startAtSeconds, bool auto
     if (m_sink != nullptr && !m_sink->accepts(track)) {
         const bool somethingOpen = m_audioLoadId != 0;
         m_audioLoadId = 0;
-        setAudioFormat(std::nullopt);
+        forgetStreamDetails();
         if (somethingOpen) {
             m_audio->stop();
         }
@@ -51,7 +51,7 @@ void PlayerController::load(const Track& track, double startAtSeconds, bool auto
     // forgotten first, so the Idle it reports is ignored.
     const bool somethingOpen = m_audioLoadId != 0;
     m_audioLoadId = 0;
-    setAudioFormat(std::nullopt);
+    forgetStreamDetails();
     if (somethingOpen) {
         m_audio->stop();
     }
@@ -111,7 +111,7 @@ void PlayerController::handleResolved(RequestScope::Token token, const Result<Tr
         handleTrackFailure(source.failure().kind);
         return;
     }
-    setAudioFormat(std::nullopt);
+    forgetStreamDetails();
     openAudio(source.value(), m_position);
 }
 
@@ -309,6 +309,13 @@ void PlayerController::onAudioFormat(quint64 loadId, const platform::AudioFormat
     fill(merged.channels, format.channels);
     fill(merged.bitrate, format.bitrate);
     setAudioFormat(merged);
+}
+
+void PlayerController::onBroadcastTitle(quint64 loadId, const QString& title)
+{
+    if (loadId != 0 && loadId == m_audioLoadId) {
+        setBroadcastTitle(title);
+    }
 }
 
 void PlayerController::onAudioDuration(quint64 loadId, double seconds)

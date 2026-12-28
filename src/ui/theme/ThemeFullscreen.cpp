@@ -38,6 +38,8 @@ ThemeFullscreen::ThemeFullscreen(QObject* parent)
     m_meta = makeTextStyle({.family = family, .pixelSize = 12.5, .weight = kRegular});
     // .fs-time: 12px, tabular figures.
     m_time = makeTextStyle({.family = family, .pixelSize = 12, .weight = kRegular, .tabularNumbers = true});
+    m_liveLabel = makeTextStyle(
+        {.family = family, .pixelSize = 13, .weight = kBold, .letterSpacingEm = 0.08, .uppercase = true});
     // .fs-tab: 13.5px; the chosen one 600.
     m_tab = makeTextStyle({.family = family, .pixelSize = 13.5, .weight = kRegular});
     m_tabActive = makeTextStyle({.family = family, .pixelSize = 13.5, .weight = kSemiBold});
@@ -78,6 +80,11 @@ QColor ThemeFullscreen::fullscreenMetaText()
 QColor ThemeFullscreen::fullscreenTimeText()
 {
     return white(0.6f);
+}
+
+QColor ThemeFullscreen::fullscreenLive()
+{
+    return QColor(0xff, 0x9c, 0x93);
 }
 
 QColor ThemeFullscreen::fullscreenEmptyText()

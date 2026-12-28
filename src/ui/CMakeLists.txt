@@ -162,10 +162,16 @@ set(LMP_UI_QML_FILES
     qml/player/FullscreenBackdrop.qml
     qml/player/FullscreenBody.qml
     qml/player/FullscreenButton.qml
+    qml/player/FullscreenHeart.qml
+    qml/player/FullscreenPanel.qml
     qml/player/FullscreenPlayButton.qml
     qml/player/FullscreenPlayer.qml
     qml/player/FullscreenSidePanel.qml
+    qml/player/FullscreenStations.qml
     qml/player/FullscreenTabs.qml
+    qml/player/FullscreenTextButton.qml
+    qml/player/LiveLine.qml
+    qml/player/LiveRail.qml
     qml/player/PlayerBar.qml
     qml/player/PlayerTrackBlock.qml
     qml/player/QualityBadge.qml
@@ -181,6 +187,9 @@ set(LMP_UI_QML_FILES
     qml/player/QueueRow.qml
     qml/player/QueueSectionHeader.qml
     qml/player/RailSectionLabel.qml
+    qml/player/SongOnAirButton.qml
+    qml/player/StationList.qml
+    qml/player/StationRow.qml
     qml/account/SignInDialog.qml
     qml/search/BrowsePage.qml
     qml/search/CategoryTile.qml
@@ -306,6 +315,8 @@ qt_add_qml_module(lmp_ui
         icons/IconSet.h
         catalog/ArtistSectionListModel.cpp
         catalog/ArtistSectionListModel.h
+        broadcasts/LiveRadioViewModel.cpp
+        broadcasts/LiveRadioViewModel.h
         broadcasts/PlayedBroadcasts.cpp
         broadcasts/PlayedBroadcasts.h
         broadcasts/PodcastsViewModel.cpp

@@ -85,8 +85,22 @@ void WindowsBroadcastFeed::read()
 {
     // The timer comes back for what is left.
     if (m_reader && m_queue->seconds() < MostSecondsAhead) {
-        take(m_reader->take());
+        const QByteArray arrived = m_reader->take();
+        announce(m_reader->songTitle());
+        take(arrived);
     }
+}
+
+void WindowsBroadcastFeed::announce(const QString& songTitle)
+{
+    if (songTitle == m_songTitle) {
+        return;
+    }
+    m_songTitle = songTitle;
+    // The first one belongs to what is heard first, however much came with it.
+    const std::chrono::duration<double> waiting(m_isReady ? m_queue->seconds() : 0.0);
+    QTimer::singleShot(std::chrono::duration_cast<std::chrono::milliseconds>(waiting), this,
+                       [this, songTitle]() { emit songTitleChanged(songTitle); });
 }
 
 void WindowsBroadcastFeed::take(const QByteArray& arrived)

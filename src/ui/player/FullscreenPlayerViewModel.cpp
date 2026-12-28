@@ -97,6 +97,12 @@ void FullscreenPlayerViewModel::pickQueue()
     pick(Panel::Queue);
 }
 
+void FullscreenPlayerViewModel::toggleStations()
+{
+    m_wantsStations = !m_wantsStations;
+    emit panelChanged();
+}
+
 FullscreenPlayerViewModel::Panel FullscreenPlayerViewModel::panelFromSetting(const QString& value)
 {
     if (value == kQueue) {

@@ -39,6 +39,8 @@ quint64 WindowsAudioPlayer::openBroadcast(const QUrl& source, BroadcastReach rea
     // Closed when another load begins, so none of this comes too late.
     m_native->broadcast = std::make_unique<WindowsBroadcastFeed>(source, checkFor(reach));
     WindowsBroadcastFeed* feed = m_native->broadcast.get();
+    connect(feed, &WindowsBroadcastFeed::songTitleChanged, this,
+            [this, loadId](const QString& title) { emit broadcastTitleChanged(loadId, title); });
     connect(feed, &WindowsBroadcastFeed::ready, this, [this, loadId, feed]() {
         const std::optional<QString> openFailure = media::runPlayerCall(
             "Open broadcast", [this, loadId, feed]() { m_native->use(loadId, feed->makeSource(), m_wantsPlay); });

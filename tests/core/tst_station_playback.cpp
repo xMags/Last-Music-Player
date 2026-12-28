@@ -38,6 +38,7 @@ private slots:
     void aStationThatStaysAwayIsTriedAgainLater();
     void aStationThatIsGoneSaysSo();
     void aStationThatKeepsDroppingOutStops();
+    void knowsTheSongWhileTheStationIsOpen();
     void previousLeavesAStation();
     void aPodcastStartsWhereItWasLeft();
 
@@ -169,6 +170,24 @@ void StationPlaybackTest::aStationThatKeepsDroppingOutStops()
     settle();
     QCOMPARE(m_player->state(), State::Paused);
     QCOMPARE(notices.count(), 1);
+}
+
+void StationPlaybackTest::knowsTheSongWhileTheStationIsOpen()
+{
+    playStation();
+    QSignalSpy changes(m_player.get(), &PlayerController::broadcastTitleChanged);
+    const quint64 first = m_fixture->audio.currentLoadId();
+    m_fixture->audio.broadcastTitle(QStringLiteral("Asha - One"));
+    m_fixture->audio.broadcastTitle(QStringLiteral("Asha - One"));
+    QCOMPARE(m_player->broadcastTitle(), QStringLiteral("Asha - One"));
+    QCOMPARE(changes.count(), 1);
+
+    // The next station's songs are its own, whatever still comes from the last one.
+    m_player->next();
+    settle();
+    QCOMPARE(m_player->broadcastTitle(), QString());
+    m_fixture->audio.broadcastTitleFor(first, QStringLiteral("Asha - Two"));
+    QCOMPARE(m_player->broadcastTitle(), QString());
 }
 
 void StationPlaybackTest::previousLeavesAStation()

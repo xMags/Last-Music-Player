@@ -126,6 +126,10 @@ qt_add_library(lmp_core STATIC
     broadcast/BroadcastEnding.h
     broadcast/BroadcastReader.cpp
     broadcast/BroadcastReader.h
+    broadcast/SongOnAir.cpp
+    broadcast/SongOnAir.h
+    broadcast/SongTitleSplitter.cpp
+    broadcast/SongTitleSplitter.h
     broadcast/PiecePlaylist.cpp
     broadcast/PiecePlaylist.h
     broadcast/PieceReader.cpp

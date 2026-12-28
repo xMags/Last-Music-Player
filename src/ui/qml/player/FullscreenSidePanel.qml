@@ -18,21 +18,9 @@ ColumnLayout {
         stretch: true
     }
 
-    Rectangle {
+    FullscreenPanel {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Theme.fullscreenPanelRadius
-        color: Theme.fullscreenPanelFill
-        border.width: 1
-        border.color: Theme.fullscreenPanelBorder
-
-        // .fs-panel: backdrop-filter: blur(24px) (styles.css 2265-2275).
-        BackdropBlur {
-            z: -1
-            source: App.effects.fullscreenBackdrop
-            blurPx: 24
-            cornerRadius: Theme.fullscreenPanelRadius
-        }
 
         LyricsPanel {
             anchors.fill: parent

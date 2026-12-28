@@ -24,6 +24,8 @@ class ThemeFullscreen : public ThemeTypography {
     Q_PROPERTY(QColor fullscreenArtistText READ fullscreenArtistText CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenMetaText READ fullscreenMetaText CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenTimeText READ fullscreenTimeText CONSTANT FINAL)
+    // "Live" beside a radio station that plays.
+    Q_PROPERTY(QColor fullscreenLive READ fullscreenLive CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenEmptyText READ fullscreenEmptyText CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenButtonGlyph READ fullscreenButtonGlyph CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenButtonHover READ fullscreenButtonHover CONSTANT FINAL)
@@ -65,6 +67,7 @@ class ThemeFullscreen : public ThemeTypography {
     Q_PROPERTY(qreal lineHeightFullscreenArtist READ lineHeightFullscreenArtist CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenMeta READ fullscreenMeta CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenTime READ fullscreenTime CONSTANT FINAL)
+    Q_PROPERTY(QFont fullscreenLiveLabel READ fullscreenLiveLabel CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenTab READ fullscreenTab CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenTabActive READ fullscreenTabActive CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenRepeatBadge READ fullscreenRepeatBadge CONSTANT FINAL)
@@ -79,6 +82,7 @@ public:
     [[nodiscard]] static QColor fullscreenArtistText();
     [[nodiscard]] static QColor fullscreenMetaText();
     [[nodiscard]] static QColor fullscreenTimeText();
+    [[nodiscard]] static QColor fullscreenLive();
     [[nodiscard]] static QColor fullscreenEmptyText();
     [[nodiscard]] static QColor fullscreenButtonGlyph();
     [[nodiscard]] static QColor fullscreenButtonHover();
@@ -111,6 +115,7 @@ public:
     [[nodiscard]] qreal lineHeightFullscreenArtist() const { return m_artist.lineHeight; }
     [[nodiscard]] QFont fullscreenMeta() const { return m_meta.font; }
     [[nodiscard]] QFont fullscreenTime() const { return m_time.font; }
+    [[nodiscard]] QFont fullscreenLiveLabel() const { return m_liveLabel.font; }
     [[nodiscard]] QFont fullscreenTab() const { return m_tab.font; }
     [[nodiscard]] QFont fullscreenTabActive() const { return m_tabActive.font; }
     [[nodiscard]] QFont fullscreenRepeatBadge() const { return m_repeatBadge.font; }
@@ -119,6 +124,7 @@ private:
     TextStyle m_artist;
     TextStyle m_meta;
     TextStyle m_time;
+    TextStyle m_liveLabel;
     TextStyle m_tab;
     TextStyle m_tabActive;
     TextStyle m_repeatBadge;

@@ -44,6 +44,12 @@ public:
                                    + QByteArray::number(content.size()) + "\r\n\r\n" + content);
         }
     }
+    // As a station that names its song after every so many bytes of sound.
+    void serveNamed(const QString& path, int soundBytes, const QByteArray& content)
+    {
+        m_answers[path] = {"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: audio/mpeg\r\nicy-metaint: "
+                           + QByteArray::number(soundBytes) + "\r\n\r\n" + content};
+    }
     void redirect(const QString& path, const QByteArray& address)
     {
         m_answers[path] = {"HTTP/1.1 302 Found\r\nConnection: close\r\nContent-Length: 0\r\nLocation: " + address
@@ -85,6 +91,8 @@ public:
         });
     }
 
+    [[nodiscard]] QString songTitle() const { return m_reader.songTitle(); }
+
     QByteArray sound;
     std::optional<BroadcastEnding> ending;
 
@@ -117,6 +125,7 @@ private slots:
     void init();
     void readsOneLongFile();
     void saysWhoIsListening();
+    void readsTheSongOutOfTheSound();
     void joinsThePieces();
     void tellsWhenItCannotJoin();
     void tellsWhenPiecesAreGone();
@@ -152,6 +161,17 @@ void BroadcastReaderTest::saysWhoIsListening()
     const Listener listener(m_server->address(QStringLiteral("/live")));
     QTRY_COMPARE(listener.ending, BroadcastEnding::Ended);
     QVERIFY(m_server->lastRequest.contains("\r\nUser-Agent: " + lmp::core::AppIdentity::publicUserAgent() + "\r\n"));
+}
+
+void BroadcastReaderTest::readsTheSongOutOfTheSound()
+{
+    const QByteArray title = QByteArray("StreamTitle='Asha - One';").leftJustified(32, '\0');
+    m_server->serveNamed(QStringLiteral("/live"), 5, "sound" + QByteArray(1, '\2') + title + "goes " + '\0' + "on");
+    const Listener listener(m_server->address(QStringLiteral("/live")));
+    QTRY_COMPARE(listener.ending, BroadcastEnding::Ended);
+    QVERIFY(m_server->lastRequest.toLower().contains("\r\nicy-metadata: 1\r\n"));
+    QCOMPARE(listener.sound, QByteArray("soundgoes on"));
+    QCOMPARE(listener.songTitle(), QStringLiteral("Asha - One"));
 }
 
 void BroadcastReaderTest::joinsThePieces()

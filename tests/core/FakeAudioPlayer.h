@@ -63,7 +63,10 @@ public:
     void playing() { report(State::Playing); }
     // What the source decodes to, as the player tells it before "ready".
     void format(const lmp::platform::AudioFormat& value) { emit formatChanged(m_loadId, value); }
+    // What the open station says it plays.
+    void broadcastTitle(const QString& title) { emit broadcastTitleChanged(m_loadId, title); }
     // An event for a load that is no longer the latest.
+    void broadcastTitleFor(quint64 loadId, const QString& title) { emit broadcastTitleChanged(loadId, title); }
     void formatFor(quint64 loadId, const lmp::platform::AudioFormat& value) { emit formatChanged(loadId, value); }
     void paused() { report(State::Paused); }
     void position(double seconds) { emit positionChanged(m_loadId, seconds); }

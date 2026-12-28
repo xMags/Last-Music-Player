@@ -43,6 +43,7 @@ void PlayerController::connectAudio()
     connect(m_audio, &platform::IAudioPlayer::positionChanged, this, &PlayerController::onAudioPosition);
     connect(m_audio, &platform::IAudioPlayer::durationChanged, this, &PlayerController::onAudioDuration);
     connect(m_audio, &platform::IAudioPlayer::formatChanged, this, &PlayerController::onAudioFormat);
+    connect(m_audio, &platform::IAudioPlayer::broadcastTitleChanged, this, &PlayerController::onBroadcastTitle);
     connect(m_audio, &platform::IAudioPlayer::errorOccurred, this, &PlayerController::onAudioError);
 }
 
@@ -63,7 +64,7 @@ void PlayerController::setSink(IPlaybackSink* sink, SinkHandover handover)
     m_loads.invalidate();
     m_reconnectTimer->stop();
     disconnectAudio();
-    setAudioFormat(std::nullopt);
+    forgetStreamDetails();
     if (m_audioLoadId != 0) {
         m_audioLoadId = 0;
         m_audio->stop();
@@ -400,7 +401,7 @@ void PlayerController::reset()
         emit currentTrackChanged();
     }
     setDuration(0.0);
-    setAudioFormat(std::nullopt);
+    forgetStreamDetails();
     setPosition(0.0);
     setState(State::Idle);
 }
@@ -525,6 +526,21 @@ void PlayerController::setAudioFormat(const std::optional<platform::AudioFormat>
     }
     m_audioFormat = format;
     emit audioFormatChanged();
+}
+
+void PlayerController::setBroadcastTitle(const QString& title)
+{
+    if (m_broadcastTitle == title) {
+        return;
+    }
+    m_broadcastTitle = title;
+    emit broadcastTitleChanged();
+}
+
+void PlayerController::forgetStreamDetails()
+{
+    setAudioFormat(std::nullopt);
+    setBroadcastTitle({});
 }
 
 void PlayerController::setDuration(double seconds)

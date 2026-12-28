@@ -5,7 +5,8 @@ import LastMusicPlayer
 
 // The middle of the player bar (.pb-center, styles.css 1386-1447): shuffle,
 // previous, the play button, next and repeat 14px apart, and below them the
-// seek row (elapsed time, seek bar, total), 4px apart.
+// seek row (elapsed time, seek bar, total), 4px apart. A radio station has no
+// end: it goes without shuffle and repeat, and says that it is live.
 ColumnLayout {
     id: transport
 
@@ -22,6 +23,7 @@ ColumnLayout {
         spacing: 14
 
         IconButton {
+            visible: !App.playerBar.live
             Accessible.name: qsTr("Shuffle")
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Shuffle")
@@ -70,6 +72,7 @@ ColumnLayout {
             readonly property string label: App.playerBar.repeatMode === 2 ? qsTr("Repeat one")
                 : App.playerBar.repeatMode === 1 ? qsTr("Repeat all") : qsTr("Repeat off")
 
+            visible: !App.playerBar.live
             Accessible.name: label
             ToolTip.visible: hovered
             ToolTip.text: label
@@ -90,9 +93,17 @@ ColumnLayout {
         }
     }
 
+    LiveLine {
+        Layout.alignment: Qt.AlignHCenter
+        Layout.fillWidth: false
+        Layout.maximumWidth: transport.width
+        visible: App.playerBar.live
+    }
+
     // .pb-seek: gap 12px. Kept in place but hidden while idle.
     RowLayout {
         Layout.fillWidth: true
+        visible: !App.playerBar.live
         spacing: 12
         opacity: transport.idle ? 0 : 1
         enabled: !transport.idle
