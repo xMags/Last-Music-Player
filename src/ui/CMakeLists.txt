@@ -43,6 +43,7 @@ set(LMP_UI_QML_FILES
     qml/cards/EmptyState.qml
     qml/cards/ErrorState.qml
     qml/cards/LinkButton.qml
+    qml/cards/PictureCard.qml
     qml/cards/SectionHeader.qml
     qml/cards/Shelf.qml
     qml/cards/ShelfSkeleton.qml

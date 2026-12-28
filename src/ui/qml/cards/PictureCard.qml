@@ -1,0 +1,133 @@
+import QtQuick
+import QtQuick.Templates as T
+import LastMusicPlayer
+
+// A card that is all picture: its words stand on the picture's foot, a small
+// label over the name and up to two lines under it. It answers the pointer as
+// every card does (CardFrame).
+T.AbstractButton {
+    id: card
+
+    property url artworkUrl
+    property string artworkId: ""
+    property string label: ""
+    property string title: ""
+    property string subtitle: ""
+    // Darkens the foot, so the words read over any picture; not for a picture
+    // that is already dark there.
+    property bool shaded: true
+    property bool hasMenu: false
+    // From the card's sides to its words.
+    property int inset: 14
+
+    signal menuRequested(point at)
+
+    implicitWidth: 184
+    implicitHeight: 184
+    hoverEnabled: true
+    focusPolicy: Qt.StrongFocus
+    Accessible.name: card.label === "" ? card.title : card.title + ", " + card.label
+
+    // A card without a menu ignores the right button and the Menu key too.
+    Keys.onMenuPressed: {
+        if (card.hasMenu)
+            card.menuRequested(Qt.point(width / 2, height / 2))
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        enabled: card.hasMenu
+        onTapped: eventPoint => card.menuRequested(eventPoint.position)
+    }
+
+    HoverHandler {
+        id: pointer
+
+        cursorShape: card.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+    }
+
+    contentItem: Item {
+        CardFrame {
+            anchors.fill: parent
+            hovered: card.hovered
+            pointerAt: pointer.point.position
+            radius: Theme.radius2xl
+
+            ArtTile {
+                anchors.fill: parent
+                source: card.artworkUrl
+                artworkId: card.artworkId !== "" ? card.artworkId : card.title
+                radius: Theme.radius2xl
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.topMargin: parent.height * 0.45
+                visible: card.shaded
+                bottomLeftRadius: Theme.radius2xl
+                bottomRightRadius: Theme.radius2xl
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(6 / 255, 10 / 255, 22 / 255, 0) }
+                    GradientStop { position: 0.45; color: Qt.rgba(6 / 255, 10 / 255, 22 / 255, 0.5) }
+                    GradientStop { position: 1; color: Qt.rgba(6 / 255, 10 / 255, 22 / 255, 0.78) }
+                }
+            }
+        }
+
+        FocusRing {
+            anchors.fill: parent
+            shown: card.visualFocus
+            controlRadius: Theme.radius2xl
+        }
+
+        Column {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: card.inset
+            anchors.rightMargin: card.inset
+            anchors.bottomMargin: card.inset - 1
+            spacing: 2
+
+            AppText {
+                width: parent.width
+                visible: card.label !== ""
+                text: card.label
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+                color: Qt.rgba(1, 1, 1, 0.85)
+            }
+
+            AppText {
+                width: parent.width
+                text: card.title
+                font.family: Theme.fontDisplay
+                font.pixelSize: 19
+                font.weight: Font.Bold
+                font.letterSpacing: Theme.letterSpacing(-19 * 0.02)
+                lineHeight: 1.08
+                maximumLineCount: 2
+                wrapMode: Text.Wrap
+                elide: Text.ElideRight
+                color: "white"
+            }
+
+            AppText {
+                width: parent.width
+                visible: card.subtitle !== ""
+                text: Direction.parts(card.subtitle)
+                font.pixelSize: 13
+                maximumLineCount: 2
+                wrapMode: Text.Wrap
+                elide: Text.ElideRight
+                color: Qt.rgba(1, 1, 1, 0.9)
+            }
+        }
+    }
+
+    // Arrives in the page cascade when the page has just opened.
+    CascadeIn {
+        target: card.contentItem
+    }
+}
