@@ -98,7 +98,8 @@ Rectangle {
 
                 text: segment.text
                 font: root.compact ? Theme.segmentCompactLabel : segment.selected ? Theme.segmentSelectedLabel : Theme.segmentLabel
-                color: segment.selected || segment.hovered ? Theme.fg : Theme.fgSecondary
+                color: segment.selected && Theme.highContrast ? Theme.accentInk
+                     : segment.selected || segment.hovered ? Theme.fg : Theme.fgSecondary
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
