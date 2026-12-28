@@ -1736,8 +1736,8 @@ bool CompositionRoot::showMainWindow(QQmlApplicationEngine& engine)
                          }
                      });
     // The size and place it had when it last closed, in physical pixels;
-    // the place only while a monitor still shows it.
-    m_placementKeeper.attach(*window);
+    // the place only while the window can still be reached there.
+    m_placementKeeper.restore(*window);
     // Coming back to the window may be a reason to check the account library.
     QObject::connect(window, &QWindow::activeChanged, &m_syncScheduler, [this, window]() {
         if (window->isActive()) {
@@ -1746,7 +1746,7 @@ bool CompositionRoot::showMainWindow(QQmlApplicationEngine& engine)
     });
 #ifndef NDEBUG
     // For a review beside the player in use: never with the keyboard, and one pixel from the
-    // edge of every screen, as a window wholly outside is not drawn.
+    // edge of every screen, as a window wholly outside is not drawn. That place is not kept.
     if (QCoreApplication::arguments().contains(QStringLiteral("--unseen"))) {
         window->setFlag(Qt::WindowDoesNotAcceptFocus);
         window->setPosition(window->screen()->virtualGeometry().bottomRight());
@@ -1754,6 +1754,7 @@ bool CompositionRoot::showMainWindow(QQmlApplicationEngine& engine)
         return true;
     }
 #endif
+    m_placementKeeper.follow(*window);
     if (m_placementKeeper.startsMaximized()) {
         window->showMaximized();
     } else {

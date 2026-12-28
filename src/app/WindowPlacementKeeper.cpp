@@ -26,14 +26,18 @@ WindowPlacementKeeper::WindowPlacementKeeper(platform::IWindowPlacement& placeme
     connect(&m_settle, &QTimer::timeout, this, &WindowPlacementKeeper::note);
 }
 
-void WindowPlacementKeeper::attach(QWindow& window)
+void WindowPlacementKeeper::restore(QWindow& window)
 {
-    m_window = &window;
     const core::WindowPlacement::Saved saved = core::WindowPlacement::load(m_settings);
     if (saved.size) {
         m_placement.apply(static_cast<quintptr>(window.winId()), *saved.size, saved.position);
     }
     m_maximized = saved.maximized;
+}
+
+void WindowPlacementKeeper::follow(QWindow& window)
+{
+    m_window = &window;
     for (auto signal : {&QWindow::xChanged, &QWindow::yChanged, &QWindow::widthChanged, &QWindow::heightChanged}) {
         connect(&window, signal, &m_settle, qOverload<>(&QTimer::start));
     }
