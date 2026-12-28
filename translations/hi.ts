@@ -45,25 +45,6 @@
     </message>
 </context>
 <context>
-    <name>AddAddonCard</name>
-    <message>
-        <source>Add a playback addon</source>
-        <translation>प्लेबैक ऐड-ऑन जोड़ें</translation>
-    </message>
-    <message>
-        <source>Add another</source>
-        <translation>एक और जोड़ें</translation>
-    </message>
-    <message>
-        <source>Run your own and add its address here. It plays the songs you find.</source>
-        <translation>अपना ऐड-ऑन चलाएं और उसका पता यहां जोड़ें। यह आपके खोजे हुए गाने चलाता है।</translation>
-    </message>
-    <message>
-        <source>Asked when the others don&apos;t have a song.</source>
-        <translation>जब बाकी ऐड-ऑन के पास गाना न हो, तब इससे पूछा जाता है।</translation>
-    </message>
-</context>
-<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
@@ -227,6 +208,10 @@
     <message>
         <source>Addons</source>
         <translation>ऐड-ऑन</translation>
+    </message>
+    <message>
+        <source>Add addon</source>
+        <translation>ऐड-ऑन जोड़ें</translation>
     </message>
     <message>
         <source>Move up</source>

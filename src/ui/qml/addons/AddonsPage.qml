@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // The addons that find and play music for the app: the built-in ones, then the
-// playback addons in the order they are asked, and the card that adds one.
+// playback addons in the order they are asked.
 Item {
     id: page
 
@@ -28,17 +28,30 @@ Item {
         anchors.rightMargin: Theme.contentGutter + Theme.contentScrollLane
         spacing: 0
 
-        AppText {
+        RowLayout {
             Layout.fillWidth: true
             Layout.bottomMargin: 20
-            text: qsTr("Addons")
-            font: Theme.viewTitle
-            lineHeight: 40
-            lineHeightMode: Text.FixedHeight
-            color: Theme.fg
-            horizontalAlignment: Text.AlignLeft
-            elide: Text.ElideRight
-            Accessible.role: Accessible.Heading
+            spacing: 12
+
+            AppText {
+                Layout.fillWidth: true
+                text: qsTr("Addons")
+                font: Theme.viewTitle
+                lineHeight: 40
+                lineHeightMode: Text.FixedHeight
+                color: Theme.fg
+                horizontalAlignment: Text.AlignLeft
+                elide: Text.ElideRight
+                Accessible.role: Accessible.Heading
+            }
+
+            AppButton {
+                visible: !page.paused
+                text: qsTr("Add addon")
+                iconName: "plus"
+                iconSize: 14
+                onClicked: addDialog.open()
+            }
         }
 
         AddonsPausedBanner {
@@ -65,7 +78,7 @@ Item {
 
             Layout.fillWidth: true
             Layout.topMargin: 16
-            visible: count > 0 || !page.paused
+            visible: count > 0
             spacing: 16
 
             Repeater {
@@ -87,13 +100,6 @@ Item {
                     onKeyChangeRequested: addDialog.openForKey(addonId)
                     onMenuRequested: (button, byKeyboard) => cardMenu.openFor(card, button, byKeyboard)
                 }
-            }
-
-            AddAddonCard {
-                Layout.fillWidth: true
-                visible: !page.paused
-                first: cards.count === 0
-                onClicked: addDialog.open()
             }
         }
     }

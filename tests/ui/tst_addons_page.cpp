@@ -146,7 +146,7 @@ private slots:
     void backReturnsToTheAddress();
     void theCardsStandOneUnderAnother();
     void aCardOffersWhatHelps();
-    void pausedHidesTheAddCard();
+    void pausedHidesTheAddButton();
 
 private:
     [[nodiscard]] QQuickItem* find(const QString& text) { return findText(m_window->contentItem(), text); }
@@ -163,7 +163,7 @@ private:
     }
     void openAddDialog()
     {
-        click(QStringLiteral("Add a playback addon"));
+        click(QStringLiteral("Add addon"));
         QTRY_VERIFY(isTyping());
     }
     // A field has the keyboard.
@@ -234,7 +234,7 @@ void AddonsPageTest::theKeyboardAddsAnAddon()
     transport().script(kManifest, manifest());
     type("127.0.0.1:4680");
     QTest::keyClick(m_window.get(), Qt::Key_Return);
-    QTRY_VERIFY(find(QStringLiteral("Add addon")));
+    QTRY_VERIFY(find(QStringLiteral("Back")));
     QVERIFY(find(QStringLiteral("Fills Home with charts, moods and genres")));
 
     // Without a key the step says so, until something is typed.
@@ -250,7 +250,7 @@ void AddonsPageTest::theKeyboardAddsAnAddon()
     QCOMPARE(m_modes->addons.connections().first().key, QStringLiteral("abc"));
     QTest::keyClick(m_window.get(), Qt::Key_Space);
     QTRY_VERIFY(!find(QStringLiteral("Example is ready")));
-    QVERIFY(find(QStringLiteral("Add another")));
+    QVERIFY(find(QStringLiteral("Add addon")));
 }
 
 void AddonsPageTest::theKeyboardAddsAnAddonForEverybody()
@@ -260,7 +260,7 @@ void AddonsPageTest::theKeyboardAddsAnAddonForEverybody()
         R"({"name":"Radio","contract":1,"capabilities":["stations","stream"],"needsKey":false})"));
     type("127.0.0.1:4680");
     QTest::keyClick(m_window.get(), Qt::Key_Return);
-    QTRY_VERIFY(find(QStringLiteral("Add addon")));
+    QTRY_VERIFY(find(QStringLiteral("Back")));
     QVERIFY(!find(QStringLiteral("Key")));
     QVERIFY(find(QStringLiteral("Only add an addon you run yourself or trust.")));
 
@@ -286,12 +286,12 @@ void AddonsPageTest::theAddonsLogoShowsInTheDialogAndOnItsCard()
     QTRY_VERIFY(find(QStringLiteral("Addon 1")));
     QVERIFY(!showsLogo(m_window->contentItem(), QStringLiteral("Addon 1")));
 
-    click(QStringLiteral("Add another"));
+    click(QStringLiteral("Add addon"));
     QTRY_VERIFY(isTyping());
     transport().script(kManifest, manifest());
     type("127.0.0.1:4680");
     QTest::keyClick(m_window.get(), Qt::Key_Return);
-    QTRY_VERIFY(find(QStringLiteral("Add addon")));
+    QTRY_VERIFY(find(QStringLiteral("Back")));
     QTRY_VERIFY(showsLogo(m_window->contentItem(), QStringLiteral("Example")));
 
     transport().script(kMatch, keyAccepted());
@@ -319,7 +319,7 @@ void AddonsPageTest::escapeEndsTheRequest()
     QVERIFY(transport().answer(kManifest, manifest()));
     QTest::qWait(50);
     QVERIFY(find(QStringLiteral("Continue")));
-    QVERIFY(!find(QStringLiteral("Add addon")));
+    QVERIFY(!find(QStringLiteral("Back")));
 }
 
 void AddonsPageTest::backReturnsToTheAddress()
@@ -370,13 +370,13 @@ void AddonsPageTest::aCardOffersWhatHelps()
     QVERIFY(!find(QStringLiteral("Try again")));
 }
 
-void AddonsPageTest::pausedHidesTheAddCard()
+void AddonsPageTest::pausedHidesTheAddButton()
 {
     addAddon(1);
-    QTRY_VERIFY(find(QStringLiteral("Add another")));
+    QTRY_VERIFY(find(QStringLiteral("Add addon")));
     QVERIFY(m_modes->modes.setMode(SourceMode::LocalOnly));
     QTRY_VERIFY(find(QStringLiteral("Paused while Offline is in use")));
-    QVERIFY(!find(QStringLiteral("Add another")));
+    QVERIFY(!find(QStringLiteral("Add addon")));
     QVERIFY(find(QStringLiteral("Off")));
 }
 

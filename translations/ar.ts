@@ -45,25 +45,6 @@
     </message>
 </context>
 <context>
-    <name>AddAddonCard</name>
-    <message>
-        <source>Add a playback addon</source>
-        <translation>إضافة ملحق تشغيل</translation>
-    </message>
-    <message>
-        <source>Add another</source>
-        <translation>إضافة ملحق آخر</translation>
-    </message>
-    <message>
-        <source>Run your own and add its address here. It plays the songs you find.</source>
-        <translation>شغّل ملحقك الخاص وأضف عنوانه هنا. يشغّل الأغاني التي تعثر عليها.</translation>
-    </message>
-    <message>
-        <source>Asked when the others don&apos;t have a song.</source>
-        <translation>يُستخدم عندما لا تتوفر الأغنية في الملحقات الأخرى.</translation>
-    </message>
-</context>
-<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
@@ -227,6 +208,10 @@
     <message>
         <source>Addons</source>
         <translation>الملحقات</translation>
+    </message>
+    <message>
+        <source>Add addon</source>
+        <translation>إضافة الملحق</translation>
     </message>
     <message>
         <source>Move up</source>

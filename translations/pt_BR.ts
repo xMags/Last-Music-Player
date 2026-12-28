@@ -45,25 +45,6 @@
     </message>
 </context>
 <context>
-    <name>AddAddonCard</name>
-    <message>
-        <source>Add a playback addon</source>
-        <translation>Adicionar complemento de reprodução</translation>
-    </message>
-    <message>
-        <source>Add another</source>
-        <translation>Adicionar outro</translation>
-    </message>
-    <message>
-        <source>Run your own and add its address here. It plays the songs you find.</source>
-        <translation>Execute o seu e adicione o endereço dele aqui. Ele toca as músicas que você encontrar.</translation>
-    </message>
-    <message>
-        <source>Asked when the others don&apos;t have a song.</source>
-        <translation>Usado quando os outros não têm uma música.</translation>
-    </message>
-</context>
-<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
@@ -227,6 +208,10 @@
     <message>
         <source>Addons</source>
         <translation>Complementos</translation>
+    </message>
+    <message>
+        <source>Add addon</source>
+        <translation>Adicionar complemento</translation>
     </message>
     <message>
         <source>Move up</source>
