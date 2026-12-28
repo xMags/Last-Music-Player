@@ -101,19 +101,29 @@ QColor ThemeConstants::captionCloseGlyph()
     return QColor(Qt::white);
 }
 
-QColor ThemeConstants::brandLogoStart()
+QColor ThemeConstants::brandLogoBlue()
 {
-    return QColor(0x00, 0xAF, 0xCA);
+    return QColor(0x3B, 0x7B, 0xFF);
 }
 
-QColor ThemeConstants::brandLogoEnd()
+QColor ThemeConstants::brandLogoViolet()
 {
-    return QColor(0x00, 0x9F, 0xBA);
+    return QColor(0x81, 0x59, 0xFF);
 }
 
-QColor ThemeConstants::brandLogoBar()
+QColor ThemeConstants::brandLogoPink()
 {
-    return QColor(Qt::white);
+    return QColor(0xFF, 0x4F, 0x9C);
+}
+
+QColor ThemeConstants::brandLogoOrange()
+{
+    return QColor(0xFF, 0x8A, 0x3A);
+}
+
+QColor ThemeConstants::brandLogoYellow()
+{
+    return QColor(0xFF, 0xC0, 0x2E);
 }
 
 QColor ThemeConstants::railShadow()

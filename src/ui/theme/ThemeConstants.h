@@ -66,10 +66,12 @@ class ThemeConstants : public ThemeFullscreen {
     // The close caption button under the pointer, and its glyph.
     Q_PROPERTY(QColor captionCloseHover READ captionCloseHover CONSTANT FINAL)
     Q_PROPERTY(QColor captionCloseGlyph READ captionCloseGlyph CONSTANT FINAL)
-    // The application logo: its gradient tile and white bars.
-    Q_PROPERTY(QColor brandLogoStart READ brandLogoStart CONSTANT FINAL)
-    Q_PROPERTY(QColor brandLogoEnd READ brandLogoEnd CONSTANT FINAL)
-    Q_PROPERTY(QColor brandLogoBar READ brandLogoBar CONSTANT FINAL)
+    // The five bars of the application logo, from the left.
+    Q_PROPERTY(QColor brandLogoBlue READ brandLogoBlue CONSTANT FINAL)
+    Q_PROPERTY(QColor brandLogoViolet READ brandLogoViolet CONSTANT FINAL)
+    Q_PROPERTY(QColor brandLogoPink READ brandLogoPink CONSTANT FINAL)
+    Q_PROPERTY(QColor brandLogoOrange READ brandLogoOrange CONSTANT FINAL)
+    Q_PROPERTY(QColor brandLogoYellow READ brandLogoYellow CONSTANT FINAL)
     // The shadow of the queue rail when it opens over the content.
     Q_PROPERTY(QColor railShadow READ railShadow CONSTANT FINAL)
     // The thin ring inside an accent colour swatch.
@@ -123,9 +125,11 @@ public:
     [[nodiscard]] static QColor swatchRing();
     [[nodiscard]] static QColor sourceReady();
     [[nodiscard]] static QColor railShadow();
-    [[nodiscard]] static QColor brandLogoStart();
-    [[nodiscard]] static QColor brandLogoEnd();
-    [[nodiscard]] static QColor brandLogoBar();
+    [[nodiscard]] static QColor brandLogoBlue();
+    [[nodiscard]] static QColor brandLogoViolet();
+    [[nodiscard]] static QColor brandLogoPink();
+    [[nodiscard]] static QColor brandLogoOrange();
+    [[nodiscard]] static QColor brandLogoYellow();
     [[nodiscard]] static QColor captionCloseHover();
     [[nodiscard]] static QColor captionCloseGlyph();
     [[nodiscard]] static QVariantList shadowBubble();
