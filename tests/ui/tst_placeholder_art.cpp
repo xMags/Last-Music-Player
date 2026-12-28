@@ -23,6 +23,8 @@ using ChartPlace = PlaceholderArtImageProvider::ChartPlace;
 namespace {
 
 constexpr int kSide = 64;
+// White words on this grey, or a darker one, have a contrast of 4.5 to 1.
+constexpr int kDarkEnoughForWhite = 118;
 
 [[nodiscard]] QImage draw(const QString& id, const QSize& wanted = QSize(kSide, kSide))
 {
@@ -166,7 +168,7 @@ private slots:
                  QStringList({QStringLiteral("accents"), QStringLiteral("artists"), QStringLiteral("artwork.json"),
                               QStringLiteral("cities"), QStringLiteral("covers"), QStringLiteral("genres"),
                               QStringLiteral("mixes"), QStringLiteral("objects"), QStringLiteral("radios"),
-                              QStringLiteral("spots")}));
+                              QStringLiteral("spots"), QStringLiteral("tall-mixes")}));
         QVERIFY(!QDir(QStringLiteral(":/chartart")).exists());
     }
 
@@ -210,6 +212,35 @@ private slots:
         }
         QCOMPARE(PlaceholderArtImageProvider::playlistSource(QStringLiteral("daily-1")),
                  QStringLiteral("image://placeholder/mixes/daily-1"));
+    }
+
+    void everyMixFillsATallCard()
+    {
+        const QSize tall(kSide, kSide * 4 / 3);
+        QStringList covers;
+        for (const QString& id : lmp::core::HomeMixBuilder::ids()) {
+            covers.append(lmp::core::HomeMixBuilder::blank(id).cover);
+        }
+        // Those made for the listener (PersonalRows).
+        covers.append({QStringLiteral("discovery-mix"), QStringLiteral("braid"), QStringLiteral("knot"),
+                       QStringLiteral("rings"), QStringLiteral("twist")});
+        if (hasFinishedArtwork()) {
+            QCOMPARE(sorted(covers), packedIn(QStringLiteral("tall-mixes"), QStringLiteral(".webp")));
+        }
+
+        // No tall picture of this one is drawn, so a flat cover stands in, as for all of
+        // them in a build without the artwork.
+        covers.append(QStringLiteral("liked-songs"));
+        for (const QString& cover : std::as_const(covers)) {
+            const QString source = PlaceholderArtImageProvider::tallMixSource(cover);
+            const QImage image = draw(source.sliced(QStringLiteral("image://placeholder/").size()), tall);
+            QCOMPARE(image.size(), tall);
+            QVERIFY2(isOpaque(image), qPrintable(cover));
+            // Dark enough for white words.
+            const QImage foot = image.copy(0, tall.height() * 4 / 5, tall.width(), tall.height() / 5);
+            const QImage average = foot.scaled(1, 1, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            QVERIFY2(qGray(average.pixel(0, 0)) < kDarkEnoughForWhite, qPrintable(cover));
+        }
     }
 
     void aPictureTakesTheAccentColour()
@@ -394,7 +425,8 @@ private slots:
         for (const char* id : {"covers/no-such", "covers/../artwork", "covers/", "covers/cat/1", "cat", "no-such/1",
                                "artists/no-such", "artists/../covers/cat", "artists/", "royal-crown",
                                "genres/no-such", "genres/", "objects/no-such", "objects/",
-                               "raised-objects/no-such", "cut-outs/no-such", "tiles/no-such", "narrow-tiles/", "bands/no-such",
+                               "tall-mixes/no-such", "tall-mixes/", "raised-objects/no-such",
+                               "cut-outs/no-such", "tiles/no-such", "narrow-tiles/", "bands/no-such",
                                "cities/no-such", "cities/", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }

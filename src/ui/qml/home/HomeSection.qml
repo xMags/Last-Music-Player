@@ -132,24 +132,40 @@ Column {
 
         Column {
             Shelf {
+                id: mixes
+
+                // Tall cards that share the width, as many as fit.
+                readonly property int minimumCardWidth: 232
+                readonly property int cardsInView:
+                    Math.max(2, Math.floor((width + cardSpacing) / (minimumCardWidth + cardSpacing)))
+
                 width: section.width
                 title: section.title
                 linkText: qsTr("See all ›")
                 model: App.home.mixes
                 cardsBuilt: section.cardsBuilt
-                cardWidth: 184
+                // The next card starts just past the page's gutter, so no edge of it shows.
+                cardSpacing: Theme.contentGutter + 1
+                cardWidth: (width - cardSpacing * (cardsInView - 1)) / cardsInView
+                coverHeight: Math.round(cardWidth * 4 / 3)
+                cardHeight: coverHeight
                 onLinkClicked: App.home.seeAll("mixes")
 
-                delegate: Card {
+                delegate: PictureCard {
                     id: mix
 
                     required property int index
                     required property bool empty
+                    required label
                     required title
                     required subtitle
                     required artworkUrl
 
-                    width: 184
+                    width: mixes.cardWidth
+                    height: mixes.coverHeight
+                    inset: 18
+                    shaded: false
+                    hasMenu: true
                     enabled: !mix.empty
                     opacity: mix.empty ? 0.72 : 1
                     Accessible.name: qsTr("Play %1").arg(mix.title)

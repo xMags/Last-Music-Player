@@ -8,7 +8,8 @@ import LastMusicPlayer
 Item {
     id: root
 
-    required property int cardWidth
+    required property real cardWidth
+    required property int coverHeight
     required property int cardHeight
     required property int cardSpacing
     // Round covers (artist cards) get round blocks.
@@ -31,9 +32,10 @@ Item {
 
                 SkeletonCard {
                     width: root.cardWidth
+                    coverHeight: root.coverHeight
                     round: root.round
                     centred: root.centred
-                    hasText: root.cardHeight > root.cardWidth
+                    hasText: root.cardHeight > root.coverHeight
                 }
             }
         }

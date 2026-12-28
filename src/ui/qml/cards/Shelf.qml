@@ -32,10 +32,12 @@ Column {
     property bool skeletonRound: false
     // Their text is centred, as Card.centred.
     property bool skeletonCentred: skeletonRound
-    property int cardWidth: 156
+    property real cardWidth: 156
     property int cardSpacing: 20
+    // Covers are square unless this says otherwise.
+    property int coverHeight: cardWidth
     // A card's height: the cover, 12px, then two lines of text.
-    property int cardHeight: cardWidth + 12 + 22 + 18
+    property int cardHeight: coverHeight + 12 + 22 + 18
     // How far the row reaches past each side: the page's gutter.
     property real bleed: Theme.contentGutter
     // Room above the cards inside the clip, into the 16px under the heading.
@@ -75,6 +77,7 @@ Column {
             active: shelf.pending || !shelf.cardsBuilt
             sourceComponent: ShelfSkeleton {
                 cardWidth: shelf.cardWidth
+                coverHeight: shelf.coverHeight
                 cardHeight: shelf.cardHeight
                 cardSpacing: shelf.cardSpacing
                 round: shelf.skeletonRound
@@ -129,7 +132,7 @@ Column {
         ShelfArrow {
             Accessible.name: Direction.mirrored ? qsTr("Scroll right") : qsTr("Scroll left")
             x: Direction.place(-10, width, viewport.width)
-            y: shelf.cardWidth / 2 - height / 2
+            y: shelf.coverHeight / 2 - height / 2
             iconName: "chevron"
             pointsBack: true
             shown: hover.hovered && !(Direction.mirrored ? row.atXEnd : row.atXBeginning)
@@ -139,7 +142,7 @@ Column {
         ShelfArrow {
             Accessible.name: Direction.mirrored ? qsTr("Scroll left") : qsTr("Scroll right")
             x: Direction.place(viewport.width - width + 10, width, viewport.width)
-            y: shelf.cardWidth / 2 - height / 2
+            y: shelf.coverHeight / 2 - height / 2
             iconName: "chevron"
             shown: hover.hovered && !(Direction.mirrored ? row.atXBeginning : row.atXEnd)
             onClicked: row.scrollPage(1)

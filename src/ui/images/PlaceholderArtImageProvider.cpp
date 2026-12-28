@@ -2,10 +2,12 @@
 
 #include <QColor>
 #include <QFile>
+#include <QLinearGradient>
 #include <QPainter>
 #include <QRadialGradient>
 #include <QSvgRenderer>
 
+#include <algorithm>
 #include <cmath>
 #include <optional>
 
@@ -29,6 +31,7 @@ constexpr QLatin1StringView kNarrowTileFolder{"narrow-tiles/"};
 constexpr QLatin1StringView kBandFolder{"bands/"};
 constexpr QLatin1StringView kCityFolder{"cities/"};
 constexpr QLatin1StringView kPlaylistFolder{"mixes/"};
+constexpr QLatin1StringView kTallMixFolder{"tall-mixes/"};
 constexpr QLatin1StringView kSpotFolder{"spots/"};
 constexpr QLatin1StringView kAccentFolder{"accents/"};
 constexpr QLatin1StringView kAnyCityPicture{"any-city"};
@@ -46,6 +49,9 @@ constexpr double kObjectGlowEnd = 0.85;
 constexpr float kMiddleShareHalfway = 0.41F;
 // How far up an object goes for a name under it, in shares of its own height.
 constexpr double kObjectRaise = 0.09;
+// The dark foot of a flat cover on a tall card: from where, and how dark at the end.
+constexpr double kFootTop = 0.45;
+constexpr QColor kFootEnd{6, 10, 22, 217};
 // Of the accent that stands in for a picture in its colour.
 constexpr int kPlainAccentAlpha = 31;
 
@@ -212,6 +218,20 @@ constexpr TileLayout kBand{
     return image;
 }
 
+// The middle of a flat cover on a tall card, dark at the foot as the finished pictures are.
+[[nodiscard]] QImage drawnTall(const QByteArray& svg, const QSize& size)
+{
+    const int side = std::max(size.width(), size.height());
+    const QImage cover = drawnSvg(svg, QSize(side, side));
+    QImage image = cover.copy(QRect(QPoint((side - size.width()) / 2, (side - size.height()) / 2), size));
+
+    QLinearGradient foot(0, size.height() * kFootTop, 0, size.height());
+    foot.setColorAt(0, QColor(kFootEnd.red(), kFootEnd.green(), kFootEnd.blue(), 0));
+    foot.setColorAt(1, kFootEnd);
+    QPainter(&image).fillRect(image.rect(), foot);
+    return image;
+}
+
 // The picture an id stands for: nothing for an unknown id, and an empty one when this
 // build does not have it.
 [[nodiscard]] std::optional<QImage> finishedPicture(const QString& id, const QSize& size)
@@ -243,10 +263,23 @@ constexpr TileLayout kBand{
     }
     if (nameIn(kArtistFolder, id, list.artists()) || nameIn(kGenreFolder, id, list.genreCovers())
         || nameIn(kCityFolder, id, list.cities()) || nameIn(kPlaylistFolder, id, list.playlistCovers())
-        || nameIn(kSpotFolder, id, list.spots())) {
+        || nameIn(kTallMixFolder, id, list.playlistCovers()) || nameIn(kSpotFolder, id, list.spots())) {
         return readPicture(id, size);
     }
     return std::nullopt;
+}
+
+// The flat cover for a picture that this build does not have (LMP_ARTWORK_DIR).
+[[nodiscard]] QImage drawnInstead(const QString& id, const QSize& size)
+{
+    const auto coverOf = [](const QString& picture) {
+        return readDrawing(kCoverFolder + ArtworkList::shared().coverFor(picture));
+    };
+    if (id.startsWith(kTallMixFolder)) {
+        // The same cover as on the mix's page.
+        return drawnTall(coverOf(kPlaylistFolder + id.sliced(kTallMixFolder.size())), size);
+    }
+    return drawnSvg(coverOf(id), size);
 }
 
 } // namespace
@@ -275,8 +308,7 @@ QImage PlaceholderArtImageProvider::draw(const QString& id, const QSize& size)
     if (!picture) {
         return drawnSvg(svgFor(id), size);
     }
-    // A build without the finished artwork (LMP_ARTWORK_DIR).
-    return picture->isNull() ? drawnSvg(readDrawing(kCoverFolder + ArtworkList::shared().coverFor(id)), size) : *picture;
+    return picture->isNull() ? drawnInstead(id, size) : *picture;
 }
 
 QString PlaceholderArtImageProvider::sourceFor(const QString& artworkId, bool person)
@@ -310,6 +342,11 @@ QString PlaceholderArtImageProvider::genreSource(const QString& genre)
 QString PlaceholderArtImageProvider::playlistSource(const QString& cover)
 {
     return QStringLiteral("image://%1/%2%3").arg(ProviderId, kPlaylistFolder, cover);
+}
+
+QString PlaceholderArtImageProvider::tallMixSource(const QString& cover)
+{
+    return QStringLiteral("image://%1/%2%3").arg(ProviderId, kTallMixFolder, cover);
 }
 
 QString PlaceholderArtImageProvider::accentSource(QLatin1StringView name, const QColor& accent)

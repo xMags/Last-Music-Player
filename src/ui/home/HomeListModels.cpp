@@ -88,6 +88,8 @@ QVariant HomeMixListModel::data(const QModelIndex& index, int role) const
     }
     const Card& card = m_cards.at(index.row());
     switch (role) {
+    case LabelRole:
+        return card.label;
     case TitleRole:
         return card.title;
     case SubtitleRole:
@@ -103,7 +105,11 @@ QVariant HomeMixListModel::data(const QModelIndex& index, int role) const
 
 QHash<int, QByteArray> HomeMixListModel::roleNames() const
 {
-    return {{TitleRole, "title"}, {SubtitleRole, "subtitle"}, {ArtworkUrlRole, "artworkUrl"}, {EmptyRole, "empty"}};
+    return {{LabelRole, "label"},
+            {TitleRole, "title"},
+            {SubtitleRole, "subtitle"},
+            {ArtworkUrlRole, "artworkUrl"},
+            {EmptyRole, "empty"}};
 }
 
 void HomeMixListModel::setCards(QList<Card> cards)

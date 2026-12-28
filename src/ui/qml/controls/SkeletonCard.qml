@@ -10,16 +10,17 @@ Item {
     // Whether the text stands in the middle, as Card.centred.
     property bool centred: round
     property bool hasText: true
+    property real coverHeight: width
 
-    readonly property real textTop: card.width + 12
+    readonly property real textTop: card.coverHeight + 12
 
     implicitWidth: 160
-    implicitHeight: card.width
+    implicitHeight: card.coverHeight
         + (card.hasText ? 12 + Theme.lineHeightCardTitle + Theme.lineHeightCardSubtitle : 0)
 
     Skeleton {
         width: card.width
-        height: card.width
+        height: card.coverHeight
         radius: card.round ? width / 2 : Theme.radiusXl
         cover: !card.round
         artist: card.round

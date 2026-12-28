@@ -65,8 +65,8 @@ private:
     QList<Section> m_sections;
 };
 
-// The generated mixes as cards (home.ts mixCard): title, the line under it,
-// the cover and whether the mix has songs.
+// The generated mixes as cards: the genre that drives the mix (its label, empty
+// without one), title, the line under it, the tall cover and whether it has songs.
 class HomeMixListModel : public KeyedListModel {
     Q_OBJECT
     QML_ELEMENT
@@ -76,7 +76,8 @@ class HomeMixListModel : public KeyedListModel {
 
 public:
     enum Role {
-        TitleRole = Qt::UserRole + 1,
+        LabelRole = Qt::UserRole + 1,
+        TitleRole,
         SubtitleRole,
         ArtworkUrlRole,
         EmptyRole,
@@ -85,6 +86,7 @@ public:
 
     struct Card {
         QString id;
+        QString label;
         QString title;
         QString subtitle;
         QUrl artworkUrl;

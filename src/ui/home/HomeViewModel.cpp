@@ -360,9 +360,10 @@ void HomeViewModel::readMixes()
     for (const core::HomeMix& mix : m_mixService.mixes()) {
         anySongs = anySongs || !mix.tracks.isEmpty();
         cards.append({.id = mix.id,
+                      .label = mix.genre,
                       .title = mix.title,
                       .subtitle = mix.description,
-                      .artworkUrl = QUrl(PlaceholderArtImageProvider::playlistSource(mix.cover)),
+                      .artworkUrl = QUrl(PlaceholderArtImageProvider::tallMixSource(mix.cover)),
                       .empty = mix.tracks.isEmpty()});
     }
     // Mixes made for the listener lead, but come late.

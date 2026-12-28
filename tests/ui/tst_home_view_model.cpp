@@ -1,5 +1,6 @@
 #include <QObject>
 #include <QPromise>
+#include <QSet>
 #include <QSignalSpy>
 #include <QString>
 #include <QTemporaryDir>
@@ -250,7 +251,17 @@ void HomeViewModelTest::sectionsFollowTheLibrary()
     QCOMPARE(sections->index(2).data(lmp::ui::HomeSectionListModel::TierRole).toString(),
              QStringLiteral("From your library"));
     QCOMPARE(sections->index(1).data(lmp::ui::HomeSectionListModel::CapabilityRole).toString(), QStringLiteral("local"));
-    QCOMPARE(m_home->mixes()->count(), 9);
+    lmp::ui::HomeMixListModel* mixes = m_home->mixes();
+    QCOMPARE(mixes->count(), 9);
+    // A mix is labelled with the genre that drives it, if any.
+    const auto labelOf = [mixes](int row) {
+        return mixes->index(row).data(lmp::ui::HomeMixListModel::LabelRole).toString();
+    };
+    const QSet<QString> genres{QStringLiteral("Rock"), QStringLiteral("Ambient")};
+    QCOMPARE((QSet<QString>{labelOf(0), labelOf(1)}), genres);
+    QCOMPARE(labelOf(2), QString());
+    QCOMPARE(mixes->index(0).data(lmp::ui::HomeMixListModel::ArtworkUrlRole).toUrl(),
+             QUrl(QStringLiteral("image://placeholder/tall-mixes/daily-1")));
 
     // Three songs played: Most Played shows; a like brings Liked Songs.
     addSong(QStringLiteral("Three"), QStringLiteral("Canyon"), QStringLiteral("Ambient"));
