@@ -1,4 +1,4 @@
-#include "core/melometa/StoredAnswers.h"
+#include "core/net/StoredAnswers.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -12,7 +12,7 @@
 
 #include <utility>
 
-namespace lmp::core::melometa {
+namespace lmp::core::net {
 
 namespace {
 
@@ -21,7 +21,7 @@ constexpr int kHttpOk = 200;
 } // namespace
 
 struct StoredAnswers::Pending {
-    net::HttpRequest request;
+    HttpRequest request;
     QPromise<Outcome> promise;
     // Tells when the caller cancels.
     QFutureWatcher<Outcome>* caller = nullptr;
@@ -29,13 +29,13 @@ struct StoredAnswers::Pending {
     std::optional<Stored> stored;
 };
 
-StoredAnswers::StoredAnswers(net::IHttpTransport& transport, QString folder, qint64 budgetBytes, QObject* parent)
+StoredAnswers::StoredAnswers(IHttpTransport& transport, QString folder, Limits limits, QObject* parent)
     : QObject(parent)
     , m_transport(transport)
     , m_folder(std::move(folder))
-    , m_budget(budgetBytes)
+    , m_limits(limits)
     // As if the budget were used up: the first write of a run looks.
-    , m_writtenSinceTrim(budgetBytes)
+    , m_writtenSinceTrim(limits.budgetBytes)
 {
     m_worker.setMaxThreadCount(1);
 }
@@ -50,7 +50,7 @@ StoredAnswers::~StoredAnswers()
     }
 }
 
-QFuture<Result<net::HttpResponse>> StoredAnswers::send(const net::HttpRequest& request)
+QFuture<Result<HttpResponse>> StoredAnswers::send(const HttpRequest& request)
 {
     const RequestId id = ++m_lastId;
     auto pending = std::make_unique<Pending>();
@@ -62,7 +62,7 @@ QFuture<Result<net::HttpResponse>> StoredAnswers::send(const net::HttpRequest& r
     pending->caller->setFuture(future);
     m_pending.emplace(id, std::move(pending));
 
-    QtConcurrent::run(&m_worker, &StoredAnswers::read, pathFor(request))
+    QtConcurrent::run(&m_worker, &StoredAnswers::read, pathFor(request), m_limits.fresh)
         .then(this, [this, id](const std::optional<Stored>& stored) { onStored(id, stored); });
     return future;
 }
@@ -74,7 +74,7 @@ void StoredAnswers::onStored(RequestId id, const std::optional<Stored>& stored)
         return;
     }
     if (stored && stored->fresh) {
-        finish(id, net::HttpResponse{kHttpOk, {}, stored->body});
+        finish(id, HttpResponse{kHttpOk, {}, stored->body});
         return;
     }
     Pending& pending = *entry->second;
@@ -99,7 +99,7 @@ void StoredAnswers::onAnswer(RequestId id, const Outcome& outcome)
     const std::optional<Stored> stored = entry->second->stored;
     // An older answer is better than none, except to "there is no such thing".
     if (stored && outcome.failure().kind != FailureKind::NotFound) {
-        finish(id, net::HttpResponse{kHttpOk, {}, stored->body});
+        finish(id, HttpResponse{kHttpOk, {}, stored->body});
         return;
     }
     finish(id, outcome);
@@ -128,14 +128,14 @@ void StoredAnswers::finish(RequestId id, Outcome outcome)
     pending->promise.finish();
 }
 
-QString StoredAnswers::pathFor(const net::HttpRequest& request) const
+QString StoredAnswers::pathFor(const HttpRequest& request) const
 {
     const QByteArray address = request.url.toEncoded();
     const QByteArray name = QCryptographicHash::hash(address, QCryptographicHash::Sha256).toHex();
     return m_folder + QLatin1Char('/') + QString::fromLatin1(name);
 }
 
-std::optional<StoredAnswers::Stored> StoredAnswers::read(const QString& path)
+std::optional<StoredAnswers::Stored> StoredAnswers::read(const QString& path, std::chrono::hours freshFor)
 {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
@@ -144,7 +144,7 @@ std::optional<StoredAnswers::Stored> StoredAnswers::read(const QString& path)
     const QDateTime now = QDateTime::currentDateTimeUtc();
     const QDateTime fetched = QFileInfo(file).lastModified();
     // A date to come (the clock was wrong then, or is now) says nothing.
-    const bool fresh = fetched <= now && fetched.addDuration(Fresh) > now;
+    const bool fresh = fetched <= now && fetched.addDuration(freshFor) > now;
     return Stored{.body = file.readAll(), .fresh = fresh};
 }
 
@@ -158,7 +158,7 @@ void StoredAnswers::write(const QString& path, const QByteArray& body)
     }
     constexpr qint64 trimSteps = 8;
     m_writtenSinceTrim += body.size();
-    if (m_writtenSinceTrim >= m_budget / trimSteps) {
+    if (m_writtenSinceTrim >= m_limits.budgetBytes / trimSteps) {
         trim();
         m_writtenSinceTrim = 0;
     }
@@ -170,11 +170,11 @@ void StoredAnswers::trim()
     qint64 kept = 0;
     for (const QFileInfo& file : newestFirst) {
         kept += file.size();
-        if (kept > m_budget) {
+        if (kept > m_limits.budgetBytes) {
             // One that cannot be removed now goes the next time.
             [[maybe_unused]] const bool removed = QFile::remove(file.filePath());
         }
     }
 }
 
-} // namespace lmp::core::melometa
+} // namespace lmp::core::net

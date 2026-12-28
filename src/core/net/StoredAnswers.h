@@ -16,7 +16,7 @@
 #include <memory>
 #include <optional>
 
-namespace lmp::core::melometa {
+namespace lmp::core::net {
 
 // Keeps the answers of the free services on disk. A kept answer is given
 // without asking the service while it is fresh, and also later when the
@@ -31,24 +31,26 @@ namespace lmp::core::melometa {
 // work runs on a worker thread of its own. Cancelling a returned future
 // cancels the request behind it. Pending futures finish as Cancelled when
 // this is destroyed. The transport must outlive it.
-class StoredAnswers final : public QObject, public net::IHttpTransport {
+class StoredAnswers final : public QObject, public IHttpTransport {
     Q_OBJECT
 
 public:
-    static constexpr std::chrono::hours Fresh{7 * 24};
-    static constexpr qint64 DefaultBudgetBytes = 64LL * 1024 * 1024;
+    struct Limits {
+        // For how long a kept answer is given without asking again.
+        std::chrono::hours fresh{7 * 24};
+        qint64 budgetBytes = 64LL * 1024 * 1024;
+    };
 
-    StoredAnswers(net::IHttpTransport& transport, QString folder, qint64 budgetBytes = DefaultBudgetBytes,
-                  QObject* parent = nullptr);
+    StoredAnswers(IHttpTransport& transport, QString folder, Limits limits, QObject* parent = nullptr);
     ~StoredAnswers() override;
 
     StoredAnswers(const StoredAnswers&) = delete;
     StoredAnswers& operator=(const StoredAnswers&) = delete;
 
-    [[nodiscard]] QFuture<Result<net::HttpResponse>> send(const net::HttpRequest& request) override;
+    [[nodiscard]] QFuture<Result<HttpResponse>> send(const HttpRequest& request) override;
 
 private:
-    using Outcome = Result<net::HttpResponse>;
+    using Outcome = Result<HttpResponse>;
     using RequestId = quint64;
     struct Pending;
     struct Stored {
@@ -61,15 +63,15 @@ private:
     void onCancelled(RequestId id);
     void finish(RequestId id, Outcome outcome);
 
-    [[nodiscard]] QString pathFor(const net::HttpRequest& request) const;
+    [[nodiscard]] QString pathFor(const HttpRequest& request) const;
     // Worker thread only.
-    [[nodiscard]] static std::optional<Stored> read(const QString& path);
+    [[nodiscard]] static std::optional<Stored> read(const QString& path, std::chrono::hours freshFor);
     void write(const QString& path, const QByteArray& body);
     void trim();
 
-    net::IHttpTransport& m_transport;
+    IHttpTransport& m_transport;
     const QString m_folder;
-    const qint64 m_budget;
+    const Limits m_limits;
     std::map<RequestId, std::unique_ptr<Pending>> m_pending;
     RequestId m_lastId = 0;
     // Bytes written since the folder was last trimmed; the worker's own.
@@ -77,4 +79,4 @@ private:
     QThreadPool m_worker;
 };
 
-} // namespace lmp::core::melometa
+} // namespace lmp::core::net

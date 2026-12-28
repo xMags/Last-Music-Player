@@ -44,10 +44,11 @@ MelometaSource::MelometaSource(const Dependencies& dependencies)
                 .clock = dependencies.clock,
                 .userAgent = dependencies.userAgent,
                 .interval = kLrclibInterval})
-    , m_storedMusicBrainz(m_musicBrainz, dependencies.answersFolder + QStringLiteral("/musicbrainz"))
-    , m_storedListenBrainz(m_listenBrainz, dependencies.answersFolder + QStringLiteral("/listenbrainz"))
-    , m_storedWikimedia(m_wikimedia, dependencies.answersFolder + QStringLiteral("/wikimedia"))
-    , m_storedLrclib(m_lrclib, dependencies.answersFolder + QStringLiteral("/lrclib"), kLrclibBudgetBytes)
+    , m_storedMusicBrainz(m_musicBrainz, dependencies.answersFolder + QStringLiteral("/musicbrainz"), {})
+    , m_storedListenBrainz(m_listenBrainz, dependencies.answersFolder + QStringLiteral("/listenbrainz"), {})
+    , m_storedWikimedia(m_wikimedia, dependencies.answersFolder + QStringLiteral("/wikimedia"), {})
+    , m_storedLrclib(m_lrclib, dependencies.answersFolder + QStringLiteral("/lrclib"),
+                     {.budgetBytes = kLrclibBudgetBytes})
     , m_client({.musicBrainz = m_storedMusicBrainz,
                 .listenBrainz = m_storedListenBrainz,
                 .wikimedia = m_storedWikimedia,

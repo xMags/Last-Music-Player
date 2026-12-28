@@ -15,13 +15,12 @@
 #include "core/melometa/MelometaPages.h"
 #include "core/melometa/MelometaSource.h"
 #include "core/melometa/SongListStore.h"
-#include "core/melometa/StoredAnswers.h"
 
 using lmp::core::FailureKind;
 using lmp::core::account::LibraryArtistIdentity;
 using lmp::core::melometa::ArtistPage;
 using lmp::core::melometa::Progress;
-using lmp::core::melometa::StoredAnswers;
+using lmp::core::net::StoredAnswers;
 using lmp::test::FakeHttpTransport;
 namespace catalog = lmp::core::catalog;
 namespace melometa = lmp::core::melometa;
@@ -219,7 +218,7 @@ void MelometaPagesTest::albumsOpenByReleaseOrGroup()
 
 void MelometaPagesTest::freshAnswerIsNotAskedForAgain()
 {
-    StoredAnswers stored(*m_network, m_folder->filePath(QStringLiteral("answers")));
+    StoredAnswers stored(*m_network, m_folder->filePath(QStringLiteral("answers")), {});
     m_network->script(QStringLiteral("/a"), FakeHttpTransport::ok("one"));
     const auto first = stored.send(requestTo(QStringLiteral("/a")));
     QTRY_VERIFY(first.isFinished());
@@ -233,7 +232,7 @@ void MelometaPagesTest::oldAnswerServesWhenTheServiceDoesNot()
 {
     const QDir folder(m_folder->filePath(QStringLiteral("answers")));
     {
-        StoredAnswers stored(*m_network, folder.path());
+        StoredAnswers stored(*m_network, folder.path(), {});
         m_network->script(QStringLiteral("/a"), FakeHttpTransport::ok("old"));
         const auto first = stored.send(requestTo(QStringLiteral("/a")));
         QTRY_VERIFY(first.isFinished());
@@ -243,7 +242,7 @@ void MelometaPagesTest::oldAnswerServesWhenTheServiceDoesNot()
     QVERIFY(file.setFileTime(QDateTime::currentDateTimeUtc().addDays(-8), QFileDevice::FileModificationTime));
     file.close();
 
-    StoredAnswers stored(*m_network, folder.path());
+    StoredAnswers stored(*m_network, folder.path(), {});
     m_network->script(QStringLiteral("/a"), FakeHttpTransport::failed(FailureKind::RateLimited, 503));
     const auto busy = stored.send(requestTo(QStringLiteral("/a")));
     QTRY_VERIFY(busy.isFinished());
@@ -257,7 +256,7 @@ void MelometaPagesTest::oldAnswerServesWhenTheServiceDoesNot()
 
 void MelometaPagesTest::cancellingStopsTheRequest()
 {
-    StoredAnswers stored(*m_network, m_folder->filePath(QStringLiteral("answers")));
+    StoredAnswers stored(*m_network, m_folder->filePath(QStringLiteral("answers")), {});
     auto answer = stored.send(requestTo(QStringLiteral("/a")));
     QTRY_COMPARE(m_network->waitingCount(QStringLiteral("/a")), 1);
     answer.cancel();
@@ -280,7 +279,7 @@ void MelometaPagesTest::oldestAnswersGoFirst()
     QVERIFY(old.setFileTime(QDateTime::currentDateTimeUtc().addDays(-1), QFileDevice::FileModificationTime));
     old.close();
 
-    StoredAnswers stored(*m_network, folder.path(), 100);
+    StoredAnswers stored(*m_network, folder.path(), {.budgetBytes = 100});
     m_network->script(QStringLiteral("/a"), FakeHttpTransport::ok(QByteArray(60, 'y')));
     const auto answer = stored.send(requestTo(QStringLiteral("/a")));
     QTRY_VERIFY(answer.isFinished());

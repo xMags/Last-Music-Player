@@ -183,8 +183,6 @@ qt_add_library(lmp_core STATIC
     melometa/SongList.h
     melometa/SongListStore.cpp
     melometa/SongListStore.h
-    melometa/StoredAnswers.cpp
-    melometa/StoredAnswers.h
     melometa/WordIndex.cpp
     melometa/WordIndex.h
     catalog/CollectionSourceKey.cpp
@@ -391,6 +389,8 @@ qt_add_library(lmp_core STATIC
     net/RemoteUrlPolicy.h
     net/RetryAfter.cpp
     net/RetryAfter.h
+    net/StoredAnswers.cpp
+    net/StoredAnswers.h
     net/UserMessages.cpp
     net/UserMessages.h
     playback/AccountPlaybackSink.h

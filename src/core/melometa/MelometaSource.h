@@ -9,7 +9,7 @@
 #include "core/melometa/PacedTransport.h"
 #include "core/melometa/SimilarSongs.h"
 #include "core/melometa/SongListStore.h"
-#include "core/melometa/StoredAnswers.h"
+#include "core/net/StoredAnswers.h"
 #include "core/net/IHttpTransport.h"
 
 #include <QByteArray>
@@ -59,10 +59,10 @@ private:
     PacedTransport m_listenBrainz;
     PacedTransport m_wikimedia;
     PacedTransport m_lrclib;
-    StoredAnswers m_storedMusicBrainz;
-    StoredAnswers m_storedListenBrainz;
-    StoredAnswers m_storedWikimedia;
-    StoredAnswers m_storedLrclib;
+    net::StoredAnswers m_storedMusicBrainz;
+    net::StoredAnswers m_storedListenBrainz;
+    net::StoredAnswers m_storedWikimedia;
+    net::StoredAnswers m_storedLrclib;
     MelometaClient m_client;
     SongListStore m_list;
     DailyListsStore m_dailyLists;
