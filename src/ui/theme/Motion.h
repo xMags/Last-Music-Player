@@ -130,6 +130,8 @@ class Motion : public QObject {
     Q_PROPERTY(int radioDialFade READ radioDialFade CONSTANT FINAL)
     Q_PROPERTY(int radioArrive READ radioArrive CONSTANT FINAL)
     Q_PROPERTY(int radioWave READ radioWave CONSTANT FINAL)
+    // An episode's card taking the colours of its cover.
+    Q_PROPERTY(int coverShades READ coverShades CONSTANT FINAL)
 
     Q_PROPERTY(bool reduced READ reduced WRITE setReduced NOTIFY reducedChanged FINAL)
     // False while the main window is minimised or hidden (closed to the
@@ -224,6 +226,7 @@ public:
     [[nodiscard]] int radioDialFade() const { return 200; }
     [[nodiscard]] int radioArrive() const { return 300; }
     [[nodiscard]] int radioWave() const { return 3600; }
+    [[nodiscard]] int coverShades() const { return 300; }
 
     [[nodiscard]] bool reduced() const { return m_reduced; }
     void setReduced(bool reduced);

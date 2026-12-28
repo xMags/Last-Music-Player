@@ -34,7 +34,11 @@ const QString kAddons = QStringLiteral("https://music.addon.invalid/stations/st-
 // The addons, or an account's server.
 class FakeSource final : public BroadcastSource {
 public:
-    QFuture<Podcasts> popularPodcasts(const QString&) override
+    QFuture<PopularPodcasts> popularPodcasts(const QString&, const QString&) override
+    {
+        return QtFuture::makeReadyValueFuture(PopularPodcasts(lmp::core::catalog::PodcastChart{}));
+    }
+    QFuture<Podcasts> podcastsNamed(const QString&) override
     {
         return QtFuture::makeReadyValueFuture(Podcasts(QList<lmp::core::catalog::CatalogItem>()));
     }

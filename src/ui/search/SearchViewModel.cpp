@@ -200,7 +200,9 @@ void SearchViewModel::startSearch(quint64 generation, const QString& query)
     searchStations(generation, query);
     m_podcastsFound.clear();
     if (m_catalog != nullptr && m_online && m_online()) {
-        searchPodcasts(generation, query);
+        if (m_catalog->findsPodcastsApart()) {
+            searchPodcasts(generation, query);
+        }
         m_catalog->searchAll(query).then(this, [this, generation, query](const core::Result<core::catalog::SearchAll>& found) {
             if (generation != m_generation) {
                 return;

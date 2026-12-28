@@ -16,12 +16,14 @@
 #include "core/app/AppPaths.h"
 #include "core/db/AccountRepository.h"
 #include "core/db/LibraryQueries.h"
+#include "core/db/PodcastRepository.h"
 #include "core/library/UserDataOperationGate.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/playback/LastTrackIdentity.h"
 #include "core/playback/PlaybackStatePersistence.h"
 #include "core/playback/PlaybackStateRestore.h"
 #include "core/playback/QueueTrackIdentity.h"
+#include "core/podcasts/EpisodePlaces.h"
 #include "core/settings/SettingKeys.h"
 
 using lmp::core::PlaybackStatePersistence;
@@ -59,10 +61,12 @@ class Session {
 public:
     Session(PlayerFixture& fixture, const lmp::core::AppPaths& paths, lmp::core::UserDataOperationGate& gate)
         : library(fixture.library.database())
+        , podcasts(fixture.library.database())
+        , episodePlaces({.repository = podcasts, .gate = gate, .account = [] { return QString(); }})
         , player(fixture.makeController())
         , persistence(std::make_unique<PlaybackStatePersistence>(
-              lmp::core::PlaybackStatePersistenceServices{*player, fixture.settings, fixture.tracks, library, gate,
-                                                          fixture.clock},
+              lmp::core::PlaybackStatePersistenceServices{*player, fixture.settings, fixture.tracks, library,
+                                                          episodePlaces, gate, fixture.clock},
               paths))
     {
     }
@@ -75,6 +79,8 @@ public:
     }
 
     lmp::core::db::LibraryQueries library;
+    lmp::core::db::PodcastRepository podcasts;
+    lmp::core::podcasts::EpisodePlaces episodePlaces;
     std::unique_ptr<PlayerController> player;
     std::unique_ptr<PlaybackStatePersistence> persistence;
 };
@@ -99,6 +105,7 @@ private slots:
     void stateIsSavedAfterChangesSettle();
     void resumePointFollowsPlayback();
     void shutdownSavesResumePointAndState();
+    void anEpisodeGoesOnWhereItStopped();
     void shutdownBeforeRestoreKeepsTheFile();
 
 private:
@@ -469,6 +476,30 @@ void PlaybackStatePersistenceTest::shutdownSavesResumePointAndState()
     // Nothing is saved after shutdown.
     m_fixture->audio.position(150.0);
     QCOMPARE(storedPosition(one), 104.0);
+}
+
+void PlaybackStatePersistenceTest::anEpisodeGoesOnWhereItStopped()
+{
+    Track episode;
+    episode.title = QStringLiteral("Episode");
+    episode.sourceKind = QStringLiteral("remote");
+    episode.sourceUrl = lmp::core::addon::addonSongSourceUrl(
+        {QStringLiteral("a"), QStringLiteral("e"), lmp::core::addon::AddonSongKind::Episode});
+    episode.durationSeconds = 3600.0;
+
+    Session session(*m_fixture, *m_paths, *m_gate);
+    QVERIFY(session.restore());
+    session.player->playTrack(episode);
+    settle();
+    m_fixture->audio.start(3600.0);
+    m_fixture->audio.position(900.0);
+    session.player->togglePlay();
+    m_fixture->audio.paused();
+    QCOMPARE(session.episodePlaces.startOf(episode), 897.0);
+
+    m_fixture->audio.end();
+    QVERIFY(session.episodePlaces.placeOf(episode)->isFinished);
+    QCOMPARE(session.episodePlaces.startOf(episode), 0.0);
 }
 
 void PlaybackStatePersistenceTest::shutdownBeforeRestoreKeepsTheFile()

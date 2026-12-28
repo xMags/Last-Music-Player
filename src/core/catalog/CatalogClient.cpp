@@ -97,10 +97,12 @@ QFuture<Result<QByteArray>> CatalogClient::get(const QString& bearer, const QStr
     return send(bearer, pathAndQuery + separator + countryText(*chosen));
 }
 
-QFuture<Result<QByteArray>> CatalogClient::send(const QString& bearer, const QString& pathAndQuery)
+QFuture<Result<QByteArray>> CatalogClient::send(const QString& bearer, const QString& pathAndQuery,
+                                                net::HttpMethod method, const QByteArray& jsonBody)
 {
     account::AccountCall call;
-    call.method = net::HttpMethod::Get;
+    call.method = method;
+    call.jsonBody = jsonBody;
     call.pathAndQuery = pathAndQuery;
     call.bearerSession = bearer;
     return m_client.send(call).then([](const Result<net::HttpResponse>& response) -> Result<QByteArray> {
@@ -370,11 +372,13 @@ QFuture<Result<QByteArray>> CatalogClient::searchAll(const QString& bearer, cons
                            + (isGrouped ? QString(kSearchGroups) : QString()));
 }
 
-QFuture<Result<QByteArray>> CatalogClient::podcasts(const QString& bearer, const QString& country)
+QFuture<Result<QByteArray>> CatalogClient::podcasts(const QString& bearer, const QString& country,
+                                                    const QString& topic)
 {
     const QString path =
         asksBuiltInService() ? QStringLiteral("/v1/music/podcasts/popular?") : QStringLiteral("/v1/music/podcasts?");
-    return send(bearer, path + countryText(country));
+    const QString topicText = topic.isEmpty() ? QString() : QStringLiteral("&topic=") + encoded(topic);
+    return send(bearer, path + countryText(country) + topicText);
 }
 
 QFuture<Result<QByteArray>> CatalogClient::stations(const QString& bearer, const QString& country)
@@ -404,10 +408,37 @@ QFuture<Result<QByteArray>> CatalogClient::podcastsNamed(const QString& bearer, 
                             + queryText({{QStringLiteral("q"), trimmed}, {QStringLiteral("country"), country}}));
 }
 
-QFuture<Result<QByteArray>> CatalogClient::podcast(const QString& bearer, const QString& id, int offset)
+QFuture<Result<QByteArray>> CatalogClient::podcast(const QString& bearer, const QString& id, int offset, int limit)
 {
     return send(bearer, QStringLiteral("/v1/music/podcasts/shows/") + encoded(id)
-                            + QStringLiteral("?offset=%1&limit=%2").arg(offset).arg(EpisodesPage));
+                            + QStringLiteral("?offset=%1&limit=%2").arg(offset).arg(limit));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::newEpisodes(const QString& bearer)
+{
+    return send(bearer, QStringLiteral("/v1/music/podcasts/new"));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::podcastLibrary(const QString& bearer)
+{
+    return send(bearer, QStringLiteral("/v1/music/library/podcasts"));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::followPodcast(const QString& bearer, const QString& id,
+                                                         const QByteArray& jsonBody)
+{
+    return send(bearer, QStringLiteral("/v1/music/library/podcasts/") + encoded(id), net::HttpMethod::Put, jsonBody);
+}
+
+QFuture<Result<QByteArray>> CatalogClient::unfollowPodcast(const QString& bearer, const QString& id)
+{
+    return send(bearer, QStringLiteral("/v1/music/library/podcasts/") + encoded(id), net::HttpMethod::Delete);
+}
+
+QFuture<Result<QByteArray>> CatalogClient::saveEpisodePlace(const QString& bearer, const QString& id,
+                                                            const QByteArray& jsonBody)
+{
+    return send(bearer, QStringLiteral("/v1/music/library/episodes/") + encoded(id), net::HttpMethod::Put, jsonBody);
 }
 
 QFuture<Result<QByteArray>> CatalogClient::broadcastAddress(const QString& bearer, const ServiceBroadcast& broadcast)

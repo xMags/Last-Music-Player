@@ -44,9 +44,10 @@ GridView {
     property int rowGap: 24
     // The text under each cover (two lines).
     property int textHeight: 22 + 18
+    property real cardHeight: cardWidth + 12 + textHeight
 
     cellWidth: cardWidth + columnGap
-    cellHeight: cardWidth + 12 + textHeight + rowGap
+    cellHeight: cardHeight + rowGap
     // The last column has no gap after it.
     // Read from right to left, the view counts one column fewer than it shows
     // when it places its cells; the margins bring them back into its width.

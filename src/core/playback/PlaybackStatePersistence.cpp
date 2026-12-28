@@ -7,6 +7,7 @@
 #include "core/playback/PlaybackStateRestore.h"
 #include "core/playback/PlayerController.h"
 #include "core/playback/QueueShuffle.h"
+#include "core/podcasts/EpisodePlaces.h"
 
 #include <QFuture>
 #include <QList>
@@ -42,8 +43,9 @@ PlaybackStatePersistence::PlaybackStatePersistence(PlaybackStatePersistenceServi
     connect(&player, &PlayerController::trackLeft, this, &PlaybackStatePersistence::onTrackLeft);
     connect(&player, &PlayerController::trackEnded, this, &PlaybackStatePersistence::onTrackEnded);
     // A song starts over; a podcast goes on.
-    player.setStartPoint(
-        [this](const Track& track) { return addon::isEpisode(track) ? m_resume.pointOf(track) : 0.0; });
+    player.setStartPoint([this](const Track& track) {
+        return addon::isEpisode(track) ? m_services.episodePlaces.startOf(track) : 0.0;
+    });
 }
 
 PlaybackStatePersistence::~PlaybackStatePersistence()
@@ -119,7 +121,9 @@ void PlaybackStatePersistence::applyRestoredTrack(const PlaybackState& state, co
     }
     const QueueEngine queue =
         restoredQueue(saved, current, player.shuffle(), player.repeatMode(), systemQueueRandom());
-    player.restore(queue, current, resumeStartSeconds(current));
+    const double startSeconds =
+        addon::isEpisode(current) ? m_services.episodePlaces.startOf(current) : resumeStartSeconds(current);
+    player.restore(queue, current, startSeconds);
 }
 
 void PlaybackStatePersistence::finishRestore()
@@ -159,7 +163,16 @@ void PlaybackStatePersistence::saveResumePointNow()
     if (m_shutDown || !current || !somethingOpen()) {
         return;
     }
-    m_resume.saveNow(*current, m_services.player.positionSeconds(), m_services.player.durationSeconds());
+    savePointOf(*current, m_services.player.positionSeconds(), m_services.player.durationSeconds());
+}
+
+void PlaybackStatePersistence::savePointOf(const Track& track, double positionSeconds, double durationSeconds)
+{
+    if (addon::isEpisode(track)) {
+        m_services.episodePlaces.keep(track, positionSeconds, durationSeconds);
+    } else {
+        m_resume.saveNow(track, positionSeconds, durationSeconds);
+    }
 }
 
 void PlaybackStatePersistence::onPlayerStateChanged()
@@ -177,7 +190,13 @@ void PlaybackStatePersistence::onPositionChanged()
     if (m_shutDown || !current || !somethingOpen()) {
         return;
     }
-    m_resume.observe(*current, m_services.player.positionSeconds(), m_services.player.durationSeconds());
+    const double positionSeconds = m_services.player.positionSeconds();
+    const double durationSeconds = m_services.player.durationSeconds();
+    if (addon::isEpisode(*current)) {
+        m_services.episodePlaces.follow(*current, positionSeconds, durationSeconds);
+    } else {
+        m_resume.observe(*current, positionSeconds, durationSeconds);
+    }
 }
 
 void PlaybackStatePersistence::onTrackLeft(const Track& track, double positionSeconds, double durationSeconds)
@@ -186,7 +205,7 @@ void PlaybackStatePersistence::onTrackLeft(const Track& track, double positionSe
     if (m_shutDown || !somethingOpen()) {
         return;
     }
-    m_resume.saveNow(track, positionSeconds, durationSeconds);
+    savePointOf(track, positionSeconds, durationSeconds);
 }
 
 void PlaybackStatePersistence::onTrackEnded(const Track& track)
@@ -194,7 +213,11 @@ void PlaybackStatePersistence::onTrackEnded(const Track& track)
     if (m_shutDown) {
         return;
     }
-    m_resume.clear(track);
+    if (addon::isEpisode(track)) {
+        m_services.episodePlaces.mark(track, true);
+    } else {
+        m_resume.clear(track);
+    }
 }
 
 bool PlaybackStatePersistence::somethingOpen() const

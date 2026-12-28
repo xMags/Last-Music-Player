@@ -91,9 +91,8 @@ class CatalogPageViewModel final : public QObject {
     // The cards are all albums: in the List view they are release rows.
     Q_PROPERTY(bool releaseList READ releaseList NOTIFY changed FINAL)
     Q_PROPERTY(bool canSave READ canSave NOTIFY changed FINAL)
-    // The songs on screen can be shared as a list, and downloaded.
+    // The songs on screen can be shared as a list.
     Q_PROPERTY(bool canShare READ canShare NOTIFY changed FINAL)
-    Q_PROPERTY(bool canDownload READ canDownload NOTIFY changed FINAL)
     Q_PROPERTY(bool saved READ saved NOTIFY changed FINAL)
     Q_PROPERTY(bool saving READ saving NOTIFY changed FINAL)
     // "idle", "loading", "failed" or "done".
@@ -161,7 +160,6 @@ public:
     [[nodiscard]] bool releaseList() const { return m_showsCards && core::catalog::isReleaseList(m_cards.items()); }
     [[nodiscard]] bool canSave() const;
     [[nodiscard]] bool canShare() const;
-    [[nodiscard]] bool canDownload() const;
     [[nodiscard]] bool saved() const;
     [[nodiscard]] bool saving() const { return m_saving; }
     [[nodiscard]] QString pagingState() const;
@@ -187,7 +185,7 @@ public:
     Q_INVOKABLE void share();
     // Downloads the songs on screen.
     Q_INVOKABLE void download();
-    // The next page of a chart, a long shelf or a podcast, when there is one.
+    // The next page of a chart or a long shelf, when there is one.
     Q_INVOKABLE void loadMore();
     Q_INVOKABLE void retry();
 
@@ -235,8 +233,6 @@ private:
     void fail(const QString& message);
     void startPager(QList<core::catalog::CatalogItem> items, std::optional<int> nextOffset, bool seed);
     void applyPagerItems();
-    // How many songs or episodes there are, and how long they play together.
-    [[nodiscard]] QStringList songsInfo() const;
 
     core::catalog::CatalogService& m_catalog;
     core::account::AccountLibraryEditor& m_editor;
@@ -293,9 +289,6 @@ private:
     // A catalogue artist's section in full, which pages.
     QString m_artistId;
     std::optional<core::catalog::ArtistSection> m_artistSection;
-    // A podcast, whose episodes may come in parts, and how many it says it has.
-    std::optional<core::account::LibraryArtistIdentity> m_podcast;
-    int m_episodeCount = 0;
     // The page is an artist's Singles & EPs in full.
     bool m_singlesShelf = false;
 };

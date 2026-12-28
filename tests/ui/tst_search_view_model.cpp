@@ -109,7 +109,11 @@ private:
 // Live radio that answers when the test tells it to.
 class LateStations final : public lmp::core::catalog::BroadcastSource {
 public:
-    QFuture<Podcasts> popularPodcasts(const QString&) override
+    QFuture<PopularPodcasts> popularPodcasts(const QString&, const QString&) override
+    {
+        return QtFuture::makeReadyValueFuture(PopularPodcasts(lmp::core::catalog::PodcastChart{}));
+    }
+    QFuture<Podcasts> podcastsNamed(const QString&) override
     {
         return QtFuture::makeReadyValueFuture(Podcasts(QList<lmp::core::catalog::CatalogItem>()));
     }

@@ -3,6 +3,7 @@
 #include "core/account/LibraryArtistContract.h"
 #include "core/async/Result.h"
 #include "core/catalog/CatalogModels.h"
+#include "core/net/HttpMessage.h"
 
 #include <QByteArray>
 #include <QFuture>
@@ -35,7 +36,7 @@ inline constexpr int NewReleasesPage = 20;
 // A provider artist section read in full.
 inline constexpr int ProviderSectionLimit = 100;
 // The episodes of a podcast that come at a time.
-inline constexpr int EpisodesPage = 100;
+inline constexpr int EpisodesPage = 50;
 
 struct ServiceBroadcast;
 
@@ -121,8 +122,9 @@ public:
     [[nodiscard]] QFuture<Result<QByteArray>> searchAll(const QString& bearer, const QString& query);
     // GET /v1/music/podcasts?country: what a country listens to; the whole
     // world with an empty one. The built-in service has
-    // /v1/music/podcasts/popular, for a country only.
-    [[nodiscard]] QFuture<Result<QByteArray>> podcasts(const QString& bearer, const QString& country);
+    // /v1/music/podcasts/popular?country[&topic], for a country only.
+    [[nodiscard]] QFuture<Result<QByteArray>> podcasts(const QString& bearer, const QString& country,
+                                                       const QString& topic);
     // GET /v1/music/stations?country
     [[nodiscard]] QFuture<Result<QByteArray>> stations(const QString& bearer, const QString& country);
     // GET /v1/music/stations?q=: stations of any country. The built-in
@@ -133,7 +135,19 @@ public:
     [[nodiscard]] QFuture<Result<QByteArray>> podcastsNamed(const QString& bearer, const QString& name,
                                                             const QString& country);
     // GET /v1/music/podcasts/shows/<id>?offset&limit: a podcast and its episodes.
-    [[nodiscard]] QFuture<Result<QByteArray>> podcast(const QString& bearer, const QString& id, int offset);
+    [[nodiscard]] QFuture<Result<QByteArray>> podcast(const QString& bearer, const QString& id, int offset, int limit);
+    // GET /v1/music/podcasts/new: the newest episodes of the followed podcasts.
+    [[nodiscard]] QFuture<Result<QByteArray>> newEpisodes(const QString& bearer);
+    // GET /v1/music/library/podcasts: what the account follows, and its places.
+    [[nodiscard]] QFuture<Result<QByteArray>> podcastLibrary(const QString& bearer);
+    // PUT /v1/music/library/podcasts/<id>, or DELETE without a body. Both
+    // answer with the library.
+    [[nodiscard]] QFuture<Result<QByteArray>> followPodcast(const QString& bearer, const QString& id,
+                                                            const QByteArray& jsonBody);
+    [[nodiscard]] QFuture<Result<QByteArray>> unfollowPodcast(const QString& bearer, const QString& id);
+    // PUT /v1/music/library/episodes/<id>: where the listener is in it.
+    [[nodiscard]] QFuture<Result<QByteArray>> saveEpisodePlace(const QString& bearer, const QString& id,
+                                                               const QByteArray& jsonBody);
     // GET /v1/music/stations/<id>/address or /v1/music/podcasts/episodes/<id>/address:
     // where it plays from now.
     [[nodiscard]] QFuture<Result<QByteArray>> broadcastAddress(const QString& bearer,
@@ -157,7 +171,9 @@ private:
                                                             QLatin1StringView kind, const QString& id);
     // For the country picked in this app, where the server takes one.
     [[nodiscard]] QFuture<Result<QByteArray>> get(const QString& bearer, const QString& pathAndQuery);
-    [[nodiscard]] QFuture<Result<QByteArray>> send(const QString& bearer, const QString& pathAndQuery);
+    [[nodiscard]] QFuture<Result<QByteArray>> send(const QString& bearer, const QString& pathAndQuery,
+                                                   net::HttpMethod method = net::HttpMethod::Get,
+                                                   const QByteArray& jsonBody = {});
 
     account::AccountClient& m_client;
     std::function<QString()> m_chosenCountry;

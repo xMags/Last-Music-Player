@@ -5,12 +5,14 @@ import LastMusicPlayer
 // A filter chip (.chip, views.css 77-101): a 32px pill with a thin border.
 // The selected chip is filled with the accent colour. A quiet chip (the
 // Library's playlist filter, views.css 304-317) is 28px high, padded 12px,
-// borderless, 12.5px, and its selected state is the soft accent tint.
+// borderless, 12.5px, and its selected state is the soft accent tint. A soft
+// chip has that tint too, on the surface colour and with the border.
 T.Button {
     id: control
 
     property bool selected: false
     property bool quiet: false
+    property bool soft: false
 
     implicitHeight: quiet ? 28 : 32
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
@@ -45,7 +47,7 @@ T.Button {
 
         implicitHeight: control.implicitHeight
         radius: height / 2
-        color: "transparent"
+        color: control.soft ? Theme.surface : "transparent"
         border.width: 1
         border.color: control.quiet ? "transparent" : Theme.stroke
         fadeDuration: Motion.chipFade
@@ -56,8 +58,8 @@ T.Button {
 
     states: [
         State {
-            name: "quietSelected"
-            when: control.selected && control.quiet
+            name: "tinted"
+            when: control.selected && (control.quiet || control.soft)
             PropertyChanges {
                 surface.color: Theme.accentSoft
                 label.color: Theme.accentColor

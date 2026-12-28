@@ -25,6 +25,9 @@ public:
         Offline,
         Addons,
         Podcasts,
+        // The new episodes of the followed podcasts, and those podcasts.
+        NewEpisodes,
+        FollowedPodcasts,
         // Live radio.
         Stations,
         // An album, song, playlist or artist from the catalogue, by its id.
@@ -34,6 +37,8 @@ public:
         // An artist or a release known by its source identity.
         SourceArtist,
         SourceAlbum,
+        // A podcast, known the same way.
+        Podcast,
         // A playlist opened from an external link.
         ExternalPlaylist,
         // The item behind a share link.

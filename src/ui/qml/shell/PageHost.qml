@@ -13,9 +13,15 @@ Item {
     // Pages that scroll themselves (long lists) fill the panel; they keep
     // and restore their own position (ScrollMemory).
     function scrollsItself(kind: int): bool {
-        return kind === Route.Library || kind === Route.Offline || kind === Route.Podcasts || kind === Route.Stations
+        return kind === Route.Library || kind === Route.Offline || kind === Route.Stations || host.showsPodcasts()
             || (kind === Route.Collection && !host.showsArtist())
             || host.showsCatalog()
+    }
+
+    function showsPodcasts(): bool {
+        const kind = App.navigator.currentKind
+        return kind === Route.Podcasts || kind === Route.NewEpisodes || kind === Route.FollowedPodcasts
+            || kind === Route.Podcast
     }
 
     // The catalogue's album, playlist, chart and shelf pages (App.catalogPage).
@@ -162,6 +168,9 @@ Item {
                     : App.navigator.currentKind === Route.Library ? libraryPage
                     : App.navigator.currentKind === Route.Offline ? offlinePage
                     : App.navigator.currentKind === Route.Podcasts ? podcastsPage
+                    : App.navigator.currentKind === Route.NewEpisodes ? newEpisodesPage
+                    : App.navigator.currentKind === Route.FollowedPodcasts ? followedPodcastsPage
+                    : App.navigator.currentKind === Route.Podcast ? podcastPage
                     : App.navigator.currentKind === Route.Stations ? stationsPage
                     : App.navigator.currentKind === Route.Charts ? chartsPage
                     : App.navigator.currentKind === Route.AroundTheWorld ? aroundTheWorldPage
@@ -253,6 +262,24 @@ Item {
         id: podcastsPage
 
         PodcastsPage {}
+    }
+
+    Component {
+        id: newEpisodesPage
+
+        NewEpisodesPage {}
+    }
+
+    Component {
+        id: followedPodcastsPage
+
+        FollowedPodcastsPage {}
+    }
+
+    Component {
+        id: podcastPage
+
+        PodcastPage {}
     }
 
     Component {

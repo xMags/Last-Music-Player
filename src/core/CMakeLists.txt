@@ -259,6 +259,8 @@ qt_add_library(lmp_core STATIC
     db/LibraryQueryTypes.h
     db/PlaylistBulkInsert.cpp
     db/PlaylistBulkInsert.h
+    db/PodcastRepository.cpp
+    db/PodcastRepository.h
     db/SavedStationRepository.cpp
     db/SavedStationRepository.h
     db/Schema.cpp
@@ -492,6 +494,16 @@ qt_add_library(lmp_core STATIC
     playback/TrackSourceResolver.h
     app/AppDataReset.cpp
     app/AppDataReset.h
+    podcasts/EpisodePlace.cpp
+    podcasts/EpisodePlace.h
+    podcasts/EpisodePlaces.cpp
+    podcasts/EpisodePlaces.h
+    podcasts/FollowedPodcasts.cpp
+    podcasts/FollowedPodcasts.h
+    podcasts/NewEpisodes.cpp
+    podcasts/NewEpisodes.h
+    podcasts/PodcastAccountSync.cpp
+    podcasts/PodcastAccountSync.h
     presence/PresenceCard.cpp
     presence/PresenceCard.h
     presence/PresenceProtocol.cpp

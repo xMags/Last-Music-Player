@@ -22,6 +22,10 @@ Column {
     property string byline: ""
     property string info: ""
     property bool canPlay: true
+    // For Play, as PlayPill takes them.
+    property bool playing: false
+    property bool started: false
+    property bool showShuffle: true
     property bool showMenu: true
     // The menu has something besides playing (Rename, Delete), so it shows
     // while the collection is empty too.
@@ -46,6 +50,8 @@ Column {
     property bool saveBusy: false
     property bool showDownload: false
     property bool showFollow: false
+    // A podcast's Follow, right after Play.
+    property bool showPodcastFollow: false
     property bool followed: false
     property bool followBusy: false
 
@@ -363,11 +369,19 @@ Column {
 
                 PlayPill {
                     visible: header.canPlay
+                    playing: header.playing
+                    started: header.started
                     onClicked: header.playClicked()
                 }
 
+                PodcastFollowButton {
+                    visible: header.showPodcastFollow
+                    followed: header.followed
+                    onClicked: header.followClicked()
+                }
+
                 RoundAction {
-                    visible: header.canPlay
+                    visible: header.canPlay && header.showShuffle
                     iconName: "shuffle"
                     toolTip: qsTr("Shuffle")
                     Accessible.name: qsTr("Shuffle")
@@ -437,6 +451,8 @@ Column {
             title: header.title
             info: header.info
             canPlay: header.canPlay
+            playing: header.playing
+            started: header.started
             hasCover: true
             roundCover: header.roundCover
             coverStyle: header.coverStyle

@@ -10,6 +10,8 @@ T.AbstractButton {
     // An inline .button-link takes the text around it instead.
     property font labelFont: Theme.sectionLink
     property color labelColor: Theme.accentColor
+    // On a coloured ground the accent may not show.
+    property color focusColor: Theme.accentColor
 
     implicitWidth: label.implicitWidth
     implicitHeight: label.implicitHeight
@@ -26,10 +28,12 @@ T.AbstractButton {
         text: Direction.arrowed(link.text)
         font: link.labelFont
         color: link.labelColor
+        elide: Text.ElideRight
     }
 
     background: FocusRing {
         shown: link.visualFocus
         controlRadius: 2
+        border.color: link.focusColor
     }
 }

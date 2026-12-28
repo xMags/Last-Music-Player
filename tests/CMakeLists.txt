@@ -93,6 +93,10 @@ lmp_add_test(tst_broadcast_pages
     SOURCES ui/tst_broadcast_pages.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/InlineDatabaseReadRunner.h core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_ui)
 
+lmp_add_test(tst_podcast_pages
+    SOURCES ui/tst_podcast_pages.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_ui)
+
 lmp_add_test(tst_lyrics_view_model
     SOURCES ui/tst_lyrics_view_model.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_ui)
@@ -407,6 +411,10 @@ lmp_add_test(tst_found_details
 
 lmp_add_test(tst_saved_stations
     SOURCES core/tst_saved_stations.cpp core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_core)
+
+lmp_add_test(tst_podcasts
+    SOURCES core/tst_podcasts.cpp core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_core)
 
 lmp_add_test(tst_missing_details_finder

@@ -3,140 +3,206 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// Podcasts (App.podcasts): the episodes to go on with, then the shows people
-// in the listener's country follow.
+// Podcasts (App.podcasts): what to go on with, what is new in the podcasts the
+// listener follows, those podcasts, and the popular ones by topic. A search by name
+// takes the place of all of it.
 Item {
     id: page
 
-    readonly property int minimumEpisodeWidth: 300
-    readonly property int episodeSpacing: 12
+    // Narrower than this, the new episodes stand in one column.
+    readonly property int twoColumnsWidth: 720
+
+    function openEpisodeMenu(episodes: EpisodeListModel, index: int, card: Item, at: point, fromKeyboard: bool) {
+        App.podcasts.prepareEpisodeMenu(episodes, index)
+        episodeMenus.open(card, at.x, at.y, fromKeyboard)
+    }
+
+    Connections {
+        target: App.podcasts
+
+        function onFoundChanged() {
+            shows.keepPlace()
+            arrival.begin()
+        }
+    }
+
+    BroadcastArrival {
+        id: arrival
+    }
+
+    Binding {
+        target: App.podcasts
+        property: "columns"
+        value: shows.columns
+        restoreMode: Binding.RestoreNone
+    }
 
     BroadcastGrid {
         id: shows
 
         anchors.fill: parent
+        minimumCardWidth: 148
+        columnGap: 16
+        rowGap: 22
+        overflows: true
         pending: App.podcasts.loading
-        model: App.podcasts.popular
+        model: App.podcasts.found
 
         header: Column {
             id: header
 
-            readonly property int episodeColumns:
-                Math.max(1, Math.floor((width + page.episodeSpacing) / (page.minimumEpisodeWidth + page.episodeSpacing)))
+            readonly property bool isWide: width >= page.twoColumnsWidth
+            readonly property bool browsing: !App.podcasts.searching
+            readonly property bool hasOwn: leads.visible || latest.visible || followed.visible
 
             width: shows.contentWidth
-            bottomPadding: 16
+            topPadding: 16
 
-            AppText {
-                topPadding: 18
-                bottomPadding: 22
-                anchors.left: parent.left
-                text: qsTr("Podcasts")
-                font: Theme.viewTitle
-                color: Theme.fg
-                Accessible.role: Accessible.Heading
-            }
-
-            SectionHeader {
+            PodcastsHead {
                 width: parent.width
-                visible: episodes.count > 0
-                title: qsTr("Continue listening")
             }
 
             Item {
                 width: 1
-                height: 16
-                visible: episodes.count > 0
+                height: 18
             }
 
-            Grid {
+            Column {
                 width: parent.width
-                columns: header.episodeColumns
-                spacing: page.episodeSpacing
-                bottomPadding: episodes.count > 0 ? 32 : 0
+                visible: header.browsing
 
-                Repeater {
-                    id: episodes
+                LeadEpisodes {
+                    id: leads
 
-                    model: App.podcasts.startedEpisodes
+                    width: parent.width
+                    narrow: !header.isWide
+                    onMenuRequested: (index, card, at, fromKeyboard) =>
+                        page.openEpisodeMenu(App.podcasts.leads, index, card, at, fromKeyboard)
+                }
 
-                    EpisodeCard {
-                        id: episode
+                PodcastSection {
+                    id: latest
 
-                        required property int index
-                        required property var modelData
+                    width: parent.width
+                    visible: App.podcasts.latest.count > 0
+                    title: qsTr("New episodes")
+                    hasMore: App.podcasts.hasMoreLatest
+                    onAllRequested: App.podcasts.openLatest()
 
-                        width: (header.width - page.episodeSpacing * (header.episodeColumns - 1)) / header.episodeColumns
-                        title: modelData.title
-                        podcast: modelData.podcast
-                        artworkUrl: modelData.artworkUrl
-                        artworkId: modelData.artworkId
-                        progress: modelData.progress
-                        leftText: modelData.leftText
-                        playing: modelData.playing
-                        onClicked: App.podcasts.playEpisode(episode.index)
-                        onMenuRequested: (at, fromKeyboard) => {
-                            App.podcasts.prepareEpisodeMenu(episode.index)
-                            episodeMenus.open(episode, at.x, at.y, fromKeyboard)
+                    Grid {
+                        id: latestCards
+
+                        width: parent.width
+                        columns: header.isWide ? 2 : 1
+                        columnSpacing: 32
+
+                        Repeater {
+                            model: App.podcasts.latest
+
+                            EpisodeCard {
+                                id: episode
+
+                                required property int index
+
+                                width: (latestCards.width - latestCards.columnSpacing * (latestCards.columns - 1))
+                                    / latestCards.columns
+                                onClicked: App.podcasts.toggleEpisode(App.podcasts.latest, episode.index)
+                                onMenuRequested: (at, fromKeyboard) =>
+                                    page.openEpisodeMenu(App.podcasts.latest, episode.index, episode, at, fromKeyboard)
+                            }
                         }
                     }
                 }
-            }
 
-            SectionHeader {
-                width: parent.width
-                visible: App.podcasts.ready && App.podcasts.error === ""
-                title: qsTr("Popular")
-            }
+                PodcastSection {
+                    id: followed
 
-            Item {
-                width: 1
-                height: 16
-                visible: App.podcasts.ready && App.podcasts.loading
+                    width: parent.width
+                    visible: App.podcasts.followed.count > 0
+                    title: qsTr("Your shows")
+                    hasMore: App.podcasts.hasMoreFollowed
+                    onAllRequested: App.podcasts.openFollowed()
+
+                    Row {
+                        spacing: shows.columnGap
+
+                        Repeater {
+                            model: App.podcasts.followed
+
+                            Card {
+                                id: show
+
+                                required property int index
+                                required title
+                                required subtitle
+                                required artworkUrl
+                                required artworkId
+
+                                width: shows.cardWidth
+                                onClicked: App.podcasts.openPodcast(App.podcasts.followed, show.index)
+                                onMenuRequested: (at, fromKeyboard) =>
+                                    podcastMenus.open(App.podcasts.followed, show.index, show, at, fromKeyboard)
+                            }
+                        }
+                    }
+                }
+
+                PodcastTopics {
+                    width: parent.width
+                    visible: App.podcasts.topics.length > 0
+                    topPadding: header.hasOwn ? 30 : 0
+                    bottomPadding: 18
+                    onChosen: id => {
+                        shows.keepPlace()
+                        App.podcasts.chooseTopic(id)
+                    }
+                }
+
+                PodcastSection {
+                    width: parent.width
+                    visible: App.podcasts.topics.length === 0 && App.podcasts.found.count > 0
+                    topPadding: header.hasOwn ? 32 : 0
+                    bottomPadding: 14
+                    title: qsTr("Popular")
+                }
             }
 
             SkeletonGrid {
                 width: parent.width
-                visible: App.podcasts.ready && App.podcasts.loading
-                rowCount: 3
+                visible: App.podcasts.loading
+                minimumCardWidth: shows.minimumCardWidth
+                columnGap: shows.columnGap
+                rowGap: shows.rowGap
+                rowCount: 2
             }
 
-            ErrorState {
+            EmptyState {
                 width: parent.width
                 visible: App.podcasts.error !== ""
+                iconName: "nav-podcasts"
                 text: App.podcasts.error
+                actionText: App.podcasts.canRetry ? qsTr("Try again") : ""
                 onActionClicked: App.podcasts.refresh()
             }
         }
 
-        delegate: Item {
-            id: cell
+        delegate: PodcastCell {
+            id: popular
 
-            required property int index
-            required property string title
-            required property string subtitle
-            required property url artworkUrl
-            required property string artworkId
-
-            width: shows.cellWidth
-            height: shows.cellHeight
-
-            Card {
-                id: show
-
-                anchors.left: parent.left
-                width: shows.cardWidth
-                title: cell.title
-                subtitle: cell.subtitle
-                artworkUrl: cell.artworkUrl
-                artworkId: cell.artworkId
-                hasMenu: false
-                onClicked: App.podcasts.openPopular(cell.index)
-            }
+            grid: shows
+            opacity: arrival.progress
+            rise: arrival.rise
+            onClicked: App.podcasts.openPodcast(App.podcasts.found, index)
+            onMenuRequested: (at, fromKeyboard) =>
+                podcastMenus.open(App.podcasts.found, index, popular, at, fromKeyboard)
         }
     }
 
     TrackMenus {
         id: episodeMenus
+    }
+
+    PodcastMenus {
+        id: podcastMenus
     }
 }

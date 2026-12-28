@@ -60,6 +60,7 @@ private slots:
     void glowToneKeepsTheHueAtTheGivenBrightness();
     void glowToneOfGreyUsesTheMinimumSaturation();
     void ambientIsTheGlowToneAtSeventyEightPercent();
+    void whiteTextStaysReadableOnAShade();
 };
 
 void ArtworkAccentTest::solidColourIsItsOwnAccent()
@@ -146,6 +147,16 @@ void ArtworkAccentTest::ambientIsTheGlowToneAtSeventyEightPercent()
     QCOMPARE(ArtworkAccent::ambientFor(ArtworkAccent::IdleAccent), (AccentRgb{20, 172, 199}));
     QCOMPARE(ArtworkAccent::ambientFor({200, 40, 40}), (AccentRgb{199, 40, 40}));
     QCOMPARE(ArtworkAccent::ambientFor({30, 180, 90}), (AccentRgb{33, 199, 99}));
+}
+
+void ArtworkAccentTest::whiteTextStaysReadableOnAShade()
+{
+    // Dark enough already.
+    QCOMPARE(ArtworkAccent::shadeUnderWhite({40, 40, 200}, 0.36, 9.0), ArtworkAccent::glowTone({40, 40, 200}, 0.36));
+    // Yellow is bright at any value, so it goes darker.
+    const AccentRgb yellow = ArtworkAccent::shadeUnderWhite({255, 220, 0}, 0.72, 4.5);
+    QVERIFY(yellow.red < ArtworkAccent::glowTone({255, 220, 0}, 0.72).red);
+    QVERIFY(yellow.red > yellow.blue);
 }
 
 QTEST_GUILESS_MAIN(ArtworkAccentTest)

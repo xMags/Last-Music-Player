@@ -314,6 +314,20 @@ std::optional<std::size_t> AccountRepository::recoverablePendingChangeCount(cons
 
 Result<void> AccountRepository::removeSignedOutAccountData(const QString& accountId)
 {
+    if (accountId.isEmpty()) {
+        return tx::notFound(QStringLiteral("empty account id"));
+    }
+    for (const char* sql :
+         {"DELETE FROM EpisodePlaces WHERE AccountId=?;", "DELETE FROM FollowedPodcasts WHERE AccountId=?;"}) {
+        auto prepared = m_connection.prepare(sql);
+        if (!prepared) {
+            return prepared.failure();
+        }
+        prepared.value().bindText(1, accountId);
+        if (const Result<void> ran = prepared.value().run(); !ran) {
+            return ran;
+        }
+    }
     return clearAccountData(accountId, AccountDataClearMode::LeaveInactive);
 }
 

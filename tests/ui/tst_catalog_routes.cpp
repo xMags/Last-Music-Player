@@ -2,6 +2,7 @@
 #include <QString>
 #include <QTest>
 
+#include "core/addon/AddonItemIdentity.h"
 #include "core/catalog/CollectionSourceKey.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/catalog/CatalogPageViewModel.h"
@@ -16,6 +17,7 @@ class CatalogRoutesTest : public QObject {
 
 private slots:
     void cardsOpenTheirPages();
+    void aPodcastOpensOnItsOwnPage();
     void chartRoutesRoundTrip();
     void findingAnAlbumCarriesTheSong();
     void linkKeysIgnoreTrackingAndOrder();
@@ -64,6 +66,24 @@ void CatalogRoutesTest::cardsOpenTheirPages()
     const std::optional<Route> sourceArtist = routes::routeForItem(artist);
     QCOMPARE(sourceArtist->kind(), Route::Kind::SourceArtist);
     QCOMPARE(sourceArtist->param(QStringLiteral("catalogArtistId")), QStringLiteral("99"));
+}
+
+void CatalogRoutesTest::aPodcastOpensOnItsOwnPage()
+{
+    using lmp::core::addon::AddonItemKind;
+    const auto cardOf = [](AddonItemKind kind) {
+        catalog::CatalogItem card;
+        card.type = catalog::ResourceType::Playlist;
+        card.collectionTarget = lmp::core::addon::addonPageIdentity(
+            {QStringLiteral("addon-1"), kind, QStringLiteral("show-1")}, QStringLiteral("Daily Talk"));
+        return card;
+    };
+
+    const catalog::CatalogItem podcast = cardOf(AddonItemKind::Podcast);
+    const std::optional<Route> route = routes::routeForItem(podcast);
+    QCOMPARE(route->kind(), Route::Kind::Podcast);
+    QCOMPARE(routes::identityFromRoute(*route), *podcast.collectionTarget);
+    QCOMPARE(routes::routeForItem(cardOf(AddonItemKind::Playlist))->kind(), Route::Kind::SourceAlbum);
 }
 
 void CatalogRoutesTest::chartRoutesRoundTrip()

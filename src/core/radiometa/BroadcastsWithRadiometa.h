@@ -33,7 +33,8 @@ public:
     // Everything in `dependencies` outlives this object.
     explicit BroadcastsWithRadiometa(Dependencies dependencies, QObject* parent = nullptr);
 
-    [[nodiscard]] QFuture<Podcasts> popularPodcasts(const QString& country) override;
+    [[nodiscard]] QFuture<PopularPodcasts> popularPodcasts(const QString& country, const QString& topic) override;
+    [[nodiscard]] QFuture<Podcasts> podcastsNamed(const QString& name) override;
     [[nodiscard]] QFuture<Stations> popularStations(const QString& country) override;
     [[nodiscard]] QFuture<Stations> stationsNamed(const QString& name) override;
 

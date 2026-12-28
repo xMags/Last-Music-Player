@@ -448,9 +448,12 @@ QFuture<Result<Detail>> CatalogService::providerAlbum(const account::LibraryArti
                                                       const QString& artist, bool force)
 {
     if (const std::optional<QString> podcast = servicePodcastId(identity)) {
+        if (!m_deps.client.asksBuiltInService()) {
+            return serverPodcast(identity, *podcast, force);
+        }
         return cached<Detail>(
             QStringLiteral("podcast:") + *podcast,
-            [this, id = *podcast](const QString& bearer) { return m_deps.client.podcast(bearer, id, 0); },
+            [this, id = *podcast](const QString& bearer) { return m_deps.client.podcast(bearer, id, 0, EpisodesPage); },
             &parseServicePodcast, force, CatalogFresh);
     }
     return cached<Detail>(
@@ -458,6 +461,18 @@ QFuture<Result<Detail>> CatalogService::providerAlbum(const account::LibraryArti
         [this, identity, artist](const QString& bearer) { return m_deps.client.providerAlbum(bearer, identity, artist); },
         [identity](const QByteArray& payload) { return parseProviderAlbumDetail(payload, identity); }, force,
         CatalogFresh);
+}
+
+QFuture<Result<Detail>> CatalogService::serverPodcast(const account::LibraryArtistIdentity& podcast,
+                                                      const QString& id, bool force)
+{
+    return detail(ResourceType::Playlist, id, force).then([podcast](Result<Detail> page) {
+        if (page) {
+            page.value().item.collectionTarget = podcast;
+            page.value().item.sourceUrl = podcast.sourceUrl;
+        }
+        return page;
+    });
 }
 
 QFuture<Result<Detail>> CatalogService::externalPlaylist(const QString& id, bool force)
@@ -533,20 +548,25 @@ QFuture<Result<SearchAll>> CatalogService::searchAll(const QString& query)
         });
 }
 
-QFuture<BroadcastSource::Podcasts> CatalogService::popularPodcasts(const QString& country)
+QFuture<BroadcastSource::PopularPodcasts> CatalogService::popularPodcasts(const QString& country,
+                                                                          const QString& topic)
 {
     if (m_deps.client.asksBuiltInService()) {
         // It has no list of the whole world.
         const QString wanted = country.isEmpty() ? region() : country;
-        return cached<QList<CatalogItem>>(
-            QStringLiteral("podcasts:") + wanted,
-            [this, wanted](const QString& bearer) { return m_deps.client.podcasts(bearer, wanted); },
-            &parseServicePodcasts, false, CatalogFresh);
+        return cached<PodcastChart>(
+            QStringLiteral("podcasts:") + wanted + QLatin1Char(':') + topic,
+            [this, wanted, topic](const QString& bearer) { return m_deps.client.podcasts(bearer, wanted, topic); },
+            &parseServicePodcastChart, false, CatalogFresh);
     }
-    return cached<QList<CatalogItem>>(
+    return cached<PodcastChart>(
         QStringLiteral("podcasts:") + country,
-        [this, country](const QString& bearer) { return m_deps.client.podcasts(bearer, country); },
-        [this](const QByteArray& payload) { return parsePodcasts(payload, m_deps.tags); }, false, CatalogFresh);
+        [this, country](const QString& bearer) { return m_deps.client.podcasts(bearer, country, {}); },
+        [this](const QByteArray& payload) -> Result<PodcastChart> {
+            const Result<QList<CatalogItem>> podcasts = parsePodcasts(payload, m_deps.tags);
+            return podcasts ? Result<PodcastChart>(PodcastChart{.podcasts = podcasts.value()}) : podcasts.failure();
+        },
+        false, CatalogFresh);
 }
 
 QFuture<BroadcastSource::Stations> CatalogService::popularStations(const QString& country)
@@ -570,29 +590,71 @@ CatalogService::Parser<QList<Track>> CatalogService::stationsParser() const
 
 QFuture<BroadcastSource::Podcasts> CatalogService::podcastsNamed(const QString& name)
 {
-    if (!m_deps.client.asksBuiltInService()) {
-        return ready(Podcasts(QList<CatalogItem>()));
+    if (!findsPodcastsApart()) {
+        return searchAll(name).then(this, [](const Result<SearchAll>& found) -> Podcasts {
+            return found ? Podcasts(found.value().podcasts) : found.failure();
+        });
     }
     return uncached<QList<CatalogItem>>(
         [this, name](const QString& bearer) { return m_deps.client.podcastsNamed(bearer, name, region()); },
         &parseServicePodcasts);
 }
 
-QFuture<Result<ItemPage>> CatalogService::podcastEpisodes(const account::LibraryArtistIdentity& podcast, int offset)
+bool CatalogService::findsPodcastsApart() const
+{
+    return m_deps.client.asksBuiltInService();
+}
+
+QFuture<Result<Detail>> CatalogService::podcastEpisodes(const account::LibraryArtistIdentity& podcast, int offset,
+                                                        int limit)
 {
     const std::optional<QString> id = servicePodcastId(podcast);
-    if (!id || offset <= 0) {
-        return ready<ItemPage>(Failure::of(FailureKind::Unknown, QStringLiteral("Invalid podcast page.")));
+    if (!id || offset < 0 || limit <= 0) {
+        return ready<Detail>(Failure::of(FailureKind::Unknown, QStringLiteral("Invalid podcast page.")));
     }
-    return uncached<ItemPage>(
-        [this, id = *id, offset](const QString& bearer) { return m_deps.client.podcast(bearer, id, offset); },
-        [](const QByteArray& payload) -> Result<ItemPage> {
-            const Result<Detail> page = parseServicePodcast(payload);
-            if (!page) {
-                return page.failure();
-            }
-            return ItemPage{addon::songCards(page.value().tracks), page.value().nextOffset};
-        });
+    // The first page is kept, and a chosen server sends them all at once.
+    if (offset == 0 || !m_deps.client.asksBuiltInService()) {
+        return providerAlbum(podcast, {});
+    }
+    return uncached<Detail>(
+        [this, id = *id, offset, limit](const QString& bearer) {
+            return m_deps.client.podcast(bearer, id, offset, limit);
+        },
+        &parseServicePodcast);
+}
+
+QFuture<Result<QList<Track>>> CatalogService::newEpisodes()
+{
+    return uncached<QList<Track>>([this](const QString& bearer) { return m_deps.client.newEpisodes(bearer); },
+                                  &parseServiceEpisodes);
+}
+
+QFuture<Result<QByteArray>> CatalogService::podcastLibrary()
+{
+    return unread([this](const QString& bearer) { return m_deps.client.podcastLibrary(bearer); });
+}
+
+QFuture<Result<QByteArray>> CatalogService::followPodcast(const QString& id, const QByteArray& jsonBody)
+{
+    return unread(
+        [this, id, jsonBody](const QString& bearer) { return m_deps.client.followPodcast(bearer, id, jsonBody); });
+}
+
+QFuture<Result<QByteArray>> CatalogService::unfollowPodcast(const QString& id)
+{
+    return unread([this, id](const QString& bearer) { return m_deps.client.unfollowPodcast(bearer, id); });
+}
+
+QFuture<Result<QByteArray>> CatalogService::saveEpisodePlace(const QString& id, const QByteArray& jsonBody)
+{
+    return unread(
+        [this, id, jsonBody](const QString& bearer) { return m_deps.client.saveEpisodePlace(bearer, id, jsonBody); });
+}
+
+QFuture<Result<QByteArray>> CatalogService::unread(Loader load)
+{
+    return uncached<QByteArray>(std::move(load),
+                                [](const QByteArray& payload) -> Result<QByteArray> { return payload; });
 }
 
 QFuture<Result<Shelf>> CatalogService::moodPlaylists(const QString& id)
@@ -631,9 +693,7 @@ QFuture<Result<CountryMusic>> CatalogService::countryMusic(const QString& countr
 
 QFuture<Result<QByteArray>> CatalogService::skips(const QString& sourceUrl)
 {
-    return uncached<QByteArray>(
-        [this, sourceUrl](const QString& bearer) { return m_deps.client.skips(bearer, sourceUrl); },
-        [](const QByteArray& payload) -> Result<QByteArray> { return payload; });
+    return unread([this, sourceUrl](const QString& bearer) { return m_deps.client.skips(bearer, sourceUrl); });
 }
 
 QFuture<Result<share::SharedItem>> CatalogService::sharedItem(const QString& code)

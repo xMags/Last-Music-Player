@@ -51,7 +51,7 @@ Item {
         anchors.fill: parent
         pending: App.stations.loading
         // The stage reaches past the grid to both sides of the panel.
-        headerOverflows: true
+        overflows: true
         model: App.stations.found
         onEndNeared: App.stations.showMore()
 

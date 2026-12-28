@@ -121,6 +121,26 @@ constexpr char kCreateSavedStationsSql[] =
     "Station TEXT NOT NULL,"
     "SavedAt INTEGER NOT NULL) WITHOUT ROWID;";
 
+// New in this app: the podcasts the listener follows and where they stopped in
+// the episodes (PodcastRepository). AccountId is empty for what the addons
+// offer; Podcast and Episode are saved forms.
+constexpr char kCreatePodcastsSql[] =
+    "CREATE TABLE IF NOT EXISTS FollowedPodcasts ("
+    "AccountId TEXT NOT NULL,"
+    "PodcastUrl TEXT NOT NULL,"
+    "Podcast TEXT NOT NULL,"
+    "FollowedAt INTEGER NOT NULL,"
+    "PRIMARY KEY (AccountId, PodcastUrl)) WITHOUT ROWID;"
+    "CREATE TABLE IF NOT EXISTS EpisodePlaces ("
+    "AccountId TEXT NOT NULL,"
+    "EpisodeUrl TEXT NOT NULL,"
+    "Episode TEXT NOT NULL,"
+    "PositionSeconds REAL NOT NULL,"
+    "DurationSeconds REAL NOT NULL,"
+    "IsFinished INTEGER NOT NULL,"
+    "UpdatedAt INTEGER NOT NULL,"
+    "PRIMARY KEY (AccountId, EpisodeUrl)) WITHOUT ROWID;";
+
 // Version 1 to 2: new columns, a source key for every row, duplicates removed.
 constexpr const char* kVersion2Steps[] = {
     "ALTER TABLE Tracks ADD COLUMN SourceKey TEXT;",
@@ -327,7 +347,7 @@ Result<void> Schema::createTables(SqliteConnection& connection)
 {
     for (const char* sql : {kCreateTracksTableSql, kCreateAlbumsSql, kCreateAlbumTracksSql, kCreatePlaylistsSql,
                             kCreatePlaylistTracksSql, kCreateDownloadLikesSql, kCreateFoundDetailsSql,
-                            kCreateSavedStationsSql, account_schema::CreateTablesSql,
+                            kCreateSavedStationsSql, kCreatePodcastsSql, account_schema::CreateTablesSql,
                             account_schema::CreateFollowedArtistsSql}) {
         if (const Result<void> done = connection.exec(sql); !done) {
             return done;

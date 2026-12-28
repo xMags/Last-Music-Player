@@ -96,11 +96,6 @@ public:
     [[nodiscard]] Result<void> recordPlayback(const QString& sourceKey, quint64 playOrder);
     // Where playback stopped, for the resume shelf. Zero or less clears it.
     [[nodiscard]] Result<void> recordPlaybackPosition(const QString& sourceKey, double positionSeconds);
-    // The point stored by it; 0 when there is none or it can't be read.
-    [[nodiscard]] double playbackPosition(const QString& sourceKey);
-    // The same for a song of the account in use, which has a row of its own.
-    [[nodiscard]] Result<void> recordAccountPlaybackPosition(const QString& sourceUrl, double positionSeconds);
-    [[nodiscard]] double accountPlaybackPosition(const QString& sourceUrl);
     // Raises the stored statistics to at least these values; nothing happens
     // when both are zero.
     [[nodiscard]] Result<void> mergePlaybackStats(const QString& sourceKey, quint32 playCount, quint64 lastPlayedOrder);

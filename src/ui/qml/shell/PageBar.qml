@@ -164,6 +164,8 @@ Item {
 
             PlayPill {
                 visible: bar.heading?.canPlay ?? false
+                playing: bar.heading?.playing ?? false
+                started: bar.heading?.started ?? false
                 onClicked: bar.heading.playClicked()
             }
         }

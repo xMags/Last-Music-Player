@@ -6,8 +6,6 @@
 
 #include "TempLibrary.h"
 #include "core/addon/AddonSongIdentity.h"
-#include "core/catalog/ServiceBroadcasts.h"
-#include "core/db/AccountRepository.h"
 #include "core/db/TrackRepository.h"
 #include "core/model/Track.h"
 #include "core/playback/LastTrackIdentity.h"
@@ -46,9 +44,7 @@ private slots:
     void clearedAtTheEnd();
     void zeroIsNotWrittenOverZero();
     void eachSongKeepsItsOwnPoint();
-    void saysWhereToGoOn();
-    void aStationHasNoPoint();
-    void anAccountsEpisodeKeepsItsPointWithTheAccount();
+    void broadcastsHaveNoPoint();
 
 private:
     [[nodiscard]] double stored(const Track& track);
@@ -171,44 +167,19 @@ void ResumePositionTrackerTest::eachSongKeepsItsOwnPoint()
     QCOMPARE(stored(m_song), 100.0);
 }
 
-void ResumePositionTrackerTest::saysWhereToGoOn()
-{
-    QCOMPARE(m_tracker->pointOf(m_song), 0.0);
-    m_tracker->saveNow(m_song, 90.0, 300.0);
-    QCOMPARE(m_tracker->pointOf(m_song), 90.0);
-    // Shorter than it was: the point is past its end.
-    Track shorter = m_song;
-    shorter.durationSeconds = 100.0;
-    QCOMPARE(m_tracker->pointOf(shorter), 0.0);
-}
-
-void ResumePositionTrackerTest::aStationHasNoPoint()
+void ResumePositionTrackerTest::broadcastsHaveNoPoint()
 {
     using lmp::core::addon::AddonSongKind;
-    Track station;
-    station.title = QStringLiteral("Radio One");
-    station.sourceKind = QStringLiteral("remote");
-    station.sourceUrl =
-        lmp::core::addon::addonSongSourceUrl({QStringLiteral("a"), QStringLiteral("s"), AddonSongKind::Station});
-    QVERIFY(m_tracks->upsertRemoteTrack(station, lmp::core::legacyCatalogSourceKey(station)).isOk());
-    m_tracker->saveNow(station, 900.0, 0.0);
-    QCOMPARE(m_tracker->pointOf(station), 0.0);
-}
-
-void ResumePositionTrackerTest::anAccountsEpisodeKeepsItsPointWithTheAccount()
-{
-    const QString owner = QStringLiteral("owner-a");
-    lmp::core::db::AccountRepository accounts(m_library->database());
-    Track episode = lmp::core::catalog::trackOfServiceId(QStringLiteral("episode:7-1a")).value_or(Track{});
-    episode.title = QStringLiteral("Episode");
-    episode.durationSeconds = 1800.0;
-    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("Account"), owner).isOk());
-    QVERIFY(accounts.recordAccountPlayback(owner, episode, 0.0).isOk());
-
-    m_tracker->saveNow(episode, 900.0, 1800.0);
-    QCOMPARE(m_tracker->pointOf(episode), 900.0);
-    m_tracker->clear(episode);
-    QCOMPARE(m_tracker->pointOf(episode), 0.0);
+    for (const AddonSongKind kind : {AddonSongKind::Station, AddonSongKind::Episode}) {
+        Track broadcast;
+        broadcast.title = QStringLiteral("On air");
+        broadcast.sourceKind = QStringLiteral("remote");
+        broadcast.sourceUrl =
+            lmp::core::addon::addonSongSourceUrl({QStringLiteral("a"), QStringLiteral("s"), kind});
+        QVERIFY(m_tracks->upsertRemoteTrack(broadcast, lmp::core::legacyCatalogSourceKey(broadcast)).isOk());
+        m_tracker->saveNow(broadcast, 900.0, 0.0);
+        QCOMPARE(stored(broadcast), 0.0);
+    }
 }
 
 QTEST_GUILESS_MAIN(ResumePositionTrackerTest)

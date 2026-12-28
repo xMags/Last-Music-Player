@@ -13,8 +13,12 @@ Item {
     property bool pending: false
     // How far the view is scrolled among the placeholders.
     property real pendingOffset: 0
-    // The header reaches past the grid's own width, into the gutters.
-    property bool headerOverflows: false
+    // The header or the cards reach past the grid's own width, into the gutters.
+    property bool overflows: false
+    property alias minimumCardWidth: grid.minimumCardWidth
+    property alias columnGap: grid.columnGap
+    property alias rowGap: grid.rowGap
+    property alias cardHeight: grid.cardHeight
     // How far the view is below the header's top.
     readonly property real scrolled: root.offset()
     readonly property alias columns: grid.columns
@@ -71,7 +75,7 @@ Item {
         x: Direction.place(Theme.contentGutter, width, root.width)
         width: root.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         height: root.height
-        clip: !root.headerOverflows
+        clip: !root.overflows
         bottomMargin: 32
         scrollBarHost: root
         scrollLaneTopMargin: Theme.radius2xl

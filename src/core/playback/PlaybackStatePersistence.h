@@ -22,6 +22,9 @@ namespace db {
 class LibraryQueries;
 class TrackRepository;
 } // namespace db
+namespace podcasts {
+class EpisodePlaces;
+} // namespace podcasts
 
 // What a PlaybackStatePersistence works with. Every one must outlive it and
 // belong to its thread (the database objects are used for a few small writes).
@@ -30,6 +33,7 @@ struct PlaybackStatePersistenceServices {
     SettingsStore& settings;
     db::TrackRepository& tracks;
     db::LibraryQueries& library;
+    podcasts::EpisodePlaces& episodePlaces;
     UserDataOperationGate& userDataGate;
     PlaybackClock& clock;
 };
@@ -40,7 +44,8 @@ struct PlaybackStatePersistenceServices {
 //   after the launch restore, and at shutdown;
 // - the resume point of the song (ResumePositionTracker) follows its
 //   position, is saved exactly when it pauses, is left or at shutdown, and
-//   is cleared when it plays to its end;
+//   is cleared when it plays to its end; a podcast episode has its place in
+//   podcasts::EpisodePlaces instead, and goes on from there;
 // - at launch, restoreAtLaunch() reads the file, moves the old home history
 //   into the database once, and shows the last song in the player without
 //   opening it, with its queue; the first Play starts it at its resume point.
@@ -81,6 +86,7 @@ private:
     void scheduleSave();
     void saveNow();
     void saveResumePointNow();
+    void savePointOf(const Track& track, double positionSeconds, double durationSeconds);
     void onPlayerStateChanged();
     void onPositionChanged();
     void onTrackLeft(const Track& track, double positionSeconds, double durationSeconds);

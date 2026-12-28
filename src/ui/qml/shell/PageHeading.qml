@@ -11,6 +11,8 @@ Item {
     property string title: ""
     property string info: ""
     property bool canPlay: false
+    property bool playing: false
+    property bool started: false
 
     // The cover before the title, as CollectionCover takes it.
     property bool hasCover: false

@@ -185,6 +185,18 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .catalogDescToggle = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
         // The tuned stop's name on the Live radio page.
         .radioStop = makeTextStyle({.family = display, .pixelSize = 17, .weight = kBold}),
+        // The podcast pages: the cards of the episodes to go on with, and the lists.
+        .leadTitle = makeTextStyle(
+            {.family = display, .pixelSize = 25, .weight = kBold, .lineHeight = 31, .letterSpacingEm = -0.01}),
+        .leadTitleSmall = makeTextStyle(
+            {.family = display, .pixelSize = 20, .weight = kBold, .lineHeight = 26, .letterSpacingEm = -0.01}),
+        .sideTitle = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold, .lineHeight = 20}),
+        .episodeTitle = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold, .lineHeight = 21}),
+        .episodeText = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular, .lineHeight = 18}),
+        .episodeLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold, .lineHeight = 20}),
+        .episodeFact = makeTextStyle(
+            {.family = text, .pixelSize = 12, .weight = kRegular, .lineHeight = 18, .tabularNumbers = true}),
+        .pagePill = makeTextStyle({.family = text, .pixelSize = 15, .weight = kBold, .lineHeight = 24}),
         // The Connect panel (.connect-panel-*).
         .connectTitle = makeTextStyle({.family = text, .pixelSize = 17, .weight = kBold}),
         .connectCurrentName = makeTextStyle({.family = text, .pixelSize = 15, .weight = kBubble}),

@@ -2,7 +2,9 @@
 
 #include "core/catalog/BroadcastSource.h"
 #include "core/model/Track.h"
+#include "ui/broadcasts/EpisodeListModel.h"
 #include "ui/catalog/CatalogCardModel.h"
+#include "ui/navigation/Route.h"
 
 #include <QObject>
 #include <QString>
@@ -15,9 +17,11 @@
 namespace lmp::core {
 class PlayerController;
 class TrackActions;
-namespace db {
-class DatabaseReader;
-} // namespace db
+namespace podcasts {
+class EpisodePlaces;
+class FollowedPodcasts;
+class NewEpisodes;
+} // namespace podcasts
 } // namespace lmp::core
 
 namespace lmp::ui {
@@ -25,9 +29,13 @@ namespace lmp::ui {
 class Navigator;
 class TrackMenuController;
 
-// The Podcasts page (App.podcasts): the episodes to go on with and the shows
-// people in the listener's country follow. Follows the navigator; a page
-// returned to shows what it held while it asks again.
+// The Podcasts page (App.podcasts): what to go on with, what is new in the
+// podcasts the listener follows, those podcasts, and the ones people in their
+// country listen to, by topic. A search takes the place of all of it. The
+// pages with every new episode and every followed podcast show from here too.
+//
+// Follows the navigator; a page returned to shows what it held while it asks
+// again. The topic and the search stay until the application closes.
 //
 // GUI thread only.
 class PodcastsViewModel final : public QObject {
@@ -35,24 +43,46 @@ class PodcastsViewModel final : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.podcasts")
 
-    // Maps of title, podcast, artworkUrl, artworkId, progress (0 to 1),
-    // leftText ("12 min left") and playing.
-    Q_PROPERTY(QVariantList startedEpisodes READ startedEpisodes NOTIFY changed FINAL)
-    Q_PROPERTY(lmp::ui::CatalogCardModel* popular READ popular CONSTANT FINAL)
-    // Whether startedEpisodes was read: what stands under them waits for it.
-    Q_PROPERTY(bool ready READ ready NOTIFY changed FINAL)
-    // Nothing to show yet.
+    // The first is the page's main card. They stay in place while it is open.
+    Q_PROPERTY(lmp::ui::EpisodeListModel* leads READ leads CONSTANT FINAL)
+    // The newest that aren't among the leads, and every new one there is.
+    Q_PROPERTY(lmp::ui::EpisodeListModel* latest READ latest CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::EpisodeListModel* allLatest READ allLatest CONSTANT FINAL)
+    Q_PROPERTY(bool hasMoreLatest READ hasMoreLatest NOTIFY changed FINAL)
+    // The new episodes are being asked for, and none are known yet.
+    Q_PROPERTY(bool latestLoading READ latestLoading NOTIFY changed FINAL)
+    Q_PROPERTY(bool latestFailed READ latestFailed NOTIFY changed FINAL)
+    // One row of the podcasts the listener follows, and all of them.
+    Q_PROPERTY(lmp::ui::CatalogCardModel* followed READ followed CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::CatalogCardModel* allFollowed READ allFollowed CONSTANT FINAL)
+    Q_PROPERTY(bool hasMoreFollowed READ hasMoreFollowed NOTIFY changed FINAL)
+    // Maps of id, name and selected; empty where there is one list only.
+    Q_PROPERTY(QVariantList topics READ topics NOTIFY changed FINAL)
+    // The popular podcasts of the topic, in full rows, or those by `name`.
+    Q_PROPERTY(lmp::ui::CatalogCardModel* found READ found CONSTANT FINAL)
+    // What is typed into the search, and whether it is enough to search for.
+    Q_PROPERTY(QString name READ name NOTIFY changed FINAL)
+    Q_PROPERTY(bool searching READ searching NOTIFY changed FINAL)
     Q_PROPERTY(bool loading READ loading NOTIFY changed FINAL)
-    // Why there are no popular shows; empty otherwise.
+    // Why `found` is empty; empty otherwise.
     Q_PROPERTY(QString error READ error NOTIFY changed FINAL)
+    // Asking again may help.
+    Q_PROPERTY(bool canRetry READ canRetry NOTIFY changed FINAL)
+    // How many podcasts fit in a row.
+    Q_PROPERTY(int columns READ columns WRITE setColumns NOTIFY columnsChanged FINAL)
 
 public:
-    static constexpr qsizetype StartedLimit = 8;
+    static constexpr qsizetype LeadCount = 3;
+    static constexpr qsizetype LatestCount = 6;
+    // Fewer letters aren't searched for.
+    static constexpr qsizetype ShortestName = 2;
 
     struct Parts {
         // Who is asked now: the addons or the account's server.
         std::function<core::catalog::BroadcastSource&()> broadcasts;
-        core::db::DatabaseReader& reader;
+        const core::podcasts::EpisodePlaces& places;
+        const core::podcasts::FollowedPodcasts& followed;
+        core::podcasts::NewEpisodes& newEpisodes;
         core::TrackActions& actions;
         core::PlayerController& player;
         TrackMenuController& trackMenu;
@@ -61,40 +91,90 @@ public:
         std::function<QString()> country;
     };
 
+    // Any page about podcasts, one podcast's included.
+    [[nodiscard]] static bool isPodcastPage(Route::Kind kind);
+
     // Everything in `parts` outlives this.
     explicit PodcastsViewModel(Parts parts, QObject* parent = nullptr);
 
-    [[nodiscard]] QVariantList startedEpisodes() const;
-    [[nodiscard]] CatalogCardModel* popular() { return &m_popular; }
-    [[nodiscard]] bool ready() const { return m_isReady; }
-    [[nodiscard]] bool loading() const { return m_isAsking && m_popular.count() == 0; }
-    [[nodiscard]] QString error() const { return m_error; }
+    [[nodiscard]] EpisodeListModel* leads() { return &m_leads; }
+    [[nodiscard]] EpisodeListModel* latest() { return &m_latest; }
+    [[nodiscard]] EpisodeListModel* allLatest() { return &m_allLatest; }
+    [[nodiscard]] bool hasMoreLatest() const { return m_hasMoreLatest; }
+    [[nodiscard]] bool latestLoading() const;
+    [[nodiscard]] bool latestFailed() const { return m_hasLatestFailed; }
+    [[nodiscard]] CatalogCardModel* followed() { return &m_followed; }
+    [[nodiscard]] CatalogCardModel* allFollowed() { return &m_allFollowed; }
+    [[nodiscard]] bool hasMoreFollowed() const { return m_allFollowed.count() > m_followed.count(); }
+    [[nodiscard]] QVariantList topics() const;
+    [[nodiscard]] CatalogCardModel* found() { return &m_found; }
+    [[nodiscard]] QString name() const { return m_name; }
+    [[nodiscard]] bool searching() const { return m_name.size() >= ShortestName; }
+    [[nodiscard]] bool loading() const { return m_isAsking && m_found.count() == 0; }
+    [[nodiscard]] QString error() const { return m_found.count() == 0 ? m_error : QString(); }
+    [[nodiscard]] bool canRetry() const { return m_canRetry; }
+    [[nodiscard]] int columns() const { return m_columns; }
+    void setColumns(int columns);
 
-    // Asks again, when the page is open.
+    // Asks again, when one of the pages is open.
     Q_INVOKABLE void refresh();
-    Q_INVOKABLE void playEpisode(int row);
-    Q_INVOKABLE void prepareEpisodeMenu(int row);
-    Q_INVOKABLE void openPopular(int row);
+    // Podcasts by this name, or the page again when it is too short.
+    Q_INVOKABLE void find(const QString& name);
+    // The id of one of `topics`.
+    Q_INVOKABLE void chooseTopic(const QString& id);
+    Q_INVOKABLE void openLatest();
+    Q_INVOKABLE void openFollowed();
+    // A podcast of `podcasts`, which is one of this object's lists.
+    Q_INVOKABLE void openPodcast(lmp::ui::CatalogCardModel* podcasts, int row);
+    // Plays an episode of `episodes`, one of this object's lists, with those
+    // after it, or pauses the one that plays.
+    Q_INVOKABLE void toggleEpisode(lmp::ui::EpisodeListModel* episodes, int row);
+    // Opens the page of the episode's podcast.
+    Q_INVOKABLE void openPodcastOf(lmp::ui::EpisodeListModel* episodes, int row);
+    Q_INVOKABLE void prepareEpisodeMenu(lmp::ui::EpisodeListModel* episodes, int row);
 
 signals:
     void changed();
+    void columnsChanged();
+    // `found` holds others than before.
+    void foundChanged();
 
 private:
-    void readStarted();
+    void followNavigator();
+    void followSource();
+    void askForLatest();
+    void showLatest();
+    void showFollowed();
+    // The podcasts of the topic, or those by the name.
+    void askForPodcasts();
     void askForPopular();
-    void showPopular(const core::catalog::BroadcastSource::Podcasts& answer);
-    [[nodiscard]] QVariantMap episodeCard(const core::Track& episode) const;
+    void askForNamed();
+    void showPopular();
+    void showPodcasts(const QList<core::catalog::CatalogItem>& podcasts);
+    void showFailure(const core::Failure& failure, const QString& message);
 
     Parts m_parts;
-    CatalogCardModel m_popular;
-    QList<core::Track> m_started;
+    EpisodeListModel m_leads;
+    EpisodeListModel m_latest;
+    EpisodeListModel m_allLatest;
+    CatalogCardModel m_followed;
+    CatalogCardModel m_allFollowed;
+    CatalogCardModel m_found;
+    core::catalog::PodcastChart m_chart;
+    QString m_topic;
+    QString m_name;
     QString m_error;
-    // Where the last answer came from: the other source cannot open it.
+    // Where the last answers came from: another source cannot open them.
     const core::catalog::BroadcastSource* m_source = nullptr;
     // An answer to an older question is dropped.
     std::uint64_t m_request = 0;
+    std::uint64_t m_latestRequest = 0;
+    int m_columns = 0;
     bool m_isAsking = false;
-    bool m_isReady = false;
+    bool m_isAskingLatest = false;
+    bool m_hasLatestFailed = false;
+    bool m_hasMoreLatest = false;
+    bool m_canRetry = false;
 };
 
 } // namespace lmp::ui

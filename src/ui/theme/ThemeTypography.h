@@ -54,6 +54,22 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont catalogHeroMeta READ catalogHeroMeta CONSTANT FINAL)
     Q_PROPERTY(QFont catalogDescToggle READ catalogDescToggle CONSTANT FINAL)
     Q_PROPERTY(QFont radioStop READ radioStop CONSTANT FINAL)
+    Q_PROPERTY(QFont leadTitle READ leadTitle CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightLeadTitle READ lineHeightLeadTitle CONSTANT FINAL)
+    Q_PROPERTY(QFont leadTitleSmall READ leadTitleSmall CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightLeadTitleSmall READ lineHeightLeadTitleSmall CONSTANT FINAL)
+    Q_PROPERTY(QFont sideTitle READ sideTitle CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightSideTitle READ lineHeightSideTitle CONSTANT FINAL)
+    Q_PROPERTY(QFont episodeTitle READ episodeTitle CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightEpisodeTitle READ lineHeightEpisodeTitle CONSTANT FINAL)
+    Q_PROPERTY(QFont episodeText READ episodeText CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightEpisodeText READ lineHeightEpisodeText CONSTANT FINAL)
+    Q_PROPERTY(QFont episodeLabel READ episodeLabel CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightEpisodeLabel READ lineHeightEpisodeLabel CONSTANT FINAL)
+    Q_PROPERTY(QFont episodeFact READ episodeFact CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightEpisodeFact READ lineHeightEpisodeFact CONSTANT FINAL)
+    Q_PROPERTY(QFont pagePill READ pagePill CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightPagePill READ lineHeightPagePill CONSTANT FINAL)
     Q_PROPERTY(QFont connectTitle READ connectTitle CONSTANT FINAL)
     Q_PROPERTY(QFont connectCurrentName READ connectCurrentName CONSTANT FINAL)
     Q_PROPERTY(QFont connectRowName READ connectRowName CONSTANT FINAL)
@@ -251,6 +267,22 @@ public:
     [[nodiscard]] QFont catalogHeroMeta() const { return m_text.catalogHeroMeta.font; }
     [[nodiscard]] QFont catalogDescToggle() const { return m_text.catalogDescToggle.font; }
     [[nodiscard]] QFont radioStop() const { return m_text.radioStop.font; }
+    [[nodiscard]] QFont leadTitle() const { return m_text.leadTitle.font; }
+    [[nodiscard]] qreal lineHeightLeadTitle() const { return m_text.leadTitle.lineHeight; }
+    [[nodiscard]] QFont leadTitleSmall() const { return m_text.leadTitleSmall.font; }
+    [[nodiscard]] qreal lineHeightLeadTitleSmall() const { return m_text.leadTitleSmall.lineHeight; }
+    [[nodiscard]] QFont sideTitle() const { return m_text.sideTitle.font; }
+    [[nodiscard]] qreal lineHeightSideTitle() const { return m_text.sideTitle.lineHeight; }
+    [[nodiscard]] QFont episodeTitle() const { return m_text.episodeTitle.font; }
+    [[nodiscard]] qreal lineHeightEpisodeTitle() const { return m_text.episodeTitle.lineHeight; }
+    [[nodiscard]] QFont episodeText() const { return m_text.episodeText.font; }
+    [[nodiscard]] qreal lineHeightEpisodeText() const { return m_text.episodeText.lineHeight; }
+    [[nodiscard]] QFont episodeLabel() const { return m_text.episodeLabel.font; }
+    [[nodiscard]] qreal lineHeightEpisodeLabel() const { return m_text.episodeLabel.lineHeight; }
+    [[nodiscard]] QFont episodeFact() const { return m_text.episodeFact.font; }
+    [[nodiscard]] qreal lineHeightEpisodeFact() const { return m_text.episodeFact.lineHeight; }
+    [[nodiscard]] QFont pagePill() const { return m_text.pagePill.font; }
+    [[nodiscard]] qreal lineHeightPagePill() const { return m_text.pagePill.lineHeight; }
     [[nodiscard]] QFont connectTitle() const { return m_text.connectTitle.font; }
     [[nodiscard]] QFont connectCurrentName() const { return m_text.connectCurrentName.font; }
     [[nodiscard]] QFont connectRowName() const { return m_text.connectRowName.font; }

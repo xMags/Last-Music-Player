@@ -133,16 +133,24 @@ public:
     // is searched like any query; the service answers with what it links to.
     [[nodiscard]] QFuture<Result<SearchAll>> searchAll(const QString& query);
     // Podcasts and live radio, from a server that has them.
-    [[nodiscard]] QFuture<Podcasts> popularPodcasts(const QString& country) override;
+    [[nodiscard]] QFuture<PopularPodcasts> popularPodcasts(const QString& country, const QString& topic) override;
     [[nodiscard]] QFuture<Stations> popularStations(const QString& country) override;
     // Not kept.
     [[nodiscard]] QFuture<Stations> stationsNamed(const QString& name) override;
-    // Podcasts by a name; none from a chosen server, whose search finds them
-    // itself. Not kept.
-    [[nodiscard]] QFuture<Podcasts> podcastsNamed(const QString& name);
-    // A later part of the episodes of one of the built-in service's podcasts
-    // (not kept).
-    [[nodiscard]] QFuture<Result<ItemPage>> podcastEpisodes(const account::LibraryArtistIdentity& podcast, int offset);
+    [[nodiscard]] QFuture<Podcasts> podcastsNamed(const QString& name) override;
+    // Whether searchAll() leaves the podcasts to podcastsNamed().
+    [[nodiscard]] bool findsPodcastsApart() const;
+    // Some of the episodes of one of the account's podcasts. Only the first are kept.
+    [[nodiscard]] QFuture<Result<Detail>> podcastEpisodes(const account::LibraryArtistIdentity& podcast, int offset,
+                                                          int limit);
+
+    // What the built-in service keeps of the account's podcasts, as it sends
+    // it (PodcastAccountSync). Not kept here.
+    [[nodiscard]] QFuture<Result<QList<Track>>> newEpisodes();
+    [[nodiscard]] QFuture<Result<QByteArray>> podcastLibrary();
+    [[nodiscard]] QFuture<Result<QByteArray>> followPodcast(const QString& id, const QByteArray& jsonBody);
+    [[nodiscard]] QFuture<Result<QByteArray>> unfollowPodcast(const QString& id);
+    [[nodiscard]] QFuture<Result<QByteArray>> saveEpisodePlace(const QString& id, const QByteArray& jsonBody);
     // The playlists behind a tile that leads to playlists
     // (CatalogItem::leadsTo), under the server's name for it. A decade goes by
     // its first year.
@@ -194,6 +202,10 @@ private:
     QFuture<Result<T>> uncached(Loader load, Parser<T> parse);
 
     [[nodiscard]] Parser<QList<Track>> stationsParser() const;
+    [[nodiscard]] QFuture<Result<Detail>> serverPodcast(const account::LibraryArtistIdentity& podcast,
+                                                        const QString& id, bool force);
+    // An answer that somebody else reads.
+    [[nodiscard]] QFuture<Result<QByteArray>> unread(Loader load);
 
     // What the database keeps the current discovery under, for one account.
     [[nodiscard]] QString storedRegion() const;

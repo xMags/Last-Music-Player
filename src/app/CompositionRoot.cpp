@@ -214,10 +214,18 @@ CompositionRoot::CompositionRoot()
                    .onBattery = [this]() { return m_power.onBattery(); }})
     , m_player({.audio = m_audio, .settings = m_settings, .tracks = m_tracks, .resolver = m_resolver, .clock = m_clock},
                core::QueueEngine())
+    , m_podcastRepository(m_database)
+    , m_episodePlaces({.repository = m_podcastRepository,
+                       .gate = m_userDataGate,
+                       .account = [this]() { return podcastAccount(); }})
+    , m_followedPodcasts({.repository = m_podcastRepository,
+                          .gate = m_userDataGate,
+                          .account = [this]() { return podcastAccount(); }})
     , m_persistence({.player = m_player,
                      .settings = m_settings,
                      .tracks = m_tracks,
                      .library = m_library,
+                     .episodePlaces = m_episodePlaces,
                      .userDataGate = m_userDataGate,
                      .clock = m_clock},
                     m_paths)
@@ -284,7 +292,9 @@ CompositionRoot::CompositionRoot()
                   .homeCountry = [this]() { return m_homeCountry.wanted(); },
                   .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/melometa"),
                   .languages = core::melometa::wikipediaLanguages(QLocale::system().name())})
-    , m_addonBroadcasts({.addons = m_addonList, .client = m_addonClient})
+    , m_addonBroadcasts({.addons = m_addonList,
+                         .client = m_addonClient,
+                         .country = [this]() { return m_homeCountry.wanted(); }})
     , m_broadcasts({.sourceInUse = [this]() -> core::catalog::BroadcastSource& { return broadcastSource(); },
                     .radiometa = [this](const QString& name,
                                         const QString& country) { return m_radiometa.stations(name, country); },
@@ -298,6 +308,23 @@ CompositionRoot::CompositionRoot()
     , m_addonPages({.addons = m_addonList,
                     .client = m_addonClient,
                     .country = [this]() { return m_homeCountry.wanted(); }})
+    , m_newEpisodes({.followed = m_followedPodcasts,
+                     .sourceKnows = [this]() { return m_mode.builtInServiceSelected(); },
+                     .fromSource = [this]() { return m_catalog.newEpisodes(); },
+                     .page =
+                         [this](const core::account::LibraryArtistIdentity& podcast) {
+                             return usesAddons() ? providerAlbumDetail(podcast, {})
+                                                 : m_catalog.providerAlbum(podcast, {});
+                         }})
+    , m_podcastSync({.followed = m_followedPodcasts,
+                     .places = m_episodePlaces,
+                     .isInUse = [this]() { return m_mode.builtInServiceSelected(); },
+                     .library = [this]() { return m_catalog.podcastLibrary(); },
+                     .follow = [this](const QString& id,
+                                      const QByteArray& body) { return m_catalog.followPodcast(id, body); },
+                     .unfollow = [this](const QString& id) { return m_catalog.unfollowPodcast(id); },
+                     .savePlace = [this](const QString& id,
+                                         const QByteArray& body) { return m_catalog.saveEpisodePlace(id, body); }})
     , m_homeLists({.melometa = m_melometa.dailyLists(),
                    .melometaOn = [this]() { return m_mode.melometaInUse(); },
                    .addons = m_addonHomeRows,
@@ -744,12 +771,32 @@ CompositionRoot::CompositionRoot()
                     .servedLists = [this]() { return m_home.servedLists(); },
                     .servedWorld = &m_servedWorld})
     , m_podcasts({.broadcasts = [this]() -> core::catalog::BroadcastSource& { return broadcastSource(); },
-                  .reader = m_reader,
+                  .places = m_episodePlaces,
+                  .followed = m_followedPodcasts,
+                  .newEpisodes = m_newEpisodes,
                   .actions = m_trackActions,
                   .player = m_player,
                   .trackMenu = m_trackMenu,
                   .navigator = m_navigator,
                   .country = [this]() { return broadcastCountry(); }})
+    , m_podcast({.read = podcastReader(),
+                 .places = m_episodePlaces,
+                 .followed = m_followedPodcasts,
+                 .actions = m_trackActions,
+                 .player = m_player,
+                 .trackMenu = m_trackMenu,
+                 .navigator = m_navigator,
+                 .download =
+                     [this](const QString& title, const QString& subtitle, const QString& artwork,
+                            const QList<core::Track>& episodes) {
+                         return m_offline.downloadTracks(title, subtitle, artwork, episodes);
+                     }})
+    , m_podcastMenu({.read = podcastReader(),
+                     .places = m_episodePlaces,
+                     .followed = m_followedPodcasts,
+                     .actions = m_trackActions,
+                     .player = m_player,
+                     .toasts = m_toasts})
     , m_stations({.broadcasts = m_broadcasts,
                   .reader = m_reader,
                   .actions = m_trackActions,
@@ -873,6 +920,8 @@ CompositionRoot::CompositionRoot()
           .addons = &m_addons,
           .world = &m_worldPages,
           .podcasts = &m_podcasts,
+          .podcast = &m_podcast,
+          .podcastMenu = &m_podcastMenu,
           .stations = &m_stations,
           .liveRadio = &m_liveRadio,
           .source = &m_source,
@@ -915,6 +964,7 @@ CompositionRoot::CompositionRoot()
     m_trackMenu.setDownloadHooks(
         {.state = [this](const core::Track& track) { return m_offline.songDownloadState(track); },
          .run = [this](const core::Track& track, const QString& action) { m_offline.runSongDownload(track, action); }});
+    startPodcasts();
     // Before any window exists, so the taskbar and the media session use it.
     // A failure is logged inside and the app runs on.
     [[maybe_unused]] const bool identitySet =
@@ -929,6 +979,10 @@ CompositionRoot::CompositionRoot()
     // A song menu's Go to album: an account song's album comes from the
     // catalogue (the library's own albums open in the library otherwise).
     QObject::connect(&m_trackActions, &core::TrackActions::albumRequested, &m_catalogPage, [this](const core::Track& track) {
+        if (core::addon::isEpisode(track)) {
+            m_podcast.openPodcastOf(track);
+            return;
+        }
         switch (m_trackActions.albumPageSource(track)) {
         case core::TrackActions::PageSource::Catalogue:
             m_catalogPage.openAlbumOf(track);
@@ -1320,6 +1374,54 @@ bool CompositionRoot::usesAddons() const
     return m_mode.mode() == core::mode::SourceMode::Addons;
 }
 
+ui::PodcastEpisodes::Reader CompositionRoot::podcastReader()
+{
+    return [this](const core::account::LibraryArtistIdentity& podcast, const ui::PodcastEpisodes::Part& part) {
+        return usesAddons() ? providerAlbumDetail(podcast, {})
+                            : m_catalog.podcastEpisodes(podcast, part.offset, part.limit);
+    };
+}
+
+QString CompositionRoot::podcastAccount() const
+{
+    return m_mode.accountSelected() ? m_accounts.activeAccountId() : QStringLiteral("");
+}
+
+void CompositionRoot::startPodcasts()
+{
+    m_trackMenu.setEpisodeHooks(
+        {.isPlayed =
+             [this](const core::Track& episode) -> std::optional<bool> {
+                 const std::optional<core::Track>& current = m_player.currentTrack();
+                 // Its place is noted again and again, which would undo the mark.
+                 if (current && current->sourceUrl == episode.sourceUrl && m_player.playingOrStarting()) {
+                     return std::nullopt;
+                 }
+                 const std::optional<core::podcasts::EpisodePlace> place = m_episodePlaces.placeOf(episode);
+                 return place && place->isFinished;
+             },
+         .mark = [this](const core::Track& episode, bool isPlayed) { m_episodePlaces.mark(episode, isPlayed); }});
+    QObject::connect(&m_podcastSync, &core::podcasts::PodcastAccountSync::followFailed, &m_toasts, [this]() {
+        (void)m_toasts.show(QCoreApplication::translate("Podcasts", "Your shows could not be changed."), true);
+    });
+    // What was followed or heard on other devices: when the account comes into
+    // use, and each time the page opens.
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_podcastSync,
+                     [this, account = std::optional<QString>()]() mutable {
+                         const std::optional<QString> inUse =
+                             m_mode.builtInServiceSelected() ? std::optional(podcastAccount()) : std::nullopt;
+                         if (std::exchange(account, inUse) != inUse) {
+                             m_podcastSync.refresh();
+                             m_podcasts.refresh();
+                         }
+                     });
+    QObject::connect(&m_navigator, &ui::Navigator::currentChanged, &m_podcastSync, [this]() {
+        if (m_navigator.current().kind() == ui::Route::Kind::Podcasts) {
+            m_podcastSync.refresh();
+        }
+    });
+}
+
 QString CompositionRoot::broadcastCountry() const
 {
     return m_mode.builtInServiceSelected() ? m_catalog.region() : m_homeCountry.wanted();
@@ -1348,7 +1450,7 @@ void CompositionRoot::followShownViews()
     if (!shown.offline && open == static_cast<int>(ui::Route::Kind::Offline)) {
         m_navigator.openView(static_cast<int>(ui::Route::Kind::Library));
     }
-    const bool isPodcasts = !shown.podcasts && open == static_cast<int>(ui::Route::Kind::Podcasts);
+    const bool isPodcasts = !shown.podcasts && ui::PodcastsViewModel::isPodcastPage(m_navigator.current().kind());
     const bool isStations = !shown.stations && open == static_cast<int>(ui::Route::Kind::Stations);
     if (isPodcasts || isStations) {
         m_navigator.openView(static_cast<int>(ui::Route::Kind::Home));
@@ -1466,6 +1568,20 @@ void CompositionRoot::showViewForReview(const QString& view)
     }
     if (view == QLatin1StringView("saved-stations") || view == QLatin1StringView("saved-stations-player")) {
         playStationForReview(true, view == QLatin1StringView("saved-stations-player"));
+        return;
+    }
+    if (view == QLatin1StringView("podcast")) {
+        // The first of the popular ones, once they have loaded.
+        m_navigator.push(ui::Route(ui::Route::Kind::Podcasts));
+        QTimer::singleShot(4000, &m_source, [this]() { m_podcasts.openPodcast(m_podcasts.found(), 0); });
+        return;
+    }
+    if (view == QLatin1StringView("new-episodes")) {
+        m_podcasts.openLatest();
+        return;
+    }
+    if (view == QLatin1StringView("your-shows")) {
+        m_podcasts.openFollowed();
         return;
     }
     if (view == QLatin1StringView("new-playlist")) {

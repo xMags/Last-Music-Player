@@ -5,10 +5,12 @@
 #include <QVariantList>
 
 #include <functional>
+#include <optional>
 #include <QtQml/qqmlregistration.h>
 
 #include "core/model/Track.h"
 #include "ui/menus/MenuItemListModel.h"
+#include "ui/tracks/TrackMenuBuilder.h"
 
 namespace lmp::core {
 class TrackActions;
@@ -52,6 +54,10 @@ public:
         bool canMoveDown = false;
     };
     void prepareInPlaylist(const core::Track& track, const QList<core::Track>& context, const PlaylistPlace& place);
+    // The same for an episode on its podcast's own page, and whether its row
+    // shows the whole description, if it has one.
+    void prepareOnPodcastPage(const core::Track& episode, const QList<core::Track>& context,
+                              std::optional<bool> isDescriptionOpen);
     // Where the song menu learns and changes a song's download (the
     // Downloads view model); without them it offers none.
     struct DownloadHooks {
@@ -61,6 +67,14 @@ public:
         std::function<void(const core::Track&, const QString&)> run;
     };
     void setDownloadHooks(DownloadHooks hooks) { m_downloads = std::move(hooks); }
+    // Where it learns and says whether an episode was played; without them it
+    // doesn't ask.
+    struct EpisodeHooks {
+        // Nothing while it can't be marked.
+        std::function<std::optional<bool>(const core::Track&)> isPlayed;
+        std::function<void(const core::Track&, bool isPlayed)> mark;
+    };
+    void setEpisodeHooks(EpisodeHooks hooks) { m_episodes = std::move(hooks); }
 
     Q_INVOKABLE void trigger(const QString& itemId);
     // Adds the prepared song to a new playlist of this name (blank names are
@@ -74,13 +88,21 @@ signals:
     void playlistChoicesChanged();
     // Move up (-1) or Move down (+1) was chosen; the page moves the song.
     void moveRequested(int step);
+    // Show or Hide description was chosen; the page does it.
+    void descriptionToggled();
 
 private:
+    // What the song may do on any page.
+    [[nodiscard]] TrackMenuBuilder::Abilities abilitiesOf(const core::Track& track) const;
+    void show(const core::Track& track, const QList<core::Track>& context, const QString& playlistKey,
+              const TrackMenuBuilder::Abilities& abilities);
+
     core::TrackActions& m_actions;
     ToastQueue* m_toasts = nullptr;
     MenuItemListModel m_menu;
     QVariantList m_playlistChoices;
     DownloadHooks m_downloads;
+    EpisodeHooks m_episodes;
     core::Track m_track;
     QList<core::Track> m_context;
     QString m_playlistKey;

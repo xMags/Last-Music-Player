@@ -47,8 +47,29 @@ set(LMP_UI_QML_FILES
     qml/cards/Shelf.qml
     qml/cards/ShelfSkeleton.qml
     qml/cards/CatalogShelf.qml
+    qml/broadcasts/BroadcastArrival.qml
     qml/broadcasts/BroadcastGrid.qml
+    qml/broadcasts/CoverGround.qml
+    qml/broadcasts/EpisodeButton.qml
     qml/broadcasts/EpisodeCard.qml
+    qml/broadcasts/EpisodeCardsSkeleton.qml
+    qml/broadcasts/EpisodeCover.qml
+    qml/broadcasts/EpisodeProgress.qml
+    qml/broadcasts/EpisodeRow.qml
+    qml/broadcasts/EpisodeRowBackground.qml
+    qml/broadcasts/EpisodeRowsSkeleton.qml
+    qml/broadcasts/EpisodeTitle.qml
+    qml/broadcasts/FollowedPodcastsPage.qml
+    qml/broadcasts/LeadEpisodeCard.qml
+    qml/broadcasts/LeadEpisodes.qml
+    qml/broadcasts/NewEpisodesPage.qml
+    qml/broadcasts/PodcastCell.qml
+    qml/broadcasts/PodcastListHead.qml
+    qml/broadcasts/PodcastMenus.qml
+    qml/broadcasts/PodcastPage.qml
+    qml/broadcasts/PodcastSection.qml
+    qml/broadcasts/PodcastTopics.qml
+    qml/broadcasts/PodcastsHead.qml
     qml/broadcasts/PodcastsPage.qml
     qml/broadcasts/RadioDial.qml
     qml/broadcasts/RadioPlayButton.qml
@@ -56,8 +77,10 @@ set(LMP_UI_QML_FILES
     qml/broadcasts/RadioStop.qml
     qml/broadcasts/RadioWaves.qml
     qml/broadcasts/RecentStations.qml
+    qml/broadcasts/SideEpisodeCard.qml
     qml/broadcasts/StationTile.qml
     qml/broadcasts/StationsPage.qml
+    qml/broadcasts/WhitePill.qml
     qml/world/AroundTheWorldPage.qml
     qml/world/CountryCard.qml
     qml/world/CountryCardSkeletons.qml
@@ -154,6 +177,7 @@ set(LMP_UI_QML_FILES
     qml/downloads/OfflinePage.qml
     qml/library/LibraryPage.qml
     qml/library/PlayPill.qml
+    qml/library/PodcastFollowButton.qml
     qml/library/RoundAction.qml
     qml/library/CatalogArtistHero.qml
     qml/library/FollowButton.qml
@@ -315,10 +339,24 @@ qt_add_qml_module(lmp_ui
         icons/IconSet.h
         catalog/ArtistSectionListModel.cpp
         catalog/ArtistSectionListModel.h
+        broadcasts/CoverShades.cpp
+        broadcasts/CoverShades.h
+        broadcasts/EpisodeListModel.cpp
+        broadcasts/EpisodeListModel.h
+        broadcasts/EpisodeText.cpp
+        broadcasts/EpisodeText.h
         broadcasts/LiveRadioViewModel.cpp
         broadcasts/LiveRadioViewModel.h
         broadcasts/PlayedBroadcasts.cpp
         broadcasts/PlayedBroadcasts.h
+        broadcasts/PodcastEpisodes.cpp
+        broadcasts/PodcastEpisodes.h
+        broadcasts/PodcastMenu.cpp
+        broadcasts/PodcastMenu.h
+        broadcasts/PodcastPlayback.cpp
+        broadcasts/PodcastPlayback.h
+        broadcasts/PodcastViewModel.cpp
+        broadcasts/PodcastViewModel.h
         broadcasts/PodcastsViewModel.cpp
         broadcasts/PodcastsViewModel.h
         broadcasts/SavedStationToasts.cpp
@@ -558,6 +596,7 @@ qt_add_qml_module(lmp_ui
 # must be on the include path and header file names must be unique in src/ui.
 set(LMP_UI_TYPE_FOLDERS
     app
+    broadcasts
     dev
     effects
     home
@@ -586,6 +625,7 @@ target_link_libraries(lmp_ui
 qt_add_shaders(lmp_ui "lmp_ui_shaders"
     PREFIX "/qt/qml/LastMusicPlayer"
     FILES
+        shaders/coverground.frag
         shaders/radioscale.frag
         shaders/radiostage.frag
         shaders/roundedclip.frag

@@ -231,7 +231,7 @@ private:
 // changes the size and stops the build here until it is added below (the
 // size is that of this compiler and platform).
 #if defined(_MSC_VER) && defined(_WIN64)
-static_assert(sizeof(Track) == 712, "Track changed: add the new field to addTrack, then update this size");
+static_assert(sizeof(Track) == 736, "Track changed: add the new field to addTrack, then update this size");
 #endif
 
 void addTrack(Digest& digest, const Track& track)
@@ -241,7 +241,7 @@ void addTrack(Digest& digest, const Track& track)
                                 &track.sourceUrl, &track.sourceReference, &track.streamUrl, &track.sourceLabel,
                                 &track.quality, &track.remoteId, &track.catalogId, &track.albumCatalogId,
                                 &track.artistCatalogId, &track.primaryArtistName, &track.primaryArtistCatalogId,
-                                &track.dateAdded, &track.likedAt, &track.addedAt, &track.firstPlayedAt,
+                                &track.dateAdded, &track.notes, &track.likedAt, &track.addedAt, &track.firstPlayedAt,
                                 &track.lastPlayedAt, &track.unavailableReason}) {
         digest.add(*text);
     }

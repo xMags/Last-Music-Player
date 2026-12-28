@@ -12,6 +12,7 @@ RowLayout {
     // .section-pill: a small label right after the title (catalogue pages).
     property string pill: ""
     property string linkText: ""
+    property font linkFont: Theme.sectionLink
     // The section's name is not known yet either.
     property bool pending: false
     default property alias trailing: trailingSlot.data
@@ -86,6 +87,7 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         visible: header.linkText !== ""
         text: header.linkText
+        labelFont: header.linkFont
         onClicked: header.linkClicked()
     }
 }

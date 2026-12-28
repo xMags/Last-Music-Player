@@ -1,5 +1,6 @@
 #include "ui/catalog/CatalogRoutes.h"
 
+#include "core/addon/AddonItemIdentity.h"
 #include "core/home/ServedHome.h"
 
 #include <QMap>
@@ -95,7 +96,9 @@ Route routeForAlbumIdentity(const core::account::LibraryArtistIdentity& identity
         params.insert(QStringLiteral("artist"), artist);
     }
     params.insert(QStringLiteral("title"), identity.name);
-    return Route(Route::Kind::SourceAlbum, params);
+    const std::optional<core::addon::AddonItemIdentity> item = core::addon::addonItemIdentity(identity);
+    const bool isPodcast = item && item->kind == core::addon::AddonItemKind::Podcast;
+    return Route(isPodcast ? Route::Kind::Podcast : Route::Kind::SourceAlbum, params);
 }
 
 core::account::LibraryArtistIdentity identityFromRoute(const Route& route)

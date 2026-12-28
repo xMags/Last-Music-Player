@@ -43,6 +43,10 @@ struct ArtworkAccent {
 
     // glowTone(accent, AmbientValue).
     [[nodiscard]] static AccentRgb ambientFor(AccentRgb accent);
+
+    // glowTone(accent, value), darker still where white text on it would have
+    // less than `contrast` (the ratio that WCAG defines).
+    [[nodiscard]] static AccentRgb shadeUnderWhite(AccentRgb accent, double value, double contrast);
 };
 
 } // namespace lmp::core

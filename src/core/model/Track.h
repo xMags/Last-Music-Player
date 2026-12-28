@@ -88,6 +88,8 @@ public:
     // When it was added, as shown, and as a number to sort by.
     QString dateAdded;
     double dateAddedSortKey = 0;
+    // What a podcast episode is about, where its source says; not in the saved form.
+    QString notes;
     // Timestamps from the account library, ISO 8601 text as the server sends them.
     QString likedAt;
     QString addedAt;

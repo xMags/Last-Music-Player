@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QString>
 
+#include <functional>
 
 namespace lmp::core::addon {
 
@@ -23,12 +24,15 @@ public:
     struct Dependencies {
         const AddonList& addons;
         AddonClient& client;
+        // Whose listeners a search is for; empty for the whole world.
+        std::function<QString()> country = [] { return QString(); };
     };
 
     // Everything in `dependencies` outlives this object.
     explicit AddonBroadcasts(Dependencies dependencies, QObject* parent = nullptr);
 
-    [[nodiscard]] QFuture<Podcasts> popularPodcasts(const QString& country) override;
+    [[nodiscard]] QFuture<PopularPodcasts> popularPodcasts(const QString& country, const QString& topic) override;
+    [[nodiscard]] QFuture<Podcasts> podcastsNamed(const QString& name) override;
     [[nodiscard]] QFuture<Stations> popularStations(const QString& country) override;
     [[nodiscard]] QFuture<Stations> stationsNamed(const QString& name) override;
 

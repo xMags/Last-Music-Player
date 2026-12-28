@@ -306,6 +306,11 @@ const std::vector<IconEntry>& lineIcons()
             {"M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12Z M12 11v6M12 7.5h.01",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        {"minus-circle",
+         {
+            {"M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12Z M8 12h8",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"open",
          {
             {"M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",

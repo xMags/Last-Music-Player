@@ -28,6 +28,7 @@
 #include "core/db/CollectionRepository.h"
 #include "core/db/FollowedArtistRepository.h"
 #include "core/db/FoundDetailsRepository.h"
+#include "core/db/PodcastRepository.h"
 #include "core/db/SavedStationRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/Database.h"
@@ -82,6 +83,10 @@
 #include "core/addon/SongSkipper.h"
 #include "core/playback/PlaybackSourceRouter.h"
 #include "core/playback/PlayerController.h"
+#include "core/podcasts/EpisodePlaces.h"
+#include "core/podcasts/FollowedPodcasts.h"
+#include "core/podcasts/NewEpisodes.h"
+#include "core/podcasts/PodcastAccountSync.h"
 #include "core/presence/PresenceService.h"
 #include "core/cast/CastController.h"
 #include "core/connect/ConnectClient.h"
@@ -139,6 +144,8 @@
 #include "ui/search/SearchSource.h"
 #include "ui/search/SearchViewModel.h"
 #include "ui/library/AccountArtistsViewModel.h"
+#include "ui/broadcasts/PodcastMenu.h"
+#include "ui/broadcasts/PodcastViewModel.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
 #include "ui/broadcasts/LiveRadioViewModel.h"
 #include "ui/broadcasts/SavedStationToasts.h"
@@ -253,6 +260,11 @@ private:
     [[nodiscard]] bool usesAddons() const;
     // Who has podcasts, and stations of its own: the addons or the account's server.
     [[nodiscard]] core::catalog::BroadcastSource& broadcastSource();
+    // How the podcast's page and its card's menu get its episodes.
+    [[nodiscard]] ui::PodcastEpisodes::Reader podcastReader();
+    // Whose followed podcasts and places these are: an account's id, or empty for the addons'.
+    [[nodiscard]] QString podcastAccount() const;
+    void startPodcasts();
     // Whose podcasts and stations show first; empty for the whole world.
     [[nodiscard]] QString broadcastCountry() const;
     // Leaves the full-screen player for the search page.
@@ -352,6 +364,10 @@ private:
     QTimer m_downloadRules;
     core::SystemPlaybackClock m_clock;
     core::PlayerController m_player;
+    // Podcasts: where the listener stopped in the episodes, and what they follow.
+    core::db::PodcastRepository m_podcastRepository;
+    core::podcasts::EpisodePlaces m_episodePlaces;
+    core::podcasts::FollowedPodcasts m_followedPodcasts;
     core::PlaybackStatePersistence m_persistence;
     core::addon::AddonSongPreparer m_addonPreparer;
     core::addon::AddonManifests m_addonManifests;
@@ -389,6 +405,9 @@ private:
     QStringList m_stationSources;
     core::addon::AddonSearch m_addonSearch;
     core::addon::AddonPages m_addonPages;
+    core::podcasts::NewEpisodes m_newEpisodes;
+    // The followed podcasts and the places on the account.
+    core::podcasts::PodcastAccountSync m_podcastSync;
     core::addon::HomeLists m_homeLists;
     core::addon::AddonRadio m_addonRadio;
     core::addon::PersonalRows m_personalRows;
@@ -487,6 +506,8 @@ private:
     ui::HomeViewModel m_home;
     ui::WorldPagesViewModel m_worldPages;
     ui::PodcastsViewModel m_podcasts;
+    ui::PodcastViewModel m_podcast;
+    ui::PodcastMenu m_podcastMenu;
     ui::StationsViewModel m_stations;
     ui::LiveRadioViewModel m_liveRadio;
     // Browse and search (the local library; remote sources join in P08 and P09).

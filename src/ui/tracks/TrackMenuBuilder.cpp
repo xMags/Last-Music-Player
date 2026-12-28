@@ -32,6 +32,20 @@ QList<MenuItemListModel::Item> TrackMenuBuilder::songMenu(const core::Track& tra
         items.append({.id = QString(PlayNext), .label = MenuTexts::tr("Play next"), .iconName = QStringLiteral("play-next")});
         items.append({.id = QString(Queue), .label = MenuTexts::tr("Add to queue"), .iconName = QStringLiteral("queue-add")});
     }
+    if (abilities.isPlayed) {
+        items.append({.id = QString(*abilities.isPlayed ? MarkNotPlayed : MarkPlayed),
+                      .label = *abilities.isPlayed ? MenuTexts::tr("Mark as not played")
+                                                   : MenuTexts::tr("Mark as played"),
+                      .iconName = QStringLiteral("check"),
+                      .separatorBefore = true});
+    }
+    if (abilities.isDescriptionOpen) {
+        items.append({.id = QString(Description),
+                      .label = *abilities.isDescriptionOpen ? MenuTexts::tr("Hide description")
+                                                            : MenuTexts::tr("Show description"),
+                      .iconName = QStringLiteral("info"),
+                      .separatorBefore = !abilities.isPlayed});
+    }
     if (abilities.keep) {
         items.append({.id = QString(AddToPlaylist),
                       .label = MenuTexts::tr("Add to playlist"),
@@ -99,10 +113,10 @@ QList<MenuItemListModel::Item> TrackMenuBuilder::songMenu(const core::Track& tra
                       .separatorBefore = true});
     }
     if (abilities.album && !core::looksLikeSingle(track)) {
+        const bool isEpisode = core::addon::isEpisode(track);
         items.append({.id = QString(Album),
-                      .label = core::addon::isEpisode(track) ? MenuTexts::tr("Go to podcast")
-                                                             : MenuTexts::tr("Go to album"),
-                      .iconName = QStringLiteral("album"),
+                      .label = isEpisode ? MenuTexts::tr("Go to podcast") : MenuTexts::tr("Go to album"),
+                      .iconName = isEpisode ? QStringLiteral("nav-podcasts") : QStringLiteral("album"),
                       .separatorBefore = !abilities.artist});
     }
     return items;

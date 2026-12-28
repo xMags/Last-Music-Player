@@ -3,15 +3,20 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // A collection header's Play (.collection-play, views.css 487-504): a 40px
-// accent pill with the play glyph and "Play", lifted 1px on hover.
+// accent pill with the play glyph and "Play", lifted 1px on hover. A podcast's says
+// whether it plays, or goes on in the middle of an episode.
 T.AbstractButton {
     id: control
+
+    property bool playing: false
+    property bool started: false
+    readonly property string startText: started ? qsTr("Continue") : qsTr("Play")
 
     implicitWidth: row.implicitWidth + 18 + 22
     implicitHeight: 40
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    text: qsTr("Play")
+    text: playing ? qsTr("Pause") : startText
     transform: Translate { y: control.hovered && !control.down ? -1 : 0 }
 
     HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -26,7 +31,7 @@ T.AbstractButton {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                name: "play"
+                name: control.playing ? "pause" : "play"
                 size: 14
                 color: "white"
             }

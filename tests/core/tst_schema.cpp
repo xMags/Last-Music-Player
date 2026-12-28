@@ -44,8 +44,9 @@ const QStringList kTables{
     QStringLiteral("AccountPlaylistTracks"), QStringLiteral("AccountPlaylists"),  QStringLiteral("AccountPreferences"),
     QStringLiteral("AccountProfiles"),       QStringLiteral("AccountSyncState"),  QStringLiteral("AccountTracks"),
     QStringLiteral("ActiveAccountContext"),  QStringLiteral("AlbumTracks"),       QStringLiteral("Albums"),
-    QStringLiteral("CatalogDiscoveryCache"), QStringLiteral("DownloadLikes"),     QStringLiteral("FollowedArtists"),
-    QStringLiteral("FoundDetails"),          QStringLiteral("PendingLikes"),
+    QStringLiteral("CatalogDiscoveryCache"), QStringLiteral("DownloadLikes"),     QStringLiteral("EpisodePlaces"),
+    QStringLiteral("FollowedArtists"),       QStringLiteral("FollowedPodcasts"),  QStringLiteral("FoundDetails"),
+    QStringLiteral("PendingLikes"),
     QStringLiteral("PlaybackEvents"),        QStringLiteral("PlaylistTracks"),    QStringLiteral("Playlists"),
     QStringLiteral("SavedStations"),         QStringLiteral("Tracks"),
 };

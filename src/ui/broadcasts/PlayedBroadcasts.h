@@ -11,9 +11,7 @@ class DatabaseReader;
 
 namespace lmp::ui {
 
-// The latest first: the podcast episodes that were stopped before their end, and
-// the radio stations that were played.
-[[nodiscard]] QFuture<QList<core::Track>> readStartedEpisodes(core::db::DatabaseReader& reader, qsizetype limit);
+// The radio stations that were played, the latest first.
 [[nodiscard]] QFuture<QList<core::Track>> readPlayedStations(core::db::DatabaseReader& reader, qsizetype limit);
 
 } // namespace lmp::ui

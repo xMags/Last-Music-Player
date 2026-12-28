@@ -3,6 +3,8 @@
 #include <QList>
 #include <QString>
 
+#include <optional>
+
 #include "core/model/Track.h"
 #include "ui/menus/MenuItemListModel.h"
 
@@ -38,6 +40,10 @@ public:
         // downloadMenuItem: the song's download, "" when songs cannot be
         // kept here; "offer", "done", "pending" or "failed".
         QString download;
+        // For a podcast episode whether it was played; it can be marked as the other.
+        std::optional<bool> isPlayed = std::nullopt;
+        // Whether its row shows the whole description, where it can.
+        std::optional<bool> isDescriptionOpen = std::nullopt;
     };
 
     // Item ids.
@@ -56,6 +62,9 @@ public:
     static constexpr QLatin1StringView Download{"download"};
     static constexpr QLatin1StringView RemoveDownload{"remove-download"};
     static constexpr QLatin1StringView RetryDownload{"retry-download"};
+    static constexpr QLatin1StringView MarkPlayed{"mark-played"};
+    static constexpr QLatin1StringView MarkNotPlayed{"mark-not-played"};
+    static constexpr QLatin1StringView Description{"description"};
 
     // `playlistKey` is the playlist whose page the song is on, or empty.
     [[nodiscard]] static QList<MenuItemListModel::Item> songMenu(const core::Track& track, const Abilities& abilities,

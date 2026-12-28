@@ -2,10 +2,12 @@
 
 #include "core/account/LibraryArtistContract.h"
 #include "core/async/Result.h"
+#include "core/catalog/BroadcastSource.h"
 #include "core/catalog/CatalogModels.h"
 #include "core/model/Track.h"
 
 #include <QByteArray>
+#include <QJsonObject>
 #include <QList>
 #include <QString>
 #include <QUrl>
@@ -39,13 +41,24 @@ struct ServiceBroadcast {
 [[nodiscard]] QString serviceTrackId(const ServiceBroadcast& broadcast);
 [[nodiscard]] std::optional<Track> trackOfServiceId(const QString& trackId);
 
-// Which of the service's podcasts a page is about.
+// The page of a podcast of the account's server, under the id it has there.
+[[nodiscard]] account::LibraryArtistIdentity accountPodcast(const QString& id, const QString& name);
+// The page of an episode's podcast; nothing when its source names none.
+[[nodiscard]] std::optional<account::LibraryArtistIdentity> podcastOf(const Track& episode);
+// The id of such a podcast; nothing for the page of anything else.
 [[nodiscard]] std::optional<QString> servicePodcastId(const account::LibraryArtistIdentity& identity);
 
 [[nodiscard]] Result<QList<Track>> parseServiceStations(const QByteArray& payload);
 [[nodiscard]] Result<QList<CatalogItem>> parseServicePodcasts(const QByteArray& payload);
-// A podcast with some of its episodes, the newest first.
+[[nodiscard]] Result<PodcastChart> parseServicePodcastChart(const QByteArray& payload);
+[[nodiscard]] Result<QList<Track>> parseServiceEpisodes(const QByteArray& payload);
+// A podcast with some of its episodes, the newest first. Its trackCount is how
+// many there are.
 [[nodiscard]] Result<Detail> parseServicePodcast(const QByteArray& payload);
+
+// One podcast or episode as the service writes it; nothing for one without an id or a name.
+[[nodiscard]] std::optional<CatalogItem> servicePodcast(const QJsonObject& object);
+[[nodiscard]] std::optional<Track> serviceEpisode(const QJsonObject& object);
 
 struct BroadcastAddress {
     // Where the station or the podcast's publisher sends it from.

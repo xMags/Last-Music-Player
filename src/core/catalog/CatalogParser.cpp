@@ -6,6 +6,7 @@
 #include "core/catalog/CatalogValues.h"
 #include "core/catalog/ContentLanguages.h"
 #include "core/catalog/MusicGenres.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/home/HomeCategories.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/stations/StationSound.h"
@@ -693,6 +694,17 @@ template <typename Read>
     return collectItems(list, [&tags](const QJsonValue& entry) { return searchPlaylist(entry, tags); });
 }
 
+// They open on the page of a podcast, not on a playlist's.
+[[nodiscard]] QList<CatalogItem> podcastsIn(const QJsonValue& list, const SourceTags& tags)
+{
+    QList<CatalogItem> podcasts = searchPlaylists(list, tags);
+    for (CatalogItem& podcast : podcasts) {
+        podcast.collectionTarget = accountPodcast(podcast.catalogId, podcast.title);
+        podcast.sourceUrl = podcast.collectionTarget->sourceUrl;
+    }
+    return podcasts;
+}
+
 [[nodiscard]] Failure listNotFound()
 {
     return Failure::of(FailureKind::InvalidResponse, QStringLiteral("This list could not be loaded."));
@@ -711,7 +723,7 @@ SearchAll parseSearchAll(const QByteArray& payload, const SourceTags& tags)
                                  [&tags](const QJsonValue& entry) { return searchAlbum(entry, tags); });
     result.playlists = searchPlaylists(root.value(QLatin1StringView("playlists")), tags);
     result.videos = parseProviderTracks(root.value(QLatin1StringView("videos")));
-    result.podcasts = searchPlaylists(root.value(QLatin1StringView("podcasts")), tags);
+    result.podcasts = podcastsIn(root.value(QLatin1StringView("podcasts")), tags);
     result.stations = stationTracks(root.value(QLatin1StringView("stations")));
 
     const QJsonObject top = root.value(QLatin1StringView("top")).toObject();
@@ -750,7 +762,7 @@ Result<QList<CatalogItem>> parsePodcasts(const QByteArray& payload, const Source
     if (!podcasts.isArray()) {
         return listNotFound();
     }
-    return searchPlaylists(podcasts, tags);
+    return podcastsIn(podcasts, tags);
 }
 
 Result<QList<Track>> parseStations(const QByteArray& payload)

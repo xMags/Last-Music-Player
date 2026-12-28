@@ -27,6 +27,20 @@ struct Bucket {
     return static_cast<int>(std::floor(value + 0.5));
 }
 
+// The relative luminance and contrast ratio that WCAG defines.
+[[nodiscard]] double linearChannel(int channel)
+{
+    const double value = channel / 255.0;
+    return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
+}
+
+[[nodiscard]] double contrastWithWhite(AccentRgb colour)
+{
+    const double luminance = 0.2126 * linearChannel(colour.red) + 0.7152 * linearChannel(colour.green)
+        + 0.0722 * linearChannel(colour.blue);
+    return 1.05 / (luminance + 0.05);
+}
+
 } // namespace
 
 std::optional<AccentRgb> ArtworkAccent::vibrantColour(std::span<const std::uint8_t> rgba)
@@ -126,6 +140,18 @@ AccentRgb ArtworkAccent::glowTone(AccentRgb accent, double value)
 AccentRgb ArtworkAccent::ambientFor(AccentRgb accent)
 {
     return glowTone(accent, AmbientValue);
+}
+
+AccentRgb ArtworkAccent::shadeUnderWhite(AccentRgb accent, double value, double contrast)
+{
+    constexpr double Step = 0.02;
+
+    AccentRgb shade = glowTone(accent, value);
+    while (contrastWithWhite(shade) < contrast && value > Step) {
+        value -= Step;
+        shade = glowTone(accent, value);
+    }
+    return shade;
 }
 
 } // namespace lmp::core

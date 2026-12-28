@@ -1,4 +1,3 @@
-#include <QPromise>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -19,7 +18,6 @@
 #include "core/stations/SavedStations.h"
 #include "ui/broadcasts/LiveRadioViewModel.h"
 #include "ui/broadcasts/SavedStationToasts.h"
-#include "ui/broadcasts/PodcastsViewModel.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/player/PlayerBarViewModel.h"
@@ -32,7 +30,6 @@ using lmp::core::addon::AddonAbility;
 using lmp::core::addon::AddonSongKind;
 using lmp::test::AddonsFixture;
 using lmp::test::FakeHttpTransport;
-using lmp::ui::PodcastsViewModel;
 using lmp::ui::Route;
 using lmp::ui::StationsViewModel;
 
@@ -74,7 +71,7 @@ QByteArray mixed()
 
 } // namespace
 
-// The Podcasts and Live radio pages, over addons on a fake network.
+// The Live radio page and the addons' broadcasts, on a fake network.
 class BroadcastPagesTest : public QObject {
     Q_OBJECT
 
@@ -83,8 +80,6 @@ private slots:
     void cleanup();
 
     void popularPodcastsComeFromTheFirstAddonWithAny();
-    void startedEpisodesAreGoneOnWith();
-    void podcastsThatCannotBeReachedAreSaid();
     void stationsOfACountryThenByName();
     void radiometaComesAfterTheAddons();
     void theDialSortsACountrysStations();
@@ -99,29 +94,8 @@ private slots:
     void anOlderAnswerIsDropped();
     void playedStationsComeBack();
     void menusOfferOnlyWhatFits();
-    void anotherSourcesPodcastsLeaveAtOnce();
 
 private:
-    // The account's server: it never answers.
-    class SilentSource final : public lmp::core::catalog::BroadcastSource {
-    public:
-        QFuture<Podcasts> popularPodcasts(const QString&) override { return started(m_podcasts); }
-        QFuture<Stations> popularStations(const QString&) override { return started(m_stations); }
-        QFuture<Stations> stationsNamed(const QString&) override { return started(m_stations); }
-
-    private:
-        template <typename T>
-        [[nodiscard]] static QFuture<T> started(QPromise<T>& promise)
-        {
-            promise = QPromise<T>();
-            promise.start();
-            return promise.future();
-        }
-
-        QPromise<Podcasts> m_podcasts;
-        QPromise<Stations> m_stations;
-    };
-
     [[nodiscard]] FakeHttpTransport& transport() { return m_addons->transport(); }
     void open(Route::Kind kind) { m_navigator->push(Route(kind)); }
     [[nodiscard]] QStringList foundTitles() const;
@@ -143,11 +117,8 @@ private:
     std::unique_ptr<lmp::ui::TrackMenuController> m_menu;
     std::unique_ptr<lmp::ui::Navigator> m_navigator;
     std::unique_ptr<lmp::core::addon::AddonBroadcasts> m_broadcasts;
-    SilentSource m_server;
-    bool m_usesServer = false;
     std::unique_ptr<lmp::core::radiometa::BroadcastsWithRadiometa> m_withRadiometa;
     lmp::core::catalog::BroadcastSource::Stations m_radiometaAnswer{QList<Track>()};
-    std::unique_ptr<PodcastsViewModel> m_podcasts;
     std::unique_ptr<StationsViewModel> m_stations;
     QString m_first;
     QString m_second;
@@ -178,32 +149,22 @@ void BroadcastPagesTest::init()
     m_navigator = std::make_unique<lmp::ui::Navigator>();
     m_broadcasts = std::make_unique<lmp::core::addon::AddonBroadcasts>(lmp::core::addon::AddonBroadcasts::Dependencies{
         .addons = m_addons->addons, .client = m_addons->addonClient});
-    m_usesServer = false;
     m_addons->modes.setRadiometaEnabled(false);
-    const auto source = [this]() -> lmp::core::catalog::BroadcastSource& {
-        if (m_usesServer) {
-            return m_server;
-        }
-        return *m_broadcasts;
-    };
     m_withRadiometa = std::make_unique<lmp::core::radiometa::BroadcastsWithRadiometa>(
         lmp::core::radiometa::BroadcastsWithRadiometa::Dependencies{
-            .sourceInUse = source,
+            .sourceInUse = [this]() -> lmp::core::catalog::BroadcastSource& { return *m_broadcasts; },
             .radiometa = [this](const QString&,
                                 const QString&) { return QtFuture::makeReadyValueFuture(m_radiometaAnswer); },
             .mode = m_addons->modes});
 
-    const auto india = [] { return QStringLiteral("in"); };
-    m_podcasts = std::make_unique<PodcastsViewModel>(PodcastsViewModel::Parts{
-        source, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
     m_stations = std::make_unique<StationsViewModel>(StationsViewModel::Parts{
-        *m_withRadiometa, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator, india});
+        *m_withRadiometa, *m_reader, *m_actions, *m_player, *m_menu, *m_navigator,
+        [] { return QStringLiteral("in"); }});
 }
 
 void BroadcastPagesTest::cleanup()
 {
     m_stations.reset();
-    m_podcasts.reset();
     m_withRadiometa.reset();
     m_broadcasts.reset();
     m_navigator.reset();
@@ -253,78 +214,13 @@ void BroadcastPagesTest::popularPodcastsComeFromTheFirstAddonWithAny()
 {
     transport().script(kPodcasts, FakeHttpTransport::ok(R"({"podcasts":[]})"));
     transport().script(kPodcasts, podcasts("p1", "Daily Talk"));
-    open(Route::Kind::Podcasts);
-    QTRY_COMPARE(m_podcasts->popular()->count(), 1);
+    const auto answer = m_broadcasts->popularPodcasts(QStringLiteral("in"), {});
+    QTRY_VERIFY(answer.isFinished());
+    QVERIFY(answer.result().isOk());
+    QCOMPARE(answer.result().value().podcasts.size(), 1);
+    QVERIFY(answer.result().value().topics.isEmpty());
     QCOMPARE(m_addons->hostsAsked(kPodcasts), QStringList({QStringLiteral("one.example.test"), QStringLiteral("two.example.test")}));
     QCOMPARE(m_addons->lastQuery(), QByteArray("country=in"));
-    QVERIFY(m_podcasts->error().isEmpty());
-    QVERIFY(!m_podcasts->loading());
-
-    m_podcasts->openPopular(0);
-    QVERIFY(m_navigator->current().kind() != Route::Kind::Podcasts);
-}
-
-void BroadcastPagesTest::anotherSourcesPodcastsLeaveAtOnce()
-{
-    transport().script(kPodcasts, podcasts("p1", "Daily Talk"));
-    open(Route::Kind::Podcasts);
-    QTRY_COMPARE(m_podcasts->popular()->count(), 1);
-    // The same source again: what it held stays while it is asked.
-    m_podcasts->refresh();
-    QCOMPARE(m_podcasts->popular()->count(), 1);
-
-    m_usesServer = true;
-    m_podcasts->refresh();
-    QCOMPARE(m_podcasts->popular()->count(), 0);
-    QVERIFY(m_podcasts->loading());
-}
-
-void BroadcastPagesTest::startedEpisodesAreGoneOnWith()
-{
-    Track first = AddonsFixture::addonSong(m_first, QStringLiteral("e1"), AddonSongKind::Episode);
-    first.title = QStringLiteral("First");
-    first.durationSeconds = 3600.0;
-    Track second = AddonsFixture::addonSong(m_first, QStringLiteral("e2"), AddonSongKind::Episode);
-    second.title = QStringLiteral("Second");
-    second.durationSeconds = 3600.0;
-    Track done = AddonsFixture::addonSong(m_first, QStringLiteral("e3"), AddonSongKind::Episode);
-    done.durationSeconds = 3600.0;
-    Track song = AddonsFixture::addonSong(m_first, QStringLiteral("s1"));
-    song.durationSeconds = 300.0;
-    keepAsPlayed(first, 1, 900.0);
-    keepAsPlayed(second, 2, 1800.0);
-    keepAsPlayed(done, 3, 0.0);
-    keepAsPlayed(song, 4, 60.0);
-
-    open(Route::Kind::Podcasts);
-    QTRY_COMPARE(m_podcasts->startedEpisodes().size(), 2);
-    const QVariantMap newest = m_podcasts->startedEpisodes().first().toMap();
-    QCOMPARE(newest.value(QStringLiteral("title")).toString(), QStringLiteral("Second"));
-    QCOMPARE(newest.value(QStringLiteral("progress")).toDouble(), 0.5);
-    QVERIFY(newest.value(QStringLiteral("leftText")).toString().contains(QStringLiteral("30")));
-    QVERIFY(!newest.value(QStringLiteral("playing")).toBool());
-
-    m_podcasts->playEpisode(0);
-    settle();
-    QCOMPARE(m_player->currentTrack()->title, QStringLiteral("Second"));
-    QVERIFY(m_podcasts->startedEpisodes().first().toMap().value(QStringLiteral("playing")).toBool());
-}
-
-void BroadcastPagesTest::podcastsThatCannotBeReachedAreSaid()
-{
-    open(Route::Kind::Podcasts);
-    QVERIFY(m_podcasts->loading());
-    // Neither addon.
-    for (int addon = 0; addon < 2; ++addon) {
-        QTRY_COMPARE(transport().waitingCount(kPodcasts), 1);
-        QVERIFY(transport().answer(kPodcasts, FakeHttpTransport::failed(lmp::core::FailureKind::Network)));
-    }
-    QTRY_VERIFY(!m_podcasts->error().isEmpty());
-
-    transport().script(kPodcasts, podcasts("p1", "Daily Talk"));
-    m_podcasts->refresh();
-    QTRY_COMPARE(m_podcasts->popular()->count(), 1);
-    QVERIFY(m_podcasts->error().isEmpty());
 }
 
 void BroadcastPagesTest::stationsOfACountryThenByName()

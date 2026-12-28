@@ -16,6 +16,7 @@
 // - SourceAlbum: "provider", "catalogId", "sourceUrl", "name", "artist";
 //   with "finding" = "1" the album of a song still to be found, whose
 //   "title", "album", "albumCatalogId" and "durationMs" describe the song.
+// - Podcast: "provider", "catalogId", "sourceUrl", "name".
 // - SourceArtist: "provider", "catalogId", "sourceUrl", "name", and a
 //   catalogue artist id to try first in "catalogArtistId".
 // - ExternalPlaylist: "id".

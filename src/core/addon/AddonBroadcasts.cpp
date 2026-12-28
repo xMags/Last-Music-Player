@@ -8,19 +8,42 @@
 
 namespace lmp::core::addon {
 
+namespace {
+
+using Shows = QList<catalog::CatalogItem>;
+
+[[nodiscard]] bool hasShows(const Shows& shows)
+{
+    return !shows.isEmpty();
+}
+
+} // namespace
+
 AddonBroadcasts::AddonBroadcasts(Dependencies dependencies, QObject* parent)
     : QObject(parent)
     , m_deps(std::move(dependencies))
 {
 }
 
-QFuture<AddonBroadcasts::Podcasts> AddonBroadcasts::popularPodcasts(const QString& country)
+QFuture<AddonBroadcasts::PopularPodcasts> AddonBroadcasts::popularPodcasts(const QString& country, const QString&)
 {
-    using Shows = QList<catalog::CatalogItem>;
-    return askInOrder<Shows>(
-        this, m_deps.addons.connections(AddonAbility::Podcasts),
-        [this, country](const AddonConnection& addon) { return m_deps.client.podcasts(addon, country); },
-        [](const Shows& shows) { return !shows.isEmpty(); });
+    const auto ask = [this, country](const AddonConnection& addon) { return m_deps.client.podcasts(addon, country); };
+    return askInOrder<Shows>(this, m_deps.addons.connections(AddonAbility::Podcasts), ask, &hasShows)
+        .then(this, [](const Podcasts& answer) -> PopularPodcasts {
+            return answer ? PopularPodcasts(catalog::PodcastChart{.podcasts = answer.value()}) : answer.failure();
+        });
+}
+
+QFuture<AddonBroadcasts::Podcasts> AddonBroadcasts::podcastsNamed(const QString& name)
+{
+    const auto ask = [this, name](const AddonConnection& addon) {
+        return m_deps.client.search(addon, name, m_deps.country())
+            .then([](const Result<AddonFindings>& answer) -> Podcasts {
+                return answer ? Podcasts(answer.value().found.podcasts) : answer.failure();
+            });
+    };
+    const AddonAbilities needed = AddonAbility::Podcasts | AddonAbility::Search;
+    return askInOrder<Shows>(this, m_deps.addons.connections(needed), ask, &hasShows);
 }
 
 QFuture<AddonBroadcasts::Stations> AddonBroadcasts::popularStations(const QString& country)

@@ -79,43 +79,38 @@ constexpr qsizetype DayLength = 10;
     return station;
 }
 
-[[nodiscard]] std::optional<Track> episodeOf(const QJsonObject& object, const CatalogItem& podcast)
+[[nodiscard]] QList<CatalogItem> podcastsIn(const QJsonArray& entries)
 {
-    std::optional<Track> episode = trackOfServiceId(EpisodePrefix + values::text(object, "id"));
-    const QString title = values::text(object, "title");
-    if (!episode || title.isEmpty()) {
-        return std::nullopt;
+    QList<CatalogItem> podcasts;
+    for (const QJsonValue& entry : entries) {
+        if (std::optional<CatalogItem> podcast = servicePodcast(entry.toObject())) {
+            podcasts.append(std::move(*podcast));
+        }
     }
-    const QString artwork = artworkOf(object);
-    episode->title = title;
-    episode->artist = values::textOr(object, "showName", podcast.title);
-    episode->album = episode->artist;
-    episode->artworkUrl = artwork.isEmpty() ? podcast.artworkUrl : artwork;
-    episode->dateAdded = values::text(object, "publishedAt").left(DayLength);
-    episode->durationSeconds = values::nonNegativeInteger(object.value(QLatin1StringView("durationSec")));
-    episode->durationText = songLengthText(episode->durationSeconds);
-    return episode;
+    return podcasts;
 }
 
-[[nodiscard]] std::optional<CatalogItem> podcastOf(const QJsonObject& object)
+[[nodiscard]] QList<Track> episodesIn(const QJsonArray& entries)
 {
-    const QString id = values::text(object, "id");
-    const QString name = values::text(object, "name");
-    if (id.isEmpty() || name.isEmpty()) {
-        return std::nullopt;
+    QList<Track> episodes;
+    for (const QJsonValue& entry : entries) {
+        if (std::optional<Track> episode = serviceEpisode(entry.toObject())) {
+            episodes.append(std::move(*episode));
+        }
     }
-    CatalogItem podcast;
-    podcast.catalogId = id;
-    podcast.type = ResourceType::Playlist;
-    podcast.title = name;
-    podcast.subtitle = values::text(object, "host");
-    podcast.description = values::text(object, "about");
-    podcast.artworkUrl = artworkOf(object);
-    podcast.trackCount = values::nonNegativeInteger(object.value(QLatin1StringView("episodeCount")));
-    podcast.collectionTarget =
-        addon::addonPageIdentity({QString(ServiceId), addon::AddonItemKind::Podcast, id}, name);
-    podcast.sourceUrl = podcast.collectionTarget->sourceUrl;
-    return podcast;
+    return episodes;
+}
+
+[[nodiscard]] QList<PodcastTopic> topicsIn(const QJsonArray& entries)
+{
+    QList<PodcastTopic> topics;
+    for (const QJsonValue& entry : entries) {
+        PodcastTopic topic{values::text(entry.toObject(), "id"), values::text(entry.toObject(), "name")};
+        if (!topic.id.isEmpty() && !topic.name.isEmpty()) {
+            topics.append(std::move(topic));
+        }
+    }
+    return topics;
 }
 
 } // namespace
@@ -158,6 +153,20 @@ std::optional<Track> trackOfServiceId(const QString& trackId)
     return std::nullopt;
 }
 
+account::LibraryArtistIdentity accountPodcast(const QString& id, const QString& name)
+{
+    return addon::addonPageIdentity({QString(ServiceId), addon::AddonItemKind::Podcast, id}, name);
+}
+
+std::optional<account::LibraryArtistIdentity> podcastOf(const Track& episode)
+{
+    if (episode.origin != ServiceId) {
+        return addon::addonAlbumOf(episode);
+    }
+    return episode.albumCatalogId.isEmpty() ? std::nullopt
+                                            : std::optional(accountPodcast(episode.albumCatalogId, episode.album));
+}
+
 std::optional<QString> servicePodcastId(const account::LibraryArtistIdentity& identity)
 {
     const std::optional<addon::AddonItemIdentity> item = addon::addonItemIdentity(identity);
@@ -187,32 +196,94 @@ Result<QList<CatalogItem>> parseServicePodcasts(const QByteArray& payload)
     if (!entries.isArray()) {
         return unreadable();
     }
-    QList<CatalogItem> podcasts;
-    for (const QJsonValue& entry : entries.toArray()) {
-        if (std::optional<CatalogItem> podcast = podcastOf(entry.toObject())) {
-            podcasts.append(std::move(*podcast));
-        }
+    return podcastsIn(entries.toArray());
+}
+
+Result<PodcastChart> parseServicePodcastChart(const QByteArray& payload)
+{
+    const QJsonObject root = QJsonDocument::fromJson(payload).object();
+    const QJsonValue shows = root.value(QLatin1StringView("shows"));
+    if (!shows.isArray()) {
+        return unreadable();
     }
-    return podcasts;
+    return PodcastChart{.topics = topicsIn(root.value(QLatin1StringView("topics")).toArray()),
+                        .podcasts = podcastsIn(shows.toArray())};
+}
+
+Result<QList<Track>> parseServiceEpisodes(const QByteArray& payload)
+{
+    const QJsonValue entries = QJsonDocument::fromJson(payload).object().value(QLatin1StringView("episodes"));
+    if (!entries.isArray()) {
+        return unreadable();
+    }
+    return episodesIn(entries.toArray());
 }
 
 Result<Detail> parseServicePodcast(const QByteArray& payload)
 {
     const QJsonObject root = QJsonDocument::fromJson(payload).object();
     const QJsonValue entries = root.value(QLatin1StringView("episodes"));
-    std::optional<CatalogItem> podcast = podcastOf(root.value(QLatin1StringView("show")).toObject());
+    std::optional<CatalogItem> podcast = servicePodcast(root.value(QLatin1StringView("show")).toObject());
     if (!podcast || !entries.isArray()) {
         return unreadable();
     }
     Detail page;
     page.item = std::move(*podcast);
-    for (const QJsonValue& entry : entries.toArray()) {
-        if (std::optional<Track> episode = episodeOf(entry.toObject(), page.item)) {
-            page.tracks.append(std::move(*episode));
+    if (const int total = values::nonNegativeInteger(root.value(QLatin1StringView("total"))); total > 0) {
+        page.item.trackCount = total;
+    }
+    page.tracks = episodesIn(entries.toArray());
+    for (Track& episode : page.tracks) {
+        if (episode.artist.isEmpty()) {
+            episode.artist = episode.album = page.item.title;
+        }
+        if (episode.artworkUrl.isEmpty()) {
+            episode.artworkUrl = page.item.artworkUrl;
         }
     }
     page.nextOffset = parseNextOffset(root.value(QLatin1StringView("nextOffset")));
     return page;
+}
+
+std::optional<CatalogItem> servicePodcast(const QJsonObject& object)
+{
+    const QString id = values::text(object, "id");
+    const QString name = values::text(object, "name");
+    if (id.isEmpty() || name.isEmpty()) {
+        return std::nullopt;
+    }
+    CatalogItem podcast;
+    podcast.catalogId = id;
+    podcast.type = ResourceType::Playlist;
+    podcast.title = name;
+    podcast.subtitle = values::text(object, "host");
+    podcast.description = values::text(object, "about");
+    if (const QString topic = values::text(object, "topic"); !topic.isEmpty()) {
+        podcast.genreNames = {topic};
+    }
+    podcast.artworkUrl = artworkOf(object);
+    podcast.trackCount = values::nonNegativeInteger(object.value(QLatin1StringView("episodeCount")));
+    podcast.collectionTarget = accountPodcast(id, name);
+    podcast.sourceUrl = podcast.collectionTarget->sourceUrl;
+    return podcast;
+}
+
+std::optional<Track> serviceEpisode(const QJsonObject& object)
+{
+    std::optional<Track> episode = trackOfServiceId(EpisodePrefix + values::text(object, "id"));
+    const QString title = values::text(object, "title");
+    if (!episode || title.isEmpty()) {
+        return std::nullopt;
+    }
+    episode->title = title;
+    episode->artist = values::text(object, "showName");
+    episode->album = episode->artist;
+    episode->artworkUrl = artworkOf(object);
+    episode->notes = values::text(object, "about");
+    episode->dateAdded = values::text(object, "publishedAt").left(DayLength);
+    episode->durationSeconds = values::nonNegativeInteger(object.value(QLatin1StringView("durationSec")));
+    episode->durationText = songLengthText(episode->durationSeconds);
+    return episode;
 }
 
 Result<BroadcastAddress> parseBroadcastAddress(const QByteArray& payload)

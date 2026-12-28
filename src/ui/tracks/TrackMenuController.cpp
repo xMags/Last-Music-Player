@@ -1,9 +1,9 @@
 #include "ui/tracks/TrackMenuController.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/library/TrackActions.h"
 #include "core/net/UserMessages.h"
 #include "ui/toasts/ToastQueue.h"
-#include "ui/tracks/TrackMenuBuilder.h"
 
 namespace lmp::ui {
 
@@ -17,38 +17,47 @@ TrackMenuController::TrackMenuController(core::TrackActions& actions, ToastQueue
 void TrackMenuController::prepare(const core::Track& track, const QList<core::Track>& context,
                                   const QString& playlistKey)
 {
-    m_track = track;
-    m_context = context;
-    m_playlistKey = playlistKey;
-    m_menu.setItems(TrackMenuBuilder::songMenu(
-        track,
-        {.play = m_actions.canPlay(track) || m_actions.needsPlaybackSource(track),
-         .keep = m_actions.canKeep(track),
-         .mix = m_actions.canStartMix(track),
-         .share = m_actions.canShare(track),
-         .artist = m_actions.canOpenArtist(track),
-         .album = m_actions.canOpenAlbum(track),
-         .download = m_downloads.state ? m_downloads.state(track) : QString()},
-        playlistKey));
+    show(track, context, playlistKey, abilitiesOf(track));
 }
 
 void TrackMenuController::prepareInPlaylist(const core::Track& track, const QList<core::Track>& context,
                                             const PlaylistPlace& place)
 {
+    TrackMenuBuilder::Abilities abilities = abilitiesOf(track);
+    abilities.moveUp = place.canMoveUp;
+    abilities.moveDown = place.canMoveDown;
+    show(track, context, place.key, abilities);
+}
+
+void TrackMenuController::prepareOnPodcastPage(const core::Track& episode, const QList<core::Track>& context,
+                                               std::optional<bool> isDescriptionOpen)
+{
+    TrackMenuBuilder::Abilities abilities = abilitiesOf(episode);
+    abilities.album = false;
+    abilities.isDescriptionOpen = isDescriptionOpen;
+    show(episode, context, {}, abilities);
+}
+
+TrackMenuBuilder::Abilities TrackMenuController::abilitiesOf(const core::Track& track) const
+{
+    const bool isMarkable = m_episodes.isPlayed && core::addon::isEpisode(track);
+    return {.play = m_actions.canPlay(track) || m_actions.needsPlaybackSource(track),
+            .keep = m_actions.canKeep(track),
+            .mix = m_actions.canStartMix(track),
+            .share = m_actions.canShare(track),
+            .artist = m_actions.canOpenArtist(track),
+            .album = m_actions.canOpenAlbum(track),
+            .download = m_downloads.state ? m_downloads.state(track) : QString(),
+            .isPlayed = isMarkable ? m_episodes.isPlayed(track) : std::nullopt};
+}
+
+void TrackMenuController::show(const core::Track& track, const QList<core::Track>& context, const QString& playlistKey,
+                               const TrackMenuBuilder::Abilities& abilities)
+{
     m_track = track;
     m_context = context;
-    m_playlistKey = place.key;
-    m_menu.setItems(TrackMenuBuilder::songMenu(track,
-                                               {.play = m_actions.canPlay(track) || m_actions.needsPlaybackSource(track),
-                                                .keep = m_actions.canKeep(track),
-                                                .moveUp = place.canMoveUp,
-                                                .moveDown = place.canMoveDown,
-                                                .mix = m_actions.canStartMix(track),
-                                                .share = m_actions.canShare(track),
-                                                .artist = m_actions.canOpenArtist(track),
-                                                .album = m_actions.canOpenAlbum(track),
-                                                .download = m_downloads.state ? m_downloads.state(track) : QString()},
-                                               place.key));
+    m_playlistKey = playlistKey;
+    m_menu.setItems(TrackMenuBuilder::songMenu(track, abilities, playlistKey));
 }
 
 void TrackMenuController::trigger(const QString& itemId)
@@ -83,6 +92,8 @@ void TrackMenuController::trigger(const QString& itemId)
         emit moveRequested(-1);
     } else if (itemId == TrackMenuBuilder::MoveDown) {
         emit moveRequested(1);
+    } else if (itemId == TrackMenuBuilder::Description) {
+        emit descriptionToggled();
     } else if (itemId == TrackMenuBuilder::Artist) {
         m_actions.openArtist(m_track);
     } else if (itemId == TrackMenuBuilder::Album) {
@@ -93,6 +104,10 @@ void TrackMenuController::trigger(const QString& itemId)
                || itemId == TrackMenuBuilder::RetryDownload) {
         if (m_downloads.run) {
             m_downloads.run(m_track, itemId);
+        }
+    } else if (itemId == TrackMenuBuilder::MarkPlayed || itemId == TrackMenuBuilder::MarkNotPlayed) {
+        if (m_episodes.mark) {
+            m_episodes.mark(m_track, itemId == TrackMenuBuilder::MarkPlayed);
         }
     } else if (itemId == TrackMenuBuilder::Share) {
         m_actions.share(m_track);

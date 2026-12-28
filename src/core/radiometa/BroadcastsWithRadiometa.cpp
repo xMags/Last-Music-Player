@@ -13,9 +13,15 @@ BroadcastsWithRadiometa::BroadcastsWithRadiometa(Dependencies dependencies, QObj
 {
 }
 
-QFuture<BroadcastsWithRadiometa::Podcasts> BroadcastsWithRadiometa::popularPodcasts(const QString& country)
+QFuture<BroadcastsWithRadiometa::PopularPodcasts>
+BroadcastsWithRadiometa::popularPodcasts(const QString& country, const QString& topic)
 {
-    return m_deps.sourceInUse().popularPodcasts(country);
+    return m_deps.sourceInUse().popularPodcasts(country, topic);
+}
+
+QFuture<BroadcastsWithRadiometa::Podcasts> BroadcastsWithRadiometa::podcastsNamed(const QString& name)
+{
+    return m_deps.sourceInUse().podcastsNamed(name);
 }
 
 QFuture<BroadcastsWithRadiometa::Stations> BroadcastsWithRadiometa::popularStations(const QString& country)

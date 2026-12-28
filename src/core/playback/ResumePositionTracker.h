@@ -20,7 +20,8 @@ class TrackRepository;
 // - a forced save writes the exact point at once;
 // - nothing is written when 0 would replace a 0 written before;
 // - a song played to its end has its point cleared;
-// - a radio station has none: it goes on without the listener.
+// - a radio station has none: it goes on without the listener;
+// - a podcast episode has none here, but a place (podcasts::EpisodePlaces).
 //
 // Not thread-safe; used on the repository's thread.
 class ResumePositionTracker final {
@@ -36,12 +37,10 @@ public:
     void saveNow(const Track& track, double positionSeconds, double durationSeconds);
     // The song played to its end.
     void clear(const Track& track);
-    // Where to go on with it; 0 for its start.
-    [[nodiscard]] double pointOf(const Track& track) const;
 
 private:
     void persist(const Track& track, double positionSeconds, double durationSeconds, bool force);
-    void write(const Track& track, const QString& sourceKey, double seconds);
+    void write(const QString& sourceKey, double seconds);
 
     db::TrackRepository& m_tracks;
     // The song and point written last.

@@ -15,12 +15,6 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcResume, "lmp.playback.resume")
 
-// Only podcasts go on where they stopped, so an account's songs need no point.
-[[nodiscard]] bool isAccountEpisode(const Track& track)
-{
-    return track.origin == QLatin1StringView("account") && addon::isEpisode(track);
-}
-
 } // namespace
 
 ResumePositionTracker::ResumePositionTracker(db::TrackRepository& tracks)
@@ -44,19 +38,12 @@ void ResumePositionTracker::clear(const Track& track)
     if (key.isEmpty()) {
         return;
     }
-    write(track, key, 0.0);
-}
-
-double ResumePositionTracker::pointOf(const Track& track) const
-{
-    const double stored = isAccountEpisode(track) ? m_tracks.accountPlaybackPosition(track.sourceUrl)
-                                                  : m_tracks.playbackPosition(legacyCatalogSourceKey(track));
-    return canResumeFrom(stored, track.durationSeconds) ? stored : 0.0;
+    write(key, 0.0);
 }
 
 void ResumePositionTracker::persist(const Track& track, double positionSeconds, double durationSeconds, bool force)
 {
-    if (!std::isfinite(positionSeconds) || !std::isfinite(durationSeconds) || addon::isStation(track)) {
+    if (!std::isfinite(positionSeconds) || !std::isfinite(durationSeconds) || addon::isBroadcast(track)) {
         return;
     }
     const QString key = legacyCatalogSourceKey(track);
@@ -74,17 +61,14 @@ void ResumePositionTracker::persist(const Track& track, double positionSeconds, 
     if (stored <= 0.0 && sameTrack && m_persistedSeconds <= 0.0) {
         return;
     }
-    write(track, key, stored);
+    write(key, stored);
 }
 
-void ResumePositionTracker::write(const Track& track, const QString& sourceKey, double seconds)
+void ResumePositionTracker::write(const QString& sourceKey, double seconds)
 {
     m_persistedKey = sourceKey;
     m_persistedSeconds = seconds;
-    const Result<void> recorded = isAccountEpisode(track)
-        ? m_tracks.recordAccountPlaybackPosition(track.sourceUrl, seconds)
-        : m_tracks.recordPlaybackPosition(sourceKey, seconds);
-    if (!recorded) {
+    if (const Result<void> recorded = m_tracks.recordPlaybackPosition(sourceKey, seconds); !recorded) {
         qCWarning(lcResume) << "Could not store the resume point:" << recorded.failure().detail;
     }
 }
