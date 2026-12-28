@@ -1,5 +1,6 @@
 #include <QBuffer>
 #include <QByteArray>
+#include <QElapsedTimer>
 #include <QImage>
 #include <QObject>
 #include <QSignalSpy>
@@ -14,6 +15,7 @@
 #include "core/remote/ArtworkService.h"
 #include "ui/images/ArtworkImageProvider.h"
 #include "ui/images/CoverResize.h"
+#include "ui/images/StationLogoWaits.h"
 #include "ui/player/CoverSource.h"
 
 using lmp::core::remote::ArtworkService;
@@ -81,6 +83,7 @@ private slots:
     void responseReportsAFailure();
     void aCancelledResponseFinishesOnceWithoutAPicture();
     void aStationsSlowLogoIsGivenUp();
+    void aLogoGivenUpOnIsNotWaitedForAgain();
 };
 
 void ArtworkImageProviderTest::remoteCoversUseTheProvider()
@@ -241,7 +244,7 @@ void ArtworkImageProviderTest::aStationsSlowLogoIsGivenUp()
     QSignalSpy logoFinished(logo.get(), &QQuickImageResponse::finished);
     QSignalSpy coverFinished(cover.get(), &QQuickImageResponse::finished);
 
-    QVERIFY(logoFinished.wait(ArtworkImageProvider::StationLogoWait + std::chrono::seconds(2)));
+    QVERIFY(logoFinished.wait(lmp::ui::StationLogoWaits::LongestWait + std::chrono::seconds(2)));
     QVERIFY(!logo->errorString().isEmpty());
 
     // Any other picture is still waited for, and a logo that comes later changes nothing.
@@ -250,6 +253,57 @@ void ArtworkImageProviderTest::aStationsSlowLogoIsGivenUp()
     QVERIFY(coverFinished.wait(3000));
     QVERIFY(cover->errorString().isEmpty());
     QCOMPARE(logoFinished.count(), 1);
+}
+
+void ArtworkImageProviderTest::aLogoGivenUpOnIsNotWaitedForAgain()
+{
+    lmp::test::ModeServiceFixture modes;
+    modes.modes.start();
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    FakePlaybackClock clock;
+    ArtworkService service({.client = modes.session.client,
+                            .session = modes.session.service,
+                            .mode = modes.modes,
+                            .http = modes.session.transport,
+                            .clock = clock});
+    FakeHttpTransport& transport = modes.session.transport;
+    ArtworkImageProvider logos(service, lmp::ui::CoverOutput::StationLogo);
+    // How long the station waited, and whether it got its logo.
+    const auto ask = [&logos](const QString& address, std::chrono::milliseconds& took, bool& came) {
+        lmp::core::Track station;
+        station.artworkUrl = address;
+        const QString id = CoverSource::forTrack(station).displayUrl().path().mid(1);
+        std::unique_ptr<QQuickImageResponse> logo(logos.requestImageResponse(id, QSize(64, 64)));
+        QSignalSpy finished(logo.get(), &QQuickImageResponse::finished);
+        QElapsedTimer clock;
+        clock.start();
+        QVERIFY(finished.wait(lmp::ui::StationLogoWaits::LongestWait + std::chrono::seconds(2)));
+        took = std::chrono::milliseconds(clock.elapsed());
+        came = logo->errorString().isEmpty();
+    };
+    std::chrono::milliseconds took{};
+    bool came = false;
+
+    // A server that never answers.
+    const QString slow = QStringLiteral("https://images.example.test/slow.png");
+    ask(slow, took, came);
+    QVERIFY(!came);
+    ask(slow, took, came);
+    QVERIFY(!came);
+    QVERIFY2(took < std::chrono::seconds(1), qPrintable(QString::number(took.count())));
+
+    // Its logo comes after all, and shows the next time.
+    QVERIFY(transport.answer(QStringLiteral("/slow.png"), FakeHttpTransport::ok(pngOf(QSize(600, 600)))));
+    ask(slow, took, came);
+    QVERIFY(came);
+
+    // A logo that is not there is asked for once.
+    const QString gone = QStringLiteral("https://images.example.test/gone.png");
+    transport.script(QStringLiteral("/gone.png"), FakeHttpTransport::failed(lmp::core::FailureKind::NotFound, 404));
+    ask(gone, took, came);
+    ask(gone, took, came);
+    QVERIFY(!came);
+    QCOMPARE(transport.requestCount(QStringLiteral("/gone.png")), 1);
 }
 
 QTEST_MAIN(ArtworkImageProviderTest)

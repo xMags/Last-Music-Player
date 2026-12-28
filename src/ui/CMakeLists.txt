@@ -408,6 +408,8 @@ qt_add_qml_module(lmp_ui
         images/RadioArt.h
         images/StationLogo.cpp
         images/StationLogo.h
+        images/StationLogoWaits.cpp
+        images/StationLogoWaits.h
         images/ArtworkImageProvider.h
         player/PlaybackNoticeToasts.cpp
         player/PlaybackNoticeToasts.h

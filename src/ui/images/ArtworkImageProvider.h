@@ -8,7 +8,7 @@
 #include <QString>
 
 #include <atomic>
-#include <chrono>
+#include <memory>
 
 #include "ui/images/CoverWash.h"
 
@@ -18,22 +18,19 @@ class ArtworkService;
 
 namespace lmp::ui {
 
+class StationLogoWaits;
+
 // Serves "image://artwork/<id>" (CoverSource::Remote): the picture at the
 // http(s) address the id names, fetched by core::remote::ArtworkService (the
 // account relay in Account mode, the address itself otherwise) and decoded
 // at the size the image asks for, on a worker thread. With CoverOutput::Wash
 // (registered as "artwork-wash") it serves the picture's colour wash
 // instead, and with CoverOutput::StationLogo (as "station-logo") only a
-// picture good enough for a radio station's cover, given up on after
-// StationLogoWait. The engine owns the provider once added; the service must
-// outlive the engine.
+// picture good enough for a radio station's cover, given up on when it takes
+// too long (StationLogoWaits). The engine owns the provider once added; the
+// service must outlive the engine.
 class ArtworkImageProvider final : public QQuickAsyncImageProvider {
 public:
-    // Many stations name a logo on a server that is gone, which the service
-    // keeps trying for minutes. The station shows its radio instead; working
-    // logos took at most 2.3 s.
-    static constexpr std::chrono::milliseconds StationLogoWait{4000};
-
     explicit ArtworkImageProvider(core::remote::ArtworkService& service, CoverOutput output = CoverOutput::Picture);
 
     [[nodiscard]] QQuickImageResponse* requestImageResponse(const QString& id, const QSize& requestedSize) override;
@@ -45,6 +42,8 @@ public:
 private:
     core::remote::ArtworkService& m_service;
     CoverOutput m_output;
+    // Only for station logos. The responses use it, on the service's thread.
+    std::shared_ptr<StationLogoWaits> m_logoWaits;
 };
 
 // One picture on its way. Lives on the service's thread and finishes there,
@@ -53,7 +52,9 @@ class ArtworkImageResponse final : public QQuickImageResponse {
     Q_OBJECT
 
 public:
-    ArtworkImageResponse(core::remote::ArtworkService& service, QString url, QSize requestedSize, CoverOutput output);
+    // `logoWaits` limits how long a station logo is waited for; null for any other picture.
+    ArtworkImageResponse(core::remote::ArtworkService& service, QString url, QSize requestedSize, CoverOutput output,
+                         std::shared_ptr<StationLogoWaits> logoWaits);
 
     [[nodiscard]] QQuickTextureFactory* textureFactory() const override;
     [[nodiscard]] QString errorString() const override;
@@ -62,12 +63,15 @@ public:
 
 private:
     void start();
+    // False when the logo was given up on before, which ends the response.
+    [[nodiscard]] bool waitForLogo();
     void deliver(const QImage& image, const QString& error);
 
     core::remote::ArtworkService& m_service;
     QString m_url;
     QSize m_requestedSize;
     CoverOutput m_output;
+    std::shared_ptr<StationLogoWaits> m_logoWaits;
     mutable QMutex m_lock;
     QImage m_image;
     QString m_error;

@@ -3,6 +3,7 @@
 #include "core/remote/ArtworkService.h"
 #include "ui/images/CoverResize.h"
 #include "ui/images/StationLogo.h"
+#include "ui/images/StationLogoWaits.h"
 #include "ui/player/CoverSource.h"
 
 #include <QBuffer>
@@ -38,13 +39,14 @@ namespace {
 ArtworkImageProvider::ArtworkImageProvider(core::remote::ArtworkService& service, CoverOutput output)
     : m_service(service)
     , m_output(output)
+    , m_logoWaits(output == CoverOutput::StationLogo ? std::make_shared<StationLogoWaits>() : nullptr)
 {
 }
 
 QQuickImageResponse* ArtworkImageProvider::requestImageResponse(const QString& id, const QSize& requestedSize)
 {
     const std::optional<QString> url = CoverSource::remoteUrlFromProviderId(id);
-    return new ArtworkImageResponse(m_service, url.value_or(QString()), requestedSize, m_output);
+    return new ArtworkImageResponse(m_service, url.value_or(QString()), requestedSize, m_output, m_logoWaits);
 }
 
 QImage ArtworkImageProvider::decode(const QByteArray& bytes, QSize fit)
@@ -63,11 +65,12 @@ QImage ArtworkImageProvider::decode(const QByteArray& bytes, QSize fit)
 }
 
 ArtworkImageResponse::ArtworkImageResponse(core::remote::ArtworkService& service, QString url, QSize requestedSize,
-                                           CoverOutput output)
+                                           CoverOutput output, std::shared_ptr<StationLogoWaits> logoWaits)
     : m_service(service)
     , m_url(std::move(url))
     , m_requestedSize(requestedSize)
     , m_output(output)
+    , m_logoWaits(std::move(logoWaits))
 {
     // The engine asks on its image thread; the service answers on its own.
     // Posted rather than called: a response the engine deletes first never
@@ -95,16 +98,21 @@ void ArtworkImageResponse::start()
         deliver({}, QStringLiteral("not a picture address"));
         return;
     }
+    if (m_logoWaits != nullptr && !waitForLogo()) {
+        return;
+    }
     const QSize fit = m_requestedSize;
     const CoverOutput output = m_output;
-    if (output == CoverOutput::StationLogo) {
-        QTimer::singleShot(ArtworkImageProvider::StationLogoWait, this,
-                           [this]() { deliver({}, QStringLiteral("the logo took too long")); });
-    }
     m_service.fetch(m_url).then(this, [this, fit, output](const core::Result<QByteArray>& bytes) {
         if (!bytes) {
+            if (m_logoWaits != nullptr && bytes.failure().kind != core::FailureKind::Cancelled) {
+                m_logoWaits->giveUp(m_url);
+            }
             deliver({}, QStringLiteral("picture could not be fetched"));
             return;
+        }
+        if (m_logoWaits != nullptr) {
+            m_logoWaits->forget(m_url);
         }
         if (m_cancelled.load()) {
             return; // finished by cancel(); no picture to decode for
@@ -115,6 +123,21 @@ void ArtworkImageResponse::start()
                 deliver(image, image.isNull() ? QStringLiteral("not a picture") : QString());
             });
     });
+}
+
+bool ArtworkImageResponse::waitForLogo()
+{
+    // One that came after it was given up on is there now.
+    if (m_service.isCached(m_url)) {
+        return true;
+    }
+    const std::chrono::milliseconds wait = m_logoWaits->left(m_url);
+    if (wait == std::chrono::milliseconds::zero()) {
+        deliver({}, QStringLiteral("the logo was given up on"));
+        return false;
+    }
+    QTimer::singleShot(wait, this, [this]() { deliver({}, QStringLiteral("the logo took too long")); });
+    return true;
 }
 
 void ArtworkImageResponse::deliver(const QImage& image, const QString& error)
