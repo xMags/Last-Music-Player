@@ -35,6 +35,7 @@ private slots:
     void addonsTakeOverWhenNothingIsConnected();
     void leavingOfflineReturnsToWhatIsConnected();
     void melometaCanBeSwitchedOff();
+    void radiometaCanBeSwitchedOff();
     void accountNeedsASession();
     void enteringAccountUsesTheOwnersLibrary();
     void enteringAddonsNeedsNothing();
@@ -185,6 +186,28 @@ void ModeServiceTest::melometaCanBeSwitchedOff()
     QVERIFY(fixture.modes.setMode(SourceMode::LocalOnly));
     fixture.modes.turnOffSource();
     QVERIFY(!fixture.modes.capabilities().discoverMusic);
+}
+
+void ModeServiceTest::radiometaCanBeSwitchedOff()
+{
+    ModeServiceFixture fixture(true);
+    fixture.modes.start();
+    fixture.modes.turnOffSource();
+    QVERIFY(fixture.modes.radiometaInUse());
+
+    QSignalSpy changed(&fixture.modes, &ModeService::changed);
+    fixture.modes.setRadiometaEnabled(false);
+    fixture.modes.setRadiometaEnabled(false);
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(!fixture.modes.radiometaInUse());
+    QVERIFY(!fixture.modes.capabilities().playStations);
+    // Music is found as before.
+    QVERIFY(fixture.modes.melometaInUse());
+
+    // On, but another source is in use.
+    fixture.modes.setRadiometaEnabled(true);
+    QVERIFY(fixture.modes.setMode(SourceMode::LocalOnly));
+    QVERIFY(!fixture.modes.radiometaInUse());
 }
 
 void ModeServiceTest::availabilityFollowsTheSources()

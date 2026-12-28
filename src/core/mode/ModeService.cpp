@@ -112,6 +112,19 @@ void ModeService::setMelometaEnabled(bool enabled)
     emit changed();
 }
 
+bool ModeService::radiometaEnabled() const
+{
+    return m_settings.boolean(keys::RadiometaEnabled, true);
+}
+
+void ModeService::setRadiometaEnabled(bool enabled)
+{
+    if (enabled != radiometaEnabled()) {
+        m_settings.setBoolean(keys::RadiometaEnabled, enabled);
+        emit changed();
+    }
+}
+
 void ModeService::setPlaybackAddonReady(bool ready, addon::AddonAbilities abilities)
 {
     if (ready == m_playbackAddonReady && abilities == m_addonAbilities) {
@@ -178,6 +191,7 @@ Capabilities ModeService::capabilities() const
                                                   .accountServerFeatures = m_accountServerFeatures,
                                                   .connectivity = m_connectivity,
                                                   .melometaEnabled = melometaEnabled(),
+                                                  .radiometaEnabled = radiometaEnabled(),
                                                   .playbackAddonReady = m_playbackAddonReady,
                                                   .addonAbilities = m_addonAbilities});
 }

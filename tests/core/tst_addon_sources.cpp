@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "AddonsFixture.h"
+#include "core/addon/AddonBroadcasts.h"
 #include "core/addon/AddonImport.h"
 #include "core/addon/AddonItemIdentity.h"
 #include "core/addon/AddonLyricsFinder.h"
@@ -18,6 +19,7 @@ using lmp::core::Result;
 using lmp::core::Track;
 using lmp::core::addon::AddonAbilities;
 using lmp::core::addon::AddonAbility;
+using lmp::core::addon::AddonBroadcasts;
 using lmp::core::addon::AddonItemKind;
 using lmp::core::addon::AddonLyricsFinder;
 using lmp::core::addon::AddonManifests;
@@ -134,12 +136,14 @@ private:
     std::unique_ptr<AddonSearch> m_search;
     std::unique_ptr<AddonPages> m_pages;
     std::unique_ptr<AddonRadio> m_radio;
+    std::unique_ptr<AddonBroadcasts> m_broadcasts;
     QList<OnlineResults> m_results;
 };
 
 void AddonSourcesTest::init()
 {
     m_search.reset();
+    m_broadcasts.reset();
     m_pages.reset();
     m_radio.reset();
     m_addons = std::make_unique<AddonsFixture>();
@@ -148,11 +152,16 @@ void AddonSourcesTest::init()
     m_fallbackOn = true;
     m_results.clear();
     const auto india = [] { return QStringLiteral("in"); };
+    m_broadcasts = std::make_unique<AddonBroadcasts>(AddonBroadcasts::Dependencies{.addons = m_addons->addons,
+                                                                                   .client = m_addons->addonClient,
+                                                                                   .builtIn = {},
+                                                                                   .builtInOn = [] { return false; }});
     m_search = std::make_unique<AddonSearch>(
         AddonSearch::Dependencies{.addons = m_addons->addons,
                                   .client = m_addons->addonClient,
                                   .fallback = m_fallback,
                                   .fallbackOn = [this] { return m_fallbackOn; },
+                                  .broadcasts = *m_broadcasts,
                                   .country = india},
         std::chrono::milliseconds(50));
     m_pages = std::make_unique<AddonPages>(

@@ -156,12 +156,18 @@ void SourceModeViewModelTest::addonsPauseForEveryOtherSource()
     m_model->choose(QStringLiteral("LocalOnly"));
     QVERIFY(!addons.paused());
     QVERIFY(addons.melometaOn());
+    QVERIFY(addons.radiometaOn());
     addons.setMelometaOn(false);
     QVERIFY(!addons.melometaOn());
+    QVERIFY(addons.radiometaOn());
+    addons.setRadiometaOn(false);
+    QVERIFY(!addons.radiometaOn());
+    addons.setRadiometaOn(true);
     addons.setMelometaOn(true);
 
     QVERIFY(signIn(QStringLiteral("owner-a")));
     QVERIFY(!addons.melometaOn());
+    QVERIFY(!addons.radiometaOn());
     QCOMPARE(addons.pausedTitle(), QStringLiteral("Paused while you're signed in"));
     m_model->signOut();
     QTRY_VERIFY(addons.melometaOn());

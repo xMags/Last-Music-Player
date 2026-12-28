@@ -70,6 +70,7 @@ private slots:
     void startedEpisodesAreGoneOnWith();
     void podcastsThatCannotBeReachedAreSaid();
     void stationsOfACountryThenByName();
+    void radiometaComesAfterTheAddons();
     void theDialSortsACountrysStations();
     void theDialPlaysAndPauses();
     void anOlderAnswerIsDropped();
@@ -118,6 +119,9 @@ private:
     std::unique_ptr<lmp::core::addon::AddonBroadcasts> m_broadcasts;
     SilentSource m_server;
     bool m_usesServer = false;
+    // Radiometa's.
+    bool m_builtInOn = false;
+    lmp::core::catalog::BroadcastSource::Stations m_builtInAnswer{QList<Track>()};
     std::unique_ptr<PodcastsViewModel> m_podcasts;
     std::unique_ptr<StationsViewModel> m_stations;
     QString m_first;
@@ -145,10 +149,15 @@ void BroadcastPagesTest::init()
         *m_player, *m_tracks, *m_collections, *m_groups, m_addons->modes, *m_gate});
     m_menu = std::make_unique<lmp::ui::TrackMenuController>(*m_actions);
     m_navigator = std::make_unique<lmp::ui::Navigator>();
-    m_broadcasts = std::make_unique<lmp::core::addon::AddonBroadcasts>(m_addons->addons, m_addons->addonClient);
+    m_broadcasts = std::make_unique<lmp::core::addon::AddonBroadcasts>(lmp::core::addon::AddonBroadcasts::Dependencies{
+        .addons = m_addons->addons,
+        .client = m_addons->addonClient,
+        .builtIn = [this](const QString&, const QString&) { return QtFuture::makeReadyValueFuture(m_builtInAnswer); },
+        .builtInOn = [this] { return m_builtInOn; }});
 
     const auto india = [] { return QStringLiteral("in"); };
     m_usesServer = false;
+    m_builtInOn = false;
     const auto source = [this]() -> lmp::core::catalog::BroadcastSource& {
         if (m_usesServer) {
             return m_server;
@@ -310,6 +319,37 @@ void BroadcastPagesTest::stationsOfACountryThenByName()
     m_stations->play(m_stations->found(), 0);
     settle();
     QCOMPARE(m_player->currentTrack()->title, QStringLiteral("Radio Drei"));
+}
+
+void BroadcastPagesTest::radiometaComesAfterTheAddons()
+{
+    Track own;
+    own.title = QStringLiteral("Radiometa's");
+    own.sourceKind = QStringLiteral("remote");
+    own.sourceUrl = QStringLiteral("https://radiometa.addon.invalid/stations/960cf833-0601-11e8-ae97-52543be04c81");
+    m_builtInAnswer = QList<Track>{own};
+    const auto nothing = FakeHttpTransport::ok(R"({"stations":[]})");
+
+    // Switched off, it is not asked.
+    transport().script(kStations, nothing);
+    transport().script(kStations, nothing);
+    open(Route::Kind::Stations);
+    QTRY_VERIFY(!m_stations->error().isEmpty());
+    QCOMPARE(m_stations->found()->count(), 0);
+
+    m_builtInOn = true;
+    transport().script(kStations, nothing);
+    transport().script(kStations, nothing);
+    m_stations->followSource();
+    QTRY_COMPARE(m_stations->found()->count(), 1);
+    QCOMPARE(m_stations->found()->trackAt(0).title, own.title);
+
+    // An addon with stations answers alone, and the old ones leave at once.
+    m_stations->followSource();
+    QCOMPARE(m_stations->found()->count(), 0);
+    QVERIFY(transport().answer(kStations, stations(R"({"id":"st-1","name":"An addon FM"})")));
+    QTRY_COMPARE(m_stations->found()->count(), 1);
+    QCOMPARE(m_stations->found()->trackAt(0).title, QStringLiteral("An addon FM"));
 }
 
 void BroadcastPagesTest::theDialSortsACountrysStations()

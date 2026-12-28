@@ -27,10 +27,12 @@ private slots:
     void anAddonsFaultIsNamed_data();
     void anAddonsFaultIsNamed();
     void otherModesKeepTheirWords();
+    void aStationAsksForRadiometa();
 
 private:
     // The toast after an online song failed to play for `reason`.
-    [[nodiscard]] QString toastAfter(FailureKind reason);
+    [[nodiscard]] QString toastAfter(FailureKind reason,
+                                     const QString& address = QStringLiteral("https://music.example.test/1"));
 
     std::unique_ptr<PlayerFixture> m_fixture;
     std::unique_ptr<lmp::test::ModeServiceFixture> m_modes;
@@ -59,12 +61,12 @@ void PlaybackNoticeToastsTest::cleanup()
     m_fixture.reset();
 }
 
-QString PlaybackNoticeToastsTest::toastAfter(FailureKind reason)
+QString PlaybackNoticeToastsTest::toastAfter(FailureKind reason, const QString& address)
 {
     Track online;
     online.title = QStringLiteral("Blue Sky (Official Video)");
     online.sourceKind = QStringLiteral("remote");
-    online.sourceUrl = QStringLiteral("https://music.example.test/1");
+    online.sourceUrl = address;
     m_fixture->resolver.broken.insert(online.sourceUrl);
     m_fixture->resolver.brokenKind = reason;
     m_player->playTrack(online);
@@ -107,6 +109,17 @@ void PlaybackNoticeToastsTest::otherModesKeepTheirWords()
     QSignalSpy needed(m_notices.get(), &PlaybackNoticeToasts::playbackSourceNeeded);
     QCOMPARE(toastAfter(FailureKind::NotAvailable), QStringLiteral("Select a remote integration to play this track."));
     QCOMPARE(toastAfter(FailureKind::Network), QStringLiteral("No playable source for \"Blue Sky\"."));
+    QCOMPARE(needed.count(), 0);
+}
+
+void PlaybackNoticeToastsTest::aStationAsksForRadiometa()
+{
+    QSignalSpy needed(m_notices.get(), &PlaybackNoticeToasts::playbackSourceNeeded);
+    QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
+    const QString station =
+        QStringLiteral("https://radiometa.addon.invalid/stations/960cf833-0601-11e8-ae97-52543be04c81");
+    QCOMPARE(toastAfter(FailureKind::NotAvailable, station),
+             QStringLiteral("Switch on Radiometa under Addons to play this station."));
     QCOMPARE(needed.count(), 0);
 }
 

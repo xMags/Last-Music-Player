@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/addon/AddonClient.h"
+#include "core/catalog/BroadcastSource.h"
 #include "core/catalog/OnlineSearch.h"
 
 #include <QObject>
@@ -31,6 +32,8 @@ public:
         // Melometa, used while `fallbackOn` says so.
         catalog::OnlineSearch& fallback;
         std::function<bool()> fallbackOn;
+        // Finds the live radio stations.
+        catalog::BroadcastSource& broadcasts;
         // Whose listeners to answer for (HomeCountry::wanted()).
         std::function<QString()> country;
     };

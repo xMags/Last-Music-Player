@@ -84,12 +84,8 @@ void AddonSearch::askAddons()
 
 void AddonSearch::askForStations()
 {
-    const auto ask = [this, query = m_query](const AddonConnection& addon) {
-        return m_deps.client.stations(addon, query, {});
-    };
-    const auto isUseful = [](const QList<Track>& stations) { return !stations.isEmpty(); };
-    askInOrder<QList<Track>>(this, m_deps.addons.connections(AddonAbility::Stations), ask, isUseful)
-        .then(this, [this, search = m_search](const Result<QList<Track>>& stations) {
+    m_deps.broadcasts.stationsNamed(m_query).then(
+        this, [this, search = m_search](const catalog::BroadcastSource::Stations& stations) {
             if (search == m_search && stations && !stations.value().isEmpty()) {
                 m_results.found.stations = stations.value();
                 report();

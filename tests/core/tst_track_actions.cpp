@@ -14,6 +14,7 @@
 #include "core/library/UserDataOperationGate.h"
 #include "core/mode/SourceMode.h"
 #include "core/model/CatalogSourceKey.h"
+#include "core/radiometa/StationList.h"
 
 using lmp::core::TrackActions;
 using lmp::core::Track;
@@ -38,6 +39,7 @@ private slots:
     void songsWithoutASourceStayOutOfTheList();
     void melometaOpensOnlyThePagesItNames();
     void anAddonsOwnSongOpensItsPages();
+    void radiometaPlaysItsStationsByItself();
 
 private:
     [[nodiscard]] Track remoteSong() const;
@@ -220,6 +222,28 @@ void TrackActionsTest::songsWithoutASourceStayOutOfTheList()
     m_modes->modes.setPlaybackAddonReady(true);
     QVERIFY(m_actions->play(one, {one, remoteSong(), two}));
     QCOMPARE(m_controller->visibleQueue().size(), 2);
+}
+
+void TrackActionsTest::radiometaPlaysItsStationsByItself()
+{
+    QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
+    m_modes->modes.setConnectivity({.online = true, .metered = false});
+    Track station = remoteSong();
+    station.origin = lmp::core::addon::AddonOrigin;
+    station.sourceUrl = lmp::core::addon::addonSongSourceUrl(
+        {.addonId = lmp::core::radiometa::RadiometaId,
+         .songId = QStringLiteral("960cf833-0601-11e8-ae97-52543be04c81"),
+         .kind = lmp::core::addon::AddonSongKind::Station});
+    QVERIFY(m_actions->canPlay(station));
+    QVERIFY(!m_actions->canPlay(remoteSong()));
+
+    // No playback source would help it, not even one that is there.
+    m_modes->modes.setRadiometaEnabled(false);
+    QVERIFY(!m_actions->canPlay(station));
+    QVERIFY(!m_actions->needsPlaybackSource(station));
+    m_modes->modes.setPlaybackAddonReady(true);
+    QVERIFY(m_actions->canPlay(remoteSong()));
+    QVERIFY(!m_actions->canPlay(station));
 }
 
 void TrackActionsTest::melometaOpensOnlyThePagesItNames()

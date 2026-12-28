@@ -18,9 +18,10 @@ class ModeService;
 
 namespace lmp::ui {
 
-// The Addons page (App.addons): Melometa, the addon every copy of the app
-// has and which finds music, and the playback addons the user added, which
-// play it. An account or Offline pauses them all.
+// The Addons page (App.addons): the two addons every copy of the app has,
+// Melometa, which finds music, and Radiometa, which finds live radio and plays
+// it, and the playback addons the user added. An account or Offline pauses
+// them all.
 //
 // GUI thread only.
 class AddonsViewModel final : public QObject {
@@ -30,6 +31,8 @@ class AddonsViewModel final : public QObject {
 
     // Finding music now: switched on, and not paused.
     Q_PROPERTY(bool melometaOn READ melometaOn NOTIFY changed FINAL)
+    // The same for live radio.
+    Q_PROPERTY(bool radiometaOn READ radiometaOn NOTIFY changed FINAL)
     // Another source is in use, so the switches do nothing.
     Q_PROPERTY(bool paused READ paused NOTIFY changed FINAL)
     // Which source pauses the addons, and what brings them back; empty while
@@ -50,6 +53,7 @@ public:
     explicit AddonsViewModel(const Parts& parts, QObject* parent = nullptr);
 
     [[nodiscard]] bool melometaOn() const;
+    [[nodiscard]] bool radiometaOn() const;
     [[nodiscard]] bool paused() const;
     [[nodiscard]] QString pausedTitle() const;
     [[nodiscard]] QString pausedText() const;
@@ -62,6 +66,7 @@ public:
     Q_INVOKABLE void closePage();
 
     Q_INVOKABLE void setMelometaOn(bool on);
+    Q_INVOKABLE void setRadiometaOn(bool on);
     Q_INVOKABLE void removePlaybackAddon(const QString& id);
     Q_INVOKABLE void movePlaybackAddonUp(const QString& id);
     Q_INVOKABLE void movePlaybackAddonDown(const QString& id);

@@ -37,7 +37,7 @@ signals:
     void playbackSourceNeeded();
 
 private:
-    void show(core::PlayerController::PlaybackNotice notice, const QString& title, core::FailureKind reason);
+    void show(core::PlayerController::PlaybackNotice notice, const core::Track& track, core::FailureKind reason);
 
     const core::mode::ModeService& m_mode;
     ToastQueue& m_toasts;

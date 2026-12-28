@@ -39,6 +39,7 @@ const std::array kRows{
     Row{"lookUpMissingDetails", &Capabilities::lookUpMissingDetails, {false, false}},
     Row{"playRadio", &Capabilities::playRadio, {false, true}},
     Row{"streamRemoteSongs", &Capabilities::streamRemoteSongs, {false, true}},
+    Row{"playRadiometa", &Capabilities::playRadiometa, {false, false}},
     Row{"prepareUpcomingSongs", &Capabilities::prepareUpcomingSongs, {false, false}},
     Row{"downloadSongs", &Capabilities::downloadSongs, {false, true}},
     Row{"castToDevices", &Capabilities::castToDevices, {false, true}},
@@ -129,6 +130,7 @@ private slots:
     void lowQualityOnlyOnMeteredConnections();
     void anAccountLendsNothingToOfflineMode();
     void melometaFindsMusicButPlaysNone();
+    void radiometaPlaysStationsByItself();
     void aPlaybackAddonPlaysWhatMelometaFinds();
     void aPlaybackAddonOffersWhatItNames_data();
     void aPlaybackAddonOffersWhatItNames();
@@ -255,7 +257,8 @@ void CapabilitiesTest::melometaFindsMusicButPlaysNone()
                {QStringLiteral("discoverMusic"), QStringLiteral("searchOnline"),
                 QStringLiteral("openOnlineArtistPages"), QStringLiteral("openOnlineAlbumPages"),
                 QStringLiteral("loadArtistPictures"), QStringLiteral("showLyrics"),
-                QStringLiteral("offerPlaybackSource")});
+                QStringLiteral("offerPlaybackSource"), QStringLiteral("playStations"),
+                QStringLiteral("playRadiometa")});
 
     // Background lookups wait for a connection that isn't paid per byte.
     CapabilityInputs unmetered = readyInputs(SourceMode::Addons);
@@ -266,13 +269,27 @@ void CapabilitiesTest::melometaFindsMusicButPlaysNone()
 
     CapabilityInputs switchedOff = readyInputs(SourceMode::Addons);
     switchedOff.melometaEnabled = false;
+    switchedOff.radiometaEnabled = false;
     expectOnly(switchedOff, {QStringLiteral("offerPlaybackSource")});
+}
+
+void CapabilitiesTest::radiometaPlaysStationsByItself()
+{
+    CapabilityInputs inputs = readyInputs(SourceMode::Addons);
+    inputs.melometaEnabled = false;
+    expectOnly(inputs, {QStringLiteral("playStations"), QStringLiteral("playRadiometa"),
+                        QStringLiteral("offerPlaybackSource")});
+
+    // The page stays without a network, but nothing plays.
+    inputs.connectivity.online = false;
+    expectOnly(inputs, {QStringLiteral("playStations"), QStringLiteral("offerPlaybackSource")});
 }
 
 void CapabilitiesTest::aPlaybackAddonPlaysWhatMelometaFinds()
 {
     CapabilityInputs inputs = readyInputs(SourceMode::Addons);
     inputs.melometaEnabled = false;
+    inputs.radiometaEnabled = false;
     inputs.playbackAddonReady = true;
     expectOnly(inputs, {QStringLiteral("streamRemoteSongs"), QStringLiteral("prepareUpcomingSongs")});
 
@@ -314,6 +331,7 @@ void CapabilitiesTest::aPlaybackAddonOffersWhatItNames()
     QFETCH(const QStringList, features);
     CapabilityInputs inputs = readyInputs(SourceMode::Addons);
     inputs.melometaEnabled = false;
+    inputs.radiometaEnabled = false;
     inputs.playbackAddonReady = true;
     inputs.addonAbilities = ability;
     QSet<QString> expected(features.begin(), features.end());

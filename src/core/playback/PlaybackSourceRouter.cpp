@@ -2,17 +2,30 @@
 
 #include "core/mode/ModeService.h"
 #include "core/net/RemoteUrlPolicy.h"
+#include "core/radiometa/StationList.h"
 
 #include <QFileInfo>
 #include <QFuture>
 
 namespace lmp::core {
 
+namespace {
+
+[[nodiscard]] QFuture<Result<TrackSource>> refused()
+{
+    return QtFuture::makeReadyValueFuture(Result<TrackSource>(
+        Failure::of(FailureKind::NotAvailable, QStringLiteral("remote songs need a music source"))));
+}
+
+} // namespace
+
 PlaybackSourceRouter::PlaybackSourceRouter(TrackSourceResolver& local, TrackSourceResolver& account,
-                                           TrackSourceResolver& addons, const mode::ModeService& mode)
+                                           TrackSourceResolver& addons, TrackSourceResolver& radiometa,
+                                           const mode::ModeService& mode)
     : m_local(local)
     , m_account(account)
     , m_addons(addons)
+    , m_radiometa(radiometa)
     , m_mode(mode)
 {
 }
@@ -32,10 +45,7 @@ bool PlaybackSourceRouter::playsFromDisk(const Track& track)
 
 bool PlaybackSourceRouter::canPlay(const Track& track) const
 {
-    if (!isRemote(track) || !localFile(track).isEmpty()) {
-        return true;
-    }
-    return m_mode.accountSelected() || addonPlays();
+    return !isRemote(track) || !localFile(track).isEmpty() || remoteResolver(track) != nullptr;
 }
 
 bool PlaybackSourceRouter::addonPlays() const
@@ -54,16 +64,15 @@ QString PlaybackSourceRouter::localFile(const Track& track) const
     return m_downloaded ? m_downloaded(track) : QString();
 }
 
-TrackSourceResolver* PlaybackSourceRouter::remoteResolver(Result<TrackSource>& refusal) const
+TrackSourceResolver* PlaybackSourceRouter::remoteResolver(const Track& track) const
 {
     if (m_mode.accountSelected()) {
         return &m_account;
     }
-    if (addonPlays()) {
-        return &m_addons;
+    if (radiometa::isRadiometaStation(track)) {
+        return m_mode.radiometaInUse() ? &m_radiometa : nullptr;
     }
-    refusal = Failure::of(FailureKind::NotAvailable, QStringLiteral("remote songs need a music source"));
-    return nullptr;
+    return addonPlays() ? &m_addons : nullptr;
 }
 
 QFuture<Result<TrackSource>> PlaybackSourceRouter::resolve(const Track& track)
@@ -76,11 +85,8 @@ QFuture<Result<TrackSource>> PlaybackSourceRouter::resolve(const Track& track)
             return QtFuture::makeReadyValueFuture(Result<TrackSource>(QUrl::fromLocalFile(file)));
         }
     }
-    Result<TrackSource> refusal = Failure::of(FailureKind::Unknown);
-    if (TrackSourceResolver* resolver = remoteResolver(refusal)) {
-        return resolver->resolve(track);
-    }
-    return QtFuture::makeReadyValueFuture(refusal);
+    TrackSourceResolver* resolver = remoteResolver(track);
+    return resolver != nullptr ? resolver->resolve(track) : refused();
 }
 
 QFuture<Result<TrackSource>> PlaybackSourceRouter::refresh(const Track& track)
@@ -88,11 +94,8 @@ QFuture<Result<TrackSource>> PlaybackSourceRouter::refresh(const Track& track)
     if (!isRemote(track) || playsFromDisk(track)) {
         return m_local.refresh(track);
     }
-    Result<TrackSource> refusal = Failure::of(FailureKind::Unknown);
-    if (TrackSourceResolver* resolver = remoteResolver(refusal)) {
-        return resolver->refresh(track);
-    }
-    return QtFuture::makeReadyValueFuture(refusal);
+    TrackSourceResolver* resolver = remoteResolver(track);
+    return resolver != nullptr ? resolver->refresh(track) : refused();
 }
 
 } // namespace lmp::core

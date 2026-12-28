@@ -39,6 +39,8 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool addonPlays = addons && inputs.playbackAddonReady;
     // Finds music in public databases; plays none of it.
     const bool melometa = addons && inputs.melometaEnabled;
+    // Finds live radio and plays it, but nothing else.
+    const bool radiometa = addons && inputs.radiometaEnabled;
     const auto addonHas = [addonPlays, &inputs](addon::AddonAbility ability) {
         return addonPlays && inputs.addonAbilities.testFlag(ability);
     };
@@ -78,6 +80,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const bool accountRadio = account && (offers(core::account::features::Related) || accountSearch);
     result.playRadio = (accountRadio || addonHas(addon::AddonAbility::Radio)) && online;
     result.streamRemoteSongs = (account || addonPlays) && online;
+    result.playRadiometa = radiometa && online;
     result.prepareUpcomingSongs = addonPlays && online;
     result.downloadSongs = account || addonHas(addon::AddonAbility::Download);
     result.castToDevices = account;
@@ -105,8 +108,8 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     result.controlOtherDevices = accountValidated && online && offers(core::account::features::Connect);
     result.playPodcasts =
         addonHas(addon::AddonAbility::Podcasts) || serverLists(core::account::features::Podcasts);
-    result.playStations =
-        addonHas(addon::AddonAbility::Stations) || serverLists(core::account::features::Stations);
+    result.playStations = radiometa || addonHas(addon::AddonAbility::Stations)
+        || serverLists(core::account::features::Stations);
     result.skipTalking = addonHas(addon::AddonAbility::Skips) || serverLists(core::account::features::Skips);
     return result;
 }

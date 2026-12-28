@@ -137,6 +137,7 @@ private slots:
     void rejectedSessionSignsOut();
     void refreshAlwaysAsksTheService();
     void routerSendsSongsByModeAndKind();
+    void routerSendsRadiometasStationsToIt();
     void aDownloadedFilePlaysFromDisk();
     void aDownloadedAccountSongStaysTheAccountSong();
     void resolveFailuresAreAnnounced();
@@ -299,6 +300,35 @@ void AccountPlaybackTest::refreshAlwaysAsksTheService()
     QCOMPARE(fixture.resolveCalls(), 1);
 }
 
+void AccountPlaybackTest::routerSendsRadiometasStationsToIt()
+{
+    lmp::test::ModeServiceFixture modes(true);
+    modes.modes.start();
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    FakeSourceResolver local;
+    FakeSourceResolver account;
+    FakeSourceResolver addons;
+    FakeSourceResolver radiometa;
+    lmp::core::PlaybackSourceRouter router(local, account, addons, radiometa, modes.modes);
+    Track station = remoteSong();
+    station.filePath.clear();
+    station.sourceUrl =
+        QStringLiteral("https://radiometa.addon.invalid/stations/960cf833-0601-11e8-ae97-52543be04c81");
+
+    QVERIFY(router.canPlay(station));
+    QVERIFY(resultOf(router.resolve(station)).isOk());
+    QVERIFY(resultOf(router.refresh(station)).isOk());
+    QCOMPARE(radiometa.calls, 1);
+    QCOMPARE(radiometa.refreshCalls, 1);
+
+    // Nobody else can play it, also not a playback addon.
+    modes.modes.setPlaybackAddonReady(true);
+    modes.modes.setRadiometaEnabled(false);
+    QVERIFY(!router.canPlay(station));
+    QCOMPARE(resultOf(router.resolve(station)).failure().kind, lmp::core::FailureKind::NotAvailable);
+    QCOMPARE(addons.calls, 0);
+}
+
 void AccountPlaybackTest::routerSendsSongsByModeAndKind()
 {
     lmp::test::ModeServiceFixture modes;
@@ -306,7 +336,8 @@ void AccountPlaybackTest::routerSendsSongsByModeAndKind()
     FakeSourceResolver local;
     FakeSourceResolver account;
     FakeSourceResolver addons;
-    lmp::core::PlaybackSourceRouter router(local, account, addons, modes.modes);
+    FakeSourceResolver radiometa;
+    lmp::core::PlaybackSourceRouter router(local, account, addons, radiometa, modes.modes);
     QVERIFY(lmp::core::PlaybackSourceRouter::isRemote(remoteSong()));
     Track httpPath;
     httpPath.filePath = QStringLiteral("https://media.example.test/x");
@@ -531,7 +562,8 @@ void AccountPlaybackTest::aDownloadedFilePlaysFromDisk()
     FakeSourceResolver local;
     FakeSourceResolver account;
     FakeSourceResolver addons;
-    lmp::core::PlaybackSourceRouter router(local, account, addons, modes.modes);
+    FakeSourceResolver radiometa;
+    lmp::core::PlaybackSourceRouter router(local, account, addons, radiometa, modes.modes);
     // With no music source at all, the file still plays.
     QVERIFY(resultOf(router.resolve(downloaded)).isOk());
     QCOMPARE(local.calls, 1);
@@ -619,7 +651,8 @@ void AccountPlaybackTest::aDownloadedAccountSongStaysTheAccountSong()
     FakeSourceResolver local;
     FakeSourceResolver account;
     FakeSourceResolver addons;
-    lmp::core::PlaybackSourceRouter router(local, account, addons, modes.modes);
+    FakeSourceResolver radiometa;
+    lmp::core::PlaybackSourceRouter router(local, account, addons, radiometa, modes.modes);
     QVERIFY(resultOf(router.resolve(fromOffline)).isOk());
     QCOMPARE(local.calls, 1);
     QCOMPARE(account.calls, 0);

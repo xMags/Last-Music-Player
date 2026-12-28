@@ -116,6 +116,16 @@ void StationsViewModel::refresh()
     askForStations();
 }
 
+void StationsViewModel::followSource()
+{
+    // An answer on its way is from the old ones.
+    ++m_request;
+    m_isAsking = false;
+    forgetStations();
+    emit changed();
+    refresh();
+}
+
 void StationsViewModel::find(const QString& name)
 {
     const QString wanted = name.trimmed();

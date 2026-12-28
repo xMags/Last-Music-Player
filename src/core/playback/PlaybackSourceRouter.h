@@ -16,14 +16,15 @@ class ModeService;
 // goes to the local resolver. A remote song (kind "remote", or an http(s)
 // path or source address) goes to the account resolver in Account mode and
 // to the addon resolver in Addons mode with a playback addon; otherwise it
-// cannot play (NotAvailable).
+// cannot play (NotAvailable). A station of Radiometa goes to Radiometa there,
+// also without a playback addon.
 //
 // GUI thread only.
 class PlaybackSourceRouter final : public TrackSourceResolver {
 public:
     // Every dependency must outlive this object.
     PlaybackSourceRouter(TrackSourceResolver& local, TrackSourceResolver& account, TrackSourceResolver& addons,
-                         const mode::ModeService& mode);
+                         TrackSourceResolver& radiometa, const mode::ModeService& mode);
 
     // A finished download of a remote song plays before anything is asked
     // of the network, in every mode (the earlier versions' order).
@@ -49,11 +50,13 @@ public:
 
 private:
     [[nodiscard]] bool addonPlays() const;
-    [[nodiscard]] TrackSourceResolver* remoteResolver(Result<TrackSource>& refusal) const;
+    // Nothing when `track` has to be refused.
+    [[nodiscard]] TrackSourceResolver* remoteResolver(const Track& track) const;
 
     TrackSourceResolver& m_local;
     TrackSourceResolver& m_account;
     TrackSourceResolver& m_addons;
+    TrackSourceResolver& m_radiometa;
     const mode::ModeService& m_mode;
     std::function<QString(const Track&)> m_downloaded;
 };

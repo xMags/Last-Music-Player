@@ -82,6 +82,8 @@ inline constexpr QLatin1StringView ProviderApiKey{"ProviderApiKey"};
 inline constexpr QLatin1StringView CatalogStorefront{"CatalogStorefront"};
 // bool, default true: the Melometa addon is on. Added by this version.
 inline constexpr QLatin1StringView MelometaEnabled{"MelometaEnabled"};
+// bool, default true: the Radiometa addon is on. Added by this version.
+inline constexpr QLatin1StringView RadiometaEnabled{"RadiometaEnabled"};
 // string, default "" (the country of the internet connection): two lowercase
 // letters, or "world". Whose artists Melometa's Home shows. Added by this
 // version.

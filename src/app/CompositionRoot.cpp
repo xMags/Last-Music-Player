@@ -58,15 +58,6 @@ namespace lmp::app {
 
 namespace {
 
-// How the app names itself to the free databases, which ask for a way to
-// reach whoever runs it.
-[[nodiscard]] QByteArray publicUserAgent()
-{
-    return QStringLiteral("LastMusicPlayer/%1 (https://github.com/xMags/Last-Music-Player)")
-        .arg(core::AppIdentity::version())
-        .toLatin1();
-}
-
 // Melometa is shown to nobody else until its lists can be downloaded.
 [[nodiscard]] bool addonsOffered()
 {
@@ -197,7 +188,10 @@ CompositionRoot::CompositionRoot()
     , m_addonList({.settings = m_settings, .secrets = m_secrets, .client = m_addonClient, .gate = m_userDataGate})
     , m_addonStatus({.addons = m_addonList, .client = m_addonClient})
     , m_addonResolver({.addons = m_addonList, .client = m_addonClient, .mode = m_mode, .tracks = m_tracks})
-    , m_resolver(m_localResolver, m_accountResolver, m_addonResolver, m_mode)
+    , m_radiometa({.transport = m_http,
+                   .userAgent = core::AppIdentity::publicUserAgent(),
+                   .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/radiometa")})
+    , m_resolver(m_localResolver, m_accountResolver, m_addonResolver, m_radiometa, m_mode)
     , m_downloads({.settings = m_settings,
                    .gate = m_userDataGate,
                    .fetcher = m_downloadFetcher,
@@ -291,16 +285,22 @@ CompositionRoot::CompositionRoot()
     , m_homeCountry(m_settings, m_http, m_listsAddress, [this]() { return sourceChosen(); })
     , m_melometa({.transport = m_http,
                   .clock = m_clock,
-                  .userAgent = publicUserAgent(),
+                  .userAgent = core::AppIdentity::publicUserAgent(),
                   .songListFile = m_paths.songListFile(),
                   .dailyListsFile = m_paths.dailyListsFile(),
                   .homeCountry = [this]() { return m_homeCountry.wanted(); },
                   .answersFolder = m_paths.pictureCacheFolder() + QStringLiteral("/melometa"),
                   .languages = core::melometa::wikipediaLanguages(QLocale::system().name())})
+    , m_addonBroadcasts({.addons = m_addonList,
+                         .client = m_addonClient,
+                         .builtIn = [this](const QString& name,
+                                           const QString& country) { return m_radiometa.stations(name, country); },
+                         .builtInOn = [this]() { return m_mode.radiometaInUse(); }})
     , m_addonSearch({.addons = m_addonList,
                      .client = m_addonClient,
                      .fallback = m_melometa.search(),
                      .fallbackOn = [this]() { return m_mode.melometaInUse(); },
+                     .broadcasts = m_addonBroadcasts,
                      .country = [this]() { return m_homeCountry.wanted(); }})
     , m_addonPages({.addons = m_addonList,
                     .client = m_addonClient,
@@ -312,7 +312,6 @@ CompositionRoot::CompositionRoot()
     , m_addonRadio({.addons = m_addonList,
                     .client = m_addonClient,
                     .country = [this]() { return m_homeCountry.wanted(); }})
-    , m_addonBroadcasts(m_addonList, m_addonClient)
     , m_personalRows({.addons = m_addonList,
                       .radio = m_addonRadio,
                       .pages = m_addonPages,
@@ -342,7 +341,7 @@ CompositionRoot::CompositionRoot()
     , m_listsDownload({.transport = m_http,
                        .clock = m_clock,
                        .gate = m_userDataGate,
-                       .userAgent = publicUserAgent(),
+                       .userAgent = core::AppIdentity::publicUserAgent(),
                        .address = m_listsAddress,
                        .paths = {.songList = m_paths.songListFile(),
                                  .dailyLists = m_paths.dailyListsFile(),
@@ -1260,6 +1259,10 @@ CompositionRoot::CompositionRoot()
                              refreshLibraryViewsSoon();
                          }
                      });
+    m_stationSources = stationSources();
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_stations, [this]() { followStationSources(); });
+    QObject::connect(&m_addonList, &core::addon::AddonList::changed, &m_stations,
+                     [this]() { followStationSources(); });
     startListsDownload();
     // Covers for the user's own files: after a scan, and as soon as Melometa
     // may look them up on this connection.
@@ -1321,6 +1324,33 @@ void CompositionRoot::followShownViews()
     const bool isStations = !shown.stations && open == static_cast<int>(ui::Route::Kind::Stations);
     if (isPodcasts || isStations) {
         m_navigator.openView(static_cast<int>(ui::Route::Kind::Home));
+    }
+}
+
+QStringList CompositionRoot::stationSources() const
+{
+    QStringList ids;
+    for (const core::addon::AddonConnection& addon : m_addonList.connections(core::addon::AddonAbility::Stations)) {
+        ids.append(addon.addonId);
+    }
+    return m_mode.radiometaInUse() ? ids << core::radiometa::RadiometaId : ids;
+}
+
+void CompositionRoot::followStationSources()
+{
+    const QStringList sources = stationSources();
+    if (sources == m_stationSources) {
+        return;
+    }
+    const bool lostRadiometa =
+        m_stationSources.contains(core::radiometa::RadiometaId) && !sources.contains(core::radiometa::RadiometaId);
+    m_stationSources = sources;
+    m_stations.followSource();
+
+    // Another music source takes away more than the stations (leaveOldSource).
+    if (lostRadiometa && usesAddons()
+        && m_player.removeTracks(&core::radiometa::isRadiometaStation).stoppedCurrent) {
+        m_toasts.show(QCoreApplication::translate("SourceSwitch", "The radio stopped because Radiometa is off."));
     }
 }
 

@@ -2,6 +2,7 @@
 
 #include "core/mode/ModeService.h"
 #include "core/model/DisplayTitle.h"
+#include "core/radiometa/StationList.h"
 #include "ui/toasts/ToastQueue.h"
 
 namespace lmp::ui {
@@ -14,20 +15,25 @@ PlaybackNoticeToasts::PlaybackNoticeToasts(core::PlayerController& player, const
 {
     connect(&player, &core::PlayerController::playbackNotice, this,
             [this](core::PlayerController::PlaybackNotice notice, const core::Track& track, core::FailureKind reason) {
-                show(notice, core::displayTitle(track.title), reason);
+                show(notice, track, reason);
             });
 }
 
-void PlaybackNoticeToasts::show(core::PlayerController::PlaybackNotice notice, const QString& title,
+void PlaybackNoticeToasts::show(core::PlayerController::PlaybackNotice notice, const core::Track& track,
                                 core::FailureKind reason)
 {
     using Notice = core::PlayerController::PlaybackNotice;
+    if (notice == Notice::NeedsMusicSource && core::radiometa::isRadiometaStation(track)) {
+        m_toasts.show(tr("Switch on Radiometa under Addons to play this station."), true);
+        return;
+    }
     if (notice == Notice::NeedsMusicSource && m_mode.capabilities().offerPlaybackSource) {
         emit playbackSourceNeeded();
         return;
     }
     const bool isAboutAddon = notice != Notice::RemoteFailuresStopped && notice != Notice::StationStopped;
     const bool fromAddon = m_mode.mode() == core::mode::SourceMode::Addons && isAboutAddon;
+    const QString title = core::displayTitle(track.title);
     m_toasts.show(fromAddon ? addonText(reason, title) : text(notice, title), true);
 }
 

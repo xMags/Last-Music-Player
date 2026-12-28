@@ -87,6 +87,10 @@ public:
     void setMelometaEnabled(bool enabled);
     // Melometa is on, and the addons are the source in use.
     [[nodiscard]] bool melometaInUse() const { return m_mode == SourceMode::Addons && melometaEnabled(); }
+    // The same for Radiometa, the built-in addon for live radio.
+    [[nodiscard]] bool radiometaEnabled() const;
+    void setRadiometaEnabled(bool enabled);
+    [[nodiscard]] bool radiometaInUse() const { return m_mode == SourceMode::Addons && radiometaEnabled(); }
 
     // Whether the user has a playback addon switched on.
     [[nodiscard]] bool playbackAddonReady() const { return m_playbackAddonReady; }

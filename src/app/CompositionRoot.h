@@ -101,6 +101,8 @@
 #include "core/melometa/ListsAddress.h"
 #include "core/melometa/ListsDownload.h"
 #include "core/melometa/MelometaSource.h"
+#include "core/radiometa/RadiometaSource.h"
+#include "core/radiometa/StationList.h"
 #include "core/remote/ArtworkDiskCache.h"
 #include "core/remote/ArtworkService.h"
 #include "core/catalog/CatalogDetailParser.h"
@@ -245,6 +247,10 @@ private:
     // then only where songs can still be downloaded.
     // Which main views the music source offers.
     void followShownViews();
+    // Who gives the live radio stations now: the addons' ids, Radiometa's last.
+    [[nodiscard]] QStringList stationSources() const;
+    // The page asks the new ones, and a station nobody plays any more stops.
+    void followStationSources();
     void startListsDownload();
     // Every view that shows the library reads it again.
     void refreshLibraryViews();
@@ -321,6 +327,8 @@ private:
     core::addon::AddonList m_addonList;
     core::addon::AddonStatusCheck m_addonStatus;
     core::addon::AddonTrackSourceResolver m_addonResolver;
+    // Live radio from a free public directory.
+    core::radiometa::RadiometaSource m_radiometa;
     core::PlaybackSourceRouter m_resolver;
     // Offline downloads: their state file, transfers and the rules.
     platform::windows::WindowsPowerStatus m_power;
@@ -358,12 +366,14 @@ private:
     const QUrl m_listsAddress;
     core::melometa::HomeCountry m_homeCountry;
     core::melometa::MelometaSource m_melometa;
-    // What the user's addons find comes before Melometa's.
+    // What the user's addons find comes before Melometa's and Radiometa's.
+    core::addon::AddonBroadcasts m_addonBroadcasts;
+    // As followStationSources() last saw them.
+    QStringList m_stationSources;
     core::addon::AddonSearch m_addonSearch;
     core::addon::AddonPages m_addonPages;
     core::addon::HomeLists m_homeLists;
     core::addon::AddonRadio m_addonRadio;
-    core::addon::AddonBroadcasts m_addonBroadcasts;
     core::addon::PersonalRows m_personalRows;
     core::addon::SongSkipper m_songSkipper;
     platform::windows::WindowsLoudnessReader m_loudnessReader;

@@ -25,6 +25,11 @@ bool AddonsViewModel::melometaOn() const
     return m_mode.melometaInUse();
 }
 
+bool AddonsViewModel::radiometaOn() const
+{
+    return m_mode.radiometaInUse();
+}
+
 bool AddonsViewModel::paused() const
 {
     return m_mode.mode() != SourceMode::Addons;
@@ -72,6 +77,13 @@ void AddonsViewModel::setMelometaOn(bool on)
 {
     if (!paused()) {
         m_mode.setMelometaEnabled(on);
+    }
+}
+
+void AddonsViewModel::setRadiometaOn(bool on)
+{
+    if (!paused()) {
+        m_mode.setRadiometaEnabled(on);
     }
 }
 

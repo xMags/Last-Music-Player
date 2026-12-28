@@ -99,6 +99,8 @@ public:
 
     // Asks again, when the page is open.
     Q_INVOKABLE void refresh();
+    // Others give the stations from now on, who may not play those shown.
+    void followSource();
     // Stations by this name, or the country's again when it is empty.
     Q_INVOKABLE void find(const QString& name);
     // Turns the dial to a row of `stops`.
