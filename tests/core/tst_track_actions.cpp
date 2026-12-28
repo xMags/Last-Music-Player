@@ -8,6 +8,7 @@
 #include "ModeServiceFixture.h"
 #include "PlayerFixture.h"
 #include "core/addon/AddonSongIdentity.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/library/TrackActions.h"
@@ -26,6 +27,7 @@ class TrackActionsTest : public QObject {
 
 private slots:
     void aRefusedShareSaysWhy();
+    void theServicesEpisodeOpensOnlyItsPodcast();
     void init();
     void cleanup();
     void localSongsPlayRemoteOnesNeedStreaming();
@@ -340,6 +342,27 @@ void TrackActionsTest::aRefusedShareSaysWhy()
     QCOMPARE(requested.count(), 0);
     QCOMPARE(refused.count(), 1);
     QVERIFY(!refused.first().at(0).toString().isEmpty());
+}
+
+void TrackActionsTest::theServicesEpisodeOpensOnlyItsPodcast()
+{
+    using Source = TrackActions::PageSource;
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    QVERIFY(m_modes->modes.setMode(SourceMode::Account));
+    m_modes->modes.setConnectivity({.online = true, .metered = false});
+    Track episode = lmp::core::catalog::trackOfServiceId(QStringLiteral("episode:7-1a")).value_or(Track{});
+    episode.title = QStringLiteral("Episode");
+    QVERIFY(m_actions->canPlay(episode));
+    QVERIFY(!m_actions->canShare(episode));
+    QVERIFY(!m_actions->canOpenArtist(episode));
+    QCOMPARE(m_actions->albumPageSource(episode), Source::Provider);
+
+    const Track station =
+        lmp::core::catalog::trackOfServiceId(QStringLiteral("station:11111111-2222-4333-8444-555555555551"))
+            .value_or(Track{});
+    QVERIFY(m_actions->canPlay(station));
+    QVERIFY(!m_actions->canOpenArtist(station));
+    QVERIFY(!m_actions->canOpenAlbum(station));
 }
 
 QTEST_MAIN(TrackActionsTest)

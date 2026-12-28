@@ -216,7 +216,7 @@ Item {
                     detailItems.clear()
                     detailItems.addItem("next", qsTr("Play next"), "play-next")
                     detailItems.addItem("queue", qsTr("Add to queue"), "queue-add")
-                    if (App.capabilities.downloadSongs && page.model.canShare)
+                    if (App.capabilities.downloadSongs && page.model.canDownload)
                         detailItems.addItem("download", qsTr("Download"), "download", false, true)
                     if (App.share.available && page.model.canShare)
                         detailItems.addItem("share", qsTr("Share"), "share", false, true)
@@ -233,7 +233,7 @@ Item {
                 onShuffleClicked: page.model.shuffle()
                 showShare: App.share.available && page.model.canShare
                 onShareClicked: page.model.share()
-                showDownload: App.capabilities.downloadSongs && page.model.canShare
+                showDownload: App.capabilities.downloadSongs && page.model.canDownload
                 onDownloadClicked: page.model.download()
                 showSave: page.model.canSave
                 saved: page.model.saved

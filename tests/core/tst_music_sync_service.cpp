@@ -20,6 +20,7 @@
 #include "core/account/AccountSyncTransport.h"
 #include "core/account/MusicSyncService.h"
 #include "core/account/PortablePreferenceSettings.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/db/AccountOutboxRepository.h"
 #include "core/settings/SettingKeys.h"
 #include "platform/INetworkStatus.h"
@@ -222,6 +223,7 @@ class MusicSyncServiceTest : public QObject {
 
 private slots:
     void snapshotLaysUnsentChangesOverTheLibrary();
+    void snapshotKeepsTheStationsAndPodcastsPlayedHere();
     void libraryLaneStoresTheServiceLibrary();
     void anUnchangedLibraryIsNotStoredAgain();
     void aLocalChangeStoresTheLibraryAgain();
@@ -289,6 +291,40 @@ void MusicSyncServiceTest::snapshotLaysUnsentChangesOverTheLibrary()
     QCOMPARE(portable.id, QStringLiteral("s1"));
     QVERIFY(portable.provider.isEmpty());
     QVERIFY(account::isValidPortableTrack(portable));
+}
+
+void MusicSyncServiceTest::snapshotKeepsTheStationsAndPodcastsPlayedHere()
+{
+    const auto stored = [](const QString& id, double position) {
+        lmp::core::db::AccountTrackSnapshot entry;
+        entry.track = lmp::core::catalog::trackOfServiceId(id).value_or(accountSong(id));
+        entry.playCount = 1;
+        entry.lastPositionSeconds = position;
+        return entry;
+    };
+    lmp::core::db::AccountLibrarySnapshot existing;
+    existing.tracks = {stored(QStringLiteral("episode:7-1a"), 600), stored(QStringLiteral("removed"), 0)};
+    account::AccountLibraryInputs inputs;
+    inputs.ownerId = kOwner;
+    inputs.existing = existing;
+
+    // A service whose library has them says itself which ones there are.
+    const ParsedAccountLibrary parsed = account::parseAccountLibrary(libraryBody());
+    QCOMPARE(account::buildAccountLibrarySnapshot(parsed, inputs).tracks.size(), 2);
+
+    inputs.broadcastsStayHere = true;
+    const lmp::core::db::AccountLibrarySnapshot kept = account::buildAccountLibrarySnapshot(parsed, inputs);
+    QCOMPARE(kept.tracks.size(), 3);
+    QCOMPARE(kept.tracks.last().track.remoteId, QStringLiteral("episode:7-1a"));
+    QCOMPARE(kept.tracks.last().lastPositionSeconds, 600.0);
+
+    // An episode the service does send goes on where it stopped here.
+    ParsedAccountLibrary withEpisode = parsed;
+    withEpisode.tracks.first().track = account::portableFromTrack(existing.tracks.first().track);
+    withEpisode.tracks.first().lastPositionSec = 40;
+    const lmp::core::db::AccountLibrarySnapshot sent = account::buildAccountLibrarySnapshot(withEpisode, inputs);
+    QCOMPARE(sent.tracks.size(), 2);
+    QCOMPARE(sent.tracks.first().lastPositionSeconds, 600.0);
 }
 
 void MusicSyncServiceTest::libraryLaneStoresTheServiceLibrary()

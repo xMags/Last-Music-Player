@@ -72,6 +72,8 @@ public:
         // A song from the service's address, for its download mark; empty
         // for a file on this PC.
         RemoteUrlRole,
+        // Whether it can be among the liked songs.
+        LikeableRole,
     };
     Q_ENUM(Role)
 

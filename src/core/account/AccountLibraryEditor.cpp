@@ -11,6 +11,7 @@
 #include "core/account/AccountMusicContract.h"
 #include "core/account/AccountSessionService.h"
 #include "core/account/MusicSyncService.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/db/AccountOutboxRepository.h"
 #include "core/db/AccountRepository.h"
 #include "core/library/LikedIndex.h"
@@ -82,7 +83,12 @@ std::optional<AccountOperationContext> AccountLibraryEditor::writableContext() c
 
 bool AccountLibraryEditor::handles(const Track& track) const
 {
-    return isActive() && remote::track_json::isCompatibleAccountRemoteTrack(track);
+    return isActive() && remote::track_json::isCompatibleAccountRemoteTrack(track) && !isServiceBroadcast(track);
+}
+
+bool AccountLibraryEditor::isServiceBroadcast(const Track& track) const
+{
+    return m_deps.mode.builtInServiceSelected() && addon::isBroadcast(track);
 }
 
 bool AccountLibraryEditor::isAccountPlaylistKey(const QString& key)
@@ -169,7 +175,7 @@ bool AccountLibraryEditor::writeLike(const QString& owner, const Track& track, b
 std::optional<bool> AccountLibraryEditor::setLiked(const Track& track, bool liked)
 {
     const std::optional<AccountOperationContext> context = writableContext();
-    if (!context || !remote::track_json::isCompatibleAccountRemoteTrack(track)) {
+    if (!context || !handles(track)) {
         return std::nullopt;
     }
     const std::optional<UserDataOperationGate::Lease> lease = m_deps.gate.tryEnter();
@@ -430,6 +436,10 @@ bool AccountLibraryEditor::recordAccountPlay(const Track& track, double position
     const std::optional<UserDataOperationGate::Lease> lease = m_deps.gate.tryEnter();
     if (!lease) {
         return true; // the play belongs to the account; nothing may be written now
+    }
+    if (isServiceBroadcast(*song)) {
+        (void)m_deps.accounts.recordAccountPlayback(context->ownerId, *song, positionSeconds);
+        return true;
     }
     db::PlaybackEventRecord event;
     event.eventId = m_deps.newEventId();

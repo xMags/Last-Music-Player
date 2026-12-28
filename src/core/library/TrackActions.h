@@ -82,7 +82,7 @@ public:
     // Whether a mix can start from the song: a remote song where mixes play.
     [[nodiscard]] bool canStartMix(const Track& track) const;
     // Whether a link to the song can be made: Account mode, a song the
-    // account can hold.
+    // account can hold. Not to a station or podcast.
     [[nodiscard]] bool canShare(const Track& track) const;
     // Where Go to artist and Go to album lead: an online page (the catalogue
     // for an account song; in Addons mode the page an addon or Melometa named
@@ -175,6 +175,8 @@ signals:
     void shareRefused(const QString& reason);
 
 private:
+    // A station or podcast of the built-in service: not in its catalogue.
+    [[nodiscard]] bool isServiceBroadcast(const Track& track) const;
     [[nodiscard]] bool libraryHasPageOf(const Track& track) const;
     // The song's library row, written first when it has none.
     [[nodiscard]] Result<qint64> persist(const Track& track);

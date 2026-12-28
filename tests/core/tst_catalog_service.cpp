@@ -11,6 +11,7 @@
 #include "FakePlaybackClock.h"
 #include "ModeServiceFixture.h"
 #include "core/account/AccountServer.h"
+#include "core/addon/AddonItemIdentity.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/settings/SettingKeys.h"
@@ -111,6 +112,8 @@ private slots:
     void aRegionChangeClearsTheCache();
     void aServerAnswersForThePickedCountry();
     void aServerHasPodcastsStationsAndMoods();
+    void theBuiltInServiceHasItsOwnPodcastsAndStations();
+    void aPodcastComesInParts();
     void decadesAndCountriesHavePages();
     void discoveryIsKeptForTheNextLaunch();
     void aGlobalChartUsesTheDescriptorDiscoveryHolds();
@@ -361,6 +364,70 @@ void CatalogServiceTest::aServerHasPodcastsStationsAndMoods()
     fixture.transport().script(kStationsPath, FakeHttpTransport::ok("{}"));
     QCOMPARE(fixture.outcome(fixture.service.popularStations(QStringLiteral("de")))->failure().kind,
              FailureKind::InvalidResponse);
+}
+
+void CatalogServiceTest::theBuiltInServiceHasItsOwnPodcastsAndStations()
+{
+    const QString popularPath = QStringLiteral("/v1/music/podcasts/popular");
+    const QString podcastSearchPath = QStringLiteral("/v1/music/podcasts/search");
+    const QString stationSearchPath = QStringLiteral("/v1/music/stations/search");
+    const QByteArray podcasts = json("{'shows':[{'id':'7','name':'Daily Talk'}]}");
+    const QByteArray stations = json("{'stations':[{'id':'11111111-2222-4333-8444-555555555551','name':'Radio One'}]}");
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+
+    fixture.transport().script(popularPath, FakeHttpTransport::ok(podcasts));
+    QCOMPARE(fixture.outcome(fixture.service.popularPodcasts(QStringLiteral("gb")))->value().at(0).title,
+             QStringLiteral("Daily Talk"));
+    QCOMPARE(fixture.lastQuery(popularPath), QStringLiteral("country=gb"));
+    // Podcasts are popular in a country, never in the whole world.
+    fixture.transport().script(popularPath, FakeHttpTransport::ok(podcasts));
+    QVERIFY(fixture.outcome(fixture.service.popularPodcasts({}))->isOk());
+    QCOMPARE(fixture.lastQuery(popularPath), QStringLiteral("country=") + fixture.service.region());
+    fixture.transport().script(podcastSearchPath, FakeHttpTransport::ok(podcasts));
+    QVERIFY(fixture.outcome(fixture.service.podcastsNamed(QStringLiteral(" day & night ")))->isOk());
+    QCOMPARE(fixture.lastQuery(podcastSearchPath),
+             QStringLiteral("q=day%20%26%20night&country=") + fixture.service.region());
+
+    fixture.transport().script(kStationsPath, FakeHttpTransport::ok(stations));
+    QCOMPARE(fixture.outcome(fixture.service.popularStations({}))->value().at(0).title, QStringLiteral("Radio One"));
+    QCOMPARE(fixture.lastQuery(kStationsPath), QStringLiteral("country=world"));
+    fixture.transport().script(stationSearchPath, FakeHttpTransport::ok(stations));
+    QVERIFY(fixture.outcome(fixture.service.stationsNamed(QStringLiteral("one")))->isOk());
+    QCOMPARE(fixture.lastQuery(stationSearchPath), QStringLiteral("q=one"));
+
+    // A chosen server's search finds podcasts itself, so it isn't asked again.
+    ServiceFixture chosen;
+    QVERIFY(chosen.signInTo({QStringLiteral("podcasts")}));
+    QVERIFY(chosen.outcome(chosen.service.podcastsNamed(QStringLiteral("day")))->value().isEmpty());
+    QCOMPARE(chosen.lastQuery(podcastSearchPath), QStringLiteral("<none>"));
+}
+
+void CatalogServiceTest::aPodcastComesInParts()
+{
+    const QString path = QStringLiteral("/v1/music/podcasts/shows/7");
+    const auto part = [](const char* episode, const char* nextOffset) {
+        return json((std::string("{'show':{'id':'7','name':'Daily Talk','episodeCount':101},'episodes':[{'id':'7-")
+                     + episode + "','title':'Episode " + episode + "'}],'nextOffset':" + nextOffset + "}")
+                        .c_str());
+    };
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+    const auto podcast = lmp::core::addon::addonPageIdentity(
+        {QStringLiteral("account"), lmp::core::addon::AddonItemKind::Podcast, QStringLiteral("7")},
+        QStringLiteral("Daily Talk"));
+
+    fixture.transport().script(path, FakeHttpTransport::ok(part("a", "100")));
+    const auto page = fixture.outcome(fixture.service.providerAlbum(podcast, {}));
+    QCOMPARE(page->value().tracks.constFirst().title, QStringLiteral("Episode a"));
+    QCOMPARE(page->value().nextOffset, 100);
+    QCOMPARE(fixture.lastQuery(path), QStringLiteral("offset=0&limit=100"));
+
+    fixture.transport().script(path, FakeHttpTransport::ok(part("b", "null")));
+    const auto more = fixture.outcome(fixture.service.podcastEpisodes(podcast, 100));
+    QCOMPARE(more->value().items.constFirst().track->title, QStringLiteral("Episode b"));
+    QVERIFY(!more->value().nextOffset);
+    QCOMPARE(fixture.lastQuery(path), QStringLiteral("offset=100&limit=100"));
 }
 
 void CatalogServiceTest::decadesAndCountriesHavePages()

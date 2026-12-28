@@ -154,6 +154,8 @@ qt_add_library(lmp_core STATIC
     catalog/CatalogService.h
     catalog/CatalogValues.cpp
     catalog/CatalogValues.h
+    catalog/ServiceBroadcasts.cpp
+    catalog/ServiceBroadcasts.h
     lyrics/LrcText.cpp
     lyrics/LrcText.h
     lyrics/LyricsService.cpp

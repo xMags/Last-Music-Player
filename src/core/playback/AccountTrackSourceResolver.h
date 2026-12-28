@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/account/AccountUrlPolicy.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/playback/TrackSourceResolver.h"
 
 #include <QString>
@@ -26,6 +27,10 @@ class RemoteMusicService;
 // DataSaver setting on and a metered connection the low quality is asked
 // for. Only a resolved stream address of the media origin with a fresh
 // stream token is accepted.
+//
+// The built-in service's stations and podcasts are asked for by their ids. They
+// play from their own address first, whatever host that is, and through the
+// service once that failed (refresh()).
 //
 // The call goes through the remote facade (remote::RemoteMusicService),
 // which refuses it outside a usable Account mode, turns an answer
@@ -57,7 +62,11 @@ public:
     [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override;
 
 private:
+    // Which of a broadcast's addresses plays.
+    enum class Way : quint8 { Own, Relay };
+
     [[nodiscard]] QFuture<Result<TrackSource>> resolveRemotely(const Track& track);
+    [[nodiscard]] QFuture<Result<TrackSource>> resolveBroadcast(const catalog::ServiceBroadcast& broadcast, Way way);
 
     Dependencies m_deps;
 };

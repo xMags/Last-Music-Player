@@ -514,6 +514,7 @@ QFuture<MusicSyncService::Outcome> MusicSyncService::pullLibrary()
             inputs.existing = m_deps.accounts.loadAccountLibrary(owner);
             inputs.pendingLikes = m_deps.outbox.loadPendingLikes(owner, kAllRows, db::OutboxRows::All);
             inputs.pendingEvents = m_deps.outbox.loadPendingPlaybackEvents(owner, kAllRows, db::OutboxRows::All);
+            inputs.broadcastsStayHere = m_deps.mode.builtInServiceSelected();
             const db::AccountLibrarySnapshot snapshot = buildAccountLibrarySnapshot(result.value(), inputs);
             // Nothing changed on either side since the last pull (no play,
             // like or clearing here, the same library and Home from the

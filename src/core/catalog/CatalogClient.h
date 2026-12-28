@@ -34,6 +34,10 @@ inline constexpr int CatalogMorePage = 50;
 inline constexpr int NewReleasesPage = 20;
 // A provider artist section read in full.
 inline constexpr int ProviderSectionLimit = 100;
+// The episodes of a podcast that come at a time.
+inline constexpr int EpisodesPage = 100;
+
+struct ServiceBroadcast;
 
 enum class NewReleasesKind {
     Songs,
@@ -47,6 +51,8 @@ public:
     // that takes one (features::Countries), whose answers are then for it.
     explicit CatalogClient(account::AccountClient& client, std::function<QString()> chosenCountry = {});
 
+    // The built-in service answers, not a server the user chose.
+    [[nodiscard]] bool asksBuiltInService() const;
     // The country the answers are for; nothing where the server decides.
     [[nodiscard]] std::optional<QString> country() const;
 
@@ -114,12 +120,24 @@ public:
     // GET /v1/music/search/all?q=[&apart=videos,podcasts,stations]
     [[nodiscard]] QFuture<Result<QByteArray>> searchAll(const QString& bearer, const QString& query);
     // GET /v1/music/podcasts?country: what a country listens to; the whole
-    // world with an empty one.
+    // world with an empty one. The built-in service has
+    // /v1/music/podcasts/popular, for a country only.
     [[nodiscard]] QFuture<Result<QByteArray>> podcasts(const QString& bearer, const QString& country);
     // GET /v1/music/stations?country
     [[nodiscard]] QFuture<Result<QByteArray>> stations(const QString& bearer, const QString& country);
-    // GET /v1/music/stations?q=: stations of any country.
+    // GET /v1/music/stations?q=: stations of any country. The built-in
+    // service has /v1/music/stations/search?q=.
     [[nodiscard]] QFuture<Result<QByteArray>> stationsNamed(const QString& bearer, const QString& name);
+    // The built-in service only.
+    // GET /v1/music/podcasts/search?q&country
+    [[nodiscard]] QFuture<Result<QByteArray>> podcastsNamed(const QString& bearer, const QString& name,
+                                                            const QString& country);
+    // GET /v1/music/podcasts/shows/<id>?offset&limit: a podcast and its episodes.
+    [[nodiscard]] QFuture<Result<QByteArray>> podcast(const QString& bearer, const QString& id, int offset);
+    // GET /v1/music/stations/<id>/address or /v1/music/podcasts/episodes/<id>/address:
+    // where it plays from now.
+    [[nodiscard]] QFuture<Result<QByteArray>> broadcastAddress(const QString& bearer,
+                                                               const ServiceBroadcast& broadcast);
     // GET /v1/music/catalog/moods/<id>?storefront=: the playlists behind a
     // mood's or genre's tile that leads to playlists.
     [[nodiscard]] QFuture<Result<QByteArray>> mood(const QString& bearer, const QString& region, const QString& id);

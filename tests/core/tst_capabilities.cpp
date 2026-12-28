@@ -60,8 +60,8 @@ const std::array kRows{
     Row{"lowQualityOnThisConnection", &Capabilities::lowQualityOnThisConnection, {false, true}},
     Row{"createShareLinks", &Capabilities::createShareLinks, {false, true}},
     Row{"controlOtherDevices", &Capabilities::controlOtherDevices, {false, true}},
-    Row{"playPodcasts", &Capabilities::playPodcasts, {false, false}},
-    Row{"playStations", &Capabilities::playStations, {false, false}},
+    Row{"playPodcasts", &Capabilities::playPodcasts, {false, true}},
+    Row{"playStations", &Capabilities::playStations, {false, true}},
     Row{"skipTalking", &Capabilities::skipTalking, {false, false}},
 };
 
@@ -291,7 +291,8 @@ void CapabilitiesTest::radiometaPlaysStationsByItself()
 void CapabilitiesTest::radiometaWorksBesideAChosenServer()
 {
     CapabilityInputs inputs = readyInputs(SourceMode::Account);
-    QVERIFY(!Capabilities::compute(inputs).playStations);
+    // The built-in service has stations of its own.
+    QVERIFY(!Capabilities::compute(inputs).playRadiometa);
 
     inputs.accountServerFeatures = QStringList();
     QVERIFY(Capabilities::compute(inputs).playStations);

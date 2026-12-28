@@ -10,6 +10,7 @@
 #include <algorithm>
 
 #include "CatalogFixtures.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/home/HomeLayout.h"
 #include "core/home/HomeModel.h"
 
@@ -94,6 +95,7 @@ class HomeModelTest : public QObject {
 private slots:
     void buildsShelvesAndNineMixes();
     void listenAgainNeverSubstitutesLikes();
+    void playedStationsAreNotHistory();
     void mixKeyChangesWithTheDayOnly();
     void dailyProviderFallbacksFanOut();
     void dailyMixesStayDistinctWithoutGenres();
@@ -113,6 +115,21 @@ private slots:
     void phoneFormPutsListenAgainFirst();
     void listedLayoutKeepsOnlyWhatWasNamed();
 };
+
+void HomeModelTest::playedStationsAreNotHistory()
+{
+    lmp::core::db::AccountLibrarySnapshot snapshot;
+    for (const QString& id : {QStringLiteral("station:11111111-2222-4333-8444-555555555551"),
+                              QStringLiteral("episode:7-1a")}) {
+        lmp::core::db::AccountTrackSnapshot played;
+        played.track = lmp::core::catalog::trackOfServiceId(id).value_or(Track{});
+        played.playCount = 1;
+        snapshot.tracks.append(played);
+    }
+    const QList<Track> history = lmp::core::home::homeLibraryFromSnapshot(snapshot).history;
+    QCOMPARE(history.size(), 1);
+    QCOMPARE(history.first().remoteId, QStringLiteral("episode:7-1a"));
+}
 
 // Every date-ordered list, ties kept in library order.
 void HomeModelTest::sortsByPlaysDatesAndGenres()

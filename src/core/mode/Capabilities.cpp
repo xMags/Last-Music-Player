@@ -115,9 +115,9 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     result.offerPlaybackSource = addons && !addonPlays;
     result.controlOtherDevices = accountValidated && online && offers(core::account::features::Connect);
     result.playPodcasts =
-        addonHas(addon::AddonAbility::Podcasts) || serverLists(core::account::features::Podcasts);
+        addonHas(addon::AddonAbility::Podcasts) || (account && offers(core::account::features::Podcasts));
     result.playStations = radiometa || addonHas(addon::AddonAbility::Stations)
-        || serverLists(core::account::features::Stations);
+        || (account && offers(core::account::features::Stations));
     result.skipTalking = addonHas(addon::AddonAbility::Skips) || serverLists(core::account::features::Skips);
     return result;
 }

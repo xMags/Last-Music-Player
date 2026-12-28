@@ -41,7 +41,7 @@ public:
 
 private:
     void persist(const Track& track, double positionSeconds, double durationSeconds, bool force);
-    void write(const QString& sourceKey, double seconds);
+    void write(const Track& track, const QString& sourceKey, double seconds);
 
     db::TrackRepository& m_tracks;
     // The song and point written last.

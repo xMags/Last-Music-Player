@@ -2,6 +2,7 @@
 
 #include "core/account/LibraryArtistContract.h"
 #include "core/async/Result.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/lyrics/LyricsService.h"
 #include "core/model/Track.h"
 #include "core/model/TrackKeys.h"
@@ -11,6 +12,7 @@
 #include <QString>
 
 #include <functional>
+#include <optional>
 
 namespace lmp::core {
 namespace account {
@@ -57,6 +59,11 @@ public:
     // A song link to a playable song; `lowQuality` asks the account service
     // for the smaller stream.
     [[nodiscard]] QFuture<Result<QByteArray>> resolve(const QString& sourceUrl, bool lowQuality = false);
+    // The station or episode that the built-in service plays for `track`; nothing
+    // for anything else, and nothing beside a chosen server.
+    [[nodiscard]] std::optional<catalog::ServiceBroadcast> broadcastOf(const Track& track) const;
+    // Where it plays from now (catalog::parseBroadcastAddress).
+    [[nodiscard]] QFuture<Result<QByteArray>> broadcastAddress(const catalog::ServiceBroadcast& broadcast);
     [[nodiscard]] QFuture<Result<QByteArray>> lyrics(const lyrics::LyricsQuery& query);
     [[nodiscard]] QFuture<Result<QByteArray>> albumDetail(const account::LibraryArtistIdentity& identity,
                                                           const QString& artist = {});

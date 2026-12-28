@@ -11,6 +11,7 @@
 #include "ModeServiceFixture.h"
 #include "core/account/AccountLibraryEditor.h"
 #include "core/account/MusicSyncService.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/db/AccountOutboxRepository.h"
 #include "core/db/LibraryQueries.h"
 
@@ -122,6 +123,7 @@ private slots:
     void unlikeTakesEveryVersionOfTheSong();
     void likeIsRefusedWhileDataIsCleared();
     void playIsQueuedForTheHistoryLane();
+    void aStationOrPodcastStaysOutOfTheAccount();
     void aDownloadedCopyPlaysAsItsAccountSong();
     void playlistIsCreatedOnTheService();
     void playlistEditsUseTheirCalls();
@@ -222,6 +224,28 @@ void AccountLibraryEditorTest::playIsQueuedForTheHistoryLane()
     fixture.clock.advance(MusicSyncService::MutationDelay.count());
     QTRY_COMPARE(fixture.http().requestCount(QStringLiteral("/v1/music/history/batch")), 1);
     QTRY_VERIFY(fixture.outbox.loadPendingPlaybackEvents(kOwner, 100, lmp::core::db::OutboxRows::All).isEmpty());
+}
+
+void AccountLibraryEditorTest::aStationOrPodcastStaysOutOfTheAccount()
+{
+    EditorFixture fixture;
+    QVERIFY(fixture.enterAccountMode());
+    std::optional<Track> episode = lmp::core::catalog::trackOfServiceId(QStringLiteral("episode:7-1a"));
+    QVERIFY(episode.has_value());
+    episode->title = QStringLiteral("Episode");
+
+    QVERIFY(!fixture.editor.handles(*episode));
+    QVERIFY(!fixture.editor.setLiked(*episode, true).has_value());
+    // The play is known here, and the service hears nothing of it.
+    QVERIFY(fixture.editor.recordAccountPlay(*episode, 30));
+    QVERIFY(fixture.outbox.loadPendingPlaybackEvents(kOwner, 100, lmp::core::db::OutboxRows::All).isEmpty());
+    QCOMPARE(fixture.modes.library.number("SELECT PlayCount FROM AccountTracks WHERE RemoteId='episode:7-1a';"), 1);
+
+    // A chosen server keeps them with everything else.
+    fixture.modes.modes.setAccountServerFeatures(QStringList{QStringLiteral("podcasts")});
+    QVERIFY(fixture.editor.handles(*episode));
+    QVERIFY(fixture.editor.recordAccountPlay(*episode, 30));
+    QCOMPARE(fixture.outbox.loadPendingPlaybackEvents(kOwner, 100, lmp::core::db::OutboxRows::All).size(), 1);
 }
 
 void AccountLibraryEditorTest::aDownloadedCopyPlaysAsItsAccountSong()

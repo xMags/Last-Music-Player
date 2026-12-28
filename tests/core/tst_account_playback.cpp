@@ -16,6 +16,7 @@
 #include "PlayerFixture.h"
 #include "core/account/AccountUrlPolicy.h"
 #include "core/catalog/CatalogClient.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/playback/AccountTrackSourceResolver.h"
 #include "core/remote/RemoteMusicService.h"
 #include "core/playback/PlaybackSourceRouter.h"
@@ -84,6 +85,22 @@ QByteArray resolveAnswer(const QString& stream)
     return "{\"result\":{\"streamUrl\":\"" + stream.toUtf8() + "\",\"artworkUrl\":\"\"}}";
 }
 
+const QString kStationId = QStringLiteral("11111111-2222-4333-8444-555555555551");
+
+// A station or an episode as the built-in service names it.
+Track broadcast(const QString& id)
+{
+    return lmp::core::catalog::trackOfServiceId(id).value_or(Track{});
+}
+
+QByteArray addressAnswer(const QString& own, const QString& relay, bool isQuiet = false)
+{
+    return QJsonDocument(QJsonObject{{QStringLiteral("url"), own},
+                                     {QStringLiteral("relayUrl"), relay},
+                                     {QStringLiteral("isQuiet"), isQuiet}})
+        .toJson(QJsonDocument::Compact);
+}
+
 // The resolver over the remote facade; signIn() validates a session and
 // enters Account mode.
 struct ResolverFixture {
@@ -131,6 +148,9 @@ private slots:
     void resolveAnswerParsing();
     void freshSavedStreamIsPlayedAsIs();
     void songIsResolvedThroughTheService();
+    void broadcastsPlayFromTheirOwnAddressFirst();
+    void aQuietStationIsAskedForAgain();
+    void aChosenServerResolvesItsBroadcasts();
     void dataSaverAsksForLowQualityOnMeteredConnections();
     void untrustedStreamsAreRefused();
     void resolveNeedsASessionAndAnAddress();
@@ -232,6 +252,60 @@ void AccountPlaybackTest::songIsResolvedThroughTheService()
     QCOMPARE(body.value(QLatin1StringView("url")).toString(), QStringLiteral("https://music.example.test/t/Remote"));
     QVERIFY(!body.contains(QLatin1StringView("quality")));
     QCOMPARE(fixture.session.transport.requests.last().header("Authorization"), QByteArray("Bearer bearer-a"));
+}
+
+void AccountPlaybackTest::broadcastsPlayFromTheirOwnAddressFirst()
+{
+    ResolverFixture fixture;
+    QVERIFY(fixture.signIn());
+    const QString stationPath = QStringLiteral("/v1/music/stations/") + kStationId + QStringLiteral("/address");
+    const QString own = QStringLiteral("https://radio.example.test/live");
+    const QString relay = freshStream(QStringLiteral("stations/1"));
+    const Track station = broadcast(QStringLiteral("station:") + kStationId);
+
+    fixture.session.transport.script(stationPath, FakeHttpTransport::ok(addressAnswer(own, relay)));
+    const Result<lmp::core::TrackSource> first = resultOf(fixture.resolver.resolve(station));
+    QVERIFY(first.isOk());
+    QCOMPARE(first.value().url, QUrl(own));
+    QCOMPARE(first.value().reach, lmp::platform::BroadcastReach::InternetOnly);
+
+    // Once that failed, through the service.
+    fixture.session.transport.script(stationPath, FakeHttpTransport::ok(addressAnswer(own, relay)));
+    const Result<lmp::core::TrackSource> second = resultOf(fixture.resolver.refresh(station));
+    QVERIFY(second.isOk());
+    QCOMPARE(second.value().url, QUrl(relay));
+
+    fixture.session.transport.script(
+        stationPath,
+        FakeHttpTransport::ok(addressAnswer(own, QStringLiteral("https://other.example.test/v1/stream/stations/1"))));
+    QCOMPARE(resultOf(fixture.resolver.refresh(station)).failure().kind, FailureKind::NotFound);
+
+    fixture.session.transport.script(QStringLiteral("/v1/music/podcasts/episodes/7-1a/address"),
+                                     FakeHttpTransport::ok(addressAnswer(own, relay)));
+    QVERIFY(resultOf(fixture.resolver.resolve(broadcast(QStringLiteral("episode:7-1a")))).isOk());
+    QCOMPARE(fixture.resolveCalls(), 0);
+}
+
+void AccountPlaybackTest::aQuietStationIsAskedForAgain()
+{
+    ResolverFixture fixture;
+    QVERIFY(fixture.signIn());
+    const QByteArray quiet = addressAnswer(QStringLiteral("https://radio.example.test/live"),
+                                           freshStream(QStringLiteral("stations/1")), true);
+    fixture.session.transport.script(QStringLiteral("/v1/music/stations/") + kStationId + QStringLiteral("/address"),
+                                     FakeHttpTransport::ok(quiet));
+    QVERIFY(!resultOf(fixture.resolver.refresh(broadcast(QStringLiteral("station:") + kStationId))).isOk());
+}
+
+void AccountPlaybackTest::aChosenServerResolvesItsBroadcasts()
+{
+    ResolverFixture fixture;
+    QVERIFY(fixture.signIn());
+    fixture.modes.modes.setAccountServerFeatures(QStringList{QStringLiteral("podcasts"), QStringLiteral("search")});
+    fixture.session.transport.script(QStringLiteral("/v1/music/resolve"),
+                                     FakeHttpTransport::ok(resolveAnswer(freshStream())));
+    QVERIFY(resultOf(fixture.resolver.resolve(broadcast(QStringLiteral("episode:7-1a")))).isOk());
+    QCOMPARE(fixture.resolveCalls(), 1);
 }
 
 void AccountPlaybackTest::dataSaverAsksForLowQualityOnMeteredConnections()

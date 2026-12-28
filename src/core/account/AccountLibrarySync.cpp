@@ -1,6 +1,7 @@
 #include "core/account/AccountLibrarySync.h"
 
 #include <limits>
+#include "core/addon/AddonSongIdentity.h"
 #include "core/net/Json.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/net/RemoteUrlPolicy.h"
@@ -169,6 +170,18 @@ db::AccountLibrarySnapshot buildAccountLibrarySnapshot(const ParsedAccountLibrar
         if (event.playedAtUtc > entry->lastPlayedAtUtc) {
             entry->lastPlayedAtUtc = event.playedAtUtc;
             entry->lastPositionSeconds = event.positionSeconds;
+        }
+    }
+    if (inputs.existing) {
+        for (const db::AccountTrackSnapshot& stored : inputs.existing->tracks) {
+            if (!addon::isBroadcast(stored.track)) {
+                continue;
+            }
+            if (const auto found = indexes.constFind(stored.track.remoteId); found != indexes.constEnd()) {
+                snapshot.tracks[found.value()].lastPositionSeconds = stored.lastPositionSeconds;
+            } else if (inputs.broadcastsStayHere) {
+                snapshot.tracks.append(stored);
+            }
         }
     }
 

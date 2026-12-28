@@ -180,7 +180,7 @@ Item {
             FullscreenHeart {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                visible: !App.playerBar.live
+                visible: !App.playerBar.live && App.playerBar.likeable
             }
 
             // .fs-transport: 16px apart.
@@ -244,7 +244,7 @@ Item {
                 Accessible.name: qsTr("Share this song")
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                visible: App.share.available
+                visible: App.share.available && App.playerBar.shareable
                 iconName: "share"
                 onClicked: App.playerBar.share()
             }

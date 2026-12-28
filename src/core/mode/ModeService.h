@@ -66,6 +66,8 @@ public:
     // capabilities() instead; only the mode service and the remote facade
     // compare modes themselves.
     [[nodiscard]] bool accountSelected() const { return m_mode == SourceMode::Account; }
+    // The account is the built-in service's, not one of a chosen server.
+    [[nodiscard]] bool builtInServiceSelected() const { return accountSelected() && !m_accountServerFeatures; }
     [[nodiscard]] bool isAvailable(SourceMode mode) const;
     // The current mode is remote and available.
     [[nodiscard]] bool hasRemoteAccess() const;

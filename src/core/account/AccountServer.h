@@ -61,7 +61,8 @@ inline constexpr QLatin1StringView Countries{"countries"};
 // "apart=videos,podcasts,stations" in a search: these come in lists of their
 // own, beside the songs and playlists.
 inline constexpr QLatin1StringView SearchGroups{"search-groups"};
-// GET /v1/music/podcasts, for the Podcasts page.
+// GET /v1/music/podcasts, for the Podcasts page. The built-in service has
+// podcasts and stations too, in a shape of its own (catalog/ServiceBroadcasts.h).
 inline constexpr QLatin1StringView Podcasts{"podcasts"};
 // GET /v1/music/stations, for the Live radio page.
 inline constexpr QLatin1StringView Stations{"stations"};

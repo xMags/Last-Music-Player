@@ -101,8 +101,7 @@ void TrackActions::reportUnplayable(const QList<Track>& tracks)
 
 bool TrackActions::canStartMix(const Track& track) const
 {
-    const bool isBroadcast = addon::isEpisode(track) || addon::isStation(track);
-    return canPlay(track) && track.isRemote() && !isBroadcast && m_mode.capabilities().playRadio;
+    return canPlay(track) && track.isRemote() && !addon::isBroadcast(track) && m_mode.capabilities().playRadio;
 }
 
 void TrackActions::startMix(const Track& track)
@@ -114,7 +113,8 @@ void TrackActions::startMix(const Track& track)
 
 bool TrackActions::canShare(const Track& track) const
 {
-    return m_mode.capabilities().createShareLinks && !remote::track_json::accountTrackJson(track).isEmpty();
+    return m_mode.capabilities().createShareLinks && !addon::isBroadcast(track)
+        && !remote::track_json::accountTrackJson(track).isEmpty();
 }
 
 void TrackActions::share(const Track& track)
@@ -130,8 +130,16 @@ void TrackActions::share(const Track& track)
                           : tr("Sign in to your account to share songs."));
 }
 
+bool TrackActions::isServiceBroadcast(const Track& track) const
+{
+    return m_mode.builtInServiceSelected() && addon::isBroadcast(track);
+}
+
 TrackActions::PageSource TrackActions::artistPageSource(const Track& track) const
 {
+    if (isServiceBroadcast(track)) {
+        return PageSource::Library;
+    }
     if (track.origin == QLatin1StringView("account")) {
         return PageSource::Catalogue;
     }
@@ -147,6 +155,9 @@ TrackActions::PageSource TrackActions::artistPageSource(const Track& track) cons
 
 TrackActions::PageSource TrackActions::albumPageSource(const Track& track) const
 {
+    if (isServiceBroadcast(track)) {
+        return addon::addonAlbumOf(track) ? PageSource::Provider : PageSource::Library;
+    }
     if (track.origin == QLatin1StringView("account")) {
         return PageSource::Catalogue;
     }
@@ -174,7 +185,7 @@ bool TrackActions::canOpenAlbum(const Track& track) const
 bool TrackActions::libraryHasPageOf(const Track& track) const
 {
     // Neither is part of anybody's music.
-    if (addon::isEpisode(track) || addon::isStation(track)) {
+    if (addon::isBroadcast(track)) {
         return false;
     }
     if (addon::isAddonSong(track)) {

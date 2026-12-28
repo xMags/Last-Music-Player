@@ -126,7 +126,7 @@ void ModeService::setRadiometaEnabled(bool enabled)
 bool ModeService::otherStationsOffered() const
 {
     if (m_mode == SourceMode::Account) {
-        return m_accountServerFeatures && m_accountServerFeatures->contains(account::features::Stations);
+        return !m_accountServerFeatures || m_accountServerFeatures->contains(account::features::Stations);
     }
     return playbackAddonOffers(addon::AddonAbility::Stations);
 }

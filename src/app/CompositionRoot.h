@@ -253,6 +253,8 @@ private:
     [[nodiscard]] bool usesAddons() const;
     // Who has podcasts, and stations of its own: the addons or the account's server.
     [[nodiscard]] core::catalog::BroadcastSource& broadcastSource();
+    // Whose podcasts and stations show first; empty for the whole world.
+    [[nodiscard]] QString broadcastCountry() const;
     // Leaves the full-screen player for the search page.
     void searchFor(const QString& words);
     void playStationForReview(bool isSaved, bool isFullscreen);

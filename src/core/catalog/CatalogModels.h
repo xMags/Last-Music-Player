@@ -224,6 +224,8 @@ struct Detail {
     CatalogItem item;
     QList<Track> tracks;
     QList<Shelf> sections;
+    // Where the songs after these start, for a list that came in part.
+    std::optional<int> nextOffset;
 };
 
 using ItemPage = CatalogPage<CatalogItem>;

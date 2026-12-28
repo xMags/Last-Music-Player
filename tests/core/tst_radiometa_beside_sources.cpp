@@ -65,7 +65,7 @@ private slots:
     void addonsWithStationsComeFirst();
     void aServerWithoutStationsLeavesThemToRadiometa();
     void aServersOwnStationsComeFirst();
-    void theBuiltInServiceGoesWithoutRadiometa();
+    void theBuiltInServiceHasStationsOfItsOwn();
     void anAddonsOldStationsPlayThroughRadiometa();
 
 private:
@@ -173,11 +173,14 @@ void RadiometaBesideSourcesTest::aServersOwnStationsComeFirst()
     QVERIFY(isRadiometas(kRadiometas));
 }
 
-void RadiometaBesideSourcesTest::theBuiltInServiceGoesWithoutRadiometa()
+void RadiometaBesideSourcesTest::theBuiltInServiceHasStationsOfItsOwn()
 {
     signIn(std::nullopt);
     QVERIFY(!m_fixture->modes.radiometaOffered());
     QVERIFY(!m_fixture->modes.radiometaInUse());
+    m_source.answer = QList<Track>{station(QStringLiteral("Service FM"), kRadiometas)};
+    QCOMPARE(found().value().constFirst().title, QStringLiteral("Service FM"));
+    m_source.answer = QList<Track>();
     QVERIFY(found().value().isEmpty());
     QVERIFY(m_asked.isEmpty());
     QVERIFY(!isRadiometas(kRadiometas));

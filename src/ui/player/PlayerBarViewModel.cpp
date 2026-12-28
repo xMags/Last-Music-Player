@@ -1,6 +1,7 @@
 #include "ui/player/PlayerBarViewModel.h"
 
 #include "core/addon/AddonSongIdentity.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/model/DisplayTitle.h"
 
 #include "core/app/AppIdentity.h"
@@ -290,6 +291,18 @@ bool PlayerBarViewModel::live() const
 {
     const core::Track* track = shownTrack();
     return track != nullptr && core::addon::isStation(*track);
+}
+
+bool PlayerBarViewModel::likeable() const
+{
+    const core::Track* track = shownTrack();
+    return track == nullptr || !core::catalog::isServiceEpisode(*track);
+}
+
+bool PlayerBarViewModel::shareable() const
+{
+    const core::Track* track = shownTrack();
+    return track == nullptr || !core::addon::isBroadcast(*track);
 }
 
 QString PlayerBarViewModel::likeText() const

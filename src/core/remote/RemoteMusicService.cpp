@@ -95,6 +95,20 @@ QFuture<Result<QByteArray>> RemoteMusicService::resolve(const QString& sourceUrl
         [this, link, lowQuality](const QString& bearer) { return m_deps.account.resolve(bearer, link, lowQuality); });
 }
 
+std::optional<catalog::ServiceBroadcast> RemoteMusicService::broadcastOf(const Track& track) const
+{
+    return m_deps.mode.builtInServiceSelected() ? catalog::serviceBroadcastOf(track) : std::nullopt;
+}
+
+QFuture<Result<QByteArray>> RemoteMusicService::broadcastAddress(const catalog::ServiceBroadcast& broadcast)
+{
+    const mode::Capabilities can = m_deps.mode.capabilities();
+    const bool isStation = broadcast.kind == catalog::ServiceBroadcast::Kind::Station;
+    return ask(isStation ? can.playStations : can.playPodcasts, [this, broadcast](const QString& bearer) {
+        return m_deps.catalog.broadcastAddress(bearer, broadcast);
+    });
+}
+
 QFuture<Result<QByteArray>> RemoteMusicService::lyrics(const lyrics::LyricsQuery& query)
 {
     return ask(

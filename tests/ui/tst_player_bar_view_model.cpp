@@ -12,6 +12,7 @@
 #include "../core/ModeServiceFixture.h"
 #include "../core/PlayerFixture.h"
 #include "core/addon/AddonSongIdentity.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/library/TrackActions.h"
@@ -37,6 +38,7 @@ private slots:
     void startsIdleWithTheSavedVolume();
     void theLengthShowsOnceItIsKnown();
     void aStationIsLive();
+    void onlyWhatTheAccountKeepsHasAHeart();
     void showsTheSongThatPlays();
     void followsTheStateAndPosition();
     void commandsGoToTheController();
@@ -112,6 +114,20 @@ void PlayerBarViewModelTest::theLengthShowsOnceItIsKnown()
     m_fixture->audio.start(200.0);
     QCOMPARE(m_bar->totalText(), QStringLiteral("3:20"));
     QCOMPARE(m_bar->seekText(), QStringLiteral("0:00 of 3:20"));
+}
+
+void PlayerBarViewModelTest::onlyWhatTheAccountKeepsHasAHeart()
+{
+    Track episode = lmp::core::catalog::trackOfServiceId(QStringLiteral("episode:7-1a")).value_or(Track{});
+    episode.title = QStringLiteral("Episode");
+    m_player->playTrack(episode);
+    settle();
+    QVERIFY(!m_bar->likeable());
+    QVERIFY(!m_bar->shareable());
+
+    playSongs({QStringLiteral("One")});
+    QVERIFY(m_bar->likeable());
+    QVERIFY(m_bar->shareable());
 }
 
 void PlayerBarViewModelTest::aStationIsLive()

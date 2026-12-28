@@ -1,3 +1,4 @@
+#include "core/addon/AddonSongIdentity.h"
 #include "core/connect/ConnectProtocol.h"
 #include "core/connect/ConnectTracks.h"
 
@@ -273,6 +274,22 @@ private slots:
         QCOMPARE(remote.remoteId, QStringLiteral("r1"));
         QCOMPARE(remote.sourceUrl, QStringLiteral("https://music.example.test/t/r1"));
         QCOMPARE(connect::connectTrackId(connect::connectTrackJson(remote)), QStringLiteral("r1"));
+    }
+
+    void stationsAndEpisodesTravelByTheirIds()
+    {
+        // Another device names them by id alone; what it writes as their address is its own.
+        const QJsonObject object{{QStringLiteral("id"), QStringLiteral("episode:7-1a")},
+                                 {QStringLiteral("title"), QStringLiteral("Episode")},
+                                 {QStringLiteral("artist"), QStringLiteral("Daily Talk")},
+                                 {QStringLiteral("sourceUrl"), QStringLiteral("episode:7-1a")},
+                                 {QStringLiteral("durationSec"), 61}};
+        const lmp::core::Track episode = connect::trackFromConnect(object);
+        QVERIFY(!episode.unavailable);
+        QVERIFY(lmp::core::addon::isEpisode(episode));
+        QCOMPARE(episode.title, QStringLiteral("Episode"));
+        QCOMPARE(episode.durationText, QStringLiteral("1:01"));
+        QCOMPARE(connect::connectTrackId(connect::connectTrackJson(episode)), QStringLiteral("episode:7-1a"));
     }
 };
 

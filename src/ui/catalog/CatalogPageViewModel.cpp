@@ -3,6 +3,7 @@
 #include "core/addon/AddonItemIdentity.h"
 #include "core/account/AccountLibraryEditor.h"
 #include "core/addon/AddonHomeRows.h"
+#include "core/addon/AddonItems.h"
 #include "core/addon/AddonPages.h"
 #include "core/addon/PersonalRows.h"
 #include "core/catalog/CatalogPresentation.h"
@@ -256,6 +257,8 @@ void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expe
     m_pagedShelfId.clear();
     m_artistId.clear();
     m_artistSection.reset();
+    m_podcast.reset();
+    m_episodeCount = 0;
     m_tracks.setTracks({});
     m_cards.setItems({});
 }
@@ -376,6 +379,9 @@ void CatalogPageViewModel::load(const Route& route, bool force)
         const core::account::LibraryArtistIdentity identity = routes::identityFromRoute(route);
         const QString kind = listKindOf(identity);
         reset(kind);
+        if (kind == QLatin1StringView("podcast")) {
+            m_podcast = identity;
+        }
         m_title = title;
         emit changed();
         const bool fromProvider = m_providerPages && m_providerPages() && m_providerAlbum;
@@ -729,6 +735,11 @@ void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QStri
     m_shareArtwork = shown.item.artworkUrl;
     m_sourceUrl = shown.item.sourceUrl;
     m_showsCards = false;
+    m_episodeCount = shown.item.trackCount;
+    if (shown.nextOffset) {
+        startPager(core::addon::songCards(shown.tracks), shown.nextOffset, false);
+        return;
+    }
     m_tracks.setTracks(savesHere() ? m_actions.withLikes(shown.tracks) : shown.tracks);
     emit changed();
 }
@@ -752,14 +763,19 @@ void CatalogPageViewModel::applyPagerItems()
     emit changed();
 }
 
-bool CatalogPageViewModel::canShare() const
+bool CatalogPageViewModel::canDownload() const
 {
     return !m_loading && !m_showsCards && m_tracks.count() > 0 && !m_title.isEmpty();
 }
 
+bool CatalogPageViewModel::canShare() const
+{
+    return canDownload() && !m_podcast;
+}
+
 void CatalogPageViewModel::download()
 {
-    if (m_download && canShare()) {
+    if (m_download && canDownload()) {
         (void)m_download(m_title, m_byline, m_shareArtwork, m_tracks.tracks());
     }
 }
@@ -803,6 +819,8 @@ void CatalogPageViewModel::loadMore()
                                          request->offset);
     } else if (!m_pagedShelfId.isEmpty()) {
         page = m_catalog.shelfPage(m_pagedShelfId, request->offset);
+    } else if (m_podcast) {
+        page = m_catalog.podcastEpisodes(*m_podcast, request->offset);
     } else {
         m_pager->cancel();
         return;
@@ -841,25 +859,36 @@ QString CatalogPageViewModel::pagingState() const
     return QStringLiteral("done");
 }
 
-QString CatalogPageViewModel::info() const
+QStringList CatalogPageViewModel::songsInfo() const
 {
     const QList<core::Track>& songs = m_tracks.tracks();
-    QStringList parts;
-    if (!m_showsCards && !songs.isEmpty()) {
-        double seconds = 0;
-        for (const core::Track& song : songs) {
-            seconds += std::max(0.0, song.durationSeconds);
-        }
-        parts.append(tr("%n song(s)", nullptr, static_cast<int>(songs.size())));
-        // totalDurationLabel: at least a minute; "N hr" with no minutes left.
-        if (seconds > 0) {
-            const qint64 minutes = std::max<qint64>(1, std::llround(seconds / 60.0));
-            const qint64 rest = minutes % 60;
-            parts.append(minutes < 60 ? tr("%1 min").arg(minutes)
-                         : rest > 0   ? tr("%1 hr %2 min").arg(minutes / 60).arg(rest)
-                                      : tr("%1 hr").arg(minutes / 60));
-        }
+    if (m_showsCards || songs.isEmpty()) {
+        return {};
     }
+    const int shown = static_cast<int>(songs.size());
+    if (m_podcast && m_pager && m_pager->status() != catalog::PagerStatus::Done) {
+        // How long the others are is not known yet.
+        return {tr("%n episode(s)", nullptr, std::max(shown, m_episodeCount))};
+    }
+    QStringList parts{m_podcast ? tr("%n episode(s)", nullptr, shown) : tr("%n song(s)", nullptr, shown)};
+    double seconds = 0;
+    for (const core::Track& song : songs) {
+        seconds += std::max(0.0, song.durationSeconds);
+    }
+    // totalDurationLabel: at least a minute; "N hr" with no minutes left.
+    if (seconds > 0) {
+        const qint64 minutes = std::max<qint64>(1, std::llround(seconds / 60.0));
+        const qint64 rest = minutes % 60;
+        parts.append(minutes < 60 ? tr("%1 min").arg(minutes)
+                     : rest > 0   ? tr("%1 hr %2 min").arg(minutes / 60).arg(rest)
+                                  : tr("%1 hr").arg(minutes / 60));
+    }
+    return parts;
+}
+
+QString CatalogPageViewModel::info() const
+{
+    QStringList parts = songsInfo();
     // shelfCountLabel: what a shelf page holds so far ("8 releases").
     if (m_kind == QLatin1StringView("shelf") && m_showsCards && m_cards.count() > 0) {
         const int count = m_cards.count();

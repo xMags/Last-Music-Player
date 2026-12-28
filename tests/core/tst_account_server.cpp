@@ -271,14 +271,16 @@ void AccountServerTest::featuresGateTheAccountRows()
     QVERIFY(withCatalog.browseCatalogue && withCatalog.showCatalogueHome && withCatalog.searchOnline);
     QVERIFY(!withCatalog.chooseRegion);
 
-    // What only a chosen server can list: the built-in service never has it.
+    // Podcasts and stations: the built-in service has its own, a chosen server
+    // only what it lists. The rest only a chosen server can have.
     const Capabilities linked = accountCapabilities(QStringList{
         QStringLiteral("podcasts"), QStringLiteral("stations"), QStringLiteral("skips"), QStringLiteral("countries")});
     QVERIFY(linked.playPodcasts && linked.playStations && linked.skipTalking && linked.serverTakesCountry);
-    for (const Capabilities& without : {builtIn, core, withCatalog}) {
+    for (const Capabilities& without : {core, withCatalog}) {
         QVERIFY(!without.playPodcasts && !without.skipTalking && !without.serverTakesCountry);
     }
-    QVERIFY(!builtIn.playStations && !builtIn.playRadiometa);
+    QVERIFY(builtIn.playPodcasts && builtIn.playStations);
+    QVERIFY(!builtIn.playRadiometa && !builtIn.skipTalking && !builtIn.serverTakesCountry);
 }
 
 void AccountServerTest::clientFollowsTheChosenServer()

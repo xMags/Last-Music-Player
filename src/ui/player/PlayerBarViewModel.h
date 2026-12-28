@@ -50,6 +50,9 @@ class PlayerBarViewModel : public QObject {
     Q_PROPERTY(QString previousArtist READ previousArtist NOTIFY trackChanged FINAL)
     // A live radio station, which has no end and can't be downloaded.
     Q_PROPERTY(bool live READ live NOTIFY trackChanged FINAL)
+    // Whether the heart and the share button can do anything for it.
+    Q_PROPERTY(bool likeable READ likeable NOTIFY trackChanged FINAL)
+    Q_PROPERTY(bool shareable READ shareable NOTIFY trackChanged FINAL)
     Q_PROPERTY(bool liked READ liked NOTIFY stateChanged FINAL)
     // What the heart does now, in words.
     Q_PROPERTY(QString likeText READ likeText NOTIFY heartChanged FINAL)
@@ -101,6 +104,8 @@ public:
     [[nodiscard]] QString previousTitle() const { return m_previousTitle; }
     [[nodiscard]] QString previousArtist() const { return m_previousArtist; }
     [[nodiscard]] bool live() const;
+    [[nodiscard]] bool likeable() const;
+    [[nodiscard]] bool shareable() const;
     [[nodiscard]] bool liked() const { return m_liked; }
     [[nodiscard]] QString likeText() const;
     [[nodiscard]] QString downloadAddress() const;

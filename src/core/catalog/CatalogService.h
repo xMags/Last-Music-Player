@@ -137,6 +137,12 @@ public:
     [[nodiscard]] QFuture<Stations> popularStations(const QString& country) override;
     // Not kept.
     [[nodiscard]] QFuture<Stations> stationsNamed(const QString& name) override;
+    // Podcasts by a name; none from a chosen server, whose search finds them
+    // itself. Not kept.
+    [[nodiscard]] QFuture<Podcasts> podcastsNamed(const QString& name);
+    // A later part of the episodes of one of the built-in service's podcasts
+    // (not kept).
+    [[nodiscard]] QFuture<Result<ItemPage>> podcastEpisodes(const account::LibraryArtistIdentity& podcast, int offset);
     // The playlists behind a tile that leads to playlists
     // (CatalogItem::leadsTo), under the server's name for it. A decade goes by
     // its first year.
@@ -186,6 +192,8 @@ private:
     void revalidate(const QString& key, const Loader& load, const Parser<T>& parse);
     template <typename T>
     QFuture<Result<T>> uncached(Loader load, Parser<T> parse);
+
+    [[nodiscard]] Parser<QList<Track>> stationsParser() const;
 
     // What the database keeps the current discovery under, for one account.
     [[nodiscard]] QString storedRegion() const;

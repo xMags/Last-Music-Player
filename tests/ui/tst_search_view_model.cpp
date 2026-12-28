@@ -203,6 +203,7 @@ private slots:
     void ownPlaylistsComeWithTheFoundOnes();
     void aServersVideosAndPodcastsStandApart();
     void stationsJoinAServersSearch();
+    void podcastsJoinTheBuiltInServicesSearch();
 
 private:
     // A view model that searches the addons through m_online.
@@ -610,6 +611,43 @@ void SearchViewModelTest::stationsJoinAServersSearch()
     serverFindsNothing();
     QTRY_COMPARE(search.state(), QStringLiteral("empty"));
     QCOMPARE(search.stations()->count(), 0);
+}
+
+void SearchViewModelTest::podcastsJoinTheBuiltInServicesSearch()
+{
+    using lmp::test::FakeHttpTransport;
+    const QString songsPath = QStringLiteral("/v1/music/search/all");
+    const QString podcastsPath = QStringLiteral("/v1/music/podcasts/search");
+    const auto podcasts = FakeHttpTransport::ok(R"({"shows":[{"id":"7","name":"Daily Talk"}]})");
+    const auto noSongs = FakeHttpTransport::ok(R"({"songs":[]})");
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    FakePlaybackClock clock;
+    lmp::core::catalog::CatalogClient client(m_modes->session.client);
+    lmp::core::catalog::CatalogService service({client, m_modes->session.service, m_modes->accounts,
+                                                m_modes->session.settings, clock, lmp::test::testTags()});
+    SearchViewModel search(SearchViewModel::Parts{
+        *m_source, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
+        {}, &service, [] { return true; }});
+    FakeHttpTransport& network = m_modes->session.transport;
+
+    // After the songs, of which there are none.
+    search.setQuery(QStringLiteral("daily"));
+    search.searchNow();
+    QTRY_VERIFY(network.waitingCount(songsPath) > 0);
+    QVERIFY(network.answer(songsPath, noSongs));
+    QTRY_COMPARE(search.state(), QStringLiteral("empty"));
+    QVERIFY(network.answer(podcastsPath, podcasts));
+    QTRY_COMPARE(search.state(), QStringLiteral("results"));
+    QCOMPARE(search.podcasts()->count(), 1);
+
+    // Before them.
+    search.setQuery(QStringLiteral("daily talk"));
+    search.searchNow();
+    QTRY_VERIFY(network.waitingCount(podcastsPath) > 0);
+    QVERIFY(network.answer(podcastsPath, podcasts));
+    QVERIFY(network.answer(songsPath, noSongs));
+    QTRY_COMPARE(search.podcasts()->count(), 1);
+    QCOMPARE(search.state(), QStringLiteral("results"));
 }
 
 void SearchViewModelTest::theLastResultsStayUntilSomethingIsFound()

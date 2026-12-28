@@ -32,6 +32,7 @@ T.AbstractButton {
     required property string unavailableReason
     required property string remoteUrl
     required property bool hasFile
+    required property bool likeable
 
     // .is-offline .track-row:not(.is-downloaded): opacity .45. A song with
     // its own file here plays anyway, whatever address it came from.
@@ -43,7 +44,7 @@ T.AbstractButton {
     property bool compact: false
     // A release row has no heart.
     property bool showLike: true
-    // A release row puts "More" where the heart goes (releaseRow).
+    // A release row puts "More" where the heart goes (releaseRow), and so does what can't be liked.
     property bool showMore: false
     readonly property int artSize: compact ? 28 : 36
     property int pressModifiers: Qt.NoModifier
@@ -255,7 +256,7 @@ T.AbstractButton {
                 Loader {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    active: row.showMore
+                    active: row.showMore || (row.showLike && !row.likeable)
                     sourceComponent: IconButton {
                         id: moreButton
 
@@ -277,7 +278,7 @@ T.AbstractButton {
 
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: row.showLike
+                    visible: row.showLike && row.likeable
 
                     iconName: row.liked ? "heart-fill" : "heart"
                     active: row.liked

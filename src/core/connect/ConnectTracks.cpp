@@ -4,6 +4,7 @@
 #include "core/net/Json.h"
 #include "core/account/AccountLibrarySync.h"
 #include "core/account/AccountMusicContract.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/net/RemoteUrlPolicy.h"
 #include "core/playback/QueueTrackIdentity.h"
@@ -40,6 +41,21 @@ namespace {
     }
     const qint64 total = json::wholeNumber(std::round(seconds), 0, std::numeric_limits<qint64>::max());
     return QStringLiteral("%1:%2").arg(total / 60).arg(total % 60, 2, 10, QLatin1Char('0'));
+}
+
+// The title, artist, album, artwork and length the object carries.
+void describe(Track& track, const QJsonObject& object)
+{
+    track.title = text(object, QLatin1StringView("title"));
+    if (track.title.isEmpty()) {
+        track.title = text(object, QLatin1StringView("name"));
+    }
+    track.artist = text(object, QLatin1StringView("artist"));
+    track.album = text(object, QLatin1StringView("album"));
+    track.artworkUrl = net::durableAccountArtworkUrl(text(object, QLatin1StringView("artworkUrl"), 2048));
+    const double length = object.value(QLatin1StringView("durationSec")).toDouble();
+    track.durationSeconds = std::isfinite(length) ? std::max(0.0, length) : 0.0;
+    track.durationText = formatLength(track.durationSeconds);
 }
 
 } // namespace
@@ -86,7 +102,12 @@ QJsonObject connectTrackJson(const Track& track)
 
 Track trackFromConnect(const QJsonObject& object)
 {
-    if (object.value(QLatin1StringView("unavailable")) != QJsonValue(true)) {
+    const bool isAvailable = object.value(QLatin1StringView("unavailable")) != QJsonValue(true);
+    if (isAvailable) {
+        if (std::optional<Track> broadcast = catalog::trackOfServiceId(connectTrackId(object))) {
+            describe(*broadcast, object);
+            return std::move(*broadcast);
+        }
         const std::optional<account::PortableAccountTrack> portable =
             account::parsePortableTrack(QJsonDocument(object).toJson(QJsonDocument::Compact));
         if (portable) {
@@ -94,23 +115,11 @@ Track trackFromConnect(const QJsonObject& object)
         }
     }
     Track track;
-    track.remoteId = text(object, QLatin1StringView("id"), 128);
-    track.title = text(object, QLatin1StringView("title"));
-    if (track.title.isEmpty()) {
-        track.title = text(object, QLatin1StringView("name"));
-    }
-    track.artist = text(object, QLatin1StringView("artist"));
-    track.album = text(object, QLatin1StringView("album"));
-    const QString artwork = text(object, QLatin1StringView("artworkUrl"), 2048);
-    if (net::isSafeRemoteUrl(artwork, net::RemoteUrlUse::Durable)) {
-        track.artworkUrl = artwork;
-    }
-    const double length = object.value(QLatin1StringView("durationSec")).toDouble();
-    track.durationSeconds = std::isfinite(length) ? std::max(0.0, length) : 0.0;
-    track.durationText = formatLength(track.durationSeconds);
+    track.remoteId = connectTrackId(object);
     track.sourceKind = QStringLiteral("remote");
     track.origin = QStringLiteral("account");
     track.unavailable = true;
+    describe(track, object);
     return track;
 }
 

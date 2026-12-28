@@ -233,6 +233,10 @@ private:
     void startSearch(quint64 generation, const QString& query);
     void searchStations(quint64 generation, const QString& query);
     void showStations(const QList<core::Track>& stations);
+    void searchPodcasts(quint64 generation, const QString& query);
+    void showPodcasts(const QList<core::catalog::CatalogItem>& podcasts);
+    // The search running now has its answer on screen.
+    [[nodiscard]] bool isAnswered() const;
     // A page of placeholders: nothing of this search is known yet.
     void showWaiting();
     void applyOnline(quint64 generation, const QString& query, const core::catalog::SearchAll& found);
@@ -303,6 +307,8 @@ private:
     QHash<QString, QList<core::catalog::CatalogItem>> m_onlineCards;
     std::optional<core::catalog::CatalogItem> m_onlineTop;
     QList<core::catalog::CatalogItem> m_onlinePodcasts;
+    // The same of podcasts, from a service whose search has none.
+    QList<core::catalog::CatalogItem> m_podcastsFound;
     QList<core::Track> m_hits;
     QString m_topKind;
     QString m_topTitle;

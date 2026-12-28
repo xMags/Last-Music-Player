@@ -77,9 +77,14 @@ bool isEpisode(const Track& track)
     return isOfKind(track, AddonSongKind::Episode);
 }
 
+bool isBroadcast(const Track& track)
+{
+    return isEpisode(track) || isStation(track);
+}
+
 QList<Track> onlySongs(QList<Track> tracks)
 {
-    tracks.removeIf([](const Track& track) { return isEpisode(track) || isStation(track); });
+    tracks.removeIf(&isBroadcast);
     return tracks;
 }
 

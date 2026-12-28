@@ -24,6 +24,14 @@ namespace {
     return QtFuture::makeReadyValueFuture(std::move(result));
 }
 
+[[nodiscard]] TrackSource ownSource(const QUrl& address)
+{
+    TrackSource source(address);
+    // Somebody else entered it: it must not lead into the listener's network.
+    source.reach = platform::BroadcastReach::InternetOnly;
+    return source;
+}
+
 } // namespace
 
 AccountTrackSourceResolver::AccountTrackSourceResolver(Dependencies dependencies)
@@ -36,6 +44,9 @@ AccountTrackSourceResolver::AccountTrackSourceResolver(Dependencies dependencies
 
 QFuture<Result<TrackSource>> AccountTrackSourceResolver::resolve(const Track& track)
 {
+    if (const std::optional<catalog::ServiceBroadcast> broadcast = m_deps.remote.broadcastOf(track)) {
+        return resolveBroadcast(*broadcast, Way::Own);
+    }
     const account::AccountMediaTrust media = m_deps.mediaTrust();
     const QString trusted = remote::trustedAccountStreamUrl(track.filePath, media.origin, m_deps.now(), media.httpRule);
     if (!trusted.isEmpty()) {
@@ -46,6 +57,9 @@ QFuture<Result<TrackSource>> AccountTrackSourceResolver::resolve(const Track& tr
 
 QFuture<Result<TrackSource>> AccountTrackSourceResolver::refresh(const Track& track)
 {
+    if (const std::optional<catalog::ServiceBroadcast> broadcast = m_deps.remote.broadcastOf(track)) {
+        return resolveBroadcast(*broadcast, Way::Relay);
+    }
     return resolveRemotely(track);
 }
 
@@ -69,6 +83,36 @@ QFuture<Result<TrackSource>> AccountTrackSourceResolver::resolveRemotely(const T
                 return Failure::of(FailureKind::NotFound, QStringLiteral("no playable stream in the answer"));
             }
             return TrackSource(QUrl(stream, QUrl::StrictMode), resolved.format);
+        });
+}
+
+QFuture<Result<TrackSource>> AccountTrackSourceResolver::resolveBroadcast(const catalog::ServiceBroadcast& broadcast,
+                                                                          Way way)
+{
+    const account::AccountMediaTrust media = m_deps.mediaTrust();
+    const std::function<qint64()> now = m_deps.now;
+    return m_deps.remote.broadcastAddress(broadcast).then(
+        [media, now, way](const Result<QByteArray>& answer) -> Result<TrackSource> {
+            if (!answer) {
+                return answer.failure();
+            }
+            const Result<catalog::BroadcastAddress> address = catalog::parseBroadcastAddress(answer.value());
+            if (!address) {
+                return address.failure();
+            }
+            if (way == Way::Own) {
+                return ownSource(address.value().own);
+            }
+            // Nothing would come through the service either; asked again, it may.
+            if (address.value().isQuiet) {
+                return Failure::of(FailureKind::NotFound, QStringLiteral("the station sends nothing at the moment"));
+            }
+            const QString& relay = address.value().relay;
+            if (!account::isTrustedAccountMediaUrl(relay, media.origin, account::AccountMediaScope::Stream, now(),
+                                                   media.httpRule)) {
+                return Failure::of(FailureKind::NotFound, QStringLiteral("no playable stream in the answer"));
+            }
+            return TrackSource(QUrl(relay, QUrl::StrictMode));
         });
 }
 

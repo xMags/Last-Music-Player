@@ -19,6 +19,7 @@
 #include "core/account/AccountLibraryEditor.h"
 #include "core/account/MusicSyncService.h"
 #include "core/addon/AddonHomeRows.h"
+#include "core/addon/AddonItemIdentity.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/db/AccountOutboxRepository.h"
@@ -121,7 +122,7 @@ struct PageFixture {
                 .actions = actions,
                 .trackMenu = menu,
                 .navigator = navigator,
-                .providerPages = [] { return true; },
+                .providerPages = [this] { return hasProviderPages; },
                 .providerAlbum =
                     [this](const lmp::core::account::LibraryArtistIdentity& identity, const QString&) {
                         ++releaseLoads;
@@ -140,6 +141,8 @@ struct PageFixture {
     }
 
     int releaseLoads = 0;
+    // The account's pages when false.
+    bool hasProviderPages = true;
     // While set, releases are answered only when the test finishes it.
     std::optional<QPromise<lmp::core::Result<lmp::core::catalog::Detail>>> heldRelease;
 
@@ -198,6 +201,7 @@ class CatalogPageViewModelTest : public QObject {
 
 private slots:
     void aLateAlbumLookupLeavesTheNewPageAlone();
+    void aPodcastLoadsMoreEpisodes();
     void aSingleOnTheSinglesPagePlaysItsSong();
     void anotherAlbumShowsNoCoverWhileItLoads();
     void aSingleSaysSoAboveItsTitle();
@@ -539,6 +543,52 @@ void CatalogPageViewModelTest::aLateAlbumLookupLeavesTheNewPageAlone()
         kSongAlbumPath, FakeHttpTransport::ok(R"({"album":{"provider":"tag-a","catalogId":"123"}})")));
     settle();
     QCOMPARE(fixture.navigator.current().kind(), Route::Kind::Home);
+}
+
+void CatalogPageViewModelTest::aPodcastLoadsMoreEpisodes()
+{
+    const QString path = QStringLiteral("/v1/music/podcasts/shows/7");
+    PageFixture fixture;
+    fixture.hasProviderPages = false;
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+    settle();
+    FakeHttpTransport& network = fixture.modes.session.transport;
+
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForAlbumIdentity(
+        lmp::core::addon::addonPageIdentity(
+            {QStringLiteral("account"), lmp::core::addon::AddonItemKind::Podcast, QStringLiteral("7")},
+            QStringLiteral("Daily Talk")),
+        {}));
+    QTRY_COMPARE(network.waitingCount(path), 1);
+    QVERIFY(network.answer(path, FakeHttpTransport::ok(R"({"show":{"id":"7","name":"Daily Talk","episodeCount":2},)"
+                                                       R"("episodes":[{"id":"7-1a","title":"New","durationSec":600}],)"
+                                                       R"("nextOffset":1})")));
+    QTRY_VERIFY(!fixture.page.loading());
+    QCOMPARE(fixture.page.kind(), QStringLiteral("podcast"));
+    QCOMPARE(fixture.page.title(), QStringLiteral("Daily Talk"));
+    QCOMPARE(fixture.page.tracks()->count(), 1);
+    QCOMPARE(fixture.page.pagingState(), QStringLiteral("idle"));
+    QVERIFY(fixture.page.info().startsWith(QLatin1Char('2')));
+    QVERIFY(fixture.page.canDownload());
+    QVERIFY(!fixture.page.canShare());
+
+    fixture.page.loadMore();
+    QTRY_COMPARE(network.waitingCount(path), 1);
+    QVERIFY(network.answer(path, FakeHttpTransport::ok(R"({"show":{"id":"7","name":"Daily Talk"},)"
+                                                       R"("episodes":[{"id":"7-0f","title":"Old","durationSec":600}],)"
+                                                       R"("nextOffset":null})")));
+    QTRY_COMPARE(fixture.page.tracks()->count(), 2);
+    QCOMPARE(fixture.page.pagingState(), QStringLiteral("done"));
+    QVERIFY(fixture.page.info().endsWith(QStringLiteral("20 min")));
+
+    // The next page is no podcast.
+    fixture.navigator.push(Route(Route::Kind::Home));
+    fixture.hasProviderPages = true;
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForAlbumIdentity(
+        {.catalogId = QStringLiteral("one"), .name = QStringLiteral("One"), .provider = QStringLiteral("prov")}, {}));
+    QTRY_VERIFY(fixture.page.canShare());
 }
 
 void CatalogPageViewModelTest::aLinkPlaysTheSongItNames()

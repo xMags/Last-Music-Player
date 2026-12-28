@@ -145,6 +145,7 @@ RowLayout {
         id: likeButton
 
         // Likes are the account's, so another device's song is liked here too.
+        visible: App.playerBar.likeable
         opacity: block.idle ? 0 : 1
         enabled: !block.idle
         iconName: App.playerBar.liked ? "heart-fill" : "heart"
@@ -160,7 +161,7 @@ RowLayout {
     }
 
     IconButton {
-        visible: App.share.available
+        visible: App.share.available && App.playerBar.shareable
         opacity: block.idle ? 0 : 1
         enabled: !block.idle && !App.playerBar.remote
         iconName: "share"

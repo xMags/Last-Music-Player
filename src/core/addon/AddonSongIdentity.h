@@ -44,6 +44,8 @@ struct AddonSongIdentity {
 [[nodiscard]] bool isAddonSong(const Track& track);
 [[nodiscard]] bool isStation(const Track& track);
 [[nodiscard]] bool isEpisode(const Track& track);
+// Either of the two.
+[[nodiscard]] bool isBroadcast(const Track& track);
 // The songs among `tracks`: mixes and the listener's taste leave podcasts and
 // radio stations out.
 [[nodiscard]] QList<Track> onlySongs(QList<Track> tracks);

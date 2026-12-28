@@ -3,6 +3,7 @@
 #include "core/account/AccountClient.h"
 #include "core/catalog/CatalogDetailParser.h"
 #include "core/catalog/CatalogParser.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/share/ShareLinks.h"
 
 #include <QJsonDocument>
@@ -70,6 +71,11 @@ CatalogClient::CatalogClient(account::AccountClient& client, std::function<QStri
     : m_client(client)
     , m_chosenCountry(std::move(chosenCountry))
 {
+}
+
+bool CatalogClient::asksBuiltInService() const
+{
+    return !m_client.server();
 }
 
 std::optional<QString> CatalogClient::country() const
@@ -366,7 +372,9 @@ QFuture<Result<QByteArray>> CatalogClient::searchAll(const QString& bearer, cons
 
 QFuture<Result<QByteArray>> CatalogClient::podcasts(const QString& bearer, const QString& country)
 {
-    return send(bearer, QStringLiteral("/v1/music/podcasts?") + countryText(country));
+    const QString path =
+        asksBuiltInService() ? QStringLiteral("/v1/music/podcasts/popular?") : QStringLiteral("/v1/music/podcasts?");
+    return send(bearer, path + countryText(country));
 }
 
 QFuture<Result<QByteArray>> CatalogClient::stations(const QString& bearer, const QString& country)
@@ -380,7 +388,34 @@ QFuture<Result<QByteArray>> CatalogClient::stationsNamed(const QString& bearer, 
     if (trimmed.isEmpty()) {
         return refused(QStringLiteral("Empty search."));
     }
-    return send(bearer, QStringLiteral("/v1/music/stations?q=") + encoded(trimmed));
+    const QString path =
+        asksBuiltInService() ? QStringLiteral("/v1/music/stations/search?") : QStringLiteral("/v1/music/stations?");
+    return send(bearer, path + queryText({{QStringLiteral("q"), trimmed}}));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::podcastsNamed(const QString& bearer, const QString& name,
+                                                         const QString& country)
+{
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()) {
+        return refused(QStringLiteral("Empty search."));
+    }
+    return send(bearer, QStringLiteral("/v1/music/podcasts/search?")
+                            + queryText({{QStringLiteral("q"), trimmed}, {QStringLiteral("country"), country}}));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::podcast(const QString& bearer, const QString& id, int offset)
+{
+    return send(bearer, QStringLiteral("/v1/music/podcasts/shows/") + encoded(id)
+                            + QStringLiteral("?offset=%1&limit=%2").arg(offset).arg(EpisodesPage));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::broadcastAddress(const QString& bearer, const ServiceBroadcast& broadcast)
+{
+    const bool isStation = broadcast.kind == ServiceBroadcast::Kind::Station;
+    const QString folder =
+        isStation ? QStringLiteral("/v1/music/stations/") : QStringLiteral("/v1/music/podcasts/episodes/");
+    return send(bearer, folder + encoded(broadcast.id) + QStringLiteral("/address"));
 }
 
 QFuture<Result<QByteArray>> CatalogClient::mood(const QString& bearer, const QString& region, const QString& id)

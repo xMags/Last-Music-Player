@@ -198,7 +198,9 @@ void SearchViewModel::run()
 void SearchViewModel::startSearch(quint64 generation, const QString& query)
 {
     searchStations(generation, query);
+    m_podcastsFound.clear();
     if (m_catalog != nullptr && m_online && m_online()) {
+        searchPodcasts(generation, query);
         m_catalog->searchAll(query).then(this, [this, generation, query](const core::Result<core::catalog::SearchAll>& found) {
             if (generation != m_generation) {
                 return;
@@ -243,13 +245,39 @@ void SearchViewModel::searchStations(quint64 generation, const QString& query)
                 return;
             }
             m_stationsFound = found.value();
-            const bool isAnswered = m_answeredGeneration == generation && m_state != QLatin1StringView("error");
-            if (isAnswered && m_stations.count() == 0) {
+            if (isAnswered() && m_stations.count() == 0) {
                 showStations(m_stationsFound);
                 emit resultsChanged();
                 setState(QStringLiteral("results"));
             }
         });
+}
+
+void SearchViewModel::searchPodcasts(quint64 generation, const QString& query)
+{
+    m_catalog->podcastsNamed(query).then(
+        this, [this, generation](const core::catalog::BroadcastSource::Podcasts& found) {
+            if (generation != m_generation || !found || found.value().isEmpty()) {
+                return;
+            }
+            m_podcastsFound = found.value();
+            if (isAnswered() && m_podcasts.count() == 0) {
+                showPodcasts(m_podcastsFound);
+                emit resultsChanged();
+                setState(QStringLiteral("results"));
+            }
+        });
+}
+
+bool SearchViewModel::isAnswered() const
+{
+    return m_answeredGeneration == m_generation && m_state != QLatin1StringView("error");
+}
+
+void SearchViewModel::showPodcasts(const QList<core::catalog::CatalogItem>& podcasts)
+{
+    m_podcasts.setCards(cardsOf(podcasts, Shape::Square));
+    m_onlinePodcasts = podcasts;
 }
 
 void SearchViewModel::showStations(const QList<core::Track>& stations)
@@ -394,8 +422,7 @@ void SearchViewModel::showExtras(const core::catalog::SearchAll& found)
 {
     m_videos.setTracks(m_actions.withLikes(found.videos.mid(0, ExtrasShown)));
     showStations(found.stations.isEmpty() ? m_stationsFound : found.stations);
-    m_podcasts.setCards(cardsOf(found.podcasts, Shape::Square));
-    m_onlinePodcasts = found.podcasts;
+    showPodcasts(found.podcasts.isEmpty() ? m_podcastsFound : found.podcasts);
 }
 
 void SearchViewModel::retryAlbums()

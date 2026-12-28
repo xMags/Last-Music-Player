@@ -70,7 +70,8 @@ public:
     // Account mode with a signed-in (or offline) account.
     [[nodiscard]] bool isActive() const;
     // An account song this editor keeps: active, and a remote song with a
-    // server id and a source address that may be kept.
+    // server id and a source address that may be kept. The built-in service
+    // has no place for its stations and podcasts among the songs.
     [[nodiscard]] bool handles(const Track& track) const;
     [[nodiscard]] static bool isAccountPlaylistKey(const QString& key);
 
@@ -108,6 +109,7 @@ public:
     [[nodiscard]] QFuture<Result<void>> replacePlaylist(const QString& playlistKey, const QList<Track>& tracks);
 
     // AccountPlaybackSink: a play of an account song that reached the history.
+    // One of a station or podcast of the built-in service stays on this PC.
     bool recordAccountPlay(const Track& track, double positionSeconds) override;
 
 signals:
@@ -119,6 +121,8 @@ signals:
 
 private:
     [[nodiscard]] std::optional<AccountOperationContext> writableContext() const;
+    // A station or podcast of the built-in service.
+    [[nodiscard]] bool isServiceBroadcast(const Track& track) const;
     [[nodiscard]] bool writeLike(const QString& owner, const Track& track, bool liked);
     // Ends a service call: a failure is reported, a success syncs the library
     // and then announces `playlistKey` (all playlists when empty).

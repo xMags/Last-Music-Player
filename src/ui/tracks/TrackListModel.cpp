@@ -1,7 +1,8 @@
 #include "ui/tracks/TrackListModel.h"
 
-#include "core/net/RemoteUrlPolicy.h"
+#include "core/catalog/ServiceBroadcasts.h"
 #include "core/home/PlayedWhen.h"
+#include "core/net/RemoteUrlPolicy.h"
 
 #include <QDateTime>
 
@@ -57,6 +58,8 @@ QVariant TrackListModel::data(const QModelIndex& index, int role) const
         return CoverSource::placeholderIdFor(track);
     case LikedRole:
         return track.liked;
+    case LikeableRole:
+        return !core::catalog::isServiceEpisode(track);
     case PlayingRole:
         return !m_playingKey.isEmpty() && m_keys.at(index.row()) == m_playingKey;
     case UnavailableRole:
@@ -101,6 +104,7 @@ QHash<int, QByteArray> TrackListModel::roleNames() const
         {SelectedRole, "selected"},
         {PlayedWhenRole, "playedWhen"},
         {RemoteUrlRole, "remoteUrl"},
+        {LikeableRole, "likeable"},
     };
 }
 

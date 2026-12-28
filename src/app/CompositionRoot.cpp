@@ -749,14 +749,14 @@ CompositionRoot::CompositionRoot()
                   .player = m_player,
                   .trackMenu = m_trackMenu,
                   .navigator = m_navigator,
-                  .country = [this]() { return m_homeCountry.wanted(); }})
+                  .country = [this]() { return broadcastCountry(); }})
     , m_stations({.broadcasts = m_broadcasts,
                   .reader = m_reader,
                   .actions = m_trackActions,
                   .player = m_player,
                   .trackMenu = m_trackMenu,
                   .navigator = m_navigator,
-                  .country = [this]() { return m_homeCountry.wanted(); }})
+                  .country = [this]() { return broadcastCountry(); }})
     , m_liveRadio(m_playerBar, m_player, m_trackActions, m_trackMenu,
                   [this](const QString& words) { searchFor(words); })
     , m_localSearch(m_library, m_groups)
@@ -787,8 +787,9 @@ CompositionRoot::CompositionRoot()
                 .broadcasts = &m_broadcasts,
                 .stationsApart =
                     [this]() {
-                        // The addons' search asks for them itself.
-                        return !usesAddons() && m_mode.radiometaInUse() && !m_mode.otherStationsOffered();
+                        // The addons' search and a chosen server's have them.
+                        const bool radiometaAdds = m_mode.radiometaInUse() && !m_mode.otherStationsOffered();
+                        return !usesAddons() && (m_mode.builtInServiceSelected() || radiometaAdds);
                     }})
     , m_cleanup({.gate = m_userDataGate,
                  .scanner = m_scanner,
@@ -1317,6 +1318,11 @@ CompositionRoot::CompositionRoot()
 bool CompositionRoot::usesAddons() const
 {
     return m_mode.mode() == core::mode::SourceMode::Addons;
+}
+
+QString CompositionRoot::broadcastCountry() const
+{
+    return m_mode.builtInServiceSelected() ? m_catalog.region() : m_homeCountry.wanted();
 }
 
 core::catalog::BroadcastSource& CompositionRoot::broadcastSource()

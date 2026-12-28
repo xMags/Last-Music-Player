@@ -1,5 +1,7 @@
 #include "core/home/HomeModel.h"
 
+#include "core/addon/AddonSongIdentity.h"
+
 #include <QDateTime>
 #include <QHash>
 #include <QSet>
@@ -449,7 +451,8 @@ HomeLibrary homeLibraryFromSnapshot(const db::AccountLibrarySnapshot& snapshot)
         track.firstPlayedAt = entry.firstPlayedAtUtc;
         track.lastPlayedAt = entry.lastPlayedAtUtc;
         byId.insert(trackId(track), track);
-        if (track.playCount > 0 || !track.lastPlayedAt.isEmpty()) {
+        const bool isPlayed = track.playCount > 0 || !track.lastPlayedAt.isEmpty();
+        if (isPlayed && !addon::isStation(track)) {
             played.append(track);
         }
         if (track.liked) {

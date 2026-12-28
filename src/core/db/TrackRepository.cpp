@@ -11,6 +11,7 @@
 
 #include <QLatin1StringView>
 
+#include <algorithm>
 #include <array>
 #include <optional>
 #include <utility>
@@ -43,6 +44,13 @@ constexpr std::array<const char*, 17> kClearAllSteps{
     "DELETE FROM Playlists;",
     "DELETE FROM Tracks;",
 };
+
+constexpr char kRecordAccountPositionSql[] =
+    "UPDATE AccountTracks SET LastPositionSeconds=? WHERE SourceUrl=? AND AccountId="
+    "(SELECT AccountId FROM ActiveAccountContext WHERE SingletonId=1 AND RemoteMode='Account');";
+constexpr char kAccountPositionSql[] =
+    "SELECT COALESCE(LastPositionSeconds,0) FROM AccountTracks WHERE SourceUrl=? AND AccountId="
+    "(SELECT AccountId FROM ActiveAccountContext WHERE SingletonId=1 AND RemoteMode='Account');";
 
 // The upsert without its end: every upsert ends it, and a downloaded song's
 // adds the condition that leaves a folder scan's row alone.
@@ -406,6 +414,27 @@ double TrackRepository::playbackPosition(const QString& sourceKey)
         return 0.0;
     }
     statement.value().bindText(1, sourceKey);
+    return statement.value().step().valueOr(false) ? statement.value().columnDouble(0) : 0.0;
+}
+
+Result<void> TrackRepository::recordAccountPlaybackPosition(const QString& sourceUrl, double positionSeconds)
+{
+    auto statement = m_connection.prepare(kRecordAccountPositionSql);
+    if (!statement) {
+        return statement.failure();
+    }
+    statement.value().bindDouble(1, std::max(0.0, positionSeconds));
+    statement.value().bindText(2, sourceUrl);
+    return statement.value().run();
+}
+
+double TrackRepository::accountPlaybackPosition(const QString& sourceUrl)
+{
+    auto statement = m_connection.prepare(kAccountPositionSql);
+    if (!statement) {
+        return 0.0;
+    }
+    statement.value().bindText(1, sourceUrl);
     return statement.value().step().valueOr(false) ? statement.value().columnDouble(0) : 0.0;
 }
 

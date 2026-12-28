@@ -26,7 +26,7 @@ struct ModeConditions {
 
 // Whether Radiometa has a place beside a source: beside the addons, and beside
 // an account server the user chose (`accountServerFeatures` as in
-// CapabilityInputs). The built-in service goes without it.
+// CapabilityInputs). The built-in service has stations of its own.
 [[nodiscard]] bool isRadiometaOffered(SourceMode mode, const std::optional<QStringList>& accountServerFeatures);
 
 // The state of this machine's network.

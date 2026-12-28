@@ -42,6 +42,9 @@ struct AccountLibraryInputs {
     // Every queued like and play of the account, sent or not.
     QList<db::PendingLikeRecord> pendingLikes;
     QList<db::PlaybackEventRecord> pendingEvents;
+    // The service's library has no stations and podcasts; the ones played here
+    // are known to this PC only.
+    bool broadcastsStayHere = false;
 };
 
 // The library to store: the service's songs (liked, date added and play
@@ -49,7 +52,8 @@ struct AccountLibraryInputs {
 // so they keep their place), its playlists, then the changes not yet sent
 // laid over them: a queued like sets the song's liked state, a queued play
 // raises its play statistics (keeping the cached ones when they were newer).
-// A queued song the service does not know yet is added.
+// A queued song the service does not know yet is added. A podcast goes on where
+// it stopped on this PC.
 [[nodiscard]] db::AccountLibrarySnapshot buildAccountLibrarySnapshot(const ParsedAccountLibrary& parsed,
                                                                      const AccountLibraryInputs& inputs);
 

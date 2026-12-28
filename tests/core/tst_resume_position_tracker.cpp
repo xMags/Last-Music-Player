@@ -6,6 +6,8 @@
 
 #include "TempLibrary.h"
 #include "core/addon/AddonSongIdentity.h"
+#include "core/catalog/ServiceBroadcasts.h"
+#include "core/db/AccountRepository.h"
 #include "core/db/TrackRepository.h"
 #include "core/model/Track.h"
 #include "core/playback/LastTrackIdentity.h"
@@ -46,6 +48,7 @@ private slots:
     void eachSongKeepsItsOwnPoint();
     void saysWhereToGoOn();
     void aStationHasNoPoint();
+    void anAccountsEpisodeKeepsItsPointWithTheAccount();
 
 private:
     [[nodiscard]] double stored(const Track& track);
@@ -190,6 +193,22 @@ void ResumePositionTrackerTest::aStationHasNoPoint()
     QVERIFY(m_tracks->upsertRemoteTrack(station, lmp::core::legacyCatalogSourceKey(station)).isOk());
     m_tracker->saveNow(station, 900.0, 0.0);
     QCOMPARE(m_tracker->pointOf(station), 0.0);
+}
+
+void ResumePositionTrackerTest::anAccountsEpisodeKeepsItsPointWithTheAccount()
+{
+    const QString owner = QStringLiteral("owner-a");
+    lmp::core::db::AccountRepository accounts(m_library->database());
+    Track episode = lmp::core::catalog::trackOfServiceId(QStringLiteral("episode:7-1a")).value_or(Track{});
+    episode.title = QStringLiteral("Episode");
+    episode.durationSeconds = 1800.0;
+    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("Account"), owner).isOk());
+    QVERIFY(accounts.recordAccountPlayback(owner, episode, 0.0).isOk());
+
+    m_tracker->saveNow(episode, 900.0, 1800.0);
+    QCOMPARE(m_tracker->pointOf(episode), 900.0);
+    m_tracker->clear(episode);
+    QCOMPARE(m_tracker->pointOf(episode), 0.0);
 }
 
 QTEST_GUILESS_MAIN(ResumePositionTrackerTest)
