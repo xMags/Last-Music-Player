@@ -21,17 +21,13 @@ constexpr char kLoadTracksSql[] =
     "WHERE (?1=1 OR SourceKind='local') AND (?2=0 OR IsActive=1) "
     "ORDER BY DateAddedSortKey DESC, Title COLLATE NOCASE ASC;";
 
-constexpr char kLoadHistoryTracksSql[] =
-    "SELECT Id, SourceKind, Provider, SourceUrl, FilePath, Title, Artist, Album, Genre, DurationSeconds, ArtworkUrl, DateAddedSortKey, DateAddedText, DurationText, IsLiked, RemoteId, LastPositionSeconds, RemoteProvider, RemoteCatalogId, AlbumCatalogId, ArtistCatalogId "
-    "FROM EffectiveTracks "
-    "WHERE (?1=1 OR SourceKind='local') AND (?2=0 OR IsActive=1) AND COALESCE(LastPlayedOrder,0)>0 "
-    "ORDER BY LastPlayedOrder DESC, Title COLLATE NOCASE ASC;";
-
-constexpr char kLoadMostPlayedTracksSql[] =
-    "SELECT Id, SourceKind, Provider, SourceUrl, FilePath, Title, Artist, Album, Genre, DurationSeconds, ArtworkUrl, DateAddedSortKey, DateAddedText, DurationText, IsLiked, RemoteId, LastPositionSeconds, RemoteProvider, RemoteCatalogId, AlbumCatalogId, ArtistCatalogId "
-    "FROM EffectiveTracks "
-    "WHERE (?1=1 OR SourceKind='local') AND (?2=0 OR IsActive=1) AND COALESCE(PlayCount,0)>0 "
-    "ORDER BY PlayCount DESC, LastPlayedOrder DESC, Title COLLATE NOCASE ASC;";
+// The tracks that were played and match `condition`, sorted by `order`.
+[[nodiscard]] std::string playedTracksSql(const std::string& condition, const std::string& order)
+{
+    return std::string("SELECT ") + track_rows::kTrackColumns
+        + " FROM EffectiveTracks WHERE (?1=1 OR SourceKind='local') AND (?2=0 OR IsActive=1) AND " + condition
+        + " ORDER BY " + order + ", Title COLLATE NOCASE ASC;";
+}
 
 constexpr char kHistoryImportCandidatesSql[] =
     "SELECT Id, SourceKind, Provider, SourceUrl, FilePath, Title, Artist, Album, Genre, DurationSeconds, ArtworkUrl, "
@@ -111,9 +107,9 @@ LibraryQueries::LibraryQueries(Database& database, const AccountPlaylistTrackSou
 {
 }
 
-QList<Track> LibraryQueries::loadSimpleList(const char* sql, bool includeRemote, bool activeOnly)
+QList<Track> LibraryQueries::loadSimpleList(const std::string& sql, bool includeRemote, bool activeOnly)
 {
-    auto statement = m_connection.prepare(sql);
+    auto statement = m_connection.prepare(sql.c_str());
     if (!statement) {
         return {};
     }
@@ -129,12 +125,21 @@ QList<Track> LibraryQueries::loadTracks(bool includeRemote, bool activeOnly)
 
 QList<Track> LibraryQueries::loadHistoryTracks(bool includeRemote, bool activeOnly)
 {
-    return loadSimpleList(kLoadHistoryTracksSql, includeRemote, activeOnly);
+    const std::string playedSongs = std::string("NOT ") + track_rows::kIsStation + " AND COALESCE(LastPlayedOrder,0)>0";
+    return loadSimpleList(playedTracksSql(playedSongs, "LastPlayedOrder DESC"), includeRemote, activeOnly);
 }
 
 QList<Track> LibraryQueries::loadMostPlayedTracks(bool includeRemote, bool activeOnly)
 {
-    return loadSimpleList(kLoadMostPlayedTracksSql, includeRemote, activeOnly);
+    const std::string playedSongs = std::string("NOT ") + track_rows::kIsStation + " AND COALESCE(PlayCount,0)>0";
+    return loadSimpleList(playedTracksSql(playedSongs, "PlayCount DESC, LastPlayedOrder DESC"), includeRemote,
+                          activeOnly);
+}
+
+QList<Track> LibraryQueries::loadPlayedStations()
+{
+    const std::string playedStations = std::string(track_rows::kIsStation) + " AND COALESCE(LastPlayedOrder,0)>0";
+    return loadSimpleList(playedTracksSql(playedStations, "LastPlayedOrder DESC"), true, true);
 }
 
 QList<HistoryImportCandidate> LibraryQueries::loadLegacyRemoteHistoryImportCandidates()

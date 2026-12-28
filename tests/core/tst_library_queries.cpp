@@ -100,7 +100,7 @@ private slots:
     void flatPageFiltersSortsAndPages();
     void searchEscapesWildcards();
     void statsAndTopGenres();
-    void playedStationsAreOnlyHistory();
+    void playedStationsAreNoSongs();
     void recentlyAddedSkipsUndatedSongs();
     void accountPlaylistPageUsesTheSource();
 };
@@ -230,7 +230,7 @@ void LibraryQueriesTest::statsAndTopGenres()
     QVERIFY(groups.loadTopGenres(0).isEmpty());
 }
 
-void LibraryQueriesTest::playedStationsAreOnlyHistory()
+void LibraryQueriesTest::playedStationsAreNoSongs()
 {
     using lmp::core::addon::AddonSongKind;
     TempLibrary library;
@@ -246,6 +246,7 @@ void LibraryQueriesTest::playedStationsAreOnlyHistory()
         Track track;
         track.title = name;
         track.artist = name;
+        track.genre = name + QStringLiteral(" genre");
         track.sourceUrl = lmp::core::addon::addonSongSourceUrl(
             {.addonId = QStringLiteral("a"), .songId = name, .kind = kind});
         QVERIFY(tracks.upsertRemoteTrack(track, name).isOk());
@@ -264,8 +265,14 @@ void LibraryQueriesTest::playedStationsAreOnlyHistory()
     query.filter = QStringLiteral("Most");
     QCOMPARE(titles(queries.loadTracksForQuery(query)), QStringList{QStringLiteral("Song")});
     query.filter = QStringLiteral("History");
-    QCOMPARE(queries.loadTrackPage(query).totalCount, 2);
-    QCOMPARE(titles(queries.loadHistoryTracks()), (QStringList{QStringLiteral("Song"), QStringLiteral("Radio")}));
+    QCOMPARE(titles(queries.loadTracksForQuery(query)), QStringList{QStringLiteral("Song")});
+    QCOMPARE(titles(queries.loadHistoryTracks()), QStringList{QStringLiteral("Song")});
+    QCOMPARE(titles(queries.loadMostPlayedTracks()), QStringList{QStringLiteral("Song")});
+    QCOMPARE(titles(queries.loadPlayedStations()), QStringList{QStringLiteral("Radio")});
+
+    const QStringList genres = GroupQueries(library.database()).loadTopGenres(9);
+    QVERIFY(genres.contains(QStringLiteral("Song genre")));
+    QVERIFY(!genres.contains(QStringLiteral("Radio genre")));
 }
 
 void LibraryQueriesTest::recentlyAddedSkipsUndatedSongs()

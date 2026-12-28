@@ -46,20 +46,23 @@ constexpr char kAccountPlaylistsSql[] =
     "FROM AccountPlaylists p JOIN ActiveAccountContext c ON c.SingletonId=1 AND c.AccountId=p.AccountId "
     "ORDER BY p.UpdatedAtUtc DESC, p.Name COLLATE NOCASE ASC;";
 
-// Broad media categories that some remote metadata carries instead of a
-// musical genre; they make poor mix labels.
-constexpr char kTopGenresSql[] =
-    "SELECT CASE WHEN Genre IS NULL OR Genre='' THEN '' ELSE Genre END AS G,"
-    "SUM(PlayCount) AS Plays, COUNT(*) AS Cnt "
-    "FROM EffectiveTracks WHERE IsActive=1 "
-    "GROUP BY G HAVING G <> '' AND LOWER(TRIM(G)) NOT IN ("
-    "'music','people & blogs','entertainment','news & politics','education',"
-    "'film & animation','gaming','howto & style','science & technology','sports',"
-    "'comedy','travel & events','autos & vehicles','pets & animals',"
-    "'nonprofits & activism','trailers','shows','movies','remote','other',"
-    "'various','various artists','unknown','unknown genre','uncategorized') "
-    "ORDER BY Plays DESC, Cnt DESC, G COLLATE NOCASE ASC "
-    "LIMIT ?1;";
+// The names left out are broad media categories that some remote metadata
+// carries instead of a musical genre; they make poor mix labels.
+[[nodiscard]] std::string topGenresSql()
+{
+    return std::string(
+        "SELECT CASE WHEN Genre IS NULL OR Genre='' THEN '' ELSE Genre END AS G,"
+        "SUM(PlayCount) AS Plays, COUNT(*) AS Cnt "
+        "FROM EffectiveTracks WHERE IsActive=1 AND NOT ") + track_rows::kIsStation
+        + " GROUP BY G HAVING G <> '' AND LOWER(TRIM(G)) NOT IN ("
+        "'music','people & blogs','entertainment','news & politics','education',"
+        "'film & animation','gaming','howto & style','science & technology','sports',"
+        "'comedy','travel & events','autos & vehicles','pets & animals',"
+        "'nonprofits & activism','trailers','shows','movies','remote','other',"
+        "'various','various artists','unknown','unknown genre','uncategorized') "
+        "ORDER BY Plays DESC, Cnt DESC, G COLLATE NOCASE ASC "
+        "LIMIT ?1;";
+}
 
 // The value sqlite3_column_int would give: the low 32 bits of the integer.
 int columnInt(const SqliteStatement& statement, int column)
@@ -344,7 +347,7 @@ QStringList GroupQueries::loadTopGenres(int limit)
     if (limit <= 0) {
         return genres;
     }
-    auto statement = m_connection.prepare(kTopGenresSql);
+    auto statement = m_connection.prepare(topGenresSql().c_str());
     if (!statement) {
         return genres;
     }

@@ -88,7 +88,8 @@ void PlaybackStatePersistence::applyReadState(const std::optional<PlaybackState>
     QList<Track> history = m_services.library.loadHistoryTracks(true, true);
     history = migrateLegacyHomeHistory(*state, std::move(history), m_services.settings, m_services.tracks);
 
-    const std::optional<Track> lastTrack = findLastTrack(*state, history);
+    // The last thing played can be a radio station, which the history leaves out.
+    const std::optional<Track> lastTrack = findLastTrack(*state, history + m_services.library.loadPlayedStations());
     if (!lastTrack || !hasPlayableSource(*lastTrack) || m_services.player.currentTrack()) {
         finishRestore();
         return;

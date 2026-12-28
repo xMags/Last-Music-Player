@@ -12,10 +12,13 @@
 #include <memory>
 
 #include "PlayerFixture.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/app/AppPaths.h"
+#include "core/db/AccountRepository.h"
 #include "core/db/LibraryQueries.h"
 #include "core/library/UserDataOperationGate.h"
 #include "core/model/CatalogSourceKey.h"
+#include "core/playback/LastTrackIdentity.h"
 #include "core/playback/PlaybackStatePersistence.h"
 #include "core/playback/PlaybackStateRestore.h"
 #include "core/playback/QueueTrackIdentity.h"
@@ -87,6 +90,7 @@ private slots:
     void cleanup();
 
     void launchShowsLastTrackAndFirstPlayResumes();
+    void theLastStationComesBack();
     void lastTrackWithDeletedFileIsNotShown();
     void queueSnapshotRestoresTheQueue();
     void migrationWritesRowsAndSetsGuard();
@@ -210,6 +214,31 @@ void PlaybackStatePersistenceTest::launchShowsLastTrackAndFirstPlayResumes()
     QCOMPARE(m_fixture->audio.opens.last().startAtSeconds, 95.0);
     QVERIFY(m_fixture->audio.opens.last().autoplay);
     QCOMPARE(storedPosition(one), 95.0);
+}
+
+// The history leaves stations out, and the player still shows the last one.
+void PlaybackStatePersistenceTest::theLastStationComesBack()
+{
+    lmp::core::db::AccountRepository accounts(m_fixture->library.database());
+    QVERIFY(accounts.setRemoteLibraryContext(QStringLiteral("Addons")).isOk());
+    Track station;
+    station.title = QStringLiteral("Radio");
+    station.sourceKind = QStringLiteral("remote");
+    station.origin = lmp::core::addon::AddonOrigin;
+    station.sourceUrl = lmp::core::addon::addonSongSourceUrl({.addonId = QStringLiteral("a"),
+                                                              .songId = QStringLiteral("st-1"),
+                                                              .kind = lmp::core::addon::AddonSongKind::Station});
+    const QString key = lmp::core::catalogSourceKey(station);
+    QVERIFY(m_fixture->tracks.upsertRemoteTrack(station, key).isOk());
+    QVERIFY(m_fixture->tracks.recordPlayback(key, 1).isOk());
+    QJsonObject state;
+    state.insert(QStringLiteral("LastTrack"), lmp::core::lastTrackValue(station));
+    writeState(state);
+
+    Session session(*m_fixture, *m_paths, *m_gate);
+    QVERIFY(session.restore());
+    QVERIFY(session.player->currentTrack().has_value());
+    QCOMPARE(session.player->currentTrack()->title, QStringLiteral("Radio"));
 }
 
 void PlaybackStatePersistenceTest::lastTrackWithDeletedFileIsNotShown()

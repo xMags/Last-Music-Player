@@ -136,10 +136,10 @@ std::string trackOrderClause(const QString& filter, const QString& sort)
 std::string trackFilterClause(const QString& filter)
 {
     const QString normalizedFilter = filter.toLower();
-    if (normalizedFilter == QLatin1StringView("history")) {
-        return " AND COALESCE(LastPlayedOrder,0)>0";
-    }
     const std::string onlySongs = std::string(" AND NOT ") + kIsStation;
+    if (normalizedFilter == QLatin1StringView("history")) {
+        return onlySongs + " AND COALESCE(LastPlayedOrder,0)>0";
+    }
     if (normalizedFilter == QLatin1StringView("most")) {
         return onlySongs + " AND COALESCE(PlayCount,0)>0";
     }

@@ -44,12 +44,12 @@ inline constexpr int kTrackColumnCount = 21;
 // "1 song", "2 songs".
 [[nodiscard]] QString songCountText(int count);
 
-// A radio station that was played: it has a row for the history, and is no song
-// of the library. The links are those of addonSongSourceUrl() for stations.
+// A radio station that was played or saved: it has a row for the Live radio page,
+// and is no song of the library or the history. The links are those of addonSongSourceUrl() for stations.
 inline constexpr char kIsStation[] = "(COALESCE(SourceUrl,'') LIKE 'https://%.addon.invalid/stations/%')";
 
 [[nodiscard]] std::string trackOrderClause(const QString& filter, const QString& sort);
-// Only the history lists stations.
+// Radio stations are in none of the lists.
 [[nodiscard]] std::string trackFilterClause(const QString& filter);
 // Binds the group key as ?3.
 [[nodiscard]] std::string groupFilterClause(const QString& groupKind);

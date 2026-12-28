@@ -8,6 +8,8 @@
 #include <QList>
 #include <QString>
 
+#include <string>
+
 namespace lmp::core::db {
 
 // Song listings: the library, history and most played, a page of the songs
@@ -29,10 +31,12 @@ public:
 
     // Newest first.
     [[nodiscard]] QList<Track> loadTracks(bool includeRemote = true, bool activeOnly = true);
-    // Most recently played first; only songs played at least once.
+    // Most recently played first; only songs played at least once, and no radio stations.
     [[nodiscard]] QList<Track> loadHistoryTracks(bool includeRemote = true, bool activeOnly = true);
-    // Most played first; only songs played at least once.
+    // Most played first; only songs played at least once, and no radio stations.
     [[nodiscard]] QList<Track> loadMostPlayedTracks(bool includeRemote = true, bool activeOnly = true);
+    // The radio stations that were played, the latest first.
+    [[nodiscard]] QList<Track> loadPlayedStations();
     // Remote songs with an exact play time from an older build, newest first.
     [[nodiscard]] QList<HistoryImportCandidate> loadLegacyRemoteHistoryImportCandidates();
 
@@ -55,7 +59,7 @@ private:
         Playlists,
     };
 
-    [[nodiscard]] QList<Track> loadSimpleList(const char* sql, bool includeRemote, bool activeOnly);
+    [[nodiscard]] QList<Track> loadSimpleList(const std::string& sql, bool includeRemote, bool activeOnly);
     [[nodiscard]] TrackPage loadCollectionPage(const TrackQuery& query, CollectionTable table);
     [[nodiscard]] TrackPage loadFlatPage(const TrackQuery& query);
 
