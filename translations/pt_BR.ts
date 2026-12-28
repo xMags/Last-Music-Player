@@ -2,49 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="pt_BR" sourcelanguage="en">
 <context>
-    <name>AccountBlock</name>
-    <message>
-        <source>Account</source>
-        <translation>Conta</translation>
-    </message>
-    <message>
-        <source>Sign out</source>
-        <translation>Sair</translation>
-    </message>
-    <message>
-        <source>Sign in</source>
-        <translation>Entrar</translation>
-    </message>
-    <message>
-        <source>Not signed in</source>
-        <translation>Não conectado</translation>
-    </message>
-    <message>
-        <source>Signed in as %1</source>
-        <translation>Conectado como %1</translation>
-    </message>
-    <message>
-        <source>Signed in</source>
-        <translation>Conectado</translation>
-    </message>
-    <message>
-        <source>Signing out…</source>
-        <translation>Saindo…</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Cancelar</translation>
-    </message>
-    <message>
-        <source>Sign out of %1?</source>
-        <translation>Sair de %1?</translation>
-    </message>
-    <message>
-        <source>Your synced library will require signing in again on this device.</source>
-        <translation>Para usar sua biblioteca sincronizada neste dispositivo, você vai precisar entrar de novo.</translation>
-    </message>
-</context>
-<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
@@ -308,6 +265,10 @@
 </context>
 <context>
     <name>BrowsePage</name>
+    <message>
+        <source>Search the music on this PC</source>
+        <translation>Busque nas músicas deste PC</translation>
+    </message>
     <message>
         <source>Search songs, artists, albums, links…</source>
         <translation>Busque músicas, artistas, álbuns, links…</translation>
@@ -1966,16 +1927,12 @@
 <context>
     <name>FirstRunPage</name>
     <message>
-        <source>Choose your music source</source>
-        <translation>Escolha sua fonte de música</translation>
+        <source>Welcome to %1</source>
+        <translation>Boas-vindas ao %1</translation>
     </message>
     <message>
-        <source>You can change it any time in Settings.</source>
-        <translation>Você pode mudar isso quando quiser nas Configurações.</translation>
-    </message>
-    <message>
-        <source>Or continue without one. Melometa finds music and lyrics for you, and Radiometa live radio. They send your searches, the songs and stations you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB, Radio Browser and related services.</source>
-        <translation>Ou continue sem nenhuma. O Melometa encontra músicas e letras para você, e o Radiometa, rádio ao vivo. Eles enviam suas buscas, as músicas e estações que você toca e os nomes das suas músicas e álbuns sem capa para MusicBrainz, ListenBrainz, LRCLIB, Radio Browser e serviços relacionados.</translation>
+        <source>Find music from around the world, listen to live radio, and play the songs on your PC.</source>
+        <translation>Encontre músicas do mundo todo, ouça rádio ao vivo e toque as músicas do seu PC.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -2401,6 +2358,10 @@
 </context>
 <context>
     <name>HomePage</name>
+    <message>
+        <source>Search the music on this PC</source>
+        <translation>Busque nas músicas deste PC</translation>
+    </message>
     <message>
         <source>Search songs, artists, albums, links…</source>
         <translation>Busque músicas, artistas, álbuns, links…</translation>
@@ -2838,6 +2799,77 @@
     <message>
         <source>This list is not available right now.</source>
         <translation>Esta lista não está disponível no momento.</translation>
+    </message>
+</context>
+<context>
+    <name>MusicSources</name>
+    <message>
+        <source>Your music</source>
+        <translation>Sua música</translation>
+    </message>
+    <message>
+        <source>Music source</source>
+        <translation>Fonte de música</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Entrar</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>Sair</translation>
+    </message>
+    <message>
+        <source>Addons</source>
+        <translation>Complementos</translation>
+    </message>
+    <message>
+        <source>Find music, listen to live radio and play more with the addons you add.</source>
+        <translation>Encontre músicas, ouça rádio ao vivo e toque mais com os complementos que você adicionar.</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation>Gerenciar</translation>
+    </message>
+    <message>
+        <source>Manage addons</source>
+        <translation>Gerenciar complementos</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Conta</translation>
+    </message>
+    <message>
+        <source>Your library, playlists and likes, from your server at %1.</source>
+        <translation>Sua biblioteca, playlists e curtidas, do seu servidor em %1.</translation>
+    </message>
+    <message>
+        <source>Your library, playlists and likes, the same on all your devices.</source>
+        <translation>Sua biblioteca, playlists e curtidas, iguais em todos os seus dispositivos.</translation>
+    </message>
+    <message>
+        <source>Signing out…</source>
+        <translation>Saindo…</translation>
+    </message>
+    <message>
+        <source>Your files</source>
+        <translation>Seus arquivos</translation>
+    </message>
+    <message>
+        <source>Your music folder and downloads on this PC. They always play.</source>
+        <translation>Sua pasta de músicas e seus downloads neste PC. Eles sempre tocam.</translation>
+    </message>
+    <message>
+        <source>Manage your files</source>
+        <translation>Gerenciar seus arquivos</translation>
+    </message>
+    <message>
+        <source>Sign out of %1?</source>
+        <translation>Sair de %1?</translation>
+    </message>
+    <message>
+        <source>Your synced library will require signing in again on this device.</source>
+        <translation>Para usar sua biblioteca sincronizada neste dispositivo, você vai precisar entrar de novo.</translation>
     </message>
 </context>
 <context>
@@ -4165,32 +4197,24 @@
         <translation>Limpar busca</translation>
     </message>
     <message>
-        <source>Music source</source>
-        <translation>Fonte de música</translation>
+        <source>Your music</source>
+        <translation>Sua música</translation>
     </message>
     <message>
-        <source>One source at a time, or none to use your addons. Songs on this PC always play.</source>
-        <translation>Uma fonte por vez, ou nenhuma para usar seus complementos. As músicas deste PC sempre tocam.</translation>
+        <source>Where your songs, radio and podcasts come from.</source>
+        <translation>De onde vêm suas músicas, o rádio e os podcasts.</translation>
     </message>
     <message>
-        <source>One source at a time. Songs on this PC and downloads play in both.</source>
-        <translation>Uma fonte por vez. As músicas deste PC e os downloads tocam nas duas.</translation>
+        <source>Only play music on this PC</source>
+        <translation>Tocar só as músicas deste PC</translation>
     </message>
     <message>
-        <source>This PC</source>
-        <translation>Este PC</translation>
+        <source>Pauses your addons and account until you turn it off</source>
+        <translation>Pausa seus complementos e sua conta até você desativar</translation>
     </message>
     <message>
-        <source>Your music folder and downloads</source>
-        <translation>Sua pasta de músicas e seus downloads</translation>
-    </message>
-    <message>
-        <source>Library shows both. Likes from your account carry over to downloaded songs.</source>
-        <translation>A Biblioteca mostra os dois. As curtidas da sua conta também valem para as músicas baixadas.</translation>
-    </message>
-    <message>
-        <source>Library settings</source>
-        <translation>Configurações da biblioteca</translation>
+        <source>Offline</source>
+        <translation>Offline</translation>
     </message>
     <message>
         <source>Playback and sound</source>
@@ -4508,6 +4532,10 @@
         <translation>SÓ PARA CONVIDADOS</translation>
     </message>
     <message>
+        <source>Continue without an account</source>
+        <translation>Continuar sem uma conta</translation>
+    </message>
+    <message>
         <source>Your server&apos;s owner can send you an invite.</source>
         <translation>O dono do servidor pode enviar um convite para você.</translation>
     </message>
@@ -4563,21 +4591,6 @@
     </message>
 </context>
 <context>
-    <name>SourceModeCards</name>
-    <message>
-        <source>Music source</source>
-        <translation>Fonte de música</translation>
-    </message>
-    <message>
-        <source>TURN OFF</source>
-        <translation>DESATIVAR</translation>
-    </message>
-    <message>
-        <source>IN USE</source>
-        <translation>EM USO</translation>
-    </message>
-</context>
-<context>
     <name>SourceSwitch</name>
     <message>
         <source>The radio stopped because Radiometa is off.</source>
@@ -4588,14 +4601,14 @@
         <translation>As músicas online saíram da fila. O Melometa não as toca.</translation>
     </message>
     <message>
-        <source>Playback stopped. Online songs can&apos;t play offline.</source>
-        <translation>A reprodução parou. Músicas online não tocam offline.</translation>
+        <source>Playback stopped. Only the music on this PC plays now.</source>
+        <translation>A reprodução parou. Agora só tocam as músicas deste PC.</translation>
     </message>
     <message numerus="yes">
-        <source>Removed %n online song(s) from the queue. They can&apos;t play offline.</source>
+        <source>Removed %n online song(s) from the queue. Only the music on this PC plays now.</source>
         <translation>
-            <numerusform>%n música online removida da fila. Ela não toca offline.</numerusform>
-            <numerusform>%n músicas online removidas da fila. Elas não tocam offline.</numerusform>
+            <numerusform>%n música online removida da fila. Agora só tocam as músicas deste PC.</numerusform>
+            <numerusform>%n músicas online removidas da fila. Agora só tocam as músicas deste PC.</numerusform>
         </translation>
     </message>
 </context>
@@ -4883,6 +4896,21 @@
     <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>ThisPcOnlyLabel</name>
+    <message>
+        <source>This PC only</source>
+        <translation>Só este PC</translation>
+    </message>
+    <message>
+        <source>Turn off This PC only</source>
+        <translation>Desativar Só este PC</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Desativar</translation>
     </message>
 </context>
 <context>
@@ -5604,24 +5632,41 @@
 <context>
     <name>lmp::ui::AddonsViewModel</name>
     <message>
-        <source>Paused while Offline is in use</source>
-        <translation>Pausado enquanto o modo Offline está em uso</translation>
-    </message>
-    <message>
         <source>Paused while you&apos;re signed in</source>
         <translation>Pausado enquanto você está na sua conta</translation>
     </message>
     <message>
-        <source>Only the music on this PC plays. Addons come back when you turn Offline off in Settings.</source>
-        <translation>Só tocam as músicas deste PC. Os complementos voltam quando você desativar o modo Offline nas Configurações.</translation>
+        <source>Paused</source>
+        <translation>Pausado</translation>
     </message>
     <message>
-        <source>Your account finds and plays the music. Addons come back when you sign out.</source>
-        <translation>Sua conta encontra e toca as músicas. Os complementos voltam quando você sair da conta.</translation>
+        <source>Only Radiometa while you&apos;re signed in</source>
+        <translation>Só o Radiometa enquanto você está na sua conta</translation>
     </message>
     <message>
-        <source>Your account finds and plays the music. Only Radiometa works beside it, for live radio. The other addons come back when you sign out.</source>
-        <translation>Sua conta encontra e toca as músicas. Só o Radiometa funciona junto com ela, para o rádio ao vivo. Os outros complementos voltam quando você sair da conta.</translation>
+        <source>%1 on</source>
+        <extracomment>How many addons are switched on.</extracomment>
+        <translation>%1 ativados</translation>
+    </message>
+    <message>
+        <source>All off</source>
+        <translation>Todos desativados</translation>
+    </message>
+    <message>
+        <source>Paused while only this PC&apos;s music plays</source>
+        <translation>Pausados enquanto só tocam as músicas deste PC</translation>
+    </message>
+    <message>
+        <source>Addons come back when you turn off This PC only.</source>
+        <translation>Os complementos voltam quando você desativar Só este PC.</translation>
+    </message>
+    <message>
+        <source>Your account brings the music now. Addons come back when you sign out.</source>
+        <translation>Agora as músicas vêm da sua conta. Os complementos voltam quando você sair da conta.</translation>
+    </message>
+    <message>
+        <source>Your account brings the music now. Only Radiometa works beside it, for live radio. The other addons come back when you sign out.</source>
+        <translation>Agora as músicas vêm da sua conta. Só o Radiometa funciona junto com ela, para o rádio ao vivo. Os outros complementos voltam quando você sair da conta.</translation>
     </message>
     <message>
         <source>The addon could not be removed. Try again.</source>
@@ -6831,8 +6876,8 @@
         <translation>Configurações</translation>
     </message>
     <message>
-        <source>Offline</source>
-        <translation>Offline</translation>
+        <source>Downloads</source>
+        <translation>Downloads</translation>
     </message>
     <message>
         <source>Addons</source>
@@ -7387,40 +7432,8 @@
 <context>
     <name>lmp::ui::SourceModeViewModel</name>
     <message>
-        <source>ACTIVE</source>
-        <translation>ATIVA</translation>
-    </message>
-    <message>
-        <source>READY</source>
-        <translation>PRONTA</translation>
-    </message>
-    <message>
-        <source>SET UP</source>
-        <translation>CONFIGURAR</translation>
-    </message>
-    <message>
-        <source>Local library ready</source>
-        <translation>Biblioteca local pronta</translation>
-    </message>
-    <message>
-        <source>%1 tracks · %2 albums indexed</source>
-        <translation>%1 faixas · %2 álbuns</translation>
-    </message>
-    <message>
-        <source>Offline</source>
-        <translation>Offline</translation>
-    </message>
-    <message>
-        <source>Everything plays from your music folder. Nothing leaves this PC.</source>
-        <translation>Tudo toca da sua pasta de músicas. Nada sai deste PC.</translation>
-    </message>
-    <message>
         <source>Account</source>
         <translation>Conta</translation>
-    </message>
-    <message>
-        <source>Sync your library and playlists across your devices.</source>
-        <translation>Sincronize sua biblioteca e suas playlists entre seus dispositivos.</translation>
     </message>
     <message>
         <source>Signed in · %1</source>
@@ -7431,10 +7444,6 @@
         <translation>Conectado</translation>
     </message>
     <message>
-        <source>Signed in as @%1</source>
-        <translation>Conectado como @%1</translation>
-    </message>
-    <message>
         <source>Not signed in</source>
         <translation>Não conectado</translation>
     </message>
@@ -7442,25 +7451,32 @@
         <source>Unavailable in this build</source>
         <translation>Indisponível nesta versão</translation>
     </message>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n música</numerusform>
+            <numerusform>%n músicas</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No songs yet</source>
+        <translation>Nenhuma música ainda</translation>
+    </message>
     <message>
         <source>Account library</source>
         <translation>Biblioteca da conta</translation>
-    </message>
-    <message>
-        <source>Account integration is unavailable in this build.</source>
-        <translation>A integração com a conta não está disponível nesta versão.</translation>
     </message>
     <message>
         <source>Waiting for browser sign-in...</source>
         <translation>Aguardando login no navegador...</translation>
     </message>
     <message>
-        <source>Connected</source>
-        <translation>Conectado</translation>
+        <source>Paused</source>
+        <translation>Pausado</translation>
     </message>
     <message>
-        <source>Offline. Showing the cached account library.</source>
-        <translation>Offline. Mostrando a biblioteca da conta salva neste PC.</translation>
+        <source>Signed in as %1</source>
+        <translation>Conectado como %1</translation>
     </message>
     <message>
         <source>That name and password don&apos;t match.</source>

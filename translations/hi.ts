@@ -2,49 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="hi" sourcelanguage="en">
 <context>
-    <name>AccountBlock</name>
-    <message>
-        <source>Account</source>
-        <translation>अकाउंट</translation>
-    </message>
-    <message>
-        <source>Sign out</source>
-        <translation>साइन आउट करें</translation>
-    </message>
-    <message>
-        <source>Sign in</source>
-        <translation>साइन इन करें</translation>
-    </message>
-    <message>
-        <source>Not signed in</source>
-        <translation>साइन इन नहीं है</translation>
-    </message>
-    <message>
-        <source>Signed in as %1</source>
-        <translation>%1 के रूप में साइन इन है</translation>
-    </message>
-    <message>
-        <source>Signed in</source>
-        <translation>साइन इन है</translation>
-    </message>
-    <message>
-        <source>Signing out…</source>
-        <translation>साइन आउट हो रहा है…</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>रद्द करें</translation>
-    </message>
-    <message>
-        <source>Sign out of %1?</source>
-        <translation>%1 से साइन आउट करें?</translation>
-    </message>
-    <message>
-        <source>Your synced library will require signing in again on this device.</source>
-        <translation>सिंक की गई लाइब्रेरी के लिए इस डिवाइस पर फिर से साइन इन करना होगा।</translation>
-    </message>
-</context>
-<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
@@ -308,6 +265,10 @@
 </context>
 <context>
     <name>BrowsePage</name>
+    <message>
+        <source>Search the music on this PC</source>
+        <translation>इस PC के म्यूज़िक में खोजें</translation>
+    </message>
     <message>
         <source>Search songs, artists, albums, links…</source>
         <translation>गाने, आर्टिस्ट, एल्बम, लिंक खोजें…</translation>
@@ -1966,16 +1927,12 @@
 <context>
     <name>FirstRunPage</name>
     <message>
-        <source>Choose your music source</source>
-        <translation>अपना म्यूज़िक सोर्स चुनें</translation>
+        <source>Welcome to %1</source>
+        <translation>%1 में आपका स्वागत है</translation>
     </message>
     <message>
-        <source>You can change it any time in Settings.</source>
-        <translation>आप इसे सेटिंग में कभी भी बदल सकते हैं।</translation>
-    </message>
-    <message>
-        <source>Or continue without one. Melometa finds music and lyrics for you, and Radiometa live radio. They send your searches, the songs and stations you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB, Radio Browser and related services.</source>
-        <translation>या सोर्स चुने बिना आगे बढ़ें। Melometa आपके लिए म्यूज़िक और लिरिक्स खोजता है, और Radiometa लाइव रेडियो। ये आपकी खोजें, आपके चलाए गाने और स्टेशन, और जिन गानों और एल्बम के कवर नहीं हैं उनके नाम MusicBrainz, ListenBrainz, LRCLIB, Radio Browser और उनसे जुड़ी सेवाओं को भेजते हैं।</translation>
+        <source>Find music from around the world, listen to live radio, and play the songs on your PC.</source>
+        <translation>दुनिया भर का म्यूज़िक खोजें, लाइव रेडियो सुनें और अपने PC के गाने चलाएँ।</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -2401,6 +2358,10 @@
 </context>
 <context>
     <name>HomePage</name>
+    <message>
+        <source>Search the music on this PC</source>
+        <translation>इस PC के म्यूज़िक में खोजें</translation>
+    </message>
     <message>
         <source>Search songs, artists, albums, links…</source>
         <translation>गाने, आर्टिस्ट, एल्बम, लिंक खोजें…</translation>
@@ -2838,6 +2799,77 @@
     <message>
         <source>This list is not available right now.</source>
         <translation>यह लिस्ट अभी उपलब्ध नहीं है।</translation>
+    </message>
+</context>
+<context>
+    <name>MusicSources</name>
+    <message>
+        <source>Your music</source>
+        <translation>आपका म्यूज़िक</translation>
+    </message>
+    <message>
+        <source>Music source</source>
+        <translation>म्यूज़िक सोर्स</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>साइन इन करें</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>साइन आउट करें</translation>
+    </message>
+    <message>
+        <source>Addons</source>
+        <translation>ऐड-ऑन</translation>
+    </message>
+    <message>
+        <source>Find music, listen to live radio and play more with the addons you add.</source>
+        <translation>म्यूज़िक खोजें, लाइव रेडियो सुनें और अपने जोड़े गए ऐड-ऑन से और भी चलाएँ।</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation>मैनेज करें</translation>
+    </message>
+    <message>
+        <source>Manage addons</source>
+        <translation>ऐड-ऑन मैनेज करें</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>अकाउंट</translation>
+    </message>
+    <message>
+        <source>Your library, playlists and likes, from your server at %1.</source>
+        <translation>आपकी लाइब्रेरी, प्लेलिस्ट और लाइक किए गाने, %1 पर मौजूद आपके सर्वर से।</translation>
+    </message>
+    <message>
+        <source>Your library, playlists and likes, the same on all your devices.</source>
+        <translation>आपकी लाइब्रेरी, प्लेलिस्ट और लाइक किए गाने, आपके सभी डिवाइस पर एक जैसे।</translation>
+    </message>
+    <message>
+        <source>Signing out…</source>
+        <translation>साइन आउट हो रहा है…</translation>
+    </message>
+    <message>
+        <source>Your files</source>
+        <translation>आपकी फ़ाइलें</translation>
+    </message>
+    <message>
+        <source>Your music folder and downloads on this PC. They always play.</source>
+        <translation>इस PC पर आपका म्यूज़िक फ़ोल्डर और डाउनलोड। ये हमेशा चलते हैं।</translation>
+    </message>
+    <message>
+        <source>Manage your files</source>
+        <translation>अपनी फ़ाइलें मैनेज करें</translation>
+    </message>
+    <message>
+        <source>Sign out of %1?</source>
+        <translation>%1 से साइन आउट करें?</translation>
+    </message>
+    <message>
+        <source>Your synced library will require signing in again on this device.</source>
+        <translation>सिंक की गई लाइब्रेरी के लिए इस डिवाइस पर फिर से साइन इन करना होगा।</translation>
     </message>
 </context>
 <context>
@@ -4165,32 +4197,24 @@
         <translation>खोज साफ़ करें</translation>
     </message>
     <message>
-        <source>Music source</source>
-        <translation>म्यूज़िक सोर्स</translation>
+        <source>Your music</source>
+        <translation>आपका म्यूज़िक</translation>
     </message>
     <message>
-        <source>One source at a time, or none to use your addons. Songs on this PC always play.</source>
-        <translation>एक बार में एक सोर्स, या अपने ऐड-ऑन इस्तेमाल करने के लिए कोई नहीं। इस PC के गाने हमेशा चलते हैं।</translation>
+        <source>Where your songs, radio and podcasts come from.</source>
+        <translation>आपके गाने, रेडियो और पॉडकास्ट कहाँ से आते हैं।</translation>
     </message>
     <message>
-        <source>One source at a time. Songs on this PC and downloads play in both.</source>
-        <translation>एक बार में एक सोर्स। इस PC के गाने और डाउनलोड दोनों में चलते हैं।</translation>
+        <source>Only play music on this PC</source>
+        <translation>सिर्फ़ इस PC का म्यूज़िक चलाएँ</translation>
     </message>
     <message>
-        <source>This PC</source>
-        <translation>यह PC</translation>
+        <source>Pauses your addons and account until you turn it off</source>
+        <translation>इसे बंद करने तक आपके ऐड-ऑन और अकाउंट रुके रहते हैं</translation>
     </message>
     <message>
-        <source>Your music folder and downloads</source>
-        <translation>आपका म्यूज़िक फ़ोल्डर और डाउनलोड</translation>
-    </message>
-    <message>
-        <source>Library shows both. Likes from your account carry over to downloaded songs.</source>
-        <translation>लाइब्रेरी में दोनों दिखते हैं। आपके अकाउंट के लाइक डाउनलोड किए गानों पर भी लागू होते हैं।</translation>
-    </message>
-    <message>
-        <source>Library settings</source>
-        <translation>लाइब्रेरी सेटिंग</translation>
+        <source>Offline</source>
+        <translation>ऑफ़लाइन</translation>
     </message>
     <message>
         <source>Playback and sound</source>
@@ -4508,6 +4532,10 @@
         <translation>सिर्फ़ न्योते से</translation>
     </message>
     <message>
+        <source>Continue without an account</source>
+        <translation>अकाउंट के बिना आगे बढ़ें</translation>
+    </message>
+    <message>
         <source>Your server&apos;s owner can send you an invite.</source>
         <translation>आपके सर्वर के मालिक आपको न्योता भेज सकते हैं।</translation>
     </message>
@@ -4563,21 +4591,6 @@
     </message>
 </context>
 <context>
-    <name>SourceModeCards</name>
-    <message>
-        <source>Music source</source>
-        <translation>म्यूज़िक सोर्स</translation>
-    </message>
-    <message>
-        <source>TURN OFF</source>
-        <translation>बंद करें</translation>
-    </message>
-    <message>
-        <source>IN USE</source>
-        <translation>इस्तेमाल में</translation>
-    </message>
-</context>
-<context>
     <name>SourceSwitch</name>
     <message>
         <source>The radio stopped because Radiometa is off.</source>
@@ -4588,14 +4601,14 @@
         <translation>ऑनलाइन गाने क्यू से हट गए। Melometa उन्हें नहीं चलाता।</translation>
     </message>
     <message>
-        <source>Playback stopped. Online songs can&apos;t play offline.</source>
-        <translation>प्लेबैक रुक गया। ऑनलाइन गाने ऑफ़लाइन नहीं चल सकते।</translation>
+        <source>Playback stopped. Only the music on this PC plays now.</source>
+        <translation>प्लेबैक रुक गया। अब सिर्फ़ इस PC का म्यूज़िक चलता है।</translation>
     </message>
     <message numerus="yes">
-        <source>Removed %n online song(s) from the queue. They can&apos;t play offline.</source>
+        <source>Removed %n online song(s) from the queue. Only the music on this PC plays now.</source>
         <translation>
-            <numerusform>क्यू से %n ऑनलाइन गाना हटाया गया। यह ऑफ़लाइन नहीं चल सकता।</numerusform>
-            <numerusform>क्यू से %n ऑनलाइन गाने हटाए गए। ये ऑफ़लाइन नहीं चल सकते।</numerusform>
+            <numerusform>क्यू से %n ऑनलाइन गाना हटाया गया। अब सिर्फ़ इस PC का म्यूज़िक चलता है।</numerusform>
+            <numerusform>क्यू से %n ऑनलाइन गाने हटाए गए। अब सिर्फ़ इस PC का म्यूज़िक चलता है।</numerusform>
         </translation>
     </message>
 </context>
@@ -4883,6 +4896,21 @@
     <message>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
+    </message>
+</context>
+<context>
+    <name>ThisPcOnlyLabel</name>
+    <message>
+        <source>This PC only</source>
+        <translation>सिर्फ़ यह PC</translation>
+    </message>
+    <message>
+        <source>Turn off This PC only</source>
+        <translation>“सिर्फ़ यह PC” बंद करें</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>बंद करें</translation>
     </message>
 </context>
 <context>
@@ -5604,24 +5632,41 @@
 <context>
     <name>lmp::ui::AddonsViewModel</name>
     <message>
-        <source>Paused while Offline is in use</source>
-        <translation>रुका है, क्योंकि ऑफ़लाइन इस्तेमाल में है</translation>
-    </message>
-    <message>
         <source>Paused while you&apos;re signed in</source>
         <translation>रुका है, क्योंकि आप साइन इन हैं</translation>
     </message>
     <message>
-        <source>Only the music on this PC plays. Addons come back when you turn Offline off in Settings.</source>
-        <translation>सिर्फ़ इस PC का म्यूज़िक चलता है। सेटिंग में ऑफ़लाइन बंद करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
+        <source>Paused</source>
+        <translation>पॉज़ है</translation>
     </message>
     <message>
-        <source>Your account finds and plays the music. Addons come back when you sign out.</source>
-        <translation>आपका अकाउंट म्यूज़िक खोजता और चलाता है। साइन आउट करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
+        <source>Only Radiometa while you&apos;re signed in</source>
+        <translation>जब तक आप साइन इन हैं, सिर्फ़ Radiometa</translation>
     </message>
     <message>
-        <source>Your account finds and plays the music. Only Radiometa works beside it, for live radio. The other addons come back when you sign out.</source>
-        <translation>आपका अकाउंट म्यूज़िक खोजता और चलाता है। उसके साथ सिर्फ़ Radiometa काम करता है, लाइव रेडियो के लिए। साइन आउट करने पर बाकी ऐड-ऑन वापस आ जाते हैं।</translation>
+        <source>%1 on</source>
+        <extracomment>How many addons are switched on.</extracomment>
+        <translation>%1 चालू</translation>
+    </message>
+    <message>
+        <source>All off</source>
+        <translation>सभी बंद</translation>
+    </message>
+    <message>
+        <source>Paused while only this PC&apos;s music plays</source>
+        <translation>रुके हैं, क्योंकि सिर्फ़ इस PC का म्यूज़िक चलता है</translation>
+    </message>
+    <message>
+        <source>Addons come back when you turn off This PC only.</source>
+        <translation>“सिर्फ़ यह PC” बंद करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
+    </message>
+    <message>
+        <source>Your account brings the music now. Addons come back when you sign out.</source>
+        <translation>अब म्यूज़िक आपके अकाउंट से आता है। साइन आउट करने पर ऐड-ऑन वापस आ जाते हैं।</translation>
+    </message>
+    <message>
+        <source>Your account brings the music now. Only Radiometa works beside it, for live radio. The other addons come back when you sign out.</source>
+        <translation>अब म्यूज़िक आपके अकाउंट से आता है। उसके साथ सिर्फ़ Radiometa काम करता है, लाइव रेडियो के लिए। साइन आउट करने पर बाकी ऐड-ऑन वापस आ जाते हैं।</translation>
     </message>
     <message>
         <source>The addon could not be removed. Try again.</source>
@@ -6831,8 +6876,8 @@
         <translation>सेटिंग</translation>
     </message>
     <message>
-        <source>Offline</source>
-        <translation>ऑफ़लाइन</translation>
+        <source>Downloads</source>
+        <translation>डाउनलोड</translation>
     </message>
     <message>
         <source>Addons</source>
@@ -7387,40 +7432,8 @@
 <context>
     <name>lmp::ui::SourceModeViewModel</name>
     <message>
-        <source>ACTIVE</source>
-        <translation>चालू</translation>
-    </message>
-    <message>
-        <source>READY</source>
-        <translation>तैयार</translation>
-    </message>
-    <message>
-        <source>SET UP</source>
-        <translation>सेट अप करें</translation>
-    </message>
-    <message>
-        <source>Local library ready</source>
-        <translation>लोकल लाइब्रेरी तैयार है</translation>
-    </message>
-    <message>
-        <source>%1 tracks · %2 albums indexed</source>
-        <translation>%1 गाने · %2 एल्बम</translation>
-    </message>
-    <message>
-        <source>Offline</source>
-        <translation>ऑफ़लाइन</translation>
-    </message>
-    <message>
-        <source>Everything plays from your music folder. Nothing leaves this PC.</source>
-        <translation>सब कुछ आपके म्यूज़िक फ़ोल्डर से चलता है। इस PC से कुछ भी बाहर नहीं जाता।</translation>
-    </message>
-    <message>
         <source>Account</source>
         <translation>अकाउंट</translation>
-    </message>
-    <message>
-        <source>Sync your library and playlists across your devices.</source>
-        <translation>अपनी लाइब्रेरी और प्लेलिस्ट अपने सभी डिवाइस पर सिंक करें।</translation>
     </message>
     <message>
         <source>Signed in · %1</source>
@@ -7431,10 +7444,6 @@
         <translation>साइन इन है</translation>
     </message>
     <message>
-        <source>Signed in as @%1</source>
-        <translation>@%1 के रूप में साइन इन है</translation>
-    </message>
-    <message>
         <source>Not signed in</source>
         <translation>साइन इन नहीं है</translation>
     </message>
@@ -7442,25 +7451,32 @@
         <source>Unavailable in this build</source>
         <translation>इस बिल्ड में उपलब्ध नहीं है</translation>
     </message>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n गाना</numerusform>
+            <numerusform>%n गाने</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No songs yet</source>
+        <translation>अभी कोई गाना नहीं है</translation>
+    </message>
     <message>
         <source>Account library</source>
         <translation>अकाउंट लाइब्रेरी</translation>
-    </message>
-    <message>
-        <source>Account integration is unavailable in this build.</source>
-        <translation>इस बिल्ड में अकाउंट की सुविधा उपलब्ध नहीं है।</translation>
     </message>
     <message>
         <source>Waiting for browser sign-in...</source>
         <translation>ब्राउज़र में साइन इन होने का इंतज़ार है...</translation>
     </message>
     <message>
-        <source>Connected</source>
-        <translation>कनेक्ट है</translation>
+        <source>Paused</source>
+        <translation>पॉज़ है</translation>
     </message>
     <message>
-        <source>Offline. Showing the cached account library.</source>
-        <translation>ऑफ़लाइन। अकाउंट की पहले से सेव लाइब्रेरी दिखाई जा रही है।</translation>
+        <source>Signed in as %1</source>
+        <translation>%1 के रूप में साइन इन है</translation>
     </message>
     <message>
         <source>That name and password don&apos;t match.</source>

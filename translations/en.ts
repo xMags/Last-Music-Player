@@ -136,10 +136,10 @@
 <context>
     <name>SourceSwitch</name>
     <message numerus="yes">
-        <source>Removed %n online song(s) from the queue. They can&apos;t play offline.</source>
+        <source>Removed %n online song(s) from the queue. Only the music on this PC plays now.</source>
         <translation>
-            <numerusform>Removed %n online song from the queue. It can&apos;t play offline.</numerusform>
-            <numerusform>Removed %n online songs from the queue. They can&apos;t play offline.</numerusform>
+            <numerusform>Removed %n online song from the queue. Only the music on this PC plays now.</numerusform>
+            <numerusform>Removed %n online songs from the queue. Only the music on this PC plays now.</numerusform>
         </translation>
     </message>
 </context>
@@ -342,6 +342,16 @@
 </context>
 <context>
     <name>lmp::ui::SearchViewModel</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n song</numerusform>
+            <numerusform>%n songs</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SourceModeViewModel</name>
     <message numerus="yes">
         <source>%n song(s)</source>
         <translation>

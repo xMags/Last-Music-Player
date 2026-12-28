@@ -2,49 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ar" sourcelanguage="en">
 <context>
-    <name>AccountBlock</name>
-    <message>
-        <source>Account</source>
-        <translation>الحساب</translation>
-    </message>
-    <message>
-        <source>Sign out</source>
-        <translation>تسجيل الخروج</translation>
-    </message>
-    <message>
-        <source>Sign in</source>
-        <translation>تسجيل الدخول</translation>
-    </message>
-    <message>
-        <source>Not signed in</source>
-        <translation>لم يتم تسجيل الدخول</translation>
-    </message>
-    <message>
-        <source>Signed in as %1</source>
-        <translation>تم تسجيل الدخول باسم %1</translation>
-    </message>
-    <message>
-        <source>Signed in</source>
-        <translation>تم تسجيل الدخول</translation>
-    </message>
-    <message>
-        <source>Signing out…</source>
-        <translation>جارٍ تسجيل الخروج…</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>إلغاء</translation>
-    </message>
-    <message>
-        <source>Sign out of %1?</source>
-        <translation>تسجيل الخروج من %1؟</translation>
-    </message>
-    <message>
-        <source>Your synced library will require signing in again on this device.</source>
-        <translation>ستحتاج إلى تسجيل الدخول مجددًا على هذا الجهاز للوصول إلى مكتبتك المتزامنة.</translation>
-    </message>
-</context>
-<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
@@ -308,6 +265,10 @@
 </context>
 <context>
     <name>BrowsePage</name>
+    <message>
+        <source>Search the music on this PC</source>
+        <translation>ابحث في موسيقى هذا الكمبيوتر</translation>
+    </message>
     <message>
         <source>Search songs, artists, albums, links…</source>
         <translation>ابحث عن أغانٍ أو فنانين أو ألبومات أو روابط…</translation>
@@ -1978,16 +1939,12 @@
 <context>
     <name>FirstRunPage</name>
     <message>
-        <source>Choose your music source</source>
-        <translation>اختر مصدر الموسيقى</translation>
+        <source>Welcome to %1</source>
+        <translation>مرحبًا بك في %1</translation>
     </message>
     <message>
-        <source>You can change it any time in Settings.</source>
-        <translation>يمكنك تغييره في أي وقت من الإعدادات.</translation>
-    </message>
-    <message>
-        <source>Or continue without one. Melometa finds music and lyrics for you, and Radiometa live radio. They send your searches, the songs and stations you play and the names of your songs and albums that lack a cover to MusicBrainz, ListenBrainz, LRCLIB, Radio Browser and related services.</source>
-        <translation>أو استمر بدون مصدر. يعثر Melometa على الموسيقى وكلمات الأغاني من أجلك، ويعثر Radiometa على الراديو المباشر. ويرسلان عمليات بحثك والأغاني والمحطات التي تشغّلها وأسماء أغانيك وألبوماتك التي ليس لها غلاف إلى MusicBrainz وListenBrainz وLRCLIB وRadio Browser وخدمات ذات صلة.</translation>
+        <source>Find music from around the world, listen to live radio, and play the songs on your PC.</source>
+        <translation>اعثر على موسيقى من حول العالم، واستمع إلى الراديو المباشر، وشغّل الأغاني الموجودة على الكمبيوتر.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -2413,6 +2370,10 @@
 </context>
 <context>
     <name>HomePage</name>
+    <message>
+        <source>Search the music on this PC</source>
+        <translation>ابحث في موسيقى هذا الكمبيوتر</translation>
+    </message>
     <message>
         <source>Search songs, artists, albums, links…</source>
         <translation>ابحث عن أغانٍ أو فنانين أو ألبومات أو روابط…</translation>
@@ -2858,6 +2819,77 @@
     <message>
         <source>This list is not available right now.</source>
         <translation>هذه القائمة غير متاحة حاليًا.</translation>
+    </message>
+</context>
+<context>
+    <name>MusicSources</name>
+    <message>
+        <source>Your music</source>
+        <translation>موسيقاك</translation>
+    </message>
+    <message>
+        <source>Music source</source>
+        <translation>مصدر الموسيقى</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>تسجيل الخروج</translation>
+    </message>
+    <message>
+        <source>Addons</source>
+        <translation>الملحقات</translation>
+    </message>
+    <message>
+        <source>Find music, listen to live radio and play more with the addons you add.</source>
+        <translation>اعثر على الموسيقى، واستمع إلى الراديو المباشر، وشغّل المزيد بالملحقات التي تضيفها.</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation>إدارة</translation>
+    </message>
+    <message>
+        <source>Manage addons</source>
+        <translation>إدارة الملحقات</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>الحساب</translation>
+    </message>
+    <message>
+        <source>Your library, playlists and likes, from your server at %1.</source>
+        <translation>مكتبتك وقوائم التشغيل والأغاني المفضلة، من خادمك على %1.</translation>
+    </message>
+    <message>
+        <source>Your library, playlists and likes, the same on all your devices.</source>
+        <translation>مكتبتك وقوائم التشغيل والأغاني المفضلة، نفسها على جميع أجهزتك.</translation>
+    </message>
+    <message>
+        <source>Signing out…</source>
+        <translation>جارٍ تسجيل الخروج…</translation>
+    </message>
+    <message>
+        <source>Your files</source>
+        <translation>ملفاتك</translation>
+    </message>
+    <message>
+        <source>Your music folder and downloads on this PC. They always play.</source>
+        <translation>مجلد الموسيقى والتنزيلات على هذا الكمبيوتر. تعمل دائمًا.</translation>
+    </message>
+    <message>
+        <source>Manage your files</source>
+        <translation>إدارة ملفاتك</translation>
+    </message>
+    <message>
+        <source>Sign out of %1?</source>
+        <translation>تسجيل الخروج من %1؟</translation>
+    </message>
+    <message>
+        <source>Your synced library will require signing in again on this device.</source>
+        <translation>ستحتاج إلى تسجيل الدخول مجددًا على هذا الجهاز للوصول إلى مكتبتك المتزامنة.</translation>
     </message>
 </context>
 <context>
@@ -4225,32 +4257,24 @@
         <translation>مسح البحث</translation>
     </message>
     <message>
-        <source>Music source</source>
-        <translation>مصدر الموسيقى</translation>
+        <source>Your music</source>
+        <translation>موسيقاك</translation>
     </message>
     <message>
-        <source>One source at a time, or none to use your addons. Songs on this PC always play.</source>
-        <translation>مصدر واحد في كل مرة، أو بدون مصدر لاستخدام ملحقاتك. الأغاني الموجودة على هذا الكمبيوتر تعمل دائمًا.</translation>
+        <source>Where your songs, radio and podcasts come from.</source>
+        <translation>من أين تأتي أغانيك والراديو والبودكاست.</translation>
     </message>
     <message>
-        <source>One source at a time. Songs on this PC and downloads play in both.</source>
-        <translation>مصدر واحد في كل مرة. تعمل الأغاني الموجودة على هذا الكمبيوتر والتنزيلات مع كلا المصدرين.</translation>
+        <source>Only play music on this PC</source>
+        <translation>تشغيل موسيقى هذا الكمبيوتر فقط</translation>
     </message>
     <message>
-        <source>This PC</source>
-        <translation>هذا الكمبيوتر</translation>
+        <source>Pauses your addons and account until you turn it off</source>
+        <translation>يوقف الملحقات والحساب مؤقتًا حتى توقف هذا الخيار</translation>
     </message>
     <message>
-        <source>Your music folder and downloads</source>
-        <translation>مجلد الموسيقى والتنزيلات</translation>
-    </message>
-    <message>
-        <source>Library shows both. Likes from your account carry over to downloaded songs.</source>
-        <translation>تعرض المكتبة كليهما. وتنتقل المفضلة من حسابك إلى الأغاني المنزَّلة.</translation>
-    </message>
-    <message>
-        <source>Library settings</source>
-        <translation>إعدادات المكتبة</translation>
+        <source>Offline</source>
+        <translation>دون اتصال</translation>
     </message>
     <message>
         <source>Playback and sound</source>
@@ -4568,6 +4592,10 @@
         <translation>بدعوة فقط</translation>
     </message>
     <message>
+        <source>Continue without an account</source>
+        <translation>المتابعة من دون حساب</translation>
+    </message>
+    <message>
         <source>Your server&apos;s owner can send you an invite.</source>
         <translation>يمكن لمالك الخادم أن يرسل إليك دعوة.</translation>
     </message>
@@ -4623,21 +4651,6 @@
     </message>
 </context>
 <context>
-    <name>SourceModeCards</name>
-    <message>
-        <source>Music source</source>
-        <translation>مصدر الموسيقى</translation>
-    </message>
-    <message>
-        <source>TURN OFF</source>
-        <translation>إيقاف</translation>
-    </message>
-    <message>
-        <source>IN USE</source>
-        <translation>قيد الاستخدام</translation>
-    </message>
-</context>
-<context>
     <name>SourceSwitch</name>
     <message>
         <source>The radio stopped because Radiometa is off.</source>
@@ -4648,18 +4661,18 @@
         <translation>تمت إزالة الأغاني عبر الإنترنت من قائمة الانتظار، لأن Melometa لا يشغّلها.</translation>
     </message>
     <message>
-        <source>Playback stopped. Online songs can&apos;t play offline.</source>
-        <translation>توقف التشغيل. لا يمكن تشغيل الأغاني عبر الإنترنت دون اتصال.</translation>
+        <source>Playback stopped. Only the music on this PC plays now.</source>
+        <translation>توقف التشغيل. لا تعمل الآن إلا موسيقى هذا الكمبيوتر.</translation>
     </message>
     <message numerus="yes">
-        <source>Removed %n online song(s) from the queue. They can&apos;t play offline.</source>
+        <source>Removed %n online song(s) from the queue. Only the music on this PC plays now.</source>
         <translation>
-            <numerusform>تمت إزالة %n أغنية عبر الإنترنت من قائمة الانتظار. لا يمكن تشغيلها دون اتصال.</numerusform>
-            <numerusform>تمت إزالة أغنية واحدة عبر الإنترنت من قائمة الانتظار. لا يمكن تشغيلها دون اتصال.</numerusform>
-            <numerusform>تمت إزالة أغنيتين عبر الإنترنت من قائمة الانتظار. لا يمكن تشغيلهما دون اتصال.</numerusform>
-            <numerusform>تمت إزالة %n أغانٍ عبر الإنترنت من قائمة الانتظار. لا يمكن تشغيلها دون اتصال.</numerusform>
-            <numerusform>تمت إزالة %n أغنية عبر الإنترنت من قائمة الانتظار. لا يمكن تشغيلها دون اتصال.</numerusform>
-            <numerusform>تمت إزالة %n أغنية عبر الإنترنت من قائمة الانتظار. لا يمكن تشغيلها دون اتصال.</numerusform>
+            <numerusform>تمت إزالة %n أغنية عبر الإنترنت من قائمة الانتظار. لا تعمل الآن إلا موسيقى هذا الكمبيوتر.</numerusform>
+            <numerusform>تمت إزالة أغنية واحدة عبر الإنترنت من قائمة الانتظار. لا تعمل الآن إلا موسيقى هذا الكمبيوتر.</numerusform>
+            <numerusform>تمت إزالة أغنيتين عبر الإنترنت من قائمة الانتظار. لا تعمل الآن إلا موسيقى هذا الكمبيوتر.</numerusform>
+            <numerusform>تمت إزالة %n أغانٍ عبر الإنترنت من قائمة الانتظار. لا تعمل الآن إلا موسيقى هذا الكمبيوتر.</numerusform>
+            <numerusform>تمت إزالة %n أغنية عبر الإنترنت من قائمة الانتظار. لا تعمل الآن إلا موسيقى هذا الكمبيوتر.</numerusform>
+            <numerusform>تمت إزالة %n أغنية عبر الإنترنت من قائمة الانتظار. لا تعمل الآن إلا موسيقى هذا الكمبيوتر.</numerusform>
         </translation>
     </message>
 </context>
@@ -4947,6 +4960,21 @@
     <message>
         <source>Cancel</source>
         <translation>إلغاء</translation>
+    </message>
+</context>
+<context>
+    <name>ThisPcOnlyLabel</name>
+    <message>
+        <source>This PC only</source>
+        <translation>هذا الكمبيوتر فقط</translation>
+    </message>
+    <message>
+        <source>Turn off This PC only</source>
+        <translation>إيقاف «هذا الكمبيوتر فقط»</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>إيقاف</translation>
     </message>
 </context>
 <context>
@@ -5680,24 +5708,41 @@
 <context>
     <name>lmp::ui::AddonsViewModel</name>
     <message>
-        <source>Paused while Offline is in use</source>
-        <translation>متوقف مؤقتًا أثناء استخدام وضع «دون اتصال»</translation>
-    </message>
-    <message>
         <source>Paused while you&apos;re signed in</source>
         <translation>متوقف مؤقتًا أثناء تسجيل دخولك</translation>
     </message>
     <message>
-        <source>Only the music on this PC plays. Addons come back when you turn Offline off in Settings.</source>
-        <translation>تعمل الموسيقى الموجودة على هذا الكمبيوتر فقط. تعود الملحقات عند إيقاف وضع «دون اتصال» من الإعدادات.</translation>
+        <source>Paused</source>
+        <translation>متوقف مؤقتًا</translation>
     </message>
     <message>
-        <source>Your account finds and plays the music. Addons come back when you sign out.</source>
-        <translation>يعثر حسابك على الموسيقى ويشغّلها. تعود الملحقات عند تسجيل الخروج.</translation>
+        <source>Only Radiometa while you&apos;re signed in</source>
+        <translation>لا يعمل إلا Radiometa أثناء تسجيل دخولك</translation>
     </message>
     <message>
-        <source>Your account finds and plays the music. Only Radiometa works beside it, for live radio. The other addons come back when you sign out.</source>
-        <translation>يعثر حسابك على الموسيقى ويشغّلها. لا يعمل بجانبه إلا Radiometa للراديو المباشر. تعود الملحقات الأخرى عند تسجيل الخروج.</translation>
+        <source>%1 on</source>
+        <extracomment>How many addons are switched on.</extracomment>
+        <translation>قيد التشغيل: %1</translation>
+    </message>
+    <message>
+        <source>All off</source>
+        <translation>كلها متوقفة</translation>
+    </message>
+    <message>
+        <source>Paused while only this PC&apos;s music plays</source>
+        <translation>متوقفة مؤقتًا بينما تعمل موسيقى هذا الكمبيوتر فقط</translation>
+    </message>
+    <message>
+        <source>Addons come back when you turn off This PC only.</source>
+        <translation>تعود الملحقات عند إيقاف «هذا الكمبيوتر فقط».</translation>
+    </message>
+    <message>
+        <source>Your account brings the music now. Addons come back when you sign out.</source>
+        <translation>يجلب حسابك الموسيقى الآن. تعود الملحقات عند تسجيل الخروج.</translation>
+    </message>
+    <message>
+        <source>Your account brings the music now. Only Radiometa works beside it, for live radio. The other addons come back when you sign out.</source>
+        <translation>يجلب حسابك الموسيقى الآن. لا يعمل بجانبه إلا Radiometa للراديو المباشر. تعود الملحقات الأخرى عند تسجيل الخروج.</translation>
     </message>
     <message>
         <source>The addon could not be removed. Try again.</source>
@@ -6971,8 +7016,8 @@
         <translation>الإعدادات</translation>
     </message>
     <message>
-        <source>Offline</source>
-        <translation>دون اتصال</translation>
+        <source>Downloads</source>
+        <translation>التنزيلات</translation>
     </message>
     <message>
         <source>Addons</source>
@@ -7547,40 +7592,8 @@
 <context>
     <name>lmp::ui::SourceModeViewModel</name>
     <message>
-        <source>ACTIVE</source>
-        <translation>نشط</translation>
-    </message>
-    <message>
-        <source>READY</source>
-        <translation>جاهز</translation>
-    </message>
-    <message>
-        <source>SET UP</source>
-        <translation>إعداد</translation>
-    </message>
-    <message>
-        <source>Local library ready</source>
-        <translation>المكتبة المحلية جاهزة</translation>
-    </message>
-    <message>
-        <source>%1 tracks · %2 albums indexed</source>
-        <translation>الأغاني: %1 · الألبومات: %2</translation>
-    </message>
-    <message>
-        <source>Offline</source>
-        <translation>دون اتصال</translation>
-    </message>
-    <message>
-        <source>Everything plays from your music folder. Nothing leaves this PC.</source>
-        <translation>يُشغَّل كل شيء من مجلد الموسيقى لديك. لا يغادر أي شيء هذا الكمبيوتر.</translation>
-    </message>
-    <message>
         <source>Account</source>
         <translation>الحساب</translation>
-    </message>
-    <message>
-        <source>Sync your library and playlists across your devices.</source>
-        <translation>زامن مكتبتك وقوائم التشغيل على كل أجهزتك.</translation>
     </message>
     <message>
         <source>Signed in · %1</source>
@@ -7591,10 +7604,6 @@
         <translation>تم تسجيل الدخول</translation>
     </message>
     <message>
-        <source>Signed in as @%1</source>
-        <translation>تم تسجيل الدخول باسم ⁦@%1⁩</translation>
-    </message>
-    <message>
         <source>Not signed in</source>
         <translation>لم يتم تسجيل الدخول</translation>
     </message>
@@ -7602,25 +7611,36 @@
         <source>Unavailable in this build</source>
         <translation>غير متاح في هذا الإصدار</translation>
     </message>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>لا أغاني</numerusform>
+            <numerusform>أغنية واحدة</numerusform>
+            <numerusform>أغنيتان</numerusform>
+            <numerusform>%n أغانٍ</numerusform>
+            <numerusform>%n أغنية</numerusform>
+            <numerusform>%n أغنية</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No songs yet</source>
+        <translation>لا توجد أغانٍ بعد</translation>
+    </message>
     <message>
         <source>Account library</source>
         <translation>مكتبة الحساب</translation>
-    </message>
-    <message>
-        <source>Account integration is unavailable in this build.</source>
-        <translation>ربط الحساب غير متاح في هذا الإصدار.</translation>
     </message>
     <message>
         <source>Waiting for browser sign-in...</source>
         <translation>في انتظار تسجيل الدخول من المتصفح...</translation>
     </message>
     <message>
-        <source>Connected</source>
-        <translation>متصل</translation>
+        <source>Paused</source>
+        <translation>متوقف مؤقتًا</translation>
     </message>
     <message>
-        <source>Offline. Showing the cached account library.</source>
-        <translation>لا يوجد اتصال. تُعرض مكتبة الحساب المحفوظة مؤقتًا.</translation>
+        <source>Signed in as %1</source>
+        <translation>تم تسجيل الدخول باسم %1</translation>
     </message>
     <message>
         <source>That name and password don&apos;t match.</source>
