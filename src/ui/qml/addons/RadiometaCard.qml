@@ -18,6 +18,7 @@ AddonCard {
     colour: AddonsStyle.radiometa
     roomyWidth: 648
     wordsWidth: 390
+    pictureReach: AddonsStyle.shelfReach
     logo: RadiometaLogo {
         quiet: card.quiet
     }

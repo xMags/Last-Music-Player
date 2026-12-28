@@ -40,6 +40,14 @@ Item {
     property int wordsWidth: 430
     // Beside the words, for the picture.
     readonly property real room: width - sideMargin - wordsWidth
+    // How much of the end of the card the picture needs.
+    property int pictureReach: pictureWidth
+    // The abilities use the room that the picture leaves free.
+    readonly property real abilitiesWidth: {
+        const reach = pictureBox.visible ? card.pictureReach + 24 : 0
+        const free = card.width - card.sideMargin - reach
+        return Math.min(Math.max(card.wordsWidth, free), card.width - 2 * card.sideMargin)
+    }
     // From this width on, the picture alone leaves the words readable.
     property int roomyWidth: 842
     readonly property int shadeInWidth: 160
@@ -265,11 +273,12 @@ Item {
         anchors.bottom: parent.bottom
         anchors.leftMargin: card.sideMargin
         anchors.bottomMargin: 28
-        width: Math.min(card.wordsWidth, card.width - 2 * card.sideMargin)
+        width: card.abilitiesWidth
         spacing: 16
 
         AppText {
             Layout.fillWidth: true
+            Layout.maximumWidth: card.wordsWidth
             text: card.sentence
             font.family: Theme.fontText
             font.pixelSize: 17

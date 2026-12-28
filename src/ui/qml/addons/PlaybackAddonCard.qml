@@ -42,6 +42,7 @@ AddonCard {
     switchedOn: status !== PlaybackAddonModel.Off
     roomyWidth: 648
     wordsWidth: 390
+    pictureReach: AddonsStyle.shelfReach
     logo: AddonLogo {
         implicitWidth: 64
         implicitHeight: 64

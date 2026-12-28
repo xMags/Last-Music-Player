@@ -27,6 +27,8 @@ QtObject {
     readonly property color logoQuietEnd: "#7B8184"
 
     readonly property int cardRadius: 18
+    // What the three objects of an AddonShelf take of the end of a card.
+    readonly property int shelfReach: 476
 
     function logoRadius(size: real): real {
         return size * 0.28

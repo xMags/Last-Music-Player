@@ -15,7 +15,7 @@ Item {
 
     readonly property int smallSide: 150
     readonly property bool hasLast: shelf.room >= 352
-    readonly property bool hasFirst: shelf.room >= 476
+    readonly property bool hasFirst: shelf.room >= AddonsStyle.shelfReach
 
     Accessible.ignored: true
 
