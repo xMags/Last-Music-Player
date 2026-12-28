@@ -51,6 +51,8 @@ class PlayerBarViewModel : public QObject {
     // A live radio station, which has no end and can't be downloaded.
     Q_PROPERTY(bool live READ live NOTIFY trackChanged FINAL)
     Q_PROPERTY(bool liked READ liked NOTIFY stateChanged FINAL)
+    // What the heart does now, in words.
+    Q_PROPERTY(QString likeText READ likeText NOTIFY heartChanged FINAL)
     // The address the song's download is listed under (its source address),
     // empty for a file of this PC: the player bar's download mark.
     Q_PROPERTY(QString downloadAddress READ downloadAddress NOTIFY trackChanged FINAL)
@@ -100,6 +102,7 @@ public:
     [[nodiscard]] QString previousArtist() const { return m_previousArtist; }
     [[nodiscard]] bool live() const;
     [[nodiscard]] bool liked() const { return m_liked; }
+    [[nodiscard]] QString likeText() const;
     [[nodiscard]] QString downloadAddress() const;
     [[nodiscard]] bool playing() const;
     [[nodiscard]] bool shuffle() const;
@@ -145,6 +148,8 @@ public:
 signals:
     void trackChanged();
     void stateChanged();
+    // The song or its heart.
+    void heartChanged();
     void positionChanged();
     void volumeChanged();
     void qualityChanged();

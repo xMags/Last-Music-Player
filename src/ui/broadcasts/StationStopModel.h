@@ -43,11 +43,16 @@ signals:
 
 private:
     struct Row {
-        core::stations::Sound sound = core::stations::Sound::Unknown;
-        RadioLook look;
+        QString key;
+        QString name;
+        QString radio;
+        RadioColours colours;
 
         friend bool operator==(const Row&, const Row&) = default;
     };
+
+    [[nodiscard]] static Row savedRow();
+    [[nodiscard]] static Row rowOf(core::stations::Sound sound, const RadioLook& look);
 
     QList<Row> m_rows;
 };

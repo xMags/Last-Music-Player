@@ -372,13 +372,16 @@ CompositionRoot::CompositionRoot()
                  .clock = m_clock,
                  .tags = core::catalog::SourceTags::fromConfig(m_privateConfig)})
     , m_servedWorld(m_catalog)
+    , m_savedStationRows(m_database)
+    , m_savedStations(m_savedStationRows, m_userDataGate)
     , m_trackActions({.player = m_player,
                       .tracks = m_tracks,
                       .collections = m_collections,
                       .groups = m_groups,
                       .mode = m_mode,
                       .gate = m_userDataGate,
-                      .account = &m_accountEditor})
+                      .account = &m_accountEditor,
+                      .savedStations = &m_savedStations})
     , m_collectionActions(m_collections, m_userDataGate)
     , m_homeMixes(m_library, m_groups, [] { return QDate::currentDate(); })
     , m_connectClient({.requestTicket =
@@ -410,6 +413,7 @@ CompositionRoot::CompositionRoot()
                  .actions = m_trackActions})
     , m_playerBar(m_player, &m_connectSync, &m_trackActions)
     , m_playbackNotices(m_player, m_mode, m_toasts)
+    , m_savedStationToasts(m_savedStations, m_toasts)
     , m_fullscreen(m_player, m_settings, m_layout, m_toasts)
     , m_queueRail(m_player, m_library, m_toasts, &m_connectSync)
     , m_ambient(m_player)
@@ -1183,6 +1187,7 @@ CompositionRoot::CompositionRoot()
     // (marked inactive, never deleted). The files are checked on a worker.
     if (m_databaseOpen) {
         [[maybe_unused]] const bool pruning = m_scanner.pruneMissingTracks();
+        m_savedStations.adoptLikedStations();
         m_sidebar.refreshPlaylists();
     }
 

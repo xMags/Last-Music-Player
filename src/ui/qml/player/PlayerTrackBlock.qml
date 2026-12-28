@@ -141,7 +141,7 @@ RowLayout {
 
     // Kept in place but hidden while idle, so nothing moves when a song loads.
     IconButton {
-        Accessible.name: App.playerBar.liked ? qsTr("Remove from Liked Songs") : qsTr("Add to Liked Songs")
+        Accessible.name: App.playerBar.likeText
         id: likeButton
 
         // Likes are the account's, so another device's song is liked here too.
@@ -150,7 +150,7 @@ RowLayout {
         iconName: App.playerBar.liked ? "heart-fill" : "heart"
         active: App.playerBar.liked
         ToolTip.visible: hovered
-        ToolTip.text: App.playerBar.liked ? qsTr("Remove from Liked Songs") : qsTr("Add to Liked Songs")
+        ToolTip.text: App.playerBar.likeText
         ToolTip.delay: 500
         onClicked: {
             if (!App.playerBar.liked)

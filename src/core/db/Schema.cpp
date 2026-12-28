@@ -113,6 +113,14 @@ constexpr char kCreateFoundDetailsSql[] =
     "LookedUpAt INTEGER NOT NULL,"
     "PRIMARY KEY (Artist, Album, Title)) WITHOUT ROWID;";
 
+// New in this app: the radio stations the listener saved
+// (SavedStationRepository). Station is the saved form of a track.
+constexpr char kCreateSavedStationsSql[] =
+    "CREATE TABLE IF NOT EXISTS SavedStations ("
+    "StationKey TEXT PRIMARY KEY,"
+    "Station TEXT NOT NULL,"
+    "SavedAt INTEGER NOT NULL) WITHOUT ROWID;";
+
 // Version 1 to 2: new columns, a source key for every row, duplicates removed.
 constexpr const char* kVersion2Steps[] = {
     "ALTER TABLE Tracks ADD COLUMN SourceKey TEXT;",
@@ -319,7 +327,8 @@ Result<void> Schema::createTables(SqliteConnection& connection)
 {
     for (const char* sql : {kCreateTracksTableSql, kCreateAlbumsSql, kCreateAlbumTracksSql, kCreatePlaylistsSql,
                             kCreatePlaylistTracksSql, kCreateDownloadLikesSql, kCreateFoundDetailsSql,
-                            account_schema::CreateTablesSql, account_schema::CreateFollowedArtistsSql}) {
+                            kCreateSavedStationsSql, account_schema::CreateTablesSql,
+                            account_schema::CreateFollowedArtistsSql}) {
         if (const Result<void> done = connection.exec(sql); !done) {
             return done;
         }

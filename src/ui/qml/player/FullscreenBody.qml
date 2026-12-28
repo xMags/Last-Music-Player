@@ -125,7 +125,7 @@ Item {
             implicitHeight: transport.implicitHeight
 
             FullscreenButton {
-                Accessible.name: App.playerBar.liked ? qsTr("Remove from Liked Songs") : qsTr("Add to Liked Songs")
+                Accessible.name: App.playerBar.likeText
                 id: fullscreenLike
 
                 anchors.left: parent.left

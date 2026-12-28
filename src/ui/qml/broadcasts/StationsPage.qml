@@ -112,6 +112,7 @@ Item {
             required property url artworkUrl
             required property string artworkId
             required property bool playing
+            required property bool liked
             required property bool unavailable
             required property string unavailableReason
 
@@ -130,9 +131,11 @@ Item {
                 artworkUrl: cell.artworkUrl
                 artworkId: cell.artworkId
                 playing: cell.playing
+                saved: cell.liked
                 unavailable: cell.unavailable
                 unavailableReason: cell.unavailableReason
                 onClicked: App.stations.play(App.stations.found, cell.index)
+                onSaveToggled: App.stations.toggleSaved(cell.index)
                 onMenuRequested: (at, fromKeyboard) =>
                     page.openMenu(App.stations.found, cell.index, station, at, fromKeyboard)
             }

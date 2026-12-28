@@ -253,6 +253,8 @@ qt_add_library(lmp_core STATIC
     db/LibraryQueryTypes.h
     db/PlaylistBulkInsert.cpp
     db/PlaylistBulkInsert.h
+    db/SavedStationRepository.cpp
+    db/SavedStationRepository.h
     db/Schema.cpp
     db/Schema.h
     db/SqliteConnection.cpp
@@ -522,6 +524,8 @@ qt_add_library(lmp_core STATIC
     settings/SettingKeys.h
     settings/SettingsStore.cpp
     settings/SettingsStore.h
+    stations/SavedStations.cpp
+    stations/SavedStations.h
     stations/StationSound.cpp
     stations/StationSound.h
     text/CaseFold.cpp

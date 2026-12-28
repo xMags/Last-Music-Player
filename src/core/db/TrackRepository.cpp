@@ -24,7 +24,7 @@ namespace tx = sql_transaction;
 constexpr QLatin1StringView kRemote{"remote"};
 
 // The tables a wipe empties, children before parents.
-constexpr std::array<const char*, 16> kClearAllSteps{
+constexpr std::array<const char*, 17> kClearAllSteps{
     "UPDATE ActiveAccountContext SET RemoteMode='LocalOnly', AccountId='' WHERE SingletonId=1;",
     "DELETE FROM AccountPlaylistTracks;",
     "DELETE FROM PlaybackEvents;",
@@ -36,6 +36,7 @@ constexpr std::array<const char*, 16> kClearAllSteps{
     "DELETE FROM FollowedArtists;",
     "DELETE FROM DownloadLikes;",
     "DELETE FROM FoundDetails;",
+    "DELETE FROM SavedStations;",
     "DELETE FROM AlbumTracks;",
     "DELETE FROM PlaylistTracks;",
     "DELETE FROM Albums;",

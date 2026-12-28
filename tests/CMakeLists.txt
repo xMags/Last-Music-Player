@@ -405,6 +405,10 @@ lmp_add_test(tst_found_details
     SOURCES core/tst_found_details.cpp core/TempLibrary.h
     LIBS lmp_core)
 
+lmp_add_test(tst_saved_stations
+    SOURCES core/tst_saved_stations.cpp core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_missing_details_finder
     SOURCES core/tst_missing_details_finder.cpp core/TempLibrary.h
     LIBS lmp_core)

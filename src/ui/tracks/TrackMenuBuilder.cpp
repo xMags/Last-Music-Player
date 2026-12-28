@@ -13,6 +13,14 @@ struct MenuTexts {
     Q_DECLARE_TR_FUNCTIONS(TrackMenu)
 };
 
+[[nodiscard]] QString heartLabel(const core::Track& track)
+{
+    if (core::addon::isStation(track)) {
+        return track.liked ? MenuTexts::tr("Remove from your stations") : MenuTexts::tr("Save to your stations");
+    }
+    return track.liked ? MenuTexts::tr("Remove from Liked Songs") : MenuTexts::tr("Add to Liked Songs");
+}
+
 } // namespace
 
 QList<MenuItemListModel::Item> TrackMenuBuilder::songMenu(const core::Track& track, const Abilities& abilities,
@@ -29,9 +37,13 @@ QList<MenuItemListModel::Item> TrackMenuBuilder::songMenu(const core::Track& tra
                       .label = MenuTexts::tr("Add to playlist"),
                       .iconName = QStringLiteral("playlist-add"),
                       .separatorBefore = true});
+    }
+    // A station can be saved in every mode.
+    if (abilities.keep || core::addon::isStation(track)) {
         items.append({.id = QString(Like),
-                      .label = track.liked ? MenuTexts::tr("Remove from Liked Songs") : MenuTexts::tr("Add to Liked Songs"),
-                      .iconName = track.liked ? QStringLiteral("heart-fill") : QStringLiteral("heart")});
+                      .label = heartLabel(track),
+                      .iconName = track.liked ? QStringLiteral("heart-fill") : QStringLiteral("heart"),
+                      .separatorBefore = !abilities.keep});
     }
     // Download, Remove download, Cancel download or Retry, in a group of
     // its own.

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "core/catalog/BroadcastSource.h"
-#include "core/stations/StationSound.h"
 #include "ui/broadcasts/StationStopModel.h"
 #include "ui/broadcasts/StationStops.h"
 #include "ui/tracks/TrackListModel.h"
@@ -30,7 +29,8 @@ class TrackMenuController;
 
 // The Live radio page (App.stations): the stations played last, and those of
 // a country, sorted by what they play onto the stops of a dial, or those by a
-// name. Follows the navigator; a page returned to shows what it held while it
+// name. The dial begins with the stations the listener saved, once there are
+// any. Follows the navigator; a page returned to shows what it held while it
 // asks again.
 //
 // GUI thread only.
@@ -43,8 +43,8 @@ class StationsViewModel final : public QObject {
     // The stations of the tuned stop, or those by `name`.
     Q_PROPERTY(lmp::ui::TrackListModel* found READ found CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::StationStopModel* stops READ stops CONSTANT FINAL)
-    // The row of `stops` the dial is on; one that a change of country takes
-    // away gives way to the first.
+    // The row of `stops` the dial is on; one that goes away gives way to the
+    // popular stations.
     Q_PROPERTY(int tuned READ tuned NOTIFY changed FINAL)
     // One of the tuned stop's stations plays.
     Q_PROPERTY(bool onAir READ onAir NOTIFY changed FINAL)
@@ -91,7 +91,7 @@ public:
     [[nodiscard]] QString name() const { return m_name; }
     [[nodiscard]] bool ready() const { return m_isReady; }
     [[nodiscard]] bool loading() const { return m_isAsking && m_found.count() == 0; }
-    [[nodiscard]] QString error() const { return m_error; }
+    [[nodiscard]] QString error() const { return m_found.count() == 0 ? m_error : QString(); }
     [[nodiscard]] QString countryName() const;
     [[nodiscard]] QString countrySearch() const { return m_countrySearch; }
     void setCountrySearch(const QString& search);
@@ -105,12 +105,14 @@ public:
     Q_INVOKABLE void find(const QString& name);
     // Turns the dial to a row of `stops`.
     Q_INVOKABLE void tune(int stop);
-    // Plays the tuned stop's first station, or pauses the one that plays.
+    // Plays the tuned stop from its first station, or pauses the one that plays.
     Q_INVOKABLE void toggleTuned();
     // A code of `countryChoices`; ends a search by name.
     Q_INVOKABLE void chooseCountry(const QString& code);
     // A station of `stations`, which is one of this object's lists.
     Q_INVOKABLE void play(lmp::ui::TrackListModel* stations, int row);
+    // Saves a station of `found`, or takes it out.
+    Q_INVOKABLE void toggleSaved(int row);
     Q_INVOKABLE void prepareMenu(lmp::ui::TrackListModel* stations, int row);
 
 signals:
@@ -124,10 +126,13 @@ private:
     void readRecent();
     void askForStations();
     void showAnswer(const core::catalog::BroadcastSource::Stations& answer);
-    void showCountry(const QList<core::Track>& stations);
+    // Puts these on the dial, after the saved ones.
+    void showCountry(const QList<StationStop>& stops);
+    void gatherStops();
     void showTuned();
-    // Leaves the dial with its first stop alone, and that without stations.
+    // Leaves the dial without the country's stations.
     void forgetStations();
+    void followSavedStations();
     void followPlayer();
     void followState();
     [[nodiscard]] bool tunedHoldsCurrent() const;
@@ -138,10 +143,14 @@ private:
     TrackListModel m_recent;
     TrackListModel m_found;
     StationStopModel m_stopModel;
-    // The first is always there, without stations while they are asked for.
-    // A search by name leaves them as they are.
-    QList<StationStop> m_stops{StationStop{}};
-    core::stations::Sound m_tunedSound = core::stations::Sound::Unknown;
+    // The country's. The first, the popular ones, is always there, without
+    // stations while they are asked for. A search by name leaves them as they
+    // are.
+    QList<StationStop> m_countryStops{StationStop{}};
+    // The whole dial: the saved stations, if there are any, then the country's.
+    QList<StationStop> m_stops;
+    // The one the dial is on, without its stations.
+    StationStop m_tunedStop{.isSaved = true};
     int m_columns = 0;
     QString m_name;
     // Picked on this page, for as long as the application runs.

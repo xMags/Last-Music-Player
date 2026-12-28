@@ -28,6 +28,7 @@
 #include "core/db/CollectionRepository.h"
 #include "core/db/FollowedArtistRepository.h"
 #include "core/db/FoundDetailsRepository.h"
+#include "core/db/SavedStationRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/Database.h"
 #include "core/db/DatabaseReader.h"
@@ -110,6 +111,7 @@
 #include "core/catalog/CatalogDetailParser.h"
 #include "core/remote/RemoteMusicService.h"
 #include "core/settings/SettingsStore.h"
+#include "core/stations/SavedStations.h"
 #include "platform/windows/WindowsAudioPlayer.h"
 #include "platform/windows/WindowsCredentialStore.h"
 #include "platform/windows/WindowsExternalLinks.h"
@@ -138,6 +140,7 @@
 #include "ui/search/SearchViewModel.h"
 #include "ui/library/AccountArtistsViewModel.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
+#include "ui/broadcasts/SavedStationToasts.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/catalog/CatalogArtistViewModel.h"
 #include "ui/downloads/OfflineArtistPhotos.h"
@@ -395,6 +398,9 @@ private:
     core::catalog::CatalogService m_catalog;
     core::home::ServedWorld m_servedWorld;
     platform::windows::WindowsFolderPicker m_folderPicker;
+    // The radio stations the listener keeps.
+    core::db::SavedStationRepository m_savedStationRows;
+    core::stations::SavedStations m_savedStations;
     // What a song's menu and buttons do.
     core::TrackActions m_trackActions;
     // Making, renaming and deleting the user's playlists and albums.
@@ -414,6 +420,7 @@ private:
     ui::PlayerBarViewModel m_playerBar;
     // Tells the user when a remote song cannot play.
     ui::PlaybackNoticeToasts m_playbackNotices;
+    ui::SavedStationToasts m_savedStationToasts;
     ui::FullscreenPlayerViewModel m_fullscreen;
     ui::QueueRailViewModel m_queueRail;
     ui::AmbientAccentSampler m_ambient;

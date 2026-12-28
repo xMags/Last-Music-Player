@@ -35,6 +35,8 @@ PlayerBarViewModel::PlayerBarViewModel(core::PlayerController& player, core::con
     , m_actions(actions)
     , m_connect(link)
 {
+    connect(this, &PlayerBarViewModel::trackChanged, this, &PlayerBarViewModel::heartChanged);
+    connect(this, &PlayerBarViewModel::stateChanged, this, &PlayerBarViewModel::heartChanged);
     // A like or unlike anywhere (a list's heart, a menu, a sync) moves this heart too.
     if (m_actions != nullptr) {
         connect(m_actions, &core::TrackActions::likedChanged, this, &PlayerBarViewModel::refreshLiked);
@@ -288,6 +290,14 @@ bool PlayerBarViewModel::live() const
 {
     const core::Track* track = shownTrack();
     return track != nullptr && core::addon::isStation(*track);
+}
+
+QString PlayerBarViewModel::likeText() const
+{
+    if (live()) {
+        return m_liked ? tr("Remove from your stations") : tr("Save to your stations");
+    }
+    return m_liked ? tr("Remove from Liked Songs") : tr("Add to Liked Songs");
 }
 
 QString PlayerBarViewModel::downloadAddress() const

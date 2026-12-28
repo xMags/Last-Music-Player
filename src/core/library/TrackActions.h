@@ -27,6 +27,10 @@ namespace lmp::core::account {
 class AccountLibraryEditor;
 }
 
+namespace lmp::core::stations {
+class SavedStations;
+}
+
 namespace lmp::core {
 
 // What a song's menu, row buttons and keys can do with it: play it (in its
@@ -39,6 +43,8 @@ namespace lmp::core {
 // Account mode an account song's like goes to the account (through the
 // outbox), and account playlists ("account-playlist|<id>") are edited on the
 // service; those edits finish later and their own change signals follow.
+// A radio station is no song: its heart saves it among the listener's
+// stations on this PC, in every mode.
 // Opening a page is reported through signals for the navigation to follow.
 //
 // GUI thread only (the database's owner).
@@ -56,6 +62,8 @@ public:
         // Account songs and playlists in Account mode; without it they
         // cannot be kept here.
         account::AccountLibraryEditor* account = nullptr;
+        // Without it radio stations have no heart.
+        stations::SavedStations* savedStations = nullptr;
     };
 
     // Every dependency must outlive this object.
@@ -108,13 +116,18 @@ public:
     // mode by the account's likes (another version of the same song counts,
     // as the heart shows it), else, and for this PC's own files, by the
     // library's flag. A song's own `liked` field can be stale or missing (a
-    // download, a song another device sent), so it is not trusted.
+    // download, a song another device sent), so it is not trusted. A station
+    // is liked when it is saved.
     [[nodiscard]] bool isLiked(const Track& track);
     // The same check for many songs at once: the account's likes are read once.
     [[nodiscard]] std::function<bool(const Track&)> likedLookup();
 
     // The same songs with their hearts as they are now.
     [[nodiscard]] QList<Track> withLikes(QList<Track> tracks);
+
+    // The radio stations the listener saved, in that order; one whose addon is
+    // not in use is unavailable.
+    [[nodiscard]] QList<Track> savedStations() const;
 
     // The user's own playlists, newest first (title and key in sourceUrl).
     [[nodiscard]] QList<Track> playlists();
@@ -146,6 +159,7 @@ signals:
     // (Capabilities::offerPlaybackSource).
     void playbackSourceNeeded();
     void likedChanged(const QString& sourceKey, bool liked);
+    void savedStationsChanged();
     // A song went to the queue by playNext or addToQueue.
     void queued(const lmp::core::Track& track);
     // A song was just liked (for the automatic downloads).
@@ -177,6 +191,7 @@ private:
     const mode::ModeService& m_mode;
     UserDataOperationGate& m_gate;
     account::AccountLibraryEditor* m_account = nullptr;
+    stations::SavedStations* m_savedStations = nullptr;
 };
 
 } // namespace lmp::core

@@ -2,6 +2,7 @@
 
 #include "ui/images/PlaceholderArtImageProvider.h"
 
+#include <QLatin1StringView>
 #include <QUrl>
 
 #include <algorithm>
@@ -12,6 +13,11 @@ namespace {
 
 // For a sound whose radio already stands for another one on the dial.
 constexpr int kOtherColours = 2;
+
+// The radio with a heart, in the colour of hearts.
+constexpr QLatin1StringView kSavedRadio{"romance"};
+constexpr QRgb kSavedEdge = 0xFF8A1636;
+constexpr QRgb kSavedMiddle = 0xFFF2718C;
 
 } // namespace
 
@@ -33,13 +39,13 @@ QVariant StationStopModel::data(const QModelIndex& index, int role) const
     const Row& row = m_rows.at(index.row());
     switch (role) {
     case NameRole:
-        return row.sound == core::stations::Sound::Unknown ? tr("Popular") : core::stations::soundName(row.sound);
+        return row.name;
     case PictureRole:
-        return QUrl(PlaceholderArtImageProvider::radioSource(row.look.radio));
+        return QUrl(PlaceholderArtImageProvider::radioSource(row.radio));
     case EdgeRole:
-        return radioColoursOf(row.look).edge;
+        return row.colours.edge;
     case MiddleRole:
-        return radioColoursOf(row.look).middle;
+        return row.colours.middle;
     default:
         return {};
     }
@@ -59,19 +65,39 @@ void StationStopModel::setStops(const QList<StationStop>& stops)
 {
     QList<Row> rows;
     for (const StationStop& stop : stops) {
+        if (stop.isSaved) {
+            rows.append(savedRow());
+            continue;
+        }
         RadioLook look = radioLookOf(stop.sound);
-        const bool isTaken = std::ranges::any_of(rows, [&look](const Row& row) { return row.look.radio == look.radio; });
+        const bool isTaken = std::ranges::any_of(rows, [&look](const Row& row) { return row.radio == look.radio; });
         if (isTaken) {
             look.colours = kOtherColours;
         }
-        rows.append({.sound = stop.sound, .look = look});
+        rows.append(rowOf(stop.sound, look));
     }
 
     const int before = count();
-    replaceRows(m_rows, rows, [](const Row& row) { return QString::number(static_cast<int>(row.sound)); });
+    replaceRows(m_rows, rows, [](const Row& row) { return row.key; });
     if (count() != before) {
         emit countChanged();
     }
+}
+
+StationStopModel::Row StationStopModel::savedRow()
+{
+    return {.key = QStringLiteral("saved"),
+            .name = tr("Your stations"),
+            .radio = kSavedRadio,
+            .colours = {.edge = QColor(kSavedEdge), .middle = QColor(kSavedMiddle)}};
+}
+
+StationStopModel::Row StationStopModel::rowOf(core::stations::Sound sound, const RadioLook& look)
+{
+    return {.key = QString::number(static_cast<int>(sound)),
+            .name = sound == core::stations::Sound::Unknown ? tr("Popular") : core::stations::soundName(sound),
+            .radio = look.radio,
+            .colours = radioColoursOf(look)};
 }
 
 } // namespace lmp::ui

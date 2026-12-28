@@ -12,6 +12,7 @@
 #include "core/db/TrackRepository.h"
 #include "core/library/TrackActions.h"
 #include "core/model/CatalogSourceKey.h"
+#include "core/stations/SavedStations.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/tracks/TrackMenuController.h"
@@ -55,7 +56,10 @@ struct StationsFixture {
     core::db::CollectionRepository collections{addons.library.database()};
     core::db::GroupQueries groups{addons.library.database()};
     core::UserDataOperationGate gate;
-    core::TrackActions actions{core::TrackActions::Dependencies{*player, tracks, collections, groups, addons.modes, gate}};
+    core::db::SavedStationRepository savedRows{addons.library.database()};
+    core::stations::SavedStations saved{savedRows, gate};
+    core::TrackActions actions{core::TrackActions::Dependencies{*player, tracks, collections, groups, addons.modes,
+                                                                gate, nullptr, &saved}};
     ui::TrackMenuController menu{actions};
     ui::Navigator navigator;
     core::addon::AddonBroadcasts broadcasts{{.addons = addons.addons, .client = addons.addonClient}};

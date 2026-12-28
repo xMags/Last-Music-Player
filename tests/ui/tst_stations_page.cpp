@@ -152,6 +152,7 @@ private slots:
     void choosingACountryEmptiesTheSearch();
     void theSearchKeepsTheCaretAfterTheCardsHadIt();
     void theButtonPlaysTheStop();
+    void theHeartSavesAStation();
 
 private:
     void show(const char* qml);
@@ -395,6 +396,30 @@ void StationsPageTest::theButtonPlaysTheStop()
     QTRY_VERIFY(m_fixture->player->currentTrack().has_value());
     QCOMPARE(m_fixture->player->currentTrack()->title, m_fixture->stations.found()->trackAt(0).title);
     QTRY_VERIFY(m_fixture->stations.onAir());
+}
+
+void StationsPageTest::theHeartSavesAStation()
+{
+    m_window->setHeight(1100);
+    QQuickItem* tile = findMadeFrom(m_window->contentItem(), "StationTile");
+    QVERIFY(tile);
+    QVERIFY(!findMadeFrom(tile, "IconButton"));
+
+    // The first move brings the pointer into the window.
+    QTest::mouseMove(m_window.get(), QPoint(1, 1));
+    QTest::mouseMove(m_window.get(), centreOf(tile));
+    QTRY_VERIFY(findMadeFrom(tile, "IconButton"));
+    const QString name = tile->property("title").toString();
+    click(centreOf(findMadeFrom(tile, "IconButton")));
+    QTRY_COMPARE(m_fixture->stations.stops()->count(), 6);
+    QCOMPARE(m_fixture->saved.stations().first().title, name);
+    // It plays nothing.
+    QVERIFY(!m_fixture->player->currentTrack().has_value());
+
+    // A saved station's heart stays once the pointer has gone.
+    QTest::mouseMove(m_window.get(), QPoint(1, 1));
+    QTest::qWait(300);
+    QVERIFY(findMadeFrom(tile, "IconButton"));
 }
 
 QTEST_MAIN(StationsPageTest)

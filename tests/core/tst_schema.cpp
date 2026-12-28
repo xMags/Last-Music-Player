@@ -47,7 +47,7 @@ const QStringList kTables{
     QStringLiteral("CatalogDiscoveryCache"), QStringLiteral("DownloadLikes"),     QStringLiteral("FollowedArtists"),
     QStringLiteral("FoundDetails"),          QStringLiteral("PendingLikes"),
     QStringLiteral("PlaybackEvents"),        QStringLiteral("PlaylistTracks"),    QStringLiteral("Playlists"),
-    QStringLiteral("Tracks"),
+    QStringLiteral("SavedStations"),         QStringLiteral("Tracks"),
 };
 
 const QStringList kIndexes{

@@ -24,6 +24,7 @@
 #include "core/net/RemoteUrlPolicy.h"
 #include "core/playback/PlayerController.h"
 #include "core/radiometa/StationOwner.h"
+#include "core/stations/SavedStations.h"
 
 namespace lmp::core {
 
@@ -47,11 +48,19 @@ TrackActions::TrackActions(const Dependencies& dependencies, QObject* parent)
     , m_mode(dependencies.mode)
     , m_gate(dependencies.gate)
     , m_account(dependencies.account)
+    , m_savedStations(dependencies.savedStations)
 {
     if (m_account != nullptr) {
         // Account edits finish later; the views follow their results.
         connect(m_account, &account::AccountLibraryEditor::playlistsChanged, this, &TrackActions::playlistsChanged);
         connect(m_account, &account::AccountLibraryEditor::playlistChanged, this, &TrackActions::playlistChanged);
+    }
+    if (m_savedStations != nullptr) {
+        connect(m_savedStations, &stations::SavedStations::changed, this,
+                [this](const db::SavedStation& saved, bool isSaved) {
+                    emit likedChanged(catalogSourceKey(saved.station), isSaved);
+                    emit savedStationsChanged();
+                });
     }
 }
 
@@ -398,7 +407,14 @@ std::function<bool(const Track&)> TrackActions::likedLookup()
     if (m_account != nullptr && m_account->isActive()) {
         account = m_account->likedIndex();
     }
-    return [this, account = std::move(account)](const Track& track) {
+    std::function<bool(const Track&)> isSavedStation = [](const Track&) { return false; };
+    if (m_savedStations != nullptr) {
+        isSavedStation = m_savedStations->lookup();
+    }
+    return [this, account = std::move(account), isSavedStation = std::move(isSavedStation)](const Track& track) {
+        if (addon::isStation(track)) {
+            return isSavedStation(track);
+        }
         if (account && account->hasTrack({track.remoteId, track.title, track.artist})) {
             return true;
         }
@@ -409,6 +425,9 @@ std::function<bool(const Track&)> TrackActions::likedLookup()
 
 std::optional<bool> TrackActions::toggleLike(const Track& track)
 {
+    if (addon::isStation(track)) {
+        return m_savedStations == nullptr ? std::nullopt : m_savedStations->toggle(track);
+    }
     // A copy of an account song (a downloaded file, a song another device
     // sent without its account id) is liked as that song.
     std::optional<Track> accountSong;
@@ -452,6 +471,21 @@ std::optional<bool> TrackActions::toggleLike(const Track& track)
         emit songLiked(track);
     }
     return liked;
+}
+
+QList<Track> TrackActions::savedStations() const
+{
+    if (m_savedStations == nullptr) {
+        return {};
+    }
+    QList<Track> stations = m_savedStations->stations();
+    for (Track& station : stations) {
+        if (!canPlay(station)) {
+            station.unavailable = true;
+            station.unavailableReason = tr("Its addon is off");
+        }
+    }
+    return stations;
 }
 
 QList<Track> TrackActions::playlists()

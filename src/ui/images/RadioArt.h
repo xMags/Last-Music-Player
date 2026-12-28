@@ -27,6 +27,8 @@ struct RadioLook {
 struct RadioColours {
     QColor edge;
     QColor middle;
+
+    friend bool operator==(const RadioColours&, const RadioColours&) = default;
 };
 
 [[nodiscard]] QStringList radioNames();

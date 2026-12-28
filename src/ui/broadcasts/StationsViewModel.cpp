@@ -50,7 +50,8 @@ StationsViewModel::StationsViewModel(Parts parts, QObject* parent)
     connect(&m_parts.navigator, &Navigator::currentChanged, this, &StationsViewModel::refresh);
     connect(&m_parts.player, &core::PlayerController::currentTrackChanged, this, &StationsViewModel::followPlayer);
     connect(&m_parts.player, &core::PlayerController::stateChanged, this, &StationsViewModel::followState);
-    m_stopModel.setStops(m_stops);
+    connect(&m_parts.actions, &core::TrackActions::savedStationsChanged, this, &StationsViewModel::followSavedStations);
+    gatherStops();
 }
 
 QString StationsViewModel::country() const
@@ -65,8 +66,12 @@ QString StationsViewModel::countryName() const
 
 int StationsViewModel::tuned() const
 {
-    const auto stop = std::ranges::find(m_stops, m_tunedSound, &StationStop::sound);
-    return stop == m_stops.cend() ? 0 : static_cast<int>(stop - m_stops.cbegin());
+    const auto find = [this](const StationStop& wanted) {
+        return std::ranges::find_if(m_stops, [&wanted](const StationStop& stop) { return stop.isSameAs(wanted); });
+    };
+    const auto stop = find(m_tunedStop);
+    const auto shown = stop == m_stops.cend() ? find(StationStop{}) : stop;
+    return static_cast<int>(shown - m_stops.cbegin());
 }
 
 void StationsViewModel::setColumns(int columns)
@@ -113,6 +118,8 @@ void StationsViewModel::refresh()
         return;
     }
     readRecent();
+    // Their addons may have come or gone.
+    gatherStops();
     askForStations();
 }
 
@@ -146,7 +153,7 @@ void StationsViewModel::tune(int stop)
     if (stop < 0 || stop >= m_stops.size() || stop == tuned()) {
         return;
     }
-    m_tunedSound = m_stops.at(stop).sound;
+    m_tunedStop = {.sound = m_stops.at(stop).sound, .isSaved = m_stops.at(stop).isSaved};
     emit tunedStationsChanged();
     showTuned();
     emit changed();
@@ -158,14 +165,14 @@ void StationsViewModel::toggleTuned()
         m_parts.player.togglePlay();
         return;
     }
-    play(&m_found, 0);
+    (void)m_parts.actions.playList(m_found.tracks());
 }
 
 void StationsViewModel::chooseCountry(const QString& code)
 {
     m_pickedCountry = code;
     m_name.clear();
-    m_tunedSound = core::stations::Sound::Unknown;
+    m_tunedStop = StationStop{};
     forgetStations();
     emit countryChoicesChanged();
     askForStations();
@@ -174,7 +181,7 @@ void StationsViewModel::chooseCountry(const QString& code)
 void StationsViewModel::readRecent()
 {
     readPlayedStations(m_parts.reader, RecentLimit).then(this, [this](const QList<core::Track>& stations) {
-        m_recent.setTracks(stations);
+        m_recent.setTracks(m_parts.actions.withLikes(stations));
         followPlayer();
         m_isReady = true;
         emit changed();
@@ -200,11 +207,10 @@ void StationsViewModel::showAnswer(const core::catalog::BroadcastSource::Station
 {
     m_isAsking = false;
     if (answer && !answer.value().isEmpty()) {
-        const QList<core::Track> stations = m_parts.actions.withLikes(answer.value());
         if (m_name.isEmpty()) {
-            showCountry(stations);
+            showCountry(stationStops(answer.value()));
         } else {
-            m_found.setTracks(stations);
+            m_found.setTracks(m_parts.actions.withLikes(answer.value()));
         }
         followPlayer();
     } else if (answer && m_name.isEmpty()) {
@@ -213,33 +219,58 @@ void StationsViewModel::showAnswer(const core::catalog::BroadcastSource::Station
     } else if (answer) {
         m_found.setTracks({});
         m_error = tr("No stations by this name.");
-    } else if (m_found.count() == 0) {
+    } else {
         m_error = tr("Live radio is not available right now.");
     }
     emit changed();
 }
 
-void StationsViewModel::showCountry(const QList<core::Track>& stations)
+void StationsViewModel::showCountry(const QList<StationStop>& stops)
 {
-    m_stops = stationStops(stations);
-    if (tuned() == 0) {
-        m_tunedSound = core::stations::Sound::Unknown;
+    m_countryStops = stops;
+    gatherStops();
+}
+
+void StationsViewModel::gatherStops()
+{
+    m_stops = m_countryStops;
+    if (const QList<core::Track> saved = m_parts.actions.savedStations(); !saved.isEmpty()) {
+        m_stops.prepend({.stations = saved, .isSaved = true});
     }
+    const StationStop& stop = m_stops.at(tuned());
+    m_tunedStop = {.sound = stop.sound, .isSaved = stop.isSaved};
     m_stopModel.setStops(m_stops);
-    showTuned();
+    if (m_name.isEmpty()) {
+        showTuned();
+    }
 }
 
 void StationsViewModel::showTuned()
 {
-    m_found.setTracks(fullRowsOf(withLooksApart(m_stops.at(tuned()).stations), m_columns));
+    const StationStop& stop = m_stops.at(tuned());
+    // The saved ones all show, in their own order.
+    const QList<core::Track> stations =
+        stop.isSaved ? stop.stations : fullRowsOf(withLooksApart(stop.stations), m_columns);
+    m_found.setTracks(m_parts.actions.withLikes(stations));
     followState();
 }
 
 void StationsViewModel::forgetStations()
 {
-    m_stops = {StationStop{}};
-    m_stopModel.setStops(m_stops);
-    m_found.setTracks({});
+    if (!m_name.isEmpty()) {
+        m_found.setTracks({});
+    }
+    showCountry({StationStop{}});
+}
+
+void StationsViewModel::followSavedStations()
+{
+    m_recent.setTracks(m_parts.actions.withLikes(m_recent.tracks()));
+    if (!m_name.isEmpty()) {
+        m_found.setTracks(m_parts.actions.withLikes(m_found.tracks()));
+    }
+    gatherStops();
+    emit changed();
 }
 
 void StationsViewModel::followPlayer()
@@ -274,6 +305,13 @@ void StationsViewModel::play(TrackListModel* stations, int row)
 {
     if (stations != nullptr && row >= 0 && row < stations->count()) {
         m_parts.actions.play(stations->trackAt(row), stations->tracks());
+    }
+}
+
+void StationsViewModel::toggleSaved(int row)
+{
+    if (row >= 0 && row < m_found.count()) {
+        (void)m_parts.actions.toggleLike(m_found.trackAt(row));
     }
 }
 

@@ -12,6 +12,13 @@ struct StationStop {
     // Unknown for the popular stations, whatever they play.
     core::stations::Sound sound = core::stations::Sound::Unknown;
     QList<core::Track> stations;
+    // The ones the listener saved, whatever they play.
+    bool isSaved = false;
+
+    [[nodiscard]] bool isSameAs(const StationStop& other) const
+    {
+        return isSaved == other.isSaved && sound == other.sound;
+    }
 };
 
 // The most popular of `stations`, which come in that order, then those of each sound with

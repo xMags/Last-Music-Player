@@ -16,9 +16,12 @@
 #include "core/library/TrackActions.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/radiometa/BroadcastsWithRadiometa.h"
+#include "core/stations/SavedStations.h"
+#include "ui/broadcasts/SavedStationToasts.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/navigation/Navigator.h"
+#include "ui/toasts/ToastQueue.h"
 #include "ui/tracks/TrackMenuBuilder.h"
 #include "ui/tracks/TrackMenuController.h"
 
@@ -74,6 +77,10 @@ private slots:
     void radiometaComesAfterTheAddons();
     void theDialSortsACountrysStations();
     void theDialPlaysAndPauses();
+    void savedStationsComeFirstOnTheDial();
+    void aSavedStationIsKnownInEveryList();
+    void aRemovedStationCanBePutBack();
+    void aSavedStationWithoutItsAddonSaysSo();
     void anOlderAnswerIsDropped();
     void playedStationsComeBack();
     void menusOfferOnlyWhatFits();
@@ -102,6 +109,7 @@ private:
 
     [[nodiscard]] FakeHttpTransport& transport() { return m_addons->transport(); }
     void open(Route::Kind kind) { m_navigator->push(Route(kind)); }
+    [[nodiscard]] QStringList foundTitles() const;
     // As a song that was listened to and stopped at `seconds`.
     void keepAsPlayed(const Track& track, quint64 order, double seconds);
     [[nodiscard]] QStringList menuOf(const Track& track);
@@ -114,6 +122,8 @@ private:
     std::unique_ptr<lmp::core::db::CollectionRepository> m_collections;
     std::unique_ptr<lmp::core::db::GroupQueries> m_groups;
     std::unique_ptr<lmp::core::UserDataOperationGate> m_gate;
+    std::unique_ptr<lmp::core::db::SavedStationRepository> m_savedRows;
+    std::unique_ptr<lmp::core::stations::SavedStations> m_saved;
     std::unique_ptr<lmp::core::TrackActions> m_actions;
     std::unique_ptr<lmp::ui::TrackMenuController> m_menu;
     std::unique_ptr<lmp::ui::Navigator> m_navigator;
@@ -145,8 +155,10 @@ void BroadcastPagesTest::init()
     m_collections = std::make_unique<lmp::core::db::CollectionRepository>(database);
     m_groups = std::make_unique<lmp::core::db::GroupQueries>(database);
     m_gate = std::make_unique<lmp::core::UserDataOperationGate>();
+    m_savedRows = std::make_unique<lmp::core::db::SavedStationRepository>(database);
+    m_saved = std::make_unique<lmp::core::stations::SavedStations>(*m_savedRows, *m_gate);
     m_actions = std::make_unique<lmp::core::TrackActions>(lmp::core::TrackActions::Dependencies{
-        *m_player, *m_tracks, *m_collections, *m_groups, m_addons->modes, *m_gate});
+        *m_player, *m_tracks, *m_collections, *m_groups, m_addons->modes, *m_gate, nullptr, m_saved.get()});
     m_menu = std::make_unique<lmp::ui::TrackMenuController>(*m_actions);
     m_navigator = std::make_unique<lmp::ui::Navigator>();
     m_broadcasts = std::make_unique<lmp::core::addon::AddonBroadcasts>(lmp::core::addon::AddonBroadcasts::Dependencies{
@@ -182,6 +194,8 @@ void BroadcastPagesTest::cleanup()
     m_navigator.reset();
     m_menu.reset();
     m_actions.reset();
+    m_saved.reset();
+    m_savedRows.reset();
     m_gate.reset();
     m_groups.reset();
     m_collections.reset();
@@ -198,6 +212,15 @@ void BroadcastPagesTest::keepAsPlayed(const Track& track, quint64 order, double 
     QVERIFY(m_tracks->upsertRemoteTrack(track, key).isOk());
     QVERIFY(m_tracks->recordPlayback(key, order).isOk());
     QVERIFY(m_tracks->recordPlaybackPosition(key, seconds).isOk());
+}
+
+QStringList BroadcastPagesTest::foundTitles() const
+{
+    QStringList titles;
+    for (const Track& station : m_stations->found()->tracks()) {
+        titles.append(station.title);
+    }
+    return titles;
 }
 
 QStringList BroadcastPagesTest::menuOf(const Track& track)
@@ -441,6 +464,93 @@ void BroadcastPagesTest::playedStationsComeBack()
     keepAsPlayed(AddonsFixture::addonSong(m_first, QStringLiteral("s1")), 2, 0.0);
     open(Route::Kind::Stations);
     QTRY_COMPARE(m_stations->recent()->count(), 1);
+}
+
+void BroadcastPagesTest::savedStationsComeFirstOnTheDial()
+{
+    transport().script(kStations, stations(mixed()));
+    open(Route::Kind::Stations);
+    QTRY_COMPARE(m_stations->stops()->count(), 3);
+
+    // The first one adds the stop, and the dial stays on the popular ones.
+    m_stations->toggleSaved(1);
+    QCOMPARE(m_stations->stops()->count(), 4);
+    QCOMPARE(m_stations->tuned(), 1);
+    QCOMPARE(m_stations->found()->count(), 11);
+    m_stations->toggleSaved(3);
+
+    // All of them, however many fit in a row.
+    m_stations->setColumns(5);
+    m_stations->tune(0);
+    QCOMPARE(foundTitles().size(), 2);
+    const lmp::ui::StationStopModel& stops = *m_stations->stops();
+    QCOMPARE(stops.data(stops.index(0), lmp::ui::StationStopModel::NameRole).toString(), QStringLiteral("Your stations"));
+
+    // Another country starts at its popular stations and keeps the saved ones.
+    transport().script(kStations, stations(mixed()));
+    m_stations->chooseCountry(QStringLiteral("de"));
+    QTRY_COMPARE(m_stations->stops()->count(), 4);
+    QCOMPARE(m_stations->tuned(), 1);
+
+    // Without any the stop is gone.
+    m_stations->tune(0);
+    m_stations->toggleSaved(0);
+    m_stations->toggleSaved(0);
+    QCOMPARE(m_stations->stops()->count(), 3);
+    QCOMPARE(m_stations->tuned(), 0);
+    QCOMPARE(m_stations->found()->count(), 10);
+}
+
+void BroadcastPagesTest::aSavedStationIsKnownInEveryList()
+{
+    const Track played = AddonsFixture::addonSong(m_first, QStringLiteral("st-1"), AddonSongKind::Station);
+    keepAsPlayed(played, 1, 0);
+    transport().script(kStations, stations(mixed()));
+    open(Route::Kind::Stations);
+    QTRY_COMPARE(m_stations->stops()->count(), 3);
+    QTRY_COMPARE(m_stations->recent()->count(), 1);
+    QVERIFY(!m_stations->recent()->trackAt(0).liked);
+
+    QCOMPARE(m_actions->toggleLike(played), std::optional(true));
+    QVERIFY(m_stations->recent()->trackAt(0).liked);
+    int saved = 0;
+    for (const Track& station : m_stations->found()->tracks()) {
+        saved += station.liked ? 1 : 0;
+    }
+    QCOMPARE(saved, 1);
+    QCOMPARE(m_addons->library.number("SELECT COUNT(*) FROM Tracks WHERE IsLiked=1;"), 0);
+}
+
+void BroadcastPagesTest::aRemovedStationCanBePutBack()
+{
+    using lmp::ui::ToastQueue;
+    ToastQueue toasts;
+    const lmp::ui::SavedStationToasts messages(*m_saved, toasts);
+    const Track first = AddonsFixture::addonSong(m_first, QStringLiteral("st-1"), AddonSongKind::Station);
+    Track second = AddonsFixture::addonSong(m_first, QStringLiteral("st-2"), AddonSongKind::Station);
+    second.title = QStringLiteral("Second");
+    m_saved->restore({.key = m_saved->keyOf(first), .station = first, .savedAt = QDateTime::fromMSecsSinceEpoch(2)});
+    m_saved->restore({.key = m_saved->keyOf(second), .station = second, .savedAt = QDateTime::fromMSecsSinceEpoch(1)});
+
+    QCOMPARE(m_saved->toggle(second), std::optional(false));
+    QCOMPARE(m_saved->stations().size(), 1);
+    const QModelIndex newest = toasts.index(0);
+    QCOMPARE(toasts.data(newest, ToastQueue::TextRole).toString(), QStringLiteral("Removed from your stations"));
+    toasts.triggerAction(toasts.data(newest, ToastQueue::ToastIdRole).toInt());
+
+    // In its old place.
+    QCOMPARE(m_saved->stations().size(), 2);
+    QCOMPARE(m_saved->stations().first().title, QStringLiteral("Second"));
+}
+
+void BroadcastPagesTest::aSavedStationWithoutItsAddonSaysSo()
+{
+    QCOMPARE(m_saved->toggle(AddonsFixture::addonSong(m_first, QStringLiteral("st-1"), AddonSongKind::Station)),
+             std::optional(true));
+    QVERIFY(!m_actions->savedStations().first().unavailable);
+    m_addons->modes.setAddonAbilities({});
+    QVERIFY(m_actions->savedStations().first().unavailable);
+    QVERIFY(!m_actions->savedStations().first().unavailableReason.isEmpty());
 }
 
 void BroadcastPagesTest::menusOfferOnlyWhatFits()
