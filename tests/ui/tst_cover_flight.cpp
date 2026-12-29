@@ -10,7 +10,7 @@ class CoverFlightTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void aFreshPressFliesOnceToTheHeader()
+    void aFreshPressFliesToTheHeader()
     {
         qint64 now = 1000;
         CoverFlight flight([&now]() { return now; });
@@ -23,9 +23,29 @@ private slots:
         QCOMPARE(wanted.count(), 1);
         QCOMPARE(wanted.first().at(0).toRectF(), QRectF(10, 20, 160, 160));
         QCOMPARE(wanted.first().at(4).value<QObject*>(), &header);
-        // The press is used up.
+        // The page built its header again before the copy left.
+        QObject rebuilt;
+        flight.headerShown(&rebuilt);
+        QCOMPARE(wanted.count(), 2);
+        QCOMPARE(wanted.last().at(4).value<QObject*>(), &rebuilt);
+        // Once it has, the press is used up.
+        flight.tookOff();
         flight.headerShown(&header);
-        QCOMPARE(wanted.count(), 1);
+        QCOMPARE(wanted.count(), 2);
+    }
+
+    void aSilkCardFliesAsSilk()
+    {
+        CoverFlight flight([]() { return qint64{0}; });
+        QSignalSpy pictures(&flight, &CoverFlight::flightWanted);
+        QSignalSpy silks(&flight, &CoverFlight::silkFlightWanted);
+        QObject header;
+        const auto look = lmp::ui::SilkLook::forCover(QStringLiteral("daily-1"));
+        flight.noteSilkPress(QRectF(10, 20, 240, 320), look);
+        flight.headerShown(&header);
+        QCOMPARE(pictures.count(), 0);
+        QCOMPARE(silks.count(), 1);
+        QCOMPARE(silks.first().at(1).value<lmp::ui::SilkLook>(), look);
     }
 
     void anOldOrTinyPressDoesNotFly()
@@ -44,7 +64,7 @@ private slots:
         QCOMPARE(wanted.count(), 0);
 
         flight.notePress(QRectF(0, 0, 160, 160), QUrl(QStringLiteral("https://example.invalid/a.jpg")), {}, false);
-        flight.forget();
+        flight.tookOff();
         flight.headerShown(&header);
         flight.headerShown(nullptr);
         QCOMPARE(wanted.count(), 0);

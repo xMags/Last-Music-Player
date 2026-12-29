@@ -20,4 +20,8 @@ PictureCard {
     inset: 18
     shaded: false
     hasMenu: true
+
+    function notePress(place: rect) {
+        App.coverFlight.noteSilkPress(place, card.silk)
+    }
 }

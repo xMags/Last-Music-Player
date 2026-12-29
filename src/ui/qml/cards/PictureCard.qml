@@ -53,8 +53,21 @@ T.AbstractButton {
         cursorShape: card.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
     }
 
+    // Where the picture was, in case this opens a page whose header shows it (the cover
+    // flight). Noted before the owner's handler navigates.
+    onClicked: card.notePress(frame.mapToItem(null, 0, 0, frame.width, frame.height))
+
+    function notePress(place: rect) {
+        if (card.artworkUrl.toString() === "")
+            return
+        const artworkId = card.artworkId !== "" ? card.artworkId : card.title
+        App.coverFlight.notePress(place, card.artworkUrl, artworkId, false)
+    }
+
     contentItem: Item {
         CardFrame {
+            id: frame
+
             anchors.fill: parent
             hovered: card.hovered
             pointerAt: pointer.point.position

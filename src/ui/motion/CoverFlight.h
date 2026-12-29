@@ -10,6 +10,8 @@
 #include <functional>
 #include <optional>
 
+#include "ui/home/SilkLook.h"
+
 namespace lmp::ui {
 
 // The cover flight (cover-morph.ts): a card notes where its cover was and
@@ -41,14 +43,19 @@ public:
     // `sceneRect`: the cover in window coordinates.
     Q_INVOKABLE void notePress(const QRectF& sceneRect, const QUrl& source, const QString& artworkId,
                                bool round);
-    // A collection header's cover appeared; flies to it after a fresh press.
+    // The same for a card painted with silk.
+    Q_INVOKABLE void noteSilkPress(const QRectF& sceneRect, const lmp::ui::SilkLook& look);
+    // A collection header's cover appeared; flies to it after a fresh press. A page may
+    // build its header again while it opens, so the press counts until `tookOff`.
     Q_INVOKABLE void headerShown(QObject* cover);
-    Q_INVOKABLE void forget();
+    // The copy is on its way: no other header is for this press.
+    Q_INVOKABLE void tookOff();
 
 signals:
     void landingChanged();
     void flightWanted(const QRectF& from, const QUrl& source, const QString& artworkId, bool round,
                       QObject* target);
+    void silkFlightWanted(const QRectF& from, const lmp::ui::SilkLook& look, QObject* target);
 
 private:
     struct Press {
@@ -57,7 +64,11 @@ private:
         QUrl source;
         QString artworkId;
         bool round = false;
+        // Silk instead of a picture.
+        std::optional<SilkLook> silk;
     };
+
+    void note(Press press);
 
     std::function<qint64()> m_now;
     std::optional<Press> m_press;

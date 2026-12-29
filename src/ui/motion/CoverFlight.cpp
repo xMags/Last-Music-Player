@@ -35,11 +35,22 @@ void CoverFlight::setLanding(QObject* item)
 
 void CoverFlight::notePress(const QRectF& sceneRect, const QUrl& source, const QString& artworkId, bool round)
 {
-    if (sceneRect.width() < MinimumSide || sceneRect.height() < MinimumSide) {
+    note({.rect = sceneRect, .source = source, .artworkId = artworkId, .round = round});
+}
+
+void CoverFlight::noteSilkPress(const QRectF& sceneRect, const SilkLook& look)
+{
+    note({.rect = sceneRect, .silk = look});
+}
+
+void CoverFlight::note(Press press)
+{
+    if (press.rect.width() < MinimumSide || press.rect.height() < MinimumSide) {
         m_press.reset();
         return;
     }
-    m_press = Press{.at = m_now(), .rect = sceneRect, .source = source, .artworkId = artworkId, .round = round};
+    press.at = m_now();
+    m_press = std::move(press);
 }
 
 void CoverFlight::headerShown(QObject* cover)
@@ -48,14 +59,18 @@ void CoverFlight::headerShown(QObject* cover)
         return;
     }
     const Press press = *m_press;
-    m_press.reset();
     if (m_now() - press.at > PressWindowMs) {
+        m_press.reset();
+        return;
+    }
+    if (press.silk) {
+        emit silkFlightWanted(press.rect, *press.silk, cover);
         return;
     }
     emit flightWanted(press.rect, press.source, press.artworkId, press.round, cover);
 }
 
-void CoverFlight::forget()
+void CoverFlight::tookOff()
 {
     m_press.reset();
 }

@@ -30,6 +30,13 @@ T.AbstractButton {
     Accessible.name: App.search.topKind === "song" ? qsTr("Play %1").arg(App.search.topTitle)
                                                    : qsTr("Open %1").arg(App.search.topTitle)
 
+    // A song plays; anything else opens a page whose header shows the cover (the cover flight).
+    onClicked: {
+        if (App.search.topKind !== "song" && App.search.topArtworkUrl.toString() !== "")
+            App.coverFlight.notePress(cover.mapToItem(null, 0, 0, cover.width, cover.height), App.search.topArtworkUrl,
+                                      App.search.topArtworkId, App.search.topKind === "artist")
+    }
+
     HoverHandler {
         id: pointer
 
