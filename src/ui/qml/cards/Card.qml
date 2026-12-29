@@ -27,6 +27,9 @@ T.AbstractButton {
     property color titleColor: Theme.fg
     // Shows the "..." button on hover.
     property bool hasMenu: true
+    // Long grids can keep the button, label and keyboard order without
+    // holding a cover and its effects for every offscreen song.
+    property bool coverActive: true
 
     signal menuRequested(point at, bool fromKeyboard)
 
@@ -64,17 +67,17 @@ T.AbstractButton {
     }
 
     contentItem: Item {
-        Item {
+        Loader {
             id: cover
 
             width: card.width
             height: card.width
+            active: card.coverActive || card.activeFocus
 
             // No "…" on the cover: on the desktop a card's actions open
             // with a right-click or the Menu key (.card-menu-button is
             // display: none, views.css 2085).
-            CardFrame {
-                anchors.fill: parent
+            sourceComponent: CardFrame {
                 hovered: card.hovered
                 pointerAt: pointer.point.position
                 radius: card.round ? width / 2 : Theme.radiusXl

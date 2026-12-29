@@ -73,6 +73,76 @@ private slots:
         QTEST(static_cast<int>(firstRowOf(*rows).size()), "columns");
     }
 
+    void loadsOnlyNearbyRowsAsThePageScrollsAndResizes()
+    {
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        component.setData(R"(
+import QtQuick
+import LastMusicPlayer
+
+Flickable {
+    id: viewport
+
+    width: 340
+    height: 100
+    contentHeight: cards.y + cards.height
+
+    CardRows {
+        id: cards
+
+        objectName: "cards"
+        y: 200
+        width: viewport.width
+        model: 20
+
+        InViewWatch {
+            id: window
+            target: cards
+            margin: 20
+        }
+
+        delegate: Loader {
+            required property int index
+
+            objectName: "card" + index
+            width: cards.cardWidth
+            height: 100
+            active: window.overlaps(y, height)
+            sourceComponent: Item {}
+        }
+    }
+}
+)", QUrl());
+        const std::unique_ptr<QQuickItem> page(qobject_cast<QQuickItem*>(component.create()));
+        QVERIFY2(page, qPrintable(component.errorString()));
+        QQuickItem* cards = page->findChild<QQuickItem*>(QStringLiteral("cards"));
+        QVERIFY(cards);
+        QMetaObject::invokeMethod(cards, "forceLayout");
+        const auto loaded = [cards](int index) {
+            const QString name = QStringLiteral("card%1").arg(index);
+            for (const QQuickItem* card : cards->childItems()) {
+                if (card->objectName() == name) {
+                    return !card->childItems().isEmpty();
+                }
+            }
+            return false;
+        };
+
+        QCOMPARE(cards->property("columns").toInt(), 2);
+        QVERIFY(!loaded(0));
+        page->setProperty("contentY", 200);
+        QTRY_VERIFY(loaded(0) && loaded(1) && !loaded(2));
+        page->setProperty("contentY", 320);
+        QTRY_VERIFY(!loaded(0) && loaded(2) && loaded(3) && !loaded(4));
+        page->setWidth(520);
+        QMetaObject::invokeMethod(cards, "forceLayout");
+        QCOMPARE(cards->property("columns").toInt(), 3);
+        QTRY_VERIFY(!loaded(2) && loaded(3) && loaded(5) && !loaded(6));
+        page->setProperty("contentY", 0);
+        QTRY_VERIFY(!loaded(3));
+    }
+
     // The card widths rarely divide evenly, and a rounded-up sum must not
     // push the last card of a row to the next one.
     void fillsTheRowAtEveryWidth()

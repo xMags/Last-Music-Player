@@ -381,8 +381,18 @@ void SearchViewModelTest::staleAnswersNeverReplaceNewerOnes()
 void SearchViewModelTest::clearingReturnsToTheLanding()
 {
     type(QStringLiteral("night"));
+    QVERIFY(m_search->songs()->count() > 0);
+    QVERIFY(m_search->topSongs()->count() > 0);
     m_search->setQuery(QStringLiteral("   "));
     QCOMPARE(m_search->state(), QStringLiteral("landing"));
+    QCOMPARE(m_search->songs()->count(), 0);
+    QCOMPARE(m_search->topSongs()->count(), 0);
+    QCOMPARE(m_search->artists()->count(), 0);
+    QCOMPARE(m_search->albums()->count(), 0);
+    QVERIFY(m_search->topKind().isEmpty());
+
+    type(QStringLiteral("night"));
+    QCOMPARE(m_search->songs()->count(), 2);
 }
 
 void SearchViewModelTest::recentSearchesUseTheLegacySetting()

@@ -42,6 +42,8 @@ T.AbstractButton {
     readonly property bool albumShown: width >= 560
     property bool selected: false
     property bool compact: false
+    // Keep the full-height button in the tab order while its contents are offscreen.
+    property bool contentActive: true
     // A release row has no heart.
     property bool showLike: true
     // A release row puts "More" where the heart goes (releaseRow), and so does what can't be liked.
@@ -153,14 +155,10 @@ T.AbstractButton {
 
     // The dimming sits on the inner row: the page cascade animates the
     // content item's own opacity, which would otherwise end the binding.
-    contentItem: Item {
-        implicitWidth: rowLayout.implicitWidth
-        implicitHeight: rowLayout.implicitHeight
+    contentItem: Loader {
+        active: row.contentActive || row.activeFocus
 
-        RowLayout {
-            id: rowLayout
-
-            anchors.fill: parent
+        sourceComponent: RowLayout {
             opacity: row.unavailable ? 0.55 : row.offlineUnplayable ? 0.45 : 1
             spacing: 16
 

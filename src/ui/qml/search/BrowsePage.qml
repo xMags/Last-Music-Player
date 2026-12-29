@@ -413,7 +413,7 @@ RetainedPage {
                 SongTable {
                     width: parent.width
                     visible: App.settings.trackView === "list"
-                    model: App.search.songs
+                    model: App.settings.trackView === "list" ? App.search.songs : null
                     list: "all"
                     menu: menus
                 }
@@ -431,6 +431,9 @@ RetainedPage {
                         required property int index
 
                         width: songCards.cardWidth
+                        // Every new card starts at y = 0 until the grid places it.
+                        coverActive: songTile.visible && (songTile.index < songCards.columns || songTile.y > 0)
+                            && allSongsInView.overlaps(songCards.y + songTile.y, songTile.height)
                         onClicked: App.search.playSong("all", songTile.index)
                         onMenuRequested: (at, fromKeyboard) => {
                             App.search.prepareSongMenu("all", songTile.index)
@@ -460,6 +463,12 @@ RetainedPage {
         border.width: 1
         border.color: Theme.stroke
 
+        InViewWatch {
+            id: tableInView
+
+            target: table
+        }
+
         // The first and last rows round their own corners (TrackRow); a
         // clip here would cut to the square box and leave their fills and
         // the last divider poking past the rounded corners.
@@ -477,6 +486,8 @@ RetainedPage {
                     required property int index
 
                     width: column.width
+                    contentActive: songRow.visible && (songRow.index === 0 || songRow.y > 0)
+                        && tableInView.overlaps(songRow.y, songRow.height)
                     roundTop: songRow.index === 0
                     roundBottom: songRow.index === table.count - 1
                     onClicked: App.search.playSong(table.list, songRow.index)

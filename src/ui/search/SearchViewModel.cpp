@@ -152,6 +152,18 @@ void SearchViewModel::setQuery(const QString& query)
             m_addonSearch->cancel();
         }
         m_shownQuery.clear();
+        m_heldAnswer.reset();
+        if (m_state != QLatin1StringView("landing")) {
+            // Browse stays alive between visits. Drop the old lists and their
+            // artwork as soon as the query no longer has results to show.
+            m_podcastsFound.clear();
+            m_stationsFound.clear();
+            showExtras({});
+            showFound({});
+            clearTop();
+            clearPending();
+            emit resultsChanged();
+        }
         setState(QStringLiteral("landing"));
         return;
     }

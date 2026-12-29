@@ -19,15 +19,22 @@ QtObject {
     // The scrolling view, found once.
     property Flickable viewport: null
 
-    // Read again as the page scrolls, resizes or its layout changes (the
-    // target moving inside the page, or growing).
-    readonly property bool inView: {
-        if (watch.viewport === null)
-            return true
+    readonly property bool inView: overlaps(0, target.height)
+
+    // Map the section once per layout change. Its rows share that position
+    // while the viewport scrolls, even when the section is taller than a page.
+    readonly property real top: {
+        if (!watch.viewport)
+            return 0
         const layout = watch.viewport.height + watch.viewport.contentHeight + watch.target.y + watch.target.height
-        const top = watch.target.mapToItem(watch.viewport.contentItem, 0, 0).y
-        return layout >= 0 && top + watch.target.height + watch.margin > watch.viewport.contentY
-            && top - watch.margin < watch.viewport.contentY + watch.viewport.height
+        return layout >= 0 ? watch.target.mapToItem(watch.viewport.contentItem, 0, 0).y : 0
+    }
+
+    function overlaps(offset: real, height: real): bool {
+        if (!watch.viewport)
+            return true
+        const y = watch.top + offset - watch.viewport.contentY
+        return y + height > -watch.margin && y < watch.viewport.height + watch.margin
     }
 
     Component.onCompleted: {
