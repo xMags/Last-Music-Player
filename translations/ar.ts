@@ -196,6 +196,13 @@
     </message>
 </context>
 <context>
+    <name>AppSlider</name>
+    <message>
+        <source>Loading</source>
+        <translation>جارٍ التحميل</translation>
+    </message>
+</context>
+<context>
     <name>AroundTheWorldPage</name>
     <message>
         <source>Around the world</source>
@@ -2761,6 +2768,10 @@
     <message>
         <source>Paused</source>
         <translation>متوقف مؤقتًا</translation>
+    </message>
+    <message>
+        <source>Connecting</source>
+        <translation>جارٍ الاتصال</translation>
     </message>
 </context>
 <context>

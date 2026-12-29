@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // What a radio station has in the place of the seek bar, as it has no end: whether it
-// is live or paused, and the song that plays, if the station names it. `onDark` is for the full-screen player.
+// is connecting, live or paused, and the song that plays, if the station names it.
+// `onDark` is for the full-screen player.
 RowLayout {
     id: line
 
@@ -29,9 +30,9 @@ RowLayout {
         AppText {
             id: word
 
-            text: line.sounding ? qsTr("Live") : qsTr("Paused")
+            text: App.playerBar.waiting ? qsTr("Connecting") : line.sounding ? qsTr("Live") : qsTr("Paused")
             font: line.onDark ? Theme.fullscreenLiveLabel : Theme.liveLabel
-            color: line.sounding ? line.liveInk : line.quietInk
+            color: line.sounding && !App.playerBar.waiting ? line.liveInk : line.quietInk
         }
     }
 

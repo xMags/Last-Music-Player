@@ -39,6 +39,7 @@ private slots:
 
     void startsIdleWithTheSavedVolume();
     void theLengthShowsOnceItIsKnown();
+    void itSaysWhenItWaitsForSound();
     void aStationIsLive();
     void onlyWhatTheAccountKeepsHasAHeart();
     void anEpisodeMovesBySeconds();
@@ -119,6 +120,35 @@ void PlayerBarViewModelTest::theLengthShowsOnceItIsKnown()
     m_fixture->audio.start(200.0);
     QCOMPARE(m_bar->totalText(), QStringLiteral("3:20"));
     QCOMPARE(m_bar->seekText(), QStringLiteral("0:00 of 3:20"));
+}
+
+void PlayerBarViewModelTest::itSaysWhenItWaitsForSound()
+{
+    QVERIFY(!m_bar->waiting());
+    m_player->playTrack(m_fixture->song(QStringLiteral("One")));
+    settle();
+    QVERIFY(m_bar->waiting());
+
+    // Paused before it started: nothing is waited for, until play is asked for again.
+    m_player->togglePlay();
+    QVERIFY(!m_bar->waiting());
+    m_player->togglePlay();
+    QVERIFY(m_bar->waiting());
+
+    m_fixture->audio.start();
+    QVERIFY(!m_bar->waiting());
+
+    // The stream runs dry and goes on.
+    m_fixture->audio.stall(true);
+    QVERIFY(m_bar->waiting());
+    QVERIFY(m_bar->playing());
+    m_fixture->audio.stall(false);
+    QVERIFY(!m_bar->waiting());
+
+    // A pause ends the wait too.
+    m_fixture->audio.stall(true);
+    m_fixture->audio.paused();
+    QVERIFY(!m_bar->waiting());
 }
 
 void PlayerBarViewModelTest::onlyWhatTheAccountKeepsHasAHeart()

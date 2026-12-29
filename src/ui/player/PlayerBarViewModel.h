@@ -67,6 +67,8 @@ class PlayerBarViewModel : public QObject {
     Q_PROPERTY(QString downloadAddress READ downloadAddress NOTIFY trackChanged FINAL)
     // Playing, or starting to play.
     Q_PROPERTY(bool playing READ playing NOTIFY stateChanged FINAL)
+    // Asked to play on this PC, but no sound comes yet or any more.
+    Q_PROPERTY(bool waiting READ waiting NOTIFY stateChanged FINAL)
     Q_PROPERTY(bool shuffle READ shuffle NOTIFY stateChanged FINAL)
     // 0: off, 1: repeat all, 2: repeat one.
     Q_PROPERTY(int repeatMode READ repeatMode NOTIFY stateChanged FINAL)
@@ -123,6 +125,7 @@ public:
     [[nodiscard]] QString likeText() const;
     [[nodiscard]] QString downloadAddress() const;
     [[nodiscard]] bool playing() const;
+    [[nodiscard]] bool waiting() const;
     [[nodiscard]] bool shuffle() const;
     [[nodiscard]] int repeatMode() const;
     [[nodiscard]] qreal elapsedSeconds() const;

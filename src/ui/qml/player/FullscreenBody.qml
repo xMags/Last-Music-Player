@@ -157,6 +157,7 @@ Item {
                 trackThickness: 5
                 engagedTrackThickness: 7
                 Accessible.name: qsTr("Seek")
+                waiting: App.playerBar.waiting
                 valueText: App.playerBar.seekText
                 sourceValue: App.playerBar.progress
                 onMoved: App.playerBar.seekToRatio(seek.value)

@@ -196,6 +196,13 @@
     </message>
 </context>
 <context>
+    <name>AppSlider</name>
+    <message>
+        <source>Loading</source>
+        <translation>लोड हो रहा है</translation>
+    </message>
+</context>
+<context>
     <name>AroundTheWorldPage</name>
     <message>
         <source>Around the world</source>
@@ -2733,6 +2740,10 @@
     <message>
         <source>Paused</source>
         <translation>पॉज़ है</translation>
+    </message>
+    <message>
+        <source>Connecting</source>
+        <translation>कनेक्ट हो रहा है</translation>
     </message>
 </context>
 <context>

@@ -169,6 +169,7 @@ ColumnLayout {
             opacity: 1
             playerStyle: true
             Accessible.name: qsTr("Seek")
+            waiting: App.playerBar.waiting
             valueText: App.playerBar.seekText
             sourceValue: App.playerBar.progress
             bubbleText: App.playerBar.seekLabelAt(seek.hoverRatio)

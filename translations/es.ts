@@ -196,6 +196,13 @@
     </message>
 </context>
 <context>
+    <name>AppSlider</name>
+    <message>
+        <source>Loading</source>
+        <translation>Cargando</translation>
+    </message>
+</context>
+<context>
     <name>AroundTheWorldPage</name>
     <message>
         <source>Around the world</source>
@@ -2733,6 +2740,10 @@
     <message>
         <source>Paused</source>
         <translation>En pausa</translation>
+    </message>
+    <message>
+        <source>Connecting</source>
+        <translation>Conectando</translation>
     </message>
 </context>
 <context>

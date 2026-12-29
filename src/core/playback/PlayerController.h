@@ -80,6 +80,12 @@ public:
     {
         return m_state == State::Playing || (m_state == State::Loading && m_wantsPlay);
     }
+    // Asked to play, but no sound comes yet or any more: the song is still
+    // opening, or its stream ran dry.
+    [[nodiscard]] bool waitingForSound() const noexcept
+    {
+        return (m_state == State::Loading && m_wantsPlay) || (m_state == State::Playing && m_isStalled);
+    }
     [[nodiscard]] double positionSeconds() const noexcept { return m_position; }
     [[nodiscard]] double durationSeconds() const noexcept { return m_duration; }
     // The current song's audio: what the service that streams it says the
@@ -213,6 +219,7 @@ signals:
     void currentTrackChanged();
     void trackDetailsChanged(); // updateTrackDetails() ran; the songs are the same
     void stateChanged();
+    void waitingForSoundChanged(); // while the state stayed the same
     void positionChanged();
     void durationChanged();
     void audioFormatChanged();
@@ -261,6 +268,7 @@ private:
     void onAudioState(quint64 loadId, platform::IAudioPlayer::State state);
     void onAudioPosition(quint64 loadId, double seconds);
     void onAudioDuration(quint64 loadId, double seconds);
+    void onAudioStall(quint64 loadId, bool isStalled);
     void onAudioFormat(quint64 loadId, const platform::AudioFormat& format);
     void onBroadcastTitle(quint64 loadId, const QString& title);
     void onAudioError(quint64 loadId);
@@ -325,6 +333,8 @@ private:
     double m_songGain = 1.0;
     bool m_muted = false;
     bool m_wantsPlay = false;
+    // Playing, but the stream ran dry.
+    bool m_isStalled = false;
     bool m_startedThisLoad = false;
     bool m_endedThisLoad = false;
     bool m_stoppedAfterBrokenTracks = false;

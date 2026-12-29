@@ -17,6 +17,9 @@ import LastMusicPlayer
 // The full-screen seek bar recolours the fill and track and uses its own
 // thicknesses (at rest, and while pointed at, held or focused).
 //
+// `waiting` sends a light along the track: what the slider follows has not started, or
+// has stopped to load.
+//
 // `valueText` is the value in words for a screen reader ("1:05 of 3:41"): the
 // number alone says little. Name the slider where it is used.
 T.Slider {
@@ -24,6 +27,7 @@ T.Slider {
 
     property real sourceValue: 0
     property bool playerStyle: false
+    property bool waiting: false
     property string bubbleText: ""
     property string valueText: ""
     property color fillColor: Theme.accentColor
@@ -35,7 +39,7 @@ T.Slider {
 
     signal committed(real value)
 
-    Accessible.description: valueText
+    Accessible.description: waiting ? qsTr("Loading") : valueText
 
     implicitWidth: 200
     implicitHeight: 16
@@ -81,11 +85,25 @@ T.Slider {
                 radius: parent.radius
                 color: control.fillColor
                 width: control.position * parent.width
+                // Steps back, so the light shows on it too.
+                opacity: light.shown ? 0.45 : 1
 
                 Behavior on width {
                     enabled: control.playerStyle && !control.pressed && !Motion.reduced
                     NumberAnimation { duration: Motion.sliderGlide; easing: Motion.water }
                 }
+                Behavior on opacity {
+                    enabled: !Motion.reduced
+                    NumberAnimation { duration: light.fadeMs; easing: Motion.ease }
+                }
+            }
+
+            LoadingLight {
+                id: light
+
+                anchors.fill: parent
+                running: control.waiting
+                color: control.fillColor
             }
         }
     }

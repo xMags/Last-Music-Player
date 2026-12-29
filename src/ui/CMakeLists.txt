@@ -126,6 +126,7 @@ set(LMP_UI_QML_FILES
     qml/controls/IconButton.qml
     qml/controls/IconShapePath.qml
     qml/controls/LoadingArt.qml
+    qml/controls/LoadingLight.qml
     qml/controls/LoadingPicture.qml
     qml/controls/PlayButton.qml
     qml/controls/PressRipple.qml

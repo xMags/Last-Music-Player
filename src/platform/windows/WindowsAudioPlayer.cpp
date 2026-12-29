@@ -262,6 +262,9 @@ void WindowsAudioPlayer::handleSessionState(quint64 loadId, SessionState state, 
             return; // left over from before a pause; its Paused follows
         }
         setState(State::Playing);
+        if (loadId == m_loadId) {
+            setStalled(false);
+        }
         if (loadId == m_loadId && m_state == State::Playing) {
             emit positionChanged(loadId, positionSeconds);
             m_positionTimer.start();
@@ -283,10 +286,13 @@ void WindowsAudioPlayer::handleSessionState(quint64 loadId, SessionState state, 
             setState(State::Paused);
         }
         return;
-    case SessionState::Opening:
     case SessionState::Buffering:
+        // Still counts as playing.
+        setStalled(m_state == State::Playing);
+        return;
+    case SessionState::Opening:
     case SessionState::None:
-        return; // buffering while playing still counts as playing
+        return;
     }
 }
 
@@ -424,7 +430,17 @@ void WindowsAudioPlayer::setState(State state)
         return;
     }
     m_state = state;
+    m_isStalled = false;
     emit stateChanged(m_loadId, state);
+}
+
+void WindowsAudioPlayer::setStalled(bool isStalled)
+{
+    if (m_isStalled == isStalled) {
+        return;
+    }
+    m_isStalled = isStalled;
+    emit stallChanged(m_loadId, isStalled);
 }
 
 void WindowsAudioPlayer::reportPosition()

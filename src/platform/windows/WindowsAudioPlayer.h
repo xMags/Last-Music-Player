@@ -79,6 +79,7 @@ private:
     void fail(ErrorKind kind, const QString& detail);
     void updateDuration(double durationSeconds);
     void setState(State state);
+    void setStalled(bool isStalled);
     void reportPosition();
     [[nodiscard]] bool hasActiveLoad() const;
     [[nodiscard]] double sessionPosition() const;
@@ -97,6 +98,8 @@ private:
     bool m_opened = false;
     // Playback was asked for and not paused since.
     bool m_wantsPlay = false;
+    // Playing, but waiting for more of the source.
+    bool m_isStalled = false;
     // Applied when the source opens; 0 means from the start.
     double m_startAtSeconds = 0.0;
     double m_durationSeconds = 0.0;

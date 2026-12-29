@@ -190,6 +190,9 @@ void CastAudioPlayer::applyStatus(const CastMediaStatus& status)
         m_tick.stop();
     }
     report(State::Playing);
+    if (id == m_loadId) {
+        setStalled(status.playerState == QLatin1StringView("BUFFERING"));
+    }
 }
 
 void CastAudioPlayer::report(State state)
@@ -198,7 +201,17 @@ void CastAudioPlayer::report(State state)
         return;
     }
     m_state = state;
+    m_isStalled = false;
     emit stateChanged(m_loadId, state);
+}
+
+void CastAudioPlayer::setStalled(bool isStalled)
+{
+    if (m_isStalled == isStalled) {
+        return;
+    }
+    m_isStalled = isStalled;
+    emit stallChanged(m_loadId, isStalled);
 }
 
 void CastAudioPlayer::tick()

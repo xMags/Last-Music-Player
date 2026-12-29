@@ -51,6 +51,7 @@ public:
 
 private:
     void report(State state);
+    void setStalled(bool isStalled);
     void tick();
 
     QPointer<CastSession> m_session;
@@ -59,6 +60,8 @@ private:
     QString m_artworkUrl;
     quint64 m_loadId = 0;
     State m_state = State::Idle;
+    // Playing, but the device waits for more of the source.
+    bool m_isStalled = false;
     // The device's media session of the latest open (0 until it reports one),
     // and the one before it, whose statuses are dropped.
     qint64 m_mediaSessionId = 0;

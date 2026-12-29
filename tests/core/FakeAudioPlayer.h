@@ -62,6 +62,7 @@ public:
         report(State::Paused);
     }
     void playing() { report(State::Playing); }
+    void stall(bool isStalled) { emit stallChanged(m_loadId, isStalled); }
     // What the source decodes to, as the player tells it before "ready".
     void format(const lmp::platform::AudioFormat& value) { emit formatChanged(m_loadId, value); }
     // What the open station says it plays.

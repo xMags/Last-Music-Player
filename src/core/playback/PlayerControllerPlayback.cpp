@@ -299,6 +299,15 @@ void PlayerController::onAudioPosition(quint64 loadId, double seconds)
     }
 }
 
+void PlayerController::onAudioStall(quint64 loadId, bool isStalled)
+{
+    if (loadId == 0 || loadId != m_audioLoadId || m_isStalled == isStalled) {
+        return;
+    }
+    m_isStalled = isStalled;
+    emit waitingForSoundChanged();
+}
+
 void PlayerController::onAudioFormat(quint64 loadId, const platform::AudioFormat& format)
 {
     if (loadId == 0 || loadId != m_audioLoadId) {

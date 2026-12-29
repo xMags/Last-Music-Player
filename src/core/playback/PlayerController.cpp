@@ -55,6 +55,7 @@ void PlayerController::connectAudio()
     connect(m_audio, &platform::IAudioPlayer::stateChanged, this, &PlayerController::onAudioState);
     connect(m_audio, &platform::IAudioPlayer::positionChanged, this, &PlayerController::onAudioPosition);
     connect(m_audio, &platform::IAudioPlayer::durationChanged, this, &PlayerController::onAudioDuration);
+    connect(m_audio, &platform::IAudioPlayer::stallChanged, this, &PlayerController::onAudioStall);
     connect(m_audio, &platform::IAudioPlayer::formatChanged, this, &PlayerController::onAudioFormat);
     connect(m_audio, &platform::IAudioPlayer::broadcastTitleChanged, this, &PlayerController::onBroadcastTitle);
     connect(m_audio, &platform::IAudioPlayer::errorOccurred, this, &PlayerController::onAudioError);
@@ -245,6 +246,9 @@ void PlayerController::togglePlay()
     }
     const bool playingOrAboutTo = m_state == State::Playing || (m_state == State::Loading && m_wantsPlay);
     m_wantsPlay = !playingOrAboutTo;
+    if (m_state == State::Loading) {
+        emit waitingForSoundChanged();
+    }
     if (m_audioLoadId == 0) {
         return; // applied when the source opens
     }
@@ -540,6 +544,7 @@ void PlayerController::setState(State state)
         return;
     }
     m_state = state;
+    m_isStalled = false;
     emit stateChanged();
 }
 

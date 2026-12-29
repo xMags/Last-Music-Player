@@ -46,6 +46,7 @@ PlayerBarViewModel::PlayerBarViewModel(core::PlayerController& player, core::con
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &PlayerBarViewModel::onTrackChanged);
     connect(&m_player, &core::PlayerController::trackDetailsChanged, this, &PlayerBarViewModel::onTrackChanged);
     connect(&m_player, &core::PlayerController::stateChanged, this, &PlayerBarViewModel::stateChanged);
+    connect(&m_player, &core::PlayerController::waitingForSoundChanged, this, &PlayerBarViewModel::stateChanged);
     connect(&m_player, &core::PlayerController::shuffleChanged, this, &PlayerBarViewModel::stateChanged);
     connect(&m_player, &core::PlayerController::repeatModeChanged, this, &PlayerBarViewModel::stateChanged);
     connect(&m_player, &core::PlayerController::positionChanged, this, &PlayerBarViewModel::positionChanged);
@@ -184,6 +185,11 @@ bool PlayerBarViewModel::playing() const
     }
     const State state = m_player.state();
     return state == State::Playing || state == State::Loading;
+}
+
+bool PlayerBarViewModel::waiting() const
+{
+    return !remote() && m_player.waitingForSound();
 }
 
 bool PlayerBarViewModel::shuffle() const
