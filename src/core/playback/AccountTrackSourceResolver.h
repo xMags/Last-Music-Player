@@ -61,10 +61,14 @@ public:
     [[nodiscard]] QFuture<Result<TrackSource>> resolve(const Track& track) override;
     [[nodiscard]] QFuture<Result<TrackSource>> refresh(const Track& track) override;
 
+    // Tells the service that this song is played soon.
+    void prepare(const Track& track);
+
 private:
     // Which of a broadcast's addresses plays.
     enum class Way : quint8 { Own, Relay };
 
+    [[nodiscard]] bool wantsLowQuality() const;
     [[nodiscard]] QFuture<Result<TrackSource>> resolveRemotely(const Track& track);
     [[nodiscard]] QFuture<Result<TrackSource>> resolveBroadcast(const catalog::ServiceBroadcast& broadcast, Way way);
 

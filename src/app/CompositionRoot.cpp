@@ -230,6 +230,7 @@ CompositionRoot::CompositionRoot()
                      .clock = m_clock},
                     m_paths)
     , m_addonPreparer(m_player, m_mode, m_addonResolver)
+    , m_accountPreparer(m_player, m_accountResolver)
     , m_addonManifests({.addons = m_addonList, .client = m_addonClient, .mode = m_mode, .clock = m_clock})
     , m_addonHomeRows({.addons = m_addonList,
                        .client = m_addonClient,

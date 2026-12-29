@@ -417,6 +417,8 @@ qt_add_library(lmp_core STATIC
     net/UserMessages.cpp
     net/UserMessages.h
     playback/AccountPlaybackSink.h
+    playback/AccountSongPreparer.cpp
+    playback/AccountSongPreparer.h
     playback/AccountTrackSourceResolver.cpp
     playback/AccountTrackSourceResolver.h
     playback/ArtworkAccent.cpp

@@ -58,6 +58,7 @@
 #include "core/library/UserDataOperationGate.h"
 #include "core/mode/ModeService.h"
 #include "core/net/HttpClient.h"
+#include "core/playback/AccountSongPreparer.h"
 #include "core/playback/AccountTrackSourceResolver.h"
 #include "core/playback/AutoplayService.h"
 #include "core/playback/MediaControlsBridge.h"
@@ -373,6 +374,7 @@ private:
     core::podcasts::FollowedPodcasts m_followedPodcasts;
     core::PlaybackStatePersistence m_persistence;
     core::addon::AddonSongPreparer m_addonPreparer;
+    core::AccountSongPreparer m_accountPreparer;
     core::addon::AddonManifests m_addonManifests;
     core::addon::AddonHomeRows m_addonHomeRows;
     core::MediaControlsBridge m_mediaBridge;

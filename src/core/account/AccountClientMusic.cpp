@@ -69,11 +69,16 @@ template <typename T>
     return parsePortablePreferences(response.value().body);
 }
 
-[[nodiscard]] QByteArray urlBody(const QString& url, bool lowQuality)
+enum class SongTurn : quint8 { Now, Later };
+
+[[nodiscard]] QByteArray urlBody(const QString& url, bool lowQuality, SongTurn turn = SongTurn::Now)
 {
     QJsonObject payload{{QStringLiteral("url"), url}};
     if (lowQuality) {
         payload.insert(QStringLiteral("quality"), QStringLiteral("low"));
+    }
+    if (turn == SongTurn::Later) {
+        payload.insert(QStringLiteral("background"), true);
     }
     return QJsonDocument(payload).toJson(QJsonDocument::Compact);
 }
@@ -206,6 +211,14 @@ QFuture<Result<QByteArray>> AccountClient::resolve(const QString& bearerSession,
     return send(makeCall(net::HttpMethod::Post, QStringLiteral("/v1/music/resolve"), bearerSession,
                          urlBody(sourceUrl, lowQuality)))
         .then(toBody);
+}
+
+QFuture<Result<void>> AccountClient::prepareSong(const QString& bearerSession, const QString& sourceUrl,
+                                                 bool lowQuality)
+{
+    return send(makeCall(net::HttpMethod::Post, QStringLiteral("/v1/music/resolve"), bearerSession,
+                         urlBody(sourceUrl, lowQuality, SongTurn::Later)))
+        .then(toVoid);
 }
 
 QFuture<Result<QByteArray>> AccountClient::related(const QString& bearerSession, const QString& sourceUrl)

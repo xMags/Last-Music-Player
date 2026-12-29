@@ -157,6 +157,9 @@ public:
     // for the caller to read.
     [[nodiscard]] QFuture<Result<QByteArray>> resolve(const QString& bearerSession, const QString& sourceUrl,
                                                       bool lowQuality = false);
+    // The same with "background": true, for a song that comes later.
+    [[nodiscard]] QFuture<Result<void>> prepareSong(const QString& bearerSession, const QString& sourceUrl,
+                                                    bool lowQuality);
     // GET /v1/music/related?sourceUrl=<address>: the answer as sent.
     [[nodiscard]] QFuture<Result<QByteArray>> related(const QString& bearerSession, const QString& sourceUrl);
     // POST /v1/music/import {"url"}: the answer as sent.

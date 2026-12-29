@@ -95,6 +95,19 @@ QFuture<Result<QByteArray>> RemoteMusicService::resolve(const QString& sourceUrl
         [this, link, lowQuality](const QString& bearer) { return m_deps.account.resolve(bearer, link, lowQuality); });
 }
 
+void RemoteMusicService::prepare(const QString& sourceUrl, bool lowQuality)
+{
+    const bool allowed = m_deps.mode.builtInServiceSelected() && m_deps.mode.capabilities().searchOnline;
+    const QString link = sourceUrl.trimmed();
+    [[maybe_unused]] const QFuture<Result<QByteArray>> answer =
+        ask(allowed, [this, link, lowQuality](const QString& bearer) {
+            return m_deps.account.prepareSong(bearer, link, lowQuality)
+                .then([](const Result<void>& told) -> Result<QByteArray> {
+                    return told ? Result<QByteArray>(QByteArray()) : Result<QByteArray>(told.failure());
+                });
+        });
+}
+
 std::optional<catalog::ServiceBroadcast> RemoteMusicService::broadcastOf(const Track& track) const
 {
     return m_deps.mode.builtInServiceSelected() ? catalog::serviceBroadcastOf(track) : std::nullopt;

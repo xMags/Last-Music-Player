@@ -63,15 +63,26 @@ QFuture<Result<TrackSource>> AccountTrackSourceResolver::refresh(const Track& tr
     return resolveRemotely(track);
 }
 
+void AccountTrackSourceResolver::prepare(const Track& track)
+{
+    if (net::isHttpUrl(track.sourceUrl) && !m_deps.remote.broadcastOf(track)) {
+        m_deps.remote.prepare(track.sourceUrl, wantsLowQuality());
+    }
+}
+
+bool AccountTrackSourceResolver::wantsLowQuality() const
+{
+    return m_deps.settings.boolean(settings::keys::DataSaver, false) && m_deps.network.metered();
+}
+
 QFuture<Result<TrackSource>> AccountTrackSourceResolver::resolveRemotely(const Track& track)
 {
     if (!net::isHttpUrl(track.sourceUrl)) {
         return ready(Failure::of(FailureKind::NotFound, QStringLiteral("song has no source address")));
     }
-    const bool lowQuality = m_deps.settings.boolean(settings::keys::DataSaver, false) && m_deps.network.metered();
     const account::AccountMediaTrust media = m_deps.mediaTrust();
     const std::function<qint64()> now = m_deps.now;
-    return m_deps.remote.resolve(track.sourceUrl, lowQuality)
+    return m_deps.remote.resolve(track.sourceUrl, wantsLowQuality())
         .then([media, now](const Result<QByteArray>& answer) -> Result<TrackSource> {
             if (!answer) {
                 return answer.failure();

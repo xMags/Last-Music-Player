@@ -17,6 +17,7 @@
 #include "core/account/AccountUrlPolicy.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/ServiceBroadcasts.h"
+#include "core/playback/AccountSongPreparer.h"
 #include "core/playback/AccountTrackSourceResolver.h"
 #include "core/remote/RemoteMusicService.h"
 #include "core/playback/PlaybackSourceRouter.h"
@@ -156,6 +157,8 @@ private slots:
     void resolveNeedsASessionAndAnAddress();
     void rejectedSessionSignsOut();
     void refreshAlwaysAsksTheService();
+    void theNextSongsAreToldOfOnce();
+    void aChosenServerIsNotToldOfTheNextSongs();
     void routerSendsSongsByModeAndKind();
     void routerSendsRadiometasStationsToIt();
     void aDownloadedFilePlaysFromDisk();
@@ -251,6 +254,7 @@ void AccountPlaybackTest::songIsResolvedThroughTheService()
     const QJsonObject body = QJsonDocument::fromJson(fixture.session.transport.requests.last().body).object();
     QCOMPARE(body.value(QLatin1StringView("url")).toString(), QStringLiteral("https://music.example.test/t/Remote"));
     QVERIFY(!body.contains(QLatin1StringView("quality")));
+    QVERIFY(!body.contains(QLatin1StringView("background")));
     QCOMPARE(fixture.session.transport.requests.last().header("Authorization"), QByteArray("Bearer bearer-a"));
 }
 
@@ -372,6 +376,54 @@ void AccountPlaybackTest::refreshAlwaysAsksTheService()
     QVERIFY(refreshed.isOk());
     QCOMPARE(refreshed.value().url, QUrl(freshStream(QStringLiteral("c"))));
     QCOMPARE(fixture.resolveCalls(), 1);
+}
+
+void AccountPlaybackTest::theNextSongsAreToldOfOnce()
+{
+    ResolverFixture service;
+    QVERIFY(service.signIn());
+    PlayerFixture fixture;
+    const auto player = fixture.makeController();
+    const lmp::core::AccountSongPreparer preparer(*player, service.resolver);
+    QSignalSpy notices(player.get(), &PlayerController::playbackNotice);
+    const QList<Track> songs{remoteSong(QStringLiteral("s0")), remoteSong(QStringLiteral("s1")),
+                             remoteSong(QStringLiteral("s2")), remoteSong(QStringLiteral("s3"))};
+    // The service refuses them all: nobody hears of it.
+    for (int call = 0; call < 4; ++call) {
+        service.session.transport.script(QStringLiteral("/v1/music/resolve"),
+                                         FakeHttpTransport::failed(FailureKind::NotFound, 404));
+    }
+
+    player->playInContext(songs.first(), songs, lmp::core::Shuffle::Off);
+    settle();
+    QCOMPARE(service.resolveCalls(), 0);
+
+    fixture.audio.start();
+    QTRY_COMPARE(service.resolveCalls(), 2);
+    const QJsonObject body = QJsonDocument::fromJson(service.session.transport.requests.last().body).object();
+    QCOMPARE(body.value(QLatin1StringView("url")).toString(), songs.at(2).sourceUrl);
+    QVERIFY(body.value(QLatin1StringView("background")).toBool());
+
+    player->togglePlay();
+    player->togglePlay();
+    settle();
+    QCOMPARE(service.resolveCalls(), 2);
+    QCOMPARE(notices.count(), 0);
+
+    player->next();
+    settle();
+    fixture.audio.start();
+    QTRY_COMPARE(service.resolveCalls(), 4);
+}
+
+void AccountPlaybackTest::aChosenServerIsNotToldOfTheNextSongs()
+{
+    ResolverFixture fixture;
+    QVERIFY(fixture.signIn());
+    fixture.modes.modes.setAccountServerFeatures(QStringList{QStringLiteral("search")});
+    fixture.resolver.prepare(remoteSong());
+    settle();
+    QCOMPARE(fixture.resolveCalls(), 0);
 }
 
 void AccountPlaybackTest::routerSendsRadiometasStationsToIt()

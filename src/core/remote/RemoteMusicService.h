@@ -59,6 +59,9 @@ public:
     // A song link to a playable song; `lowQuality` asks the account service
     // for the smaller stream.
     [[nodiscard]] QFuture<Result<QByteArray>> resolve(const QString& sourceUrl, bool lowQuality = false);
+    // Tells the built-in service that this link is played soon. Nobody waits for it, so a
+    // failure is not told; nothing is sent to a chosen server.
+    void prepare(const QString& sourceUrl, bool lowQuality);
     // The station or episode that the built-in service plays for `track`; nothing
     // for anything else, and nothing beside a chosen server.
     [[nodiscard]] std::optional<catalog::ServiceBroadcast> broadcastOf(const Track& track) const;
