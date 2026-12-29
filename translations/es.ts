@@ -6942,6 +6942,10 @@
         <translation>Descubrir</translation>
     </message>
     <message>
+        <source>Daily mix</source>
+        <translation>Mix diario</translation>
+    </message>
+    <message>
         <source>Your mixes</source>
         <translation>Tus mixes</translation>
     </message>

@@ -7078,6 +7078,10 @@
         <translation>استكشاف</translation>
     </message>
     <message>
+        <source>Daily mix</source>
+        <translation>ميكس اليوم</translation>
+    </message>
+    <message>
         <source>Your mixes</source>
         <translation>ميكساتك</translation>
     </message>

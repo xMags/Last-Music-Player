@@ -44,6 +44,7 @@ set(LMP_UI_QML_FILES
     qml/cards/ErrorState.qml
     qml/cards/LinkButton.qml
     qml/cards/PictureCard.qml
+    qml/cards/SilkPicture.qml
     qml/cards/SectionHeader.qml
     qml/cards/Shelf.qml
     qml/cards/ShelfSkeleton.qml
@@ -402,6 +403,8 @@ qt_add_qml_module(lmp_ui
         home/HomeListModels.h
         home/HomeViewModel.cpp
         home/HomeViewModel.h
+        home/SilkLook.cpp
+        home/SilkLook.h
         home/WorldCountryPicker.cpp
         home/WorldCountryPicker.h
         home/WorldHome.cpp
@@ -646,7 +649,8 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
         shaders/radioscale.frag
         shaders/radiostage.frag
         shaders/roundedclip.frag
-        shaders/roundedcover.frag)
+        shaders/roundedcover.frag
+        shaders/silk.frag)
 
 # Pictures for what has none of its own (PlaceholderArtImageProvider): the flat covers.
 # artwork.json says which item gets which picture.
@@ -713,6 +717,8 @@ qt_add_resources(lmp_ui "placeholderart"
 # The finished pictures are not in this repository. Without them, flat covers show instead.
 set(LMP_ARTWORK_DIR "${CMAKE_SOURCE_DIR}/private/artwork/pictures" CACHE PATH "Folder with the finished artwork")
 file(GLOB_RECURSE lmp_artwork CONFIGURE_DEPENDS "${LMP_ARTWORK_DIR}/*.webp")
+# The mixes on Home are painted live instead (shaders/silk.frag).
+list(FILTER lmp_artwork EXCLUDE REGEX "/tall-mixes/")
 if(lmp_artwork)
     qt_add_resources(lmp_ui "artwork"
         PREFIX "/placeholderart"

@@ -253,15 +253,23 @@ void HomeViewModelTest::sectionsFollowTheLibrary()
     QCOMPARE(sections->index(1).data(lmp::ui::HomeSectionListModel::CapabilityRole).toString(), QStringLiteral("local"));
     lmp::ui::HomeMixListModel* mixes = m_home->mixes();
     QCOMPARE(mixes->count(), 9);
-    // A mix is labelled with the genre that drives it, if any.
-    const auto labelOf = [mixes](int row) {
-        return mixes->index(row).data(lmp::ui::HomeMixListModel::LabelRole).toString();
+    // A mix goes by the genre that drives it, if any.
+    const auto textOf = [mixes](int row, lmp::ui::HomeMixListModel::Role role) {
+        return mixes->index(row).data(role).toString();
     };
     const QSet<QString> genres{QStringLiteral("Rock"), QStringLiteral("Ambient")};
-    QCOMPARE((QSet<QString>{labelOf(0), labelOf(1)}), genres);
-    QCOMPARE(labelOf(2), QString());
-    QCOMPARE(mixes->index(0).data(lmp::ui::HomeMixListModel::ArtworkUrlRole).toUrl(),
-             QUrl(QStringLiteral("image://placeholder/tall-mixes/daily-1")));
+    QCOMPARE((QSet<QString>{textOf(0, lmp::ui::HomeMixListModel::TitleRole),
+                            textOf(1, lmp::ui::HomeMixListModel::TitleRole)}), genres);
+    QCOMPARE(textOf(0, lmp::ui::HomeMixListModel::LabelRole), QStringLiteral("Daily mix"));
+    QCOMPARE(textOf(2, lmp::ui::HomeMixListModel::TitleRole), QStringLiteral("Daily Mix 3"));
+    QCOMPARE(textOf(2, lmp::ui::HomeMixListModel::LabelRole), QString());
+    // Each in silk of its own.
+    QList<lmp::ui::SilkLook> looks;
+    for (int row = 0; row < mixes->count(); ++row) {
+        const auto look = mixes->index(row).data(lmp::ui::HomeMixListModel::SilkRole).value<lmp::ui::SilkLook>();
+        QVERIFY(!looks.contains(look));
+        looks.append(look);
+    }
 
     // Three songs played: Most Played shows; a like brings Liked Songs.
     addSong(QStringLiteral("Three"), QStringLiteral("Canyon"), QStringLiteral("Ambient"));

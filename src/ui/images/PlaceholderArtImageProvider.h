@@ -24,8 +24,7 @@ namespace lmp::ui {
 // "narrow-tiles" are the end of a browse tile, 210 or 130 wide and 104 high, and "bands"
 // that of the band on a topic's page, up to 580 wide and 168 high.
 // "image://placeholder/cities/<name>" is the picture of a city's chart and
-// "image://placeholder/mixes/<name>" the cover of a generated mix or a built-in playlist;
-// "tall-mixes" has the mix as a tall card, dark at the foot for the words on it.
+// "image://placeholder/mixes/<name>" the cover of a generated mix or a built-in playlist.
 // "image://placeholder/countries/<code>" is the picture of a country (CountryPictures).
 // ArtworkList says which item gets which.
 // "image://placeholder/spots/<name>" is a picture made for one place, and
@@ -58,8 +57,6 @@ public:
 
     // The image source for a generated mix or a built-in playlist, by its cover's name.
     [[nodiscard]] static QString playlistSource(const QString& cover);
-    // The same for a generated mix as a tall card.
-    [[nodiscard]] static QString tallMixSource(const QString& cover);
 
     // The image source for a country by its two-letter code; any city for one without a picture.
     [[nodiscard]] static QString countrySource(const QString& code);

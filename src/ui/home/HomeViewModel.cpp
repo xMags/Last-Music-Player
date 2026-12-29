@@ -359,11 +359,13 @@ void HomeViewModel::readMixes()
     bool anySongs = false;
     for (const core::HomeMix& mix : m_mixService.mixes()) {
         anySongs = anySongs || !mix.tracks.isEmpty();
+        // One made from a genre goes by the genre's name.
+        const bool ofGenre = !mix.genre.isEmpty();
         cards.append({.id = mix.id,
-                      .label = mix.genre,
-                      .title = mix.title,
+                      .label = ofGenre ? tr("Daily mix") : QString(),
+                      .title = ofGenre ? mix.genre : mix.title,
                       .subtitle = mix.description,
-                      .artworkUrl = QUrl(PlaceholderArtImageProvider::tallMixSource(mix.cover)),
+                      .silk = SilkLook::forCover(mix.cover),
                       .empty = mix.tracks.isEmpty()});
     }
     // Mixes made for the listener lead, but come late.

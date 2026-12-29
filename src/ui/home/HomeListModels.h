@@ -7,6 +7,7 @@
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
+#include "ui/home/SilkLook.h"
 #include "ui/models/KeyedListModel.h"
 
 namespace lmp::ui {
@@ -66,7 +67,7 @@ private:
 };
 
 // The generated mixes as cards: the genre that drives the mix (its label, empty
-// without one), title, the line under it, the tall cover and whether it has songs.
+// without one), title, the line under it, its silk and whether it has songs.
 class HomeMixListModel : public KeyedListModel {
     Q_OBJECT
     QML_ELEMENT
@@ -79,7 +80,7 @@ public:
         LabelRole = Qt::UserRole + 1,
         TitleRole,
         SubtitleRole,
-        ArtworkUrlRole,
+        SilkRole,
         EmptyRole,
     };
     Q_ENUM(Role)
@@ -89,7 +90,7 @@ public:
         QString label;
         QString title;
         QString subtitle;
-        QUrl artworkUrl;
+        SilkLook silk;
         bool empty = true;
         friend bool operator==(const Card&, const Card&) = default;
     };

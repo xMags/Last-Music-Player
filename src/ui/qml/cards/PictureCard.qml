@@ -1,19 +1,25 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
 // A card that is all picture: its words stand on the picture's foot, a small
-// label over the name and a line or two under it. It answers the pointer as
-// every card does (CardFrame).
+// label over the name and a line or two under it. The picture is the one at
+// `artworkUrl`, or an item of the card's own (`picture`). It answers the
+// pointer as every card does (CardFrame).
 T.AbstractButton {
     id: card
 
     property url artworkUrl
     property string artworkId: ""
+    // Fills the card instead of the picture at `artworkUrl`, with round corners of its own.
+    property Component picture: null
     property string label: ""
     property string title: ""
     property string subtitle: ""
     property int subtitleLines: 2
+    property int titleSize: 19
     // Darkens the foot, so the words read over any picture; not for a picture
     // that is already dark there.
     property bool shaded: true
@@ -54,11 +60,19 @@ T.AbstractButton {
             pointerAt: pointer.point.position
             radius: Theme.radius2xl
 
-            ArtTile {
+            Loader {
                 anchors.fill: parent
-                source: card.artworkUrl
-                artworkId: card.artworkId !== "" ? card.artworkId : card.title
-                radius: Theme.radius2xl
+                sourceComponent: card.picture ?? artwork
+            }
+
+            Component {
+                id: artwork
+
+                ArtTile {
+                    source: card.artworkUrl
+                    artworkId: card.artworkId !== "" ? card.artworkId : card.title
+                    radius: Theme.radius2xl
+                }
             }
 
             Rectangle {
@@ -104,9 +118,9 @@ T.AbstractButton {
                 width: parent.width
                 text: card.title
                 font.family: Theme.fontDisplay
-                font.pixelSize: 19
+                font.pixelSize: card.titleSize
                 font.weight: Font.Bold
-                font.letterSpacing: Theme.letterSpacing(-19 * 0.02)
+                font.letterSpacing: Theme.letterSpacing(-card.titleSize * 0.02)
                 lineHeight: 1.08
                 maximumLineCount: 2
                 wrapMode: Text.Wrap

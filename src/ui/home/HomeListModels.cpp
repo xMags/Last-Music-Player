@@ -94,8 +94,8 @@ QVariant HomeMixListModel::data(const QModelIndex& index, int role) const
         return card.title;
     case SubtitleRole:
         return card.subtitle;
-    case ArtworkUrlRole:
-        return card.artworkUrl;
+    case SilkRole:
+        return QVariant::fromValue(card.silk);
     case EmptyRole:
         return card.empty;
     default:
@@ -108,7 +108,7 @@ QHash<int, QByteArray> HomeMixListModel::roleNames() const
     return {{LabelRole, "label"},
             {TitleRole, "title"},
             {SubtitleRole, "subtitle"},
-            {ArtworkUrlRole, "artworkUrl"},
+            {SilkRole, "silk"},
             {EmptyRole, "empty"}};
 }
 

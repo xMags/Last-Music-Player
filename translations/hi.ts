@@ -6942,6 +6942,10 @@
         <translation>एक्सप्लोर करें</translation>
     </message>
     <message>
+        <source>Daily mix</source>
+        <translation>डेली मिक्स</translation>
+    </message>
+    <message>
         <source>Your mixes</source>
         <translation>आपके मिक्स</translation>
     </message>
