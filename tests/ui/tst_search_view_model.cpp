@@ -206,6 +206,7 @@ private slots:
     void theTopResultStaysOnceShown();
     void ownPlaylistsComeWithTheFoundOnes();
     void aServersVideosAndPodcastsStandApart();
+    void remixesAndUploadsHaveARow();
     void stationsJoinAServersSearch();
     void podcastsJoinTheBuiltInServicesSearch();
 
@@ -565,6 +566,61 @@ void SearchViewModelTest::aServersVideosAndPodcastsStandApart()
     search.searchNow();
     QTRY_COMPARE(search.state(), QStringLiteral("empty"));
     QCOMPARE(search.videos()->count(), 0);
+}
+
+void SearchViewModelTest::remixesAndUploadsHaveARow()
+{
+    using lmp::test::FakeHttpTransport;
+    const QString path = QStringLiteral("/v1/music/search/all");
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    FakePlaybackClock clock;
+    lmp::core::catalog::CatalogClient client(m_modes->session.client);
+    lmp::core::catalog::CatalogService service({client, m_modes->session.service, m_modes->accounts,
+                                                m_modes->session.settings, clock, lmp::test::testTags()});
+    SearchViewModel search(SearchViewModel::Parts{
+        *m_source, *m_groups, *m_actions, *m_controller, m_player->settings, *m_menu, *m_navigator,
+        {}, &service, [] { return true; }});
+    QStringList songs;
+    for (int n = 1; n <= 12; ++n) {
+        songs.append(QStringLiteral("{'id':'uploads:s%1','provider':'uploads','title':'Remix %1',"
+                                    "'sourceUrl':'https://uploads.example.test/s%1'}").arg(n));
+    }
+    m_modes->session.transport.script(
+        path, FakeHttpTransport::ok(lmp::test::json(
+                  QStringLiteral("{'songs':[],'uploads':{'songs':[%1],"
+                                 "'artists':[{'catalogId':'uploads-a1','name':'Maker','provider':'uploads'}]}}")
+                      .arg(songs.join(QLatin1Char(',')))
+                      .toUtf8()
+                      .constData())));
+    search.setQuery(QStringLiteral("sky"));
+    search.searchNow();
+
+    // A result by itself: the first ten of the kind that leads.
+    QTRY_COMPARE(search.state(), QStringLiteral("results"));
+    QCOMPARE(search.uploads()->count(), SearchViewModel::UploadsShown);
+    QVERIFY(search.prepareUploadSongMenu(0));
+    search.openAllUploads();
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Uploads);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("query")), QStringLiteral("sky"));
+    QCOMPARE(m_navigator->current().param(QStringLiteral("type")), QStringLiteral("song"));
+
+    // An uploader's card opens their page and has no song menu.
+    m_modes->session.transport.script(
+        path, FakeHttpTransport::ok(R"({"songs":[],"uploads":{"artists":[{"catalogId":"uploads-a1","name":"Maker",)"
+                                    R"("provider":"uploads"}]}})"));
+    search.setQuery(QStringLiteral("maker"));
+    search.searchNow();
+    QTRY_COMPARE(search.uploads()->count(), 1);
+    QVERIFY(!search.prepareUploadSongMenu(0));
+    search.openUpload(0);
+    QVERIFY(m_navigator->current().kind() != Route::Kind::Uploads);
+
+    // Nothing found: no row.
+    m_modes->session.transport.script(path, FakeHttpTransport::ok(R"({"songs":[]})"));
+    search.setQuery(QStringLiteral("nothing"));
+    search.searchNow();
+    QTRY_COMPARE(search.state(), QStringLiteral("empty"));
+    QCOMPARE(search.uploads()->count(), 0);
 }
 
 void SearchViewModelTest::stationsJoinAServersSearch()

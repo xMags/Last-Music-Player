@@ -429,7 +429,7 @@ void SearchViewModel::showAddonState(const core::catalog::OnlineResults& results
 bool SearchViewModel::hasResults() const
 {
     return !m_hits.isEmpty() || m_artists.count() > 0 || m_albums.count() > 0 || m_playlists.count() > 0
-        || m_videos.count() > 0 || m_podcasts.count() > 0 || m_stations.count() > 0;
+        || m_uploads.count() > 0 || m_videos.count() > 0 || m_podcasts.count() > 0 || m_stations.count() > 0;
 }
 
 void SearchViewModel::showExtras(const core::catalog::SearchAll& found)
@@ -437,6 +437,7 @@ void SearchViewModel::showExtras(const core::catalog::SearchAll& found)
     m_videos.setTracks(m_actions.withLikes(found.videos.mid(0, ExtrasShown)));
     showStations(found.stations.isEmpty() ? m_stationsFound : found.stations);
     showPodcasts(found.podcasts.isEmpty() ? m_podcastsFound : found.podcasts);
+    m_uploads.setItems(found.uploads.of(found.uploads.leadingType()).mid(0, UploadsShown));
 }
 
 void SearchViewModel::retryAlbums()
@@ -902,6 +903,42 @@ void SearchViewModel::openCard(const QString& group, int row)
     m_navigator.push(Route(Route::Kind::Collection, {{QStringLiteral("kind"), card.kind},
                                                      {QStringLiteral("key"), card.key},
                                                      {QStringLiteral("title"), card.title}}));
+}
+
+void SearchViewModel::openUpload(int row)
+{
+    const core::catalog::CatalogItem* item = m_uploads.itemAt(row);
+    if (item == nullptr) {
+        return;
+    }
+    record(m_shownQuery);
+    if (item->track) {
+        m_actions.play(*item->track);
+        return;
+    }
+    if (const std::optional<Route> route = catalog_routes::routeForItem(*item)) {
+        m_navigator.push(*route);
+    }
+}
+
+bool SearchViewModel::prepareUploadSongMenu(int row)
+{
+    const core::catalog::CatalogItem* item = m_uploads.itemAt(row);
+    if (item == nullptr || !item->track) {
+        return false;
+    }
+    core::Track song = *item->track;
+    song.liked = m_actions.likedLookup()(song);
+    m_trackMenu.prepare(song, m_uploads.tracks());
+    return true;
+}
+
+void SearchViewModel::openAllUploads()
+{
+    if (const core::catalog::CatalogItem* first = m_uploads.itemAt(0)) {
+        record(m_shownQuery);
+        m_navigator.push(catalog_routes::routeForUploads(m_shownQuery, first->type));
+    }
 }
 
 TrackListModel* SearchViewModel::listNamed(const QString& list)

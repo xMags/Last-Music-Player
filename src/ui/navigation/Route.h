@@ -48,6 +48,9 @@ public:
         Shared,
         // One section of an artist page (top songs, albums, ...).
         ArtistSection,
+        // The remixes and uploads of a search, one kind at a time: params
+        // "query" and "type" (catalog::resourceTypeName).
+        Uploads,
         // A discovery shelf with a page of its own.
         Shelf,
         // A list of charts, and one chart.

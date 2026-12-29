@@ -195,6 +195,8 @@ QString Navigator::titleFor(Route::Kind kind)
         return tr("Shared");
     case Route::Kind::ArtistSection:
         return tr("Artist");
+    case Route::Kind::Uploads:
+        return tr("Remixes and uploads");
     case Route::Kind::Shelf:
         return tr("Collection");
     case Route::Kind::Charts:

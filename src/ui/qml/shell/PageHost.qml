@@ -56,7 +56,8 @@ Item {
             return type === "album" || type === "playlist"
         }
         return kind === Route.SourceAlbum || kind === Route.ExternalPlaylist || kind === Route.Chart
-            || kind === Route.Shelf || kind === Route.ArtistSection || kind === Route.Shared
+            || kind === Route.Shelf || kind === Route.ArtistSection || kind === Route.Uploads
+            || kind === Route.Shared
     }
 
     // The catalogue's artist page (App.catalogArtist).

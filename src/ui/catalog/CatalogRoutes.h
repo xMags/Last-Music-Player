@@ -49,4 +49,7 @@ struct ShelfLook {
 // The playlists behind a tile of the account server's (CatalogItem::leadsTo).
 [[nodiscard]] Route routeForServedTile(const core::catalog::CatalogItem& item);
 
+// The remixes and uploads a search for `query` found, opened at `type`.
+[[nodiscard]] Route routeForUploads(const QString& query, core::catalog::ResourceType type);
+
 } // namespace lmp::ui::catalog_routes

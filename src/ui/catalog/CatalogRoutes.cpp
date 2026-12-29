@@ -143,6 +143,12 @@ Route routeForCountryShelf(const QString& key, const QString& country, const She
     return route;
 }
 
+Route routeForUploads(const QString& query, catalog::ResourceType type)
+{
+    return Route(Route::Kind::Uploads,
+                 {{QStringLiteral("query"), query}, {QStringLiteral("type"), catalog::resourceTypeName(type)}});
+}
+
 Route routeForCountry(const QString& country)
 {
     return Route(Route::Kind::Country, {{QStringLiteral("code"), country}});

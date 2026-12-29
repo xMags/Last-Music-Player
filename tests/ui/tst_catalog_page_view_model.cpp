@@ -208,6 +208,8 @@ private slots:
     void aLoadingPageKnowsWhatItWillList();
     void aServersMoodListsItsPlaylists();
     void aServersCountryListsItsSongs();
+    void uploadsShowOneKindAtATime();
+    void aPlaylistThePlanLeavesOutSaysSo();
     void aLinkPlaysTheSongItNames();
     void aLinkWaitsForTheAccount();
     void aLinkWithoutAnAccountSaysSo();
@@ -265,6 +267,64 @@ void CatalogPageViewModelTest::aServersCountryListsItsSongs()
     QCOMPARE(fixture.page.error(), QString());
     QCOMPARE(fixture.page.tracks()->count(), 1);
     QCOMPARE(fixture.page.eyebrow(), QStringLiteral("BRAZIL"));
+}
+
+void CatalogPageViewModelTest::uploadsShowOneKindAtATime()
+{
+    using lmp::core::catalog::ResourceType;
+    const QString path = QStringLiteral("/v1/music/search/all");
+    PageFixture fixture;
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+    settle();
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForUploads(QStringLiteral("sky"), ResourceType::Song));
+    QVERIFY(fixture.page.loading());
+    QCOMPARE(fixture.page.title(), QStringLiteral("Remixes and uploads"));
+    QVERIFY(fixture.modes.session.transport.answer(path, FakeHttpTransport::ok(lmp::test::json(
+        "{'songs':[],'uploads':{"
+        "'songs':[{'id':'uploads:s1','provider':'uploads','title':'One','sourceUrl':'https://uploads.example.test/s1'}],"
+        "'albums':[{'catalogId':'uploads-b1','name':'Tape','provider':'uploads','releaseType':'album'},"
+        "{'catalogId':'uploads-b2','name':'Reel','provider':'uploads','releaseType':'single'}]}}"))));
+    QTRY_VERIFY(!fixture.page.loading());
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("SKY"));
+    QCOMPARE(fixture.page.uploadKinds(), (QStringList{QStringLiteral("Songs"), QStringLiteral("Albums")}));
+    QCOMPARE(fixture.page.uploadKindIndex(), 0);
+    QVERIFY(!fixture.page.showsCards());
+    QCOMPARE(fixture.page.tracks()->count(), 1);
+
+    // Another kind stays on the page and asks nothing.
+    const qsizetype depth = fixture.navigator.depth();
+    fixture.page.showUploadKind(1);
+    QCOMPARE(fixture.page.uploadKindIndex(), 1);
+    QVERIFY(fixture.page.showsCards());
+    QCOMPARE(fixture.page.cards()->count(), 2);
+    QCOMPARE(fixture.page.tracks()->count(), 0);
+    QCOMPARE(fixture.navigator.depth(), depth);
+    QCOMPARE(fixture.navigator.current().param(QStringLiteral("type")), QStringLiteral("album"));
+    QCOMPARE(fixture.modes.session.transport.requestCount(path), 1);
+
+    // One kind needs no choice, and a kind without any shows the one there is.
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForUploads(QStringLiteral("sea"), ResourceType::Song));
+    QVERIFY(fixture.modes.session.transport.answer(path, FakeHttpTransport::ok(lmp::test::json(
+        "{'songs':[],'uploads':{'artists':[{'catalogId':'uploads-a1','name':'Maker','provider':'uploads'}]}}"))));
+    QTRY_VERIFY(!fixture.page.loading());
+    QVERIFY(fixture.page.uploadKinds().isEmpty());
+    QCOMPARE(fixture.page.cards()->count(), 1);
+}
+
+void CatalogPageViewModelTest::aPlaylistThePlanLeavesOutSaysSo()
+{
+    PageFixture fixture;
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.validate(QStringLiteral("owner-a")));
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+    settle();
+    fixture.navigator.push(Route(Route::Kind::ExternalPlaylist, {{QStringLiteral("id"), QStringLiteral("planned-p1")}}));
+    QVERIFY(fixture.modes.session.transport.answer(QStringLiteral("/v1/music/catalog/playlists/detail"),
+                                                   FakeHttpTransport::failed(lmp::core::FailureKind::Forbidden, 403)));
+    QTRY_VERIFY(!fixture.page.loading());
+    QCOMPARE(fixture.page.error(), QStringLiteral("Your plan doesn't include this music."));
 }
 
 void CatalogPageViewModelTest::aLoadingPageKnowsWhatItWillList()

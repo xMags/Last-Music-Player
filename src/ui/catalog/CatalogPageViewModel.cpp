@@ -84,6 +84,23 @@ namespace {
                              : catalog::regionDisplayName(country).toUpper();
 }
 
+[[nodiscard]] QString uploadKindLabel(catalog::ResourceType type)
+{
+    switch (type) {
+    case catalog::ResourceType::Song:
+        return CatalogPageViewModel::tr("Songs");
+    case catalog::ResourceType::Artist:
+        return CatalogPageViewModel::tr("Artists");
+    case catalog::ResourceType::Album:
+        return CatalogPageViewModel::tr("Albums");
+    case catalog::ResourceType::Playlist:
+        return CatalogPageViewModel::tr("Playlists");
+    case catalog::ResourceType::Unknown:
+        break;
+    }
+    return {};
+}
+
 [[nodiscard]] catalog::ResourceType typeListedIn(catalog::ArtistSection section)
 {
     switch (section) {
@@ -190,6 +207,7 @@ bool CatalogPageViewModel::handles(const Route& route)
     case Route::Kind::Chart:
     case Route::Kind::Shelf:
     case Route::Kind::ArtistSection:
+    case Route::Kind::Uploads:
     case Route::Kind::Shared:
         return true;
     default:
@@ -253,6 +271,7 @@ void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expe
     m_pagedShelfId.clear();
     m_artistId.clear();
     m_artistSection.reset();
+    m_uploads.reset();
     m_tracks.setTracks({});
     m_cards.setItems({});
 }
@@ -375,16 +394,19 @@ void CatalogPageViewModel::load(const Route& route, bool force)
         reset(kind);
         m_title = title;
         emit changed();
+        const catalog::PageSource source = m_catalog.tags().pageSource(identity.provider, identity.catalogId);
         const bool fromProvider = m_providerPages && m_providerPages() && m_providerAlbum;
         (fromProvider ? m_providerAlbum(identity, route.param(QStringLiteral("artist")))
                       : m_catalog.providerAlbum(identity, route.param(QStringLiteral("artist")), force))
-            .then(this, [this, current, kind](const core::Result<catalog::Detail>& result) {
+            .then(this, [this, current, kind, source](const core::Result<catalog::Detail>& result) {
                 if (!current()) {
                     return;
                 }
                 if (!result) {
-                    fail(kind == QLatin1StringView("album") ? tr("This album could not be loaded. Try again.")
-                                                            : tr("This playlist could not be loaded. Try again."));
+                    const QString message = kind == QLatin1StringView("album")
+                        ? tr("This album could not be loaded. Try again.")
+                        : tr("This playlist could not be loaded. Try again.");
+                    fail(catalog::pageFailureText(result.failure(), source, message));
                     return;
                 }
                 showDetail(result.value(), kind);
@@ -396,13 +418,16 @@ void CatalogPageViewModel::load(const Route& route, bool force)
         reset(QStringLiteral("playlist"));
         m_title = title;
         emit changed();
-        m_catalog.externalPlaylist(route.param(QStringLiteral("id")), force)
-            .then(this, [this, current](const core::Result<catalog::Detail>& result) {
+        const QString id = route.param(QStringLiteral("id"));
+        const catalog::PageSource source = m_catalog.tags().pageSource(id);
+        m_catalog.externalPlaylist(id, force)
+            .then(this, [this, current, source](const core::Result<catalog::Detail>& result) {
                 if (!current()) {
                     return;
                 }
                 if (!result) {
-                    fail(tr("This playlist could not be loaded. Try again."));
+                    const QString message = tr("This playlist could not be loaded. Try again.");
+                    fail(catalog::pageFailureText(result.failure(), source, message));
                     return;
                 }
                 showDetail(result.value(), QStringLiteral("playlist"));
@@ -481,6 +506,12 @@ void CatalogPageViewModel::load(const Route& route, bool force)
         } else {
             m_catalog.providerArtistSection(identity, *section, m_title, force).then(this, show);
         }
+        return;
+    }
+
+    if (route.kind() == Route::Kind::Uploads) {
+        loadUploads(route.param(QStringLiteral("query")),
+                    catalog::parseResourceType(route.param(QStringLiteral("type"))), force);
         return;
     }
 
@@ -637,14 +668,85 @@ void CatalogPageViewModel::showDailyList(const catalog::Shelf& shelf, const QStr
     m_eyebrow = eyebrow;
     m_shelfType = shelf.type;
     m_showsCards = shelf.type != catalog::ResourceType::Song;
-    QList<catalog::CatalogItem> items = shelf.items;
+    startPager(withLikes(shelf.items), std::nullopt, false);
+}
+
+QList<catalog::CatalogItem> CatalogPageViewModel::withLikes(QList<catalog::CatalogItem> items) const
+{
     const std::function<bool(const core::Track&)> liked = m_actions.likedLookup();
     for (catalog::CatalogItem& item : items) {
         if (item.track) {
             item.track->liked = liked(*item.track);
         }
     }
-    startPager(std::move(items), std::nullopt, false);
+    return items;
+}
+
+void CatalogPageViewModel::loadUploads(const QString& query, catalog::ResourceType type, bool force)
+{
+    reset(QStringLiteral("shelf"), type);
+    m_title = tr("Remixes and uploads");
+    m_eyebrow = query.toUpper();
+    emit changed();
+
+    const std::uint64_t request = m_request;
+    m_catalog.uploads(query, force).then(this, [this, request, type](const core::Result<catalog::Uploads>& found) {
+        if (request != m_request) {
+            return;
+        }
+        if (!found) {
+            fail(tr("This list could not be loaded. Try again."));
+            return;
+        }
+        if (found.value().isEmpty()) {
+            fail(tr("No remixes or uploads were found for this search."));
+            return;
+        }
+        m_loading = false;
+        m_uploads = found.value();
+        showUploads(type);
+    });
+}
+
+void CatalogPageViewModel::showUploads(catalog::ResourceType type)
+{
+    m_shelfType = m_uploads->of(type).isEmpty() ? m_uploads->leadingType() : type;
+    m_showsCards = m_shelfType != catalog::ResourceType::Song;
+    m_tracks.setTracks({});
+    m_cards.setItems({});
+    startPager(withLikes(m_uploads->of(m_shelfType)), std::nullopt, false);
+}
+
+void CatalogPageViewModel::showUploadKind(int index)
+{
+    if (!m_uploads || index == uploadKindIndex()) {
+        return;
+    }
+    const catalog::ResourceType type = m_uploads->types().value(index, catalog::ResourceType::Unknown);
+    if (type == catalog::ResourceType::Unknown) {
+        return;
+    }
+    m_singleSongs.forget();
+    m_navigator.setCurrentParam(QStringLiteral("type"), catalog::resourceTypeName(type));
+    showUploads(type);
+}
+
+QStringList CatalogPageViewModel::uploadKinds() const
+{
+    const QList<catalog::ResourceType> types = m_uploads ? m_uploads->types() : QList<catalog::ResourceType>();
+    if (types.size() < 2) {
+        return {};
+    }
+    QStringList labels;
+    for (const catalog::ResourceType type : types) {
+        labels.append(uploadKindLabel(type));
+    }
+    return labels;
+}
+
+int CatalogPageViewModel::uploadKindIndex() const
+{
+    return m_uploads ? static_cast<int>(m_uploads->types().indexOf(m_shelfType)) : -1;
 }
 
 void CatalogPageViewModel::showAddonRow(const std::optional<core::addon::AddonHomeRow>& row)

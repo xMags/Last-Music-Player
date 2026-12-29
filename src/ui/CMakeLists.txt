@@ -224,6 +224,7 @@ set(LMP_UI_QML_FILES
     qml/search/CategoryTile.qml
     qml/search/SearchSectionHead.qml
     qml/search/SearchTopCard.qml
+    qml/search/UploadsRow.qml
     qml/addons/AddAddonDialog.qml
     qml/addons/AddonButton.qml
     qml/addons/AddonCard.qml

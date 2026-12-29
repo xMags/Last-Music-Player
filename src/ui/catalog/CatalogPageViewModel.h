@@ -16,6 +16,7 @@
 
 #include "core/catalog/CatalogModels.h"
 #include "core/catalog/CatalogPaging.h"
+#include "core/catalog/CatalogParser.h"
 #include "core/catalog/CatalogPresentation.h"
 #include "ui/catalog/CatalogCardModel.h"
 #include "ui/catalog/SingleSongLookup.h"
@@ -95,6 +96,10 @@ class CatalogPageViewModel final : public QObject {
     Q_PROPERTY(bool canShare READ canShare NOTIFY changed FINAL)
     Q_PROPERTY(bool saved READ saved NOTIFY changed FINAL)
     Q_PROPERTY(bool saving READ saving NOTIFY changed FINAL)
+    // The kinds a page of uploads can show, and the one it shows; empty with
+    // fewer than two.
+    Q_PROPERTY(QStringList uploadKinds READ uploadKinds NOTIFY changed FINAL)
+    Q_PROPERTY(int uploadKindIndex READ uploadKindIndex NOTIFY changed FINAL)
     // "idle", "loading", "failed" or "done".
     Q_PROPERTY(QString pagingState READ pagingState NOTIFY changed FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* tracks READ tracks CONSTANT FINAL)
@@ -162,6 +167,8 @@ public:
     [[nodiscard]] bool canShare() const;
     [[nodiscard]] bool saved() const;
     [[nodiscard]] bool saving() const { return m_saving; }
+    [[nodiscard]] QStringList uploadKinds() const;
+    [[nodiscard]] int uploadKindIndex() const;
     [[nodiscard]] QString pagingState() const;
     [[nodiscard]] TrackListModel* tracks() { return &m_tracks; }
     [[nodiscard]] CatalogCardModel* cards() { return &m_cards; }
@@ -176,6 +183,8 @@ public:
     Q_INVOKABLE void addAllToQueue();
     Q_INVOKABLE void prepareSongMenu(int row);
     Q_INVOKABLE void openCard(int row);
+    // Shows another of uploadKinds, in place: Back still leaves the page.
+    Q_INVOKABLE void showUploadKind(int index);
     // A card's menu on an artist's Singles & EPs page: true when `row` is a
     // single whose one song is being looked up; cardSongLooked() follows,
     // with the song's menu prepared when there is one. False: open the
@@ -221,6 +230,11 @@ private:
     // One of the day's lists in full.
     void loadDailyList(core::melometa::DailyListsSource& lists, const Route& route);
     void showDailyList(const core::catalog::Shelf& shelf, const QString& eyebrow);
+    void loadUploads(const QString& query, core::catalog::ResourceType type, bool force);
+    // The uploads of `type`, or of the leading kind when it has none.
+    void showUploads(core::catalog::ResourceType type);
+    // `items` with the listener's likes on their songs.
+    [[nodiscard]] QList<core::catalog::CatalogItem> withLikes(QList<core::catalog::CatalogItem> items) const;
     // A playback addon's Home row in full.
     void showAddonRow(const std::optional<core::addon::AddonHomeRow>& row);
     // The playlists behind one of a playback addon's mood or genre tiles.
@@ -289,6 +303,7 @@ private:
     // A catalogue artist's section in full, which pages.
     QString m_artistId;
     std::optional<core::catalog::ArtistSection> m_artistSection;
+    std::optional<core::catalog::Uploads> m_uploads;
     // The page is an artist's Singles & EPs in full.
     bool m_singlesShelf = false;
 };

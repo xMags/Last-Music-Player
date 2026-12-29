@@ -188,14 +188,42 @@ Item {
                     }
                 }
 
-                // .track-view-toolbar: the List / Grid switch on the right.
+                // .track-view-toolbar: the kinds of uploads that were found, and
+                // the List / Grid switch on the right.
                 RowLayout {
-                    visible: page.hasLayouts
+                    visible: page.hasLayouts || kinds.count > 0
                     width: parent.width
+
+                    Row {
+                        // Keeps the kinds clear of the list below them.
+                        topPadding: 2
+                        bottomPadding: kinds.count > 0 ? 16 : 0
+                        spacing: 8
+
+                        Repeater {
+                            id: kinds
+
+                            model: page.model.uploadKinds
+
+                            Chip {
+                                required property int index
+                                required property string modelData
+
+                                text: modelData
+                                selected: index === page.model.uploadKindIndex
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.checked: selected
+                                onClicked: page.model.showUploadKind(index)
+                            }
+                        }
+                    }
 
                     Item { Layout.fillWidth: true }
 
-                    ViewSwitch {}
+                    ViewSwitch {
+                        Layout.alignment: Qt.AlignTop
+                        visible: page.hasLayouts
+                    }
                 }
             }
 

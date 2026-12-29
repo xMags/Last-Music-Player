@@ -13,6 +13,8 @@ T.AbstractButton {
 
     property string title: ""
     property string subtitle: ""
+    // How many lines a long title may take.
+    property int titleLines: 1
     // .album-date: a third line, 2px under, 11px tertiary (Listen Again).
     property string dateText: ""
     // A song card's address, for the download mark beside its name.
@@ -109,6 +111,8 @@ T.AbstractButton {
             lineHeightMode: Text.FixedHeight
             color: card.titleColor
             elide: Text.ElideRight
+            wrapMode: card.titleLines > 1 ? Text.Wrap : Text.NoWrap
+            maximumLineCount: card.titleLines
         }
 
         DownloadMark {

@@ -21,6 +21,7 @@
 #include <optional>
 
 #include "core/model/Track.h"
+#include "ui/catalog/CatalogCardModel.h"
 #include "ui/library/CollectionCardModel.h"
 #include "ui/search/SearchSource.h"
 #include "ui/tracks/TrackListModel.h"
@@ -96,6 +97,8 @@ class SearchViewModel : public QObject {
     Q_PROPERTY(lmp::ui::CollectionCardModel* artists READ artists CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* albums READ albums CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* playlists READ playlists CONSTANT FINAL)
+    // The first remixes and uploads, of the kind that says most.
+    Q_PROPERTY(lmp::ui::CatalogCardModel* uploads READ uploads CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* podcasts READ podcasts CONSTANT FINAL)
     // Music videos, and live radio stations by that name.
     Q_PROPERTY(lmp::ui::TrackListModel* videos READ videos CONSTANT FINAL)
@@ -152,6 +155,7 @@ public:
     static constexpr int CategoryTileCount = 8;
     // As many videos, and as many stations, as a section shows.
     static constexpr int ExtrasShown = 6;
+    static constexpr int UploadsShown = 10;
 
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit SearchViewModel(Parts parts, QObject* parent = nullptr);
@@ -177,6 +181,7 @@ public:
     [[nodiscard]] CollectionCardModel* albums() { return &m_albums; }
     [[nodiscard]] CollectionCardModel* playlists() { return &m_playlists; }
     [[nodiscard]] CollectionCardModel* podcasts() { return &m_podcasts; }
+    [[nodiscard]] CatalogCardModel* uploads() { return &m_uploads; }
     [[nodiscard]] TrackListModel* videos() { return &m_videos; }
     [[nodiscard]] TrackListModel* stations() { return &m_stations; }
     [[nodiscard]] QString artistsState() const { return m_artistsState; }
@@ -209,6 +214,11 @@ public:
     Q_INVOKABLE void likeTop();
     // A card of "artists", "albums", "playlists" or "podcasts".
     Q_INVOKABLE void openCard(const QString& group, int row);
+    // Plays a song of `uploads`, or opens the page of anything else.
+    Q_INVOKABLE void openUpload(int row);
+    // False when the card is not a song's (App.catalogItemMenu has the menu).
+    Q_INVOKABLE bool prepareUploadSongMenu(int row);
+    Q_INVOKABLE void openAllUploads();
     // A song of "top" (the first four) or "all", or one of "videos" or "stations".
     Q_INVOKABLE void playSong(const QString& list, int row);
     Q_INVOKABLE void likeSong(const QString& list, int row);
@@ -253,7 +263,7 @@ private:
     void applyAddons(const AddonAnswer& answer);
     void showAddonState(const core::catalog::OnlineResults& results);
     [[nodiscard]] bool hasResults() const;
-    // The videos, podcasts and stations, which few sources find.
+    // The videos, podcasts, stations and uploads, which few sources find.
     void showExtras(const core::catalog::SearchAll& found);
     // Local hits first, then the server's songs they do not already hold.
     void joinRemote(quint64 generation, const QString& query, const SearchHits& local);
@@ -324,6 +334,7 @@ private:
     CollectionCardModel m_albums;
     CollectionCardModel m_playlists;
     CollectionCardModel m_podcasts;
+    CatalogCardModel m_uploads;
     TrackListModel m_videos;
     TrackListModel m_stations;
     int m_songSort = 0;

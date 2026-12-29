@@ -264,74 +264,32 @@ RetainedPage {
                 model: [
                     { key: "artists", title: qsTr("ARTISTS"), cards: App.search.artists },
                     { key: "albums", title: qsTr("ALBUMS"), cards: App.search.albums },
-                    { key: "playlists", title: qsTr("PLAYLISTS"), cards: App.search.playlists },
-                    { key: "podcasts", title: qsTr("PODCASTS"), cards: App.search.podcasts }
+                    { key: "playlists", title: qsTr("PLAYLISTS"), cards: App.search.playlists }
                 ]
+                delegate: cardRow
+            }
 
-                Column {
-                    id: row
+            UploadsRow {
+                id: uploadsRow
 
-                    required property var modelData
-                    // "loading" or "failed" while there is nothing to show yet.
-                    readonly property string waiting: row.modelData.key === "albums" ? App.search.albumsState
-                        : row.modelData.key === "artists" ? App.search.artistsState : ""
-
-                    width: content.width
-                    visible: row.modelData.cards.count > 0 || row.waiting !== ""
-                    // Not drawn while it lies wholly outside the visible part of the page.
-                    opacity: rowInView.inView ? 1 : 0
-
-                    InViewWatch {
-                        id: rowInView
-
-                        target: row
+                width: parent.width
+                visible: App.search.uploads.count > 0
+                onCardMenuRequested: (row, card, at, fromKeyboard) => {
+                    if (App.search.prepareUploadSongMenu(row)) {
+                        menus.open(card, at.x, at.y, fromKeyboard)
+                        return
                     }
-
-                    SearchSectionHead {
-                        width: parent.width
-                        text: row.modelData.title
-                        count: row.waiting === "" ? row.modelData.cards.count : -1
-                    }
-
-                    Row {
-                        anchors.left: parent.left
-                        visible: row.waiting === "failed"
-                        spacing: 12
-
-                        AppText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: qsTr("Albums aren't loading right now.")
-                            font: Theme.body
-                            color: Theme.fgSecondary
-                        }
-
-                        AppButton {
-                            text: qsTr("Try again")
-                            onClicked: App.search.retryAlbums()
-                        }
-                    }
-
-                    Shelf {
-                        width: parent.width
-                        visible: row.waiting !== "failed"
-                        pending: row.waiting === "loading"
-                        skeletonRound: row.modelData.key === "artists"
-                        // CollectionCard centres only the Library's artists.
-                        skeletonCentred: false
-                        model: row.modelData.cards
-                        cardWidth: 168
-
-                        delegate: CollectionCard {
-                            id: card
-
-                            required property int index
-
-                            // Search's card rows: 168px (views.css 2081-2082).
-                            width: 168
-                            onClicked: App.search.openCard(row.modelData.key, card.index)
-                        }
-                    }
+                    if (!App.catalogItemMenu.prepare(App.search.uploads, row))
+                        return
+                    const place = card.mapToItem(page, at.x, at.y)
+                    itemMenu.openAt(place.x, place.y)
+                    itemMenu.keyboardActive = fromKeyboard
                 }
+            }
+
+            Repeater {
+                model: [{ key: "podcasts", title: qsTr("PODCASTS"), cards: App.search.podcasts }]
+                delegate: cardRow
             }
 
             Repeater {
@@ -445,6 +403,76 @@ RetainedPage {
         }
     }
 
+    // A row of cards the search found: an entry with its key, title and cards.
+    Component {
+        id: cardRow
+
+        Column {
+            id: row
+
+            required property var modelData
+            // "loading" or "failed" while there is nothing to show yet.
+            readonly property string waiting: row.modelData.key === "albums" ? App.search.albumsState
+                : row.modelData.key === "artists" ? App.search.artistsState : ""
+
+            width: content.width
+            visible: row.modelData.cards.count > 0 || row.waiting !== ""
+            // Not drawn while it lies wholly outside the visible part of the page.
+            opacity: rowInView.inView ? 1 : 0
+
+            InViewWatch {
+                id: rowInView
+
+                target: row
+            }
+
+            SearchSectionHead {
+                width: parent.width
+                text: row.modelData.title
+                count: row.waiting === "" ? row.modelData.cards.count : -1
+            }
+
+            Row {
+                anchors.left: parent.left
+                visible: row.waiting === "failed"
+                spacing: 12
+
+                AppText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Albums aren't loading right now.")
+                    font: Theme.body
+                    color: Theme.fgSecondary
+                }
+
+                AppButton {
+                    text: qsTr("Try again")
+                    onClicked: App.search.retryAlbums()
+                }
+            }
+
+            Shelf {
+                width: parent.width
+                visible: row.waiting !== "failed"
+                pending: row.waiting === "loading"
+                skeletonRound: row.modelData.key === "artists"
+                // CollectionCard centres only the Library's artists.
+                skeletonCentred: false
+                model: row.modelData.cards
+                cardWidth: 168
+
+                delegate: CollectionCard {
+                    id: card
+
+                    required property int index
+
+                    // Search's card rows: 168px (views.css 2081-2082).
+                    width: 168
+                    onClicked: App.search.openCard(row.modelData.key, card.index)
+                }
+            }
+        }
+    }
+
     // A short song table (at most sixty rows): the rounded surface with rows,
     // and placeholders after them for the songs still to come.
     component SongTable: Rectangle {
@@ -509,5 +537,12 @@ RetainedPage {
 
     TrackMenus {
         id: menus
+    }
+
+    ActionMenu {
+        id: itemMenu
+
+        items: App.catalogItemMenu.menu
+        onTriggered: itemId => App.catalogItemMenu.trigger(itemId)
     }
 }
