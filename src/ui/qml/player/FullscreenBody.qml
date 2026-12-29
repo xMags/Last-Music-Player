@@ -2,17 +2,17 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The middle of the full-screen player (.fs-body, styles.css 2121-2178): the
-// large cover with its deep shadow, the title, artist and album line, the
-// seek row, and the controls (like at the start, the transport in the
-// middle, share at the end), in a centred column 6px apart inside 24px of
-// padding. A radio station has rings around its picture while it plays, its heart
-// beside its name, and says that it is live where a song has the seek row. The
-// owner sets the width and the cover size.
+// The player column of the full-screen player: the large cover with its deep shadow, the
+// title, artist and album line with the heart and share beside them, the seek row with its
+// times below, and the controls. A radio station stands centred, with rings around its
+// picture while it plays and its heart beside its name, and says that it is live where a
+// song has the seek row. The owner sets the width and the cover size.
 Item {
     id: body
 
     required property real artSize
+    // The room around the column.
+    readonly property int inset: 24
     // How far the rings go out, in covers.
     readonly property real wavesReach: 1.7
 
@@ -21,13 +21,13 @@ Item {
         play.forceActiveFocus(Qt.OtherFocusReason)
     }
 
-    implicitHeight: column.implicitHeight + 2 * 24
+    implicitHeight: column.implicitHeight + 2 * inset
 
     ColumnLayout {
         id: column
 
         anchors.fill: parent
-        anchors.margins: 24
+        anchors.margins: body.inset
         spacing: 6
 
         Item {
@@ -83,18 +83,7 @@ Item {
 
         AppText {
             Layout.fillWidth: true
-            visible: !App.playerBar.live
-            text: App.playerBar.displayTitle
-            font: Theme.fullScreenTitle
-            lineHeight: Theme.lineHeightFullScreenTitle
-            lineHeightMode: Text.FixedHeight
-            color: Theme.fullscreenText
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-        }
-
-        AppText {
-            Layout.fillWidth: true
+            visible: App.playerBar.live
             text: App.playerBar.displayArtist
             font: Theme.fullscreenArtist
             lineHeight: Theme.lineHeightFullscreenArtist
@@ -104,15 +93,58 @@ Item {
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
 
-        AppText {
+        RowLayout {
             Layout.fillWidth: true
-            Layout.topMargin: 4
-            visible: text !== ""
-            text: Direction.parts(App.fullscreen.albumLine)
-            font: Theme.fullscreenMeta
-            color: Theme.fullscreenMetaText
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            // The last button's glyph ends where the seek row does.
+            Layout.rightMargin: -12
+            visible: !App.playerBar.live
+            spacing: 4
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.rightMargin: 8
+                spacing: 4
+
+                AppText {
+                    Layout.fillWidth: true
+                    text: App.playerBar.displayTitle
+                    font: Theme.fullScreenTitle
+                    lineHeight: Theme.lineHeightFullScreenTitle
+                    lineHeightMode: Text.FixedHeight
+                    color: Theme.fullscreenText
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                }
+
+                AppText {
+                    Layout.fillWidth: true
+                    text: App.playerBar.displayArtist
+                    font: Theme.fullscreenArtist
+                    color: Theme.fullscreenArtistText
+                    elide: Text.ElideRight
+                }
+
+                AppText {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: Direction.parts(App.fullscreen.albumLine)
+                    font: Theme.fullscreenMeta
+                    color: Theme.fullscreenMetaText
+                    elide: Text.ElideRight
+                }
+            }
+
+            FullscreenHeart {
+                visible: App.playerBar.likeable
+            }
+
+            FullscreenButton {
+                Accessible.name: qsTr("Share this song")
+                visible: App.share.available && App.playerBar.shareable
+                iconName: "share"
+                onClicked: App.playerBar.share()
+            }
         }
 
         LiveLine {
@@ -124,23 +156,14 @@ Item {
             onDark: true
         }
 
-        // .fs-seek: gap 12px, 18px below the text.
-        RowLayout {
+        ColumnLayout {
             Layout.fillWidth: true
-            Layout.topMargin: 18
+            Layout.topMargin: 14
             visible: !App.playerBar.live
-            spacing: 12
+            spacing: 6
             // Playback runs from left to right in every language.
             LayoutMirroring.enabled: false
             LayoutMirroring.childrenInherit: true
-
-            AppText {
-                id: elapsed
-
-                text: App.playerBar.elapsedText
-                font: Theme.fullscreenTime
-                color: Theme.fullscreenTimeText
-            }
 
             AppSlider {
                 id: seek
@@ -163,28 +186,29 @@ Item {
                 onMoved: App.playerBar.seekToRatio(seek.value)
             }
 
-            AppText {
-                // Keeps its place while the length is not known.
-                Layout.minimumWidth: elapsed.implicitWidth
-                text: App.playerBar.totalText
-                font: Theme.fullscreenTime
-                color: Theme.fullscreenTimeText
+            RowLayout {
+                Layout.fillWidth: true
+
+                AppText {
+                    Layout.fillWidth: true
+                    text: App.playerBar.elapsedText
+                    font: Theme.fullscreenTime
+                    color: Theme.fullscreenTimeText
+                }
+
+                AppText {
+                    text: App.playerBar.totalText
+                    font: Theme.fullscreenTime
+                    color: Theme.fullscreenTimeText
+                }
             }
         }
 
-        // .fs-controls: 16px below the seek row.
         Item {
             Layout.fillWidth: true
-            Layout.topMargin: 16
+            Layout.topMargin: 10
             implicitHeight: transport.implicitHeight
 
-            FullscreenHeart {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                visible: !App.playerBar.live && App.playerBar.likeable
-            }
-
-            // .fs-transport: 16px apart.
             Row {
                 id: transport
 
@@ -287,15 +311,6 @@ Item {
                     badge: App.playerBar.repeatMode === 2 ? "1" : ""
                     onClicked: App.playerBar.cycleRepeat()
                 }
-            }
-
-            FullscreenButton {
-                Accessible.name: qsTr("Share this song")
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                visible: App.share.available && App.playerBar.shareable
-                iconName: "share"
-                onClicked: App.playerBar.share()
             }
         }
     }

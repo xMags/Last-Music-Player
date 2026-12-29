@@ -1,36 +1,47 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Shapes
 import LastMusicPlayer
 
-// The full-screen player's backdrop (.fs-bg, styles.css 2112-2120): the
-// cover, 60px larger than the player on every side and scaled to 110%,
-// heavily blurred, more saturated and darkened to 42% brightness. Without a
-// cover (or until it loads) a diagonal gradient from the accent fill to deep
-// blue stands in, darkened the same way. A radio station's logo says little when
-// blurred: its own colours stand behind it, light in the middle.
+// What the full-screen player stands on: slowly moving silk in the cover's colours,
+// darkened for the words. A radio station's own colours stand behind it instead, light in
+// the middle.
 Item {
     id: root
 
     property url source
+    // Of the song, for the cover that stands in for a missing one.
+    property string artworkId: ""
 
-    // linear-gradient(135deg, accent fill, #1a2340): corner to corner.
-    Shape {
+    CoverShades {
+        id: cover
+
+        source: root.source
+        standIn: Theme.placeholderArt(root.artworkId, false)
+    }
+
+    SilkPicture {
+        // Past every edge, so the picture's soft rim stays out of view.
         anchors.fill: parent
-        visible: !App.playerBar.live && cover.status !== Image.Ready
-        preferredRendererType: Shape.CurveRenderer
+        anchors.margins: -2
+        visible: !App.playerBar.live
+        look: cover.silk
+        radius: 0
+        foot: 0
+        // Broad folds: fewer than on a card for so wide a cloth.
+        folds: 0.82
+        // The cloth has no fine detail, and at half size it costs a quarter.
+        layer.enabled: true
+        layer.smooth: true
+        layer.textureSize: Qt.size(Math.ceil(width / 2), Math.ceil(height / 2))
+    }
 
-        ShapePath {
-            strokeColor: "transparent"
-            fillGradient: LinearGradient {
-                x1: root.width / 2 - (root.width + root.height) / 4
-                y1: root.height / 2 - (root.width + root.height) / 4
-                x2: root.width / 2 + (root.width + root.height) / 4
-                y2: root.height / 2 + (root.width + root.height) / 4
-                GradientStop { position: 0; color: Theme.accentFill }
-                GradientStop { position: 1; color: Theme.fullscreenBackdropEnd }
-            }
-            PathRectangle { width: root.width; height: root.height }
+    Rectangle {
+        anchors.fill: parent
+        visible: !App.playerBar.live
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.22) }
+            GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, 0.28) }
+            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.5) }
         }
     }
 
@@ -62,39 +73,5 @@ Item {
             GradientStop { position: 0; color: Qt.rgba(8 / 255, 10 / 255, 16 / 255, 0.42) }
             GradientStop { position: 1; color: Qt.rgba(8 / 255, 10 / 255, 16 / 255, 0.66) }
         }
-    }
-
-    Item {
-        anchors.fill: parent
-        anchors.margins: -Theme.fullscreenBackdropInset
-        scale: Theme.fullscreenBackdropScale
-        visible: !App.playerBar.live && cover.status === Image.Ready
-
-        Image {
-            id: cover
-
-            anchors.fill: parent
-            source: root.source
-            asynchronous: true
-            fillMode: Image.PreserveAspectCrop
-            // Blurred to a wash, so a small decode is enough.
-            sourceSize: Qt.size(256, 256)
-            visible: false
-        }
-
-        MultiEffect {
-            anchors.fill: cover
-            source: cover
-            blurEnabled: true
-            blurMax: Theme.fullscreenBackdropBlur
-            blur: 1
-            saturation: Theme.fullscreenBackdropSaturation - 1
-        }
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        visible: !App.playerBar.live
-        color: Theme.fullscreenBackdropDim
     }
 }

@@ -13,6 +13,9 @@ RowLayout {
 
     property bool rule: true
     property color labelColor: Theme.fgTertiary
+    property color statusColor: Theme.accentColor
+    property color clearColor: Theme.queueClear
+    property color clearHoverColor: Theme.queueClearHover
 
     spacing: 8
 
@@ -31,7 +34,7 @@ RowLayout {
         visible: App.queueRail.autoplayStatus !== ""
         text: App.queueRail.autoplayStatus
         font: Theme.queueStatus
-        color: Theme.accentColor
+        color: header.statusColor
     }
 
     T.AbstractButton {
@@ -52,7 +55,7 @@ RowLayout {
 
             text: qsTr("Clear")
             font: Theme.queueAction
-            color: clear.hovered ? Theme.queueClearHover : Theme.queueClear
+            color: clear.hovered ? header.clearHoverColor : header.clearColor
 
             // :hover underlines it, 3px below the text.
             Rectangle {

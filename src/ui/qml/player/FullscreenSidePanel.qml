@@ -2,60 +2,76 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The side panel of the full-screen player (.fs-side, .fs-panel,
-// styles.css 2253-2287): the Lyrics / Up Next switch across the top, 12px
-// above a glass panel with a 20px radius and 20px of padding (none below).
-// Lyrics shows the playing song's lyrics (LyricsPanel). Up Next shows the same list as the
-// queue rail (views/queue.ts 268-296): its header stays put while the rows
-// scroll below it with 20px of space at the end and a thin scroll bar.
-ColumnLayout {
+// What stands beside the song in the full-screen player, straight on its silk: the lyrics,
+// which fade out towards the top and bottom, or Up Next, whose header stays put while the
+// rows scroll below it.
+Item {
     id: side
 
-    spacing: 12
+    // The free space below the last row of Up Next.
+    property real bottomInset: 0
+    property int lyricsTextSize: 26
 
-    FullscreenTabs {
-        Layout.fillWidth: true
-        stretch: true
+    // The page chosen last: it stays while the panel fades away.
+    property bool onQueue: false
+
+    Binding on onQueue {
+        when: App.fullscreen.sidePanelShown
+        value: App.fullscreen.queueChosen
+        restoreMode: Binding.RestoreNone
     }
 
-    FullscreenPanel {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
+    component PageFade: NumberAnimation {
+        duration: Motion.artCrossfade
+        easing: Motion.ease
+    }
 
-        LyricsPanel {
-            anchors.fill: parent
-            anchors.leftMargin: 24
-            anchors.rightMargin: 24
-            anchors.topMargin: 8
-            visible: App.fullscreen.lyricsChosen
-            fullscreen: true
+    LyricsPanel {
+        anchors.fill: parent
+        visible: opacity > 0
+        enabled: !side.onQueue
+        opacity: side.onQueue ? 0 : 1
+        fullscreen: true
+        fullscreenTextSize: side.lyricsTextSize
+
+        Behavior on opacity {
+            enabled: !Motion.reduced
+            PageFade {}
+        }
+    }
+
+    ColumnLayout {
+        width: Math.min(parent.width, 600)
+        height: parent.height
+        visible: opacity > 0
+        enabled: side.onQueue
+        opacity: side.onQueue ? 1 : 0
+        spacing: 0
+
+        Behavior on opacity {
+            enabled: !Motion.reduced
+            PageFade {}
         }
 
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 20
-            anchors.rightMargin: 20
-            anchors.topMargin: 20
-            visible: App.fullscreen.queueChosen
-            spacing: 0
+        QueueSectionHeader {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 10
+            rule: false
+            labelColor: Theme.fullscreenSecondaryText
+            statusColor: Theme.fullscreenSecondaryText
+            clearColor: Theme.fullscreenButtonGlyph
+            clearHoverColor: Theme.fullscreenText
+        }
 
-            QueueSectionHeader {
-                Layout.fillWidth: true
-                Layout.bottomMargin: 10
-                rule: false
-                labelColor: Theme.fullscreenTertiaryText
-            }
-
-            // The rows reach 8px past the panel's padding on each side.
-            QueueList {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.leftMargin: -8
-                Layout.rightMargin: -8
-                onDark: true
-                showScrollBar: true
-                bottomMargin: 20
-            }
+        // The rows reach 8px past the header on each side.
+        QueueList {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.leftMargin: -8
+            Layout.rightMargin: -8
+            onDark: true
+            showScrollBar: true
+            bottomMargin: side.bottomInset
         }
     }
 }

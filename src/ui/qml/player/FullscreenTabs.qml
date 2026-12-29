@@ -7,13 +7,9 @@ import LastMusicPlayer
 
 // The Lyrics / Up Next switch of the full-screen player (.fs-tabs, .fs-tab,
 // styles.css 2218-2241): two text tabs on a faint glass strip, 3px inside a
-// 1px border, 2px apart. Picking the chosen tab again hides the side panel.
-// `stretch`: the tabs share the width (heading the side panel); otherwise
-// each is as wide as its label (in the top bar).
+// 1px border, 2px apart. Picking the chosen tab again hides what it shows.
 Rectangle {
     id: root
-
-    property bool stretch: false
 
     implicitWidth: row.implicitWidth + 2 * 4
     implicitHeight: row.implicitHeight + 2 * 4
@@ -22,21 +18,12 @@ Rectangle {
     border.width: 1
     border.color: Theme.fullscreenTabsBorder
 
-    // .fs-tabs: backdrop-filter: blur(12px) (styles.css 2217-2224).
-    BackdropBlur {
-        z: -1
-        source: App.effects.fullscreenBackdrop
-        blurPx: 12
-        cornerRadius: root.radius
-    }
-
     component Tab: T.AbstractButton {
         id: tab
 
         required property string label
         required property bool chosen
 
-        Layout.fillWidth: root.stretch
         implicitWidth: caption.implicitWidth + 2 * 18
         implicitHeight: caption.implicitHeight + 2 * 7
         hoverEnabled: true

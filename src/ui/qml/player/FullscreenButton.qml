@@ -4,8 +4,8 @@ import LastMusicPlayer
 
 // A round button of the full-screen player (.fs-btn, styles.css 2179-2192):
 // 46px (52px for the skip buttons), a light glyph that is white for skips
-// and the accent's light tone while `active`, a faint white disc under the
-// pointer. `badge` draws the small repeat-one mark (styles.css 2333-2339).
+// or `active`, which also stands on a faint white disc, as under the pointer.
+// `badge` draws the small repeat-one mark (styles.css 2333-2339).
 T.Button {
     id: control
 
@@ -30,7 +30,7 @@ T.Button {
             anchors.centerIn: parent
             name: control.iconName
             size: control.iconSize
-            color: control.active ? Theme.accentDark : control.skip ? Theme.fullscreenText : Theme.fullscreenButtonGlyph
+            color: control.active || control.skip ? Theme.fullscreenText : Theme.fullscreenButtonGlyph
 
             Behavior on color {
                 enabled: !Motion.reduced
@@ -46,13 +46,13 @@ T.Button {
             visible: control.badge !== ""
             text: control.badge
             font: Theme.fullscreenRepeatBadge
-            color: Theme.accentDark
+            color: Theme.fullscreenText
         }
     }
 
     background: Rectangle {
         radius: width / 2
-        color: control.hovered ? Theme.fullscreenButtonHover : "transparent"
+        color: control.active ? Theme.fullscreenTabActiveFill : control.hovered ? Theme.fullscreenButtonHover : "transparent"
 
         Behavior on color {
             enabled: !Motion.reduced

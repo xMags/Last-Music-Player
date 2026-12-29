@@ -10,7 +10,7 @@ T.Button {
     property bool compact: false
     readonly property SleepTimerViewModel timer: App.playerBar.sleepTimer
     readonly property int diameter: fullScreen ? 46 : 32
-    readonly property color ink: timer.active ? (fullScreen ? Theme.accentDark : Theme.accentColor)
+    readonly property color ink: timer.active ? (fullScreen ? Theme.fullscreenText : Theme.accentColor)
         : fullScreen ? Theme.fullscreenButtonGlyph : hovered ? Theme.fg : Theme.fgSecondary
     readonly property bool live: App.playerBar.live
     readonly property bool episode: App.playerBar.episode

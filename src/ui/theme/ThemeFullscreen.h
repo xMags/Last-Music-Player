@@ -11,8 +11,8 @@
 namespace lmp::ui {
 
 // The tokens of the full-screen player, which is dark whatever the theme:
-// its colours (white text at set opacities over a near-black backdrop), the
-// backdrop's blur, its shadows and its text styles. Part of the Theme
+// its colours (white text at set opacities over a near-black backdrop), its
+// shadows and its text styles. Part of the Theme
 // singleton, read flat as `Theme.fullscreenBackground`.
 class ThemeFullscreen : public ThemeTypography {
     Q_OBJECT
@@ -45,19 +45,9 @@ class ThemeFullscreen : public ThemeTypography {
     Q_PROPERTY(QColor fullscreenPanelBorder READ fullscreenPanelBorder CONSTANT FINAL)
     // Loading placeholders.
     Q_PROPERTY(QColor fullscreenSkeleton READ fullscreenSkeleton CONSTANT FINAL)
-    // The backdrop without a cover runs from the accent fill to this colour.
-    Q_PROPERTY(QColor fullscreenBackdropEnd READ fullscreenBackdropEnd CONSTANT FINAL)
-    // Laid over the blurred cover: black at the share that brightness(0.42) removes.
-    Q_PROPERTY(QColor fullscreenBackdropDim READ fullscreenBackdropDim CONSTANT FINAL)
     // Caption buttons of the title strip over the player.
     Q_PROPERTY(QColor fullscreenCaptionGlyph READ fullscreenCaptionGlyph CONSTANT FINAL)
 
-    // The backdrop: blur radius in pixels, saturation factor, scale, and how
-    // far it reaches past each edge.
-    Q_PROPERTY(int fullscreenBackdropBlur READ fullscreenBackdropBlur CONSTANT FINAL)
-    Q_PROPERTY(qreal fullscreenBackdropSaturation READ fullscreenBackdropSaturation CONSTANT FINAL)
-    Q_PROPERTY(qreal fullscreenBackdropScale READ fullscreenBackdropScale CONSTANT FINAL)
-    Q_PROPERTY(int fullscreenBackdropInset READ fullscreenBackdropInset CONSTANT FINAL)
     Q_PROPERTY(int fullscreenArtRadius READ fullscreenArtRadius CONSTANT FINAL)
     Q_PROPERTY(int fullscreenPanelRadius READ fullscreenPanelRadius CONSTANT FINAL)
     Q_PROPERTY(QVariantList shadowFullscreenArt READ shadowFullscreenArt CONSTANT FINAL)
@@ -99,14 +89,8 @@ public:
     [[nodiscard]] static QColor fullscreenPanelFill();
     [[nodiscard]] static QColor fullscreenPanelBorder();
     [[nodiscard]] static QColor fullscreenSkeleton();
-    [[nodiscard]] static QColor fullscreenBackdropEnd();
-    [[nodiscard]] static QColor fullscreenBackdropDim();
     [[nodiscard]] static QColor fullscreenCaptionGlyph();
 
-    [[nodiscard]] int fullscreenBackdropBlur() const { return 56; }
-    [[nodiscard]] qreal fullscreenBackdropSaturation() const { return 1.2; }
-    [[nodiscard]] qreal fullscreenBackdropScale() const { return 1.1; }
-    [[nodiscard]] int fullscreenBackdropInset() const { return 60; }
     [[nodiscard]] int fullscreenArtRadius() const { return 20; }
     [[nodiscard]] int fullscreenPanelRadius() const { return 20; }
     [[nodiscard]] static QVariantList shadowFullscreenArt();

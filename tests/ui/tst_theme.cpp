@@ -286,13 +286,7 @@ void ThemeTest::fullscreenTokensMatchReference()
         LMP_CHECK_COLOR(theme.fullscreenTabActiveFill(), rgba(255, 255, 255, 0.16f));
         LMP_CHECK_COLOR(theme.fullscreenPanelFill(), rgba(8, 10, 16, 0.34f));
         LMP_CHECK_COLOR(theme.fullscreenPanelBorder(), rgba(255, 255, 255, 0.08f));
-        LMP_CHECK_COLOR(theme.fullscreenBackdropEnd(), QColor(QStringLiteral("#1A2340")));
-        // brightness(0.42): black over the picture at 58%.
-        LMP_CHECK_COLOR(theme.fullscreenBackdropDim(), rgba(0, 0, 0, 0.58f));
     }
-    QCOMPARE(theme.fullscreenBackdropBlur(), 56);
-    QCOMPARE(theme.fullscreenBackdropScale(), 1.1);
-    QCOMPARE(theme.fullscreenBackdropInset(), 60);
     QCOMPARE(theme.fullscreenArtRadius(), 20);
     QCOMPARE(theme.fullscreenPanelRadius(), 20);
     QCOMPARE(theme.fullscreenArtist().pixelSize(), 16);

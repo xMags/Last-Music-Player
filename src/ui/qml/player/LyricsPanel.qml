@@ -11,29 +11,42 @@ import LastMusicPlayer
 // there and follows at once. While paused the reader is never moved. Plain
 // lyrics read as text; a song without lyrics, an instrumental and a failed
 // request show a centred notice, the failure with "Try again". `fullscreen`
-// gives the full-screen player's larger lines on a dark panel.
+// gives the full-screen player's large lines, which fade towards the top and bottom.
 Item {
     id: panel
 
     property bool fullscreen: false
+    // The size of a synced line in full screen.
+    property int fullscreenTextSize: 26
 
     // Whether the playing line scrolls into view; reading elsewhere stops it.
     property bool follow: true
 
     readonly property string state: App.lyrics.state
-    readonly property color lineColor: fullscreen ? Qt.rgba(1, 1, 1, 0.36) : Theme.fgTertiary
     readonly property color activeColor: fullscreen ? "#ffffff" : Theme.fg
     readonly property color plainColor: fullscreen ? Qt.rgba(1, 1, 1, 0.82) : Theme.fgSecondary
     readonly property color headingColor: fullscreen ? Theme.fullscreenText : Theme.fg
     readonly property color detailColor: fullscreen ? Theme.fullscreenSecondaryText : Theme.fgSecondary
 
     // The synced lines; their placeholders stand in the same places.
-    readonly property int lineTextSize: fullscreen ? 26 : 14
-    readonly property real lineSpacing: fullscreen ? 1.35 : 1.7
-    readonly property int linePadding: fullscreen ? 16 : 10
+    readonly property int lineTextSize: fullscreen ? fullscreenTextSize : 14
+    readonly property real lineSpacing: fullscreen ? 1.2 : 1.7
+    readonly property int linePadding: fullscreen ? Math.round(fullscreenTextSize * 0.72) : 10
     readonly property int lineInset: fullscreen ? 10 : 8
     // In full screen the first line starts in the middle.
     readonly property real firstLineTop: fullscreen ? height / 2 - 30 : 4
+
+    // How much the sung line grows, and the share of the height that a line fades over.
+    readonly property real activeScale: 1.045
+    readonly property real fadeShare: 0.24
+
+    // How strongly a line shows with its middle `middle` below the top.
+    function strengthAt(middle: real): real {
+        if (!panel.fullscreen)
+            return 1
+        const fromEdge = Math.min(middle, panel.height - middle)
+        return Math.max(0, Math.min(1, fromEdge / (panel.height * panel.fadeShare)))
+    }
 
     // Glides to the playing line, or goes straight to it: when the panel has
     // just opened or changed size there is nothing to glide from.
@@ -312,39 +325,53 @@ Item {
 
             width: ListView.view.width
             height: label.implicitHeight + panel.linePadding
+            opacity: panel.strengthAt(line.y + line.height / 2 - ListView.view.contentY)
             radius: panel.fullscreen ? 10 : 6
             color: hover.hovered ? (panel.fullscreen ? Theme.fullscreenRowHover : Theme.hover) : "transparent"
 
-            AppText {
-                id: label
+            // In full screen a line dims as one picture: letters that overlap, as Hindi
+            // ones do, would show brighter where see-through white doubles.
+            Item {
+                anchors.fill: parent
+                layer.enabled: panel.fullscreen
+                opacity: !panel.fullscreen || line.active ? 1 : line.next ? 0.62 : 0.42
 
-                x: panel.lineInset
-                width: parent.width - 2 * x
-                anchors.verticalCenter: parent.verticalCenter
-                text: line.modelData.length > 0 ? line.modelData : "…"
-                wrapMode: Text.Wrap
-                font.family: Theme.body.family
-                font.pixelSize: panel.lineTextSize
-                font.weight: panel.fullscreen || line.active ? (panel.fullscreen ? Font.Bold : Font.DemiBold) : Font.Normal
-                lineHeight: panel.lineSpacing
-                color: line.active ? panel.activeColor
-                    : line.next ? (panel.fullscreen ? Qt.rgba(1, 1, 1, 0.58) : Theme.mixSrgb(Theme.fg, "transparent", 0.62))
-                                : panel.lineColor
-                // motion.css 295-304: the sung line grows 4.5% from its start.
-                transformOrigin: Direction.mirrored ? Item.Right : Item.Left
-                scale: line.active && !Motion.reduced ? 1.045 : 1
-                // Enlarged from its outlines: the system's letter bitmaps
-                // smear when they are stretched.
-                renderType: label.scale !== 1 || label.requestedPixelSize >= 20 ? Text.CurveRendering : Text.NativeRendering
-
-                Behavior on color {
+                Behavior on opacity {
                     enabled: !Motion.reduced
-                    ColorAnimation { duration: 350; easing.type: Easing.InOutQuad }
+                    NumberAnimation { duration: 350; easing.type: Easing.InOutQuad }
                 }
 
-                Behavior on scale {
-                    enabled: !Motion.reduced
-                    NumberAnimation { duration: 450; easing.type: Easing.Bezier; easing.bezierCurve: [0.22, 0.61, 0.36, 1, 1, 1] }
+                AppText {
+                    id: label
+
+                    x: panel.lineInset
+                    // Room for the sung line to grow.
+                    width: (parent.width - 2 * x) / panel.activeScale
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: line.modelData.length > 0 ? line.modelData : "…"
+                    wrapMode: Text.Wrap
+                    font.family: Theme.body.family
+                    font.pixelSize: panel.lineTextSize
+                    font.weight: panel.fullscreen || line.active ? (panel.fullscreen ? Font.Bold : Font.DemiBold) : Font.Normal
+                    lineHeight: panel.lineSpacing
+                    color: panel.fullscreen || line.active ? panel.activeColor
+                        : line.next ? Theme.mixSrgb(Theme.fg, "transparent", 0.62) : Theme.fgTertiary
+                    // motion.css 295-304: the sung line grows 4.5% from its start.
+                    transformOrigin: Direction.mirrored ? Item.Right : Item.Left
+                    scale: line.active && !Motion.reduced ? panel.activeScale : 1
+                    // Enlarged from its outlines: the system's letter bitmaps
+                    // smear when they are stretched.
+                    renderType: label.scale !== 1 || label.requestedPixelSize >= 20 ? Text.CurveRendering : Text.NativeRendering
+
+                    Behavior on color {
+                        enabled: !Motion.reduced
+                        ColorAnimation { duration: 350; easing.type: Easing.InOutQuad }
+                    }
+
+                    Behavior on scale {
+                        enabled: !Motion.reduced
+                        NumberAnimation { duration: 450; easing.type: Easing.Bezier; easing.bezierCurve: [0.22, 0.61, 0.36, 1, 1, 1] }
+                    }
                 }
             }
 

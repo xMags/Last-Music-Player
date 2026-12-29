@@ -1,18 +1,12 @@
 import QtQuick
 import LastMusicPlayer
 
-// The full-screen player (views/fullscreen.ts; styles.css 2089-2332), always
-// dark: the blurred cover behind everything, the exit button (and the panel
-// switch while no side panel is chosen) at the top right, and the stage: the
-// player column and, when chosen and the window is wider than 900px, the
-// side panel beside it. A radio station has its own colours behind it, and the
-// stations to change to in the side panel's place.
+// The full-screen player, always dark: silk in the cover's colours behind everything, the
+// top bar, and the player column. Beside it, when chosen and the window is wider than 900px,
+// stand the lyrics or Up Next, straight on the silk. A radio station has its own colours
+// behind it, and the stations to change to in a glass panel in their place.
 //
-// The stage is padded 84px 48px 44px (with the custom title strip, its
-// height plus 72px at the top); the column and the panel are
-// clamp(32px, 5vw, 96px) apart. The column is min(620px, 92vw) wide alone
-// and up to 560px beside the panel, which is clamp(360px, 34vw, 500px) wide
-// and as tall as the stage up to 832px. The cover is min(380px, 42vh).
+// The column glides between the middle of the window and its side as the lyrics come and go.
 Rectangle {
     id: player
 
@@ -20,16 +14,35 @@ Rectangle {
     readonly property int titleHeight: App.windowChrome.custom ? Theme.titleBarHeight : 0
 
     readonly property bool live: App.playerBar.live
-    readonly property bool panelShown: live ? App.fullscreen.stationsShown : App.fullscreen.sidePanelShown
     readonly property real stageTop: titleHeight > 0 ? titleHeight + 72 : 84
-    readonly property real stageWidth: width - 2 * 48
-    readonly property real stageHeight: height - stageTop - 44
+    readonly property real stageBottom: 44
+    readonly property real stageHeight: height - stageTop - stageBottom
+
+    // Songs and episodes. The cover takes the height that the words and controls leave.
+    readonly property real wordsHeight: 316
+    readonly property real sideStart: width * 0.48
+    readonly property real sideEnd: Math.max(32, width * 0.05)
+    readonly property real coverSize: Math.max(180, Math.min(620, stageHeight - wordsHeight, sideStart - 2 * 56))
+    readonly property real columnWidth: Math.max(340, coverSize) + 2 * body.inset
+    // 1 with the lyrics or Up Next beside the column, 0 with the column alone.
+    property real sideShare: App.fullscreen.sidePanelShown ? 1 : 0
+    readonly property real columnMiddle: width / 2 + (sideStart / 2 + 12 - width / 2) * sideShare
+
+    // Radio.
+    readonly property bool stationsShown: live && App.fullscreen.stationsShown
     readonly property real gap: Math.max(32, Math.min(96, width * 0.05))
-    readonly property real sideWidth: Math.max(360, Math.min(500, width * 0.34))
-    readonly property real sideHeight: Math.max(0, Math.min(832, stageHeight))
-    readonly property real bodyWidth: panelShown ? Math.max(0, Math.min(560, stageWidth - gap - sideWidth)) : Math.min(620, width * 0.92)
+    readonly property real stationsWidth: Math.max(360, Math.min(500, width * 0.34))
+    readonly property real stationWidth: stationsShown
+        ? Math.max(0, Math.min(560, width - 2 * 48 - gap - stationsWidth)) : Math.min(620, width * 0.92)
+    readonly property real stationStart: stationsShown
+        ? (width - stationWidth - gap - stationsWidth) / 2 : (width - stationWidth) / 2
     // The stations stand farther from the column, by a part of the room beside them.
-    readonly property real stationsShift: live && panelShown ? (width - bodyWidth - gap - sideWidth) / 2 * 0.3 : 0
+    readonly property real stationsStart: stationStart * 1.3 + stationWidth + gap
+
+    Behavior on sideShare {
+        enabled: !Motion.reduced
+        NumberAnimation { duration: Motion.coverFlight; easing: Motion.water }
+    }
 
     color: Theme.fullscreenBackground
     clip: true
@@ -49,7 +62,8 @@ Rectangle {
 
         anchors.fill: parent
         source: App.playerBar.artworkUrl
-        // What the tabs and the side panel blur.
+        artworkId: App.playerBar.artworkId
+        // What the stations' panel and button blur.
         Component.onCompleted: App.effects.fullscreenBackdrop = backdrop
     }
 
@@ -70,8 +84,7 @@ Rectangle {
 
         FullscreenTabs {
             anchors.verticalCenter: parent.verticalCenter
-            visible: !player.live && App.fullscreen.panelFits && !App.fullscreen.lyricsChosen
-                && !App.fullscreen.queueChosen
+            visible: !player.live && App.fullscreen.panelFits
         }
 
         FullscreenTextButton {
@@ -89,33 +102,32 @@ Rectangle {
         }
     }
 
-    Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        // Keeps the column where it is.
-        anchors.horizontalCenterOffset: player.stationsShift / 2
+    FullscreenBody {
+        id: body
+
+        width: player.live ? player.stationWidth : player.columnWidth
+        x: Direction.place(player.live ? player.stationStart : player.columnMiddle - width / 2, width, player.width)
         y: player.stageTop + (player.stageHeight - height) / 2
-        spacing: player.gap + player.stationsShift
+        artSize: player.live ? Math.min(380, player.height * 0.42) : player.coverSize
+    }
 
-        FullscreenBody {
-            id: body
+    FullscreenSidePanel {
+        x: Direction.place(player.sideStart, width, player.width)
+        y: player.stageTop
+        width: player.width - player.sideStart - player.sideEnd
+        height: player.height - y
+        bottomInset: player.stageBottom
+        lyricsTextSize: Math.round(Math.max(26, Math.min(50, player.width * 0.026)))
+        visible: !player.live && opacity > 0
+        enabled: App.fullscreen.sidePanelShown
+        opacity: player.sideShare
+    }
 
-            anchors.verticalCenter: parent.verticalCenter
-            width: player.bodyWidth
-            artSize: Math.min(380, player.height * 0.42)
-        }
-
-        FullscreenSidePanel {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: player.panelShown && !player.live
-            width: player.sideWidth
-            height: player.sideHeight
-        }
-
-        FullscreenStations {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: player.panelShown && player.live
-            width: player.sideWidth
-            height: player.sideHeight
-        }
+    FullscreenStations {
+        x: Direction.place(player.stationsStart, width, player.width)
+        y: player.stageTop + (player.stageHeight - height) / 2
+        visible: player.stationsShown
+        width: player.stationsWidth
+        height: Math.max(0, Math.min(832, player.stageHeight))
     }
 }
