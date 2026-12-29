@@ -21,6 +21,18 @@ The scripts in `tools/` load the compiler environment themselves, so a plain Pow
 .\tools\run.ps1 -SmokeTest           # start, load the window, close, report
 ```
 
+Debug uses optimized Qt libraries and keeps symbols, assertions and source stepping
+in the player. To debug Qt itself with the debug runtime, use a separate build:
+
+```powershell
+. .\tools\BuildEnvironment.ps1
+Enter-BuildEnvironment
+cmake --preset full-debug
+cmake --build --preset full-debug --target lmp_app
+```
+
+This writes `x64\FullDebug\Last_Music_Player.exe`. The usual Debug build stays in `x64\Debug`.
+
 To work in Visual Studio, generate a solution and open it:
 
 ```powershell

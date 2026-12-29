@@ -11,10 +11,21 @@
         "CMAKE_PREFIX_PATH": "$env{LMP_QT_ROOT}",
         "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
       }
+    },
+    {
+      "name": "full-debug",
+      "inherits": "windows",
+      "displayName": "Windows x64 with Qt debug libraries",
+      "binaryDir": "${sourceDir}/.build/full-debug",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug",
+        "LMP_FULL_DEBUG": "ON"
+      }
     }
   ],
   "buildPresets": [
     { "name": "debug", "configurePreset": "windows", "configuration": "Debug" },
+    { "name": "full-debug", "configurePreset": "full-debug", "configuration": "Debug" },
     { "name": "release", "configurePreset": "windows", "configuration": "Release" }
   ],
   "testPresets": [

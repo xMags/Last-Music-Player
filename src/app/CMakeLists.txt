@@ -21,12 +21,17 @@ set_target_properties(lmp_app PROPERTIES
     OUTPUT_NAME "Last_Music_Player"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/x64")
 
+if(LMP_FULL_DEBUG)
+    set_target_properties(lmp_app PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_SOURCE_DIR}/x64/FullDebug")
+endif()
+
 # Copies the Qt libraries, plugins and QML modules next to the exe after each
 # link, so x64\<Config> runs on its own without Qt on the PATH. The MSVC
 # runtime is not copied here; tools\package.ps1 adds it for the installer.
 add_custom_command(TARGET lmp_app POST_BUILD
     COMMAND Qt6::windeployqt
-        $<IF:$<CONFIG:Debug>,--debug,--release>
+        "$<IF:$<AND:$<CONFIG:Debug>,$<BOOL:${LMP_FULL_DEBUG}>>,--debug,--release>"
         --qmldir "${CMAKE_SOURCE_DIR}/src/ui/qml"
         --no-translations
         --no-opengl-sw

@@ -11,6 +11,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+# Keep the player's Debug symbols, assertions and source stepping. Qt and
+# every library crossing its C++ boundary must use the same MSVC runtime.
+option(LMP_FULL_DEBUG "Use the debug Qt libraries and debug runtime in Debug" OFF)
+if(MSVC AND NOT LMP_FULL_DEBUG)
+    set(CMAKE_MAP_IMPORTED_CONFIG_DEBUG "Release;RelWithDebInfo;")
+    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+endif()
+
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Concurrent Gui Network Qml Quick QuickControls2 ShaderTools Svg Test WebSockets)
 qt_standard_project_setup(REQUIRES 6.8)
 
