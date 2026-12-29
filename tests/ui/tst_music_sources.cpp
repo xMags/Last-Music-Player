@@ -1,3 +1,4 @@
+#include <QPointer>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -16,6 +17,7 @@
 #include "core/db/LibraryQueries.h"
 #include "core/mode/SourceChoice.h"
 #include "ui/addons/AddonsViewModel.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/motion/MotionEffects.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
@@ -64,6 +66,18 @@ Window {
     FirstRunPage {
         anchors.fill: parent
     }
+    Component.onCompleted: Motion.reduced = true
+}
+)";
+
+constexpr char PlaybackSourceQml[] = R"(
+import QtQuick
+import LastMusicPlayer
+Window {
+    width: 1200
+    height: 900
+    visible: true
+    PlaybackSourceDialog {}
     Component.onCompleted: Motion.reduced = true
 }
 )";
@@ -117,6 +131,7 @@ private slots:
     void theCardsLeadToTheirSources();
     void theLabelTurnsOnlyThisPcOff();
     void theFirstStartGoesOnWithoutAnAccount();
+    void playbackSetupReleasesEachDialogOnClose();
     void theSignInScreenGoesOnWithoutAnAccount();
 
 private:
@@ -211,6 +226,8 @@ void MusicSourcesTest::cleanup()
 void MusicSourcesTest::show(const char* qml)
 {
     m_engine = std::make_unique<QQmlEngine>();
+    m_engine->addImageProvider(QString(lmp::ui::PlaceholderArtImageProvider::ProviderId),
+                               std::make_unique<lmp::ui::PlaceholderArtImageProvider>().release());
     QQmlComponent component(m_engine.get());
     component.setData(qml, QUrl());
     m_window.reset(qobject_cast<QQuickWindow*>(component.create()));
@@ -281,6 +298,29 @@ void MusicSourcesTest::theFirstStartGoesOnWithoutAnAccount()
     QTRY_VERIFY(!m_firstRun->shown());
     QCOMPARE(m_modes->modes.mode(), SourceMode::Addons);
     QVERIFY(!find(QStringLiteral("Sign in with Magneto")));
+}
+
+void MusicSourcesTest::playbackSetupReleasesEachDialogOnClose()
+{
+    m_modes->modes.setOnlyThisPc(false);
+    show(PlaybackSourceQml);
+
+    // A second request must create a fresh dialog after the first one closed.
+    for (int visit = 0; visit < 2; ++visit) {
+        emit m_source->playbackSourceNeeded();
+        click(QStringLiteral("Add a playback addon"));
+        QTRY_VERIFY(find(QStringLiteral("Continue")));
+        const QPointer<QQuickItem> addonButton = find(QStringLiteral("Continue"));
+        QTest::keyClick(m_window.get(), Qt::Key_Escape);
+        QTRY_VERIFY(addonButton.isNull());
+
+        emit m_source->playbackSourceNeeded();
+        click(QStringLiteral("Sign in"));
+        QTRY_VERIFY(find(QStringLiteral("Continue without an account")));
+        const QPointer<QQuickItem> signInButton = find(QStringLiteral("Continue without an account"));
+        QTest::keyClick(m_window.get(), Qt::Key_Escape);
+        QTRY_VERIFY(signInButton.isNull());
+    }
 }
 
 void MusicSourcesTest::theSignInScreenGoesOnWithoutAnAccount()
