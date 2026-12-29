@@ -380,6 +380,10 @@
         <translation>नई रिलीज़</translation>
     </message>
     <message>
+        <source>Mix</source>
+        <translation>मिक्स</translation>
+    </message>
+    <message>
         <source>Top Songs</source>
         <translation>टॉप गाने</translation>
     </message>
@@ -526,6 +530,10 @@
     <message>
         <source>Collections</source>
         <translation>संग्रह</translation>
+    </message>
+    <message>
+        <source>Your plan doesn&apos;t include this music.</source>
+        <translation>आपके प्लान में यह संगीत शामिल नहीं है।</translation>
     </message>
 </context>
 <context>
@@ -1855,13 +1863,6 @@
     <message>
         <source>Zimbabwe</source>
         <translation>ज़िम्बाब्वे</translation>
-    </message>
-</context>
-<context>
-    <name>CountryCard</name>
-    <message>
-        <source>%1, %2</source>
-        <translation>%1, %2</translation>
     </message>
 </context>
 <context>
@@ -4870,6 +4871,13 @@
     </message>
 </context>
 <context>
+    <name>SleepTimerButton</name>
+    <message>
+        <source>Sleep timer</source>
+        <translation>स्लीप टाइमर</translation>
+    </message>
+</context>
+<context>
     <name>SongOnAirButton</name>
     <message>
         <source>Find this song</source>
@@ -5364,6 +5372,17 @@
     <message>
         <source>TITLE</source>
         <translation>टाइटल</translation>
+    </message>
+</context>
+<context>
+    <name>UploadsRow</name>
+    <message>
+        <source>REMIXES AND UPLOADS</source>
+        <translation>रीमिक्स और अपलोड</translation>
+    </message>
+    <message>
+        <source>See all ›</source>
+        <translation>सभी देखें ›</translation>
     </message>
 </context>
 <context>
@@ -6180,6 +6199,22 @@
         <translation>दुनिया भर से</translation>
     </message>
     <message>
+        <source>Songs</source>
+        <translation>गाने</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>आर्टिस्ट</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>एल्बम</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>प्लेलिस्ट</translation>
+    </message>
+    <message>
         <source>This share link is not available.</source>
         <translation>यह शेयर लिंक उपलब्ध नहीं है।</translation>
     </message>
@@ -6278,6 +6313,14 @@
     <message>
         <source>FOR YOU</source>
         <translation>आपके लिए</translation>
+    </message>
+    <message>
+        <source>Remixes and uploads</source>
+        <translation>रीमिक्स और अपलोड</translation>
+    </message>
+    <message>
+        <source>No remixes or uploads were found for this search.</source>
+        <translation>इस खोज के लिए कोई रीमिक्स या अपलोड नहीं मिला।</translation>
     </message>
     <message>
         <source>SINGLE</source>
@@ -7229,6 +7272,10 @@
         <translation>शेयर किया गया</translation>
     </message>
     <message>
+        <source>Remixes and uploads</source>
+        <translation>रीमिक्स और अपलोड</translation>
+    </message>
+    <message>
         <source>Collection</source>
         <translation>कलेक्शन</translation>
     </message>
@@ -7808,6 +7855,45 @@
     <message>
         <source>Liked Songs</source>
         <translation>लाइक किए गाने</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SleepTimerViewModel</name>
+    <message>
+        <source>Sleep timer, stops at the end of the episode</source>
+        <translation>स्लीप टाइमर, एपिसोड के अंत में रुकेगा</translation>
+    </message>
+    <message>
+        <source>Sleep timer, stops at the end of the song</source>
+        <translation>स्लीप टाइमर, गाने के अंत में रुकेगा</translation>
+    </message>
+    <message>
+        <source>Sleep timer, %1 min left</source>
+        <translation>स्लीप टाइमर, %1 मिनट बाकी</translation>
+    </message>
+    <message>
+        <source>Sleep timer</source>
+        <translation>स्लीप टाइमर</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 घंटा</translation>
+    </message>
+    <message>
+        <source>%1 minutes</source>
+        <translation>%1 मिनट</translation>
+    </message>
+    <message>
+        <source>End of episode</source>
+        <translation>एपिसोड का अंत</translation>
+    </message>
+    <message>
+        <source>End of song</source>
+        <translation>गाने का अंत</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>बंद करें</translation>
     </message>
 </context>
 <context>

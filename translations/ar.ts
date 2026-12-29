@@ -380,6 +380,10 @@
         <translation>أحدث إصدار</translation>
     </message>
     <message>
+        <source>Mix</source>
+        <translation>مزيج</translation>
+    </message>
+    <message>
         <source>Top Songs</source>
         <translation>أفضل الأغاني</translation>
     </message>
@@ -526,6 +530,10 @@
     <message>
         <source>Collections</source>
         <translation>المجموعات</translation>
+    </message>
+    <message>
+        <source>Your plan doesn&apos;t include this music.</source>
+        <translation>خطتك لا تشمل هذه الموسيقى.</translation>
     </message>
 </context>
 <context>
@@ -1867,13 +1875,6 @@
     <message>
         <source>Zimbabwe</source>
         <translation>زيمبابوي</translation>
-    </message>
-</context>
-<context>
-    <name>CountryCard</name>
-    <message>
-        <source>%1, %2</source>
-        <translation>%1، %2</translation>
     </message>
 </context>
 <context>
@@ -4946,6 +4947,13 @@
     </message>
 </context>
 <context>
+    <name>SleepTimerButton</name>
+    <message>
+        <source>Sleep timer</source>
+        <translation>مؤقت النوم</translation>
+    </message>
+</context>
+<context>
     <name>SongOnAirButton</name>
     <message>
         <source>Find this song</source>
@@ -5444,6 +5452,17 @@
     <message>
         <source>TITLE</source>
         <translation>العنوان</translation>
+    </message>
+</context>
+<context>
+    <name>UploadsRow</name>
+    <message>
+        <source>REMIXES AND UPLOADS</source>
+        <translation>الريمكسات والأعمال المرفوعة</translation>
+    </message>
+    <message>
+        <source>See all ›</source>
+        <translation>عرض الكل ›</translation>
     </message>
 </context>
 <context>
@@ -6272,6 +6291,22 @@
         <translation>حول العالم</translation>
     </message>
     <message>
+        <source>Songs</source>
+        <translation>الأغاني</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>الفنانون</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>الألبومات</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>قوائم التشغيل</translation>
+    </message>
+    <message>
         <source>This share link is not available.</source>
         <translation>رابط المشاركة هذا غير متاح.</translation>
     </message>
@@ -6370,6 +6405,14 @@
     <message>
         <source>FOR YOU</source>
         <translation>من أجلك</translation>
+    </message>
+    <message>
+        <source>Remixes and uploads</source>
+        <translation>الريمكسات والأعمال المرفوعة</translation>
+    </message>
+    <message>
+        <source>No remixes or uploads were found for this search.</source>
+        <translation>لم يُعثر على ريمكسات أو أعمال مرفوعة لهذا البحث.</translation>
     </message>
     <message>
         <source>SINGLE</source>
@@ -7385,6 +7428,10 @@
         <translation>عنصر مُشارَك</translation>
     </message>
     <message>
+        <source>Remixes and uploads</source>
+        <translation>الريمكسات والأعمال المرفوعة</translation>
+    </message>
+    <message>
         <source>Collection</source>
         <translation>مجموعة</translation>
     </message>
@@ -7984,6 +8031,45 @@
     <message>
         <source>Liked Songs</source>
         <translation>الأغاني المفضلة</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SleepTimerViewModel</name>
+    <message>
+        <source>Sleep timer, stops at the end of the episode</source>
+        <translation>مؤقت النوم، يتوقف عند نهاية الحلقة</translation>
+    </message>
+    <message>
+        <source>Sleep timer, stops at the end of the song</source>
+        <translation>مؤقت النوم، يتوقف عند نهاية الأغنية</translation>
+    </message>
+    <message>
+        <source>Sleep timer, %1 min left</source>
+        <translation>مؤقت النوم، بقي %1 دقيقة</translation>
+    </message>
+    <message>
+        <source>Sleep timer</source>
+        <translation>مؤقت النوم</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>ساعة واحدة</translation>
+    </message>
+    <message>
+        <source>%1 minutes</source>
+        <translation>%1 دقيقة</translation>
+    </message>
+    <message>
+        <source>End of episode</source>
+        <translation>نهاية الحلقة</translation>
+    </message>
+    <message>
+        <source>End of song</source>
+        <translation>نهاية الأغنية</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>إيقاف</translation>
     </message>
 </context>
 <context>

@@ -380,6 +380,10 @@
         <translation>Último lançamento</translation>
     </message>
     <message>
+        <source>Mix</source>
+        <translation>Mix</translation>
+    </message>
+    <message>
         <source>Top Songs</source>
         <translation>Principais músicas</translation>
     </message>
@@ -526,6 +530,10 @@
     <message>
         <source>Collections</source>
         <translation>Coleções</translation>
+    </message>
+    <message>
+        <source>Your plan doesn&apos;t include this music.</source>
+        <translation>Seu plano não inclui esta música.</translation>
     </message>
 </context>
 <context>
@@ -1855,13 +1863,6 @@
     <message>
         <source>Zimbabwe</source>
         <translation>Zimbábue</translation>
-    </message>
-</context>
-<context>
-    <name>CountryCard</name>
-    <message>
-        <source>%1, %2</source>
-        <translation>%1, %2</translation>
     </message>
 </context>
 <context>
@@ -4870,6 +4871,13 @@
     </message>
 </context>
 <context>
+    <name>SleepTimerButton</name>
+    <message>
+        <source>Sleep timer</source>
+        <translation>Timer de desligamento</translation>
+    </message>
+</context>
+<context>
     <name>SongOnAirButton</name>
     <message>
         <source>Find this song</source>
@@ -5364,6 +5372,17 @@
     <message>
         <source>TITLE</source>
         <translation>TÍTULO</translation>
+    </message>
+</context>
+<context>
+    <name>UploadsRow</name>
+    <message>
+        <source>REMIXES AND UPLOADS</source>
+        <translation>REMIXES E ENVIOS</translation>
+    </message>
+    <message>
+        <source>See all ›</source>
+        <translation>Ver tudo ›</translation>
     </message>
 </context>
 <context>
@@ -6180,6 +6199,22 @@
         <translation>AO REDOR DO MUNDO</translation>
     </message>
     <message>
+        <source>Songs</source>
+        <translation>Músicas</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>Artistas</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>Álbuns</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Playlists</translation>
+    </message>
+    <message>
         <source>This share link is not available.</source>
         <translation>Este link de compartilhamento não está disponível.</translation>
     </message>
@@ -6278,6 +6313,14 @@
     <message>
         <source>FOR YOU</source>
         <translation>PARA VOCÊ</translation>
+    </message>
+    <message>
+        <source>Remixes and uploads</source>
+        <translation>Remixes e envios</translation>
+    </message>
+    <message>
+        <source>No remixes or uploads were found for this search.</source>
+        <translation>Nenhum remix ou envio foi encontrado para esta busca.</translation>
     </message>
     <message>
         <source>SINGLE</source>
@@ -7229,6 +7272,10 @@
         <translation>Compartilhado</translation>
     </message>
     <message>
+        <source>Remixes and uploads</source>
+        <translation>Remixes e envios</translation>
+    </message>
+    <message>
         <source>Collection</source>
         <translation>Coleção</translation>
     </message>
@@ -7808,6 +7855,45 @@
     <message>
         <source>Liked Songs</source>
         <translation>Músicas curtidas</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SleepTimerViewModel</name>
+    <message>
+        <source>Sleep timer, stops at the end of the episode</source>
+        <translation>Timer de desligamento, para no fim do episódio</translation>
+    </message>
+    <message>
+        <source>Sleep timer, stops at the end of the song</source>
+        <translation>Timer de desligamento, para no fim da música</translation>
+    </message>
+    <message>
+        <source>Sleep timer, %1 min left</source>
+        <translation>Timer de desligamento, faltam %1 min</translation>
+    </message>
+    <message>
+        <source>Sleep timer</source>
+        <translation>Timer de desligamento</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 hora</translation>
+    </message>
+    <message>
+        <source>%1 minutes</source>
+        <translation>%1 minutos</translation>
+    </message>
+    <message>
+        <source>End of episode</source>
+        <translation>Fim do episódio</translation>
+    </message>
+    <message>
+        <source>End of song</source>
+        <translation>Fim da música</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Desativar</translation>
     </message>
 </context>
 <context>
