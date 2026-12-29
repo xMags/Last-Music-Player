@@ -195,6 +195,7 @@ set(LMP_UI_QML_FILES
     qml/player/FullscreenHeart.qml
     qml/player/FullscreenPanel.qml
     qml/player/FullscreenPlayButton.qml
+    qml/player/FullscreenLyricsLine.qml
     qml/player/FullscreenPlayer.qml
     qml/player/FullscreenSidePanel.qml
     qml/player/FullscreenStations.qml
@@ -213,6 +214,8 @@ set(LMP_UI_QML_FILES
     qml/player/QueueRail.qml
     qml/player/LyricsPanel.qml
     qml/player/LyricsRail.qml
+    qml/player/LyricsRailLine.qml
+    qml/player/LyricsWaitDots.qml
     qml/player/QueueRow.qml
     qml/player/QueueSectionHeader.qml
     qml/player/RailSectionLabel.qml
@@ -525,6 +528,10 @@ qt_add_qml_module(lmp_ui
         share/ShareController.cpp
         share/ShareController.h
         player/LyricsViewModel.h
+        player/LyricSweep.cpp
+        player/LyricSweep.h
+        player/SmoothPosition.cpp
+        player/SmoothPosition.h
         player/QueueRailViewModel.cpp
         player/QueueRailViewModel.h
         player/QueueRowDrag.cpp
@@ -649,6 +656,7 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
     FILES
         shaders/coverground.frag
         shaders/endfade.frag
+        shaders/lyricsweep.frag
         shaders/radioscale.frag
         shaders/radiostage.frag
         shaders/roundedclip.frag

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <utility>
 
 namespace lmp::ui {
@@ -33,8 +34,13 @@ LyricsViewModel::LyricsViewModel(core::PlayerController& player, lyrics::LyricsS
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(DebounceMs);
     connect(&m_debounce, &QTimer::timeout, this, &LyricsViewModel::load);
+    m_nextChange.setSingleShot(true);
+    m_nextChange.setTimerType(Qt::PreciseTimer);
+    connect(&m_nextChange, &QTimer::timeout, this, &LyricsViewModel::lightLine);
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &LyricsViewModel::onTrackChanged);
     connect(&m_player, &core::PlayerController::positionChanged, this, &LyricsViewModel::followPosition);
+    connect(&m_player, &core::PlayerController::stateChanged, this, &LyricsViewModel::followPosition);
+    connect(&m_player, &core::PlayerController::waitingForSoundChanged, this, &LyricsViewModel::followPosition);
     connect(&m_player, &core::PlayerController::durationChanged, this, &LyricsViewModel::onDurationChanged);
     onTrackChanged();
 }
@@ -134,7 +140,9 @@ void LyricsViewModel::loadOnline(const core::Track& track, std::uint64_t request
 void LyricsViewModel::show(const lyrics::LyricsResult& result)
 {
     m_result = result;
+    m_waits = lyrics::waitsBetween(result.synced);
     m_activeLine = -1;
+    m_waitingLine = -1;
     if (result.found && !result.synced.isEmpty()) {
         showTimedLyrics();
         return;
@@ -218,14 +226,95 @@ void LyricsViewModel::followPosition()
     if (m_state != QLatin1StringView("synced")) {
         return;
     }
+    markPosition();
+    lightLine();
+    emit positionReported();
+}
+
+void LyricsViewModel::markPosition()
+{
     const double seconds = m_player.positionSeconds();
     const qint64 playedMs = std::isfinite(seconds) ? std::llround(seconds * 1000.0) : 0;
-    const qint64 positionMs = countsSongTime() ? m_timeline.songTime(playedMs) : playedMs;
-    const int index = lyrics::activeLineIndex(m_result.synced, positionMs + LeadMs);
-    if (index != m_activeLine) {
-        m_activeLine = index;
+    const bool isMoving = m_player.state() == core::PlayerController::State::Playing && !m_player.waitingForSound();
+    m_position.report(playedMs, isMoving);
+}
+
+qint64 LyricsViewModel::songTimeMs() const
+{
+    const qint64 playedMs = m_position.now();
+    return countsSongTime() ? m_timeline.songTime(playedMs) : playedMs;
+}
+
+QList<lyrics::LyricWord> LyricsViewModel::wordsOf(int line) const
+{
+    return lyrics::wordTimes(m_result.synced, line);
+}
+
+void LyricsViewModel::lightLine()
+{
+    if (m_state != QLatin1StringView("synced")) {
+        return;
+    }
+    const qint64 songMs = songTimeMs() + LeadMs;
+    const int active = lyrics::activeLineIndex(m_result.synced, songMs);
+    const lyrics::LyricWait* wait = waitAt(songMs);
+    const int waiting = wait ? wait->line : -1;
+    if (active != m_activeLine || waiting != m_waitingLine) {
+        m_activeLine = active;
+        m_waitingLine = waiting;
         emit activeLineChanged();
     }
+    wakeAtNextChange(songMs);
+}
+
+const lyrics::LyricWait* LyricsViewModel::waitAt(qint64 songMs) const
+{
+    const auto wait = std::find_if(m_waits.cbegin(), m_waits.cend(), [songMs](const lyrics::LyricWait& each) {
+        return songMs >= each.startMs && songMs < each.endMs;
+    });
+    return wait == m_waits.cend() ? nullptr : &*wait;
+}
+
+void LyricsViewModel::wakeAtNextChange(qint64 songMs)
+{
+    m_nextChange.stop();
+    if (!m_position.isMoving()) {
+        return;
+    }
+    qint64 nextMs = std::numeric_limits<qint64>::max();
+    if (m_activeLine + 1 < m_result.synced.size()) {
+        nextMs = m_result.synced.at(m_activeLine + 1).timeMs;
+    }
+    for (const lyrics::LyricWait& wait : std::as_const(m_waits)) {
+        if (wait.startMs > songMs) {
+            nextMs = std::min(nextMs, wait.startMs);
+            break;
+        }
+    }
+    // Anything later than the next report is seen to then.
+    if (nextMs - songMs < SmoothPosition::LongestGapMs) {
+        m_nextChange.start(static_cast<int>(std::max<qint64>(1, nextMs - songMs)));
+    }
+}
+
+qreal LyricsViewModel::waitShare() const
+{
+    const qint64 songMs = songTimeMs();
+    const auto wait = std::find_if(m_waits.cbegin(), m_waits.cend(),
+                                   [this](const lyrics::LyricWait& each) { return each.line == m_waitingLine; });
+    if (wait == m_waits.cend()) {
+        return 1.0;
+    }
+    const auto lengthMs = static_cast<qreal>(wait->endMs - wait->startMs);
+    return std::clamp(static_cast<qreal>(songMs - wait->startMs) / lengthMs, 0.0, 1.0);
+}
+
+int LyricsViewModel::waitLeftMs() const
+{
+    if (m_waitingLine < 0 || m_waitingLine >= m_result.synced.size()) {
+        return 0;
+    }
+    return static_cast<int>(std::max<qint64>(0, m_result.synced.at(m_waitingLine).timeMs - songTimeMs()));
 }
 
 void LyricsViewModel::seekToLine(int index)
@@ -261,8 +350,12 @@ void LyricsViewModel::reload()
 void LyricsViewModel::setState(const QString& state)
 {
     m_state = state;
-    if (state != QLatin1StringView("synced") && m_activeLine != -1) {
+    if (state != QLatin1StringView("synced")) {
+        m_nextChange.stop();
+    }
+    if (state != QLatin1StringView("synced") && (m_activeLine != -1 || m_waitingLine != -1)) {
         m_activeLine = -1;
+        m_waitingLine = -1;
         emit activeLineChanged();
     }
     emit changed();

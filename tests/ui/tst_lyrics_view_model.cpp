@@ -9,13 +9,16 @@
 #include "../core/PlayerFixture.h"
 #include "core/catalog/ServiceBroadcasts.h"
 #include "core/lyrics/LyricsService.h"
+#include "ui/player/LyricSweep.h"
 #include "ui/player/LyricsViewModel.h"
+#include "ui/player/SmoothPosition.h"
 
 using lmp::core::PlayerController;
 using lmp::core::Track;
 using lmp::core::lyrics::LyricsResult;
 using lmp::core::lyrics::LyricsService;
 using lmp::ui::LyricsViewModel;
+using lmp::ui::LyricSweep;
 
 // The lyrics a song shows when nothing can be asked online: in Offline mode
 // a song without saved lyrics has none ("missing"), while a source that
@@ -36,6 +39,10 @@ private slots:
     void timesAreLeftOutWhenNoVersionFits();
     void newWordsShowAlsoWhenTheirTimesDoNotFit();
     void linesKeepToTheSongInAVideoWithTalking();
+    void aLongQuietIsAWaitForItsLine();
+    void theNextLineLightsBetweenTwoReports();
+    void theLightMovesThroughTheWords();
+    void theClockGoesOnBetweenReports();
 
 private:
     [[nodiscard]] std::unique_ptr<LyricsViewModel> makeViewModel(std::optional<LyricsResult> saved, bool fetchesOnline,
@@ -245,5 +252,104 @@ void LyricsViewModelTest::linesKeepToTheSongInAVideoWithTalking()
     QTRY_COMPARE(lyrics.state(), QStringLiteral("plain"));
 }
 
-QTEST_GUILESS_MAIN(LyricsViewModelTest)
+void LyricsViewModelTest::aLongQuietIsAWaitForItsLine()
+{
+    LyricsResult song = timedLyrics(QStringLiteral("First"), 200000);
+    song.synced.append({30000, QStringLiteral("Second")});
+    m_versions = {song};
+    LyricsViewModel lyrics(*m_player, *m_lengthAwareService);
+    play(QStringLiteral("Sung"));
+    m_fixture->audio.start(200.0);
+    settle();
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("synced"));
+    m_fixture->audio.paused();
+
+    m_fixture->audio.position(0.5);
+    QCOMPARE(lyrics.waitingLine(), -1);
+    m_fixture->audio.position(20.0);
+    QCOMPARE(lyrics.waitingLine(), 1);
+    QVERIFY(lyrics.waitShare() > 0.5 && lyrics.waitShare() < 1.0);
+    QCOMPARE(lyrics.waitLeftMs(), 10000);
+    m_fixture->audio.position(30.0);
+    QCOMPARE(lyrics.waitingLine(), -1);
+    QCOMPARE(lyrics.activeLine(), 1);
+}
+
+void LyricsViewModelTest::theNextLineLightsBetweenTwoReports()
+{
+    LyricsResult song = timedLyrics(QStringLiteral("First"), 200000);
+    song.synced.append({5000, QStringLiteral("Second")});
+    m_versions = {song};
+    LyricsViewModel lyrics(*m_player, *m_lengthAwareService);
+    play(QStringLiteral("Sung"));
+    m_fixture->audio.start(200.0);
+    settle();
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("synced"));
+
+    m_fixture->audio.position(4.5);
+    QCOMPARE(lyrics.activeLine(), 0);
+    // No further report: the line lights on its own time.
+    QTRY_COMPARE_WITH_TIMEOUT(lyrics.activeLine(), 1, 2000);
+}
+
+void LyricsViewModelTest::theLightMovesThroughTheWords()
+{
+    LyricsResult song = timedLyrics(QStringLiteral("paper lanterns"), 200000);
+    song.synced[0].words = {{1000, 2000, 0, 5}, {2000, 4000, 6, 8}};
+    m_versions = {song};
+    LyricsViewModel lyrics(*m_player, *m_lengthAwareService);
+    play(QStringLiteral("Sung"));
+    m_fixture->audio.start(200.0);
+    settle();
+    QTRY_COMPARE(lyrics.state(), QStringLiteral("synced"));
+    m_fixture->audio.paused();
+
+    LyricSweep sweep;
+    sweep.setLyrics(&lyrics);
+    sweep.setLine(0);
+    sweep.setText(QStringLiteral("paper lanterns"));
+    sweep.setWidth(2000);
+
+    m_fixture->audio.position(0.5);
+    sweep.follow();
+    QCOMPARE(sweep.row(), -1);
+
+    m_fixture->audio.position(1.5);
+    sweep.follow();
+    QCOMPARE(sweep.row(), 0);
+    QCOMPARE(sweep.share(), 0.5);
+    const qreal firstRight = sweep.wordRight();
+
+    m_fixture->audio.position(3.0);
+    sweep.follow();
+    QCOMPARE(sweep.share(), 0.5);
+    QVERIFY(sweep.wordLeft() >= firstRight);
+
+    // The same words at the other side, and wrapped onto a row of their own.
+    sweep.setAlignedRight(true);
+    sweep.follow();
+    QVERIFY(qAbs(sweep.wordRight() - 2000) < 1.0);
+    sweep.setAlignedRight(false);
+    sweep.setWidth(firstRight + 10);
+    sweep.follow();
+    QVERIFY(sweep.row() >= 1);
+    QVERIFY(qAbs(sweep.wordLeft()) < 1.0);
+}
+
+void LyricsViewModelTest::theClockGoesOnBetweenReports()
+{
+    lmp::ui::SmoothPosition position;
+    QCOMPARE(position.now(), 0);
+    position.report(1000, false);
+    QTest::qWait(30);
+    QCOMPARE(position.now(), 1000);
+
+    position.report(1000, true);
+    QTRY_VERIFY(position.now() >= 1050);
+    // A report far behind is a seek and counts as it is.
+    position.report(200, true);
+    QVERIFY(position.now() < 900);
+}
+
+QTEST_MAIN(LyricsViewModelTest)
 #include "tst_lyrics_view_model.moc"

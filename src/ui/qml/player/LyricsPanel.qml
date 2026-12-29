@@ -5,8 +5,9 @@ import LastMusicPlayer
 
 // The lyrics of the playing song (App.lyrics; views/queue.ts 834-975 and
 // the .lyrics-* rules of styles.css 1994-2015, 2288-2310). Synced lines
-// follow playback: the playing line lights up and stays in the middle, from
-// the moment the panel shows. A reader who scrolls away is left alone for a
+// follow playback: the playing line lights up and stays in the middle (above it
+// in full screen, where the light also moves word by word), from the moment
+// the panel shows. A reader who scrolls away is left alone for a
 // few seconds, then taken back to the playing line; clicking a line seeks
 // there and follows at once. While paused the reader is never moved. Plain
 // lyrics read as text; a song without lyrics, an instrumental and a failed
@@ -33,11 +34,11 @@ Item {
     readonly property real lineSpacing: fullscreen ? 1.2 : 1.7
     readonly property int linePadding: fullscreen ? Math.round(fullscreenTextSize * 0.72) : 10
     readonly property int lineInset: fullscreen ? 10 : 8
-    // In full screen the first line starts in the middle.
-    readonly property real firstLineTop: fullscreen ? height / 2 - 30 : 4
+    // In full screen the sung line rests at this share of the height, the first one too.
+    readonly property real restingShare: 0.38
+    readonly property real firstLineTop: fullscreen ? height * restingShare - lineTextSize : 4
 
-    // How much the sung line grows, and the share of the height that a line fades over.
-    readonly property real activeScale: 1.045
+    // The share of the height that a line fades over.
     readonly property real fadeShare: 0.24
 
     // How strongly a line shows with its middle `middle` below the top.
@@ -56,14 +57,12 @@ Item {
         }
         scroll.stop()
         const from = lines.contentY
-        if (App.lyrics.activeLine < 0) {
+        if (panel.fullscreen) {
+            panel.placeFullscreenLine()
+        } else if (App.lyrics.activeLine < 0) {
             lines.positionViewAtBeginning()
         } else {
-            lines.positionViewAtIndex(App.lyrics.activeLine, ListView.Center)
-            // A line not made yet lands at the top, as the list does not know
-            // of the lines above it until it is laid out.
-            lines.forceLayout()
-            lines.positionViewAtIndex(App.lyrics.activeLine, ListView.Center)
+            panel.showInMiddle(App.lyrics.activeLine)
         }
         // The list has worked out where the line belongs; start from where it was.
         const to = lines.contentY
@@ -73,6 +72,32 @@ Item {
         lines.contentY = from
         scroll.to = to
         scroll.start()
+    }
+
+    function showInMiddle(index: int): void {
+        lines.positionViewAtIndex(index, ListView.Center)
+        // A line not made yet lands at the top, as the list does not know
+        // of the lines above it until it is laid out.
+        lines.forceLayout()
+        lines.positionViewAtIndex(index, ListView.Center)
+    }
+
+    // The sung line, or the dots of the wait before one, comes to rest above the middle.
+    function placeFullscreenLine(): void {
+        const waiting = App.lyrics.waitingLine
+        const index = Math.max(0, waiting >= 0 ? waiting : App.lyrics.activeLine)
+        panel.showInMiddle(index)
+        const line = lines.itemAtIndex(index) as FullscreenLyricsLine
+        if (line)
+            lines.contentY = line.y + line.focusMiddle - panel.height * panel.restingShare
+    }
+
+    function choose(index: int): void {
+        resume.stop()
+        panel.follow = true
+        App.lyrics.seekToLine(index)
+        // The playing line itself: nothing else would bring it back.
+        panel.centreActive(true)
     }
 
     // The reader moved the lyrics on their own.
@@ -86,7 +111,7 @@ Item {
         id: resume
 
         // Keeps waiting while the song is paused or the reader is dragging.
-        interval: 4000
+        interval: panel.fullscreen ? 3000 : 4000
         repeat: true
         onTriggered: {
             if (!App.playerBar.playing || lines.moving) {
@@ -274,10 +299,10 @@ Item {
         Accessible.name: qsTr("Lyrics")
         model: panel.state === "synced" ? App.lyrics.lines : []
         boundsBehavior: Flickable.StopAtBounds
-        // Room above the first line and below the last, so either can sit
-        // in the middle.
+        // Room above the first line and below the last, so either can be
+        // the sung one's place.
         topMargin: panel.firstLineTop
-        bottomMargin: panel.fullscreen ? height / 2 - 30 : 24
+        bottomMargin: panel.fullscreen ? height * (1 - panel.restingShare) : 24
 
         onMovementStarted: panel.leaveToReader()
         onMovementEnded: panel.leaveToReader()
@@ -302,96 +327,38 @@ Item {
             target: lines
             property: "contentY"
             duration: 450
-            easing.type: Easing.OutCubic
+            easing.type: panel.fullscreen ? Easing.Bezier : Easing.OutCubic
+            // Sets off gently and settles softly, all lines together.
+            easing.bezierCurve: [0.2, 0.1, 0.15, 1, 1, 1]
         }
 
-        delegate: Rectangle {
-            id: line
+        delegate: panel.fullscreen ? fullscreenLine : railLine
+    }
 
-            required property int index
-            required property string modelData
+    Component {
+        id: railLine
 
-            readonly property bool active: index === App.lyrics.activeLine
-            // .lyrics-line.active + .lyrics-line: the next line comes up a little.
-            readonly property bool next: App.lyrics.activeLine >= 0 && index === App.lyrics.activeLine + 1
-
-            function choose(): void {
-                resume.stop()
-                panel.follow = true
-                App.lyrics.seekToLine(line.index)
-                // The playing line itself: nothing else would bring it back.
-                panel.centreActive(true)
-            }
-
+        LyricsRailLine {
             width: ListView.view.width
-            height: label.implicitHeight + panel.linePadding
-            opacity: panel.strengthAt(line.y + line.height / 2 - ListView.view.contentY)
-            radius: panel.fullscreen ? 10 : 6
-            color: hover.hovered ? (panel.fullscreen ? Theme.fullscreenRowHover : Theme.hover) : "transparent"
+            textSize: panel.lineTextSize
+            lineSpacing: panel.lineSpacing
+            padding: panel.linePadding
+            inset: panel.lineInset
+            onChosen: panel.choose(index)
+        }
+    }
 
-            // In full screen a line dims as one picture: letters that overlap, as Hindi
-            // ones do, would show brighter where see-through white doubles.
-            Item {
-                anchors.fill: parent
-                layer.enabled: panel.fullscreen
-                opacity: !panel.fullscreen || line.active ? 1 : line.next ? 0.62 : 0.42
+    Component {
+        id: fullscreenLine
 
-                Behavior on opacity {
-                    enabled: !Motion.reduced
-                    NumberAnimation { duration: 350; easing.type: Easing.InOutQuad }
-                }
-
-                AppText {
-                    id: label
-
-                    x: panel.lineInset
-                    // Room for the sung line to grow.
-                    width: (parent.width - 2 * x) / panel.activeScale
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: line.modelData.length > 0 ? line.modelData : "…"
-                    wrapMode: Text.Wrap
-                    font.family: Theme.body.family
-                    font.pixelSize: panel.lineTextSize
-                    font.weight: panel.fullscreen || line.active ? (panel.fullscreen ? Font.Bold : Font.DemiBold) : Font.Normal
-                    lineHeight: panel.lineSpacing
-                    color: panel.fullscreen || line.active ? panel.activeColor
-                        : line.next ? Theme.mixSrgb(Theme.fg, "transparent", 0.62) : Theme.fgTertiary
-                    // motion.css 295-304: the sung line grows 4.5% from its start.
-                    transformOrigin: Direction.mirrored ? Item.Right : Item.Left
-                    scale: line.active && !Motion.reduced ? panel.activeScale : 1
-                    // Enlarged from its outlines: the system's letter bitmaps
-                    // smear when they are stretched.
-                    renderType: label.scale !== 1 || label.requestedPixelSize >= 20 ? Text.CurveRendering : Text.NativeRendering
-
-                    Behavior on color {
-                        enabled: !Motion.reduced
-                        ColorAnimation { duration: 350; easing.type: Easing.InOutQuad }
-                    }
-
-                    Behavior on scale {
-                        enabled: !Motion.reduced
-                        NumberAnimation { duration: 450; easing.type: Easing.Bezier; easing.bezierCurve: [0.22, 0.61, 0.36, 1, 1, 1] }
-                    }
-                }
-            }
-
-            HoverHandler {
-                id: hover
-
-                cursorShape: Qt.PointingHandCursor
-            }
-
-            TapHandler {
-                onTapped: {
-                    line.choose()
-                }
-            }
-
-            Accessible.role: Accessible.Button
-            Accessible.name: label.text
-            Accessible.onPressAction: {
-                line.choose()
-            }
+        FullscreenLyricsLine {
+            width: ListView.view.width
+            opacity: panel.strengthAt(y + height / 2 - ListView.view.contentY)
+            textSize: panel.lineTextSize
+            lineSpacing: panel.lineSpacing
+            padding: panel.linePadding
+            inset: panel.lineInset
+            onChosen: panel.choose(index)
         }
     }
 

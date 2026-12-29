@@ -14,6 +14,8 @@
 
 #include "core/addon/SongTimeline.h"
 #include "core/lyrics/LyricsService.h"
+#include "core/lyrics/WordTiming.h"
+#include "ui/player/SmoothPosition.h"
 
 namespace lmp::core {
 class PlayerController;
@@ -24,7 +26,7 @@ namespace lmp::ui {
 // The lyrics of the playing song (`App.lyrics`), shown in the queue rail's
 // Lyrics tab and in the full-screen player. A song is asked for once it has
 // played for 350 ms, so skipping through songs sends one request. Synced
-// lines follow playback with a 400 ms lead, so a line lights as it starts;
+// lines follow playback with a 200 ms lead, so a line lights as it starts;
 // clicking one seeks there. Lines timed for a version of another length than
 // the one playing are shown without their times while the right version is
 // asked for. In a video with talking around the song, the lines keep to the
@@ -45,12 +47,14 @@ class LyricsViewModel : public QObject {
     Q_PROPERTY(QString plain READ plain NOTIFY changed FINAL)
     // The synced line playing now; -1 before the first.
     Q_PROPERTY(int activeLine READ activeLine NOTIFY activeLineChanged FINAL)
+    // The line that a stretch without singing leads to, while it lasts; else -1.
+    Q_PROPERTY(int waitingLine READ waitingLine NOTIFY activeLineChanged FINAL)
     // The playing song's title, for the "missing" notice.
     Q_PROPERTY(QString songTitle READ songTitle NOTIFY changed FINAL)
 
 public:
     static constexpr int DebounceMs = 350;
-    static constexpr qint64 LeadMs = 400;
+    static constexpr qint64 LeadMs = 200;
 
     // The lyrics saved with a song on this PC (a download's), read off the
     // GUI thread; empty when it has none.
@@ -71,7 +75,18 @@ public:
     [[nodiscard]] QStringList lines() const;
     [[nodiscard]] QString plain() const { return m_result.plain; }
     [[nodiscard]] int activeLine() const { return m_activeLine; }
+    [[nodiscard]] int waitingLine() const { return m_waitingLine; }
     [[nodiscard]] QString songTitle() const { return m_songTitle; }
+
+    // The place in the song at this moment, in the time its lines count in. The
+    // player reports its position twice a second; between reports this goes on.
+    [[nodiscard]] qint64 songTimeMs() const;
+    // The words of a line and when they are sung; none for a line there is not.
+    [[nodiscard]] QList<core::lyrics::LyricWord> wordsOf(int line) const;
+
+    // How much of the current wait is over, 0 to 1, and what is left of it.
+    Q_INVOKABLE qreal waitShare() const;
+    Q_INVOKABLE int waitLeftMs() const;
 
     Q_INVOKABLE void seekToLine(int index);
     Q_INVOKABLE void retry();
@@ -83,6 +98,8 @@ public:
 signals:
     void changed();
     void activeLineChanged();
+    // The player reported where it is; also after a seek while paused.
+    void positionReported();
 
 private:
     void onTrackChanged();
@@ -101,6 +118,11 @@ private:
     // never asks online.
     void showNothingToAsk();
     void followPosition();
+    void markPosition();
+    // Lights the line of this moment, and comes back when the next one begins.
+    void lightLine();
+    [[nodiscard]] const core::lyrics::LyricWait* waitAt(qint64 songMs) const;
+    void wakeAtNextChange(qint64 songMs);
     void setState(const QString& state);
 
     core::PlayerController& m_player;
@@ -117,6 +139,10 @@ private:
     core::lyrics::LyricsResult m_result;
     core::addon::SongTimeline m_timeline;
     int m_activeLine = -1;
+    int m_waitingLine = -1;
+    QList<core::lyrics::LyricWait> m_waits;
+    SmoothPosition m_position;
+    QTimer m_nextChange;
     // The playing length last asked for; 0 when none was.
     qint64 m_askedLengthMs = 0;
 };
