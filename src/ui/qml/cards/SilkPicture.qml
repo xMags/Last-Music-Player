@@ -1,8 +1,8 @@
 import QtQuick
 import LastMusicPlayer
 
-// Folds of silk in the colours of `look`, painted live by the graphics card. The owner
-// moves `seconds` on; while it stands still, so does the cloth.
+// Folds of silk in the colours of `look`, painted live by the graphics card. It
+// moves with all other silk (SilkClock) while `moving` and shown.
 ShaderEffect {
     id: silk
 
@@ -17,8 +17,18 @@ ShaderEffect {
 
     readonly property int dyeing: Motion.reduced ? 0 : 450
 
+    // False while its owner is out of view.
+    property bool moving: true
+    readonly property bool counted: silk.moving && silk.visible
+
+    onCountedChanged: SilkClock.moving += silk.counted ? 1 : -1
+    Component.onDestruction: {
+        if (silk.counted)
+            SilkClock.moving -= 1
+    }
+
     // Read by the shader, by name.
-    property real seconds: 0
+    readonly property real seconds: SilkClock.seconds
     property color deep: silk.look.deep
     property color body: silk.look.body
     property color warm: silk.look.warm

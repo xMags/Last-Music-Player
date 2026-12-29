@@ -19,6 +19,7 @@ Item {
     property bool roundCover: false
     property string coverStyle: "image"
     property url artworkUrl
+    property silkLook silk
     property string artworkId: ""
     property var collage: []
 

@@ -5,15 +5,16 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// A collection's cover (playlist-art.ts): a 2x2 collage of song covers, or one
-// cover with its placeholder behind it. `plain` draws only the placeholder's
+// A collection's cover (playlist-art.ts): a 2x2 collage of song covers, a
+// mix's silk, or one cover with its placeholder behind it. `plain` draws only the placeholder's
 // colours (the header's tint).
 Item {
     id: cover
 
-    // "image" or "collage".
+    // "image", "collage" or "silk".
     property string coverStyle: "image"
     property url source
+    property silkLook silk
     property string artworkId: ""
     // Shown for one cover that is missing, as in ArtTile.
     property url standIn
@@ -22,6 +23,8 @@ Item {
     property bool plain: false
     // The owner is still loading; an empty `source` is not known yet.
     property bool pending: false
+    // It shows what it is meant to: its picture is there, or there is none to wait for.
+    readonly property bool ready: coverStyle !== "image" || single.loaded || single.pictureMissing
 
     Item {
         anchors.fill: parent
@@ -57,7 +60,19 @@ Item {
         }
     }
 
+    Loader {
+        anchors.fill: parent
+        active: cover.coverStyle === "silk"
+        sourceComponent: SilkPicture {
+            look: cover.silk
+            radius: cover.radius
+            foot: 0
+        }
+    }
+
     ArtTile {
+        id: single
+
         anchors.fill: parent
         visible: cover.coverStyle === "image"
         radius: cover.radius

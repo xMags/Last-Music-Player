@@ -7089,10 +7089,6 @@
         <translation>استكشاف</translation>
     </message>
     <message>
-        <source>Daily mix</source>
-        <translation>ميكس اليوم</translation>
-    </message>
-    <message>
         <source>Your mixes</source>
         <translation>ميكساتك</translation>
     </message>
@@ -7143,6 +7139,10 @@
     <message>
         <source>Could not share this playlist.</source>
         <translation>تعذّرت مشاركة قائمة التشغيل هذه.</translation>
+    </message>
+    <message>
+        <source>Daily mix</source>
+        <translation>ميكس يومي</translation>
     </message>
 </context>
 <context>
@@ -7255,17 +7255,6 @@
     <message>
         <source>Most played</source>
         <translation>الأكثر تشغيلًا</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n song(s) · Auto mix</source>
-        <translation>
-            <numerusform>لا أغاني · ميكس تلقائي</numerusform>
-            <numerusform>أغنية واحدة · ميكس تلقائي</numerusform>
-            <numerusform>أغنيتان · ميكس تلقائي</numerusform>
-            <numerusform>%n أغانٍ · ميكس تلقائي</numerusform>
-            <numerusform>%n أغنية · ميكس تلقائي</numerusform>
-            <numerusform>%n أغنية · ميكس تلقائي</numerusform>
-        </translation>
     </message>
     <message>
         <source>Play now</source>

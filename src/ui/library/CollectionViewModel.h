@@ -13,6 +13,7 @@
 #include "core/db/LibraryQueryTypes.h"
 #include "core/library/DetailSortPolicy.h"
 #include "core/text/StoredTexts.h"
+#include "ui/home/SilkLook.h"
 #include "ui/tracks/TrackListModel.h"
 
 namespace lmp::core {
@@ -64,9 +65,10 @@ class CollectionViewModel : public QObject {
     Q_PROPERTY(QString byline READ byline NOTIFY contentChanged FINAL)
     // "12 songs · 48 min", for the whole collection (not only loaded rows).
     Q_PROPERTY(QString info READ info NOTIFY contentChanged FINAL)
-    // "image" (artworkUrl or the lettered placeholder), "collage" or "system".
+    // "image" (artworkUrl or the lettered placeholder), "collage" or "silk" (a mix).
     Q_PROPERTY(QString coverStyle READ coverStyle NOTIFY contentChanged FINAL)
     Q_PROPERTY(QUrl artworkUrl READ artworkUrl NOTIFY contentChanged FINAL)
+    Q_PROPERTY(lmp::ui::SilkLook silk READ silk NOTIFY contentChanged FINAL)
     Q_PROPERTY(QString artworkId READ artworkId NOTIFY contentChanged FINAL)
     // Four tile addresses in slot order (a 2x2 collage).
     Q_PROPERTY(QList<QUrl> collage READ collage NOTIFY contentChanged FINAL)
@@ -120,6 +122,7 @@ public:
     [[nodiscard]] QString info() const;
     [[nodiscard]] QString coverStyle() const { return m_coverStyle; }
     [[nodiscard]] QUrl artworkUrl() const { return m_artworkUrl; }
+    [[nodiscard]] const SilkLook& silk() const { return m_silk; }
     [[nodiscard]] QString artworkId() const;
     [[nodiscard]] QList<QUrl> collage() const { return m_collage; }
     [[nodiscard]] TrackListModel* tracks() { return &m_tracks; }
@@ -203,6 +206,7 @@ private:
     QString m_coverStyle = QStringLiteral("image");
     QUrl m_artworkUrl;
     QList<QUrl> m_collage;
+    SilkLook m_silk;
     // The name of a mix's or a system playlist's picture.
     QString m_ownCover;
     core::db::TrackQuery m_systemQuery;

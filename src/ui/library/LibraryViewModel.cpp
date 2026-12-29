@@ -19,6 +19,7 @@
 #include "core/library/TrackActions.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/playback/PlayerController.h"
+#include "ui/home/MixNames.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/library/SystemPlaylists.h"
 #include "ui/navigation/Navigator.h"
@@ -273,11 +274,13 @@ void LibraryViewModel::readPlaylists()
             if (mix.tracks.isEmpty()) {
                 continue;
             }
+            const MixNames names = namesOf(mix);
             cards.append({.kind = QStringLiteral("mix"),
                           .key = mix.id,
-                          .title = mix.title,
-                          .subtitle = tr("%n song(s) · Auto mix", nullptr, static_cast<int>(mix.tracks.size())),
-                          .artworkUrl = QUrl(PlaceholderArtImageProvider::playlistSource(mix.cover))});
+                          .title = names.title,
+                          .subtitle = mix.description,
+                          .label = names.label,
+                          .silk = SilkLook::forCover(mix.cover)});
         }
         m_playlists.setCards(std::move(cards));
         return;

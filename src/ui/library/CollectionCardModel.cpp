@@ -41,6 +41,10 @@ QVariant CollectionCardModel::data(const QModelIndex& index, int role) const
         return ArtworkList::shared().coloursOf(card.tileObject).edge;
     case FollowedRole:
         return card.followed;
+    case LabelRole:
+        return card.label;
+    case SilkRole:
+        return QVariant::fromValue(card.silk);
     default:
         return {};
     }
@@ -59,6 +63,8 @@ QHash<int, QByteArray> CollectionCardModel::roleNames() const
         {TileObjectRole, "tileObject"},
         {TileColorRole, "tileColor"},
         {FollowedRole, "followed"},
+        {LabelRole, "label"},
+        {SilkRole, "silk"},
     };
 }
 

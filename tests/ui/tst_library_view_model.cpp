@@ -209,9 +209,12 @@ void LibraryViewModelTest::tabsReadTheLibrary()
     m_model->setPlaylistFilter(QStringLiteral("auto"));
     QCOMPARE(m_model->playlists()->count(), 9);
     QCOMPARE(m_model->playlists()->cardAt(0).kind, QStringLiteral("mix"));
-    QCOMPARE(m_model->playlists()->cardAt(0).title, QStringLiteral("Daily Mix 1"));
-    QCOMPARE(m_model->playlists()->cardAt(0).artworkUrl, QUrl(QStringLiteral("image://placeholder/mixes/daily-1")));
-    QVERIFY(m_model->playlists()->cardAt(0).subtitle.endsWith(QStringLiteral(" · Auto mix")));
+    // Named after its genre, as on Home.
+    QCOMPARE(m_model->playlists()->cardAt(0).title, QStringLiteral("Rock"));
+    QCOMPARE(m_model->playlists()->cardAt(0).label, QStringLiteral("Daily mix"));
+    // On silk of its own, as on Home, instead of a picture.
+    QCOMPARE(m_model->playlists()->cardAt(0).artworkUrl, QUrl());
+    QCOMPARE(m_model->playlists()->cardAt(0).silk, lmp::ui::SilkLook::forCover(QStringLiteral("daily-1")));
     m_model->setPlaylistFilter(QStringLiteral("manual"));
 
     // Every collection card has the collection menu; its items play the

@@ -46,6 +46,7 @@ Item {
                 menuWithoutSongs: true
                 coverStyle: page.model.coverStyle
                 artworkUrl: page.model.artworkUrl
+                silk: page.model.silk
                 artworkId: page.model.artworkId
                 collage: page.model.collage
                 onBackClicked: App.navigator.back()

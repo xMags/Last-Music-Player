@@ -13,8 +13,8 @@ T.AbstractButton {
     required property string title
     required property url artworkUrl
     required property string artworkId
-    // Moves the silk on; the owner's, so that all tiles move together.
-    property real seconds: 0
+    // On show; the silk rests while it is not.
+    property bool moving: true
 
     readonly property int radius: 8
     // Neighbours in one colour still fold differently.
@@ -51,7 +51,7 @@ T.AbstractButton {
             anchors.fill: parent
             look: cover.silk
             seed: cover.silk.seed + tile.index * tile.seedStep
-            seconds: tile.seconds
+            moving: tile.moving
             radius: tile.radius
             foot: 0
             folds: 1.8

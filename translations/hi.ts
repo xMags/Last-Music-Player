@@ -6953,10 +6953,6 @@
         <translation>एक्सप्लोर करें</translation>
     </message>
     <message>
-        <source>Daily mix</source>
-        <translation>डेली मिक्स</translation>
-    </message>
-    <message>
         <source>Your mixes</source>
         <translation>आपके मिक्स</translation>
     </message>
@@ -7007,6 +7003,10 @@
     <message>
         <source>Could not share this playlist.</source>
         <translation>यह प्लेलिस्ट शेयर नहीं हो सकी।</translation>
+    </message>
+    <message>
+        <source>Daily mix</source>
+        <translation>डेली मिक्स</translation>
     </message>
 </context>
 <context>
@@ -7111,13 +7111,6 @@
     <message>
         <source>Most played</source>
         <translation>सबसे ज़्यादा चलाए गए</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n song(s) · Auto mix</source>
-        <translation>
-            <numerusform>%n गाना · ऑटो मिक्स</numerusform>
-            <numerusform>%n गाने · ऑटो मिक्स</numerusform>
-        </translation>
     </message>
     <message>
         <source>Play now</source>

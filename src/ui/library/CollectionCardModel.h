@@ -5,6 +5,7 @@
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
+#include "ui/home/SilkLook.h"
 #include "ui/models/KeyedListModel.h"
 
 namespace lmp::ui {
@@ -35,6 +36,9 @@ public:
         QString tileObject;
         // A round cover for another kind of card (a catalogue artist).
         bool round = false;
+        // A mix's: the label over its name and the silk of its card.
+        QString label;
+        SilkLook silk;
         // An account artist the listener follows (the heart on its cover).
         bool followed = false;
 
@@ -52,6 +56,8 @@ public:
         TileObjectRole,
         TileColorRole,
         FollowedRole,
+        LabelRole,
+        SilkRole,
     };
     Q_ENUM(Role)
 

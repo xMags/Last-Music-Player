@@ -32,6 +32,7 @@
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
 #include "ui/home/AddonHome.h"
+#include "ui/home/MixNames.h"
 #include "ui/home/WorldHome.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/player/CoverSource.h"
@@ -359,11 +360,10 @@ void HomeViewModel::readMixes()
     bool anySongs = false;
     for (const core::HomeMix& mix : m_mixService.mixes()) {
         anySongs = anySongs || !mix.tracks.isEmpty();
-        // One made from a genre goes by the genre's name.
-        const bool ofGenre = !mix.genre.isEmpty();
+        const MixNames names = namesOf(mix);
         cards.append({.id = mix.id,
-                      .label = ofGenre ? tr("Daily mix") : QString(),
-                      .title = ofGenre ? mix.genre : mix.title,
+                      .label = names.label,
+                      .title = names.title,
                       .subtitle = mix.description,
                       .silk = SilkLook::forCover(mix.cover),
                       .empty = mix.tracks.isEmpty()});

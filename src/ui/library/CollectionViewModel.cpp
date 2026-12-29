@@ -17,6 +17,7 @@
 #include "core/playback/PlayerController.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
+#include "ui/home/MixNames.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/library/PlaylistCoverArt.h"
 #include "ui/library/SystemPlaylists.h"
@@ -162,7 +163,7 @@ void CollectionViewModel::open(const QString& kind, const QString& key, const QS
     } else if (kind == QLatin1StringView("mix")) {
         // The reference's mix page (library.ts): its cover, and its line under the title.
         const core::HomeMix mix = m_mixService.mix(key).value_or(core::HomeMixBuilder::blank(key));
-        m_title = mix.title;
+        m_title = namesOf(mix).title;
         m_description = mix.description;
         m_ownCover = mix.cover;
     }
@@ -271,6 +272,11 @@ void CollectionViewModel::readCover()
 {
     m_artworkUrl.clear();
     m_collage.clear();
+    if (m_kind == QLatin1StringView("mix")) {
+        m_coverStyle = QStringLiteral("silk");
+        m_silk = SilkLook::forCover(m_ownCover);
+        return;
+    }
     if (!m_ownCover.isEmpty()) {
         m_coverStyle = QStringLiteral("image");
         m_artworkUrl = QUrl(PlaceholderArtImageProvider::playlistSource(m_ownCover));

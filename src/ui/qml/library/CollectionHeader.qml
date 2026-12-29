@@ -34,6 +34,7 @@ Column {
     // The cover, as CollectionCover takes it.
     property string coverStyle: "image"
     property url artworkUrl
+    property silkLook silk
     property string artworkId: ""
     // The page is still loading: its picture, words and buttons are not all
     // known yet, and placeholders stand for those that are not.
@@ -169,7 +170,10 @@ Column {
 
             CollectionCover {
                 anchors.fill: parent
-                visible: header.coverStyle === "image" && header.artworkUrl.toString() === "" && !header.pending
+                visible: header.coverStyle === "silk"
+                    || (header.coverStyle === "image" && header.artworkUrl.toString() === "" && !header.pending)
+                coverStyle: header.coverStyle === "silk" ? "silk" : "image"
+                silk: header.silk
                 artworkId: header.artworkId
                 radius: 0
                 plain: true
@@ -214,6 +218,7 @@ Column {
                 Component.onCompleted: App.coverFlight.headerShown(headerCover)
                 coverStyle: header.coverStyle
                 source: header.artworkUrl
+                silk: header.silk
                 pending: header.pending
                 artworkId: header.artworkId
                 collage: header.collage
@@ -457,6 +462,7 @@ Column {
             roundCover: header.roundCover
             coverStyle: header.coverStyle
             artworkUrl: header.artworkUrl
+            silk: header.silk
             artworkId: header.artworkId
             collage: header.collage
             onBackClicked: header.backClicked()

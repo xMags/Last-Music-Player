@@ -217,17 +217,6 @@ Column {
         target: shortcuts
     }
 
-    AmbientPhase {
-        id: silkClock
-
-        running: shortcuts.visible && shortcutsInView.inView && !Motion.reduced && Motion.windowShown
-        held: Motion.ambientHeld
-        // The cloth never comes round to its start: it reads `elapsed` alone.
-        period: 60000
-        stepInterval: Motion.ambientSlowStep
-        resume: true
-    }
-
     // The shortcuts: 64px rows, three across, 12px apart.
     Grid {
         id: shortcuts
@@ -243,7 +232,7 @@ Column {
             QuickTile {
                 id: tile
 
-                seconds: silkClock.elapsed / 1000
+                moving: shortcutsInView.inView
                 width: (hero.width - 2 * 12) / 3
                 onClicked: App.home.playQuickTile(tile.index)
                 onMenuRequested: at => hero.tileMenuRequested(tile.index, tile, at)

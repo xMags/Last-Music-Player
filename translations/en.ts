@@ -312,13 +312,6 @@
             <numerusform>%n songs</numerusform>
         </translation>
     </message>
-    <message numerus="yes">
-        <source>%n song(s) · Auto mix</source>
-        <translation>
-            <numerusform>%n song · Auto mix</numerusform>
-            <numerusform>%n songs · Auto mix</numerusform>
-        </translation>
-    </message>
 </context>
 <context>
     <name>lmp::ui::LocalArtistViewModel</name>

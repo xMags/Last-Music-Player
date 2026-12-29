@@ -22,6 +22,7 @@ set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/SignInServiceMark.png"
 set_source_files_properties(qml/settings/SettingsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # The Addons page's own colours.
 set_source_files_properties(qml/addons/AddonsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/cards/SilkClock.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/controls/LoadingArt.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # Whether the app reads from right to left, asked in one place.
@@ -43,7 +44,9 @@ set(LMP_UI_QML_FILES
     qml/cards/EmptyState.qml
     qml/cards/ErrorState.qml
     qml/cards/LinkButton.qml
+    qml/cards/MixCard.qml
     qml/cards/PictureCard.qml
+    qml/cards/SilkClock.qml
     qml/cards/SilkPicture.qml
     qml/cards/SectionHeader.qml
     qml/cards/Shelf.qml
@@ -403,6 +406,8 @@ qt_add_qml_module(lmp_ui
         home/HomeListModels.h
         home/HomeViewModel.cpp
         home/HomeViewModel.h
+        home/MixNames.cpp
+        home/MixNames.h
         home/SilkLook.cpp
         home/SilkLook.h
         home/WorldCountryPicker.cpp

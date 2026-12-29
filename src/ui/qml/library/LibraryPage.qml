@@ -249,6 +249,9 @@ RetainedPage {
                     grid.startAt(0)
             }
 
+            // Auto mixes stand on tall silk cards, as on Home.
+            readonly property bool showsMixes: App.library.tab === "playlists" && App.library.playlistFilter === "auto"
+
             // The same grid may still be here when Library opens again.
             readonly property bool showingArtists: page.current && serverArtists
             onShowingArtistsChanged: {
@@ -266,6 +269,8 @@ RetainedPage {
                 scrollBarHost: cardTab
                 scrollLaneTopMargin: Theme.radius2xl
                 model: cardTab.cards
+                minimumCardWidth: cardTab.showsMixes ? 232 : 160
+                cardHeight: cardTab.showsMixes ? Math.round(cardWidth * 4 / 3) : cardWidth + 12 + textHeight
                 // Account artists carry a Follow link under their caption.
                 textHeight: cardTab.serverArtists ? 22 + 18 + 5 + 18 : 22 + 18
 
@@ -412,12 +417,55 @@ RetainedPage {
                     required property bool round
                     required property string key
                     required property bool followed
+                    required property string label
+                    required property silkLook silk
+
+                    readonly property bool isMix: cell.kind === "mix"
+
+                    function open() {
+                        if (cardTab.serverArtists)
+                            App.accountArtists.openCard(cell.index)
+                        else
+                            App.library.openCard(App.library.tab, cell.index)
+                    }
+
+                    function openMenu(card: Item, at: point, fromKeyboard: bool) {
+                        page.menuArtistRow = cardTab.serverArtists ? cell.index : -1
+                        const ready = cardTab.serverArtists ? App.library.prepareArtistMenu(cell.title, cell.followed)
+                                                            : App.library.prepareCardMenu(App.library.tab, cell.index)
+                        if (!ready)
+                            return
+                        const place = card.mapToItem(page, at.x, at.y)
+                        cardMenu.openAt(place.x, place.y)
+                        cardMenu.keyboardActive = fromKeyboard
+                    }
 
                     width: grid.cellWidth
                     height: grid.cellHeight
 
-                    CollectionCard {
+                    Loader {
                         anchors.left: parent.left
+                        active: cell.isMix
+                        sourceComponent: MixCard {
+                            id: mixCard
+
+                            width: grid.cardWidth
+                            label: cell.label
+                            title: cell.title
+                            subtitle: cell.subtitle
+                            silk: cell.silk
+                            moving: page.current
+                            onClicked: cell.open()
+                            onMenuRequested: at => cell.openMenu(mixCard, at, false)
+                        }
+                    }
+
+                    CollectionCard {
+                        id: collectionCard
+
+                        anchors.left: parent.left
+                        visible: !cell.isMix
+                        coverActive: !cell.isMix
                         width: grid.cardWidth
                         kind: cell.kind
                         title: cell.title
@@ -472,18 +520,8 @@ RetainedPage {
                             onClicked: App.accountArtists.toggleFollow(cell.index)
                         }
 
-                        onClicked: cardTab.serverArtists ? App.accountArtists.openCard(cell.index)
-                                                         : App.library.openCard(App.library.tab, cell.index)
-                        onMenuRequested: (at, fromKeyboard) => {
-                            page.menuArtistRow = cardTab.serverArtists ? cell.index : -1
-                            const ready = cardTab.serverArtists ? App.library.prepareArtistMenu(cell.title, cell.followed)
-                                                                : App.library.prepareCardMenu(App.library.tab, cell.index)
-                            if (!ready)
-                                return
-                            const place = mapToItem(page, at.x, at.y)
-                            cardMenu.openAt(place.x, place.y)
-                            cardMenu.keyboardActive = fromKeyboard
-                        }
+                        onClicked: cell.open()
+                        onMenuRequested: (at, fromKeyboard) => cell.openMenu(collectionCard, at, fromKeyboard)
                     }
                 }
             }

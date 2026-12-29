@@ -181,6 +181,10 @@ Item {
         id: cover
 
         CollectionCover {
+            Binding on silk {
+                when: bar.heading !== null
+                value: bar.heading?.silk
+            }
             coverStyle: bar.heading?.coverStyle ?? "image"
             source: bar.heading?.artworkUrl ?? ""
             artworkId: bar.heading?.artworkId ?? ""

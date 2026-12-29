@@ -6953,10 +6953,6 @@
         <translation>Descobrir</translation>
     </message>
     <message>
-        <source>Daily mix</source>
-        <translation>Mix diário</translation>
-    </message>
-    <message>
         <source>Your mixes</source>
         <translation>Seus mixes</translation>
     </message>
@@ -7007,6 +7003,10 @@
     <message>
         <source>Could not share this playlist.</source>
         <translation>Não foi possível compartilhar esta playlist.</translation>
+    </message>
+    <message>
+        <source>Daily mix</source>
+        <translation>Mix diário</translation>
     </message>
 </context>
 <context>
@@ -7111,13 +7111,6 @@
     <message>
         <source>Most played</source>
         <translation>Mais tocadas</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n song(s) · Auto mix</source>
-        <translation>
-            <numerusform>%n música · Mix automático</numerusform>
-            <numerusform>%n músicas · Mix automático</numerusform>
-        </translation>
     </message>
     <message>
         <source>Play now</source>

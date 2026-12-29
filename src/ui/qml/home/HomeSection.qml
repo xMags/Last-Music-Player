@@ -135,18 +135,6 @@ Column {
         id: mixesSection
 
         Column {
-            // One for the whole row, so its cards move together.
-            AmbientPhase {
-                id: silkClock
-
-                running: section.visible && sectionInView.inView && !Motion.reduced && Motion.windowShown
-                held: Motion.ambientHeld
-                // The cloth never comes round to its start: it reads `elapsed` alone.
-                period: 60000
-                stepInterval: Motion.ambientSlowStep
-                resume: true
-            }
-
             Shelf {
                 id: mixes
 
@@ -167,7 +155,7 @@ Column {
                 cardHeight: coverHeight
                 onLinkClicked: App.home.seeAll("mixes")
 
-                delegate: PictureCard {
+                delegate: MixCard {
                     id: mix
 
                     required property int index
@@ -175,18 +163,9 @@ Column {
                     required label
                     required title
                     required subtitle
-                    required property silkLook silk
 
-                    picture: SilkPicture {
-                        look: mix.silk
-                        seconds: silkClock.elapsed / 1000
-                    }
-                    titleSize: 26
                     width: mixes.cardWidth
-                    height: mixes.coverHeight
-                    inset: 18
-                    shaded: false
-                    hasMenu: true
+                    moving: sectionInView.inView
                     enabled: !mix.empty
                     opacity: mix.empty ? 0.72 : 1
                     Accessible.name: qsTr("Play %1").arg(mix.label === "" ? mix.title : mix.title + ", " + mix.label)
