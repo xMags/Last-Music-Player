@@ -40,7 +40,7 @@ Window {
         y: 375
         spacing: 8
         SleepTimerButton { objectName: "bar" }
-        IconButton { iconName: "radio-set" }
+        IconButton { iconName: "radio" }
         IconButton { iconName: "solid-devices"; iconSize: 18 }
         IconButton { iconName: "fullscreen" }
         IconButton { iconName: "volume" }

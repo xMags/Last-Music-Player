@@ -84,7 +84,7 @@ GlassSurface {
             readonly property bool opensStations: App.playerBar.live && App.capabilities.playStations
 
             Accessible.name: App.playerBar.live ? App.liveRadio.title : qsTr("Queue")
-            iconName: App.playerBar.live ? "radio-set" : "queue"
+            iconName: App.playerBar.live ? "radio" : "queue"
             active: opensStations ? App.navigator.currentKind === Route.Stations : App.layout.railOpen
             ToolTip.visible: hovered
             ToolTip.text: Accessible.name
