@@ -434,7 +434,14 @@ private slots:
         city("Québec City", QStringLiteral("quebec-city"));
         city("Washington D.C.", QStringLiteral("washington"));
         city("Rio", QStringLiteral("rio-de-janeiro"));
-        city("Pune", QStringLiteral("any-city"));
+        city("Pune", QStringLiteral("pune"));
+        city("København", QStringLiteral("copenhagen"));
+        city("東京", QStringLiteral("tokyo"));
+        city("뉴욕", QStringLiteral("new-york"));
+        city("Санкт-Петербург", QStringLiteral("saint-petersburg"));
+        city("الدار البيضاء", QStringLiteral("casablanca"));
+        city("मुंबई", QStringLiteral("mumbai"));
+        city("Atlantis", QStringLiteral("any-city"));
         QTest::newRow("the region") << ChartKind::Global << QStringLiteral("India") << QStringLiteral("cities/near-you")
                                     << QStringLiteral("cities/near-you");
         QTest::newRow("a genre") << ChartKind::Genre << QStringLiteral("Hip-Hop/Rap")
