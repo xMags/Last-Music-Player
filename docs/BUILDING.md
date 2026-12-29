@@ -21,6 +21,8 @@ The scripts in `tools/` load the compiler environment themselves, so a plain Pow
 .\tools\run.ps1 -SmokeTest           # start, load the window, close, report
 ```
 
+`run.ps1` keeps one player open at a time: the one that is running stays open while the new one builds, then closes and is replaced.
+
 Debug uses optimized Qt libraries and keeps symbols, assertions and source stepping
 in the player. To debug Qt itself with the debug runtime, use a separate build:
 

@@ -86,9 +86,12 @@ function Invoke-Checked {
     }
 }
 
-# Configures on first use, then builds one configuration.
+# Configures on first use, then builds one configuration: everything, or one target.
 function Invoke-Build {
-    param([ValidateSet('Debug', 'Release')][string]$Config = 'Debug')
+    param(
+        [ValidateSet('Debug', 'Release')][string]$Config = 'Debug',
+        [string]$Target = 'all'
+    )
 
     Enter-BuildEnvironment
     Push-Location (Get-RepoRoot)
@@ -117,7 +120,7 @@ function Invoke-Build {
             }
             Invoke-Checked cmake --preset windows --fresh
         }
-        Invoke-Checked cmake --build --preset $Config.ToLowerInvariant()
+        Invoke-Checked cmake --build --preset $Config.ToLowerInvariant() --target $Target
     }
     finally {
         Pop-Location

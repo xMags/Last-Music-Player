@@ -1,7 +1,11 @@
 #requires -Version 7
 <#
 .SYNOPSIS
-    Builds the application, closes a running copy, and starts the new build.
+    Builds the application, closes every running copy, and starts the new build.
+
+.DESCRIPTION
+    The running player stays open during the build, and stays open when the
+    build fails. Copies started for an automated check are left alone.
 
 .PARAMETER Config
     Debug (default) or Release.
@@ -20,25 +24,16 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'BuildEnvironment.ps1')
-
-# A running copy keeps the executable locked, so close it before building.
-$running = @(Get-Process -Name 'Last_Music_Player' -ErrorAction SilentlyContinue)
-foreach ($process in $running) {
-    if (-not $process.CloseMainWindow()) {
-        $process.Kill()
-    }
-    if (-not $process.WaitForExit(5000)) {
-        $process.Kill()
-        $process.WaitForExit()
-    }
-}
-
-Invoke-Build -Config $Config
+. (Join-Path $PSScriptRoot 'PlayerProcess.ps1')
 
 $appPath = Get-AppPath -Config $Config
+Unlock-PlayerFile -Path $appPath
+Invoke-Build -Config $Config -Target lmp_app
 if (-not (Test-Path -LiteralPath $appPath)) {
     throw "The application was not found at '$appPath'."
 }
+Close-RunningPlayers
+Remove-ReplacedPlayerFiles -Folder (Split-Path -Parent $appPath)
 
 if ($SmokeTest) {
     $errorLog = Join-Path (Get-RepoRoot) '.build\qt\smoke-test.err.txt'
