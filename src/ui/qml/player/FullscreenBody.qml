@@ -186,20 +186,35 @@ Item {
                 onMoved: App.playerBar.seekToRatio(seek.value)
             }
 
-            RowLayout {
+            Item {
                 Layout.fillWidth: true
+                implicitHeight: elapsed.implicitHeight
 
                 AppText {
-                    Layout.fillWidth: true
+                    id: elapsed
+
+                    anchors.left: parent.left
                     text: App.playerBar.elapsedText
                     font: Theme.fullscreenTime
                     color: Theme.fullscreenTimeText
                 }
 
                 AppText {
+                    anchors.right: parent.right
                     text: App.playerBar.totalText
                     font: Theme.fullscreenTime
                     color: Theme.fullscreenTimeText
+                }
+
+                QualityBadge {
+                    anchors.centerIn: parent
+                    onDark: true
+                    text: App.playerBar.quality
+                    detail: App.playerBar.qualityDetail
+                    onSettingsRequested: {
+                        App.fullscreen.close()
+                        App.navigator.openAudioQuality()
+                    }
                 }
             }
         }

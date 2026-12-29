@@ -1,8 +1,8 @@
 import QtQuick
 import LastMusicPlayer
 
-// The playing song's quality in the player bar (see PlayerBar): the lossless
-// mark and "Lossless" or "Hi-Res Lossless" on one line. A click opens a small
+// The playing song's quality in the player bar and the full-screen player: the
+// lossless mark and "Lossless" or "Hi-Res Lossless" on one line. A click opens a small
 // panel with the format and the way to its settings. It fades in once the
 // player reports the format and keeps its last words while it fades out, so
 // the text never changes under the fade.
@@ -12,12 +12,19 @@ Item {
     // What to show; empty hides the badge.
     property string text: ""
     property string detail: ""
+    // In the full-screen player, which is dark in every theme.
+    property bool onDark: false
     readonly property bool shown: badge.text !== ""
 
     property string shownText: ""
     property string shownDetail: ""
 
-    readonly property color ink: hover.hovered || popover.visible ? Theme.fg : Theme.fgSecondary
+    readonly property bool lit: hover.hovered || popover.visible
+    readonly property color ink: {
+        if (badge.onDark)
+            return badge.lit ? Theme.fullscreenText : Theme.fullscreenTimeText
+        return badge.lit ? Theme.fg : Theme.fgSecondary
+    }
 
     signal settingsRequested()
 
