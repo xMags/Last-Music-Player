@@ -62,39 +62,59 @@ void CoverShades::setSource(const QUrl& source)
     }
     m_source = source;
     emit sourceChanged();
-    ask();
+    askAgain();
 }
 
-void CoverShades::ask()
+void CoverShades::setStandIn(const QUrl& standIn)
+{
+    if (standIn == m_standIn) {
+        return;
+    }
+    const bool isNeeded = m_asked != m_source || m_source.isEmpty() || m_isMissing;
+    m_standIn = standIn;
+    emit standInChanged();
+    if (isNeeded) {
+        askAgain();
+    }
+}
+
+void CoverShades::askAgain()
+{
+    ask(m_source.isEmpty() ? m_standIn : m_source);
+}
+
+void CoverShades::ask(const QUrl& address)
 {
     forgetRequest();
+    m_asked = address;
+    m_isMissing = false;
     const QQmlEngine* engine = qmlEngine(this);
-    QQmlImageProviderBase* provider = engine != nullptr && m_source.scheme() == QLatin1StringView("image")
-        ? engine->imageProvider(m_source.host())
+    QQmlImageProviderBase* provider = engine != nullptr && address.scheme() == QLatin1StringView("image")
+        ? engine->imageProvider(address.host())
         : nullptr;
     if (provider != nullptr && provider->imageType() == QQmlImageProviderBase::Image) {
-        askInBackground(*static_cast<QQuickImageProvider*>(provider));
+        askInBackground(*static_cast<QQuickImageProvider*>(provider), pictureId(address));
         return;
     }
     if (provider == nullptr || provider->imageType() != QQmlImageProviderBase::ImageResponse) {
-        setSlate();
+        take({});
         return;
     }
     auto* pictures = static_cast<QQuickAsyncImageProvider*>(provider);
-    m_request = pictures->requestImageResponse(pictureId(m_source), PictureSize);
+    m_request = pictures->requestImageResponse(pictureId(address), PictureSize);
     connect(m_request, &QQuickImageResponse::finished, m_request, &QObject::deleteLater);
     connect(m_request, &QQuickImageResponse::finished, this, &CoverShades::takePicture);
 }
 
-void CoverShades::askInBackground(QQuickImageProvider& pictures)
+void CoverShades::askInBackground(QQuickImageProvider& pictures, const QString& id)
 {
     const core::RequestScope::Token token = m_requests.next();
-    QtConcurrent::run(&m_pool, [&pictures, id = pictureId(m_source)]() {
+    QtConcurrent::run(&m_pool, [&pictures, id]() {
         QSize size;
-        return AmbientAccentSampler::sampleImage(pictures.requestImage(id, &size, PictureSize));
-    }).then(this, [this, token](const std::optional<core::AccentRgb>& accent) {
+        return sampleOf(pictures.requestImage(id, &size, PictureSize));
+    }).then(this, [this, token](const Sample& sample) {
         if (m_requests.isCurrent(token)) {
-            setAccent(accent);
+            take(sample);
         }
     });
 }
@@ -116,7 +136,23 @@ void CoverShades::takePicture()
     }
     const std::unique_ptr<QQuickTextureFactory> picture(m_request->textureFactory());
     m_request.clear();
-    setAccent(picture ? AmbientAccentSampler::sampleImage(picture->image()) : std::nullopt);
+    take(sampleOf(picture ? picture->image() : QImage()));
+}
+
+CoverShades::Sample CoverShades::sampleOf(const QImage& picture)
+{
+    return {.loaded = !picture.isNull(), .accent = AmbientAccentSampler::sampleImage(picture)};
+}
+
+void CoverShades::take(const Sample& sample)
+{
+    const bool canStandIn = !m_standIn.isEmpty() && m_asked != m_standIn;
+    if (!sample.loaded && canStandIn) {
+        ask(m_standIn);
+        return;
+    }
+    m_isMissing = !sample.loaded;
+    setAccent(sample.accent);
 }
 
 void CoverShades::setAccent(const std::optional<core::AccentRgb>& accent)

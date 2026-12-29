@@ -4,6 +4,7 @@
 #include <QRgb>
 
 #include <algorithm>
+#include <cstdlib>
 #include <iterator>
 
 namespace lmp::ui {
@@ -47,13 +48,18 @@ constexpr Dye kDeepDye{0.16, 14.0, -18};
 constexpr Dye kBodyDye{0.44, 8.0, 0};
 constexpr Dye kWarmDye{0.70, 5.4, 18};
 constexpr Dye kLightDye{0.86, 4.5, 32};
+// Yellow darkened under white words is olive: orange and brown lean to red instead.
+constexpr int kFirstOrangeHue = 8;
+constexpr int kLastOrangeHue = 70;
 
 [[nodiscard]] QColor dyed(core::AccentRgb accent, const Dye& dye)
 {
     QColor leaning = QColor(accent.red, accent.green, accent.blue).toHsv();
     // A grey has no hue to lean from.
-    if (leaning.hsvHue() >= 0) {
-        leaning.setHsv((leaning.hsvHue() + dye.hueShift + 360) % 360, leaning.hsvSaturation(), leaning.value());
+    if (const int hue = leaning.hsvHue(); hue >= 0) {
+        const bool isOrange = hue >= kFirstOrangeHue && hue <= kLastOrangeHue;
+        const int shift = isOrange ? -std::abs(dye.hueShift) : dye.hueShift;
+        leaning.setHsv((hue + shift + 360) % 360, leaning.hsvSaturation(), leaning.value());
     }
     const core::AccentRgb shade = core::ArtworkAccent::shadeUnderWhite(
         {leaning.red(), leaning.green(), leaning.blue()}, dye.value, dye.contrast);
