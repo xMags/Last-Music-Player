@@ -16,7 +16,9 @@ SettingsSection {
     // volume), which would put the saved name over what is being typed.
     property string savedName: ""
 
-    Component.onCompleted: {
+    Component.onCompleted: resetEdit()
+
+    function resetEdit() {
         section.savedName = App.settings.displayName
         field.text = section.savedName
     }

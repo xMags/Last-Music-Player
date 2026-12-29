@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
@@ -8,12 +10,12 @@ import LastMusicPlayer
 // and sound, library and downloads, look and language, connections, privacy
 // and data, and About. Typing in the search box keeps only the rows, cards
 // and groups that match.
-Item {
+RetainedPage {
     id: page
 
     implicitHeight: column.implicitHeight + 32 + 48
 
-    Component.onCompleted: {
+    onVisitStarted: {
         App.settingsAbout.refresh()
         App.source.countSongs()
         if (App.capabilities.chooseRegion) {
@@ -27,10 +29,16 @@ Item {
     }
 
     // A search is for this visit to the page.
-    Component.onDestruction: SettingsStyle.query = ""
+    onVisitEnded: {
+        searchInput.clear()
+        profile.resetEdit()
+        if (signIn.item)
+            (signIn.item as SignInDialog).close()
+    }
 
     Connections {
         target: App
+        enabled: page.current
 
         // Signing in while Settings is open loads the account's choices.
         function onSourceChanged() {
@@ -42,14 +50,16 @@ Item {
 
     Connections {
         target: App.source
+        enabled: page.current
 
         function onSignInRequested() {
-            signIn.open()
+            signIn.active = true
         }
     }
 
     Connections {
         target: App.navigator
+        enabled: page.current
 
         // A search may be hiding the card. The scroll waits until the page,
         // which may have just been made, has placed its cards.
@@ -59,12 +69,20 @@ Item {
         }
     }
 
-    SignInDialog {
+    Loader {
         id: signIn
+
+        active: false
+        sourceComponent: SignInDialog {
+            Component.onCompleted: open()
+            onClosed: signIn.active = false
+        }
     }
 
     // Brings a group to the top of the page's scroll view, 24px under it.
     function scrollTo(target: Item) {
+        if (!page.current)
+            return
         for (let up = page.parent; up; up = up.parent) {
             if (up instanceof Flickable) {
                 const view = up as Flickable
@@ -210,6 +228,8 @@ Item {
                 }
 
                 SettingsProfileCard {
+                    id: profile
+
                     width: parent.width
                     shown: App.settings.displayNameShown
                 }
@@ -260,63 +280,12 @@ Item {
                 }
             }
 
-            SettingsGroup {
-                id: lookGroup
-
+            // The first groups fill the viewport. Build the rest across
+            // frames, finishing immediately if a search needs all the rows.
+            Loader {
                 width: groups.width
-                opacity: lookInView.inView ? 1 : 0
-                title: qsTr("Look and language")
-
-                SettingsAppearanceCard {
-                    width: parent.width
-                }
-
-                SettingsLanguagesSection {
-                    width: parent.width
-                    shown: App.capabilities.chooseRegion
-                }
-
-                SettingsHomeCountrySection {
-                    width: parent.width
-                    shown: App.home.worldCountry.offered
-                }
-            }
-
-            SettingsGroup {
-                id: connectionsGroup
-
-                width: groups.width
-                opacity: connectionsInView.inView ? 1 : 0
-                title: qsTr("Connections")
-
-                SettingsIntegrationsSection {
-                    width: parent.width
-                }
-            }
-
-            SettingsGroup {
-                id: dataGroup
-
-                width: groups.width
-                opacity: dataInView.inView ? 1 : 0
-                title: qsTr("Privacy and data")
-                note: qsTr("Everything that removes something, in one place, mildest first.")
-
-                SettingsDataSection {
-                    width: parent.width
-                }
-            }
-
-            SettingsGroup {
-                id: aboutGroup
-
-                width: groups.width
-                opacity: aboutInView.inView ? 1 : 0
-                title: qsTr("About")
-
-                SettingsAboutCard {
-                    width: parent.width
-                }
+                asynchronous: SettingsStyle.needle === ""
+                source: "SettingsExtras.qml"
             }
         }
 
@@ -338,9 +307,5 @@ Item {
         InViewWatch { id: sourceInView; target: sourceGroup }
         InViewWatch { id: playbackInView; target: playbackGroup }
         InViewWatch { id: libraryInView; target: libraryGroup }
-        InViewWatch { id: lookInView; target: lookGroup }
-        InViewWatch { id: connectionsInView; target: connectionsGroup }
-        InViewWatch { id: dataInView; target: dataGroup }
-        InViewWatch { id: aboutInView; target: aboutGroup }
     }
 }

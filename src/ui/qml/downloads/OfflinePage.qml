@@ -13,7 +13,7 @@ import LastMusicPlayer
 // albums, artists and genres, each cut down to what is downloaded, and a
 // card opens as a collection page of its own. While the connection is down
 // a notice says downloaded songs still play.
-Item {
+RetainedPage {
     id: page
 
     readonly property real gutter: Theme.contentGutter
@@ -22,7 +22,7 @@ Item {
     readonly property bool groupOpen: App.offline.groupTitle !== ""
     readonly property bool songTab: App.offline.tab === "songs" || App.offline.tab === "history"
 
-    Component.onCompleted: App.offline.refresh()
+    onVisitStarted: App.offline.refresh()
 
     Component {
         id: top
@@ -746,6 +746,7 @@ Item {
 
     // The page scrolls itself; Back returns its list to where it was.
     ScrollMemory {
+        retainedPage: page
         target: page.currentView
     }
 

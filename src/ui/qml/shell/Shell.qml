@@ -253,7 +253,7 @@ Item {
         active: App.welcome.visible
         z: 92
 
-        sourceComponent: WelcomeFlow {}
+        source: "../welcome/WelcomeFlow.qml"
     }
 
     // New, rename and delete for playlists and albums (App.collections).

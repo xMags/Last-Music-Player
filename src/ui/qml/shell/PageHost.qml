@@ -10,6 +10,30 @@ import LastMusicPlayer
 Item {
     id: host
 
+    // Only the selected loader participates in layout and focus restoration.
+    readonly property Loader content: {
+        switch (App.navigator.currentKind) {
+        case Route.Home: return home
+        case Route.Browse: return browse
+        case Route.Settings: return settings
+        case Route.Offline: return offline
+        case Route.Library: return library
+        default: return secondary.source.toString() !== "" ? secondary : detail
+        }
+    }
+
+    Connections {
+        target: App
+
+        function onSourceChanged() {
+            home.invalidate()
+            browse.invalidate()
+            settings.invalidate()
+            offline.invalidate()
+            library.invalidate()
+        }
+    }
+
     // Pages that scroll themselves (long lists) fill the panel; they keep
     // and restore their own position (ScrollMemory).
     function scrollsItself(kind: int): bool {
@@ -48,6 +72,7 @@ Item {
     }
 
     function showCurrent() {
+        focusReturn.stop()
         const ownScroll = host.scrollsItself(App.navigator.currentKind)
         scroller.contentY = App.navigator.returning && !ownScroll ? App.navigator.returnScrollOffset : 0
         if (!App.navigator.returning && !Motion.reduced)
@@ -62,9 +87,9 @@ Item {
 
         function onActiveFocusItemChanged() {
             const item = host.Window.activeFocusItem
-            if (!item || !App.focusPlace.hasKeyboardFocus(item) || !content.item)
+            if (!item || !App.focusPlace.hasKeyboardFocus(item) || !host.content.item)
                 return
-            const index = App.focusPlace.indexOf(content, item)
+            const index = App.focusPlace.indexOf(host.content, item)
             if (index >= 0)
                 App.navigator.setCurrentFocus(App.focusPlace.nameOf(item), index)
         }
@@ -77,7 +102,7 @@ Item {
 
         interval: 120
         onTriggered: {
-            const target = App.focusPlace.find(content, App.navigator.currentFocusName,
+            const target = App.focusPlace.find(host.content, App.navigator.currentFocusName,
                                                App.navigator.currentFocusIndex)
             if (target)
                 target.forceActiveFocus(Qt.TabFocusReason)
@@ -134,11 +159,21 @@ Item {
 
         WheelScroll { flickable: scroller }
 
+        readonly property real pageHeight: host.content.implicitHeight
+        onPageHeightChanged: {
+            if (pageHeight > settledHeight) {
+                shrink.stop()
+                settledHeight = pageHeight
+            } else {
+                shrink.restart()
+            }
+        }
+
         Timer {
             id: shrink
 
             interval: 50
-            onTriggered: scroller.settledHeight = content.implicitHeight
+            onTriggered: scroller.settledHeight = scroller.pageHeight
         }
 
         Item {
@@ -148,86 +183,95 @@ Item {
             height: scroller.pageScrollsItself ? scroller.height : Math.max(scroller.height, scroller.settledHeight)
             transform: Translate { id: rise }
 
-            // The page of the current route; routes whose page a later part
-            // of the work builds show its title.
+            PageSlot {
+                id: home
+
+                width: parent.width
+                height: implicitHeight
+                selected: host.content === home
+                source: "../home/HomePage.qml"
+            }
+
+            PageSlot {
+                id: browse
+
+                width: parent.width
+                height: implicitHeight
+                selected: host.content === browse
+                source: "../search/BrowsePage.qml"
+            }
+
+            PageSlot {
+                id: settings
+
+                width: parent.width
+                height: implicitHeight
+                selected: host.content === settings
+                source: "../settings/SettingsPage.qml"
+            }
+
+            PageSlot {
+                id: offline
+
+                width: parent.width
+                height: parent.height
+                selected: host.content === offline
+                source: "../downloads/OfflinePage.qml"
+            }
+
+            PageSlot {
+                id: library
+
+                width: parent.width
+                height: parent.height
+                selected: host.content === library
+                source: "../library/LibraryPage.qml"
+            }
+
+            // Unparameterized pages only need their file when visited.
             Loader {
-                id: content
+                id: secondary
 
                 width: parent.width
                 height: scroller.pageScrollsItself ? parent.height : implicitHeight
-                onImplicitHeightChanged: {
-                    if (content.implicitHeight > scroller.settledHeight)
-                        scroller.settledHeight = content.implicitHeight
-                    else
-                        shrink.restart()
+                source: {
+                    switch (App.navigator.currentKind) {
+                    case Route.Addons: return "../addons/AddonsPage.qml"
+                    case Route.Podcasts: return "../broadcasts/PodcastsPage.qml"
+                    case Route.NewEpisodes: return "../broadcasts/NewEpisodesPage.qml"
+                    case Route.FollowedPodcasts: return "../broadcasts/FollowedPodcastsPage.qml"
+                    case Route.PodcastTopic: return "../broadcasts/PodcastTopicPage.qml"
+                    case Route.Podcast: return "../broadcasts/PodcastPage.qml"
+                    case Route.Stations: return "../broadcasts/StationsPage.qml"
+                    case Route.Charts: return "../catalog/ChartsPage.qml"
+                    case Route.AroundTheWorld: return "../world/AroundTheWorldPage.qml"
+                    case Route.Country: return "../world/CountryPage.qml"
+                    default: return ""
+                    }
                 }
-                sourceComponent: App.navigator.currentKind === Route.Home ? homePage
-                    : App.navigator.currentKind === Route.Browse ? browsePage
-                    : App.navigator.currentKind === Route.Settings ? settingsPage
-                    : App.navigator.currentKind === Route.Addons ? addonsPage
-                    : App.navigator.currentKind === Route.Library ? libraryPage
-                    : App.navigator.currentKind === Route.Offline ? offlinePage
-                    : App.navigator.currentKind === Route.Podcasts ? podcastsPage
-                    : App.navigator.currentKind === Route.NewEpisodes ? newEpisodesPage
-                    : App.navigator.currentKind === Route.FollowedPodcasts ? followedPodcastsPage
-                    : App.navigator.currentKind === Route.PodcastTopics ? podcastTopicsPage
-                    : App.navigator.currentKind === Route.PodcastTopic ? podcastTopicPage
-                    : App.navigator.currentKind === Route.Podcast ? podcastPage
-                    : App.navigator.currentKind === Route.Stations ? stationsPage
-                    : App.navigator.currentKind === Route.Charts ? chartsPage
-                    : App.navigator.currentKind === Route.AroundTheWorld ? aroundTheWorldPage
-                    : App.navigator.currentKind === Route.Country ? countryPage
-                    : App.navigator.currentKind === Route.Moods ? moodsPage
-                    : App.navigator.currentKind === Route.Genres ? genresPage
-                    : App.navigator.currentKind === Route.Decades ? decadesPage
-                    : App.navigator.currentKind === Route.Collection ? (host.showsArtist() ? artistPage : collectionPage)
-                    : host.showsCatalog() ? catalogPage
-                    : host.showsCatalogArtist() ? catalogArtistPage
-                    : placeholderPage
+            }
+
+            Loader {
+                id: detail
+
+                width: parent.width
+                height: scroller.pageScrollsItself ? parent.height : implicitHeight
+                sourceComponent: {
+                    if (host.content !== detail)
+                        return null
+                    switch (App.navigator.currentKind) {
+                    case Route.Moods: return moodsPage
+                    case Route.Genres: return genresPage
+                    case Route.Decades: return decadesPage
+                    case Route.PodcastTopics: return podcastTopicsPage
+                    case Route.Collection: return host.showsArtist() ? artistPage : collectionPage
+                    }
+                    if (host.showsCatalog())
+                        return catalogPage
+                    return host.showsCatalogArtist() ? catalogArtistPage : placeholderPage
+                }
             }
         }
-    }
-
-    Component {
-        id: settingsPage
-
-        SettingsPage {}
-    }
-
-    Component {
-        id: addonsPage
-
-        AddonsPage {}
-    }
-
-    Component {
-        id: browsePage
-
-        BrowsePage {}
-    }
-
-    Component {
-        id: homePage
-
-        HomePage {}
-    }
-
-    Component {
-        id: chartsPage
-
-        ChartsPage {}
-    }
-
-    Component {
-        id: aroundTheWorldPage
-
-        AroundTheWorldPage {}
-    }
-
-    Component {
-        id: countryPage
-
-        CountryPage {}
     }
 
     Component {
@@ -261,24 +305,6 @@ Item {
     }
 
     Component {
-        id: podcastsPage
-
-        PodcastsPage {}
-    }
-
-    Component {
-        id: newEpisodesPage
-
-        NewEpisodesPage {}
-    }
-
-    Component {
-        id: followedPodcastsPage
-
-        FollowedPodcastsPage {}
-    }
-
-    Component {
         id: podcastTopicsPage
 
         MusicCategoriesPage {
@@ -287,36 +313,6 @@ Item {
             pending: App.podcasts.loading
             onOpened: index => App.podcasts.openTopic(index)
         }
-    }
-
-    Component {
-        id: podcastTopicPage
-
-        PodcastTopicPage {}
-    }
-
-    Component {
-        id: podcastPage
-
-        PodcastPage {}
-    }
-
-    Component {
-        id: stationsPage
-
-        StationsPage {}
-    }
-
-    Component {
-        id: offlinePage
-
-        OfflinePage {}
-    }
-
-    Component {
-        id: libraryPage
-
-        LibraryPage {}
     }
 
     Component {

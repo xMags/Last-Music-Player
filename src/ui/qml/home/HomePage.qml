@@ -9,7 +9,7 @@ import LastMusicPlayer
 // service's layout and hold the catalogue's shelves and chart rows. An empty
 // library shows an empty state with "Choose music folder". The page scrolls
 // in the content panel.
-Item {
+RetainedPage {
     id: page
 
     readonly property real gutter: Theme.contentGutter
@@ -25,11 +25,18 @@ Item {
         Qt.callLater(() => App.search.requestFocus(true))
     }
 
-    Component.onCompleted: {
+    onVisitStarted: {
         App.home.refreshGreeting()
         App.home.open()
     }
-    Component.onDestruction: App.home.leave()
+    onVisitEnded: {
+        homeSearch.text = ""
+        App.home.leave()
+    }
+    Component.onDestruction: {
+        if (current)
+            App.home.leave()
+    }
 
     Column {
         id: content

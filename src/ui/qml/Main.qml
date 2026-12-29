@@ -23,27 +23,16 @@ ApplicationWindow {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: App.showGallery ? galleryPage : (App.firstRun.shown ? firstRun : shell)
-    }
-
-    Component {
-        id: shell
-
-        Shell {}
-    }
-
-    // The first start: signing in, or going on without an account.
-    Component {
-        id: firstRun
-
-        FirstRunPage {}
+        active: !App.showGallery
+        source: App.firstRun.shown ? "shell/FirstRunPage.qml" : "shell/Shell.qml"
     }
 
     // Started with --gallery: the design gallery below a full-width strip.
-    Component {
-        id: galleryPage
+    Loader {
+        anchors.fill: parent
+        active: App.showGallery
 
-        Item {
+        sourceComponent: Item {
             TitleStrip {
                 id: strip
 
@@ -52,7 +41,8 @@ ApplicationWindow {
                 z: 2
             }
 
-            Gallery {
+            Loader {
+                source: "dev/Gallery.qml"
                 anchors.fill: parent
                 anchors.topMargin: strip.visible ? strip.height : 0
             }

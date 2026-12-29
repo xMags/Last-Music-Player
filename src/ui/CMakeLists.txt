@@ -256,6 +256,7 @@ set(LMP_UI_QML_FILES
     qml/settings/SettingsLibraryCard.qml
     qml/settings/SettingsLanguagesSection.qml
     qml/settings/SettingsPage.qml
+    qml/settings/SettingsExtras.qml
     qml/settings/SettingsProfileCard.qml
     qml/settings/SettingsQualitySection.qml
     qml/settings/SettingsHomeCountrySection.qml
@@ -301,6 +302,8 @@ set(LMP_UI_QML_FILES
     qml/shell/PageHeading.qml
     qml/shell/PageHeadings.qml
     qml/shell/PageHost.qml
+    qml/shell/PageSlot.qml
+    qml/shell/RetainedPage.qml
     qml/shell/PlaybackSourceDialog.qml
     qml/shell/PlaceholderPage.qml
     qml/shell/ProfileButton.qml

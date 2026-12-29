@@ -11,7 +11,7 @@ import LastMusicPlayer
 // (layout switch, count, sort; Songs also filters). The page fills the panel
 // and its lists scroll themselves, so a long Songs list stays smooth. An
 // empty library offers to choose a music folder.
-Item {
+RetainedPage {
     id: page
 
     // The account artist whose card menu is open (-1 for any other card).
@@ -52,7 +52,7 @@ Item {
     }
 
     // The lists were read as the route changed (LibraryViewModel.followNavigator).
-    Component.onCompleted: {
+    onVisitStarted: {
         if (App.library.tab === "songs" && App.capabilities.browseCatalogue)
             App.library.tab = "playlists"
     }
@@ -192,6 +192,7 @@ Item {
     }
 
     ScrollMemory {
+        retainedPage: page
         target: page.currentView
     }
 
@@ -246,17 +247,13 @@ Item {
                 // Held at the top while placeholders come and go in the header.
                 if (!App.navigator.returning)
                     grid.startAt(0)
-                if (cardTab.serverArtists)
-                    App.accountArtists.reload()
             }
 
-            Connections {
-                target: App.library
-
-                function onTabChanged() {
-                    if (cardTab.serverArtists)
-                        App.accountArtists.reload()
-                }
+            // The same grid may still be here when Library opens again.
+            readonly property bool showingArtists: page.current && serverArtists
+            onShowingArtistsChanged: {
+                if (showingArtists)
+                    App.accountArtists.reload()
             }
 
             CardGrid {

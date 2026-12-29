@@ -11,7 +11,7 @@ import LastMusicPlayer
 // playlists as card rows, and every song in the saved List / Grid layout with
 // a sort. What is still being looked for has placeholders where it will
 // stand. The page scrolls in the content panel.
-Item {
+RetainedPage {
     id: page
 
     readonly property real gutter: Theme.contentGutter
@@ -20,10 +20,11 @@ Item {
 
     implicitHeight: content.implicitHeight + 24
 
-    Component.onCompleted: App.search.refreshLanding()
+    onVisitStarted: App.search.refreshLanding()
 
     Connections {
         target: App.search
+        enabled: page.current
 
         function onFocusRequested(atEnd) {
             if (atEnd)
