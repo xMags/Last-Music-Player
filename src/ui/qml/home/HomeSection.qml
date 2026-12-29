@@ -239,6 +239,31 @@ Column {
         }
     }
 
+    // Home uses the same full lists as "See all". Build only the tiles that
+    // fit the preview, including when the number of columns changes.
+    component CategoryPreview: Loader {
+        id: preview
+
+        required property TileSection grid
+        required property int index
+        required property string title
+        required property string tileObject
+        required property color tileColor
+
+        signal opened(int row)
+
+        width: grid.tileWidth
+        active: grid.shows(index) && !grid.pending
+        visible: active
+
+        sourceComponent: CategoryTile {
+            title: preview.title
+            tileObject: preview.tileObject
+            tileColor: preview.tileColor
+            onClicked: preview.opened(preview.index)
+        }
+    }
+
     Component {
         id: worldMoodsSection
 
@@ -254,14 +279,9 @@ Column {
             pending: section.pending
             onLinkClicked: App.home.seeAll(section.key)
 
-            delegate: CategoryTile {
-                id: mood
-
-                required property int index
-
-                visible: moods.shows(mood.index)
-                width: moods.tileWidth
-                onClicked: App.home.openMood(mood.index)
+            delegate: CategoryPreview {
+                grid: moods
+                onOpened: row => App.home.openMood(row)
             }
         }
     }
@@ -281,14 +301,9 @@ Column {
             pending: section.pending
             onLinkClicked: App.home.seeAll(section.key)
 
-            delegate: CategoryTile {
-                id: genre
-
-                required property int index
-
-                visible: genres.shows(genre.index)
-                width: genres.tileWidth
-                onClicked: App.home.openGenre(genre.index)
+            delegate: CategoryPreview {
+                grid: genres
+                onOpened: row => App.home.openGenre(row)
             }
         }
     }
@@ -308,14 +323,9 @@ Column {
             pending: section.pending
             onLinkClicked: App.home.seeAll(section.key)
 
-            delegate: CategoryTile {
-                id: decade
-
-                required property int index
-
-                visible: decades.shows(decade.index)
-                width: decades.tileWidth
-                onClicked: App.home.openDecade(decade.index)
+            delegate: CategoryPreview {
+                grid: decades
+                onOpened: row => App.home.openDecade(row)
             }
         }
     }

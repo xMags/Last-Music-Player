@@ -172,22 +172,27 @@ GlassSurface {
             Repeater {
                 model: App.sidebar.playlists
 
-                SidebarPlaylistRow {
-                    id: playlistRow
+                Loader {
+                    id: playlist
 
                     required property int index
-                    required property string playlistId
                     required property string name
-                    // The row's own cover properties, filled from the model.
-                    required coverStyle
-                    required artworkUrl
-                    required collage
+                    required property string coverStyle
+                    required property url artworkUrl
+                    required property var collage
 
                     width: column.width
-                    visible: index < sidebar.shownPlaylists
-                    text: name
-                    collapsed: sidebar.collapsed
-                    onClicked: App.sidebar.openPlaylist(index)
+                    active: index < sidebar.shownPlaylists
+                    visible: active
+
+                    sourceComponent: SidebarPlaylistRow {
+                        text: playlist.name
+                        coverStyle: playlist.coverStyle
+                        artworkUrl: playlist.artworkUrl
+                        collage: playlist.collage
+                        collapsed: sidebar.collapsed
+                        onClicked: App.sidebar.openPlaylist(playlist.index)
+                    }
                 }
             }
 
