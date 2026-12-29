@@ -16,6 +16,7 @@
 #include <QTimer>
 #include <QWheelEvent>
 #include <QWindow>
+#include <QtEnvironmentVariables>
 #include <QtQml/qqmlextensionplugin.h>
 
 #include <algorithm>
@@ -106,6 +107,14 @@ void scrollForReview(QQuickWindow& window, qreal offset)
 
 int runApp(int argc, char* argv[], LaunchCommand& command)
 {
+    // Reserve a small atlas for shared textures before Qt starts its render
+    // thread. Large covers keep their own textures at the original resolution.
+    if (!qEnvironmentVariableIsSet("QSG_ATLAS_WIDTH") && !qEnvironmentVariableIsSet("QSG_ATLAS_HEIGHT")) {
+        constexpr auto atlasSide = "512";
+        qputenv("QSG_ATLAS_WIDTH", atlasSide);
+        qputenv("QSG_ATLAS_HEIGHT", atlasSide);
+    }
+
     QGuiApplication app(argc, argv);
     command = {.program = QCoreApplication::applicationFilePath(), .arguments = QCoreApplication::arguments().mid(1)};
     const QString link = takeLink(command.arguments);

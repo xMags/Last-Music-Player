@@ -9,6 +9,7 @@ Shelf {
     id: shelf
 
     required property CatalogCardModel cards
+    property bool coversActive: true
 
     signal cardClicked(int index)
     // The card's menu was asked for at `at` on `card`.
@@ -30,6 +31,7 @@ Shelf {
         required round
 
         width: shelf.cardWidth
+        coverActive: shelf.coversActive
         hasMenu: true
         onClicked: shelf.cardClicked(card.index)
         onMenuRequested: (at, fromKeyboard) => shelf.cardMenuRequested(card.index, card, at, fromKeyboard)

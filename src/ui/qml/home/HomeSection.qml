@@ -43,6 +43,12 @@ Column {
     property int ticket: 0
     property bool cardsBuilt: false
 
+    // Keep each shelf's controls and horizontal position. Only the artwork
+    // leaves memory when the shelf is more than a screen away.
+    readonly property real coverBuffer: sectionInView.viewport?.height ?? 0
+    readonly property bool coversActive: visible && y > 0
+        && sectionInView.overlaps(-coverBuffer, height + 2 * coverBuffer)
+
     // Built once, then kept. A section counts as near view only once the
     // page has placed it (y > 0: the search field and greeting come first),
     // since every new section starts at the top before layout.
@@ -190,6 +196,7 @@ Column {
                 linkText: section.link ? qsTr("See all ›") : ""
                 cards: section.cardModel
                 cardsBuilt: section.cardsBuilt
+                coversActive: section.coversActive
                 pending: section.pending
                 titlePending: section.pending && section.title === ""
                 skeletonRound: section.pending ? section.key === "popular-artists"
@@ -387,6 +394,7 @@ Column {
                     dateText: section.key === "listenAgain" ? playedWhen : ""
 
                     width: 184
+                    coverActive: section.coversActive
                     onClicked: App.home.playSong(section.key, card.index)
                     onMenuRequested: (at, fromKeyboard) => {
                         App.home.prepareSongMenu(section.key, card.index)
