@@ -19,7 +19,7 @@ Rectangle {
     readonly property real stageHeight: height - stageTop - stageBottom
 
     // Songs and episodes. The cover takes the height that the words and controls leave.
-    readonly property real wordsHeight: 316
+    readonly property real wordsHeight: 284
     readonly property real sideStart: width * 0.48
     readonly property real sideEnd: Math.max(32, width * 0.05)
     readonly property real coverSize: Math.max(180, Math.min(620, stageHeight - wordsHeight, sideStart - 2 * 56))

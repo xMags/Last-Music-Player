@@ -125,6 +125,7 @@ set(LMP_UI_QML_FILES
     qml/controls/ConfirmDialog.qml
     qml/controls/FocusRing.qml
     qml/controls/GlassBox.qml
+    qml/controls/GlidingText.qml
     qml/controls/Icon.qml
     qml/controls/IconButton.qml
     qml/controls/IconShapePath.qml
@@ -647,6 +648,7 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
     PREFIX "/qt/qml/LastMusicPlayer"
     FILES
         shaders/coverground.frag
+        shaders/endfade.frag
         shaders/radioscale.frag
         shaders/radiostage.frag
         shaders/roundedclip.frag

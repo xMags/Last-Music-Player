@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // The player column of the full-screen player: the large cover with its deep shadow, the
-// title, artist and album line with the heart and share beside them, the seek row with its
+// title and a line of artist and album with the heart and share beside them, the seek row with its
 // times below, and the controls. A radio station stands centred, with rings around its
 // picture while it plays and its heart beside its name, and says that it is live where a
 // song has the seek row. The owner sets the width and the cover size.
@@ -105,32 +105,20 @@ Item {
                 Layout.rightMargin: 8
                 spacing: 4
 
-                AppText {
+                GlidingText {
                     Layout.fillWidth: true
                     text: App.playerBar.displayTitle
                     font: Theme.fullScreenTitle
                     lineHeight: Theme.lineHeightFullScreenTitle
-                    lineHeightMode: Text.FixedHeight
                     color: Theme.fullscreenText
-                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
                 }
 
                 AppText {
                     Layout.fillWidth: true
-                    text: App.playerBar.displayArtist
+                    text: Direction.parts([App.playerBar.displayArtist, App.fullscreen.albumLine]
+                        .filter(part => part !== "").join(" · "))
                     font: Theme.fullscreenArtist
                     color: Theme.fullscreenArtistText
-                    elide: Text.ElideRight
-                }
-
-                AppText {
-                    Layout.fillWidth: true
-                    visible: text !== ""
-                    text: Direction.parts(App.fullscreen.albumLine)
-                    font: Theme.fullscreenMeta
-                    color: Theme.fullscreenMetaText
                     elide: Text.ElideRight
                 }
             }

@@ -22,7 +22,6 @@ class ThemeFullscreen : public ThemeTypography {
     Q_PROPERTY(QColor fullscreenSecondaryText READ fullscreenSecondaryText CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenTertiaryText READ fullscreenTertiaryText CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenArtistText READ fullscreenArtistText CONSTANT FINAL)
-    Q_PROPERTY(QColor fullscreenMetaText READ fullscreenMetaText CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenTimeText READ fullscreenTimeText CONSTANT FINAL)
     // "Live" beside a radio station that plays.
     Q_PROPERTY(QColor fullscreenLive READ fullscreenLive CONSTANT FINAL)
@@ -69,7 +68,6 @@ public:
     [[nodiscard]] static QColor fullscreenSecondaryText();
     [[nodiscard]] static QColor fullscreenTertiaryText();
     [[nodiscard]] static QColor fullscreenArtistText();
-    [[nodiscard]] static QColor fullscreenMetaText();
     [[nodiscard]] static QColor fullscreenTimeText();
     [[nodiscard]] static QColor fullscreenLive();
     [[nodiscard]] static QColor fullscreenEmptyText();

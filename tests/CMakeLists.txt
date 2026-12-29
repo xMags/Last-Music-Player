@@ -986,6 +986,10 @@ lmp_add_test(tst_right_to_left
     SOURCES ui/tst_right_to_left.cpp ui/FakeWindowChrome.h
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_gliding_text
+    SOURCES ui/tst_gliding_text.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_shelf
     SOURCES ui/tst_shelf.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)

@@ -274,7 +274,6 @@ void ThemeTest::fullscreenTokensMatchReference()
         LMP_CHECK_COLOR(theme.fullscreenBackground(), QColor(QStringLiteral("#0E1016")));
         LMP_CHECK_COLOR(theme.fullscreenText(), QColor(QStringLiteral("#FFFFFF")));
         LMP_CHECK_COLOR(theme.fullscreenArtistText(), rgba(255, 255, 255, 0.75f));
-        LMP_CHECK_COLOR(theme.fullscreenMetaText(), rgba(255, 255, 255, 0.55f));
         LMP_CHECK_COLOR(theme.fullscreenTimeText(), rgba(255, 255, 255, 0.6f));
         LMP_CHECK_COLOR(theme.fullscreenButtonGlyph(), rgba(255, 255, 255, 0.85f));
         LMP_CHECK_COLOR(theme.fullscreenButtonHover(), rgba(255, 255, 255, 0.12f));

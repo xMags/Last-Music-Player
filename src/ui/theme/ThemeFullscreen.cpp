@@ -73,11 +73,6 @@ QColor ThemeFullscreen::fullscreenArtistText()
     return white(0.75f);
 }
 
-QColor ThemeFullscreen::fullscreenMetaText()
-{
-    return white(0.55f);
-}
-
 QColor ThemeFullscreen::fullscreenTimeText()
 {
     return white(0.6f);
