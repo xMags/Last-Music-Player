@@ -132,6 +132,9 @@ public:
     // The search page's search: songs and cards (not kept). A pasted link
     // is searched like any query; the service answers with what it links to.
     [[nodiscard]] QFuture<Result<SearchAll>> searchAll(const QString& query);
+    // The remixes and uploads of a search: those the last one found when it was
+    // for `query`, else (or with `force`) searched for again.
+    [[nodiscard]] QFuture<Result<Uploads>> uploads(const QString& query, bool force = false);
     // Podcasts and live radio, from a server that has them.
     [[nodiscard]] QFuture<PopularPodcasts> popularPodcasts(const QString& country, const QString& topic) override;
     [[nodiscard]] QFuture<Stations> popularStations(const QString& country) override;
@@ -167,7 +170,8 @@ public:
 
     // The album a song belongs to, as the service finds it (kept like a
     // page); nothing when it found none. Never fails: a failure reads as
-    // nothing found, so the caller can fall back.
+    // nothing found, so the caller can fall back. An upload's album is the one
+    // it names.
     [[nodiscard]] QFuture<std::optional<AlbumTarget>> songAlbum(const Track& track);
 
     // Forgets every copy and bumps the generation.
@@ -201,6 +205,8 @@ private:
     template <typename T>
     QFuture<Result<T>> uncached(Loader load, Parser<T> parse);
 
+    // The album the service matches the song to.
+    [[nodiscard]] QFuture<std::optional<AlbumTarget>> matchedAlbum(const Track& track);
     [[nodiscard]] Parser<QList<Track>> stationsParser() const;
     [[nodiscard]] QFuture<Result<Detail>> serverPodcast(const account::LibraryArtistIdentity& podcast,
                                                         const QString& id, bool force);
@@ -220,6 +226,11 @@ private:
     std::uint64_t m_loadToken = 0;
     QSet<QString> m_revalidating;
     QHash<QString, std::uint64_t> m_artistMisses;
+    struct FoundUploads {
+        QString query;
+        Uploads uploads;
+    };
+    std::optional<FoundUploads> m_lastUploads;
     QString m_scopeOwner;
     QString m_scopeRegion;
     std::optional<QString> m_scopeCountry;

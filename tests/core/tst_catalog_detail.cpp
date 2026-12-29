@@ -25,6 +25,7 @@ private slots:
     void catalogueAlbumAndPlaylistAreRead();
     void catalogueArtistHasSections();
     void providerArtistIsRead();
+    void anArtistsMixIsAPlaylist();
     void providerArtistSectionIsChecked();
     void providerAlbumIsRead();
     void externalPlaylistIsRead();
@@ -189,6 +190,22 @@ void CatalogDetailTest::providerArtistIsRead()
     // The name falls back to the identity's; without either it fails.
     QCOMPARE(catalog::parseProviderArtistDetail(json("{}"), identity, testTags()).value().item.title, QStringLiteral("Fallback Name"));
     QVERIFY(!catalog::parseProviderArtistDetail(json("{}"), LibraryArtistIdentity{}, testTags()).isOk());
+}
+
+void CatalogDetailTest::anArtistsMixIsAPlaylist()
+{
+    const LibraryArtistIdentity identity{QStringLiteral("planned-a1"), {}, QStringLiteral("Mira Sol"), QStringLiteral("planned")};
+    const catalog::Detail artist =
+        catalog::parseProviderArtistDetail(
+            json("{'artist':{'catalogId':'planned-a1','name':'Mira Sol','provider':'planned'},"
+                 "'mix':{'catalogId':'planned-m1','title':'Mira Sol Mix','provider':'planned'},"
+                 "'relatedArtists':[{'catalogId':'planned-a2','name':'Other','provider':'planned'}]}"),
+            identity, testTags())
+            .value();
+    QCOMPARE(artist.sections.size(), 2);
+    QCOMPARE(artist.sections.at(0).id, QStringLiteral("mix"));
+    QCOMPARE(artist.sections.at(0).items.at(0).externalPlaylistId, QStringLiteral("planned-m1"));
+    QCOMPARE(artist.sections.at(1).id, QStringLiteral("similar-artists"));
 }
 
 void CatalogDetailTest::providerArtistSectionIsChecked()

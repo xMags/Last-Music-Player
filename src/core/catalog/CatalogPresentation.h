@@ -5,6 +5,8 @@
 #include <QList>
 #include <QString>
 
+#include "core/async/Result.h"
+
 // How catalogue data is grouped for the Browse page. Pure functions.
 namespace lmp::core::catalog {
 
@@ -52,5 +54,9 @@ struct ChartSection {
 // picture can be an unrelated thumbnail. Playlists and albums without a
 // cover are left as they are.
 void applyAlbumArtworkToTracks(Detail& detail);
+
+// Why an album or playlist did not open: that the plan leaves it out, where
+// that is so, else `otherwise`.
+[[nodiscard]] QString pageFailureText(const Failure& failure, PageSource source, const QString& otherwise);
 
 } // namespace lmp::core::catalog

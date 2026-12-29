@@ -117,6 +117,7 @@ void CatalogService::clear()
     m_loading.clear();
     m_revalidating.clear();
     m_artistMisses.clear();
+    m_lastUploads.reset();
     emit cleared();
 }
 
@@ -477,7 +478,7 @@ QFuture<Result<Detail>> CatalogService::serverPodcast(const account::LibraryArti
 
 QFuture<Result<Detail>> CatalogService::externalPlaylist(const QString& id, bool force)
 {
-    if (!m_deps.tags.isExternalPlaylistId(id)) {
+    if (!m_deps.tags.isPlaylistPageId(id)) {
         return ready<Detail>(Failure::of(FailureKind::Unknown, QStringLiteral("Invalid playlist.")));
     }
     return cached<Detail>(
@@ -539,13 +540,25 @@ QFuture<Result<SearchAll>> CatalogService::searchAll(const QString& query)
 {
     const QString trimmed = query.trimmed();
     return uncached<SearchAll>(
-        [this, trimmed](const QString& bearer) { return m_deps.client.searchAll(bearer, trimmed); },
-        [this](const QByteArray& payload) -> Result<SearchAll> {
+        [this, trimmed](const QString& bearer) { return m_deps.client.searchAll(bearer, trimmed, m_deps.tags); },
+        [this, trimmed](const QByteArray& payload) -> Result<SearchAll> {
             if (!QJsonDocument::fromJson(payload).isObject()) {
                 return Failure::of(FailureKind::InvalidResponse, QStringLiteral("Search is unavailable right now."));
             }
-            return parseSearchAll(payload, m_deps.tags);
+            SearchAll found = parseSearchAll(payload, m_deps.tags);
+            m_lastUploads = FoundUploads{trimmed, found.uploads};
+            return found;
         });
+}
+
+QFuture<Result<Uploads>> CatalogService::uploads(const QString& query, bool force)
+{
+    if (!force && m_lastUploads && m_lastUploads->query == query.trimmed()) {
+        return ready<Uploads>(m_lastUploads->uploads);
+    }
+    return searchAll(query).then([](const Result<SearchAll>& found) -> Result<Uploads> {
+        return found ? Result<Uploads>(found.value().uploads) : Result<Uploads>(found.failure());
+    });
 }
 
 QFuture<BroadcastSource::PopularPodcasts> CatalogService::popularPodcasts(const QString& country,
@@ -710,6 +723,21 @@ QFuture<Result<share::SharedItem>> CatalogService::sharedItem(const QString& cod
 }
 
 QFuture<std::optional<AlbumTarget>> CatalogService::songAlbum(const Track& track)
+{
+    const PageSource source = m_deps.tags.pageSource(track.sourceTag, track.albumCatalogId);
+    if (source == PageSource::Other) {
+        return matchedAlbum(track);
+    }
+    const AlbumTarget own{.identity = {track.albumCatalogId, {}, track.album, track.sourceTag}, .artist = track.artist};
+    if (source == PageSource::Upload) {
+        return QtFuture::makeReadyValueFuture(std::optional(own));
+    }
+    // Its own album comes last, as not every plan opens it.
+    return matchedAlbum(track).then(
+        [own](const std::optional<AlbumTarget>& matched) { return std::optional(matched.value_or(own)); });
+}
+
+QFuture<std::optional<AlbumTarget>> CatalogService::matchedAlbum(const Track& track)
 {
     QUrlQuery fields;
     const auto add = [&fields](const char* key, const QString& value) {

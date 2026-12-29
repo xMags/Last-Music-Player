@@ -101,6 +101,10 @@ QFuture<Result<ArtistPageResult>> ArtistPageLoader::load(const ArtistPageTarget&
             return result ? QtFuture::makeReadyValueFuture(result) : provider(target, force);
         }).unwrap();
     }
+    const PageSource source = m_catalog.tags().pageSource(target.identity.provider, target.identity.catalogId);
+    if (source != PageSource::Other) {
+        return byIdAlone(target, source, force);
+    }
     return limited(m_catalog.resolveArtist(target.identity.name), this, CallLimit)
         .then(this,
               [this, target, force](const Result<std::optional<CatalogItem>>& resolved) {
@@ -116,6 +120,21 @@ QFuture<Result<ArtistPageResult>> ArtistPageLoader::load(const ArtistPageTarget&
                       .unwrap();
               })
         .unwrap();
+}
+
+QFuture<Result<ArtistPageResult>> ArtistPageLoader::byIdAlone(const ArtistPageTarget& target, PageSource source,
+                                                              bool force)
+{
+    return provider(target, force).then(this, [this, target, source, force](const Result<ArtistPageResult>& result) {
+        const bool isRefused = !result && result.failure().kind == FailureKind::Forbidden;
+        const QStringList& stream = m_catalog.tags().stream;
+        if (source != PageSource::Plan || !isRefused || stream.isEmpty()) {
+            return QtFuture::makeReadyValueFuture(result);
+        }
+        // Every plan plays what the other catalogues have of the same artist.
+        const ArtistPageTarget byName{.identity = {.name = target.identity.name, .provider = stream.first()}};
+        return load(byName, force);
+    }).unwrap();
 }
 
 } // namespace lmp::core::catalog

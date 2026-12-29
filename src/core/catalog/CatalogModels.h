@@ -42,6 +42,16 @@ enum class ChartKind {
 [[nodiscard]] ChartKind parseChartKind(QStringView value);
 [[nodiscard]] QString chartKindName(ChartKind kind);
 
+// Whose page an artist, album or playlist id names, where the id says so.
+enum class PageSource {
+    Other,
+    // Somebody's own uploads. An uploader may be called what a famous artist
+    // is called, so such a page opens by its id alone, never by a name.
+    Upload,
+    // Official releases that only some plans play.
+    Plan,
+};
+
 // The source words the parsers compare against. They come from the private
 // build configuration; in a build without it they are empty and the rules
 // that need them are simply inactive. Tests make up their own.
@@ -55,6 +65,9 @@ struct SourceTags {
     QStringList labels;
     // Prefix of an external playlist id.
     QString externalPlaylistPrefix;
+    // Tags of PageSource::Upload and PageSource::Plan.
+    QStringList uploads;
+    QStringList plan;
 
     [[nodiscard]] bool isCatalogTag(QStringView tag) const;
     [[nodiscard]] bool isStreamTag(QStringView tag) const;
@@ -62,6 +75,13 @@ struct SourceTags {
     [[nodiscard]] bool isSourceLabel(QStringView value) const;
     // The prefix followed by 10 to 80 of [A-Za-z0-9_-]. False without a prefix.
     [[nodiscard]] bool isExternalPlaylistId(QStringView value) const;
+
+    // By an id that is one of those tags, a dash and 1 to 200 of [A-Za-z0-9_.-].
+    [[nodiscard]] PageSource pageSource(QStringView id) const;
+    // The same, when `provider` is that tag too. Another server may use such ids for its own pages.
+    [[nodiscard]] PageSource pageSource(QStringView provider, QStringView id) const;
+    // The id of a playlist that the service opens by its id alone.
+    [[nodiscard]] bool isPlaylistPageId(QStringView id) const;
 
     // The values of the private build configuration.
     [[nodiscard]] static SourceTags fromConfig(const PrivateConfig& config);

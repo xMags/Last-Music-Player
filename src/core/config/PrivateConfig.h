@@ -21,6 +21,11 @@ struct PrivateConfig {
     // Words (lower case) naming where music comes from; never shown as an
     // artist, curator or album name.
     QStringList sourceLabels;
+    // Source tags whose artists put their music up themselves, and those with
+    // official releases that only some plans play. The id of a page of either
+    // starts with its tag and a dash.
+    QStringList sourceTagsUpload;
+    QStringList sourceTagsPlan;
     // The prefix of an external playlist id.
     QString externalPlaylistIdPrefix;
 

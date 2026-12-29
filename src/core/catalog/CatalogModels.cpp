@@ -10,6 +10,8 @@ namespace lmp::core::catalog {
 
 namespace {
 
+constexpr qsizetype MaxPageIdCharacters = 200;
+
 [[nodiscard]] bool isAsciiLower(QChar character)
 {
     return character >= QLatin1Char('a') && character <= QLatin1Char('z');
@@ -107,7 +109,7 @@ QString chartKindName(ChartKind kind)
 SourceTags SourceTags::fromConfig(const PrivateConfig& config)
 {
     return SourceTags{config.sourceTagCatalog, config.sourceTagsStream, config.sourceLabels,
-                      config.externalPlaylistIdPrefix};
+                      config.externalPlaylistIdPrefix, config.sourceTagsUpload, config.sourceTagsPlan};
 }
 
 bool SourceTags::isCatalogTag(QStringView tag) const
@@ -133,6 +135,38 @@ bool SourceTags::isExternalPlaylistId(QStringView value) const
     }
     const QStringView rest = value.mid(externalPlaylistPrefix.size());
     return rest.size() >= 10 && rest.size() <= 80 && std::all_of(rest.begin(), rest.end(), isIdCharacter);
+}
+
+PageSource SourceTags::pageSource(QStringView id) const
+{
+    const qsizetype dash = id.indexOf(QLatin1Char('-'));
+    if (dash <= 0) {
+        return PageSource::Other;
+    }
+    const QStringView rest = id.sliced(dash + 1);
+    const auto isPageCharacter = [](QChar character) {
+        return isIdCharacter(character) || character == QLatin1Char('.');
+    };
+    if (rest.isEmpty() || rest.size() > MaxPageIdCharacters || !std::ranges::all_of(rest, isPageCharacter)) {
+        return PageSource::Other;
+    }
+
+    const QStringView tag = id.first(dash);
+    if (uploads.contains(tag)) {
+        return PageSource::Upload;
+    }
+    return plan.contains(tag) ? PageSource::Plan : PageSource::Other;
+}
+
+PageSource SourceTags::pageSource(QStringView provider, QStringView id) const
+{
+    const bool isOwnId = id.startsWith(provider) && id.sliced(provider.size()).startsWith(QLatin1Char('-'));
+    return isOwnId ? pageSource(id) : PageSource::Other;
+}
+
+bool SourceTags::isPlaylistPageId(QStringView id) const
+{
+    return isExternalPlaylistId(id) || pageSource(id) != PageSource::Other;
 }
 
 bool isValidRegionCode(QStringView code)

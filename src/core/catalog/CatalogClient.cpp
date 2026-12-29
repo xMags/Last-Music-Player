@@ -216,7 +216,7 @@ QFuture<Result<QByteArray>> CatalogClient::providerAlbum(const QString& bearer,
 QFuture<Result<QByteArray>> CatalogClient::externalPlaylist(const QString& bearer, const QString& id,
                                                             const SourceTags& tags)
 {
-    if (!tags.isExternalPlaylistId(id)) {
+    if (!tags.isPlaylistPageId(id)) {
         return refused(QStringLiteral("Invalid playlist."));
     }
     return get(bearer, QStringLiteral("/v1/music/catalog/playlists/detail?id=") + encoded(id));
@@ -360,7 +360,7 @@ QFuture<Result<QByteArray>> CatalogClient::related(const QString& bearer, const 
                                                   : queryText({{QStringLiteral("sourceRef"), reference}})));
 }
 
-QFuture<Result<QByteArray>> CatalogClient::searchAll(const QString& bearer, const QString& query)
+QFuture<Result<QByteArray>> CatalogClient::searchAll(const QString& bearer, const QString& query, const SourceTags& tags)
 {
     const QString trimmed = query.trimmed();
     if (trimmed.isEmpty()) {
@@ -368,8 +368,12 @@ QFuture<Result<QByteArray>> CatalogClient::searchAll(const QString& bearer, cons
     }
     const std::optional<account::AccountServer>& server = m_client.server();
     const bool isGrouped = server && server->hasFeature(account::features::SearchGroups);
+    // Without their names the service leaves out what these sources have.
+    const QStringList sources = asksBuiltInService() ? tags.uploads + tags.plan : QStringList();
     return get(bearer, QStringLiteral("/v1/music/search/all?q=") + encoded(trimmed)
-                           + (isGrouped ? QString(kSearchGroups) : QString()));
+                           + (isGrouped ? QString(kSearchGroups) : QString())
+                           + (sources.isEmpty() ? QString()
+                                                : QStringLiteral("&sources=") + sources.join(QLatin1Char(','))));
 }
 
 QFuture<Result<QByteArray>> CatalogClient::podcasts(const QString& bearer, const QString& country,

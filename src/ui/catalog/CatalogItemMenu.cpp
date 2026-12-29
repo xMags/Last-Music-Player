@@ -1,6 +1,7 @@
 #include "ui/catalog/CatalogItemMenu.h"
 
 #include "core/catalog/CatalogParser.h"
+#include "core/catalog/CatalogPresentation.h"
 #include "core/catalog/CatalogService.h"
 #include "core/library/TrackActions.h"
 #include "core/share/ShareLinks.h"
@@ -130,12 +131,14 @@ void CatalogItemMenu::withTracks(const std::function<void(const QList<core::Trac
         return;
     }
     const quint64 request = m_request;
-    load.then(this, [this, request, use](const core::Result<catalog::Detail>& detail) {
+    const catalog::PageSource source = m_catalog.tags().pageSource(item.catalogId);
+    load.then(this, [this, request, source, use](const core::Result<catalog::Detail>& detail) {
         if (request != m_request) {
             return;
         }
         if (!detail || detail.value().tracks.isEmpty()) {
-            (void)m_toasts.show(tr("That didn't work. Try again."), true);
+            const QString message = tr("That didn't work. Try again.");
+            (void)m_toasts.show(detail ? message : catalog::pageFailureText(detail.failure(), source, message), true);
             return;
         }
         use(detail.value().tracks);

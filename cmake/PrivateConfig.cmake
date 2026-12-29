@@ -16,6 +16,8 @@ set(LMP_PRIVATE_VALUE_NAMES
     LMP_SOURCE_TAG_CATALOG
     LMP_SOURCE_TAGS_STREAM
     LMP_SOURCE_LABELS
+    LMP_SOURCE_TAGS_UPLOAD
+    LMP_SOURCE_TAGS_PLAN
     LMP_EXTERNAL_PLAYLIST_ID_PREFIX)
 
 # Names in this list must hold an https origin when they are not empty.

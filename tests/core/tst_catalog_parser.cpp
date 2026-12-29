@@ -45,6 +45,9 @@ private slots:
     void presentationRules();
     void badInputYieldsNothing();
     void searchAllIsRead();
+    void pageIdsNameTheirSource();
+    void remixesAndUploadsAreRead();
+    void aRefusedPageSaysThePlanLeavesItOut();
     void stationsSayWhatTheyPlay();
 };
 
@@ -612,6 +615,88 @@ void CatalogParserTest::searchAllIsRead()
         catalog::parseSearchAll(json("{'top':{'kind':'artist','item':{'catalogId':'a1','name':'A','provider':'tag-b'}}}"), testTags());
     QCOMPARE(artistTop.topKind, QStringLiteral("artist"));
     QVERIFY(artistTop.topItem.has_value());
+}
+
+void CatalogParserTest::pageIdsNameTheirSource()
+{
+    using catalog::PageSource;
+    const catalog::SourceTags tags = testTags();
+    QCOMPARE(tags.pageSource(u"uploads-artist.7_x"), PageSource::Upload);
+    QCOMPARE(tags.pageSource(u"planned-42"), PageSource::Plan);
+    QCOMPARE(tags.pageSource(QString(QStringLiteral("uploads-") + QString(200, QLatin1Char('a')))), PageSource::Upload);
+    QVERIFY(tags.isPlaylistPageId(u"planned-42"));
+    QVERIFY(tags.isPlaylistPageId(u"XPabcdefghij12"));
+
+    for (const QString& id :
+         {QString(), QStringLiteral("uploads"), QStringLiteral("uploads-"), QStringLiteral("-uploads"),
+          QStringLiteral("other-42"), QStringLiteral("Uploads-42"), QStringLiteral("uploads-a/b"),
+          QStringLiteral("uploads-a b"), QStringLiteral("uploads-a?b=c"),
+          QString(QStringLiteral("uploads-") + QString(201, QLatin1Char('a')))}) {
+        QCOMPARE(tags.pageSource(id), PageSource::Other);
+        QVERIFY(!tags.isPlaylistPageId(id));
+    }
+
+    // Another server's page may have an id that looks the same.
+    QCOMPARE(tags.pageSource(u"uploads", u"uploads-42"), PageSource::Upload);
+    QCOMPARE(tags.pageSource(u"server", u"uploads-42"), PageSource::Other);
+    QCOMPARE(tags.pageSource(QString(), u"uploads-42"), PageSource::Other);
+    // A build without the lists knows none.
+    QCOMPARE(catalog::SourceTags{}.pageSource(u"uploads-42"), PageSource::Other);
+}
+
+void CatalogParserTest::remixesAndUploadsAreRead()
+{
+    const catalog::SearchAll found = catalog::parseSearchAll(
+        json("{'songs':[],"
+             "'playlists':[{'provider':'planned','catalogId':'planned-p1','title':'Released'}],"
+             "'uploads':{"
+             "'songs':[{'id':'uploads:s1','provider':'uploads','title':'One (Remix)','artist':'Maker',"
+             "'sourceUrl':'https://uploads.example.test/s1'},{'title':'No address'}],"
+             "'artists':[{'catalogId':'uploads-a1','name':'Maker','provider':'uploads'}],"
+             "'albums':[{'catalogId':'uploads-b1','name':'Tape','provider':'uploads','releaseType':'album'}],"
+             "'playlists':[{'catalogId':'uploads-p1','title':'Set','provider':'uploads','subtitle':'label a'},"
+             "{'catalogId':'other-p2','title':'Unknown source','provider':'other'},"
+             "{'catalogId':'uploads-p3','title':'','provider':'uploads'}]}}"),
+        testTags());
+    const catalog::Uploads& uploads = found.uploads;
+    QCOMPARE(uploads.songs.size(), 1);
+    QCOMPARE(uploads.songs.at(0).track->title, QStringLiteral("One (Remix)"));
+    QCOMPARE(uploads.artists.at(0).catalogId, QStringLiteral("uploads-a1"));
+    QCOMPARE(uploads.albums.at(0).title, QStringLiteral("Tape"));
+    QCOMPARE(uploads.playlists.size(), 1);
+    QCOMPARE(uploads.playlists.at(0).externalPlaylistId, QStringLiteral("uploads-p1"));
+    // The name of a source is never shown.
+    QCOMPARE(uploads.playlists.at(0).subtitle, QString());
+    QCOMPARE(uploads.types(), (QList<catalog::ResourceType>{ResourceType::Song, ResourceType::Artist,
+                                                            ResourceType::Album, ResourceType::Playlist}));
+    QCOMPARE(uploads.leadingType(), ResourceType::Song);
+    // Official releases stand among the rest.
+    QCOMPARE(found.playlists.at(0).externalPlaylistId, QStringLiteral("planned-p1"));
+
+    // Without songs, an album says more than an uploader's name.
+    catalog::Uploads noSongs = uploads;
+    noSongs.songs.clear();
+    QCOMPARE(noSongs.leadingType(), ResourceType::Album);
+    noSongs.albums.clear();
+    QCOMPARE(noSongs.leadingType(), ResourceType::Artist);
+
+    const catalog::Uploads none = catalog::parseSearchAll(json("{'songs':[],'uploads':'soon'}"), testTags()).uploads;
+    QVERIFY(none.isEmpty());
+    QVERIFY(none.types().isEmpty());
+    QCOMPARE(none.leadingType(), ResourceType::Unknown);
+}
+
+void CatalogParserTest::aRefusedPageSaysThePlanLeavesItOut()
+{
+    using catalog::PageSource;
+    using lmp::core::Failure;
+    using lmp::core::FailureKind;
+    const QString otherwise = QStringLiteral("Try again.");
+    const Failure refused = Failure::of(FailureKind::Forbidden, {}, 403);
+    QCOMPARE(catalog::pageFailureText(refused, PageSource::Plan, otherwise),
+             QStringLiteral("Your plan doesn't include this music."));
+    QCOMPARE(catalog::pageFailureText(refused, PageSource::Upload, otherwise), otherwise);
+    QCOMPARE(catalog::pageFailureText(Failure::of(FailureKind::Timeout), PageSource::Plan, otherwise), otherwise);
 }
 
 void CatalogParserTest::releaseDatesAndListsReadLikeTheReference()

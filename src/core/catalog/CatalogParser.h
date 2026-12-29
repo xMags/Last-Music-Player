@@ -110,6 +110,23 @@ struct ChartRefOptions {
 [[nodiscard]] Result<ItemPage> parseChartPage(const QByteArray& payload, const ChartRef& requested,
                                               const SourceTags& tags);
 
+// The remixes and uploads a search found (PageSource::Upload), by kind.
+struct Uploads {
+    // Each with its track.
+    QList<CatalogItem> songs;
+    QList<CatalogItem> artists;
+    QList<CatalogItem> albums;
+    QList<CatalogItem> playlists;
+
+    [[nodiscard]] bool isEmpty() const;
+    [[nodiscard]] const QList<CatalogItem>& of(ResourceType type) const;
+    // The kinds that were found: songs, artists, albums, playlists.
+    [[nodiscard]] QList<ResourceType> types() const;
+    // The kind that says most about the search: songs, else albums before the
+    // names of uploaders. Unknown when nothing was found.
+    [[nodiscard]] ResourceType leadingType() const;
+};
+
 // What a search found besides its songs: the top result (one of its songs,
 // by index, or an artist, album or playlist card) and the artist, album and
 // playlist cards (/v1/music/search/all).
@@ -127,6 +144,7 @@ struct SearchAll {
     QList<Track> videos;
     QList<CatalogItem> podcasts;
     QList<Track> stations;
+    Uploads uploads;
 };
 
 // Items the app cannot open are dropped; a top result that is not one of

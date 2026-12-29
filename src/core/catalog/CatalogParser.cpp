@@ -403,7 +403,9 @@ std::optional<CatalogItem> parseExternalPlaylistItem(const QJsonValue& value, co
     const QJsonObject raw = value.toObject();
     const QString catalogId = values::text(raw, "catalogId");
     const QString title = values::textOr(raw, "title", values::text(raw, "name"));
-    if (!tags.isStreamTag(values::text(raw, "provider")) || !tags.isExternalPlaylistId(catalogId) || title.isEmpty()) {
+    const bool isOpenable = tags.pageSource(catalogId) != PageSource::Other
+        || (tags.isStreamTag(values::text(raw, "provider")) && tags.isExternalPlaylistId(catalogId));
+    if (!isOpenable || title.isEmpty()) {
         return std::nullopt;
     }
     if (raw.contains(QLatin1StringView("resourceType"))
@@ -670,7 +672,8 @@ namespace {
     if (tags.isCatalogTag(values::text(raw, "provider"))) {
         return searchCatalogueItem(raw, ResourceType::Playlist, tags);
     }
-    if (tags.isStreamTag(values::text(raw, "provider"))) {
+    const QString provider = values::text(raw, "provider");
+    if (tags.isStreamTag(provider) || tags.pageSource(provider, values::text(raw, "catalogId")) != PageSource::Other) {
         return parseExternalPlaylistItem(raw, tags);
     }
     // A server's own playlist opens by its id, as one on Home does.
@@ -689,9 +692,27 @@ template <typename Read>
     return items;
 }
 
+[[nodiscard]] QList<CatalogItem> searchArtists(const QJsonValue& list)
+{
+    return collectItems(list, &searchArtist);
+}
+
+[[nodiscard]] QList<CatalogItem> searchAlbums(const QJsonValue& list, const SourceTags& tags)
+{
+    return collectItems(list, [&tags](const QJsonValue& entry) { return searchAlbum(entry, tags); });
+}
+
 [[nodiscard]] QList<CatalogItem> searchPlaylists(const QJsonValue& list, const SourceTags& tags)
 {
     return collectItems(list, [&tags](const QJsonValue& entry) { return searchPlaylist(entry, tags); });
+}
+
+[[nodiscard]] Uploads uploadsIn(const QJsonObject& raw, const SourceTags& tags)
+{
+    return {.songs = parseProviderTrackItems(raw.value(QLatin1StringView("songs"))),
+            .artists = searchArtists(raw.value(QLatin1StringView("artists"))),
+            .albums = searchAlbums(raw.value(QLatin1StringView("albums")), tags),
+            .playlists = searchPlaylists(raw.value(QLatin1StringView("playlists")), tags)};
 }
 
 // They open on the page of a podcast, not on a playlist's.
@@ -712,19 +733,56 @@ template <typename Read>
 
 } // namespace
 
+bool Uploads::isEmpty() const
+{
+    return songs.isEmpty() && artists.isEmpty() && albums.isEmpty() && playlists.isEmpty();
+}
+
+const QList<CatalogItem>& Uploads::of(ResourceType type) const
+{
+    switch (type) {
+    case ResourceType::Artist:
+        return artists;
+    case ResourceType::Album:
+        return albums;
+    case ResourceType::Playlist:
+        return playlists;
+    case ResourceType::Song:
+    case ResourceType::Unknown:
+        break;
+    }
+    return songs;
+}
+
+QList<ResourceType> Uploads::types() const
+{
+    QList<ResourceType> found{ResourceType::Song, ResourceType::Artist, ResourceType::Album, ResourceType::Playlist};
+    found.removeIf([this](ResourceType type) { return of(type).isEmpty(); });
+    return found;
+}
+
+ResourceType Uploads::leadingType() const
+{
+    for (const ResourceType type : {ResourceType::Song, ResourceType::Album, ResourceType::Artist}) {
+        if (!of(type).isEmpty()) {
+            return type;
+        }
+    }
+    return playlists.isEmpty() ? ResourceType::Unknown : ResourceType::Playlist;
+}
+
 SearchAll parseSearchAll(const QByteArray& payload, const SourceTags& tags)
 {
     const QJsonObject root = QJsonDocument::fromJson(payload).object();
     SearchAll result;
     result.songs = parseProviderTracks(root.value(QLatin1StringView("songs")));
-    result.artists = collectItems(root.value(QLatin1StringView("artists")),
-                                  [](const QJsonValue& entry) { return searchArtist(entry); });
-    result.albums = collectItems(root.value(QLatin1StringView("albums")),
-                                 [&tags](const QJsonValue& entry) { return searchAlbum(entry, tags); });
+    result.artists = searchArtists(root.value(QLatin1StringView("artists")));
+    result.albums = searchAlbums(root.value(QLatin1StringView("albums")), tags);
     result.playlists = searchPlaylists(root.value(QLatin1StringView("playlists")), tags);
     result.videos = parseProviderTracks(root.value(QLatin1StringView("videos")));
     result.podcasts = podcastsIn(root.value(QLatin1StringView("podcasts")), tags);
     result.stations = stationTracks(root.value(QLatin1StringView("stations")));
+    result.uploads = uploadsIn(root.value(QLatin1StringView("uploads")).toObject(), tags);
 
     const QJsonObject top = root.value(QLatin1StringView("top")).toObject();
     const QString kind = values::text(top, "kind");

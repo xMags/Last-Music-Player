@@ -20,5 +20,10 @@ set(LMP_SOURCE_TAGS_STREAM "")
 # are never shown as an artist, curator or album name.
 set(LMP_SOURCE_LABELS "")
 
+# Comma-separated source tags whose artists put their music up themselves, and
+# those with official releases that only some plans play. A search names both.
+set(LMP_SOURCE_TAGS_UPLOAD "")
+set(LMP_SOURCE_TAGS_PLAN "")
+
 # Prefix that marks an external playlist id.
 set(LMP_EXTERNAL_PLAYLIST_ID_PREFIX "")

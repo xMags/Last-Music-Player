@@ -12,6 +12,7 @@
 #include "ModeServiceFixture.h"
 #include "core/account/AccountServer.h"
 #include "core/addon/AddonItemIdentity.h"
+#include "core/catalog/ArtistPageLoader.h"
 #include "core/catalog/CatalogClient.h"
 #include "core/catalog/CatalogService.h"
 #include "core/settings/SettingKeys.h"
@@ -33,6 +34,9 @@ const QString kDiscoveryPath = QStringLiteral("/v1/music/catalog/discovery");
 const QString kChartsPath = QStringLiteral("/v1/music/catalog/charts");
 const QString kPodcastsPath = QStringLiteral("/v1/music/podcasts");
 const QString kStationsPath = QStringLiteral("/v1/music/stations");
+const QString kSearchPath = QStringLiteral("/v1/music/search/all");
+const QString kArtistPath = QStringLiteral("/v1/music/catalog/artists/detail");
+const QString kSongAlbumPath = QStringLiteral("/v1/music/catalog/songs/album");
 const QString kResolvePath = QStringLiteral("/v1/music/catalog/artists/resolve");
 
 QByteArray discoveryAnswer(const char* title)
@@ -118,6 +122,10 @@ private slots:
     void discoveryIsKeptForTheNextLaunch();
     void aGlobalChartUsesTheDescriptorDiscoveryHolds();
     void anArtistMissIsRememberedForFiveMinutes();
+    void theLastSearchsUploadsAreReused();
+    void anUploadersPageOpensByItsIdAlone();
+    void anArtistThePlanLeavesOutOpensByName();
+    void aSongsOwnAlbumIsUsedWhereItMust();
 };
 
 void CatalogServiceTest::requestsAreBuilt()
@@ -155,8 +163,11 @@ void CatalogServiceTest::requestsAreBuilt()
     (void)fixture.client.newReleases(bearer, QStringLiteral("in"), catalog::NewReleasesKind::Songs, 20);
     QCOMPARE(fixture.lastQuery(QStringLiteral("/v1/music/catalog/new-releases")),
              QStringLiteral("storefront=in&kind=songs&offset=20&limit=20"));
-    (void)fixture.client.searchAll(bearer, QStringLiteral(" a+b "));
-    QCOMPARE(fixture.lastQuery(QStringLiteral("/v1/music/search/all")), QStringLiteral("q=a%2Bb"));
+    (void)fixture.client.searchAll(bearer, QStringLiteral(" a+b "), testTags());
+    QCOMPARE(fixture.lastQuery(kSearchPath), QStringLiteral("q=a%2Bb&sources=uploads,planned"));
+    // A build without the private lists asks as it always did.
+    (void)fixture.client.searchAll(bearer, QStringLiteral(" a+b "), catalog::SourceTags{});
+    QCOMPARE(fixture.lastQuery(kSearchPath), QStringLiteral("q=a%2Bb"));
 
     // Invalid input sends nothing.
     const qsizetype sent = fixture.transport().requests.size();
@@ -326,8 +337,8 @@ void CatalogServiceTest::aServerAnswersForThePickedCountry()
     fixture.country = QStringLiteral("us");
     QCOMPARE(fixture.service.storedDiscovery()->shelves.at(0).title, QStringLiteral("Of the US"));
 
-    (void)fixture.client.searchAll(QStringLiteral("bearer-x"), QStringLiteral("sky"));
-    QCOMPARE(fixture.lastQuery(QStringLiteral("/v1/music/search/all")),
+    (void)fixture.client.searchAll(QStringLiteral("bearer-x"), QStringLiteral("sky"), testTags());
+    QCOMPARE(fixture.lastQuery(kSearchPath),
              QStringLiteral("q=sky&apart=videos,podcasts,stations&country=us"));
 }
 
@@ -517,6 +528,84 @@ void CatalogServiceTest::anArtistMissIsRememberedForFiveMinutes()
     // A failure is a failure, not a miss.
     fixture.transport().script(kResolvePath, FakeHttpTransport::failed(FailureKind::Server, 500));
     QVERIFY(!fixture.outcome(fixture.service.resolveArtist(QStringLiteral("Else")))->isOk());
+}
+
+void CatalogServiceTest::theLastSearchsUploadsAreReused()
+{
+    const auto answer = FakeHttpTransport::ok(
+        json("{'songs':[],'uploads':{'artists':[{'catalogId':'uploads-a1','name':'Maker','provider':'uploads'}]}}"));
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+    fixture.transport().script(kSearchPath, answer);
+    QVERIFY(fixture.outcome(fixture.service.searchAll(QStringLiteral("sky")))->isOk());
+    QCOMPARE(fixture.outcome(fixture.service.uploads(QStringLiteral(" sky ")))->value().artists.size(), 1);
+    QCOMPARE(fixture.transport().requestCount(kSearchPath), 1);
+
+    // Another search, or a second try, asks.
+    fixture.transport().script(kSearchPath, FakeHttpTransport::ok(json("{'songs':[]}")));
+    QVERIFY(fixture.outcome(fixture.service.uploads(QStringLiteral("sea")))->value().isEmpty());
+    fixture.transport().script(kSearchPath, answer);
+    QCOMPARE(fixture.outcome(fixture.service.uploads(QStringLiteral("sea"), true))->value().artists.size(), 1);
+    QCOMPARE(fixture.transport().requestCount(kSearchPath), 3);
+}
+
+void CatalogServiceTest::anUploadersPageOpensByItsIdAlone()
+{
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+    catalog::ArtistPageLoader loader(fixture.service);
+    // Called what a famous artist is called.
+    const catalog::ArtistPageTarget uploader{
+        .identity = {QStringLiteral("uploads-a1"), {}, QStringLiteral("Famous Name"), QStringLiteral("uploads")}};
+    fixture.transport().script(kArtistPath, FakeHttpTransport::ok(json(
+        "{'artist':{'catalogId':'uploads-a1','name':'Famous Name','provider':'uploads'}}")));
+    const auto page = fixture.outcome(loader.load(uploader));
+    QVERIFY(page && page->isOk());
+    QCOMPARE(page->value().effectiveTarget.identity.catalogId, QStringLiteral("uploads-a1"));
+    QCOMPARE(fixture.transport().requestCount(kResolvePath), 0);
+
+    // Refused, it is a failure and not the famous artist.
+    fixture.transport().script(kArtistPath, FakeHttpTransport::failed(FailureKind::Forbidden, 403));
+    QVERIFY(!fixture.outcome(loader.load(uploader, true))->isOk());
+    QCOMPARE(fixture.transport().requestCount(kResolvePath), 0);
+}
+
+void CatalogServiceTest::anArtistThePlanLeavesOutOpensByName()
+{
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+    catalog::ArtistPageLoader loader(fixture.service);
+    const catalog::ArtistPageTarget artist{
+        .identity = {QStringLiteral("planned-a1"), {}, QStringLiteral("Mira Sol"), QStringLiteral("planned")}};
+    fixture.transport().script(kArtistPath, FakeHttpTransport::failed(FailureKind::Forbidden, 403));
+    fixture.transport().script(kResolvePath, FakeHttpTransport::ok(json("{}")));
+    fixture.transport().script(kArtistPath, FakeHttpTransport::ok(json(
+        "{'artist':{'catalogId':'b1','name':'Mira Sol','provider':'tag-b'}}")));
+    const auto page = fixture.outcome(loader.load(artist));
+    QVERIFY(page && page->isOk());
+    QCOMPARE(page->value().effectiveTarget.identity.provider, QStringLiteral("tag-b"));
+    QCOMPARE(page->value().detail.item.title, QStringLiteral("Mira Sol"));
+}
+
+void CatalogServiceTest::aSongsOwnAlbumIsUsedWhereItMust()
+{
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+    lmp::core::Track song;
+    song.title = QStringLiteral("One");
+    song.album = QStringLiteral("Tape");
+    song.sourceTag = QStringLiteral("uploads");
+    song.albumCatalogId = QStringLiteral("uploads-b1");
+    const qsizetype sent = fixture.transport().requests.size();
+    QCOMPARE(fixture.outcome(fixture.service.songAlbum(song)).value()->identity.catalogId, QStringLiteral("uploads-b1"));
+    QCOMPARE(fixture.transport().requests.size(), sent);
+
+    // A plan may leave its own album out: only when no other is found.
+    song.sourceTag = QStringLiteral("planned");
+    song.albumCatalogId = QStringLiteral("planned-b1");
+    fixture.transport().script(kSongAlbumPath, FakeHttpTransport::failed(FailureKind::NotFound, 404));
+    QCOMPARE(fixture.outcome(fixture.service.songAlbum(song)).value()->identity.catalogId, QStringLiteral("planned-b1"));
+    QCOMPARE(fixture.transport().requestCount(kSongAlbumPath), 1);
 }
 
 QTEST_GUILESS_MAIN(CatalogServiceTest)

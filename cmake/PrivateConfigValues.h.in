@@ -10,6 +10,8 @@ inline constexpr char16_t kDiscordClientId[] = u"@LMP_DISCORD_CLIENT_ID@";
 inline constexpr char16_t kSourceTagCatalog[] = u"@LMP_SOURCE_TAG_CATALOG@";
 inline constexpr char16_t kSourceTagsStream[] = u"@LMP_SOURCE_TAGS_STREAM@";
 inline constexpr char16_t kSourceLabels[] = u"@LMP_SOURCE_LABELS@";
+inline constexpr char16_t kSourceTagsUpload[] = u"@LMP_SOURCE_TAGS_UPLOAD@";
+inline constexpr char16_t kSourceTagsPlan[] = u"@LMP_SOURCE_TAGS_PLAN@";
 inline constexpr char16_t kExternalPlaylistIdPrefix[] = u"@LMP_EXTERNAL_PLAYLIST_ID_PREFIX@";
 
 } // namespace lmp::core::generated

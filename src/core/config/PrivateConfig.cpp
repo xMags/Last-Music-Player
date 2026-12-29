@@ -31,6 +31,8 @@ PrivateConfig PrivateConfig::fromBuild()
         .sourceTagCatalog = QString::fromUtf16(generated::kSourceTagCatalog),
         .sourceTagsStream = commaList(generated::kSourceTagsStream),
         .sourceLabels = commaList(generated::kSourceLabels),
+        .sourceTagsUpload = commaList(generated::kSourceTagsUpload),
+        .sourceTagsPlan = commaList(generated::kSourceTagsPlan),
         .externalPlaylistIdPrefix = QString::fromUtf16(generated::kExternalPlaylistIdPrefix),
     };
     return compiled.withDefaults();

@@ -27,7 +27,9 @@ inline core::catalog::SourceTags testTags()
     return core::catalog::SourceTags{QStringLiteral("tag-a"),
                                      {QStringLiteral("tag-b")},
                                      {QStringLiteral("label a"), QStringLiteral("label-a")},
-                                     QStringLiteral("XP")};
+                                     QStringLiteral("XP"),
+                                     {QStringLiteral("uploads")},
+                                     {QStringLiteral("planned")}};
 }
 
 // A discovery answer for region "in", ported from the earlier fixture with

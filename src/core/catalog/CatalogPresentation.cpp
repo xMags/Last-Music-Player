@@ -183,6 +183,12 @@ QString releaseDateLabel(const QString& releaseDate)
     return names.toString(date, QStringLiteral("d MMM yyyy"));
 }
 
+QString pageFailureText(const Failure& failure, PageSource source, const QString& otherwise)
+{
+    const bool isLeftOut = source == PageSource::Plan && failure.kind == FailureKind::Forbidden;
+    return isLeftOut ? CatalogTexts::tr("Your plan doesn't include this music.") : otherwise;
+}
+
 bool isReleaseList(const QList<CatalogItem>& items)
 {
     return !items.isEmpty() && std::all_of(items.cbegin(), items.cend(), [](const CatalogItem& item) {

@@ -53,6 +53,11 @@ void PrivateConfigTest::buildValuesAreWellFormed()
         QVERIFY(origin.isEmpty() || origin.startsWith(QStringLiteral("http")));
         QVERIFY(!origin.endsWith(QLatin1Char('/')));
     }
+    // A page id is its source tag, a dash and the rest.
+    for (const QString& tag : config.sourceTagsUpload + config.sourceTagsPlan) {
+        QVERIFY(!tag.isEmpty() && !tag.contains(QLatin1Char('-')));
+        QCOMPARE(tag, tag.trimmed().toLower());
+    }
 }
 
 QTEST_GUILESS_MAIN(PrivateConfigTest)

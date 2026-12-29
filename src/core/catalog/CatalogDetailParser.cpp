@@ -253,6 +253,9 @@ Result<Detail> parseProviderArtistDetail(const QByteArray& payload, const accoun
                parseProviderTrackItems(root.value(QLatin1StringView("videos"))));
     addSection(detail.sections, QStringLiteral("playlists"), CatalogTexts::tr("Playlists"), ResourceType::Playlist,
                catalogItems(root.value(QLatin1StringView("playlists")), tags));
+    if (std::optional<CatalogItem> mix = parseExternalPlaylistItem(root.value(QLatin1StringView("mix")), tags)) {
+        addSection(detail.sections, QStringLiteral("mix"), CatalogTexts::tr("Mix"), ResourceType::Playlist, {*mix});
+    }
     addSection(detail.sections, QStringLiteral("similar-artists"), CatalogTexts::tr("Similar Artists"),
                ResourceType::Artist, artistItems(root.value(QLatin1StringView("relatedArtists"))));
     return detail;
@@ -330,7 +333,7 @@ Result<Detail> parseProviderAlbumDetail(const QByteArray& payload, const account
 Result<Detail> parseExternalPlaylistDetail(const QByteArray& payload, const QString& id, const SourceTags& tags)
 {
     const QString unreadable = QStringLiteral("This playlist could not be loaded. Try again.");
-    if (!tags.isExternalPlaylistId(id)) {
+    if (!tags.isPlaylistPageId(id)) {
         return Failure::of(FailureKind::InvalidResponse, QStringLiteral("Invalid playlist."));
     }
     const Result<QJsonObject> rootResult = rootOf(payload, unreadable);

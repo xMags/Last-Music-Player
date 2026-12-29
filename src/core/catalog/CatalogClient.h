@@ -82,7 +82,7 @@ public:
     [[nodiscard]] QFuture<Result<QByteArray>> providerAlbum(const QString& bearer,
                                                             const account::LibraryArtistIdentity& identity,
                                                             const QString& artist);
-    // GET /v1/music/catalog/playlists/detail?id=<external playlist id>
+    // GET /v1/music/catalog/playlists/detail?id=<playlist page id>
     [[nodiscard]] QFuture<Result<QByteArray>> externalPlaylist(const QString& bearer, const QString& id,
                                                                const SourceTags& tags);
     // GET /v1/music/catalog/new-releases?storefront&kind&offset&limit=20
@@ -118,8 +118,10 @@ public:
     // Songs like the one at `sourceUrl`; its reference stands in for the link.
     [[nodiscard]] QFuture<Result<QByteArray>> related(const QString& bearer, const QString& sourceUrl,
                                                       const QString& sourceReference);
-    // GET /v1/music/search/all?q=[&apart=videos,podcasts,stations]
-    [[nodiscard]] QFuture<Result<QByteArray>> searchAll(const QString& bearer, const QString& query);
+    // GET /v1/music/search/all?q=[&apart=videos,podcasts,stations][&sources=]:
+    // the built-in service is told which other sources' pages the app opens.
+    [[nodiscard]] QFuture<Result<QByteArray>> searchAll(const QString& bearer, const QString& query,
+                                                        const SourceTags& tags);
     // GET /v1/music/podcasts?country: what a country listens to; the whole
     // world with an empty one. The built-in service has
     // /v1/music/podcasts/popular?country[&topic], for a country only.
