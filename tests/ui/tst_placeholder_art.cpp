@@ -69,7 +69,7 @@ constexpr int kDarkEnoughForWhite = 118;
     return names;
 }
 
-// The countries drawn for themselves; the others show a city.
+// The names of the pictures that the countries use.
 [[nodiscard]] QStringList ownCountryPictures()
 {
     const QString folder = QStringLiteral("countries/");
