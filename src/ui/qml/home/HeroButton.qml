@@ -3,13 +3,10 @@ import QtQuick.Controls
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// The hero card's buttons (styles.css 2463-2509), all 40px high:
-// - Play (.home-hero-play): an accent pill with the accent ink, a 16px icon,
-//   padded 0 20px 0 16px, 14px 700; brighter on hover, 97% while pressed.
-// - Radio (.home-hero-radio): an outlined pill on the page colour at 30%
-//   (55% on hover), an 18px icon, padded 0 18px 0 14px, 14px 650.
-// - More (.home-hero-more): a 40px circle in the same frosted fill, an 18px
-//   icon.
+// The hero card's buttons, all 40px high, on its silk:
+// - Play: a white pill with dark ink, 97% while pressed.
+// - Radio: a pill of faint white.
+// - More: a circle of the same.
 T.Button {
     id: control
 
@@ -72,19 +69,16 @@ T.Button {
                 visible: !control.round
                 text: control.text
                 font: control.font
-                color: control.play ? Theme.accentInk : Theme.fg
+                color: control.play ? Theme.fullscreenPlayGlyph : Theme.fullscreenText
             }
         }
     }
 
     background: ButtonSurface {
         radius: height / 2
-        border.width: control.play ? 0 : 1
-        border.color: Theme.strokeStrong
-        color: control.play
-            ? (control.hovered ? Theme.brightness(Theme.accentColor, 1.06) : Theme.accentColor)
-            : Theme.mixSrgb(Theme.bg, "transparent", control.hovered ? 0.55 : 0.30)
-        fadeDuration: control.play ? Motion.controlFade : 0
+        color: control.play ? Qt.rgba(1, 1, 1, control.hovered ? 1 : 0.94)
+                            : Qt.rgba(1, 1, 1, control.hovered ? 0.28 : 0.18)
+        fadeDuration: Motion.controlFade
         focusShown: control.visualFocus
     }
 }

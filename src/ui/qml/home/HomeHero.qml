@@ -5,8 +5,8 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // Home's hero (home.ts homeHeroMarkup; styles.css 2342-2600): the "Jump back
-// in" card for the last song played, tinted by its cover, with the field
-// lines, the 184px cover, the eyebrow, title (two lines), artist, Play and
+// in" card for the last song played, on silk in its cover's colours, with
+// the 184px cover, the eyebrow, title (two lines), artist, Play and
 // the menu; then the shortcuts to the user's own collections, three across.
 Column {
     id: hero
@@ -24,30 +24,8 @@ Column {
         height: Math.max(232, content.implicitHeight + 2 * 24)
         visible: App.home.hasHero
 
-        // A different hero: the backdrop, cover and words fade in, 450 ms.
+        // A different hero: the cover and words fade in as the silk takes on its colours, 450 ms.
         readonly property string heroKey: App.home.heroTitle + "\n" + App.home.heroArtworkUrl
-        // The scrolling view the card sits in (the page's), found once.
-        property Flickable viewport: null
-        // Some of the card is on screen; the field rests while it is not
-        // (the reference pauses it out of view too).
-        readonly property bool inView: {
-            if (card.viewport === null)
-                return true
-            // Read again as the page scrolls or its layout changes.
-            const scrolled = card.viewport.contentY + card.viewport.height + card.viewport.contentHeight
-            const top = card.mapToItem(card.viewport.contentItem, 0, 0).y
-            return scrolled >= 0 && top + card.height > card.viewport.contentY
-                && top < card.viewport.contentY + card.viewport.height
-        }
-
-        Component.onCompleted: {
-            for (let up = card.parent; up; up = up.parent) {
-                if (up instanceof Flickable) {
-                    card.viewport = up as Flickable
-                    return
-                }
-            }
-        }
         property string shownKey: ""
 
         onHeroKeyChanged: {
@@ -57,59 +35,38 @@ Column {
                 swap.restart()
         }
 
-        ParallelAnimation {
+        NumberAnimation {
             id: swap
 
-            NumberAnimation { target: heroBackdrop; property: "opacity"; from: 0; to: 0.55; duration: 450; easing: Motion.ease }
-            NumberAnimation { target: content; property: "opacity"; from: 0; to: 1; duration: 450; easing: Motion.ease }
+            target: content
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: 450
+            easing: Motion.ease
         }
 
-        // The backdrop and the field lines, cut to the card's rounded corners
-        // inside its 1px border.
-        RoundedClip {
-            anchors.fill: parent
-            anchors.margins: 1
-            radius: 16 - 1
+        CoverShades {
+            id: heroCover
 
-            // The cover's colour wash (16 x 16, softened and saturated),
-            // stretched, quiet under the field lines.
-            Item {
-                id: heroBackdrop
-
-                anchors.fill: parent
-                opacity: 0.55
-
-                CoverWash {
-                    anchors.fill: parent
-                    source: App.home.heroArtworkUrl
-                }
-
-                ArtTile {
-                    anchors.fill: parent
-                    visible: App.home.heroArtworkUrl.toString() === ""
-                    radius: 0
-                    artworkId: App.home.heroArtworkId
-                    bare: true
-                }
-            }
-
-            HeroField {
-                anchors.fill: parent
-                running: card.visible && card.inView
-            }
+            source: App.home.heroArtworkUrl
+            standIn: Theme.placeholderArt(App.home.heroArtworkId, false)
         }
 
-        Rectangle {
+        InViewWatch {
+            id: cardInView
+
+            target: card
+        }
+
+        SilkPicture {
             anchors.fill: parent
+            look: heroCover.silk
+            moving: cardInView.inView
             radius: 16
-            rotation: Direction.mirrored ? 180 : 0
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Qt.alpha(Theme.bg, 0.25) }
-                GradientStop { position: 1; color: Qt.alpha(Theme.bg, 0.62) }
-            }
-            border.width: 1
-            border.color: Theme.stroke
+            foot: 0
+            // The card is much wider than it is high.
+            folds: 2
         }
 
         RowLayout {
@@ -147,7 +104,7 @@ Column {
                 AppText {
                     text: qsTr("JUMP BACK IN")
                     font: Theme.collectionEyebrow
-                    color: Theme.fgSecondary
+                    color: Theme.fullscreenSecondaryText
                 }
 
                 AppText {
@@ -157,7 +114,7 @@ Column {
                     font: Theme.heroTitle
                     lineHeight: Theme.lineHeightHeroTitle
                     lineHeightMode: Text.FixedHeight
-                    color: Theme.fg
+                    color: Theme.fullscreenText
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -168,7 +125,7 @@ Column {
                     Layout.topMargin: 6
                     text: App.home.heroArtist
                     font: Theme.heroSub
-                    color: Theme.fgSecondary
+                    color: Theme.fullscreenSecondaryText
                     elide: Text.ElideRight
                 }
 
