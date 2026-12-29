@@ -216,7 +216,6 @@ RetainedPage {
 
             model: App.library.tab === "songs" ? App.library.songs : App.library.history
             grid: App.settings.trackView !== "list"
-            scrollLaneTopMargin: Theme.radius2xl
             sidePadding: page.gutter
             rightSidePadding: page.rightGutter
             header: trackToolbar
@@ -267,7 +266,6 @@ RetainedPage {
                 height: parent.height
                 bottomMargin: 32
                 scrollBarHost: cardTab
-                scrollLaneTopMargin: Theme.radius2xl
                 model: cardTab.cards
                 minimumCardWidth: cardTab.showsMixes ? 232 : 160
                 cardHeight: cardTab.showsMixes ? Math.round(cardWidth * 4 / 3) : cardWidth + 12 + textHeight

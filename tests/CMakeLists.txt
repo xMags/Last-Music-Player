@@ -975,7 +975,7 @@ lmp_add_test(tst_music_sources
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
 lmp_add_test(tst_stations_page
-    SOURCES ui/tst_stations_page.cpp ui/StationsFixture.h core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/PlayerFixture.h core/FakeAudioPlayer.h core/InlineDatabaseReadRunner.h core/TempLibrary.h
+    SOURCES ui/tst_stations_page.cpp ui/FakeWindowChrome.h ui/StationsFixture.h core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/PlayerFixture.h core/FakeAudioPlayer.h core/InlineDatabaseReadRunner.h core/TempLibrary.h
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
 lmp_add_test(tst_dialogs
@@ -983,7 +983,7 @@ lmp_add_test(tst_dialogs
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
 lmp_add_test(tst_right_to_left
-    SOURCES ui/tst_right_to_left.cpp
+    SOURCES ui/tst_right_to_left.cpp ui/FakeWindowChrome.h
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
 lmp_add_test(tst_search_field

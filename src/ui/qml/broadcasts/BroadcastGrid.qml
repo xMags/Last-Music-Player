@@ -19,6 +19,7 @@ Item {
     property alias columnGap: grid.columnGap
     property alias rowGap: grid.rowGap
     property alias cardHeight: grid.cardHeight
+    property alias scrollLaneTopMargin: grid.scrollLaneTopMargin
     // How far the view is below the header's top.
     readonly property real scrolled: root.offset()
     readonly property alias columns: grid.columns
@@ -78,7 +79,6 @@ Item {
         clip: !root.overflows
         bottomMargin: 32
         scrollBarHost: root
-        scrollLaneTopMargin: Theme.radius2xl
         // Later, as neither is a moment to add cards in. The height tells when those that
         // came were too few to fill the view.
         onNearEndChanged: Qt.callLater(root.checkEnd)

@@ -17,8 +17,10 @@ struct ThemePalette {
     QColor surfaceAlt;
     QColor canvas;
     QColor neutral;
-    QColor grad1;
-    QColor grad2;
+    // Behind the pages.
+    QColor page;
+    // The sidebar, the queue rail and the player bar around them.
+    QColor frame;
     QColor stroke;
     QColor strokeStrong;
     QColor divider;

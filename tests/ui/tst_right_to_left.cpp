@@ -11,9 +11,8 @@
 
 #include <cmath>
 #include <memory>
-#include <utility>
 
-#include "platform/IWindowChrome.h"
+#include "FakeWindowChrome.h"
 #include "ui/motion/MotionEffects.h"
 #include "ui/shell/AppRoot.h"
 #include "ui/shell/WindowChromeViewModel.h"
@@ -75,38 +74,6 @@ Window {
     }
 }
 )";
-
-// Remembers where the caption buttons are said to be.
-class FakeChrome final : public lmp::platform::IWindowChrome {
-public:
-    bool attach(quintptr) override { return true; }
-    void setDarkFrame(bool) override {}
-    bool setBackdrop(lmp::platform::WindowBackdrop) override { return false; }
-    bool backdropActive() const override { return false; }
-    void setDragStripHeight(qreal) override {}
-    void setCaptionButtons(const QRectF& minimize, const QRectF& maximize, const QRectF& close) override
-    {
-        minimizeButton = minimize;
-        maximizeButton = maximize;
-        closeButton = close;
-    }
-    void minimize() override {}
-    void toggleMaximize() override {}
-    void close() override {}
-    bool maximized() const override { return false; }
-    bool active() const override { return true; }
-    bool maximizeHovered() const override { return false; }
-    bool maximizePressed() const override { return false; }
-    bool moving() const override { return false; }
-    void setStateHandler(StateHandler handler) override { m_handler = std::move(handler); }
-
-    QRectF minimizeButton;
-    QRectF maximizeButton;
-    QRectF closeButton;
-
-private:
-    StateHandler m_handler;
-};
 
 QQuickItem* findNamed(QQuickItem* root, const QString& name)
 {
@@ -340,7 +307,7 @@ private:
         return {menu->property("x").toReal(), menu->property("y").toReal(), menu->property("width").toReal(), 1};
     }
 
-    FakeChrome m_chrome;
+    lmp::test::FakeWindowChrome m_chrome;
     lmp::ui::WindowChromeViewModel m_chromeModel{&m_chrome};
     lmp::ui::MotionEffects m_effects;
     std::unique_ptr<lmp::ui::AppRoot> m_app;

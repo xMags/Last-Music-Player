@@ -17,7 +17,7 @@ import LastMusicPlayer
 Item {
     id: root
 
-    property color bandColor: Theme.mixSrgb(Theme.panelGrad1, Theme.panelGrad2, 0.5)
+    property color bandColor: Theme.page
 
     // The band's travel through the pass: 0 off the left, 1 off the right.
     readonly property real travel: {

@@ -73,8 +73,8 @@ void ThemeTest::lightTokens()
     LMP_CHECK_COLOR(theme.surfaceAlt(), QColor(QStringLiteral("#FBFBFD")));
     LMP_CHECK_COLOR(theme.canvas(), QColor(QStringLiteral("#F3F3F3")));
     LMP_CHECK_COLOR(theme.neutral(), QColor(QStringLiteral("#F3F4F6")));
-    LMP_CHECK_COLOR(theme.grad1(), QColor(QStringLiteral("#F0FCFF")));
-    LMP_CHECK_COLOR(theme.grad2(), QColor(QStringLiteral("#F3F0FE")));
+    LMP_CHECK_COLOR(theme.page(), QColor(QStringLiteral("#FFFFFF")));
+    LMP_CHECK_COLOR(theme.frame(), QColor(QStringLiteral("#F3F3F3")));
     LMP_CHECK_COLOR(theme.stroke(), rgba(0, 0, 0, 0.06f));
     LMP_CHECK_COLOR(theme.strokeStrong(), rgba(0, 0, 0, 0.10f));
     LMP_CHECK_COLOR(theme.rowHover(), rgba(0, 0, 0, 0.024f));
@@ -120,8 +120,8 @@ void ThemeTest::darkTokens()
     LMP_CHECK_COLOR(theme.surfaceAlt(), QColor(QStringLiteral("#272727")));
     LMP_CHECK_COLOR(theme.canvas(), QColor(QStringLiteral("#202020")));
     LMP_CHECK_COLOR(theme.neutral(), QColor(QStringLiteral("#3A3A3A")));
-    LMP_CHECK_COLOR(theme.grad1(), QColor(QStringLiteral("#1D2329")));
-    LMP_CHECK_COLOR(theme.grad2(), QColor(QStringLiteral("#21202B")));
+    LMP_CHECK_COLOR(theme.page(), QColor(QStringLiteral("#101011")));
+    LMP_CHECK_COLOR(theme.frame(), QColor(QStringLiteral("#2B2B2B")));
     LMP_CHECK_COLOR(theme.stroke(), rgba(255, 255, 255, 0.07f));
     LMP_CHECK_COLOR(theme.divider(), rgba(255, 255, 255, 0.08f));
     LMP_CHECK_COLOR(theme.segmentTrack(), rgba(255, 255, 255, 0.06f));

@@ -19,7 +19,7 @@ ApplicationWindow {
     LayoutMirroring.enabled: Direction.mirrored
     LayoutMirroring.childrenInherit: true
     // See-through only once the system backdrop is confirmed on.
-    color: App.windowChrome.backdropActive ? "transparent" : Theme.surface
+    color: App.windowChrome.backdropActive ? "transparent" : Theme.frame
 
     Loader {
         anchors.fill: parent

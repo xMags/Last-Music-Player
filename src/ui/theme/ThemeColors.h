@@ -31,8 +31,8 @@ class ThemeColors : public ThemeConstants {
     Q_PROPERTY(QColor surfaceAlt READ surfaceAlt NOTIFY changed FINAL)
     Q_PROPERTY(QColor canvas READ canvas NOTIFY changed FINAL)
     Q_PROPERTY(QColor neutral READ neutral NOTIFY changed FINAL)
-    Q_PROPERTY(QColor grad1 READ grad1 NOTIFY changed FINAL)
-    Q_PROPERTY(QColor grad2 READ grad2 NOTIFY changed FINAL)
+    Q_PROPERTY(QColor page READ page NOTIFY changed FINAL)
+    Q_PROPERTY(QColor frame READ frame NOTIFY changed FINAL)
     Q_PROPERTY(QColor stroke READ stroke NOTIFY changed FINAL)
     Q_PROPERTY(QColor strokeStrong READ strokeStrong NOTIFY changed FINAL)
     Q_PROPERTY(QColor divider READ divider NOTIFY changed FINAL)
@@ -68,8 +68,6 @@ class ThemeColors : public ThemeConstants {
     Q_PROPERTY(QColor fgTertiary READ fg3 NOTIFY changed FINAL)
     Q_PROPERTY(QColor fgDisabled READ fg4 NOTIFY changed FINAL)
     Q_PROPERTY(QColor hover READ controlHover NOTIFY changed FINAL)
-    Q_PROPERTY(QColor panelGrad1 READ grad1 NOTIFY changed FINAL)
-    Q_PROPERTY(QColor panelGrad2 READ grad2 NOTIFY changed FINAL)
     Q_PROPERTY(QColor artGrad1 READ artGrad1 NOTIFY changed FINAL)
     Q_PROPERTY(QColor artGrad2 READ artGrad2 NOTIFY changed FINAL)
 
@@ -98,8 +96,8 @@ public:
     [[nodiscard]] QColor surfaceAlt() const { return palette().surfaceAlt; }
     [[nodiscard]] QColor canvas() const { return palette().canvas; }
     [[nodiscard]] QColor neutral() const { return palette().neutral; }
-    [[nodiscard]] QColor grad1() const { return palette().grad1; }
-    [[nodiscard]] QColor grad2() const { return palette().grad2; }
+    [[nodiscard]] QColor page() const { return palette().page; }
+    [[nodiscard]] QColor frame() const { return palette().frame; }
     [[nodiscard]] QColor stroke() const { return palette().stroke; }
     [[nodiscard]] QColor strokeStrong() const { return palette().strokeStrong; }
     [[nodiscard]] QColor divider() const { return palette().divider; }

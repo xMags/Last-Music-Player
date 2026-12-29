@@ -24,9 +24,6 @@ Item {
     property bool likes: true
     // Release rows: a "More" button in the heart's place.
     property bool moreButtons: false
-    // Set when the list fills the content panel, so its scroll bar clears
-    // the panel's rounded top corners (AppScrollBar.laneTopMargin).
-    property real scrollLaneTopMargin: 0
     // How much of the list's top a bar may cover (PageBar): the scroll bar starts below it,
     // and the arrow keys and a dragged row keep clear of it.
     property real topInset: 0
@@ -202,7 +199,7 @@ Item {
                 parent: root
                 x: Direction.place(root.width - width, width, root.width)
                 height: root.height
-                laneTopMargin: Math.max(root.scrollLaneTopMargin, root.topInset)
+                laneTopMargin: root.topInset
                 onPressedChanged: {
                     if (pressed)
                         root.release()
@@ -404,7 +401,7 @@ Item {
             model: root.model
             bottomMargin: root.bottomMargin
             scrollBarHost: root
-            scrollLaneTopMargin: Math.max(root.scrollLaneTopMargin, root.topInset)
+            scrollLaneTopMargin: root.topInset
             keyNavigationEnabled: true
             currentIndex: -1
             preferredHighlightBegin: root.topInset

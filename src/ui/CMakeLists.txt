@@ -436,8 +436,6 @@ qt_add_qml_module(lmp_ui
         menus/MenuItemListModel.cpp
         motion/AmbientBounce.cpp
         motion/AmbientBounce.h
-        motion/AmbientDrift.cpp
-        motion/AmbientDrift.h
         motion/AmbientPhase.cpp
         motion/AmbientPhase.h
         motion/CoverFlight.cpp

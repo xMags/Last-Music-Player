@@ -1,8 +1,7 @@
 import QtQuick
 import LastMusicPlayer
 
-// The content panel's background in the current theme and accent: idle, and
-// with the drifting glow it shows while music plays.
+// The pages' ground in the current theme, alone and beside the queue rail.
 GallerySection {
     id: root
 
@@ -20,7 +19,7 @@ GallerySection {
         ContentPanel {
             width: (root.width - 20) / 2
             height: 220
-            playing: true
+            besideRail: true
         }
     }
 }

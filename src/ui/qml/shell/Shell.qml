@@ -129,24 +129,29 @@ Item {
             height: shell.bodyHeight
         }
 
-        // The content panel sits 8px below the title strip.
         ContentPanel {
             id: contentSlot
 
             x: Direction.place(sidebarSlot.width, width, shell.width)
-            y: shell.titleHeight + 8
             width: shell.width - sidebarSlot.width - (shell.railInColumn ? App.layout.railWidth : 0)
-            height: shell.bodyHeight - y
-            playing: App.playerBar.playing
+            height: shell.bodyHeight
+            besideRail: shell.railInColumn
 
-            PageHost {
+            // Only the ground reaches under the title strip, so its buttons stay clear;
+            // Live radio's stage goes up to the window's top.
+            Item {
                 anchors.fill: parent
-            }
+                anchors.topMargin: App.navigator.currentKind === Route.Stations ? 0 : shell.titleHeight
 
-            // A card's cover flying into the page it opened.
-            SharedCover {
-                anchors.fill: parent
-                z: 10
+                PageHost {
+                    anchors.fill: parent
+                }
+
+                // A card's cover flying into the page it opened.
+                SharedCover {
+                    anchors.fill: parent
+                    z: 10
+                }
             }
         }
 
@@ -223,7 +228,6 @@ Item {
         width: shell.width - (App.fullscreen.open ? 0 : sidebarSlot.width)
         visible: App.windowChrome.custom
         overPlayer: App.fullscreen.open
-        overWelcome: App.welcome.visible
         z: 95
     }
 

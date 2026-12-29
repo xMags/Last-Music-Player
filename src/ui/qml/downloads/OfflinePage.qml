@@ -775,7 +775,6 @@ RetainedPage {
         id: songs
 
         anchors.fill: parent
-        scrollLaneTopMargin: Theme.radius2xl
         topInset: page.groupOpen ? Theme.pageBarHeight : 0
         visible: !App.offline.showsCards
         model: App.offline.songs
@@ -801,7 +800,6 @@ RetainedPage {
         // In the page's scroll lane at its right edge, clear of the panel's
         // rounded top corner, where the songs' bar is.
         scrollBarHost: page
-        scrollLaneTopMargin: Theme.radius2xl
         header: top
         model: App.offline.cards
 

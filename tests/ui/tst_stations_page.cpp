@@ -9,6 +9,7 @@
 
 #include <memory>
 
+#include "FakeWindowChrome.h"
 #include "StationsFixture.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/motion/CoverFlight.h"
@@ -16,6 +17,7 @@
 #include "ui/motion/PageCascade.h"
 #include "ui/player/PlayerBarViewModel.h"
 #include "ui/shell/AppRoot.h"
+#include "ui/shell/WindowChromeViewModel.h"
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
 
@@ -142,6 +144,7 @@ private slots:
     void init();
     void cleanup();
     void opensAtItsTop();
+    void itsTitleStaysBelowTheWindowsButtons();
     void staysAtItsTopWhileItsHeaderGrows();
     void moreStationsComeNearTheEnd();
     void neighboursTuneTheDial();
@@ -173,6 +176,8 @@ private:
     void click(const QPoint& at) { QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, at); }
 
     std::unique_ptr<StationsFixture> m_fixture;
+    lmp::test::FakeWindowChrome m_frame;
+    std::unique_ptr<lmp::ui::WindowChromeViewModel> m_chrome;
     lmp::ui::MotionEffects m_effects;
     lmp::ui::PageCascade m_cascade;
     lmp::ui::CoverFlight m_flight;
@@ -188,7 +193,9 @@ void StationsPageTest::init()
     QTest::failOnWarning(QRegularExpression(QStringLiteral(R"(^qrc:(?!\S*/DownloadMark\.qml))")));
     m_fixture = std::make_unique<StationsFixture>();
     m_bar = std::make_unique<lmp::ui::PlayerBarViewModel>(*m_fixture->player);
-    m_app = std::make_unique<lmp::ui::AppRoot>(lmp::ui::AppRoot::Parts{.navigator = &m_fixture->navigator,
+    m_chrome = std::make_unique<lmp::ui::WindowChromeViewModel>(&m_frame);
+    m_app = std::make_unique<lmp::ui::AppRoot>(lmp::ui::AppRoot::Parts{.windowChrome = m_chrome.get(),
+                                                                       .navigator = &m_fixture->navigator,
                                                                        .playerBar = m_bar.get(),
                                                                        .stations = &m_fixture->stations,
                                                                        .trackMenu = &m_fixture->menu,
@@ -224,6 +231,7 @@ void StationsPageTest::cleanup()
     m_window.reset();
     m_engine.reset();
     m_app.reset();
+    m_chrome.reset();
     m_bar.reset();
     m_fixture.reset();
 }
@@ -235,6 +243,20 @@ void StationsPageTest::opensAtItsTop()
     QVERIFY(qAbs(placeOf(QStringLiteral("Popular")).x() - m_window->width() / 2) <= 1);
     QVERIFY(placeOf(QStringLiteral("Rock")).x() > m_window->width() / 2);
     QVERIFY(placeOf(QStringLiteral("Jazz")).x() > placeOf(QStringLiteral("Rock")).x());
+}
+
+// The stage's colour goes up to the window's top; what it holds makes room.
+void StationsPageTest::itsTitleStaysBelowTheWindowsButtons()
+{
+    constexpr int titleStripHeight = 32;
+    QTRY_VERIFY(placeOf(QStringLiteral("Live radio")).y() < 80);
+    const int titleBefore = placeOf(QStringLiteral("Live radio")).y();
+    const int stopBefore = placeOf(QStringLiteral("Rock")).y();
+
+    m_chrome->setAttached(true);
+
+    QTRY_COMPARE(placeOf(QStringLiteral("Live radio")).y(), titleBefore + titleStripHeight);
+    QCOMPARE(placeOf(QStringLiteral("Rock")).y(), stopBefore + titleStripHeight);
 }
 
 void StationsPageTest::staysAtItsTopWhileItsHeaderGrows()

@@ -4,7 +4,6 @@
 #include <QThread>
 
 #include "ui/motion/AmbientBounce.h"
-#include "ui/motion/AmbientDrift.h"
 #include "ui/motion/AmbientPhase.h"
 #include "ui/theme/Motion.h"
 
@@ -13,9 +12,7 @@
 #include <cstdlib>
 
 using lmp::ui::AmbientBounce;
-using lmp::ui::AmbientDrift;
 using lmp::ui::AmbientPhase;
-using lmp::ui::DriftPose;
 
 namespace {
 
@@ -31,17 +28,10 @@ struct ManualClock {
     }
 };
 
-void comparePose(const DriftPose& actual, const DriftPose& expected)
-{
-    QVERIFY2(std::abs(actual.x - expected.x) < 1e-9, qPrintable(QString::number(actual.x)));
-    QVERIFY2(std::abs(actual.y - expected.y) < 1e-9, qPrintable(QString::number(actual.y)));
-    QVERIFY2(std::abs(actual.scale - expected.scale) < 1e-9, qPrintable(QString::number(actual.scale)));
-}
-
 } // namespace
 
-// The clock of the endless ambient motions, and what the bouncing bars and
-// the drifting glow show at each moment.
+// The clock of the endless ambient motions, and what the bouncing bars show
+// at each moment.
 class AmbientMotionTest : public QObject {
     Q_OBJECT
 
@@ -330,79 +320,6 @@ private slots:
         QCOMPARE(bounce.value(), 1.0);
         // Announced although the number did not change from its default.
         QCOMPARE(values.count(), 1);
-    }
-
-    void theDriftMeetsEveryKeyframeOnTime()
-    {
-        const QEasingCurve easing = lmp::ui::Motion().easeInOut();
-        const DriftPose start = AmbientDrift::start();
-        comparePose(start, {-0.14, -270, 1});
-        comparePose(AmbientDrift::poseAt(0, start, easing), {-0.14, -270, 1});
-        comparePose(AmbientDrift::poseAt(0.175, start, easing), {0.11, -210, 1.12});
-        comparePose(AmbientDrift::poseAt(0.35, start, easing), {0.32, -260, 0.94});
-        comparePose(AmbientDrift::poseAt(0.5, start, easing), {0.05, -190, 1.06});
-        comparePose(AmbientDrift::poseAt(0.65, start, easing), {0.32, -260, 0.94});
-        comparePose(AmbientDrift::poseAt(0.825, start, easing), {0.11, -210, 1.12});
-        comparePose(AmbientDrift::poseAt(1, start, easing), {-0.14, -270, 1});
-    }
-
-    void theDriftIsContinuousAcrossKeyframes()
-    {
-        const QEasingCurve easing = lmp::ui::Motion().easeInOut();
-        const DriftPose start = AmbientDrift::start();
-        for (const qreal boundary : {0.175, 0.35, 0.5, 0.65, 0.825}) {
-            const DriftPose before = AmbientDrift::poseAt(boundary - 1e-7, start, easing);
-            const DriftPose after = AmbientDrift::poseAt(boundary + 1e-7, start, easing);
-            QVERIFY2(std::abs(before.x - after.x) < 1e-4, qPrintable(QString::number(boundary)));
-            QVERIFY2(std::abs(before.y - after.y) < 1e-2, qPrintable(QString::number(boundary)));
-            QVERIFY2(std::abs(before.scale - after.scale) < 1e-4, qPrintable(QString::number(boundary)));
-        }
-    }
-
-    void theMiddleOfALegFollowsTheEasing()
-    {
-        const QEasingCurve easing = lmp::ui::Motion().easeInOut();
-        const DriftPose start = AmbientDrift::start();
-        // A quarter into the third leg (0.35 to 0.5).
-        const qreal t = easing.valueForProgress(0.25);
-        comparePose(AmbientDrift::poseAt(0.35 + 0.15 * 0.25, start, easing),
-                    {0.32 + (0.05 - 0.32) * t, -260 + (-190 + 260) * t, 0.94 + (1.06 - 0.94) * t});
-        // Halfway through the first leg.
-        const qreal half = easing.valueForProgress(0.5);
-        comparePose(AmbientDrift::poseAt(0.0875, start, easing),
-                    {-0.14 + 0.25 * half, -270 + 60 * half, 1 + 0.12 * half});
-    }
-
-    void aRestartedDriftSetsOffFromWhereItStopped()
-    {
-        ManualClock clock;
-        AmbientPhase phase;
-        clock.attach(phase);
-        phase.setPeriod(52000);
-        AmbientDrift drift;
-        drift.setEasing(lmp::ui::Motion().easeInOut());
-        drift.setClock(&phase);
-        phase.setRunning(true);
-        comparePose({drift.x(), drift.y(), drift.scale()}, AmbientDrift::start());
-
-        clock.ms = 4550; // Halfway through the first leg.
-        phase.step();
-        const DriftPose stopped{drift.x(), drift.y(), drift.scale()};
-        phase.setRunning(false);
-
-        clock.ms = 100000;
-        phase.setRunning(true);
-        // No jump back to the first keyframe.
-        comparePose({drift.x(), drift.y(), drift.scale()}, stopped);
-        // The first leg then runs from there to the second keyframe.
-        clock.ms = 100000 + 9100;
-        phase.step();
-        comparePose({drift.x(), drift.y(), drift.scale()}, {0.11, -210, 1.12});
-        // Later loops start at the first keyframe again.
-        clock.ms = 100000 + 52000 + 4550;
-        phase.step();
-        comparePose({drift.x(), drift.y(), drift.scale()},
-                    AmbientDrift::poseAt(4550.0 / 52000, AmbientDrift::start(), drift.easing()));
     }
 };
 

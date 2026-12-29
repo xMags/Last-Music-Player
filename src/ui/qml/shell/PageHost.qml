@@ -155,7 +155,7 @@ Item {
 
         AppScrollBar.vertical: AppScrollBar {
             visible: !scroller.pageScrollsItself && size < 1
-            laneTopMargin: PageHeadings.current !== null ? Theme.pageBarHeight : Theme.radius2xl
+            laneTopMargin: PageHeadings.current !== null ? Theme.pageBarHeight : 0
         }
 
         WheelScroll { flickable: scroller }

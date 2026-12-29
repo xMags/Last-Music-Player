@@ -83,30 +83,21 @@ Item {
         acceptedButtons: Qt.AllButtons
     }
 
-    // The glass has the panel's rounded top corners; its lower ones lie below the bar's edge.
-    Item {
-        width: parent.width
-        height: parent.height + Theme.radius2xl
+    // The page's own colour, so what scrolls behind shows blurred only.
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.page
+    }
 
-        // The panel's own colour, so the page shows blurred only.
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radius2xl
-            color: Theme.panelGrad1
-        }
+    BackdropBlur {
+        source: bar.backdrop
+        blurPx: 24
+        saturate: 1.5
+    }
 
-        BackdropBlur {
-            source: bar.backdrop
-            blurPx: 24
-            saturate: 1.5
-            cornerRadius: Theme.radius2xl
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radius2xl
-            color: Qt.alpha(Theme.panelGrad1, 0.7)
-        }
+    Rectangle {
+        anchors.fill: parent
+        color: Qt.alpha(Theme.page, 0.7)
     }
 
     Rectangle {

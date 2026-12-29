@@ -9,6 +9,8 @@ Item {
     id: page
 
     readonly property int recentOverlap: 32
+    // The page starts at the window's top, under the title strip.
+    readonly property int titleHeight: App.windowChrome.custom ? Theme.titleBarHeight : 0
     // 0 to 1 while the stations of a newly tuned stop come in.
     property real arrival: 1
 
@@ -52,6 +54,7 @@ Item {
         pending: App.stations.loading
         // The stage reaches past the grid to both sides of the panel.
         overflows: true
+        scrollLaneTopMargin: page.titleHeight
         model: App.stations.found
         onEndNeared: App.stations.showMore()
 
@@ -74,7 +77,7 @@ Item {
                     width: grid.width
                     hasRecent: header.hasRecent
                     settled: App.stations.ready
-                    panelTop: grid.scrolled
+                    topInset: page.titleHeight
                 }
 
                 RecentStations {

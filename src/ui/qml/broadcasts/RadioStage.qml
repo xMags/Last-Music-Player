@@ -12,14 +12,14 @@ Item {
     property bool hasRecent: false
     // The page knows whether there is such a box: from then on the height glides.
     property bool settled: false
-    // The panel's top edge in the stage's own coordinates.
-    property real panelTop: 0
+    // Colour alone above the title: the stage lies under the window's title strip.
+    property real topInset: 0
 
     readonly property bool searching: App.stations.name !== ""
     // High contrast keeps to the system's own few colours.
     readonly property color ink: Theme.highContrast ? Theme.fg : "white"
 
-    height: stage.searching ? 76 : stage.hasRecent ? 388 : 366
+    height: topInset + (stage.searching ? 76 : stage.hasRecent ? 388 : 366)
     clip: true
 
     Behavior on height {
@@ -31,11 +31,10 @@ Item {
         // Read by the shader, by name.
         property color edge: Theme.highContrast ? Theme.surface : dial.edge
         property color middle: Theme.highContrast ? Theme.surface : dial.middle
+        readonly property real topInset: stage.topInset
         readonly property size itemSize: Qt.size(width, height)
         readonly property point glowCentre: Qt.point(width / 2, dial.pictureCentre)
         readonly property size glowRadius: Qt.size(420, 250)
-        readonly property real panelTop: stage.panelTop
-        readonly property real cornerRadius: Theme.radius2xl
 
         anchors.fill: parent
         fragmentShader: "qrc:/qt/qml/LastMusicPlayer/shaders/radiostage.frag.qsb"
@@ -44,6 +43,7 @@ Item {
     RadioDial {
         id: dial
 
+        y: stage.topInset
         width: parent.width
         height: 366
         ink: stage.ink
@@ -62,7 +62,7 @@ Item {
         anchors.right: parent.right
         anchors.leftMargin: Theme.contentGutter
         anchors.rightMargin: Theme.contentGutter + Theme.contentScrollLane
-        y: 16
+        y: stage.topInset + 16
         height: 44
         spacing: 10
 

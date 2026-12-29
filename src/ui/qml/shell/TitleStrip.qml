@@ -4,17 +4,14 @@ import LastMusicPlayer
 // The title strip of the frameless window (.titlebar, styles.css 186-214;
 // index.html 50-57): an empty drag area and the minimise, maximise and close
 // buttons. The window chrome answers drags and the maximise button natively;
-// this item tells it where the buttons are.
-Rectangle {
+// this item tells it where the buttons are. What lies behind it shows through.
+Item {
     id: strip
 
-    // Over the full-screen player the strip is see-through and its buttons light.
+    // Over the full-screen player its buttons are light.
     property bool overPlayer: false
-    // Over the welcome flow, which draws its own page behind the strip.
-    property bool overWelcome: false
 
     implicitHeight: Theme.titleBarHeight
-    color: App.windowChrome.backdropActive || overPlayer || overWelcome ? "transparent" : Theme.surface
 
     function reportButtons() {
         App.windowChrome.setCaptionButtons(minimize.mapToItem(null, 0, 0, minimize.width, minimize.height),
