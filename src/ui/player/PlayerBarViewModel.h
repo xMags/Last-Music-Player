@@ -6,6 +6,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include "core/model/SongLength.h"
+#include "ui/player/SleepTimerViewModel.h"
 
 namespace lmp::core {
 class PlayerController;
@@ -37,6 +38,7 @@ class PlayerBarViewModel : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.playerBar")
 
+    Q_PROPERTY(lmp::ui::SleepTimerViewModel* sleepTimer READ sleepTimer CONSTANT FINAL)
     Q_PROPERTY(bool hasTrack READ hasTrack NOTIFY trackChanged FINAL)
     Q_PROPERTY(QString title READ title NOTIFY trackChanged FINAL)
     Q_PROPERTY(QString artist READ artist NOTIFY trackChanged FINAL)
@@ -134,6 +136,7 @@ public:
     [[nodiscard]] qreal volumeRatio() const;
     [[nodiscard]] bool remote() const;
     [[nodiscard]] QString playingOn() const;
+    [[nodiscard]] SleepTimerViewModel* sleepTimer() { return &m_sleepTimer; }
     [[nodiscard]] QString quality() const;
     [[nodiscard]] QString qualityDetail() const;
     // The song shown: the other device's while remote, else the player's.
@@ -189,6 +192,7 @@ private:
     core::PlayerController& m_player;
     core::TrackActions* m_actions = nullptr;
     core::connect::ConnectSync* m_connect = nullptr;
+    SleepTimerViewModel m_sleepTimer;
     // The identity of the song shown; empty while idle.
     QString m_shownIdentity;
     QString m_shownTitle;

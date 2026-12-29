@@ -215,6 +215,7 @@ set(LMP_UI_QML_FILES
     qml/player/RailSectionLabel.qml
     qml/player/SkipSecondsText.qml
     qml/player/SongOnAirButton.qml
+    qml/player/SleepTimerButton.qml
     qml/player/SpeedButton.qml
     qml/player/StationList.qml
     qml/player/StationRow.qml
@@ -476,6 +477,8 @@ qt_add_qml_module(lmp_ui
         player/PlayerBarViewModel.h
         player/PodcastSpeedViewModel.cpp
         player/PodcastSpeedViewModel.h
+        player/SleepTimerViewModel.cpp
+        player/SleepTimerViewModel.h
         player/QueueListDiff.cpp
         player/QueueListDiff.h
         models/KeyedListModel.h

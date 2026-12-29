@@ -63,6 +63,11 @@ Rectangle {
         spacing: 12
         z: 2
 
+        SleepTimerButton {
+            anchors.verticalCenter: parent.verticalCenter
+            fullScreen: true
+        }
+
         FullscreenTabs {
             anchors.verticalCenter: parent.verticalCenter
             visible: !player.live && App.fullscreen.panelFits && !App.fullscreen.lyricsChosen

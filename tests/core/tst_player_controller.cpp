@@ -53,6 +53,12 @@ private slots:
     void removeTracksResetsWhenTheCurrentSongGoes();
     void visibleQueueEditsChangeTheQueueOnly();
     void endOfSongAdvancesAndStopsAtTheEnd();
+    void sleepFadesTheOutputAndPausesOnlyOnce();
+    void changingOrCancellingSleepRestoresTheUsersVolume();
+    void sleepCancelsAPendingStart();
+    void sleepAtEndCuesTheNextSongWithoutStartingIt();
+    void sleepAtEndOverridesRepeatAndAutoplay();
+    void aBrokenTrackCuedBySleepCannotRestartPlayback();
     void repeatOneReplaysOnAutomaticAdvanceOnly();
     void restoreShowsTheSongAndFirstPlayOpensItAtItsPoint();
     void restoreIsIgnoredWhileASongIsCurrent();
@@ -401,6 +407,161 @@ void PlayerControllerTest::visibleQueueEditsChangeTheQueueOnly()
     QCOMPARE(player->currentTrack()->title, QStringLiteral("a"));
     QCOMPARE(player->state(), PlayerController::State::Playing);
     QCOMPARE(fixture.audio.opens.size(), opens);
+}
+
+void PlayerControllerTest::sleepFadesTheOutputAndPausesOnlyOnce()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    startPlaying(fixture, *player, QStringLiteral("a"), {"a", "b"});
+    player->setVolume(0.8);
+    player->setSongGain(0.5);
+    auto& timer = player->sleepTimer();
+    timer.start(15);
+    QCOMPARE(timer.remainingSeconds(), 900);
+    fixture.clock.advance(890000);
+    QCOMPARE(fixture.audio.volumes.last(), 0.4);
+    fixture.clock.advance(5000);
+    QCOMPARE(timer.remainingSeconds(), 5);
+    QCOMPARE(fixture.audio.volumes.last(), 0.1);
+    QCOMPARE(player->volume(), 0.8);
+    fixture.clock.advance(5000);
+    QCOMPARE(fixture.audio.pauseCalls, 1);
+    QVERIFY(!timer.active());
+    QCOMPARE(fixture.audio.volumes.last(), 0.4);
+    fixture.audio.paused();
+    player->togglePlay();
+    fixture.audio.playing();
+    fixture.clock.advance(60000);
+    QCOMPARE(fixture.audio.pauseCalls, 1);
+    QVERIFY(player->playingOrStarting());
+}
+
+void PlayerControllerTest::changingOrCancellingSleepRestoresTheUsersVolume()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    startPlaying(fixture, *player, QStringLiteral("a"), {"a"});
+    auto& timer = player->sleepTimer();
+    timer.start(15);
+    fixture.clock.advance(895000);
+    player->setVolume(0.6);
+    QCOMPARE(fixture.audio.volumes.last(), 0.15);
+    timer.start(30);
+    QCOMPARE(fixture.audio.volumes.last(), 0.6);
+    fixture.clock.advance(5000);
+    QCOMPARE(fixture.audio.pauseCalls, 0);
+    fixture.clock.advance(1790000);
+    player->setMuted(true);
+    timer.cancel();
+    QVERIFY(player->muted());
+    QCOMPARE(fixture.audio.volumes.last(), 0.0);
+    player->setMuted(false);
+    QCOMPARE(fixture.audio.volumes.last(), 0.6);
+    fixture.clock.advance(5000);
+    QCOMPARE(fixture.audio.pauseCalls, 0);
+
+    fixture.audio.paused();
+    timer.start(45);
+    fixture.clock.advance(2700000);
+    QCOMPARE(fixture.audio.playCalls, 0);
+    QVERIFY(!timer.active());
+    timer.start(60);
+    player->reset();
+    QVERIFY(!timer.active());
+}
+
+void PlayerControllerTest::sleepCancelsAPendingStart()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    fixture.resolver.deferred = true;
+    player->playTrack(fixture.song(QStringLiteral("a")));
+    player->sleepTimer().start(15);
+    fixture.clock.advance(900000);
+    fixture.resolver.finish(0);
+    settle();
+    QVERIFY(fixture.audio.opens.isEmpty());
+    QCOMPARE(player->state(), PlayerController::State::Paused);
+    fixture.resolver.deferred = false;
+    player->togglePlay();
+    settle();
+    QCOMPARE(fixture.audio.opens.size(), 1);
+    QVERIFY(fixture.audio.opens.last().autoplay);
+
+    // The source has arrived, but its audio player is still starting.
+    player->sleepTimer().start(15);
+    fixture.clock.advance(900000);
+    fixture.audio.playing();
+    QCOMPARE(player->state(), PlayerController::State::Paused);
+}
+
+void PlayerControllerTest::sleepAtEndCuesTheNextSongWithoutStartingIt()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    startPlaying(fixture, *player, QStringLiteral("a"), {"a", "b", "c"});
+    player->sleepTimer().stopAtEnd();
+    player->next();
+    settle();
+    fixture.audio.start();
+    QVERIFY(player->sleepTimer().stopsAtEnd());
+    fixture.audio.end();
+    settle();
+    QVERIFY(!player->sleepTimer().active());
+    QCOMPARE(player->currentTrack()->title, QStringLiteral("c"));
+    QVERIFY(!fixture.audio.opens.last().autoplay);
+    fixture.audio.ready();
+    QCOMPARE(player->state(), PlayerController::State::Paused);
+    player->togglePlay();
+    QCOMPARE(fixture.audio.playCalls, 1);
+}
+
+void PlayerControllerTest::aBrokenTrackCuedBySleepCannotRestartPlayback()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    fixture.resolver.broken.insert(fixture.song(QStringLiteral("b")).filePath);
+    startPlaying(fixture, *player, QStringLiteral("a"), {"a", "b", "c"});
+    player->sleepTimer().stopAtEnd();
+    fixture.audio.end();
+    settle();
+    fixture.clock.advance(1000);
+    settle();
+    QCOMPARE(player->currentTrack()->title, QStringLiteral("b"));
+    QVERIFY(!player->playingOrStarting());
+    QCOMPARE(fixture.audio.opens.size(), 1);
+}
+
+void PlayerControllerTest::sleepAtEndOverridesRepeatAndAutoplay()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    startPlaying(fixture, *player, QStringLiteral("a"), {"a"});
+    player->setRepeatMode(RepeatMode::One);
+    player->sleepTimer().stopAtEnd();
+    fixture.audio.end();
+    settle();
+    QCOMPARE(player->repeatMode(), RepeatMode::One);
+    QVERIFY(!fixture.audio.opens.last().autoplay);
+    QCOMPARE(fixture.audio.playCalls, 0);
+    QVERIFY(!player->sleepTimer().active());
+
+    player->setRepeatMode(RepeatMode::Off);
+    fixture.audio.start();
+    player->sleepTimer().stopAtEnd();
+    QSignalSpy extension(player.get(), &PlayerController::autoplayExtensionWanted);
+    fixture.audio.end();
+    settle();
+    QCOMPARE(extension.count(), 0);
+    QCOMPARE(player->state(), PlayerController::State::Paused);
+    QVERIFY(!player->sleepTimer().active());
 }
 
 void PlayerControllerTest::endOfSongAdvancesAndStopsAtTheEnd()

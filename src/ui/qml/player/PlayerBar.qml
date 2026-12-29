@@ -5,7 +5,7 @@ import LastMusicPlayer
 
 // The player bar (index.html 109-142; styles.css 1344-1448): the current song
 // on the left, the transport and seek bar in the middle (at most 500px wide),
-// the queue, full screen and volume on the right. Three columns of 300px,
+// the timer, queue, full screen and volume on the right. Three columns of 300px,
 // flexible and 300px, 20px apart, 24px from the edges; at 899px and below the
 // columns become (180px or more, 1 part), (240px or more, 1.5 parts), 230px.
 // With no song loaded the seek row and the like and share buttons hide and
@@ -64,26 +64,27 @@ GlassSurface {
         onSettingsRequested: App.navigator.openAudioQuality()
     }
 
-    // .pb-right: gap 8px, aligned to the end.
+    // Use the space beside the centred transport before shortening the slider.
     RowLayout {
-        x: Direction.place(bar.width - 24 - bar.sideWidth, width, bar.width)
-        width: bar.sideWidth
+        readonly property real space: bar.width - 24 - transport.startX - transport.width - 12
+
+        x: Direction.place(bar.width - 24 - width, width, bar.width)
+        width: Math.min(implicitWidth, Math.max(bar.sideWidth, space))
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 8
+        spacing: bar.narrow ? 4 : 8
 
-        Item { Layout.fillWidth: true }
+        SleepTimerButton {
+            compact: bar.narrow
+        }
 
-        // The reference's order (index.html 135-141): Queue, Devices, Full
-        // screen, Mute; each with its title as a tooltip. A radio station
-        // has other stations in the place of a queue: the button opens their
-        // page, and there the side panel, as it does for the queue.
+        // With a station playing the queue button opens saved stations, then the rail.
         IconButton {
             id: queueButton
 
             readonly property bool opensStations: App.playerBar.live && App.capabilities.playStations
 
             Accessible.name: App.playerBar.live ? App.liveRadio.title : qsTr("Queue")
-            iconName: App.playerBar.live ? "radio" : "queue"
+            iconName: App.playerBar.live ? "radio-set" : "queue"
             active: opensStations ? App.navigator.currentKind === Route.Stations : App.layout.railOpen
             ToolTip.visible: hovered
             ToolTip.text: Accessible.name
@@ -162,6 +163,8 @@ GlassSurface {
         AppSlider {
             id: volume
 
+            Layout.fillWidth: true
+            Layout.minimumWidth: 44
             Layout.preferredWidth: 110
             playerStyle: true
             Accessible.name: qsTr("Volume")

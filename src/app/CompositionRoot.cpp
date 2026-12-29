@@ -1161,6 +1161,9 @@ CompositionRoot::CompositionRoot()
     // Autoplay follows the player's queue; a mix that finds nothing says so.
     QObject::connect(&m_player, &core::PlayerController::autoplayExtensionWanted, &m_autoplay,
                      [this](bool queueEnded) { m_autoplay.extensionWanted(queueEnded); });
+    // A recommendation requested before expiry must not resume an empty queue afterwards.
+    QObject::connect(&m_player.sleepTimer(), &core::SleepTimer::expired, &m_autoplay,
+                     &core::AutoplayService::invalidate);
     QObject::connect(&m_player, &core::PlayerController::contextReplaced, &m_autoplay,
                      [this]() { m_autoplay.contextReplaced(); });
     QObject::connect(&m_player, &core::PlayerController::autoplayChanged, &m_autoplay,

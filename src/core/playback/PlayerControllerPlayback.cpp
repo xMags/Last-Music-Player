@@ -127,11 +127,19 @@ void PlayerController::openAudio(const TrackSource& source, double startAtSecond
 void PlayerController::advance(QueueDirection direction, AdvanceTrigger trigger, StepReason reason)
 {
     const bool automatic = trigger == AdvanceTrigger::Automatic;
+    const bool startPaused = reason == StepReason::TrackEnded && m_sleepTimer.stopsAtEnd();
+    if (startPaused) {
+        m_sleepTimer.cancel();
+    }
     const RepeatMode repeatMode = m_queue.state().repeatMode;
     // Repeat-one loops the song that is playing, wherever it came from; a
     // broken song is never looped.
     if (automatic && reason != StepReason::BrokenTrack && repeatMode == RepeatMode::One && m_current) {
-        replayCurrent();
+        if (startPaused) {
+            load(*m_current, 0.0, false, direction, trigger);
+        } else {
+            replayCurrent();
+        }
         return;
     }
 
@@ -151,8 +159,10 @@ void PlayerController::advance(QueueDirection direction, AdvanceTrigger trigger,
     applyQueue(result.queue);
 
     if (result.track) {
-        load(*result.track, 0.0, true, direction, trigger);
-        emit autoplayExtensionWanted(false);
+        load(*result.track, 0.0, !startPaused, direction, trigger);
+        if (!startPaused) {
+            emit autoplayExtensionWanted(false);
+        }
         return;
     }
     if (!result.ended) {
@@ -167,7 +177,7 @@ void PlayerController::advance(QueueDirection direction, AdvanceTrigger trigger,
     if (m_state != State::Error) {
         setState(m_current ? State::Paused : State::Idle);
     }
-    if (automatic && m_preferences.autoplay() && repeatMode == RepeatMode::Off) {
+    if (automatic && !startPaused && m_preferences.autoplay() && repeatMode == RepeatMode::Off) {
         emit autoplayExtensionWanted(true);
     }
 }
@@ -188,13 +198,15 @@ void PlayerController::replayCurrent()
 
 void PlayerController::handleTrackFailure(FailureKind reason)
 {
+    // A track cued paused by the sleep timer must not start its successor on failure.
+    const bool cuedPaused = !m_wantsPlay && !m_startedThisLoad;
     m_wantsPlay = false;
     observeHistory(false);
     setState(State::Error);
     emit trackFailed(*m_current);
 
-    if (m_queue.visibleQueue().isEmpty()) {
-        return; // nothing to skip to
+    if (cuedPaused || m_queue.visibleQueue().isEmpty()) {
+        return;
     }
     if (!m_brokenTracks.skipAfterFailure()) {
         setStoppedAfterBrokenTracks(true);

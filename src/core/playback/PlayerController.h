@@ -11,6 +11,7 @@
 #include "core/playback/PlayerControllerServices.h"
 #include "core/playback/QueueEngine.h"
 #include "core/playback/QueueShuffle.h"
+#include "core/playback/SleepTimer.h"
 #include "platform/IAudioPlayer.h"
 
 #include <QList>
@@ -147,6 +148,7 @@ public:
     // (or a broken one about to be skipped) does not start. The song stays
     // current, so Play continues it here.
     void pauseForOtherDevice();
+    [[nodiscard]] SleepTimer& sleepTimer() noexcept { return m_sleepTimer; }
     // What removeTracks took away.
     struct Removal {
         // The current song was one of them: everything was reset (reset()).
@@ -275,6 +277,7 @@ private:
     [[nodiscard]] bool reconnectsLater();
     void observeHistory(bool playing);
     void applyVolume();
+    void pauseForSleep();
     void setState(State state);
     void setPosition(double seconds);
     void setDuration(double seconds);
@@ -295,6 +298,7 @@ private:
     platform::IAudioPlayer* m_audio = nullptr;
     TrackSourceResolver* m_resolver = nullptr;
     PlaybackClock& m_clock;
+    SleepTimer m_sleepTimer;
     QueueRandom m_random;
     PlaybackPreferences m_preferences;
     PlaybackHistoryRecorder m_history;

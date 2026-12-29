@@ -36,6 +36,7 @@ private slots:
     void playGoesOnWithWhatIsOnNow();
     void aStationThatDropsOutIsJoinedAgain();
     void aStationThatStaysAwayIsTriedAgainLater();
+    void sleepStopsAStationWaitingToReconnect();
     void aStationThatIsGoneSaysSo();
     void aStationThatKeepsDroppingOutStops();
     void knowsTheSongWhileTheStationIsOpen();
@@ -131,6 +132,27 @@ void StationPlaybackTest::aStationThatStaysAwayIsTriedAgainLater()
     QCOMPARE(m_fixture->audio.opens.size(), 2);
     m_fixture->audio.start(0.0);
     QCOMPARE(m_player->state(), State::Playing);
+}
+
+void StationPlaybackTest::sleepStopsAStationWaitingToReconnect()
+{
+    playStation();
+    m_player->sleepTimer().start(15);
+    m_fixture->clock.advance(899000);
+    m_fixture->resolver.refreshFailure = FailureKind::Server;
+    m_fixture->audio.end();
+    settle();
+    QCOMPARE(m_player->state(), State::Loading);
+    m_fixture->resolver.refreshFailure.reset();
+    m_fixture->clock.advance(4000);
+    settle();
+    QCOMPARE(m_player->state(), State::Paused);
+    QCOMPARE(m_fixture->audio.opens.size(), 1);
+    QVERIFY(!m_player->sleepTimer().active());
+    m_player->togglePlay();
+    settle();
+    QVERIFY(m_fixture->audio.opens.last().autoplay);
+    QCOMPARE(m_fixture->audio.opens.size(), 2);
 }
 
 void StationPlaybackTest::aStationThatIsGoneSaysSo()

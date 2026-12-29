@@ -1,5 +1,6 @@
 #include "core/connect/ConnectSync.h"
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/connect/ConnectClient.h"
 #include "core/connect/ConnectTracks.h"
 #include "core/playback/PlayerController.h"
@@ -18,6 +19,8 @@ namespace lmp::core::connect {
 namespace {
 
 constexpr std::chrono::milliseconds TickInterval{500};
+// Leave the pause command time to reach the playing device before it advances.
+constexpr double RemoteEndLeadSeconds = 1.5;
 constexpr std::chrono::milliseconds SeekSendDelay{200};
 constexpr std::chrono::milliseconds VolumeSendDelay{150};
 
@@ -86,6 +89,29 @@ ConnectSync::ConnectSync(Dependencies dependencies, QObject* parent)
     connect(&player, &PlayerController::shuffleChanged, this, changed);
     connect(&player, &PlayerController::repeatModeChanged, this, changed);
     connect(&player, &PlayerController::queueChanged, this, changed);
+
+    SleepTimer& timer = player.sleepTimer();
+    connect(&timer, &SleepTimer::expired, this, [this]() {
+        if (isRemote() && m_remote.playing) {
+            remoteTogglePlay();
+        }
+    });
+    const auto checkEnd = [this]() {
+        SleepTimer& sleep = m_dependencies.player.sleepTimer();
+        if (!isRemote() || !sleep.stopsAtEnd() || !m_remote.track) {
+            return;
+        }
+        if (addon::isStation(*m_remote.track)) {
+            sleep.cancel();
+        } else if (m_remote.playing && m_remote.durationSeconds > 0.0
+                   && remotePosition() >= m_remote.durationSeconds - RemoteEndLeadSeconds) {
+            sleep.cancel();
+            remoteTogglePlay();
+        }
+    };
+    connect(&timer, &SleepTimer::changed, this, checkEnd);
+    connect(this, &ConnectSync::remoteChanged, this, checkEnd);
+    connect(this, &ConnectSync::remotePositionChanged, this, checkEnd);
 }
 
 ConnectSync::~ConnectSync() = default;

@@ -18,6 +18,7 @@ PlayerController::PlayerController(PlayerControllerServices services, QueueEngin
     , m_audio(&services.audio)
     , m_resolver(&services.resolver)
     , m_clock(services.clock)
+    , m_sleepTimer(m_clock)
     , m_random(std::move(random))
     , m_preferences(services.settings, services.clock)
     , m_history(services.tracks)
@@ -31,6 +32,18 @@ PlayerController::PlayerController(PlayerControllerServices services, QueueEngin
         restored = restored.withShuffle(m_preferences.shuffle(), m_random);
     }
     m_queue = std::move(restored);
+    connect(&m_sleepTimer, &SleepTimer::expired, this, &PlayerController::pauseForSleep);
+    connect(&m_sleepTimer, &SleepTimer::gainChanged, this, [this]() {
+        if (!usesExternalSink()) {
+            applyVolume();
+        }
+    });
+    connect(this, &PlayerController::currentTrackChanged, this, [this]() {
+        if (m_sleepTimer.stopsAtEnd() && playsStation()) {
+            m_sleepTimer.cancel();
+        }
+    });
+
     m_volume = m_preferences.volume();
     applyVolume();
 
@@ -349,6 +362,24 @@ void PlayerController::takeOver(const Track& track, const QList<Track>& upcoming
          AdvanceTrigger::Automatic);
 }
 
+void PlayerController::pauseForSleep()
+{
+    m_brokenSkipTimer->stop();
+    m_reconnectTimer->stop();
+    m_wantsPlay = false;
+    if (m_state == State::Loading) {
+        // A late source or a receiver still opening it must not start after expiry.
+        m_loads.invalidate();
+        if (m_audioLoadId != 0) {
+            m_audioLoadId = 0;
+            m_audio->stop();
+        }
+        setState(State::Paused);
+    } else if (m_state == State::Playing && m_audioLoadId != 0) {
+        m_audio->pause();
+    }
+}
+
 void PlayerController::pauseForOtherDevice()
 {
     m_brokenSkipTimer->stop();
@@ -388,6 +419,7 @@ void PlayerController::updateTrackDetails(const std::function<void(Track&)>& upd
 
 void PlayerController::reset()
 {
+    m_sleepTimer.cancel();
     // A load still on its way must not bring a song back.
     m_loads.invalidate();
     m_reconnectTimer->stop();
@@ -480,7 +512,8 @@ void PlayerController::applyVolume()
 {
     // Another device has a volume of its own, which no song may move.
     const double gain = m_sink == nullptr ? m_songGain : 1.0;
-    m_audio->setVolume(m_muted ? 0.0 : std::min(1.0, m_volume * gain));
+    const double fade = m_sink == nullptr ? m_sleepTimer.gain() : 1.0;
+    m_audio->setVolume(m_muted ? 0.0 : std::min(1.0, m_volume * gain) * fade);
 }
 
 void PlayerController::setSongGain(double gain)

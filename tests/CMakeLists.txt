@@ -81,6 +81,10 @@ lmp_add_test(tst_effect_ownership
     SOURCES ui/tst_effect_ownership.cpp
     LIBS lmp_ui Qt6::Quick)
 
+lmp_add_test(tst_sleep_timer_button
+    SOURCES ui/tst_sleep_timer_button.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_player_bar_view_model
     SOURCES ui/tst_player_bar_view_model.cpp core/FakeConnectSocket.h core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h
     LIBS lmp_ui)

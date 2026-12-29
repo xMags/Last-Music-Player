@@ -478,6 +478,8 @@ qt_add_library(lmp_core STATIC
     playback/PlaybackSourceRouter.cpp
     playback/PlaybackSourceRouter.h
     playback/PlayerControllerServices.h
+    playback/SleepTimer.cpp
+    playback/SleepTimer.h
     playback/QueueEngine.cpp
     playback/QueueEngine.h
     playback/QueueEngineEdits.cpp

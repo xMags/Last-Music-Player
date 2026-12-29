@@ -35,6 +35,7 @@ PlayerBarViewModel::PlayerBarViewModel(core::PlayerController& player, core::con
     , m_player(player)
     , m_actions(actions)
     , m_connect(link)
+    , m_sleepTimer(player.sleepTimer(), *this)
 {
     connect(this, &PlayerBarViewModel::trackChanged, this, &PlayerBarViewModel::heartChanged);
     connect(this, &PlayerBarViewModel::stateChanged, this, &PlayerBarViewModel::heartChanged);

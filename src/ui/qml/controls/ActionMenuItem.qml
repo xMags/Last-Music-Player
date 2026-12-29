@@ -14,6 +14,7 @@ Column {
     required property bool danger
     required property bool separatorBefore
     property bool focusShown: false
+    property bool trailingCheck: false
 
     signal picked()
 
@@ -52,6 +53,7 @@ Column {
         }
 
         contentItem: Row {
+            layoutDirection: row.trailingCheck ? Qt.RightToLeft : Qt.LeftToRight
             spacing: 12
 
             Icon {
@@ -60,7 +62,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 name: row.iconName
                 size: 16
-                color: Theme.fgSecondary
+                color: row.trailingCheck ? Theme.accentColor : Theme.fgSecondary
             }
 
             AppText {
@@ -113,7 +115,7 @@ Column {
             State {
                 name: "hover"
                 when: button.enabled && button.hovered
-                PropertyChanges { surface.color: Theme.hover; glyph.color: Theme.fg }
+                PropertyChanges { surface.color: Theme.hover; glyph.color: row.trailingCheck ? Theme.accentColor : Theme.fg }
             }
         ]
     }

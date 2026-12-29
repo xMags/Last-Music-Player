@@ -43,6 +43,7 @@ private slots:
     void onlyWhatTheAccountKeepsHasAHeart();
     void anEpisodeMovesBySeconds();
     void theSpeedMenuMarksTheOneInUse();
+    void sleepMenuFollowsTheTimerAndTrackKind();
     void showsTheSongThatPlays();
     void followsTheStateAndPosition();
     void commandsGoToTheController();
@@ -183,6 +184,45 @@ void PlayerBarViewModelTest::theSpeedMenuMarksTheOneInUse()
     QCOMPARE(marked, QStringList{QStringLiteral("1.5")});
 }
 
+void PlayerBarViewModelTest::sleepMenuFollowsTheTimerAndTrackKind()
+{
+    playSongs({QStringLiteral("Song")});
+    auto& timer = *m_bar->sleepTimer();
+    timer.prepareMenu();
+    QStringList labels;
+    for (const auto& item : timer.menu()->items()) {
+        labels.append(item.label);
+    }
+    QCOMPARE(labels, QStringList({QStringLiteral("15 minutes"), QStringLiteral("30 minutes"),
+                                  QStringLiteral("45 minutes"), QStringLiteral("1 hour"), QStringLiteral("End of song")}));
+    timer.choose(QStringLiteral("30"));
+    timer.choose(QStringLiteral("invalid"));
+    timer.choose(QStringLiteral("5"));
+    QVERIFY(timer.active());
+    QCOMPARE(timer.remaining(), QStringLiteral("30:00"));
+    m_fixture->clock.advance(1000);
+    QCOMPARE(timer.remaining(), QStringLiteral("29:59"));
+    timer.prepareMenu();
+    QCOMPARE(timer.menu()->items().at(1).iconName, QStringLiteral("check"));
+    QVERIFY(timer.menu()->items().last().separatorBefore);
+    QCOMPARE(timer.menu()->items().last().label, QStringLiteral("Turn off"));
+    timer.choose(QStringLiteral("off"));
+    QVERIFY(!timer.active());
+    QVERIFY(timer.remaining().isEmpty());
+
+    m_player->playTrack(lmp::core::catalog::trackOfServiceId(QStringLiteral("episode:7-1a")).value_or(Track{}));
+    settle();
+    timer.prepareMenu();
+    QCOMPARE(timer.menu()->items().last().label, QStringLiteral("End of episode"));
+    timer.choose(QStringLiteral("end"));
+    QVERIFY(timer.remaining().isEmpty());
+    QVERIFY(timer.active());
+    m_fixture->audio.start();
+    m_fixture->audio.end();
+    settle();
+    QVERIFY(!timer.active());
+}
+
 void PlayerBarViewModelTest::aStationIsLive()
 {
     Track station = m_fixture->song(QStringLiteral("Example FM"));
@@ -191,9 +231,18 @@ void PlayerBarViewModelTest::aStationIsLive()
     station.sourceUrl = lmp::core::addon::addonSongSourceUrl({.addonId = QStringLiteral("addon-1"),
                                                               .songId = QStringLiteral("s1"),
                                                               .kind = lmp::core::addon::AddonSongKind::Station});
+    auto& timer = *m_bar->sleepTimer();
+    timer.choose(QStringLiteral("end"));
     m_player->playTrack(station);
     settle();
     QVERIFY(m_bar->live());
+    QVERIFY(!timer.active());
+    timer.prepareMenu();
+    QCOMPARE(timer.menu()->count(), 4);
+    timer.choose(QStringLiteral("end"));
+    QVERIFY(!timer.active());
+    timer.choose(QStringLiteral("15"));
+    QVERIFY(timer.active());
     QCOMPARE(m_bar->totalText(), QStringLiteral("Live"));
 
     playSongs({QStringLiteral("One")});
@@ -401,6 +450,15 @@ void PlayerBarViewModelTest::anotherDevicesSongIsShownAndControlled()
     m_fixture->clock.advance(200);
     QCOMPARE(harness.lastSent().value("command").toObject().value("value").toInt(), 25);
     QCOMPARE(bar.volume(), 25);
+    QCOMPARE(m_player->volume(), localVolume);
+
+    bar.togglePlay();
+    QVERIFY(bar.playing());
+    bar.sleepTimer()->choose(QStringLiteral("end"));
+    bar.seekToRatio(0.995);
+    QVERIFY(!bar.playing());
+    QVERIFY(!bar.sleepTimer()->active());
+    QCOMPARE(harness.lastSent().value("command").toObject().value("type").toString(), QStringLiteral("pause"));
     QCOMPARE(m_player->volume(), localVolume);
 }
 

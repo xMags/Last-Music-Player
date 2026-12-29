@@ -14,6 +14,7 @@ T.Popup {
     required property MenuItemListModel items
     // What is chosen here, above the items; empty for a menu of actions.
     property string heading: ""
+    property bool trailingCheck: false
     property int currentIndex: -1
     // The keyboard is driving the menu: show the focus ring on the current item.
     property bool keyboardActive: false
@@ -170,6 +171,7 @@ T.Popup {
                     id: entry
 
                     width: column.width
+                    trailingCheck: menu.trailingCheck
                     focusShown: entry.index === menu.currentIndex && menu.keyboardActive
                     onPicked: menu.pick(entry.index)
                 }
