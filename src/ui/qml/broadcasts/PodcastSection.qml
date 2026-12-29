@@ -18,9 +18,8 @@ Column {
         id: heading
 
         width: parent.width
-        linkText: section.hasMore ? qsTr("See all ›") : ""
-        linkFont: Theme.episodeLabel
-        onLinkClicked: section.allRequested()
+        opensAll: section.hasMore
+        onAllRequested: section.allRequested()
     }
 
     Column {

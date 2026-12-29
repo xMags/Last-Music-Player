@@ -251,10 +251,6 @@
         <source>Try again</source>
         <translation>Reintentar</translation>
     </message>
-    <message>
-        <source>View more ›</source>
-        <translation>Ver más ›</translation>
-    </message>
 </context>
 <context>
     <name>Autoplay</name>
@@ -1879,10 +1875,6 @@
         <translation>Artistas populares</translation>
     </message>
     <message>
-        <source>See all ›</source>
-        <translation>Ver todo ›</translation>
-    </message>
-    <message>
         <source>Top songs</source>
         <translation>Canciones populares</translation>
     </message>
@@ -2468,8 +2460,8 @@
 <context>
     <name>HomeHero</name>
     <message>
-        <source>JUMP BACK IN</source>
-        <translation>SIGUE ESCUCHANDO</translation>
+        <source>Jump back in</source>
+        <translation>Sigue escuchando</translation>
     </message>
     <message>
         <source>Play</source>
@@ -2503,22 +2495,6 @@
 <context>
     <name>HomePage</name>
     <message>
-        <source>Search the music on this PC</source>
-        <translation>Busca en la música de este equipo</translation>
-    </message>
-    <message>
-        <source>Search songs, artists, albums, links…</source>
-        <translation>Busca canciones, artistas, álbumes, enlaces…</translation>
-    </message>
-    <message>
-        <source>Search songs, artists, albums…</source>
-        <translation>Busca canciones, artistas, álbumes…</translation>
-    </message>
-    <message>
-        <source>Ctrl + K</source>
-        <translation>Ctrl + K</translation>
-    </message>
-    <message>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
@@ -2537,10 +2513,6 @@
 </context>
 <context>
     <name>HomeSection</name>
-    <message>
-        <source>See all ›</source>
-        <translation>Ver todo ›</translation>
-    </message>
     <message>
         <source>Play %1</source>
         <translation>Reproducir %1</translation>
@@ -3500,13 +3472,6 @@
     </message>
 </context>
 <context>
-    <name>PodcastSection</name>
-    <message>
-        <source>See all ›</source>
-        <translation>Ver todo ›</translation>
-    </message>
-</context>
-<context>
     <name>PodcastTopicPage</name>
     <message>
         <source>Try again</source>
@@ -3770,6 +3735,13 @@
     <message>
         <source>Add to Liked Songs</source>
         <translation>Agregar a favoritas</translation>
+    </message>
+</context>
+<context>
+    <name>SectionHeader</name>
+    <message>
+        <source>See all: %1</source>
+        <translation>Ver todo: %1</translation>
     </message>
 </context>
 <context>
@@ -5530,13 +5502,6 @@
     </message>
 </context>
 <context>
-    <name>WorldTopSongs</name>
-    <message>
-        <source>See all ›</source>
-        <translation>Ver todo ›</translation>
-    </message>
-</context>
-<context>
     <name>lmp::core::TrackActions</name>
     <message>
         <source>Only songs from your account can be shared. This one is a file on this PC.</source>
@@ -6935,22 +6900,6 @@
     <message>
         <source>Good night</source>
         <translation>Buenas noches</translation>
-    </message>
-    <message>
-        <source>For you</source>
-        <translation>Para ti</translation>
-    </message>
-    <message>
-        <source>New and trending</source>
-        <translation>Novedades y tendencias</translation>
-    </message>
-    <message>
-        <source>From your library</source>
-        <translation>De tu biblioteca</translation>
-    </message>
-    <message>
-        <source>Explore</source>
-        <translation>Descubrir</translation>
     </message>
     <message>
         <source>Your mixes</source>

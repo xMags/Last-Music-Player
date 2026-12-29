@@ -37,7 +37,7 @@ Item {
                 Layout.fillWidth: true
                 text: qsTr("Addons")
                 font: Theme.viewTitle
-                lineHeight: 40
+                lineHeight: 48
                 lineHeightMode: Text.FixedHeight
                 color: Theme.fg
                 horizontalAlignment: Text.AlignLeft

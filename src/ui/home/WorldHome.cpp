@@ -83,7 +83,7 @@ void addSection(QList<WorldHome::Section>& sections, WorldHome::Section section,
 
 [[nodiscard]] WorldHome::Section sectionOf(const QString& key, const QString& title, const QString& kind)
 {
-    return {.key = key, .title = title, .tier = {}, .capability = QStringLiteral("catalogue"), .kind = kind, .link = true};
+    return {.key = key, .title = title, .capability = QStringLiteral("catalogue"), .kind = kind, .link = true};
 }
 
 } // namespace

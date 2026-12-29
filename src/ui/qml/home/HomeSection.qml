@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// One section of Home (a row of App.home.sections): its tier label when it
-// starts a tier, then its body by kind. A shelf's cards are built when the
+// One section of Home (a row of App.home.sections): its
+// body by kind. A shelf's cards are built when the
 // section comes near the visible part of the page or when its turn in the
 // page's staged build comes, whichever is first; until then the shelf shows
 // skeleton cards at the same height, so nothing below it moves.
@@ -13,7 +13,6 @@ Column {
 
     required property string key
     required property string title
-    required property string tier
     required property string kind
     required property bool link
     // Its content is still being asked for (HomeSectionListModel::Section).
@@ -39,6 +38,9 @@ Column {
     readonly property int categoryRows: 2
     readonly property int decadeCount: 4
 
+    // Between one section and the next.
+    readonly property int gap: 46
+
     // This section's turn in the staged build (0 until it has one).
     property int ticket: 0
     property bool cardsBuilt: false
@@ -50,7 +52,7 @@ Column {
         && sectionInView.overlaps(-coverBuffer, height + 2 * coverBuffer)
 
     // Built once, then kept. A section counts as near view only once the
-    // page has placed it (y > 0: the search field and greeting come first),
+    // page has placed it (y > 0: the greeting comes first),
     // since every new section starts at the top before layout.
     Binding on cardsBuilt {
         when: (section.y > 0 && sectionInView.inView)
@@ -70,13 +72,6 @@ Column {
         id: sectionInView
 
         target: section
-    }
-
-    // .home-tier's 18px under the label collapses with a catalogue shelf's
-    // 28px top margin and a chart row's 30px.
-    HomeTierLabel {
-        text: section.tier
-        below: section.kind === "catalog" ? 28 : section.kind === "charts" ? 30 : 18
     }
 
     Loader {
@@ -99,9 +94,7 @@ Column {
 
         HomeHero {
             width: parent ? parent.width : 0
-            // .home-hero margin-bottom 44px: 24px here and the next tier
-            // label's 20px.
-            bottomPadding: 44 - 20
+            bottomPadding: section.gap
             onMenuRequested: (item, at) => section.menus.open(item, at.x, at.y, false)
             onTileMenuRequested: (row, item, at) => {
                 App.home.prepareQuickTileMenu(row)
@@ -120,15 +113,16 @@ Column {
                 onSearchRequested: section.searchRequested()
             }
 
-            // .home-welcome: margin-bottom 8px, then the tier's gap.
-            Item { width: 1; height: 8 + 32 }
+            Item { width: 1; height: section.gap }
         }
     }
 
     Component {
         id: statusSection
 
-        HomeStatusSection {}
+        HomeStatusSection {
+            gap: section.gap
+        }
     }
 
     Component {
@@ -138,22 +132,15 @@ Column {
             Shelf {
                 id: mixes
 
-                // Tall cards that share the width, as many as fit.
-                readonly property int minimumCardWidth: 232
-                readonly property int cardsInView:
-                    Math.max(2, Math.floor((width + cardSpacing) / (minimumCardWidth + cardSpacing)))
-
                 width: section.width
                 title: section.title
-                linkText: qsTr("See all ›")
+                opensAll: true
                 model: App.home.mixes
                 cardsBuilt: section.cardsBuilt
-                // The next card starts just past the page's gutter, so no edge of it shows.
-                cardSpacing: Theme.contentGutter + 1
-                cardWidth: (width - cardSpacing * (cardsInView - 1)) / cardsInView
+                minimumCardWidth: 232
                 coverHeight: Math.round(cardWidth * 4 / 3)
                 cardHeight: coverHeight
-                onLinkClicked: App.home.seeAll("mixes")
+                onAllRequested: App.home.seeAll("mixes")
 
                 delegate: MixCard {
                     id: mix
@@ -178,7 +165,7 @@ Column {
                 }
             }
 
-            Item { width: 1; height: 32 }
+            Item { width: 1; height: section.gap }
         }
     }
 
@@ -189,7 +176,7 @@ Column {
             CatalogShelf {
                 width: section.width
                 title: section.title
-                linkText: section.link ? qsTr("See all ›") : ""
+                opensAll: section.link
                 cards: section.cardModel
                 cardsBuilt: section.cardsBuilt
                 coversActive: section.coversActive
@@ -197,7 +184,7 @@ Column {
                 titlePending: section.pending && section.title === ""
                 skeletonRound: section.pending ? section.key === "popular-artists"
                                                : section.cardModel?.leadsWithRound ?? false
-                onLinkClicked: App.home.seeAll(section.key)
+                onAllRequested: App.home.seeAll(section.key)
                 onCardClicked: index => App.home.playCatalogCard(section.key, index)
                 // The card's menu (openCatalogItemMenu); a song's is the song menu.
                 onCardMenuRequested: (index, card, at, fromKeyboard) => {
@@ -209,7 +196,7 @@ Column {
                 }
             }
 
-            Item { width: 1; height: 32 }
+            Item { width: 1; height: section.gap }
         }
     }
 
@@ -220,9 +207,9 @@ Column {
             id: countries
 
             width: section.width
-            bottomPadding: 32
+            bottomPadding: section.gap
             title: section.title
-            linkText: section.link ? qsTr("See all ›") : ""
+            opensAll: section.link
             rowLimit: section.categoryRows
             model: App.home.worldCountries
             pending: section.pending
@@ -230,7 +217,7 @@ Column {
                 columns: countries.columns
                 rowCount: section.categoryRows
             }
-            onLinkClicked: App.home.seeAll(section.key)
+            onAllRequested: App.home.seeAll(section.key)
 
             delegate: CountryCard {
                 id: country
@@ -274,13 +261,13 @@ Column {
             id: moods
 
             width: section.width
-            bottomPadding: 32
+            bottomPadding: section.gap
             title: section.title
-            linkText: moods.hasMore ? qsTr("See all ›") : ""
+            opensAll: moods.hasMore
             rowLimit: section.categoryRows
             model: App.home.worldMoods
             pending: section.pending
-            onLinkClicked: App.home.seeAll(section.key)
+            onAllRequested: App.home.seeAll(section.key)
 
             delegate: CategoryPreview {
                 grid: moods
@@ -296,13 +283,13 @@ Column {
             id: genres
 
             width: section.width
-            bottomPadding: 32
+            bottomPadding: section.gap
             title: section.title
-            linkText: genres.hasMore ? qsTr("See all ›") : ""
+            opensAll: genres.hasMore
             rowLimit: section.categoryRows
             model: App.home.worldGenres
             pending: section.pending
-            onLinkClicked: App.home.seeAll(section.key)
+            onAllRequested: App.home.seeAll(section.key)
 
             delegate: CategoryPreview {
                 grid: genres
@@ -318,13 +305,13 @@ Column {
             id: decades
 
             width: section.width
-            bottomPadding: 32
+            bottomPadding: section.gap
             title: section.title
-            linkText: decades.hasMore ? qsTr("See all ›") : ""
+            opensAll: decades.hasMore
             rowLimit: section.decadeCount / decades.columns
             model: App.home.worldDecades
             pending: section.pending
-            onLinkClicked: App.home.seeAll(section.key)
+            onAllRequested: App.home.seeAll(section.key)
 
             delegate: CategoryPreview {
                 grid: decades
@@ -338,16 +325,16 @@ Column {
 
         Column {
             Shelf {
+                id: charts
+
                 width: section.width
                 title: section.title
-                linkText: section.link ? qsTr("See all ›") : ""
+                opensAll: section.link
                 model: App.home.chartRow(section.key)
                 cardsBuilt: section.cardsBuilt
                 pending: section.pending
-                cardWidth: 184
-                cardHeight: 184
-
-                onLinkClicked: App.home.seeAll(section.key)
+                cardHeight: coverHeight
+                onAllRequested: App.home.seeAll(section.key)
 
                 delegate: ChartCard {
                     id: chartCard
@@ -357,11 +344,13 @@ Column {
                     required name
                     required kindLabel
 
+                    width: charts.cardWidth
+                    height: width
                     onClicked: App.home.openChart(section.key, chartCard.index)
                 }
             }
 
-            Item { width: 1; height: 32 }
+            Item { width: 1; height: section.gap }
         }
     }
 
@@ -370,16 +359,17 @@ Column {
 
         Column {
             Shelf {
+                id: songs
+
                 width: section.width
                 title: section.title
-                linkText: section.link ? qsTr("See all ›") : ""
+                opensAll: section.link
                 model: section.shelfModel
                 cardsBuilt: section.cardsBuilt
                 pending: section.pending
-                cardWidth: 184
                 // Listen Again's cards carry when each song was played.
-                cardHeight: cardWidth + 12 + 22 + 18 + (section.key === "listenAgain" ? 2 + 16 : 0)
-                onLinkClicked: App.home.seeAll(section.key)
+                cardHeight: coverHeight + 12 + 22 + 18 + (section.key === "listenAgain" ? 2 + 16 : 0)
+                onAllRequested: App.home.seeAll(section.key)
 
                 delegate: TrackTile {
                     id: card
@@ -389,7 +379,7 @@ Column {
 
                     dateText: section.key === "listenAgain" ? playedWhen : ""
 
-                    width: 184
+                    width: songs.cardWidth
                     coverActive: section.coversActive
                     onClicked: App.home.playSong(section.key, card.index)
                     onMenuRequested: (at, fromKeyboard) => {
@@ -399,7 +389,7 @@ Column {
                 }
             }
 
-            Item { width: 1; height: 32 }
+            Item { width: 1; height: section.gap }
         }
     }
 }

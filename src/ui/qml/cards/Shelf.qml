@@ -4,7 +4,7 @@ import QtQuick
 import LastMusicPlayer
 
 // A horizontal row of cards with its heading (.row-scroll and .row-nav,
-// styles.css 555-562 and 1046-1099): 156px cards 20px apart, no scroll bar,
+// styles.css 555-562 and 1046-1099): as many whole cards as fit, no scroll bar,
 // and round arrow buttons at the covers' middle that appear while the row is
 // hovered and only where there is more to scroll to. The wheel and the
 // arrows scroll it; a page of cards per arrow. The row runs edge to edge:
@@ -18,7 +18,8 @@ Column {
 
     property string title: ""
     property string pill: ""
-    property string linkText: ""
+    // The title leads to all of it.
+    property bool opensAll: false
     property var model
     property alias delegate: row.delegate
     // False keeps the cards unbuilt and shows skeleton cards in their place,
@@ -32,10 +33,15 @@ Column {
     property bool skeletonRound: false
     // Their text is centred, as Card.centred.
     property bool skeletonCentred: skeletonRound
-    property real cardWidth: 156
-    property int cardSpacing: 20
+    // The cards share the row's width, as many as fit at this width or more.
+    property int minimumCardWidth: 168
+    readonly property int cardsInView:
+        Math.max(2, Math.floor((width + cardSpacing) / (minimumCardWidth + cardSpacing)))
+    readonly property real cardWidth: Math.max(0, (width - cardSpacing * (cardsInView - 1)) / cardsInView)
+    // The next card starts just past the page's gutter, so no edge of it shows.
+    readonly property int cardSpacing: Theme.contentGutter + 1
     // Covers are square unless this says otherwise.
-    property int coverHeight: cardWidth
+    property int coverHeight: Math.ceil(cardWidth)
     // A card's height: the cover, 12px, then two lines of text.
     property int cardHeight: coverHeight + 12 + 22 + 18
     // How far the row reaches past each side: the page's gutter.
@@ -46,7 +52,7 @@ Column {
     // own 8px, past the end of Theme.shadowCardHover.
     readonly property int underhang: 28
 
-    signal linkClicked()
+    signal allRequested()
 
     spacing: 16
 
@@ -54,11 +60,11 @@ Column {
     SectionHeader {
         pill: shelf.pill
         width: shelf.width
-        visible: shelf.title !== "" || shelf.linkText !== "" || shelf.titlePending
+        visible: shelf.title !== "" || shelf.titlePending
         pending: shelf.titlePending
         title: shelf.title
-        linkText: shelf.linkText
-        onLinkClicked: shelf.linkClicked()
+        opensAll: shelf.opensAll
+        onAllRequested: shelf.allRequested()
     }
 
     Item {
@@ -116,12 +122,14 @@ Column {
                 }
 
                 function scrollPage(direction) {
-                    // scrollBy(clientWidth * 0.85), as carousel.ts steps.
-                    const page = width * 0.85
                     const first = originX - leftMargin
                     const last = originX + contentWidth + rightMargin - width
-                    const step = Direction.mirrored ? -direction * page : direction * page
-                    const target = Math.max(first, Math.min(contentX + step, last))
+                    const start = Direction.mirrored ? last : first
+                    const cardStep = shelf.cardWidth + shelf.cardSpacing
+                    // Counted in whole cards, so the row stops with none of them cut.
+                    const passed = Math.round(Math.abs(contentX - start) / cardStep) + direction * shelf.cardsInView
+                    const place = Direction.mirrored ? start - passed * cardStep : start + passed * cardStep
+                    const target = Math.max(first, Math.min(place, last))
                     glide.enabled = !Motion.reduced
                     contentX = target
                     glide.enabled = false

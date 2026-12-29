@@ -24,8 +24,8 @@ Column {
     SectionHeader {
         width: parent.width
         title: root.title
-        linkText: root.pending ? "" : qsTr("See all ›")
-        onLinkClicked: root.allRequested()
+        opensAll: !root.pending
+        onAllRequested: root.allRequested()
     }
 
     SkeletonRows {

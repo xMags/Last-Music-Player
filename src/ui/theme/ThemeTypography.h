@@ -149,7 +149,8 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont collectionInfoStrong READ collectionInfoStrong CONSTANT FINAL)
     Q_PROPERTY(QFont collectionDescription READ collectionDescription CONSTANT FINAL)
     Q_PROPERTY(QFont collectionPlay READ collectionPlay CONSTANT FINAL)
-    Q_PROPERTY(QFont homeLabel READ homeLabel CONSTANT FINAL)
+    Q_PROPERTY(QFont homeSalute READ homeSalute CONSTANT FINAL)
+    Q_PROPERTY(QFont heroEyebrow READ heroEyebrow CONSTANT FINAL)
     Q_PROPERTY(QFont heroTitle READ heroTitle CONSTANT FINAL)
     Q_PROPERTY(QFont heroSub READ heroSub CONSTANT FINAL)
     Q_PROPERTY(QFont quickTitle READ quickTitle CONSTANT FINAL)
@@ -365,7 +366,8 @@ public:
     [[nodiscard]] QFont collectionInfoStrong() const { return m_text.collectionInfoStrong.font; }
     [[nodiscard]] QFont collectionDescription() const { return m_text.collectionDescription.font; }
     [[nodiscard]] QFont collectionPlay() const { return m_text.collectionPlay.font; }
-    [[nodiscard]] QFont homeLabel() const { return m_text.homeLabel.font; }
+    [[nodiscard]] QFont homeSalute() const { return m_text.homeSalute.font; }
+    [[nodiscard]] QFont heroEyebrow() const { return m_text.heroEyebrow.font; }
     [[nodiscard]] QFont heroTitle() const { return m_text.heroTitle.font; }
     [[nodiscard]] QFont heroSub() const { return m_text.heroSub.font; }
     [[nodiscard]] QFont quickTitle() const { return m_text.quickTitle.font; }

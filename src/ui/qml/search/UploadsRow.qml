@@ -31,9 +31,10 @@ Column {
     }
 
     Shelf {
+        id: shelf
+
         width: parent.width
         model: App.search.uploads
-        cardWidth: 168
         cardHeight: coverHeight + 12 + row.titleLines * Theme.lineHeightCardTitle
             + Theme.lineHeightCardSubtitle
 
@@ -47,7 +48,7 @@ Column {
             required artworkId
             required round
 
-            width: 168
+            width: shelf.cardWidth
             centred: false
             titleLines: row.titleLines
             onClicked: App.search.openUpload(card.index)

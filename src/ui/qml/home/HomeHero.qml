@@ -102,8 +102,8 @@ Column {
                 spacing: 0
 
                 AppText {
-                    text: qsTr("JUMP BACK IN")
-                    font: Theme.collectionEyebrow
+                    text: qsTr("Jump back in")
+                    font: Theme.heroEyebrow
                     color: Theme.fullscreenSecondaryText
                 }
 

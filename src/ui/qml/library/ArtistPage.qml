@@ -218,14 +218,16 @@ Item {
                 }
 
                 Shelf {
+                    id: sectionShelf
+
                     width: parent.width
                     title: section.title
                     pill: section.pill
-                    linkText: section.link ? qsTr("View more ›") : ""
+                    opensAll: section.link
                     model: App.catalogArtist.sectionCards(section.key)
                     cardsBuilt: section.cardsBuilt
                     skeletonRound: App.catalogArtist.sectionCards(section.key).leadsWithRound
-                    onLinkClicked: App.catalogArtist.seeAllSection(section.key)
+                    onAllRequested: App.catalogArtist.seeAllSection(section.key)
 
                     delegate: Card {
                         id: sectionCard
@@ -237,7 +239,7 @@ Item {
                         required artworkId
                         required round
 
-                        width: 156
+                        width: sectionShelf.cardWidth
                         hasMenu: false
                         onClicked: App.catalogArtist.openSectionCard(section.key, sectionCard.index)
                     }
@@ -248,6 +250,8 @@ Item {
         }
 
         Shelf {
+            id: ownAlbums
+
             width: parent.width
             visible: !page.catalogue && page.model.albums.count > 0
             title: qsTr("Albums")
@@ -256,7 +260,7 @@ Item {
             delegate: CollectionCard {
                 required property int index
 
-                width: 156
+                width: ownAlbums.cardWidth
                 onClicked: page.model.openAlbum(index)
             }
         }

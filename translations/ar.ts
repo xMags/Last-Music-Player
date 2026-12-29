@@ -251,10 +251,6 @@
         <source>Try again</source>
         <translation>إعادة المحاولة</translation>
     </message>
-    <message>
-        <source>View more ›</source>
-        <translation>عرض المزيد ›</translation>
-    </message>
 </context>
 <context>
     <name>Autoplay</name>
@@ -1891,10 +1887,6 @@
         <translation>فنانون رائجون</translation>
     </message>
     <message>
-        <source>See all ›</source>
-        <translation>عرض الكل ›</translation>
-    </message>
-    <message>
         <source>Top songs</source>
         <translation>أفضل الأغاني</translation>
     </message>
@@ -2488,7 +2480,7 @@
 <context>
     <name>HomeHero</name>
     <message>
-        <source>JUMP BACK IN</source>
+        <source>Jump back in</source>
         <translation>تابع الاستماع</translation>
     </message>
     <message>
@@ -2523,22 +2515,6 @@
 <context>
     <name>HomePage</name>
     <message>
-        <source>Search the music on this PC</source>
-        <translation>ابحث في موسيقى هذا الكمبيوتر</translation>
-    </message>
-    <message>
-        <source>Search songs, artists, albums, links…</source>
-        <translation>ابحث عن أغانٍ أو فنانين أو ألبومات أو روابط…</translation>
-    </message>
-    <message>
-        <source>Search songs, artists, albums…</source>
-        <translation>ابحث عن أغانٍ أو فنانين أو ألبومات…</translation>
-    </message>
-    <message>
-        <source>Ctrl + K</source>
-        <translation>Ctrl + K</translation>
-    </message>
-    <message>
         <source>%1, %2</source>
         <translation>%1، %2</translation>
     </message>
@@ -2557,10 +2533,6 @@
 </context>
 <context>
     <name>HomeSection</name>
-    <message>
-        <source>See all ›</source>
-        <translation>عرض الكل ›</translation>
-    </message>
     <message>
         <source>Play %1</source>
         <translation>تشغيل %1</translation>
@@ -3560,13 +3532,6 @@
     </message>
 </context>
 <context>
-    <name>PodcastSection</name>
-    <message>
-        <source>See all ›</source>
-        <translation>عرض الكل ›</translation>
-    </message>
-</context>
-<context>
     <name>PodcastTopicPage</name>
     <message>
         <source>Try again</source>
@@ -3846,6 +3811,13 @@
     <message>
         <source>Add to Liked Songs</source>
         <translation>إضافة إلى الأغاني المفضلة</translation>
+    </message>
+</context>
+<context>
+    <name>SectionHeader</name>
+    <message>
+        <source>See all: %1</source>
+        <translation>عرض الكل: %1</translation>
     </message>
 </context>
 <context>
@@ -5610,13 +5582,6 @@
     </message>
 </context>
 <context>
-    <name>WorldTopSongs</name>
-    <message>
-        <source>See all ›</source>
-        <translation>عرض الكل ›</translation>
-    </message>
-</context>
-<context>
     <name>lmp::core::TrackActions</name>
     <message>
         <source>Only songs from your account can be shared. This one is a file on this PC.</source>
@@ -7071,22 +7036,6 @@
     <message>
         <source>Good night</source>
         <translation>ليلة سعيدة</translation>
-    </message>
-    <message>
-        <source>For you</source>
-        <translation>من أجلك</translation>
-    </message>
-    <message>
-        <source>New and trending</source>
-        <translation>الجديد والرائج</translation>
-    </message>
-    <message>
-        <source>From your library</source>
-        <translation>من مكتبتك</translation>
-    </message>
-    <message>
-        <source>Explore</source>
-        <translation>استكشاف</translation>
     </message>
     <message>
         <source>Your mixes</source>

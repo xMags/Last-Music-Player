@@ -26,8 +26,6 @@ QVariant HomeSectionListModel::data(const QModelIndex& index, int role) const
         return section.key;
     case TitleRole:
         return section.title;
-    case TierRole:
-        return section.tier;
     case CapabilityRole:
         return section.capability;
     case KindRole:
@@ -45,7 +43,6 @@ QHash<int, QByteArray> HomeSectionListModel::roleNames() const
 {
     return {{KeyRole, "key"},
             {TitleRole, "title"},
-            {TierRole, "tier"},
             {CapabilityRole, "capability"},
             {KindRole, "kind"},
             {LinkRole, "link"},

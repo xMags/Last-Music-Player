@@ -23,15 +23,13 @@ class HomeSectionListModel : public KeyedListModel {
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
 
 public:
-    enum Role { KeyRole = Qt::UserRole + 1, TitleRole, TierRole, CapabilityRole, KindRole, LinkRole, PendingRole };
+    enum Role { KeyRole = Qt::UserRole + 1, TitleRole, CapabilityRole, KindRole, LinkRole, PendingRole };
     Q_ENUM(Role)
 
     struct Section {
         // "hero", "mixes", "listenAgain", "mostPlayed", "liked", "recentlyAdded".
         QString key;
         QString title;
-        // The tier label shown before the section when it starts a tier, else empty.
-        QString tier;
         // "local": the songs on this PC, which every mode has; "catalogue":
         // the account service's catalogue; "addons": the user's playback addons.
         QString capability;

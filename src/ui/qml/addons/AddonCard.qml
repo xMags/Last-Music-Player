@@ -195,7 +195,7 @@ Item {
             AppText {
                 Layout.fillWidth: true
                 text: card.name
-                font: Theme.viewTitle
+                font: Theme.settingsHeading
                 lineHeight: 38
                 lineHeightMode: Text.FixedHeight
                 color: card.ink

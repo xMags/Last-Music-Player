@@ -247,9 +247,6 @@ void HomeViewModelTest::sectionsFollowTheLibrary()
     // Added's system playlist is the one shortcut, so the hero shows.
     QCOMPARE(sectionKeys(), (QStringList{QStringLiteral("hero"), QStringLiteral("mixes"), QStringLiteral("recentlyAdded")}));
     lmp::ui::HomeSectionListModel* sections = m_home->sections();
-    QCOMPARE(sections->index(1).data(lmp::ui::HomeSectionListModel::TierRole).toString(), QStringLiteral("For you"));
-    QCOMPARE(sections->index(2).data(lmp::ui::HomeSectionListModel::TierRole).toString(),
-             QStringLiteral("From your library"));
     QCOMPARE(sections->index(1).data(lmp::ui::HomeSectionListModel::CapabilityRole).toString(), QStringLiteral("local"));
     lmp::ui::HomeMixListModel* mixes = m_home->mixes();
     QCOMPARE(mixes->count(), 9);
@@ -288,10 +285,6 @@ void HomeViewModelTest::sectionsFollowTheLibrary()
     QCOMPARE(sectionKeys(), (QStringList{QStringLiteral("hero"), QStringLiteral("mixes"), QStringLiteral("listenAgain"),
                                          QStringLiteral("mostPlayed"), QStringLiteral("liked"),
                                          QStringLiteral("recentlyAdded")}));
-    // Only the first section of a tier carries its label.
-    QVERIFY(sections->index(2).data(lmp::ui::HomeSectionListModel::TierRole).toString().isEmpty());
-    QCOMPARE(sections->index(3).data(lmp::ui::HomeSectionListModel::TierRole).toString(),
-             QStringLiteral("From your library"));
 }
 
 void HomeViewModelTest::heroIsTheLastPlay()
@@ -637,21 +630,6 @@ namespace {
                       + index.data(Model::NameRole).toString());
     }
     return charts;
-}
-
-// The tiers, each with the title of its first section.
-[[nodiscard]] QStringList tiersOf(HomeViewModel& home)
-{
-    using Model = lmp::ui::HomeSectionListModel;
-    QStringList tiers;
-    for (int row = 0; row < home.sections()->count(); ++row) {
-        const QModelIndex index = home.sections()->index(row);
-        const QString title = index.data(Model::TitleRole).toString();
-        if (const QString tier = index.data(Model::TierRole).toString(); !tier.isEmpty()) {
-            tiers.append(title.isEmpty() ? tier : tier + QStringLiteral(": ") + title);
-        }
-    }
-    return tiers;
 }
 
 } // namespace
@@ -1242,8 +1220,6 @@ void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
         {QStringLiteral("SERVER x-odd"), QStringLiteral("catalog")},
     };
     QTRY_COMPARE(titlesAndKinds(home), expected);
-    QCOMPARE(tiersOf(home), (QStringList{QStringLiteral("For you"), QStringLiteral("New and trending: New Songs"),
-                                         QStringLiteral("Explore: Moods")}));
     QCOMPARE(chartsOn(home), (QStringList{QStringLiteral("Top songs, India"), QStringLiteral("Top songs, Card tamil")}));
     QCOMPARE(home.worldMoods()->count(), 3);
     QCOMPARE(home.worldCountries()->index(0).data(lmp::ui::CountryCardModel::ArtistsRole).toString(), QString());
@@ -1447,9 +1423,14 @@ void HomeViewModelTest::homeEndsWithTheLibrary()
     lists.popularAlbums.items = {albumCard(QStringLiteral("Two"))};
     parts.lists.answer(lists);
     QTRY_VERIFY(!home.worldLoading());
-    QCOMPARE(tiersOf(home), (QStringList{QStringLiteral("For you: Your mixes"), QStringLiteral("New and trending: New Albums"),
-                                         QStringLiteral("Explore: Top charts"),
-                                         QStringLiteral("From your library: Recently Added")}));
+    const QList<std::pair<QString, QString>> expected{
+        {QString(), QStringLiteral("hero")},
+        {QStringLiteral("Your mixes"), QStringLiteral("mixes")},
+        {QStringLiteral("New Albums"), QStringLiteral("catalog")},
+        {QStringLiteral("Top charts"), QStringLiteral("charts")},
+        {QStringLiteral("Recently Added"), QStringLiteral("songs")},
+    };
+    QCOMPARE(titlesAndKinds(home), expected);
 }
 
 QTEST_MAIN(HomeViewModelTest)

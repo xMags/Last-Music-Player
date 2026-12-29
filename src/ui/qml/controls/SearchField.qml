@@ -13,10 +13,6 @@ import LastMusicPlayer
 //
 // A page that takes only the committed query binds `query`, not `text`: `text`
 // would write the query back over the letters typed since.
-//
-// With `clickOpens` a click does not put the caret here: the box only emits
-// `clicked`, for a box that stands in for a search held elsewhere (Home's
-// box, which opens Browse). Keyboard focus and typing still work.
 FocusScope {
     id: root
 
@@ -26,7 +22,6 @@ FocusScope {
     property string query: ""
     property string placeholderText: ""
     property string shortcutHint: ""
-    property bool clickOpens: false
     // On a coloured ground: see-through, with white text.
     property bool glass: false
 
@@ -41,7 +36,6 @@ FocusScope {
     }
 
     signal queryEdited(string text)
-    signal clicked()
     signal queryCommitted(string text)
     signal submitted(string text)
 
@@ -61,7 +55,7 @@ FocusScope {
         input.selectAll()
     }
 
-    // Puts the caret after the text (typing handed over from Home's box).
+    // Puts the caret after the text.
     function focusAtEnd() {
         input.forceActiveFocus(Qt.OtherFocusReason)
         input.cursorPosition = input.text.length
@@ -194,14 +188,5 @@ FocusScope {
                 color: Theme.fgTertiary
             }
         }
-    }
-
-    // Above the field, so the field never takes the press (a TapHandler
-    // around it never sees one: TextInput accepts it first).
-    MouseArea {
-        anchors.fill: parent
-        enabled: root.clickOpens
-        cursorShape: Qt.IBeamCursor
-        onClicked: root.clicked()
     }
 }

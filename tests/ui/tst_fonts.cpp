@@ -40,10 +40,10 @@ void FontsTest::bundledFontLoads()
 void FontsTest::textStylesMatchReference()
 {
     const lmp::ui::Theme theme;
-    // .section-title: 20px / 26px, weight 700.
-    QCOMPARE(theme.sectionTitle().pixelSize(), 20);
+    // A row's title: 30px / 36px, weight 700.
+    QCOMPARE(theme.sectionTitle().pixelSize(), 30);
     QCOMPARE(theme.sectionTitle().weight(), QFont::Bold);
-    QCOMPARE(theme.lineHeightSectionTitle(), 26.0);
+    QCOMPARE(theme.lineHeightSectionTitle(), 36.0);
     // .pb-title: 14px / 18px, weight 600.
     QCOMPARE(theme.playerBarTitle().pixelSize(), 14);
     QCOMPARE(theme.playerBarTitle().weight(), QFont::DemiBold);
@@ -57,9 +57,9 @@ void FontsTest::textStylesMatchReference()
     // .sidebar-section-label: 11px / 16px, 700, 0.16em, uppercase.
     QCOMPARE(theme.sidebarSectionLabel().pixelSize(), 11);
     QCOMPARE(theme.sidebarSectionLabel().capitalization(), QFont::AllUppercase);
-    // .home-greeting-name: weight 750, line height 1.3 of 44px.
+    // The name on Home: weight 750, line height 1.15 of 54px.
     QCOMPARE(static_cast<int>(theme.homeGreeting().weight()), 750);
-    QCOMPARE(theme.lineHeightHomeGreeting(), 44 * 1.3);
+    QCOMPARE(theme.lineHeightHomeGreeting(), 54 * 1.15);
 }
 
 void FontsTest::fractionalSizeKeepsExactPixels()

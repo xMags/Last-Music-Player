@@ -11,15 +11,18 @@ import LastMusicPlayer
 Column {
     id: status
 
+    // Between this and the next section, and between the placeholder shelves.
+    required property real gap
+
     // One of the three below shows at a time.
-    bottomPadding: 32
+    bottomPadding: gap
 
     // Nothing to show yet: three shelves of placeholders, as far apart as
     // Home's sections.
     Column {
         width: parent.width
         visible: App.home.catalogSkeleton
-        spacing: 32
+        spacing: status.gap
 
         Repeater {
             model: App.home.catalogSkeleton ? 3 : 0
@@ -28,7 +31,6 @@ Column {
                 width: status.width
                 pending: true
                 titlePending: true
-                cardWidth: 184
             }
         }
     }

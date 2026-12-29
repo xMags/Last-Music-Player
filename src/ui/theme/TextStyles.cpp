@@ -118,7 +118,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
     return TextStyles{
         .body = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular}),
         .sectionTitle = makeTextStyle(
-            {.family = display, .pixelSize = 20, .weight = kBold, .lineHeight = 26}),
+            {.family = display, .pixelSize = 30, .weight = kBold, .lineHeight = 36, .letterSpacingEm = -0.025}),
         .sidebarSectionLabel = makeTextStyle({.family = text,
                                           .pixelSize = 11,
                                           .weight = kBold,
@@ -141,9 +141,8 @@ TextStyles TextStyles::build(const FontFamilies& families)
                                       .weight = kBold,
                                       .lineHeight = 40,
                                       .letterSpacingEm = -0.01}),
-        // .view-title-block h1 (views.css 20-26): 32px, 700, -0.02em, the
-        // display cut (styles.css 163), line-height normal.
-        .viewTitle = makeTextStyle({.family = display, .pixelSize = 32, .weight = kBold, .letterSpacingEm = -0.02}),
+        // A page's title, larger than the titles of its rows.
+        .viewTitle = makeTextStyle({.family = display, .pixelSize = 40, .weight = kBold, .letterSpacingEm = -0.02}),
         // The 13px line under a view title (.h-sub, .offline-summary, .offline-notice).
         .viewSubtitle = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
         // .offline-empty strong: 16px, 600.
@@ -268,7 +267,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
                                       .pixelSize = 52,
                                       .weight = kBlack,
                                       .lineHeight = 52,
-                                      .letterSpacingEm = -0.015}),
+                                      .letterSpacingEm = -0.035}),
         .signInLabel = makeTextStyle(
             {.family = families.sleeveMono, .pixelSize = 11, .weight = kMedium, .letterSpacingEm = 0.16}),
         .signInTagline = makeTextStyle({.family = text, .pixelSize = 15, .weight = kRegular, .lineHeight = 21}),
@@ -303,10 +302,10 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .collectionDescription = makeTextStyle({.family = text, .pixelSize = 13.5, .weight = kRegular, .lineHeight = 13.5 * 1.5}),
         .collectionPlay = makeTextStyle({.family = text, .pixelSize = 14, .weight = kBold}),
         // Home (styles.css 522-552, 818-842, 2432-2460, 2575-2600): the salute
-        // over the name and the tier labels, the "Jump back in" title and
+        // over the name, the "Jump back in" card's small line, title and
         // artist, a shortcut's name, and a mix card's badge and line.
-        .homeLabel = makeTextStyle(
-            {.family = text, .pixelSize = 12, .weight = kBold, .letterSpacingEm = 0.14, .uppercase = true}),
+        .homeSalute = makeTextStyle({.family = text, .pixelSize = 16, .weight = kSemiBold}),
+        .heroEyebrow = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
         // .home-hero-title is a div: the text cut, not the display one.
         .heroTitle = makeTextStyle(
             {.family = text, .pixelSize = 34, .weight = kGreeting, .lineHeight = 34 * 1.15, .letterSpacingEm = -0.01}),
@@ -325,12 +324,12 @@ TextStyles TextStyles::build(const FontFamilies& families)
         // line-height: 1.2 of 30px.
         .fullScreenTitle = makeTextStyle(
             {.family = display, .pixelSize = 30, .weight = kBold, .lineHeight = 36}),
-        // The greeting's name line: 44px, line-height 1.3, weight 750.
+        // The greeting's name line.
         .homeGreeting = makeTextStyle({.family = display,
-                                   .pixelSize = 44,
+                                   .pixelSize = 54,
                                    .weight = kGreeting,
-                                   .lineHeight = 44 * 1.3,
-                                   .letterSpacingEm = -0.015}),
+                                   .lineHeight = 54 * 1.15,
+                                   .letterSpacingEm = -0.035}),
         .buttonLabel = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
         .settingsButtonLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
         // .settings-button.small: 12px.

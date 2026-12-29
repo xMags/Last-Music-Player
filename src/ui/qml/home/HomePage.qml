@@ -4,9 +4,8 @@ import QtQuick
 import LastMusicPlayer
 
 // Home (views/home.ts renderFeed): the greeting (the part of the day over the
-// name), the hero, then each section App.home lists, a tier label leading
-// the first section of its tier. In Account mode the tiers follow the
-// service's layout and hold the catalogue's shelves and chart rows. An empty
+// name), the hero, then each section App.home lists. In Account mode they follow
+// the service's layout and hold the catalogue's shelves and chart rows. An empty
 // library shows an empty state with "Choose music folder". The page scrolls
 // in the content panel.
 RetainedPage {
@@ -18,21 +17,18 @@ RetainedPage {
 
     implicitHeight: content.implicitHeight + 24
 
-    // Browse with `typed` in its search field and the caret after it.
-    function openBrowse(typed) {
-        App.search.query = typed
+    // Browse with an empty search field and the caret in it.
+    function openSearch() {
+        App.search.query = ""
         App.navigator.openView(Route.Browse)
-        Qt.callLater(() => App.search.requestFocus(true))
+        Qt.callLater(() => App.search.requestFocus())
     }
 
     onVisitStarted: {
         App.home.refreshGreeting()
         App.home.open()
     }
-    onVisitEnded: {
-        homeSearch.text = ""
-        App.home.leave()
-    }
+    onVisitEnded: App.home.leave()
     Component.onDestruction: {
         if (current)
             App.home.leave()
@@ -45,58 +41,19 @@ RetainedPage {
         width: page.width - (page.gutter + page.rightGutter)
         spacing: 0
 
-        // The search box leads (views/home.ts render), 16px above and 28px
-        // below. Searching happens on Browse: a click or typing goes there,
-        // carrying the typed text; tabbing through the box does not.
-        Item { width: 1; height: 16 }
+        Item { width: 1; height: 8 }
 
-        SearchField {
-            id: homeSearch
-
-            width: Math.min(implicitWidth, parent.width)
-            anchors.horizontalCenter: parent.horizontalCenter
-            // Links only lead somewhere where they can be imported.
-            placeholderText: {
-                if (App.source.onlyThisPc)
-                    return qsTr("Search the music on this PC")
-                return App.capabilities.importFromLink ? qsTr("Search songs, artists, albums, links…")
-                                                       : qsTr("Search songs, artists, albums…")
-            }
-            shortcutHint: qsTr("Ctrl + K")
-            onQueryEdited: query => {
-                if (query !== "")
-                    page.openBrowse(query)
-            }
-            onSubmitted: query => page.openBrowse(query)
-            clickOpens: true
-            onClicked: page.openBrowse(homeSearch.text)
-        }
-
-        Item { width: 1; height: 28 }
-
-        // The greeting: the salute with its time-of-day mark, then the name.
+        // The greeting: the salute, then the name.
         Column {
             width: parent.width
-            bottomPadding: 22
+            bottomPadding: 26
 
-            Row {
+            AppText {
                 anchors.left: parent.left
-                spacing: 7
-
-                Icon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: App.home.greetingTime
-                    size: 18
-                    color: App.home.greetingTime === "moon" ? Theme.accentColor : "#D4A03C"
-                }
-
-                AppText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: App.home.salutation
-                    font: Theme.homeLabel
-                    color: Theme.fgSecondary
-                    Accessible.name: qsTr("%1, %2").arg(App.home.salutation).arg(App.profile.name)
-                }
+                text: App.home.salutation
+                font: Theme.homeSalute
+                color: Theme.fgSecondary
+                Accessible.name: qsTr("%1, %2").arg(App.home.salutation).arg(App.profile.name)
             }
 
             AppText {
@@ -121,7 +78,6 @@ RetainedPage {
             onActionClicked: App.librarySettings.changeFolder()
         }
 
-        // Each section: its tier label when it starts a tier, then its body.
         Repeater {
             model: App.home.sections
 
@@ -132,7 +88,7 @@ RetainedPage {
                 menus: menus
                 cardMenu: cardMenu
                 itemMenu: itemMenu
-                onSearchRequested: page.openBrowse("")
+                onSearchRequested: page.openSearch()
             }
         }
     }

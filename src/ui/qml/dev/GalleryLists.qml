@@ -44,11 +44,13 @@ Column {
         title: qsTr("Shelf and cards")
 
         Shelf {
+            id: shelf
+
             width: parent.width
             title: qsTr("Recently added")
-            linkText: qsTr("See all")
+            opensAll: true
             model: root.model.sampleTracks
-            onLinkClicked: root.model.report(qsTr("See all"))
+            onAllRequested: root.model.report(qsTr("See all"))
 
             delegate: Card {
                 required title
@@ -56,7 +58,7 @@ Column {
                 required artworkId
                 required property string artist
 
-                width: 156
+                width: shelf.cardWidth
                 subtitle: artist
             }
         }

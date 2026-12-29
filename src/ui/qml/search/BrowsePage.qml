@@ -451,6 +451,8 @@ RetainedPage {
             }
 
             Shelf {
+                id: shelf
+
                 width: parent.width
                 visible: row.waiting !== "failed"
                 pending: row.waiting === "loading"
@@ -458,15 +460,13 @@ RetainedPage {
                 // CollectionCard centres only the Library's artists.
                 skeletonCentred: false
                 model: row.modelData.cards
-                cardWidth: 168
 
                 delegate: CollectionCard {
                     id: card
 
                     required property int index
 
-                    // Search's card rows: 168px (views.css 2081-2082).
-                    width: 168
+                    width: shelf.cardWidth
                     onClicked: App.search.openCard(row.modelData.key, card.index)
                 }
             }

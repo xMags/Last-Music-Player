@@ -39,7 +39,7 @@ QList<HomeSectionListModel::Section> AddonHome::sections() const
     for (const core::addon::AddonHomeRow& row : m_rows()) {
         if (row.isToCome || m_shelves.contains(row.key)) {
             const bool holdsSongs = row.shelf.type == core::catalog::ResourceType::Song;
-            sections.append({.key = row.key, .title = row.title, .tier = {}, .capability = QStringLiteral("addons"),
+            sections.append({.key = row.key, .title = row.title, .capability = QStringLiteral("addons"),
                              .kind = holdsSongs ? QStringLiteral("songs") : QStringLiteral("catalog"),
                              .link = !row.isToCome, .pending = row.isToCome});
         }

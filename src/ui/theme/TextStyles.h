@@ -170,7 +170,8 @@ struct TextStyles {
     TextStyle collectionInfoStrong;
     TextStyle collectionDescription;
     TextStyle collectionPlay;
-    TextStyle homeLabel;
+    TextStyle homeSalute;
+    TextStyle heroEyebrow;
     TextStyle heroTitle;
     TextStyle heroSub;
     TextStyle quickTitle;

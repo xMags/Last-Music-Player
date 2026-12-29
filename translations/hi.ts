@@ -251,10 +251,6 @@
         <source>Try again</source>
         <translation>फिर से कोशिश करें</translation>
     </message>
-    <message>
-        <source>View more ›</source>
-        <translation>और देखें ›</translation>
-    </message>
 </context>
 <context>
     <name>Autoplay</name>
@@ -1879,10 +1875,6 @@
         <translation>लोकप्रिय आर्टिस्ट</translation>
     </message>
     <message>
-        <source>See all ›</source>
-        <translation>सभी देखें ›</translation>
-    </message>
-    <message>
         <source>Top songs</source>
         <translation>टॉप गाने</translation>
     </message>
@@ -2468,7 +2460,7 @@
 <context>
     <name>HomeHero</name>
     <message>
-        <source>JUMP BACK IN</source>
+        <source>Jump back in</source>
         <translation>वहीं से शुरू करें</translation>
     </message>
     <message>
@@ -2503,22 +2495,6 @@
 <context>
     <name>HomePage</name>
     <message>
-        <source>Search the music on this PC</source>
-        <translation>इस PC के म्यूज़िक में खोजें</translation>
-    </message>
-    <message>
-        <source>Search songs, artists, albums, links…</source>
-        <translation>गाने, आर्टिस्ट, एल्बम, लिंक खोजें…</translation>
-    </message>
-    <message>
-        <source>Search songs, artists, albums…</source>
-        <translation>गाने, आर्टिस्ट, एल्बम खोजें…</translation>
-    </message>
-    <message>
-        <source>Ctrl + K</source>
-        <translation>Ctrl + K</translation>
-    </message>
-    <message>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
@@ -2537,10 +2513,6 @@
 </context>
 <context>
     <name>HomeSection</name>
-    <message>
-        <source>See all ›</source>
-        <translation>सभी देखें ›</translation>
-    </message>
     <message>
         <source>Play %1</source>
         <translation>%1 चलाएं</translation>
@@ -3500,13 +3472,6 @@
     </message>
 </context>
 <context>
-    <name>PodcastSection</name>
-    <message>
-        <source>See all ›</source>
-        <translation>सभी देखें ›</translation>
-    </message>
-</context>
-<context>
     <name>PodcastTopicPage</name>
     <message>
         <source>Try again</source>
@@ -3770,6 +3735,13 @@
     <message>
         <source>Add to Liked Songs</source>
         <translation>लाइक किए गानों में जोड़ें</translation>
+    </message>
+</context>
+<context>
+    <name>SectionHeader</name>
+    <message>
+        <source>See all: %1</source>
+        <translation>सभी देखें: %1</translation>
     </message>
 </context>
 <context>
@@ -5530,13 +5502,6 @@
     </message>
 </context>
 <context>
-    <name>WorldTopSongs</name>
-    <message>
-        <source>See all ›</source>
-        <translation>सभी देखें ›</translation>
-    </message>
-</context>
-<context>
     <name>lmp::core::TrackActions</name>
     <message>
         <source>Only songs from your account can be shared. This one is a file on this PC.</source>
@@ -6935,22 +6900,6 @@
     <message>
         <source>Good night</source>
         <translation>शुभ रात्रि</translation>
-    </message>
-    <message>
-        <source>For you</source>
-        <translation>आपके लिए</translation>
-    </message>
-    <message>
-        <source>New and trending</source>
-        <translation>नया और ट्रेंडिंग</translation>
-    </message>
-    <message>
-        <source>From your library</source>
-        <translation>आपकी लाइब्रेरी से</translation>
-    </message>
-    <message>
-        <source>Explore</source>
-        <translation>एक्सप्लोर करें</translation>
     </message>
     <message>
         <source>Your mixes</source>

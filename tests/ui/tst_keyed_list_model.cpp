@@ -20,7 +20,7 @@ namespace {
 
 Section section(const QString& key, const QString& title = {})
 {
-    return Section{.key = key, .title = title, .tier = {}, .capability = QStringLiteral("local"),
+    return Section{.key = key, .title = title, .capability = QStringLiteral("local"),
                    .kind = QStringLiteral("songs"), .link = false};
 }
 

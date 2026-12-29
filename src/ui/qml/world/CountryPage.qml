@@ -47,9 +47,9 @@ Item {
             pending: App.world.loading
             skeletonRound: true
             title: qsTr("Popular artists")
-            linkText: qsTr("See all ›")
+            opensAll: true
             cards: App.world.popularArtists
-            onLinkClicked: App.world.seeAllArtists()
+            onAllRequested: App.world.seeAllArtists()
             onCardClicked: index => App.world.openCard(artists.cards, index)
             onCardMenuRequested: (index, card, at, fromKeyboard) =>
                 page.openCardMenu(artists.cards, index, card, at, fromKeyboard)
@@ -79,9 +79,9 @@ Item {
             visible: releases.pending || releases.cards.count > 0
             pending: App.world.loading
             title: qsTr("New Albums")
-            linkText: qsTr("See all ›")
+            opensAll: true
             cards: App.world.newReleases
-            onLinkClicked: App.world.seeAllReleases()
+            onAllRequested: App.world.seeAllReleases()
             onCardClicked: index => App.world.openCard(releases.cards, index)
             onCardMenuRequested: (index, card, at, fromKeyboard) =>
                 page.openCardMenu(releases.cards, index, card, at, fromKeyboard)

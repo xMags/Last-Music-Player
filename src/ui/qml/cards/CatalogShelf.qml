@@ -17,8 +17,6 @@ Shelf {
 
     model: shelf.cards
     skeletonRound: shelf.cards?.leadsWithRound ?? false
-    // Every Home card below the hero is 184px (views.css 2779-2786).
-    cardWidth: 184
 
     delegate: Card {
         id: card

@@ -73,7 +73,7 @@ class Navigator;
 class ShareController;
 class TrackMenuController;
 
-// Home (`App.home`): the greeting with its time of day, the "Jump back in"
+// Home (`App.home`): the greeting for the time of day, the "Jump back in"
 // card for the last song played with shortcuts to the user's own playlists,
 // then four tiers: For you (the generated mixes, Listen Again), New and
 // trending, Explore (moods to charts) and From your library (Most Played from
@@ -87,8 +87,6 @@ class HomeViewModel : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.home")
 
-    // "sunrise", "sun", "sunset" or "moon", and its salutation.
-    Q_PROPERTY(QString greetingTime READ greetingTime NOTIFY greetingChanged FINAL)
     Q_PROPERTY(QString salutation READ salutation NOTIFY greetingChanged FINAL)
     Q_PROPERTY(bool hasHero READ hasHero NOTIFY contentChanged FINAL)
     Q_PROPERTY(QString heroTitle READ heroTitle NOTIFY contentChanged FINAL)
@@ -171,7 +169,6 @@ public:
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit HomeViewModel(Parts parts, QObject* parent = nullptr);
 
-    [[nodiscard]] QString greetingTime() const { return m_greetingTime; }
     [[nodiscard]] QString salutation() const;
     [[nodiscard]] bool hasHero() const { return m_hero.has_value(); }
     [[nodiscard]] QString heroTitle() const;
@@ -338,6 +335,7 @@ private:
     // The song of a single that was clicked; made with the feed.
     SingleSongLookup* m_singleSongs = nullptr;
 
+    // "sunrise", "sun", "sunset" or "moon".
     QString m_greetingTime;
     std::optional<core::Track> m_hero;
     QList<core::Track> m_history;

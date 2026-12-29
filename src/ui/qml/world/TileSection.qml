@@ -8,7 +8,8 @@ Column {
     id: root
 
     required property string title
-    property string linkText: ""
+    // The title leads to all of it.
+    property bool opensAll: false
     property alias model: grid.model
     property alias delegate: grid.delegate
     property alias rowLimit: grid.rowLimit
@@ -23,7 +24,7 @@ Column {
     readonly property alias tileWidth: grid.tileWidth
     readonly property alias hasMore: grid.hasMore
 
-    signal linkClicked()
+    signal allRequested()
 
     function shows(index: int): bool {
         return grid.shows(index)
@@ -34,8 +35,8 @@ Column {
     SectionHeader {
         width: parent.width
         title: root.title
-        linkText: root.linkText
-        onLinkClicked: root.linkClicked()
+        opensAll: root.opensAll
+        onAllRequested: root.allRequested()
     }
 
     Loader {

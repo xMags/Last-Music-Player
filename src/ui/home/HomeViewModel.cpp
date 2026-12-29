@@ -84,27 +84,6 @@ const QString kNewAndTrending = QStringLiteral("new");
 const QString kExplore = QStringLiteral("explore");
 const QString kLibrary = QStringLiteral("library");
 
-[[nodiscard]] QString nameOfTier(const QString& tier)
-{
-    if (tier == kForYou) {
-        return HomeViewModel::tr("For you");
-    }
-    if (tier == kNewAndTrending) {
-        return HomeViewModel::tr("New and trending");
-    }
-    return tier == kExplore ? HomeViewModel::tr("Explore") : HomeViewModel::tr("From your library");
-}
-
-// The tier's name stands above its first section, and nowhere without one.
-void addTier(QList<HomeSectionListModel::Section>& sections, const QString& name,
-             QList<HomeSectionListModel::Section> tier)
-{
-    if (!tier.isEmpty()) {
-        tier.first().tier = name;
-        sections.append(std::move(tier));
-    }
-}
-
 // The app's own section that a shelf of the account's layout stands for when
 // the server fills it by category.
 [[nodiscard]] QString worldKeyOf(const QString& layoutKey)
@@ -698,10 +677,10 @@ void HomeViewModel::readSections()
         forYou = localSections(kForYou) + personal + forYou;
         library = localSections(kLibrary);
     }
-    addTier(sections, nameOfTier(kForYou), std::move(forYou));
-    addTier(sections, nameOfTier(kNewAndTrending), std::move(newAndTrending));
-    addTier(sections, nameOfTier(kExplore), std::move(explore));
-    addTier(sections, nameOfTier(kLibrary), std::move(library));
+    sections.append(std::move(forYou));
+    sections.append(std::move(newAndTrending));
+    sections.append(std::move(explore));
+    sections.append(std::move(library));
     m_sections.setSections(std::move(sections));
 }
 
@@ -710,14 +689,14 @@ QList<HomeViewModel::Section> HomeViewModel::heroSections() const
     if (!m_hero && m_quickTiles.count() == 0) {
         return {};
     }
-    return {{.key = QStringLiteral("hero"), .title = {}, .tier = {}, .capability = QStringLiteral("local"),
+    return {{.key = QStringLiteral("hero"), .title = {}, .capability = QStringLiteral("local"),
              .kind = QStringLiteral("hero")}};
 }
 
 std::optional<HomeViewModel::Section> HomeViewModel::localSection(const QString& key) const
 {
     const auto shown = [&key](const QString& title, const QString& kind) {
-        return Section{.key = key, .title = title, .tier = {}, .capability = QStringLiteral("local"), .kind = kind,
+        return Section{.key = key, .title = title, .capability = QStringLiteral("local"), .kind = kind,
                        .link = true};
     };
     const QString songs = QStringLiteral("songs");
@@ -759,7 +738,7 @@ QList<HomeViewModel::Section> HomeViewModel::accountSections() const
 
     QList<Section> sections = heroSections();
     for (const core::home::HomeLayoutTier& tier : layout.tiers) {
-        addTier(sections, tier.title.value_or(nameOfTier(tier.key)), accountTier(tier));
+        sections.append(accountTier(tier));
     }
     return sections;
 }
@@ -770,7 +749,7 @@ QList<HomeViewModel::Section> HomeViewModel::accountTier(const core::home::HomeL
     // With no mixes and nothing played, For you is a welcome card instead of
     // two empty shelves, whatever its shelves are set to.
     if (tier.key == kForYou && m_mixCards.count() == 0 && !m_hero) {
-        sections.append({.key = QStringLiteral("welcome"), .title = {}, .tier = {}, .capability = QStringLiteral("local"),
+        sections.append({.key = QStringLiteral("welcome"), .title = {}, .capability = QStringLiteral("local"),
                          .kind = QStringLiteral("welcome")});
     } else {
         for (const core::home::HomeLayoutShelf& shelf : tier.shelves) {
@@ -802,7 +781,7 @@ std::optional<HomeViewModel::Section> HomeViewModel::accountSection(const QStrin
         return local;
     }
 
-    Section section{.key = key, .title = {}, .tier = {}, .capability = QStringLiteral("catalogue"), .kind = {}};
+    Section section{.key = key, .title = {}, .capability = QStringLiteral("catalogue"), .kind = {}};
     const bool holdsCharts = key == QLatin1StringView("genreCharts") || key == QLatin1StringView("cityCharts");
     if (const int charts = holdsCharts ? m_feed->charts(key)->count() : 0; charts > 0) {
         section.title = m_feed->chartsTitle(key);
@@ -825,7 +804,7 @@ QList<HomeViewModel::Section> HomeViewModel::catalogStatusSections() const
     if (!m_feed->showSkeleton() && m_feed->error().isEmpty() && !m_feed->showingCached()) {
         return {};
     }
-    return {{.key = QStringLiteral("catalogStatus"), .title = {}, .tier = {}, .capability = QStringLiteral("catalogue"),
+    return {{.key = QStringLiteral("catalogStatus"), .title = {}, .capability = QStringLiteral("catalogue"),
              .kind = QStringLiteral("status")}};
 }
 
@@ -837,7 +816,7 @@ QList<HomeViewModel::Section> HomeViewModel::servedSections(const QList<core::ca
         if (m_feed->shelf(key)->count() == 0) {
             continue;
         }
-        sections.append({.key = key, .title = m_feed->shelfTitle(key), .tier = {},
+        sections.append({.key = key, .title = m_feed->shelfTitle(key),
                          .capability = QStringLiteral("catalogue"), .kind = QStringLiteral("catalog"),
                          .link = m_feed->shelfHasSeeAll(key)});
     }
