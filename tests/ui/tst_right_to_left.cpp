@@ -228,6 +228,39 @@ private slots:
         QCOMPARE(inWindow(named(lastInRow)).top(), inWindow(named("cell0")).top());
     }
 
+    void aCardGridKeepsItsLastColumnAtAnyWidth_data()
+    {
+        QTest::addColumn<Qt::LayoutDirection>("direction");
+        QTest::addColumn<int>("minimumCardWidth");
+        QTest::newRow("small cards") << Qt::LeftToRight << 160;
+        QTest::newRow("tall cards") << Qt::LeftToRight << 232;
+        QTest::newRow("small cards, right to left") << Qt::RightToLeft << 160;
+        QTest::newRow("tall cards, right to left") << Qt::RightToLeft << 232;
+    }
+
+    void aCardGridKeepsItsLastColumnAtAnyWidth()
+    {
+        QFETCH(const Qt::LayoutDirection, direction);
+        QFETCH(const int, minimumCardWidth);
+        show(direction);
+        QQuickItem* grid = item("grid");
+        grid->setProperty("minimumCardWidth", minimumCardWidth);
+        for (int step = 0; step < 600; ++step) {
+            // The widths of a screen at 125 percent.
+            grid->setWidth(520 + step * 0.8);
+            QCoreApplication::processEvents();
+            QVERIFY(QMetaObject::invokeMethod(grid, "forceLayout"));
+            const int columns = grid->property("columns").toInt();
+            const QString lastInRow = QStringLiteral("cell%1").arg(columns - 1);
+            QVERIFY2(inWindow(named(lastInRow)).top() == inWindow(named("cell0")).top(),
+                     qPrintable(QString::number(grid->width())));
+
+            const QString leftmost = direction == Qt::RightToLeft ? lastInRow : QStringLiteral("cell0");
+            QVERIFY2(std::abs(inWindow(named(leftmost)).left() - 100.0) < 0.001,
+                     qPrintable(QString::number(grid->width())));
+        }
+    }
+
     void aMenuOpensFromItsStartEdge()
     {
         show(Qt::LeftToRight);

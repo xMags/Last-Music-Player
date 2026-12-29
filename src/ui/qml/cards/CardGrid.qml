@@ -26,6 +26,13 @@ GridView {
         place.start(offset)
     }
 
+    // Read from right to left, the view can end up one column to the side when its columns change.
+    function returnToStartEdge() {
+        if (Direction.mirrored)
+            contentX = -leftMargin
+    }
+
+    onCellWidthChanged: Qt.callLater(returnToStartEdge)
     onUserScrolled: place.release()
     // A key moves the current card and the grid with it. Not on
     // currentIndex itself: a model swapped under the grid moves that too.
@@ -46,7 +53,11 @@ GridView {
     property int textHeight: 22 + 18
     property real cardHeight: cardWidth + 12 + textHeight
 
-    cellWidth: cardWidth + columnGap
+    // The view rounds down how many cells fit, and inexact shares can add up to a touch over
+    // the width, which cost it the last column.
+    readonly property real roundingSlack: 1e-11
+
+    cellWidth: cardWidth + columnGap - roundingSlack
     cellHeight: cardHeight + rowGap
     // The last column has no gap after it.
     // Read from right to left, the view counts one column fewer than it shows
