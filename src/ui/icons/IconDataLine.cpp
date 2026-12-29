@@ -205,10 +205,26 @@ const std::vector<IconEntry>& lineIcons()
             {"M8 3H5a2 2 0 0 0-2 2v3 M16 3h3a2 2 0 0 1 2 2v3 M8 21H5a2 2 0 0 1-2-2v-3 M16 21h3a2 2 0 0 0 2-2v-3",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        // The top bar of the full-screen player: heavier lines than the other icons.
+        {"fullscreen-lyrics",
+         {
+            {"M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8 9h8 M8 12.5h5",
+             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"fullscreen-queue",
+         {
+            {"M9 6h11 M9 12h11 M9 18h11 M4 6h.01 M4 12h.01 M4 18h.01",
+             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"fullscreen-sleep",
+         {
+            {"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z",
+             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"fullscreen-exit",
          {
-            {"M8 3v3a2 2 0 0 1-2 2H3 M21 8h-3a2 2 0 0 1-2-2V3 M3 16h3a2 2 0 0 1 2 2v3 M16 21v-3a2 2 0 0 1 2-2h3",
-             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5",
+             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"link",
          {

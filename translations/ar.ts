@@ -2160,6 +2160,14 @@
 <context>
     <name>FullscreenPlayer</name>
     <message>
+        <source>Lyrics</source>
+        <translation>كلمات الأغنية</translation>
+    </message>
+    <message>
+        <source>Up Next</source>
+        <translation>التالي</translation>
+    </message>
+    <message>
         <source>Exit full screen</source>
         <translation>إنهاء ملء الشاشة</translation>
     </message>
@@ -2169,17 +2177,6 @@
     <message>
         <source>Hide</source>
         <translation>إخفاء</translation>
-    </message>
-</context>
-<context>
-    <name>FullscreenTabs</name>
-    <message>
-        <source>Lyrics</source>
-        <translation>كلمات الأغنية</translation>
-    </message>
-    <message>
-        <source>Up Next</source>
-        <translation>التالي</translation>
     </message>
 </context>
 <context>

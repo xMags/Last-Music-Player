@@ -197,7 +197,6 @@ set(LMP_UI_QML_FILES
     qml/player/FullscreenPlayer.qml
     qml/player/FullscreenSidePanel.qml
     qml/player/FullscreenStations.qml
-    qml/player/FullscreenTabs.qml
     qml/player/FullscreenTextButton.qml
     qml/player/LiveLine.qml
     qml/player/LiveRail.qml

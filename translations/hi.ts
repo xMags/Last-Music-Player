@@ -2140,6 +2140,14 @@
 <context>
     <name>FullscreenPlayer</name>
     <message>
+        <source>Lyrics</source>
+        <translation>लिरिक्स</translation>
+    </message>
+    <message>
+        <source>Up Next</source>
+        <translation>अगले गाने</translation>
+    </message>
+    <message>
         <source>Exit full screen</source>
         <translation>फ़ुल स्क्रीन से बाहर निकलें</translation>
     </message>
@@ -2149,17 +2157,6 @@
     <message>
         <source>Hide</source>
         <translation>छिपाएं</translation>
-    </message>
-</context>
-<context>
-    <name>FullscreenTabs</name>
-    <message>
-        <source>Lyrics</source>
-        <translation>लिरिक्स</translation>
-    </message>
-    <message>
-        <source>Up Next</source>
-        <translation>अगले गाने</translation>
     </message>
 </context>
 <context>

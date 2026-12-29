@@ -40,8 +40,7 @@ ThemeFullscreen::ThemeFullscreen(QObject* parent)
     m_time = makeTextStyle({.family = family, .pixelSize = 12, .weight = kRegular, .tabularNumbers = true});
     m_liveLabel = makeTextStyle(
         {.family = family, .pixelSize = 13, .weight = kBold, .letterSpacingEm = 0.08, .uppercase = true});
-    // .fs-tab: 13.5px; the chosen one 600.
-    m_tab = makeTextStyle({.family = family, .pixelSize = 13.5, .weight = kRegular});
+    // The words of a top bar button.
     m_tabActive = makeTextStyle({.family = family, .pixelSize = 13.5, .weight = kSemiBold});
     // .fs-btn .repeat-one-badge: 9px, 700.
     m_repeatBadge = makeTextStyle({.family = family, .pixelSize = 9, .weight = kBold});
@@ -137,11 +136,6 @@ QColor ThemeFullscreen::fullscreenTabsFill()
 QColor ThemeFullscreen::fullscreenTabsBorder()
 {
     return white(0.1f);
-}
-
-QColor ThemeFullscreen::fullscreenTabText()
-{
-    return white(0.7f);
 }
 
 QColor ThemeFullscreen::fullscreenTabActiveFill()

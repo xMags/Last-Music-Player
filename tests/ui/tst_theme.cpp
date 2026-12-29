@@ -282,7 +282,6 @@ void ThemeTest::fullscreenTokensMatchReference()
         LMP_CHECK_COLOR(theme.fullscreenSeekTrack(), rgba(255, 255, 255, 0.22f));
         LMP_CHECK_COLOR(theme.fullscreenTabsFill(), rgba(255, 255, 255, 0.07f));
         LMP_CHECK_COLOR(theme.fullscreenTabsBorder(), rgba(255, 255, 255, 0.1f));
-        LMP_CHECK_COLOR(theme.fullscreenTabText(), rgba(255, 255, 255, 0.7f));
         LMP_CHECK_COLOR(theme.fullscreenTabActiveFill(), rgba(255, 255, 255, 0.16f));
         LMP_CHECK_COLOR(theme.fullscreenPanelFill(), rgba(8, 10, 16, 0.34f));
         LMP_CHECK_COLOR(theme.fullscreenPanelBorder(), rgba(255, 255, 255, 0.08f));

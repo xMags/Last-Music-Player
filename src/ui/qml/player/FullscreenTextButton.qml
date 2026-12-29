@@ -2,8 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A button with words in the full-screen player's top bar, in the look of the
-// Lyrics / Up Next switch that stands there for songs.
+// A button with words in the full-screen player's top bar, on a faint glass strip.
 T.Button {
     id: control
 

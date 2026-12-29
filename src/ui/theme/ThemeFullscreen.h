@@ -38,7 +38,6 @@ class ThemeFullscreen : public ThemeTypography {
     // The Lyrics / Up Next switch.
     Q_PROPERTY(QColor fullscreenTabsFill READ fullscreenTabsFill CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenTabsBorder READ fullscreenTabsBorder CONSTANT FINAL)
-    Q_PROPERTY(QColor fullscreenTabText READ fullscreenTabText CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenTabActiveFill READ fullscreenTabActiveFill CONSTANT FINAL)
     // The glass side panel.
     Q_PROPERTY(QColor fullscreenPanelFill READ fullscreenPanelFill CONSTANT FINAL)
@@ -58,7 +57,6 @@ class ThemeFullscreen : public ThemeTypography {
     Q_PROPERTY(QFont fullscreenMeta READ fullscreenMeta CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenTime READ fullscreenTime CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenLiveLabel READ fullscreenLiveLabel CONSTANT FINAL)
-    Q_PROPERTY(QFont fullscreenTab READ fullscreenTab CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenTabActive READ fullscreenTabActive CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenRepeatBadge READ fullscreenRepeatBadge CONSTANT FINAL)
     Q_PROPERTY(QFont fullscreenSkipSeconds READ fullscreenSkipSeconds CONSTANT FINAL)
@@ -84,7 +82,6 @@ public:
     [[nodiscard]] static QColor fullscreenSeekTrack();
     [[nodiscard]] static QColor fullscreenTabsFill();
     [[nodiscard]] static QColor fullscreenTabsBorder();
-    [[nodiscard]] static QColor fullscreenTabText();
     [[nodiscard]] static QColor fullscreenTabActiveFill();
     [[nodiscard]] static QColor fullscreenPanelFill();
     [[nodiscard]] static QColor fullscreenPanelBorder();
@@ -101,7 +98,6 @@ public:
     [[nodiscard]] QFont fullscreenMeta() const { return m_meta.font; }
     [[nodiscard]] QFont fullscreenTime() const { return m_time.font; }
     [[nodiscard]] QFont fullscreenLiveLabel() const { return m_liveLabel.font; }
-    [[nodiscard]] QFont fullscreenTab() const { return m_tab.font; }
     [[nodiscard]] QFont fullscreenTabActive() const { return m_tabActive.font; }
     [[nodiscard]] QFont fullscreenRepeatBadge() const { return m_repeatBadge.font; }
     [[nodiscard]] QFont fullscreenSkipSeconds() const { return m_skipSeconds.font; }
@@ -111,7 +107,6 @@ private:
     TextStyle m_meta;
     TextStyle m_time;
     TextStyle m_liveLabel;
-    TextStyle m_tab;
     TextStyle m_tabActive;
     TextStyle m_repeatBadge;
     TextStyle m_skipSeconds;

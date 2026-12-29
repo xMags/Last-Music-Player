@@ -15,7 +15,7 @@ Item {
     // Icons that point along the reading direction: turned around when the
     // app reads from right to left. Playback symbols and all others stay.
     readonly property bool followsReading: ["chevron", "open", "logout", "list", "queue", "queue-add",
-        "playlist-add", "volume", "volume-mute"].includes(root.name)
+        "fullscreen-queue", "playlist-add", "volume", "volume-mute"].includes(root.name)
     readonly property bool turned: Direction.mirrored && root.followsReading
 
     implicitWidth: size

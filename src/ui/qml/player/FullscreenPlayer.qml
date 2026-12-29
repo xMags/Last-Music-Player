@@ -77,14 +77,26 @@ Rectangle {
         spacing: 12
         z: 2
 
-        SleepTimerButton {
-            anchors.verticalCenter: parent.verticalCenter
-            fullScreen: true
-        }
-
-        FullscreenTabs {
+        // Picking the chosen one again leaves the player column alone.
+        FullscreenButton {
+            Accessible.name: qsTr("Lyrics")
             anchors.verticalCenter: parent.verticalCenter
             visible: !player.live && App.fullscreen.panelFits
+            enabled: App.fullscreen.hasLyrics
+            iconName: "fullscreen-lyrics"
+            hint: qsTr("Lyrics")
+            active: App.fullscreen.lyricsChosen
+            onClicked: App.fullscreen.pickLyrics()
+        }
+
+        FullscreenButton {
+            Accessible.name: qsTr("Up Next")
+            anchors.verticalCenter: parent.verticalCenter
+            visible: !player.live && App.fullscreen.panelFits
+            iconName: "fullscreen-queue"
+            hint: qsTr("Up Next")
+            active: App.fullscreen.queueChosen
+            onClicked: App.fullscreen.pickQueue()
         }
 
         FullscreenTextButton {
@@ -94,10 +106,16 @@ Rectangle {
             onClicked: App.fullscreen.toggleStations()
         }
 
+        SleepTimerButton {
+            anchors.verticalCenter: parent.verticalCenter
+            fullScreen: true
+        }
+
         FullscreenButton {
             Accessible.name: qsTr("Exit full screen")
             anchors.verticalCenter: parent.verticalCenter
             iconName: "fullscreen-exit"
+            hint: qsTr("Exit full screen")
             onClicked: App.fullscreen.close()
         }
     }

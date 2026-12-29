@@ -2140,6 +2140,14 @@
 <context>
     <name>FullscreenPlayer</name>
     <message>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <source>Up Next</source>
+        <translation>A seguir</translation>
+    </message>
+    <message>
         <source>Exit full screen</source>
         <translation>Sair da tela cheia</translation>
     </message>
@@ -2149,17 +2157,6 @@
     <message>
         <source>Hide</source>
         <translation>Ocultar</translation>
-    </message>
-</context>
-<context>
-    <name>FullscreenTabs</name>
-    <message>
-        <source>Lyrics</source>
-        <translation>Letra</translation>
-    </message>
-    <message>
-        <source>Up Next</source>
-        <translation>A seguir</translation>
     </message>
 </context>
 <context>

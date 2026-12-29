@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Templates as T
 import LastMusicPlayer
 
@@ -14,12 +15,18 @@ T.Button {
     property bool skip: false
     property bool active: false
     property string badge: ""
+    // Shown under the pointer, for a button whose picture needs a word.
+    property string hint: ""
 
     implicitWidth: skip ? 52 : 46
     implicitHeight: implicitWidth
     padding: 0
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
+    opacity: enabled ? 1 : 0.45
+    ToolTip.visible: hovered && hint !== ""
+    ToolTip.text: hint
+    ToolTip.delay: 500
 
     HoverHandler {
         cursorShape: Qt.PointingHandCursor
