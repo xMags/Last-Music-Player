@@ -226,7 +226,9 @@ void SongFileExtrasTest::keptExtrasRoundTripAndAreSwept()
     const QString other = folder.filePath(QStringLiteral("other.m4a"));
     QVERIFY(!store.contains(song));
     QVERIFY(!store.load(song));
-    QVERIFY(store.save(song, everything()));
+    downloads::SongFileExtras timed = everything();
+    timed.syncedLyrics[1].words = {{2500, 3100, 0, 3}};
+    QVERIFY(store.save(song, timed));
     QVERIFY(store.save(other, everything()));
     const std::optional<downloads::SongFileExtras> kept = store.load(song);
     QVERIFY(kept);
@@ -235,6 +237,10 @@ void SongFileExtrasTest::keptExtrasRoundTripAndAreSwept()
     QCOMPARE(kept->plainLyrics, QStringLiteral("one\ntwo"));
     QCOMPARE(kept->syncedLyrics.size(), 2);
     QCOMPARE(kept->syncedLyrics.at(1).timeMs, 2500);
+    QVERIFY(kept->syncedLyrics.at(0).words.isEmpty());
+    QCOMPARE(kept->syncedLyrics.at(1).words.size(), 1);
+    QCOMPARE(kept->syncedLyrics.at(1).words.at(0).endMs, 3100);
+    QCOMPARE(kept->syncedLyrics.at(1).words.at(0).length, 3);
 
     store.keepOnly({song});
     QVERIFY(store.contains(song));

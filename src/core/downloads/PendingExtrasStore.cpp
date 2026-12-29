@@ -26,6 +26,34 @@ constexpr qint64 kMaxFileBytes = 16 * 1024 * 1024;
     return QString::fromLatin1(QCryptographicHash::hash(normal.toUtf8(), QCryptographicHash::Sha1).toHex());
 }
 
+[[nodiscard]] QJsonArray savedWords(const QList<lyrics::LyricWord>& words)
+{
+    QJsonArray saved;
+    for (const lyrics::LyricWord& word : words) {
+        saved.append(QJsonArray{word.startMs, word.endMs, word.from, word.length});
+    }
+    return saved;
+}
+
+// None when one of them does not fit the line's text.
+[[nodiscard]] QList<lyrics::LyricWord> readWords(const QJsonObject& line)
+{
+    const qsizetype textLength = line.value(QLatin1StringView("text")).toString().size();
+    QList<lyrics::LyricWord> words;
+    for (const QJsonValue& value : line.value(QLatin1StringView("words")).toArray()) {
+        const QJsonArray saved = value.toArray();
+        const lyrics::LyricWord word{.startMs = saved.at(0).toInteger(),
+                                     .endMs = saved.at(1).toInteger(),
+                                     .from = saved.at(2).toInteger(-1),
+                                     .length = saved.at(3).toInteger()};
+        if (word.from < 0 || word.length <= 0 || word.length > textLength - word.from) {
+            return {};
+        }
+        words.append(word);
+    }
+    return words;
+}
+
 } // namespace
 
 PendingExtrasStore::PendingExtrasStore(QString folder)
@@ -45,8 +73,12 @@ bool PendingExtrasStore::save(const QString& audioPath, const SongFileExtras& ex
     }
     QJsonArray synced;
     for (const lyrics::LyricLine& line : extras.syncedLyrics) {
-        synced.append(QJsonObject{{QStringLiteral("timeMs"), static_cast<double>(line.timeMs)},
-                                  {QStringLiteral("text"), line.text}});
+        QJsonObject saved{{QStringLiteral("timeMs"), static_cast<double>(line.timeMs)},
+                          {QStringLiteral("text"), line.text}};
+        if (!line.words.isEmpty()) {
+            saved.insert(QStringLiteral("words"), savedWords(line.words));
+        }
+        synced.append(saved);
     }
     const QJsonObject root{
         {QStringLiteral("song"), QFileInfo(audioPath).fileName()},
@@ -86,7 +118,8 @@ std::optional<SongFileExtras> PendingExtrasStore::load(const QString& audioPath)
         const QJsonObject line = value.toObject();
         extras.syncedLyrics.append(lyrics::LyricLine{
             static_cast<qint64>(line.value(QLatin1StringView("timeMs")).toDouble()),
-            line.value(QLatin1StringView("text")).toString()});
+            line.value(QLatin1StringView("text")).toString(),
+            readWords(line)});
     }
     return extras;
 }

@@ -14,9 +14,19 @@
 
 namespace lmp::core::lyrics {
 
+// A word of a line: when it is sung, and where it stands in the line's text.
+struct LyricWord {
+    qint64 startMs = 0;
+    qint64 endMs = 0;
+    qsizetype from = 0;
+    qsizetype length = 0;
+};
+
 struct LyricLine {
     qint64 timeMs = 0;
     QString text;
+    // Empty when the source only knows when the line starts.
+    QList<LyricWord> words = {};
 };
 
 // What a source knows about a song's lyrics.

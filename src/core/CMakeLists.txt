@@ -160,6 +160,8 @@ qt_add_library(lmp_core STATIC
     lyrics/LrcText.h
     lyrics/LyricsService.cpp
     lyrics/LyricsService.h
+    lyrics/WordTiming.cpp
+    lyrics/WordTiming.h
     melometa/DailyLists.cpp
     melometa/DailyLists.h
     melometa/HomeCountry.cpp
