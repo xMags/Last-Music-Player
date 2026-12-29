@@ -49,6 +49,7 @@ private slots:
     void neverEnlargesOrTouchesAPictureAtItsSize();
     void keepsFlatColourExact();
     void keepsTransparency();
+    void matchesFullImageFilteringAcrossRowBoundaries();
     void keepsMoreDetailThanAreaAveraging();
     void sharpeningCanBeTurnedOff();
 };
@@ -106,6 +107,36 @@ void CoverResizeTest::keepsTransparency()
             QVERIFY(qRed(row[x]) <= alpha && qGreen(row[x]) <= alpha && qBlue(row[x]) <= alpha);
         }
     }
+}
+
+void CoverResizeTest::matchesFullImageFilteringAcrossRowBoundaries()
+{
+    // Different patterns in each channel expose swapped colours and stale rows.
+    QImage picture(35, 119, QImage::Format_ARGB32);
+    for (int y = 0; y < picture.height(); ++y) {
+        for (int x = 0; x < picture.width(); ++x) {
+            picture.setPixel(x, y, qRgba((x * 9 + y * 7) % 256, (y * 5 + x * 3) % 256,
+                                         (x * 11 + y * 13) % 256, (x * 13 + y * 3) % 256));
+        }
+    }
+
+    // Reference pixels from the original full-image passes, including both
+    // edges and the points where the seven-row blur buffer wraps.
+    const QImage tall = shrinkCover(picture, QSize(5, 5));
+    QCOMPARE(tall.size(), QSize(5, 17));
+    QCOMPARE(tall.pixel(1, 0), 0x96411a71U);
+    QCOMPARE(tall.pixel(0, 6), 0xc249c254U);
+    QCOMPARE(tall.pixel(3, 7), 0xbf2745b3U);
+    QCOMPARE(tall.pixel(2, 8), 0x9a153c8fU);
+    QCOMPARE(tall.pixel(4, 14), 0xc8c14a5dU);
+    QCOMPARE(tall.pixel(2, 16), 0x38300c14U);
+
+    // Fewer rows than the filter uses, so the first and last repeat.
+    const QImage small = shrinkCover(picture, QSize(1, 1));
+    QCOMPARE(small.size(), QSize(1, 3));
+    QCOMPARE(small.pixel(0, 0), 0x84464743U);
+    QCOMPARE(small.pixel(0, 1), 0x7e3d3f3eU);
+    QCOMPARE(small.pixel(0, 2), 0x7f403940U);
 }
 
 void CoverResizeTest::keepsMoreDetailThanAreaAveraging()

@@ -3,10 +3,15 @@
 #include <QRgb>
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <numbers>
 #include <vector>
+
+#if defined(Q_PROCESSOR_X86_64)
+#include <emmintrin.h>
+#endif
 
 namespace lmp::ui {
 
@@ -93,50 +98,75 @@ struct Plane {
     }
 };
 
-// Each row of `source` reduced to `targetWidth`.
-[[nodiscard]] Plane reduceRows(const QImage& source, int targetWidth)
+void reduceRow(const QRgb* source, const std::vector<Taps>& taps, float* target);
+
+// Add each source row to the destination rows it contributes to, in source
+// order. This keeps the same rounding as two full passes with just one
+// intermediate row, even for a very tall picture.
+[[nodiscard]] Plane reduce(const QImage& source, QSize size)
 {
-    const std::vector<Taps> taps = lanczosTaps(source.width(), targetWidth);
-    Plane out(targetWidth, source.height());
+    const auto horizontal = lanczosTaps(source.width(), size.width());
+    const auto vertical = lanczosTaps(source.height(), size.height());
+    Plane out(size.width(), size.height());
+    std::vector<float> row(static_cast<std::size_t>(size.width()) * kChannels);
+    int firstTarget = 0;
+
     for (int y = 0; y < source.height(); ++y) {
-        // A Format_ARGB32_Premultiplied scan line is an array of QRgb; Qt
-        // hands it out as bytes.
-        const auto* row = reinterpret_cast<const QRgb*>(source.constScanLine(y));
-        for (int x = 0; x < targetWidth; ++x) {
-            const Taps& tap = taps[static_cast<std::size_t>(x)];
-            float sum[kChannels] = {};
-            for (std::size_t k = 0; k < tap.weights.size(); ++k) {
-                const QRgb value = row[static_cast<std::size_t>(tap.first) + k];
-                const float weight = tap.weights[k];
-                sum[0] += weight * static_cast<float>(qRed(value));
-                sum[1] += weight * static_cast<float>(qGreen(value));
-                sum[2] += weight * static_cast<float>(qBlue(value));
-                sum[3] += weight * static_cast<float>(qAlpha(value));
+        // Qt returns a row of QRgb pixels as bytes.
+        reduceRow(reinterpret_cast<const QRgb*>(source.constScanLine(y)), horizontal, row.data());
+
+        // The filter windows move down together. A finished row is never
+        // needed again, and later rows cannot start before this one.
+        for (int targetY = firstTarget; targetY < out.height; ++targetY) {
+            const Taps& tap = vertical[static_cast<std::size_t>(targetY)];
+            if (tap.first > y) {
+                break;
             }
-            std::copy(std::begin(sum), std::end(sum), out.pixel(x, y));
+            const auto offset = static_cast<std::size_t>(y - tap.first);
+            if (offset >= tap.weights.size()) {
+                firstTarget = targetY + 1;
+                continue;
+            }
+            const float weight = tap.weights[offset];
+            float* target = out.pixel(0, targetY);
+            for (std::size_t i = 0; i < row.size(); ++i) {
+                target[i] += weight * row[i];
+            }
         }
     }
     return out;
 }
 
-// Each column of `rows` reduced to `targetHeight`.
-[[nodiscard]] Plane reduceColumns(const Plane& rows, int targetHeight)
+void reduceRow(const QRgb* source, const std::vector<Taps>& taps, float* target)
 {
-    const std::vector<Taps> taps = lanczosTaps(rows.height, targetHeight);
-    Plane out(rows.width, targetHeight);
-    for (int y = 0; y < targetHeight; ++y) {
-        const Taps& tap = taps[static_cast<std::size_t>(y)];
-        float* target = out.pixel(0, y);
+    for (const Taps& tap : taps) {
+#if defined(Q_PROCESSOR_X86_64)
+        // SSE2 is part of x64. Accumulate all four channels in parallel
+        // without changing the order of the samples within a channel.
+        __m128 sum = _mm_setzero_ps();
         for (std::size_t k = 0; k < tap.weights.size(); ++k) {
-            const float weight = tap.weights[k];
-            const float* source = rows.pixel(0, tap.first + static_cast<int>(k));
-            const std::size_t count = static_cast<std::size_t>(rows.width) * kChannels;
-            for (std::size_t i = 0; i < count; ++i) {
-                target[i] += weight * source[i];
-            }
+            const QRgb pixel = source[static_cast<std::size_t>(tap.first) + k];
+            const __m128i bytes = _mm_cvtsi32_si128(std::bit_cast<int>(pixel));
+            const __m128i words = _mm_unpacklo_epi8(bytes, _mm_setzero_si128());
+            const __m128 channels = _mm_cvtepi32_ps(_mm_unpacklo_epi16(words, _mm_setzero_si128()));
+            sum = _mm_add_ps(sum, _mm_mul_ps(channels, _mm_set1_ps(tap.weights[k])));
         }
+        // QRgb's bytes on x64 are BGRA. Plane stores RGBA.
+        _mm_storeu_ps(target, _mm_shuffle_ps(sum, sum, _MM_SHUFFLE(3, 0, 1, 2)));
+#else
+        float sum[kChannels] = {};
+        for (std::size_t k = 0; k < tap.weights.size(); ++k) {
+            const QRgb value = source[static_cast<std::size_t>(tap.first) + k];
+            const float weight = tap.weights[k];
+            sum[0] += weight * static_cast<float>(qRed(value));
+            sum[1] += weight * static_cast<float>(qGreen(value));
+            sum[2] += weight * static_cast<float>(qBlue(value));
+            sum[3] += weight * static_cast<float>(qAlpha(value));
+        }
+        std::copy_n(sum, kChannels, target);
+#endif
+        target += kChannels;
     }
-    return out;
 }
 
 [[nodiscard]] std::vector<float> gaussianKernel(double sigma)
@@ -155,47 +185,60 @@ struct Plane {
     return kernel;
 }
 
-// `plane` blurred (colour channels only) with `kernel` along one axis, the
-// edge pixels repeated beyond the edges.
-[[nodiscard]] Plane blurAlong(const Plane& plane, const std::vector<float>& kernel, bool horizontal)
+// Keep only the horizontally blurred rows needed for the current mask.
+// A row is blurred before its original pixels are sharpened in place.
+void blurRow(const Plane& plane, int y, const std::vector<float>& kernel, float* target)
 {
     const int radius = static_cast<int>(kernel.size() / 2);
-    Plane out(plane.width, plane.height);
-    for (int y = 0; y < plane.height; ++y) {
-        for (int x = 0; x < plane.width; ++x) {
-            float* target = out.pixel(x, y);
-            for (int i = -radius; i <= radius; ++i) {
-                const int sx = horizontal ? std::clamp(x + i, 0, plane.width - 1) : x;
-                const int sy = horizontal ? y : std::clamp(y + i, 0, plane.height - 1);
-                const float* source = plane.pixel(sx, sy);
-                const float weight = kernel[static_cast<std::size_t>(i + radius)];
-                for (std::size_t c = 0; c < kAlpha; ++c) {
-                    target[c] += weight * source[c];
-                }
+    for (int x = 0; x < plane.width; ++x) {
+        float sum[kAlpha] = {};
+        for (int i = -radius; i <= radius; ++i) {
+            const float* source = plane.pixel(std::clamp(x + i, 0, plane.width - 1), y);
+            const float weight = kernel[static_cast<std::size_t>(i + radius)];
+            for (std::size_t c = 0; c < kAlpha; ++c) {
+                sum[c] += weight * source[c];
             }
         }
+        std::copy_n(sum, kAlpha, target);
+        target += kChannels;
     }
-    return out;
 }
 
-// Unsharp mask on the colour channels: each moves away from its blurred
-// value by `amount` of the difference, where the difference exceeds the
-// threshold.
 void sharpen(Plane& plane, const CoverSharpening& sharpening)
 {
     if (sharpening.amount <= 0.0 || sharpening.radius <= 0.0) {
         return;
     }
-    const std::vector<float> kernel = gaussianKernel(sharpening.radius);
-    const Plane blurred = blurAlong(blurAlong(plane, kernel, true), kernel, false);
+    const auto kernel = gaussianKernel(sharpening.radius);
+    const int radius = static_cast<int>(kernel.size() / 2);
     const auto amount = static_cast<float>(sharpening.amount);
     const auto threshold = static_cast<float>(sharpening.threshold);
+
+    Plane rows(plane.width, std::min(plane.height, static_cast<int>(kernel.size())));
+    std::vector<float> soft(static_cast<std::size_t>(plane.width) * kChannels);
+    int nextRow = 0;
+
     for (int y = 0; y < plane.height; ++y) {
+        while (nextRow < plane.height && nextRow <= y + radius) {
+            blurRow(plane, nextRow, kernel, rows.pixel(0, nextRow % rows.height));
+            ++nextRow;
+        }
+
+        std::fill(soft.begin(), soft.end(), 0.0F);
+        for (int i = -radius; i <= radius; ++i) {
+            const int sourceY = std::clamp(y + i, 0, plane.height - 1);
+            const float* source = rows.pixel(0, sourceY % rows.height);
+            const float weight = kernel[static_cast<std::size_t>(i + radius)];
+            for (std::size_t k = 0; k < soft.size(); ++k) {
+                soft[k] += weight * source[k];
+            }
+        }
+
         for (int x = 0; x < plane.width; ++x) {
             float* value = plane.pixel(x, y);
-            const float* soft = blurred.pixel(x, y);
+            const std::size_t start = static_cast<std::size_t>(x) * kChannels;
             for (std::size_t c = 0; c < kAlpha; ++c) {
-                const float difference = value[c] - soft[c];
+                const float difference = value[c] - soft[start + c];
                 if (std::abs(difference) > threshold) {
                     value[c] += amount * difference;
                 }
@@ -234,8 +277,11 @@ QImage shrinkCover(const QImage& image, QSize fit, const CoverSharpening& sharpe
     }
     // Weighted sums of premultiplied colour, so transparent pixels add no
     // colour of their own.
-    const QImage source = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
-    Plane reduced = reduceColumns(reduceRows(source, covering.width()), covering.height());
+    // RGB32 is already opaque, so its channels are premultiplied.
+    const QImage source = image.format() == QImage::Format_RGB32
+        ? image
+        : image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    Plane reduced = reduce(source, covering);
     sharpen(reduced, sharpening);
     return toImage(reduced);
 }
