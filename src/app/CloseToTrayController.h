@@ -46,13 +46,13 @@ public:
     // Shows the window again (from the tray, minimised, or behind others)
     // and takes the tray icon away.
     void restore();
+    // Ends the app, whatever closing the window does.
+    void quit();
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
-    void quit();
-
     platform::ITray& m_tray;
     core::SettingsStore& m_settings;
     Playback m_playback;

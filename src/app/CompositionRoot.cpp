@@ -1934,6 +1934,8 @@ bool CompositionRoot::showMainWindow(QQmlApplicationEngine& engine)
     QCoreApplication::instance()->installNativeEventFilter(&m_activationRequests);
     QObject::connect(&m_activationRequests, &platform::windows::WindowsActivationRequests::activationRequested,
                      &m_closeToTray, &CloseToTrayController::restore);
+    QObject::connect(&m_activationRequests, &platform::windows::WindowsActivationRequests::quitRequested,
+                     &m_closeToTray, &CloseToTrayController::quit);
     QObject::connect(&m_activationRequests, &platform::windows::WindowsActivationRequests::linkReceived,
                      &m_albumLinks, &ui::AlbumLinkOpener::open);
     // Looping animations stop while the window is minimised or in the tray.

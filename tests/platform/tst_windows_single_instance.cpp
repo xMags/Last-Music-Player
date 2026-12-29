@@ -22,6 +22,7 @@ private slots:
     void activatingWithoutAWindowDoesNothing();
     void activatingReachesOnlyTheWindowOfTheSameCopy();
     void aLinkReachesTheRunningCopy();
+    void aQuitRequestIsNotAnActivation();
 
 private:
     // A name no other process uses, so the test never meets a running app.
@@ -114,6 +115,24 @@ void WindowsSingleInstanceTest::aLinkReachesTheRunningCopy()
     // What another program sends the window is not ours to read.
     data.dwData = 0;
     QVERIFY(!requests.nativeEventFilter("windows_generic_MSG", &message, &answer));
+}
+
+void WindowsSingleInstanceTest::aQuitRequestIsNotAnActivation()
+{
+    WindowsActivationRequests requests;
+    const QSignalSpy quits(&requests, &WindowsActivationRequests::quitRequested);
+    const QSignalSpy activations(&requests, &WindowsActivationRequests::activationRequested);
+    MSG message{.message = WindowsActivationRequests::quitMessage()};
+    qintptr answer = 0;
+
+    QVERIFY(requests.nativeEventFilter("windows_generic_MSG", &message, &answer));
+    QCOMPARE(quits.count(), 1);
+    QCOMPARE(activations.count(), 0);
+
+    message.message = WindowsSingleInstance::activationMessage();
+    QVERIFY(requests.nativeEventFilter("windows_generic_MSG", &message, &answer));
+    QCOMPARE(quits.count(), 1);
+    QCOMPARE(activations.count(), 1);
 }
 
 QTEST_GUILESS_MAIN(WindowsSingleInstanceTest)

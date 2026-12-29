@@ -31,7 +31,15 @@ std::optional<QString> linkIn(const MSG& message, unsigned int mark)
 WindowsActivationRequests::WindowsActivationRequests(QObject* parent)
     : QObject(parent)
     , m_message(WindowsSingleInstance::activationMessage())
+    , m_quitMessage(quitMessage())
 {
+}
+
+unsigned int WindowsActivationRequests::quitMessage()
+{
+    // tools/PlayerProcess.ps1 registers the same name.
+    static const UINT message = RegisterWindowMessageW(L"LastMusicPlayer.Quit");
+    return message;
 }
 
 bool WindowsActivationRequests::nativeEventFilter(const QByteArray& eventType, void* message, qintptr* result)
@@ -48,10 +56,13 @@ bool WindowsActivationRequests::nativeEventFilter(const QByteArray& eventType, v
         }
         return true;
     }
-    if (msg->message != m_message) {
+    if (m_quitMessage != 0 && msg->message == m_quitMessage) {
+        emit quitRequested();
+    } else if (msg->message == m_message) {
+        emit activationRequested();
+    } else {
         return false;
     }
-    emit activationRequested();
     if (result != nullptr) {
         *result = 0;
     }
