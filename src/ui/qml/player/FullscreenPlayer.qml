@@ -17,7 +17,7 @@ Rectangle {
     id: player
 
     // The height of the custom title strip, 0 with the system frame.
-    required property int titleHeight
+    readonly property int titleHeight: App.windowChrome.custom ? Theme.titleBarHeight : 0
 
     readonly property bool live: App.playerBar.live
     readonly property bool panelShown: live ? App.fullscreen.stationsShown : App.fullscreen.sidePanelShown

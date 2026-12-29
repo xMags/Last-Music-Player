@@ -215,9 +215,7 @@ Item {
         active: App.fullscreen.open
         z: 90
 
-        sourceComponent: FullscreenPlayer {
-            titleHeight: shell.titleHeight
-        }
+        source: "../player/FullscreenPlayer.qml"
     }
 
     TitleStrip {

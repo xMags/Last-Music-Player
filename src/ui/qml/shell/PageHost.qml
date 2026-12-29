@@ -246,7 +246,8 @@ Item {
                     case Route.Charts: return "../catalog/ChartsPage.qml"
                     case Route.AroundTheWorld: return "../world/AroundTheWorldPage.qml"
                     case Route.Country: return "../world/CountryPage.qml"
-                    default: return ""
+                    case Route.Collection: return host.showsArtist() ? "" : "../library/CollectionPage.qml"
+                    default: return host.showsCatalog() ? "../catalog/CatalogPage.qml" : ""
                     }
                 }
             }
@@ -264,10 +265,8 @@ Item {
                     case Route.Genres: return genresPage
                     case Route.Decades: return decadesPage
                     case Route.PodcastTopics: return podcastTopicsPage
-                    case Route.Collection: return host.showsArtist() ? artistPage : collectionPage
+                    case Route.Collection: return artistPage
                     }
-                    if (host.showsCatalog())
-                        return catalogPage
                     return host.showsCatalogArtist() ? catalogArtistPage : placeholderPage
                 }
             }
@@ -313,18 +312,6 @@ Item {
             pending: App.podcasts.loading
             onOpened: index => App.podcasts.openTopic(index)
         }
-    }
-
-    Component {
-        id: collectionPage
-
-        CollectionPage {}
-    }
-
-    Component {
-        id: catalogPage
-
-        CatalogPage {}
     }
 
     Component {

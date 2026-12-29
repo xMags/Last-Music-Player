@@ -45,9 +45,7 @@ GlassSurface {
         active: rail.showsRadio
         visible: active
 
-        sourceComponent: Component {
-            LiveRail {}
-        }
+        source: "../player/LiveRail.qml"
     }
 
     SegmentedControl {
@@ -82,9 +80,13 @@ GlassSurface {
         // idle panels keep it as a margin of their own.
         height: rail.height - y
 
-        QueueRail {
+        // Keep a playing queue's scroll position between tabs. Before the
+        // first song, even the queue's header and drag controls can wait.
+        Loader {
             anchors.fill: parent
+            anchors.bottomMargin: App.queueRail.hasTrack ? 0 : 16
             visible: rail.shownTab === 0
+            source: App.queueRail.hasTrack ? "../player/QueueRail.qml" : "../player/QueueIdlePanel.qml"
         }
 
         // Made only while its tab is chosen.
@@ -93,9 +95,7 @@ GlassSurface {
             active: rail.shownTab === 1
             visible: active
 
-            sourceComponent: Component {
-                LyricsRail {}
-            }
+            source: "../player/LyricsRail.qml"
         }
     }
 }
