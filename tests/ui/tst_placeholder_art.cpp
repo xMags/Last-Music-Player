@@ -144,7 +144,8 @@ private slots:
             ids.append(QStringLiteral("accents/%1/0097b2").arg(name));
         }
         ids.append({QStringLiteral("spots/record-asleep"), QStringLiteral("spots/every-playlist"),
-                    QStringLiteral("spots/addon-plug")});
+                    QStringLiteral("spots/addon-plug"), QStringLiteral("spots/top-albums"),
+                    QStringLiteral("spots/top-playlists")});
 
         QList<QImage> seen;
         for (const QString& id : std::as_const(ids)) {
@@ -468,8 +469,8 @@ private slots:
             return PlaceholderArtImageProvider::chartSource(chart, ChartPlace::Card);
         };
         QCOMPARE(pictureOf(ResourceType::Song), QStringLiteral("image://placeholder/cities/near-you"));
-        QCOMPARE(pictureOf(ResourceType::Album), QStringLiteral("image://placeholder/covers/gramophone"));
-        QCOMPARE(pictureOf(ResourceType::Playlist), QStringLiteral("image://placeholder/spots/every-playlist"));
+        QCOMPARE(pictureOf(ResourceType::Album), QStringLiteral("image://placeholder/spots/top-albums"));
+        QCOMPARE(pictureOf(ResourceType::Playlist), QStringLiteral("image://placeholder/spots/top-playlists"));
     }
 
     void unknownPicturesGiveNothing()
