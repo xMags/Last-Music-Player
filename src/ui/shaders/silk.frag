@@ -1,7 +1,7 @@
 #version 440
 
-// Folds of silk that slowly shift, in the four colours of a mix, dark at the foot for the
-// words on it. The corners are cut out here, so the card needs no layer.
+// Folds of silk that slowly shift, in four colours of one look, dark at the foot where
+// words stand on it. The corners are cut out here, so the card needs no layer.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -17,6 +17,8 @@ layout(std140, binding = 0) uniform buf {
     float cornerRadius;
     float seconds;
     float seed;
+    float foot;
+    float folds;
 };
 
 const vec3 kLamp = normalize(vec3(-0.55, 0.75, 0.62));
@@ -85,10 +87,10 @@ void main()
     const float up = 1.0 - qt_TexCoord0.y;
     const vec2 fromCentre = (qt_TexCoord0 - 0.5) * itemSize;
     // In shares of the card's width, y upwards.
-    const vec2 point = vec2(fromCentre.x, -fromCentre.y) / itemSize.x;
+    const vec2 point = vec2(fromCentre.x, -fromCentre.y) * folds / itemSize.x;
 
     vec3 color = silk(point, up);
-    color = mix(color, deep.rgb * 0.8, 0.86 * (1.0 - smoothstep(kFootEnd, kFootTop, up)));
+    color = mix(color, deep.rgb * 0.8, 0.86 * foot * (1.0 - smoothstep(kFootEnd, kFootTop, up)));
     color = clamp(color + noise(gl_FragCoord.xy) / 255.0, 0.0, 1.0);
 
     const vec2 corner = abs(fromCentre) - itemSize * 0.5 + cornerRadius;

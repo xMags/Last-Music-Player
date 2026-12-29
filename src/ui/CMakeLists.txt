@@ -170,7 +170,6 @@ set(LMP_UI_QML_FILES
     qml/home/HomeTierLabel.qml
     qml/home/HomeWelcomeCard.qml
     qml/home/QuickTile.qml
-    qml/home/QuickTileField.qml
     qml/library/ArtistPage.qml
     qml/library/CollectionCard.qml
     qml/library/CollectionCover.qml

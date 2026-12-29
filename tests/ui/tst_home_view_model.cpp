@@ -271,6 +271,13 @@ void HomeViewModelTest::sectionsFollowTheLibrary()
         looks.append(look);
     }
 
+    // Silk in a cover's colour keeps white words readable, also a glaring or a grey one.
+    for (const lmp::core::AccentRgb accent : {lmp::core::AccentRgb{255, 230, 0}, {0, 255, 200}, {128, 128, 128}}) {
+        const lmp::ui::SilkLook look = lmp::ui::SilkLook::inColour(accent);
+        QVERIFY(look.deep.lightness() < look.body.lightness());
+        QVERIFY(look.light.lightness() < 170);
+    }
+
     // Three songs played: Most Played shows; a like brings Liked Songs.
     addSong(QStringLiteral("Three"), QStringLiteral("Canyon"), QStringLiteral("Ambient"));
     play(QStringLiteral("One"), 1);

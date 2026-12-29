@@ -5,9 +5,11 @@
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
+#include "core/playback/ArtworkAccent.h"
+
 namespace lmp::ui {
 
-// How the silk of a mix's card looks (SilkPicture.qml): its colours, from the deepest
+// How a piece of silk looks (SilkPicture.qml): its colours, from the deepest
 // shade to the brightest, and the number that lays its folds in their own way.
 class SilkLook {
     Q_GADGET
@@ -28,6 +30,9 @@ public:
 
     // The look of the mix with this cover (HomeMix::cover); the first one for an unknown cover.
     [[nodiscard]] static SilkLook forCover(const QString& cover);
+
+    // Silk dyed in a cover's strongest colour, dark enough for white words anywhere on it.
+    [[nodiscard]] static SilkLook inColour(core::AccentRgb accent);
 
     friend bool operator==(const SilkLook&, const SilkLook&) = default;
 };

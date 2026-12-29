@@ -2,18 +2,23 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A shortcut on Home (.home-quick-tile, styles.css 2511-2600): 64px high,
-// the cover at the left, the name beside it, tinted by its cover, with a wash
-// fading it out towards the right.
-// It answers the pointer as every card does (CardFrame), without the shadow,
-// which would show through it. A click plays the collection; right click and
+// A shortcut on Home: 64px high, the cover at the left, the name beside it on
+// silk in the cover's colour. It answers the pointer as every card does
+// (CardFrame), without the shadow. A click plays the collection; right click and
 // the Menu key open its menu.
 T.AbstractButton {
     id: tile
 
+    required property int index
     required property string title
     required property url artworkUrl
     required property string artworkId
+    // Moves the silk on; the owner's, so that all tiles move together.
+    property real seconds: 0
+
+    readonly property int radius: 8
+    // Neighbours in one colour still fold differently.
+    readonly property real seedStep: 1.37
 
     signal menuRequested(point at)
 
@@ -35,44 +40,21 @@ T.AbstractButton {
         onTapped: eventPoint => tile.menuRequested(eventPoint.position)
     }
 
-    background: Rectangle {
-        radius: 8
-        color: tile.hovered ? Qt.alpha(Theme.surface, 0.30) : Qt.alpha(Theme.surface, 0.55)
-        border.width: 1
-        border.color: Theme.stroke
+    background: Item {
+        CoverShades {
+            id: cover
 
-        // The tint: the cover's colours, very soft, inside the 1px border.
-        RoundedClip {
-            anchors.fill: parent
-            anchors.margins: 1
-            radius: 8 - 1
-            opacity: Theme.dark ? 0.5 : 0.42
-
-            // inset: -30px; filter: blur(30px) saturate(1.5). The wash is
-            // sized so its 1.2px blur stretches to 30px.
-            CoverWash {
-                anchors.fill: parent
-                anchors.margins: -30
-                source: tile.artworkUrl
-                washSize: Qt.size(Math.max(2, Math.round(width * 1.2 / 30)), Math.max(2, Math.round(height * 1.2 / 30)))
-            }
+            source: tile.artworkUrl
         }
 
-        Rectangle {
+        SilkPicture {
             anchors.fill: parent
-            radius: 8
-            rotation: Direction.mirrored ? 180 : 0
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 1; color: Qt.alpha(Theme.bg, 0.55) }
-            }
-        }
-
-        QuickTileField {
-            anchors.right: parent.right
-            width: parent.width * 0.55
-            height: parent.height
+            look: cover.silk
+            seed: cover.silk.seed + tile.index * tile.seedStep
+            seconds: tile.seconds
+            radius: tile.radius
+            foot: 0
+            folds: 1.8
         }
 
         FocusRing {
@@ -87,7 +69,7 @@ T.AbstractButton {
             anchors.fill: parent
             hovered: tile.hovered
             pointerAt: pointer.point.position
-            radius: 8
+            radius: tile.radius
             shadowed: false
             overflows: true
             // The cover grows in its place beside the title.
@@ -116,7 +98,7 @@ T.AbstractButton {
             anchors.verticalCenter: parent.verticalCenter
             text: tile.title
             font: Theme.quickTitle
-            color: Theme.fg
+            color: "white"
             elide: Text.ElideRight
         }
     }

@@ -6,6 +6,7 @@
 #include <QQmlEngine>
 #include <QQuickAsyncImageProvider>
 #include <QQuickTextureFactory>
+#include <QtConcurrent/QtConcurrentRun>
 
 #include <memory>
 #include <optional>
@@ -16,6 +17,7 @@ namespace {
 
 constexpr QColor SlateMiddle(0x56, 0x61, 0x7a);
 constexpr QColor SlateEdge(0x25, 0x2c, 0x3b);
+constexpr core::AccentRgb SlateAccent{0x56, 0x61, 0x7a};
 // The brightness of a shade and the contrast it leaves white text.
 constexpr double MiddleValue = 0.72;
 constexpr double MiddleContrast = 4.5;
@@ -41,12 +43,16 @@ CoverShades::CoverShades(QObject* parent)
     : QObject(parent)
     , m_middle(SlateMiddle)
     , m_edge(SlateEdge)
+    , m_silk(SilkLook::inColour(SlateAccent))
 {
+    m_pool.setMaxThreadCount(1);
 }
 
 CoverShades::~CoverShades()
 {
     forgetRequest();
+    m_pool.clear();
+    m_pool.waitForDone();
 }
 
 void CoverShades::setSource(const QUrl& source)
@@ -66,8 +72,12 @@ void CoverShades::ask()
     QQmlImageProviderBase* provider = engine != nullptr && m_source.scheme() == QLatin1StringView("image")
         ? engine->imageProvider(m_source.host())
         : nullptr;
+    if (provider != nullptr && provider->imageType() == QQmlImageProviderBase::Image) {
+        askInBackground(*static_cast<QQuickImageProvider*>(provider));
+        return;
+    }
     if (provider == nullptr || provider->imageType() != QQmlImageProviderBase::ImageResponse) {
-        setShades(SlateMiddle, SlateEdge);
+        setSlate();
         return;
     }
     auto* pictures = static_cast<QQuickAsyncImageProvider*>(provider);
@@ -76,8 +86,22 @@ void CoverShades::ask()
     connect(m_request, &QQuickImageResponse::finished, this, &CoverShades::takePicture);
 }
 
+void CoverShades::askInBackground(QQuickImageProvider& pictures)
+{
+    const core::RequestScope::Token token = m_requests.next();
+    QtConcurrent::run(&m_pool, [&pictures, id = pictureId(m_source)]() {
+        QSize size;
+        return AmbientAccentSampler::sampleImage(pictures.requestImage(id, &size, PictureSize));
+    }).then(this, [this, token](const std::optional<core::AccentRgb>& accent) {
+        if (m_requests.isCurrent(token)) {
+            setAccent(accent);
+        }
+    });
+}
+
 void CoverShades::forgetRequest()
 {
+    m_requests.invalidate();
     if (m_request) {
         disconnect(m_request, nullptr, this, nullptr);
         m_request->cancel();
@@ -92,22 +116,32 @@ void CoverShades::takePicture()
     }
     const std::unique_ptr<QQuickTextureFactory> picture(m_request->textureFactory());
     m_request.clear();
-    const std::optional<core::AccentRgb> accent =
-        picture ? AmbientAccentSampler::sampleImage(picture->image()) : std::nullopt;
-    if (!accent) {
-        setShades(SlateMiddle, SlateEdge);
-        return;
-    }
-    setShades(shadeOf(*accent, MiddleValue, MiddleContrast), shadeOf(*accent, EdgeValue, EdgeContrast));
+    setAccent(picture ? AmbientAccentSampler::sampleImage(picture->image()) : std::nullopt);
 }
 
-void CoverShades::setShades(const QColor& middle, const QColor& edge)
+void CoverShades::setAccent(const std::optional<core::AccentRgb>& accent)
 {
-    if (middle == m_middle && edge == m_edge) {
+    if (!accent) {
+        setSlate();
+        return;
+    }
+    setShades(shadeOf(*accent, MiddleValue, MiddleContrast), shadeOf(*accent, EdgeValue, EdgeContrast),
+              SilkLook::inColour(*accent));
+}
+
+void CoverShades::setSlate()
+{
+    setShades(SlateMiddle, SlateEdge, SilkLook::inColour(SlateAccent));
+}
+
+void CoverShades::setShades(const QColor& middle, const QColor& edge, const SilkLook& silk)
+{
+    if (middle == m_middle && edge == m_edge && silk == m_silk) {
         return;
     }
     m_middle = middle;
     m_edge = edge;
+    m_silk = silk;
     emit shadesChanged();
 }
 

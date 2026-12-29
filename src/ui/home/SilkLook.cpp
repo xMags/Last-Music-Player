@@ -36,6 +36,30 @@ constexpr CoverSilk kSilks[] = {
     {QLatin1StringView("twist"), 0xff06281c, 0xff0f7a5a, 0xffe8b84a, 0xfffff3cc},
 };
 
+// Silk in a cover's colour: how bright each shade is, the contrast that leaves white words,
+// and how far its hue leans away from the cover's, so the folds are not all of one colour.
+struct Dye {
+    double value;
+    double contrast;
+    int hueShift;
+};
+constexpr Dye kDeepDye{0.16, 14.0, -18};
+constexpr Dye kBodyDye{0.44, 8.0, 0};
+constexpr Dye kWarmDye{0.70, 5.4, 18};
+constexpr Dye kLightDye{0.86, 4.5, 32};
+
+[[nodiscard]] QColor dyed(core::AccentRgb accent, const Dye& dye)
+{
+    QColor leaning = QColor(accent.red, accent.green, accent.blue).toHsv();
+    // A grey has no hue to lean from.
+    if (leaning.hsvHue() >= 0) {
+        leaning.setHsv((leaning.hsvHue() + dye.hueShift + 360) % 360, leaning.hsvSaturation(), leaning.value());
+    }
+    const core::AccentRgb shade = core::ArtworkAccent::shadeUnderWhite(
+        {leaning.red(), leaning.green(), leaning.blue()}, dye.value, dye.contrast);
+    return QColor(shade.red, shade.green, shade.blue);
+}
+
 constexpr double kFirstSeed = 0.6;
 constexpr double kSeedStep = 1.37;
 
@@ -54,6 +78,17 @@ SilkLook SilkLook::forCover(const QString& cover)
     look.warm = QColor::fromRgb(found->warm);
     look.light = QColor::fromRgb(found->light);
     look.seed = kFirstSeed + kSeedStep * static_cast<double>(std::distance(std::begin(kSilks), found));
+    return look;
+}
+
+SilkLook SilkLook::inColour(core::AccentRgb accent)
+{
+    SilkLook look;
+    look.deep = dyed(accent, kDeepDye);
+    look.body = dyed(accent, kBodyDye);
+    look.warm = dyed(accent, kWarmDye);
+    look.light = dyed(accent, kLightDye);
+    look.seed = kFirstSeed;
     return look;
 }
 
