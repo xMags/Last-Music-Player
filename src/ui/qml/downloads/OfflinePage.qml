@@ -21,7 +21,7 @@ RetainedPage {
 
     // What stands over the songs and the cards alike, inside their margins.
     component Top: Column {
-        topPadding: 30
+        topPadding: Theme.pageBarHeight + 30
 
         ConnectionNotice {
             width: parent.width
@@ -127,10 +127,7 @@ RetainedPage {
         id: lists
 
         anchors.fill: parent
-        anchors.topMargin: Theme.pageBarHeight
         visible: !page.groupOpen
-        // Here, and not at the lists' own edges, where it would cut Play's glow.
-        clip: true
 
         ListView {
             id: songs
@@ -139,6 +136,10 @@ RetainedPage {
             width: parent.width - page.gutter - page.rightGutter
             height: parent.height
             visible: page.songTab
+            displayMarginBeginning: Theme.titleBarHeight
+            preferredHighlightBegin: Theme.pageBarHeight
+            preferredHighlightEnd: height
+            highlightRangeMode: ListView.ApplyRange
             boundsBehavior: Flickable.StopAtBounds
             reuseItems: true
             keyNavigationEnabled: true
@@ -164,6 +165,7 @@ RetainedPage {
                 parent: lists
                 x: Direction.place(lists.width - width, width, lists.width)
                 height: lists.height
+                laneTopMargin: Theme.pageBarHeight
                 visible: songs.visible && size < 1
             }
 
@@ -179,6 +181,12 @@ RetainedPage {
             visible: App.offline.showsCards
             bottomMargin: 32
             scrollBarHost: lists
+            scrollLaneTopMargin: Theme.pageBarHeight
+            clip: false
+            displayMarginBeginning: Theme.titleBarHeight
+            preferredHighlightBegin: Theme.pageBarHeight
+            preferredHighlightEnd: height
+            highlightRangeMode: GridView.ApplyRange
             model: App.offline.cards
 
             header: Top { width: cardsView.width }

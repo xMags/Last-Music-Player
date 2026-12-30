@@ -156,6 +156,7 @@ Item {
         z: 1
         y: -host.titleStrip
         width: parent.width
+        backdrop: scroller
         reservedEnd: host.windowButtonsWidth
         onControlsMoved: places => host.keepClickable(host.pageBarControls, places)
     }

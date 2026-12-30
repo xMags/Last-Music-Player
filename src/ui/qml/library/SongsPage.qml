@@ -28,6 +28,9 @@ LibraryPart {
         LibrarySongTable {
             id: table
 
+            topInset: page.topInset
+            marginUnderBar: page.marginUnderBar
+
             onActivated: row => App.library.playSong("songs", row)
             onLikeRequested: row => App.library.likeSong("songs", row)
             onMenuRequested: (row, at, fromKeyboard) => page.openMenu(table, row, at, fromKeyboard)
@@ -42,10 +45,11 @@ LibraryPart {
 
             model: App.library.songs
             grid: true
+            topInset: page.topInset
             sidePadding: Theme.contentGutter
             rightSidePadding: Theme.contentGutter + Theme.contentScrollLane
             header: Component {
-                Item { height: 30 }
+                Item { height: page.topInset + 30 }
             }
             onActivated: row => App.library.playSong("songs", row)
             onLikeRequested: row => App.library.likeSong("songs", row)
@@ -55,7 +59,7 @@ LibraryPart {
 
     LibraryNote {
         x: Direction.place(Theme.contentGutter, width, page.width)
-        y: App.library.songsAsCovers ? 30 : 42 + 30
+        y: page.topInset + 30 + (App.library.songsAsCovers ? 0 : 42)
         width: page.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         visible: App.library.songs.totalCount === 0
         whenEmpty: qsTr("The songs in your music folder show here.")

@@ -9,6 +9,9 @@ import LastMusicPlayer
 Item {
     id: bar
 
+    // What scrolls behind the bar.
+    required property Item backdrop
+
     // Kept free at the bar's end, where the window's own buttons may stand.
     property real reservedEnd: 0
 
@@ -69,16 +72,8 @@ Item {
         acceptedButtons: Qt.AllButtons
     }
 
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.page
-    }
-
-    Rectangle {
-        anchors.bottom: parent.bottom
-        width: parent.width
-        height: 1
-        color: Theme.stroke
+    BarGlass {
+        backdrop: bar.backdrop
     }
 
     AppText {

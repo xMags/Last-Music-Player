@@ -11,6 +11,10 @@ Item {
 
     readonly property Flickable view: list
 
+    // As on the page around it (LibraryPart).
+    property int topInset: 0
+    property int marginUnderBar: 0
+
     SongColumns {
         id: sizes
 
@@ -87,82 +91,20 @@ Item {
         id: list
 
         anchors.fill: parent
-        clip: true
+        displayMarginBeginning: table.marginUnderBar
+        preferredHighlightBegin: table.topInset + headings.height
+        preferredHighlightEnd: height
+        highlightRangeMode: ListView.ApplyRange
         boundsBehavior: Flickable.StopAtBounds
         reuseItems: true
         keyNavigationEnabled: true
         currentIndex: -1
         bottomMargin: 32
         model: App.library.songs
-        headerPositioning: ListView.OverlayHeader
 
-        header: Rectangle {
-            z: 2
+        header: Item {
             width: list.width
-            height: 42
-            color: Theme.page
-
-            // The headings take the presses, not the rows behind them.
-            MouseArea { anchors.fill: parent }
-
-            Row {
-                HeadCell {
-                    width: sizes.title
-                    edge: sizes.edgePadding
-                    sort: "Title"
-                    text: qsTr("Title")
-                }
-
-                HeadCell {
-                    width: sizes.time
-                    numeric: true
-                    sort: "Duration"
-                    text: qsTr("Time")
-                }
-
-                HeadCell {
-                    width: sizes.artist
-                    sort: "Artist"
-                    text: qsTr("Artist")
-                }
-
-                HeadCell {
-                    width: sizes.album
-                    sort: "Album"
-                    text: qsTr("Album")
-                }
-
-                HeadCell {
-                    visible: sizes.wide
-                    width: sizes.genre
-                    sort: "Genre"
-                    text: qsTr("Genre")
-                }
-
-                HeadCell {
-                    width: sizes.heart
-                    sort: "Liked"
-                    text: qsTr("Liked")
-                    iconName: "heart"
-                    startsDescending: true
-                }
-
-                HeadCell {
-                    visible: sizes.wide
-                    width: sizes.plays
-                    numeric: true
-                    sort: "MostPlayed"
-                    text: qsTr("Plays")
-                    startsDescending: true
-                }
-            }
-
-            Rectangle {
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: 1
-                color: Theme.stroke
-            }
+            height: table.topInset + headings.height
         }
 
         delegate: LibrarySongRow {
@@ -176,9 +118,77 @@ Item {
         }
 
         AppScrollBar.vertical: AppScrollBar {
-            laneTopMargin: 42
+            laneTopMargin: table.topInset + headings.height
         }
 
         WheelScroll { flickable: list }
+    }
+
+    // Over the list and not its header, so that the rows blur behind it as behind the bar.
+    Item {
+        id: headings
+
+        y: table.topInset
+        width: table.width
+        height: 42
+
+        BarGlass {
+            backdrop: list
+        }
+
+        // The headings take the presses, not the rows behind them.
+        MouseArea { anchors.fill: parent }
+
+        Row {
+            HeadCell {
+                width: sizes.title
+                edge: sizes.edgePadding
+                sort: "Title"
+                text: qsTr("Title")
+            }
+
+            HeadCell {
+                width: sizes.time
+                numeric: true
+                sort: "Duration"
+                text: qsTr("Time")
+            }
+
+            HeadCell {
+                width: sizes.artist
+                sort: "Artist"
+                text: qsTr("Artist")
+            }
+
+            HeadCell {
+                width: sizes.album
+                sort: "Album"
+                text: qsTr("Album")
+            }
+
+            HeadCell {
+                visible: sizes.wide
+                width: sizes.genre
+                sort: "Genre"
+                text: qsTr("Genre")
+            }
+
+            HeadCell {
+                width: sizes.heart
+                sort: "Liked"
+                text: qsTr("Liked")
+                iconName: "heart"
+                startsDescending: true
+            }
+
+            HeadCell {
+                visible: sizes.wide
+                width: sizes.plays
+                numeric: true
+                sort: "MostPlayed"
+                text: qsTr("Plays")
+                startsDescending: true
+            }
+        }
     }
 }

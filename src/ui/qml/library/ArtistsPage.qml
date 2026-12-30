@@ -73,9 +73,12 @@ LibraryPart {
             x: Direction.place(8, width, parent.width)
             width: parent.width - 8 - 14
             height: parent.height
-            topMargin: 8
+            topMargin: page.topInset + 8
             bottomMargin: 8
-            clip: true
+            displayMarginBeginning: page.marginUnderBar
+            preferredHighlightBegin: page.topInset
+            preferredHighlightEnd: height
+            highlightRangeMode: ListView.ApplyRange
             boundsBehavior: Flickable.StopAtBounds
             reuseItems: true
             keyNavigationEnabled: true
@@ -122,6 +125,7 @@ LibraryPart {
                 parent: side
                 x: Direction.place(side.width - width, width, side.width)
                 height: side.height
+                laneTopMargin: page.topInset
                 visible: size < 1
             }
 
@@ -130,8 +134,9 @@ LibraryPart {
 
         Rectangle {
             x: Direction.place(side.width - 1, width, side.width)
+            y: page.topInset
             width: 1
-            height: parent.height
+            height: parent.height - y
             color: Theme.stroke
         }
     }
@@ -142,6 +147,8 @@ LibraryPart {
         x: Direction.place(side.width, width, page.width)
         width: page.width - side.width
         height: page.height
+        topInset: page.topInset
+        marginUnderBar: page.marginUnderBar
         visible: page.artists.count > 0 && App.libraryArtist.key !== ""
         onPageRequested: page.openPage(page.artists.rowOf(App.libraryArtist.key))
         onMenuRequested: button => page.openMenu(button, Qt.point(0, button.height + 4),
@@ -150,7 +157,7 @@ LibraryPart {
 
     LibraryNote {
         x: Direction.place(Theme.contentGutter, width, page.width)
-        y: 30
+        y: page.topInset + 30
         width: page.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         visible: page.artists.count === 0 && !(page.fromAccount && App.accountArtists.loading)
         text: page.fromAccount ? (App.accountArtists.status !== "" ? App.accountArtists.status

@@ -14,6 +14,10 @@ Item {
     // The covers stand over their songs.
     readonly property bool narrow: list.width < 480
 
+    // As on the page around it (LibraryPart).
+    property int topInset: 0
+    property int marginUnderBar: 0
+
     // The artist's own page was asked for.
     signal pageRequested()
     signal menuRequested(Item button)
@@ -24,7 +28,7 @@ Item {
         x: Direction.place(28, width, pane.width)
         width: pane.width - 28 - 34
         height: pane.height
-        clip: true
+        displayMarginBeginning: pane.marginUnderBar
         boundsBehavior: Flickable.StopAtBounds
         spacing: 36
         bottomMargin: 60
@@ -38,7 +42,7 @@ Item {
                 if (list.contentY - list.originY < 40)
                     Qt.callLater(list.positionViewAtBeginning)
             }
-            topPadding: 24
+            topPadding: pane.topInset + 24
             bottomPadding: 26
 
             RowLayout {
@@ -151,6 +155,7 @@ Item {
             parent: pane
             x: Direction.place(pane.width - width, width, pane.width)
             height: pane.height
+            laneTopMargin: pane.topInset
             visible: size < 1
         }
 

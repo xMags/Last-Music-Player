@@ -16,6 +16,12 @@ LibraryPart {
         width: page.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         height: page.height
         scrollBarHost: page
+        scrollLaneTopMargin: page.topInset
+        clip: false
+        displayMarginBeginning: page.marginUnderBar
+        preferredHighlightBegin: page.topInset
+        preferredHighlightEnd: height
+        highlightRangeMode: GridView.ApplyRange
         bottomMargin: 60 - rowGap
         minimumCardWidth: 165
         columnGap: 22
@@ -25,12 +31,12 @@ LibraryPart {
 
         header: Item {
             width: grid.width
-            height: 30 + (note.visible ? note.height : 0)
+            height: page.topInset + 30 + (note.visible ? note.height : 0)
 
             LibraryNote {
                 id: note
 
-                y: 30
+                y: page.topInset + 30
                 width: parent.width
                 visible: grid.count === 0
                 whenEmpty: qsTr("Play or like some music to build your album collection.")

@@ -34,7 +34,6 @@ RetainedPage {
         id: shown
 
         anchors.fill: parent
-        anchors.topMargin: Theme.pageBarHeight
         sourceComponent: page.shownPage
     }
 
@@ -83,6 +82,7 @@ RetainedPage {
 
         Item {
             EmptyState {
+                y: Theme.pageBarHeight
                 width: parent.width
                 iconName: "music-note"
                 title: qsTr("Your library is empty")

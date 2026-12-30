@@ -99,28 +99,8 @@ Item {
         acceptedButtons: Qt.AllButtons
     }
 
-    // The page's own colour, so what scrolls behind shows blurred only.
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.page
-    }
-
-    BackdropBlur {
-        source: bar.backdrop
-        blurPx: 24
-        saturate: 1.5
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        color: Qt.alpha(Theme.page, 0.7)
-    }
-
-    Rectangle {
-        anchors.bottom: parent.bottom
-        width: parent.width
-        height: 1
-        color: Theme.stroke
+    BarGlass {
+        backdrop: bar.backdrop
     }
 
     RowLayout {

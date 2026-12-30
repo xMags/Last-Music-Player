@@ -15,9 +15,9 @@ LibraryPart {
         anchors.fill: parent
         contentHeight: column.y + column.implicitHeight + 60
         boundsBehavior: Flickable.StopAtBounds
-        clip: true
 
         AppScrollBar.vertical: AppScrollBar {
+            laneTopMargin: root.topInset
             visible: size < 1
         }
 
@@ -27,7 +27,7 @@ LibraryPart {
             id: column
 
             x: Direction.place(Theme.contentGutter, width, flick.width)
-            y: 30
+            y: root.topInset + 30
             width: flick.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         }
     }

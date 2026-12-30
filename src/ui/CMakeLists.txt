@@ -119,6 +119,7 @@ set(LMP_UI_QML_FILES
     qml/controls/CoverPicture.qml
     qml/controls/CoverWash.qml
     qml/controls/BackdropBlur.qml
+    qml/controls/BarGlass.qml
     qml/controls/BackLink.qml
     qml/controls/BoxShadow.qml
     qml/controls/ButtonSurface.qml
