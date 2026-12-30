@@ -44,6 +44,8 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: App.queueRail.queue
+        // The view would give its current row the focus, and with it the keyboard's ring.
+        currentIndex: -1
         // Rows drawn further down are still in sight when their own place has left it.
         displayMarginBeginning: root.headingRoom
 
