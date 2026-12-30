@@ -180,6 +180,7 @@ set(LMP_UI_QML_FILES
     qml/home/HeroTitle.qml
     qml/home/HomeHeroCard.qml
     qml/home/JumpBackInCard.qml
+    qml/home/SilkCover.qml
     qml/home/HomeLeadRow.qml
     qml/home/HeroButton.qml
     qml/catalog/CatalogPage.qml
@@ -740,6 +741,7 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
         shaders/lyricsweep.frag
         shaders/picturemelt.frag
         shaders/radioscale.frag
+        shaders/meltcover.frag
         shaders/radiostage.frag
         shaders/roundedclip.frag
         shaders/roundedcover.frag

@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// The last song played, as a card of the mixes' size beside them: its cover on silk in the
-// cover's colours. Pressing the card plays the song; Radio is in the menu.
+// The last song played, as a card of the mixes' size beside them: its cover, melting into
+// silk in the cover's colours. Pressing the card plays the song; Radio is in the menu.
 PictureCard {
     id: card
 
@@ -39,12 +39,11 @@ PictureCard {
         look: cover.silk
         moving: card.moving
 
-        HeroArt {
-            x: Direction.place(card.inset, width, silk.width)
-            y: card.inset
-            // Leaves the menu's button its place beside it.
-            width: Math.min(silk.height * 0.38, silk.width - 2 * card.inset - more.width - 8)
-            height: width
+        SilkCover {
+            x: Direction.place(0, width, silk.width)
+            // Gone where the words begin. Whole pixels keep it sharp.
+            width: Math.round(Math.min(silk.height * 0.72, silk.width))
+            cardRadius: silk.radius
         }
     }
 
