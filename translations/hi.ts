@@ -7747,6 +7747,22 @@
         <translation>%1 फ़ेल</translation>
     </message>
     <message>
+        <source>Play now</source>
+        <translation>अभी चलाएं</translation>
+    </message>
+    <message>
+        <source>Play next</source>
+        <translation>इसके बाद चलाएं</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>क्यू में जोड़ें</translation>
+    </message>
+    <message>
+        <source>Shuffle</source>
+        <translation>शफ़ल करें</translation>
+    </message>
+    <message>
         <source>None yet · use Download on any song, album or playlist</source>
         <translation>अभी कोई नहीं · किसी भी गाने, एल्बम या प्लेलिस्ट पर “डाउनलोड करें” चुनें</translation>
     </message>

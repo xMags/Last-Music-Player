@@ -68,6 +68,7 @@ namespace lmp::ui {
 class AddonHome;
 class WorldHome;
 
+class CatalogItemMenu;
 class Navigator;
 class ShareController;
 class TrackMenuController;
@@ -152,6 +153,8 @@ public:
         // missing, and its item is left out then.
         ShareController* share = nullptr;
         std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> download = {};
+        // The menu of a chart's card; without it the cards have none.
+        CatalogItemMenu* itemMenu = nullptr;
     };
 
     // Shelf lengths (home.ts and the current app: twelve songs a row).
@@ -242,6 +245,8 @@ public:
     Q_INVOKABLE void playCatalogCard(const QString& key, int row);
     // A chart card opens the chart.
     Q_INVOKABLE void openChart(const QString& key, int row);
+    // Fills App.catalogItemMenu for the same chart; false while it has nothing for it.
+    Q_INVOKABLE bool prepareChartMenu(const QString& key, int row);
     Q_INVOKABLE void retryCatalog();
     // Home is no longer shown: a pending catalogue retry waits.
     Q_INVOKABLE void leave();
@@ -314,6 +319,7 @@ private:
     core::account::MusicSyncService* m_sync = nullptr;
     core::account::AccountSessionService* m_session = nullptr;
     ShareController* m_share = nullptr;
+    CatalogItemMenu* m_itemMenu = nullptr;
     std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> m_download;
     // Account mode's catalogue; null without one.
     HomeCatalogFeed* m_feed = nullptr;

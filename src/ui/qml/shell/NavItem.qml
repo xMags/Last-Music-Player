@@ -25,6 +25,10 @@ T.AbstractButton {
     // way); hidden at 0 and in the collapsed sidebar.
     property int count: 0
     property string countLabel: ""
+    // A right click or the Menu key asks for its menu.
+    property bool hasMenu: false
+
+    signal menuRequested(point at, bool fromKeyboard)
 
     readonly property int startPadding: collapsed ? 0 : 12 + indent
     readonly property int endPadding: collapsed ? 0 : 12 + trailingSpace
@@ -38,6 +42,17 @@ T.AbstractButton {
     ToolTip.visible: !menuOpen && collapsed && hovered
     ToolTip.text: text
     ToolTip.delay: 500
+
+    Keys.onMenuPressed: {
+        if (control.hasMenu)
+            control.menuRequested(Qt.point(width / 2, height / 2), true)
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        enabled: control.hasMenu
+        onTapped: eventPoint => control.menuRequested(eventPoint.position, false)
+    }
 
     HoverHandler {
         cursorShape: Qt.PointingHandCursor

@@ -180,24 +180,27 @@ bool OfflineViewModel::showsCards() const
     return m_tab != QLatin1StringView("songs") && m_groupKey.isEmpty();
 }
 
+const QList<core::offline::OfflineGroup>* OfflineViewModel::tabGroups() const
+{
+    return m_tab == QLatin1StringView("playlists") ? &m_playlistGroups
+        : m_tab == QLatin1StringView("albums")     ? &m_albumGroups
+        : m_tab == QLatin1StringView("artists")    ? &m_artistGroups
+                                                   : nullptr;
+}
+
+const core::offline::OfflineGroup* OfflineViewModel::groupOf(const QString& key) const
+{
+    const QList<core::offline::OfflineGroup>* groups = tabGroups();
+    if (groups == nullptr || key.isEmpty()) {
+        return nullptr;
+    }
+    const auto found = std::ranges::find(*groups, key, &core::offline::OfflineGroup::key);
+    return found != groups->cend() ? &*found : nullptr;
+}
+
 const core::offline::OfflineGroup* OfflineViewModel::openedGroup() const
 {
-    if (m_groupKey.isEmpty()) {
-        return nullptr;
-    }
-    const QList<core::offline::OfflineGroup>* groups = m_tab == QLatin1StringView("playlists") ? &m_playlistGroups
-        : m_tab == QLatin1StringView("albums")                                                  ? &m_albumGroups
-        : m_tab == QLatin1StringView("artists")                                                 ? &m_artistGroups
-                                                                                                : nullptr;
-    if (groups == nullptr) {
-        return nullptr;
-    }
-    for (const core::offline::OfflineGroup& group : *groups) {
-        if (group.key == m_groupKey) {
-            return &group;
-        }
-    }
-    return nullptr;
+    return groupOf(m_groupKey);
 }
 
 QString OfflineViewModel::groupTitle() const
@@ -865,6 +868,40 @@ void OfflineViewModel::openCard(int row)
     m_groupKey = m_cards.cardAt(row).key;
     showTab();
     emit changed();
+}
+
+bool OfflineViewModel::prepareCardMenu(int row)
+{
+    if (row < 0 || row >= m_cards.count()) {
+        return false;
+    }
+    m_menuGroupKey = m_cards.cardAt(row).key;
+    m_cardMenu.setItems({
+        {.id = QStringLiteral("play"), .label = tr("Play now"), .iconName = QStringLiteral("play")},
+        {.id = QStringLiteral("next"), .label = tr("Play next"), .iconName = QStringLiteral("play-next")},
+        {.id = QStringLiteral("queue"), .label = tr("Add to queue"), .iconName = QStringLiteral("queue-add")},
+        {.id = QStringLiteral("shuffle"), .label = tr("Shuffle"), .iconName = QStringLiteral("shuffle")},
+    });
+    return true;
+}
+
+void OfflineViewModel::triggerCardMenu(const QString& itemId)
+{
+    const core::offline::OfflineGroup* group = groupOf(m_menuGroupKey);
+    if (group == nullptr) {
+        return;
+    }
+    // Playing can read the groups again.
+    const QList<core::Track> songs = group->tracks;
+    if (itemId == QLatin1StringView("play")) {
+        m_actions.playList(songs);
+    } else if (itemId == QLatin1StringView("next")) {
+        m_actions.playAllNext(songs);
+    } else if (itemId == QLatin1StringView("queue")) {
+        m_actions.addAllToQueue(songs);
+    } else if (itemId == QLatin1StringView("shuffle")) {
+        m_actions.shufflePlay(songs);
+    }
 }
 
 void OfflineViewModel::closeGroup()

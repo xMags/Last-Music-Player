@@ -39,8 +39,12 @@ Item {
             required round
 
             width: shelf.cardWidth
-            hasMenu: false
             onClicked: row.opened(card.index)
+            onMenuRequested: (at, fromKeyboard) => menus.openCard(row.albums, card.index, card, at, fromKeyboard)
         }
+    }
+
+    CardMenus {
+        id: menus
     }
 }

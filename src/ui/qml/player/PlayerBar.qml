@@ -37,6 +37,10 @@ GlassSurface {
         idle: bar.idle
     }
 
+    PlayingSongMenu {
+        anchors.fill: track
+    }
+
     PlayerTransport {
         id: transport
 

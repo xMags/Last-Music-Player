@@ -77,6 +77,8 @@ class SearchViewModel : public QObject {
     Q_PROPERTY(lmp::ui::CollectionCardModel* categories READ categories CONSTANT FINAL)
     // The top result: "song", "artist", "album" or "" (none).
     Q_PROPERTY(QString topKind READ topKind NOTIFY resultsChanged FINAL)
+    // The library's key of an artist or album that is the top result.
+    Q_PROPERTY(QString topKey READ topKey NOTIFY resultsChanged FINAL)
     // Still being asked for: the top result, and more songs. The page keeps
     // their places, so that nothing moves when they come.
     Q_PROPERTY(bool topPending READ topPending NOTIFY resultsChanged FINAL)
@@ -167,6 +169,7 @@ public:
     [[nodiscard]] QStringList recentSearches() const { return m_recent; }
     [[nodiscard]] CollectionCardModel* categories() { return &m_categories; }
     [[nodiscard]] QString topKind() const { return m_topKind; }
+    [[nodiscard]] QString topKey() const { return m_topKey; }
     [[nodiscard]] bool topPending() const { return m_topPending; }
     [[nodiscard]] bool songsPending() const { return m_songsPending; }
     [[nodiscard]] QString topTitle() const { return m_topTitle; }
@@ -214,10 +217,15 @@ public:
     Q_INVOKABLE void likeTop();
     // A card of "artists", "albums", "playlists" or "podcasts".
     Q_INVOKABLE void openCard(const QString& group, int row);
+    // The one card at `row` of such a group for a card menu, when it was found online; null
+    // for one of the library's. The next call replaces it.
+    Q_INVOKABLE lmp::ui::CatalogCardModel* onlineCard(const QString& group, int row);
+    // The same for the top result.
+    Q_INVOKABLE lmp::ui::CatalogCardModel* onlineTopCard();
+    // False when the top result is not a song.
+    Q_INVOKABLE bool prepareTopSongMenu();
     // Plays a song of `uploads`, or opens the page of anything else.
     Q_INVOKABLE void openUpload(int row);
-    // False when the card is not a song's (App.catalogItemMenu has the menu).
-    Q_INVOKABLE bool prepareUploadSongMenu(int row);
     Q_INVOKABLE void openAllUploads();
     // A song of "top" (the first four) or "all", or one of "videos" or "stations".
     Q_INVOKABLE void playSong(const QString& list, int row);
@@ -232,6 +240,9 @@ signals:
     void focusRequested(bool atEnd);
 
 private:
+    [[nodiscard]] CollectionCardModel* cardsNamed(const QString& group);
+    // What was found online at `row` of `group`; null for a card of the library's.
+    [[nodiscard]] const core::catalog::CatalogItem* onlineItem(const QString& group, int row);
     // What the addons found so far, and what the library has.
     struct AddonAnswer {
         QString query;
@@ -328,6 +339,9 @@ private:
     QString m_topArtworkId;
     std::optional<core::Track> m_topSong;
     QString m_topKey;
+    // The card whose menu was asked for last.
+    // Owned here, not by the page it is handed to.
+    CatalogCardModel m_menuCard{this};
     TrackListModel m_topSongs;
     TrackListModel m_songs;
     CollectionCardModel m_artists;

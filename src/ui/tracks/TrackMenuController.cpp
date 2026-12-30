@@ -3,6 +3,7 @@
 #include "core/addon/AddonSongIdentity.h"
 #include "core/library/TrackActions.h"
 #include "core/net/UserMessages.h"
+#include "ui/catalog/CatalogCardModel.h"
 #include "ui/toasts/ToastQueue.h"
 
 namespace lmp::ui {
@@ -36,6 +37,25 @@ void TrackMenuController::prepareOnPodcastPage(const core::Track& episode, const
     abilities.album = false;
     abilities.isDescriptionOpen = isDescriptionOpen;
     show(episode, context, {}, abilities);
+}
+
+bool TrackMenuController::prepareCard(CatalogCardModel* cards, int row)
+{
+    const core::catalog::CatalogItem* item = cards != nullptr ? cards->itemAt(row) : nullptr;
+    if (item == nullptr || !item->track) {
+        return false;
+    }
+    core::Track song = *item->track;
+    song.liked = m_actions.likedLookup()(song);
+    prepare(song, cards->tracks());
+    return true;
+}
+
+void TrackMenuController::preparePlaying(const core::Track& track)
+{
+    TrackMenuBuilder::Abilities abilities = abilitiesOf(track);
+    abilities.play = false;
+    show(track, {}, {}, abilities);
 }
 
 TrackMenuBuilder::Abilities TrackMenuController::abilitiesOf(const core::Track& track) const

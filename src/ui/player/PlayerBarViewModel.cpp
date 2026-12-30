@@ -14,6 +14,7 @@
 #include "core/playback/QueueTrackIdentity.h"
 #include "core/text/StoredTexts.h"
 #include "ui/player/CoverSource.h"
+#include "ui/tracks/TrackMenuController.h"
 
 #include <QtGlobal>
 
@@ -390,6 +391,18 @@ void PlayerBarViewModel::share()
     if (hasTrack()) {
         emit shareRequested();
     }
+}
+
+bool PlayerBarViewModel::prepareMenu()
+{
+    const core::Track* track = shownTrack();
+    if (track == nullptr || m_trackMenu == nullptr) {
+        return false;
+    }
+    core::Track song = *track;
+    song.liked = m_liked;
+    m_trackMenu->preparePlaying(song);
+    return true;
 }
 
 void PlayerBarViewModel::seekToRatio(qreal ratio)

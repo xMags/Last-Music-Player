@@ -159,6 +159,8 @@ GlassSurface {
                 }
 
                 SidebarPlaylistRow {
+                    id: likedSongs
+
                     width: column.width
                     text: qsTr("Liked Songs")
                     liked: true
@@ -166,12 +168,16 @@ GlassSurface {
                     indent: sidebar.pageIndent - 4
                     collapsed: sidebar.collapsed
                     onClicked: App.sidebar.openLiked()
+                    onMenuRequested: (at, fromKeyboard) =>
+                        playlistMenu.openFor(likedSongs, at, fromKeyboard, "system", "smart-liked", likedSongs.text)
                 }
 
                 Repeater {
                     model: App.sidebar.playlists
 
                     SidebarPlaylistRow {
+                        id: playlist
+
                         required property int index
                         required property string playlistId
                         required property string name
@@ -186,6 +192,8 @@ GlassSurface {
                         indent: sidebar.pageIndent - 4
                         collapsed: sidebar.collapsed
                         onClicked: App.sidebar.openPlaylist(index)
+                        onMenuRequested: (at, fromKeyboard) =>
+                            playlistMenu.openFor(playlist, at, fromKeyboard, "playlist", playlist.playlistId, playlist.name)
                     }
                 }
             }
@@ -209,6 +217,12 @@ GlassSurface {
             size: pageRow.iconSize
             color: pageRow.active ? Theme.accentColor : Theme.fg
         }
+    }
+
+    LibraryCardMenu {
+        id: playlistMenu
+
+        parent: sidebar
     }
 
     ActionMenu {

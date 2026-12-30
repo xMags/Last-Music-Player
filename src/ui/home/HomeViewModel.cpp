@@ -27,6 +27,7 @@
 #include "core/playback/PlayerController.h"
 #include "core/text/StoredTexts.h"
 #include "ui/library/SystemPlaylists.h"
+#include "ui/catalog/CatalogItemMenu.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
@@ -125,6 +126,7 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
     , m_sync(parts.sync)
     , m_session(parts.session)
     , m_share(parts.share)
+    , m_itemMenu(parts.itemMenu)
     , m_download(std::move(parts.download))
 {
     if (parts.catalog != nullptr && m_mode != nullptr && m_sync != nullptr && m_session != nullptr) {
@@ -615,6 +617,26 @@ void HomeViewModel::openChart(const QString& key, int row)
     }
     // It stands for one of the lists.
     seeAll(chart->ref.id);
+}
+
+bool HomeViewModel::prepareChartMenu(const QString& key, int row)
+{
+    ChartCardModel* charts = chartRow(key);
+    const core::catalog::ChartDescriptor* chart = charts != nullptr ? charts->chartAt(row) : nullptr;
+    if (chart == nullptr || m_itemMenu == nullptr) {
+        return false;
+    }
+    if (key != WorldHome::TopCharts) {
+        m_itemMenu->prepareChart(*chart);
+        return true;
+    }
+    if (chart->ref.kind == core::catalog::ChartKind::Genre) {
+        return m_itemMenu->prepareItem(
+            {.catalogId = chart->ref.id, .type = core::catalog::ResourceType::Playlist, .title = chart->name});
+    }
+    // One of the lists: its songs are on its page only.
+    m_itemMenu->prepareLink([this, listId = chart->ref.id]() { seeAll(listId); });
+    return true;
 }
 
 void HomeViewModel::retryCatalog()

@@ -10,14 +10,6 @@ Item {
 
     implicitHeight: content.implicitHeight
 
-    function openCardMenu(cards: CatalogCardModel, index: int, card: Item, at: point, fromKeyboard: bool) {
-        if (!App.catalogItemMenu.prepare(cards, index))
-            return
-        const place = card.mapToItem(page, at.x, at.y)
-        cardMenu.openAt(place.x, place.y)
-        cardMenu.keyboardActive = fromKeyboard
-    }
-
     Column {
         id: content
 
@@ -52,7 +44,7 @@ Item {
             onAllRequested: App.world.seeAllArtists()
             onCardClicked: index => App.world.openCard(artists.cards, index)
             onCardMenuRequested: (index, card, at, fromKeyboard) =>
-                page.openCardMenu(artists.cards, index, card, at, fromKeyboard)
+                menus.openCard(artists.cards, index, card, at, fromKeyboard)
         }
 
         WorldTopSongs {
@@ -68,7 +60,7 @@ Item {
             onLikeRequested: index => App.world.likeSong(index)
             onSongMenuRequested: (index, row, at, fromKeyboard) => {
                 App.world.prepareSongMenu(index)
-                songMenus.open(row, at.x, at.y, fromKeyboard)
+                menus.open(row, at.x, at.y, fromKeyboard)
             }
         }
 
@@ -84,18 +76,11 @@ Item {
             onAllRequested: App.world.seeAllReleases()
             onCardClicked: index => App.world.openCard(releases.cards, index)
             onCardMenuRequested: (index, card, at, fromKeyboard) =>
-                page.openCardMenu(releases.cards, index, card, at, fromKeyboard)
+                menus.openCard(releases.cards, index, card, at, fromKeyboard)
         }
     }
 
-    ActionMenu {
-        id: cardMenu
-
-        items: App.catalogItemMenu.menu
-        onTriggered: itemId => App.catalogItemMenu.trigger(itemId)
-    }
-
-    TrackMenus {
-        id: songMenus
+    CardMenus {
+        id: menus
     }
 }

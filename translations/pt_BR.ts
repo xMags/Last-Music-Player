@@ -7747,6 +7747,22 @@
         <translation>%1 com falha</translation>
     </message>
     <message>
+        <source>Play now</source>
+        <translation>Tocar agora</translation>
+    </message>
+    <message>
+        <source>Play next</source>
+        <translation>Tocar a seguir</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>Adicionar à fila</translation>
+    </message>
+    <message>
+        <source>Shuffle</source>
+        <translation>Aleatório</translation>
+    </message>
+    <message>
         <source>None yet · use Download on any song, album or playlist</source>
         <translation>Nada ainda · use Baixar em qualquer música, álbum ou playlist</translation>
     </message>

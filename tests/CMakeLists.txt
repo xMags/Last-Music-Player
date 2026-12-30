@@ -1034,6 +1034,10 @@ lmp_add_test(tst_dialogs
     SOURCES ui/tst_dialogs.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_card_menus
+    SOURCES ui/tst_card_menus.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/CatalogFixtures.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_right_to_left
     SOURCES ui/tst_right_to_left.cpp ui/FakeWindowChrome.h
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)

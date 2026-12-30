@@ -237,6 +237,7 @@ RetainedPage {
                         width: parent.width
                         height: topRow.stacked ? implicitHeight : Math.max(implicitHeight, topSongs.height)
                         onClicked: App.search.openTop()
+                        onMenuRequested: (at, fromKeyboard) => page.openTopMenu(topCard, at, fromKeyboard)
                     }
                 }
 
@@ -274,17 +275,8 @@ RetainedPage {
 
                 width: parent.width
                 visible: App.search.uploads.count > 0
-                onCardMenuRequested: (row, card, at, fromKeyboard) => {
-                    if (App.search.prepareUploadSongMenu(row)) {
-                        menus.open(card, at.x, at.y, fromKeyboard)
-                        return
-                    }
-                    if (!App.catalogItemMenu.prepare(App.search.uploads, row))
-                        return
-                    const place = card.mapToItem(page, at.x, at.y)
-                    itemMenu.openAt(place.x, place.y)
-                    itemMenu.keyboardActive = fromKeyboard
-                }
+                onCardMenuRequested: (row, card, at, fromKeyboard) =>
+                    menus.openCard(App.search.uploads, row, card, at, fromKeyboard)
             }
 
             Repeater {
@@ -468,6 +460,8 @@ RetainedPage {
 
                     width: shelf.cardWidth
                     onClicked: App.search.openCard(row.modelData.key, card.index)
+                    onMenuRequested: (at, fromKeyboard) =>
+                        page.openCardMenu(row.modelData.key, card.index, card, at, fromKeyboard)
                 }
             }
         }
@@ -535,14 +529,40 @@ RetainedPage {
         }
     }
 
-    TrackMenus {
+    // What was found online has the catalogue's menus, the library's own the library's.
+    function openCardMenu(group: string, row: int, card: CollectionCard, at: point, fromKeyboard: bool) {
+        const online = App.search.onlineCard(group, row)
+        if (online === null)
+            libraryMenu.openFor(card, at, fromKeyboard, card.kind, card.key, card.title)
+        else if (group === "podcasts")
+            podcastMenus.open(online, 0, card, at, fromKeyboard)
+        else
+            menus.openCard(online, 0, card, at, fromKeyboard)
+    }
+
+    function openTopMenu(card: Item, at: point, fromKeyboard: bool) {
+        if (App.search.prepareTopSongMenu()) {
+            menus.open(card, at.x, at.y, fromKeyboard)
+            return
+        }
+        const online = App.search.onlineTopCard()
+        if (online === null)
+            libraryMenu.openFor(card, at, fromKeyboard, App.search.topKind, App.search.topKey, App.search.topTitle)
+        else
+            menus.openCard(online, 0, card, at, fromKeyboard)
+    }
+
+    CardMenus {
         id: menus
     }
 
-    ActionMenu {
-        id: itemMenu
+    PodcastMenus {
+        id: podcastMenus
+    }
 
-        items: App.catalogItemMenu.menu
-        onTriggered: itemId => App.catalogItemMenu.trigger(itemId)
+    LibraryCardMenu {
+        id: libraryMenu
+
+        parent: page
     }
 }

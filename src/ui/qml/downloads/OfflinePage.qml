@@ -192,11 +192,13 @@ RetainedPage {
             header: Top { width: cardsView.width }
 
             delegate: CollectionCard {
+                id: card
+
                 required property int index
 
                 width: cardsView.cardWidth
-                hasMenu: false
-                onClicked: App.offline.openCard(index)
+                onClicked: App.offline.openCard(card.index)
+                onMenuRequested: (at, fromKeyboard) => page.openCardMenu(card, card.index, at, fromKeyboard)
             }
         }
     }
@@ -204,6 +206,21 @@ RetainedPage {
     function openSongMenu(from: Item, row: int, at: point, fromKeyboard: bool) {
         App.offline.prepareSongMenu(row)
         menus.open(from, at.x, at.y, fromKeyboard)
+    }
+
+    function openCardMenu(from: Item, row: int, at: point, fromKeyboard: bool) {
+        if (!App.offline.prepareCardMenu(row))
+            return
+        const place = from.mapToItem(page, at.x, at.y)
+        cardMenu.openAt(place.x, place.y)
+        cardMenu.keyboardActive = fromKeyboard
+    }
+
+    ActionMenu {
+        id: cardMenu
+
+        items: App.offline.cardMenu
+        onTriggered: itemId => App.offline.triggerCardMenu(itemId)
     }
 
     // An opened card: a page like Library's collections have.

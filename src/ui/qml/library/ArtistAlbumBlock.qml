@@ -47,6 +47,12 @@ Grid {
             source: block.artworkUrl
             artworkId: block.artworkId
         }
+
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            enabled: more.visible
+            onTapped: block.menuRequested(more)
+        }
     }
 
     Column {

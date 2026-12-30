@@ -14,6 +14,7 @@
 #include "core/model/Track.h"
 #include "ui/downloads/OfflineLibraryRead.h"
 #include "ui/library/CollectionCardModel.h"
+#include "ui/menus/MenuItemListModel.h"
 #include "ui/tracks/TrackListModel.h"
 
 namespace lmp::core {
@@ -93,6 +94,7 @@ class OfflineViewModel : public QObject {
     Q_PROPERTY(int pendingFailed READ pendingFailed NOTIFY changed FINAL)
     Q_PROPERTY(QString pendingSpeed READ pendingSpeed NOTIFY changed FINAL)
     Q_PROPERTY(bool paused READ paused NOTIFY changed FINAL)
+    Q_PROPERTY(lmp::ui::MenuItemListModel* cardMenu READ cardMenu CONSTANT FINAL)
     // Songs still on their way (not failed), for the sidebar's count.
     Q_PROPERTY(int waitingCount READ waitingCount NOTIFY changed FINAL)
     // Goes up whenever a song's download mark changes (its state, percent
@@ -154,6 +156,7 @@ public:
     [[nodiscard]] bool showsCards() const;
     [[nodiscard]] TrackListModel* songs() { return &m_songs; }
     [[nodiscard]] CollectionCardModel* cards() { return &m_cards; }
+    [[nodiscard]] MenuItemListModel* cardMenu() { return &m_cardMenu; }
     [[nodiscard]] bool hasDownloads() const { return !m_downloaded.isEmpty(); }
     [[nodiscard]] QString storedSummary() const;
     [[nodiscard]] bool hasAnyDownloads() const;
@@ -208,6 +211,9 @@ public:
     // plays change without the downloads changing.
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void openCard(int row);
+    // Fills cardMenu for a card: it plays or queues the songs of it that are on this PC.
+    Q_INVOKABLE bool prepareCardMenu(int row);
+    Q_INVOKABLE void triggerCardMenu(const QString& itemId);
     Q_INVOKABLE void closeGroup();
     Q_INVOKABLE void play();
     Q_INVOKABLE void shuffle();
@@ -261,6 +267,9 @@ private:
     void markLiked();
     // A like changed somewhere: every heart is read again, in place.
     void rereadHearts();
+    // The groups of the chosen tab, which the Songs tab doesn't have.
+    [[nodiscard]] const QList<core::offline::OfflineGroup>* tabGroups() const;
+    [[nodiscard]] const core::offline::OfflineGroup* groupOf(const QString& key) const;
     [[nodiscard]] const core::offline::OfflineGroup* openedGroup() const;
 
     core::DownloadManager& m_downloads;
@@ -296,6 +305,8 @@ private:
     std::uint64_t m_bytes = 0;
     TrackListModel m_songs;
     CollectionCardModel m_cards;
+    MenuItemListModel m_cardMenu;
+    QString m_menuGroupKey;
     QVariantList m_pending;
     QString m_pendingTitle;
     QString m_pendingDetail;

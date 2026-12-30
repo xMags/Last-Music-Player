@@ -16,6 +16,8 @@ T.AbstractButton {
     required property string trackCount
     property pageLook look
 
+    signal menuRequested(point at, bool fromKeyboard)
+
     readonly property string facts: {
         const songs = trackCount !== "" ? qsTr("%n song(s)", "", Number(trackCount)) : ""
         return [subtitle, songs].filter(part => part !== "").join(" · ")
@@ -28,6 +30,12 @@ T.AbstractButton {
     Accessible.name: card.title
     Keys.onReturnPressed: card.clicked()
     Keys.onEnterPressed: card.clicked()
+    Keys.onMenuPressed: card.menuRequested(Qt.point(width / 2, height / 2), true)
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: eventPoint => card.menuRequested(eventPoint.position, false)
+    }
 
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 

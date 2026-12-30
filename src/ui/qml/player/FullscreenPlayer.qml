@@ -129,6 +129,19 @@ Rectangle {
         artSize: player.live ? Math.min(380, player.height * 0.42) : player.coverSize
     }
 
+    PlayingSongMenu {
+        anchors.fill: body
+    }
+
+    // "Go to artist" and the like lead to a page behind the player.
+    Connections {
+        target: App.navigator
+
+        function onHistoryChanged() {
+            App.fullscreen.close()
+        }
+    }
+
     FullscreenSidePanel {
         x: Direction.place(player.sideStart, width, player.width)
         y: player.stageTop

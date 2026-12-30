@@ -78,7 +78,6 @@ RetainedPage {
                 stage: stage
                 menus: menus
                 cardMenu: cardMenu
-                itemMenu: itemMenu
                 onSearchRequested: page.openSearch()
             }
         }
@@ -90,20 +89,13 @@ RetainedPage {
     }
 
     ActionMenu {
-        id: itemMenu
-
-        items: App.catalogItemMenu.menu
-        onTriggered: itemId => App.catalogItemMenu.trigger(itemId)
-    }
-
-    ActionMenu {
         id: cardMenu
 
         items: App.home.cardMenu
         onTriggered: itemId => App.home.triggerCardMenu(itemId)
     }
 
-    TrackMenus {
+    CardMenus {
         id: menus
     }
 }

@@ -20,6 +20,8 @@ class ConnectSync;
 
 namespace lmp::ui {
 
+class TrackMenuController;
+
 // The player bar (`App.playerBar`), and the song and transport the
 // full-screen player shows: a view of the PlayerController. Every command
 // goes to the controller; every property follows its change signals. The
@@ -142,6 +144,8 @@ public:
     [[nodiscard]] SleepTimerViewModel* sleepTimer() { return &m_sleepTimer; }
     [[nodiscard]] QString quality() const;
     [[nodiscard]] QString qualityDetail() const;
+    // The menu that prepareMenu() fills.
+    void setTrackMenu(TrackMenuController* trackMenu) { m_trackMenu = trackMenu; }
     // The song shown: the other device's while remote, else the player's.
     [[nodiscard]] const core::Track* shownTrack() const;
 
@@ -159,6 +163,8 @@ public:
     void refreshLiked();
     Q_INVOKABLE void toggleMute();
     Q_INVOKABLE void share();
+    // Fills the song menu for the song shown; false while there is none.
+    Q_INVOKABLE bool prepareMenu();
     Q_INVOKABLE void skipBack();
     Q_INVOKABLE void skipAhead();
     // Seeks to a point along the song, 0 to 1.
@@ -195,6 +201,7 @@ private:
     core::PlayerController& m_player;
     core::TrackActions* m_actions = nullptr;
     core::connect::ConnectSync* m_connect = nullptr;
+    TrackMenuController* m_trackMenu = nullptr;
     SleepTimerViewModel m_sleepTimer;
     // The identity of the song shown; empty while idle.
     QString m_shownIdentity;

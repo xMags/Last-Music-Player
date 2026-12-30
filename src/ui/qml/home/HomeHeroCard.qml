@@ -56,6 +56,14 @@ Item {
         folds: card.wide ? 2 : 1
     }
 
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: point => {
+            App.home.prepareHeroMenu()
+            card.menuRequested(card, point.position)
+        }
+    }
+
     Loader {
         id: content
 

@@ -120,6 +120,22 @@ Column {
             width: chartCards.cardWidth
             height: chartCards.cardWidth
             onClicked: App.home.openChart(page.rowKey, chartCard.index)
+            onMenuRequested: (at, fromKeyboard) => page.openChartMenu(chartCard, chartCard.index, at, fromKeyboard)
         }
+    }
+
+    function openChartMenu(card: Item, row: int, at: point, fromKeyboard: bool) {
+        if (!App.home.prepareChartMenu(page.rowKey, row))
+            return
+        const place = card.mapToItem(page, at.x, at.y)
+        chartMenu.openAt(place.x, place.y)
+        chartMenu.keyboardActive = fromKeyboard
+    }
+
+    ActionMenu {
+        id: chartMenu
+
+        items: App.catalogItemMenu.menu
+        onTriggered: itemId => App.catalogItemMenu.trigger(itemId)
     }
 }

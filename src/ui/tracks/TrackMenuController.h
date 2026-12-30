@@ -18,6 +18,7 @@ class TrackActions;
 
 namespace lmp::ui {
 
+class CatalogCardModel;
 class ToastQueue;
 
 // The song menu every page shares (`App.trackMenu`): prepare() fills the menu
@@ -58,6 +59,11 @@ public:
     // shows the whole description, if it has one.
     void prepareOnPodcastPage(const core::Track& episode, const QList<core::Track>& context,
                               std::optional<bool> isDescriptionOpen);
+    // For the song that a catalogue card stands for, with the row's other songs behind it;
+    // false when the card is not a song's (App.catalogItemMenu has its menu).
+    Q_INVOKABLE bool prepareCard(lmp::ui::CatalogCardModel* cards, int row);
+    // For the song that is playing: nothing in it plays the song again.
+    void preparePlaying(const core::Track& track);
     // Where the song menu learns and changes a song's download (the
     // Downloads view model); without them it offers none.
     struct DownloadHooks {

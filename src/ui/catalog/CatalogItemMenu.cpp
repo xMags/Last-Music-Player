@@ -31,28 +31,90 @@ CatalogItemMenu::CatalogItemMenu(Parts parts, QObject* parent)
 bool CatalogItemMenu::prepare(CatalogCardModel* cards, int row)
 {
     const catalog::CatalogItem* item = cards != nullptr ? cards->itemAt(row) : nullptr;
-    if (item == nullptr || item->track || item->type == catalog::ResourceType::Song
-        || item->type == catalog::ResourceType::Unknown) {
+    return item != nullptr && prepareItem(*item);
+}
+
+bool CatalogItemMenu::prepareItem(const catalog::CatalogItem& item)
+{
+    if (item.track || item.type == catalog::ResourceType::Song || item.type == catalog::ResourceType::Unknown) {
         return false;
     }
-    m_item = *item;
-    ++m_request;
-    const bool sharing = m_share != nullptr && m_share->available();
-    QList<MenuItemListModel::Item> items;
-    if (item->type == catalog::ResourceType::Artist) {
-        // An artist has no song list to queue from here.
-        items.append({.id = QStringLiteral("details"), .label = tr("Go to artist"), .iconName = QStringLiteral("info")});
-        if (sharing && item->artistTarget) {
-            items.append({.id = QStringLiteral("share"), .label = tr("Share"), .iconName = QStringLiteral("share"),
-                          .separatorBefore = true});
-        }
-        m_menu.setItems(std::move(items));
+    if (item.type == catalog::ResourceType::Artist) {
+        prepareArtist(item);
         return true;
     }
-    items = {{.id = QStringLiteral("play"), .label = tr("Play now"), .iconName = QStringLiteral("play")},
-             {.id = QStringLiteral("next"), .label = tr("Play next"), .iconName = QStringLiteral("play-next")},
-             {.id = QStringLiteral("queue"), .label = tr("Add to queue"), .iconName = QStringLiteral("queue-add")},
-             {.id = QStringLiteral("shuffle"), .label = tr("Shuffle"), .iconName = QStringLiteral("shuffle")}};
+    prepareList({.title = item.title,
+                 .subtitle = catalog::bylineOf(item),
+                 .artworkUrl = item.artworkUrl,
+                 .source = m_catalog.tags().pageSource(item.catalogId),
+                 .load = loaderOf(item)},
+                [this, item]() { openItem(item); });
+    return true;
+}
+
+void CatalogItemMenu::prepareChart(const catalog::ChartDescriptor& chart)
+{
+    const auto open = [this, ref = chart.ref]() { m_navigator.push(catalog_routes::routeForChart(ref)); };
+    if (chart.ref.resourceType != catalog::ResourceType::Song) {
+        prepareLink(open);
+        return;
+    }
+    const auto load = [this, ref = chart.ref]() {
+        return m_catalog.chart(ref).then([](const core::Result<catalog::Chart>& answer) -> core::Result<QList<core::Track>> {
+            if (!answer) {
+                return answer.failure();
+            }
+            QList<core::Track> songs;
+            for (const catalog::CatalogItem& item : answer.value().shelf.items) {
+                if (item.track) {
+                    songs.append(*item.track);
+                }
+            }
+            return songs;
+        });
+    };
+    prepareList({.title = chart.title.isEmpty() ? chart.name : chart.title, .subtitle = chart.subtitle, .load = load}, open);
+}
+
+void CatalogItemMenu::prepareLink(std::function<void()> open)
+{
+    ++m_request;
+    m_artist.reset();
+    m_list.reset();
+    m_open = std::move(open);
+    m_menu.setItems({{.id = QStringLiteral("details"), .label = tr("View details"), .iconName = QStringLiteral("info")}});
+}
+
+void CatalogItemMenu::prepareArtist(const catalog::CatalogItem& artist)
+{
+    ++m_request;
+    m_list.reset();
+    m_artist = artist;
+    m_open = [this, artist]() { openItem(artist); };
+
+    // An artist has no song list to queue from here.
+    QList<MenuItemListModel::Item> items{
+        {.id = QStringLiteral("details"), .label = tr("Go to artist"), .iconName = QStringLiteral("info")}};
+    if (m_share != nullptr && m_share->available() && artist.artistTarget) {
+        items.append({.id = QStringLiteral("share"), .label = tr("Share"), .iconName = QStringLiteral("share"),
+                      .separatorBefore = true});
+    }
+    m_menu.setItems(std::move(items));
+}
+
+void CatalogItemMenu::prepareList(SongList list, std::function<void()> open)
+{
+    ++m_request;
+    m_artist.reset();
+    m_list = std::move(list);
+    m_open = std::move(open);
+
+    const bool sharing = m_share != nullptr && m_share->available();
+    QList<MenuItemListModel::Item> items{
+        {.id = QStringLiteral("play"), .label = tr("Play now"), .iconName = QStringLiteral("play")},
+        {.id = QStringLiteral("next"), .label = tr("Play next"), .iconName = QStringLiteral("play-next")},
+        {.id = QStringLiteral("queue"), .label = tr("Add to queue"), .iconName = QStringLiteral("queue-add")},
+        {.id = QStringLiteral("shuffle"), .label = tr("Shuffle"), .iconName = QStringLiteral("shuffle")}};
     // Its songs load only when an item needs them, so Download is always offered.
     if (m_download && m_canDownload && m_canDownload()) {
         items.append({.id = QStringLiteral("download"), .label = tr("Download"), .iconName = QStringLiteral("download"),
@@ -65,83 +127,112 @@ bool CatalogItemMenu::prepare(CatalogCardModel* cards, int row)
     items.append({.id = QStringLiteral("details"), .label = tr("View details"), .iconName = QStringLiteral("info"),
                   .separatorBefore = !sharing});
     m_menu.setItems(std::move(items));
-    return true;
 }
 
 void CatalogItemMenu::trigger(const QString& itemId)
 {
-    if (!m_item) {
-        return;
-    }
-    const catalog::CatalogItem item = *m_item;
     if (itemId == QLatin1StringView("details")) {
-        if (const std::optional<Route> route = catalog_routes::routeForItem(item)) {
-            m_navigator.push(*route);
+        if (m_open) {
+            m_open();
         }
         return;
     }
-    if (itemId == QLatin1StringView("share") && item.type == catalog::ResourceType::Artist && item.artistTarget) {
-        if (m_share != nullptr) {
-            core::account::LibraryArtistIdentity identity = item.artistTarget->identity;
-            if (identity.name.trimmed().isEmpty()) {
-                identity.name = item.title;
+    if (m_artist) {
+        if (itemId == QLatin1StringView("share")) {
+            shareArtist();
+        }
+        return;
+    }
+    if (!m_list) {
+        return;
+    }
+    withTracks([this, itemId, list = *m_list](const QList<core::Track>& tracks) { run(itemId, list, tracks); });
+}
+
+void CatalogItemMenu::run(const QString& itemId, const SongList& list, const QList<core::Track>& tracks)
+{
+    if (itemId == QLatin1StringView("play")) {
+        m_actions.playList(tracks);
+    } else if (itemId == QLatin1StringView("next")) {
+        m_actions.playAllNext(tracks);
+    } else if (itemId == QLatin1StringView("queue")) {
+        m_actions.addAllToQueue(tracks);
+    } else if (itemId == QLatin1StringView("shuffle")) {
+        m_actions.shufflePlay(tracks);
+    } else if (itemId == QLatin1StringView("download") && m_download) {
+        (void)m_download(list.title, list.subtitle, list.artworkUrl, tracks);
+    } else if (itemId == QLatin1StringView("share") && m_share != nullptr) {
+        m_share->share({.kind = core::share::ShareKind::List,
+                        .title = list.title,
+                        .subtitle = list.subtitle,
+                        .artworkUrl = list.artworkUrl,
+                        .tracks = tracks},
+                       tr("Could not share this playlist."));
+    }
+}
+
+void CatalogItemMenu::openItem(const catalog::CatalogItem& item)
+{
+    if (const std::optional<Route> route = catalog_routes::routeForItem(item)) {
+        m_navigator.push(*route);
+    }
+}
+
+void CatalogItemMenu::shareArtist()
+{
+    if (m_share == nullptr || !m_artist->artistTarget) {
+        return;
+    }
+    core::account::LibraryArtistIdentity identity = m_artist->artistTarget->identity;
+    if (identity.name.trimmed().isEmpty()) {
+        identity.name = m_artist->title;
+    }
+    m_share->share({.kind = core::share::ShareKind::Artist, .artworkUrl = m_artist->artworkUrl, .artist = identity},
+                   tr("Could not share this artist."));
+}
+
+std::function<CatalogItemMenu::SongsLoad()> CatalogItemMenu::loaderOf(const catalog::CatalogItem& item)
+{
+    const auto songsOf = [](QFuture<core::Result<catalog::Detail>> detail) {
+        return detail.then([](const core::Result<catalog::Detail>& answer) -> core::Result<QList<core::Track>> {
+            if (!answer) {
+                return answer.failure();
             }
-            m_share->share({.kind = core::share::ShareKind::Artist, .artworkUrl = item.artworkUrl, .artist = identity},
-                           tr("Could not share this artist."));
-        }
-        return;
+            return answer.value().tracks;
+        });
+    };
+    if (item.collectionTarget && m_providerAlbum) {
+        return [this, songsOf, identity = *item.collectionTarget, artist = catalog::bylineOf(item)]() {
+            return songsOf(m_providerAlbum(identity, artist));
+        };
     }
-    withTracks([this, itemId, item](const QList<core::Track>& tracks) {
-        if (itemId == QLatin1StringView("play")) {
-            m_actions.playList(tracks);
-        } else if (itemId == QLatin1StringView("next")) {
-            m_actions.playAllNext(tracks);
-        } else if (itemId == QLatin1StringView("queue")) {
-            m_actions.addAllToQueue(tracks);
-        } else if (itemId == QLatin1StringView("shuffle")) {
-            m_actions.shufflePlay(tracks);
-        } else if (itemId == QLatin1StringView("download") && m_download) {
-            (void)m_download(item.title, catalog::bylineOf(item), item.artworkUrl, tracks);
-        } else if (itemId == QLatin1StringView("share") && m_share != nullptr) {
-            m_share->share({.kind = core::share::ShareKind::List,
-                            .title = item.title,
-                            .subtitle = catalog::bylineOf(item),
-                            .artworkUrl = item.artworkUrl,
-                            .tracks = tracks},
-                           tr("Could not share this playlist."));
-        }
-    });
+    if (!item.externalPlaylistId.isEmpty()) {
+        return [this, songsOf, id = item.externalPlaylistId]() { return songsOf(m_catalog.externalPlaylist(id)); };
+    }
+    if (!item.catalogId.isEmpty()) {
+        return [this, songsOf, type = item.type, id = item.catalogId]() { return songsOf(m_catalog.detail(type, id)); };
+    }
+    return {};
 }
 
 void CatalogItemMenu::withTracks(const std::function<void(const QList<core::Track>&)>& use)
 {
-    if (!m_item) {
-        return;
-    }
-    const catalog::CatalogItem item = *m_item;
-    QFuture<core::Result<catalog::Detail>> load;
-    if (item.collectionTarget && m_providerAlbum) {
-        load = m_providerAlbum(*item.collectionTarget, catalog::bylineOf(item));
-    } else if (!item.externalPlaylistId.isEmpty()) {
-        load = m_catalog.externalPlaylist(item.externalPlaylistId);
-    } else if (!item.catalogId.isEmpty()) {
-        load = m_catalog.detail(item.type, item.catalogId);
-    } else {
-        (void)m_toasts.show(tr("That didn't work. Try again."), true);
+    const QString message = tr("That didn't work. Try again.");
+    if (!m_list->load) {
+        (void)m_toasts.show(message, true);
         return;
     }
     const quint64 request = m_request;
-    const catalog::PageSource source = m_catalog.tags().pageSource(item.catalogId);
-    load.then(this, [this, request, source, use](const core::Result<catalog::Detail>& detail) {
+    m_list->load().then(this, [this, request, message, source = m_list->source,
+                               use](const core::Result<QList<core::Track>>& songs) {
         if (request != m_request) {
             return;
         }
-        if (!detail || detail.value().tracks.isEmpty()) {
-            const QString message = tr("That didn't work. Try again.");
-            (void)m_toasts.show(detail ? message : catalog::pageFailureText(detail.failure(), source, message), true);
+        if (!songs || songs.value().isEmpty()) {
+            (void)m_toasts.show(songs ? message : catalog::pageFailureText(songs.failure(), source, message), true);
             return;
         }
-        use(detail.value().tracks);
+        use(songs.value());
     });
 }
 

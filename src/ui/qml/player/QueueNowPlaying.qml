@@ -12,43 +12,52 @@ ColumnLayout {
         text: qsTr("Now playing")
     }
 
-    RowLayout {
+    Item {
         Layout.fillWidth: true
         Layout.topMargin: 6
-        spacing: 12
+        implicitHeight: song.implicitHeight
 
-        ArtTile {
-            Layout.preferredWidth: 44
-            Layout.preferredHeight: 44
-            radius: Theme.radiusMd
-            source: App.playerBar.artworkUrl
-            artworkId: App.playerBar.artworkId
-            successive: true
-        }
+        RowLayout {
+            id: song
 
-        Column {
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
+            anchors.fill: parent
+            spacing: 12
 
-            AppText {
-                width: parent.width
-                text: App.playerBar.title
-                font: Theme.trackTitle
-                lineHeight: Theme.lineHeightTrackTitle
-                lineHeightMode: Text.FixedHeight
-                color: Theme.accentColor
-                elide: Text.ElideRight
+            ArtTile {
+                Layout.preferredWidth: 44
+                Layout.preferredHeight: 44
+                radius: Theme.radiusMd
+                source: App.playerBar.artworkUrl
+                artworkId: App.playerBar.artworkId
+                successive: true
             }
 
-            AppText {
-                width: parent.width
-                text: App.playerBar.artist
-                font: Theme.trackArtist
-                lineHeight: Theme.lineHeightTrackArtist
-                lineHeightMode: Text.FixedHeight
-                color: Theme.fgTertiary
-                elide: Text.ElideRight
+            Column {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+
+                AppText {
+                    width: parent.width
+                    text: App.playerBar.title
+                    font: Theme.trackTitle
+                    lineHeight: Theme.lineHeightTrackTitle
+                    lineHeightMode: Text.FixedHeight
+                    color: Theme.accentColor
+                    elide: Text.ElideRight
+                }
+
+                AppText {
+                    width: parent.width
+                    text: App.playerBar.artist
+                    font: Theme.trackArtist
+                    lineHeight: Theme.lineHeightTrackArtist
+                    lineHeightMode: Text.FixedHeight
+                    color: Theme.fgTertiary
+                    elide: Text.ElideRight
+                }
             }
         }
+
+        PlayingSongMenu {}
     }
 }

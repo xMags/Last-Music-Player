@@ -27,7 +27,7 @@ T.AbstractButton {
     // From the card's sides to its words.
     property int inset: 14
 
-    signal menuRequested(point at)
+    signal menuRequested(point at, bool fromKeyboard)
 
     implicitWidth: 184
     implicitHeight: 184
@@ -38,13 +38,13 @@ T.AbstractButton {
     // A card without a menu ignores the right button and the Menu key too.
     Keys.onMenuPressed: {
         if (card.hasMenu)
-            card.menuRequested(Qt.point(width / 2, height / 2))
+            card.menuRequested(Qt.point(width / 2, height / 2), true)
     }
 
     TapHandler {
         acceptedButtons: Qt.RightButton
         enabled: card.hasMenu
-        onTapped: eventPoint => card.menuRequested(eventPoint.position)
+        onTapped: eventPoint => card.menuRequested(eventPoint.position, false)
     }
 
     HoverHandler {

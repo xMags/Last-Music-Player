@@ -875,34 +875,74 @@ void SearchViewModel::openTop()
                                                      {QStringLiteral("title"), m_topTitle}}));
 }
 
+CollectionCardModel* SearchViewModel::cardsNamed(const QString& group)
+{
+    return group == QLatin1StringView("artists") ? &m_artists
+        : group == QLatin1StringView("albums")    ? &m_albums
+        : group == QLatin1StringView("playlists") ? &m_playlists
+        : group == QLatin1StringView("podcasts")  ? &m_podcasts
+                                                  : nullptr;
+}
+
+const core::catalog::CatalogItem* SearchViewModel::onlineItem(const QString& group, int row)
+{
+    const CollectionCardModel* model = cardsNamed(group);
+    if (model == nullptr || row < 0 || row >= model->count()) {
+        return nullptr;
+    }
+    // The library's own cards come before the ones found online.
+    const QList<core::catalog::CatalogItem>& items =
+        group == QLatin1StringView("podcasts") ? m_onlinePodcasts : m_onlineCards[group];
+    const qsizetype found = row - (model->count() - items.size());
+    return found >= 0 && found < items.size() ? &items.at(found) : nullptr;
+}
+
 void SearchViewModel::openCard(const QString& group, int row)
 {
-    CollectionCardModel* model = group == QLatin1StringView("artists") ? &m_artists
-        : group == QLatin1StringView("albums")                         ? &m_albums
-        : group == QLatin1StringView("playlists")                      ? &m_playlists
-        : group == QLatin1StringView("podcasts")                       ? &m_podcasts
-                                                                       : nullptr;
+    const CollectionCardModel* model = cardsNamed(group);
     if (model == nullptr || row < 0 || row >= model->count()) {
         return;
     }
     // Opening a result means the search found what was wanted.
     record(m_shownQuery);
-    const CollectionCardModel::Card card = model->cardAt(row);
-    if (card.kind == QLatin1StringView("catalog")) {
-        // The library's own cards come before the ones found online.
-        const QList<core::catalog::CatalogItem> items =
-            group == QLatin1StringView("podcasts") ? m_onlinePodcasts : m_onlineCards.value(group);
-        const qsizetype found = row - (model->count() - items.size());
-        if (found >= 0 && found < items.size()) {
-            if (const std::optional<Route> route = catalog_routes::routeForItem(items.at(found))) {
-                m_navigator.push(*route);
-            }
+    if (const core::catalog::CatalogItem* item = onlineItem(group, row)) {
+        if (const std::optional<Route> route = catalog_routes::routeForItem(*item)) {
+            m_navigator.push(*route);
         }
         return;
     }
+    const CollectionCardModel::Card card = model->cardAt(row);
     m_navigator.push(Route(Route::Kind::Collection, {{QStringLiteral("kind"), card.kind},
                                                      {QStringLiteral("key"), card.key},
                                                      {QStringLiteral("title"), card.title}}));
+}
+
+CatalogCardModel* SearchViewModel::onlineCard(const QString& group, int row)
+{
+    const core::catalog::CatalogItem* item = onlineItem(group, row);
+    if (item == nullptr) {
+        return nullptr;
+    }
+    m_menuCard.setItems({*item});
+    return &m_menuCard;
+}
+
+CatalogCardModel* SearchViewModel::onlineTopCard()
+{
+    if (!m_onlineTop) {
+        return nullptr;
+    }
+    m_menuCard.setItems({*m_onlineTop});
+    return &m_menuCard;
+}
+
+bool SearchViewModel::prepareTopSongMenu()
+{
+    if (!m_topSong) {
+        return false;
+    }
+    m_trackMenu.prepare(*m_topSong, m_hits);
+    return true;
 }
 
 void SearchViewModel::openUpload(int row)
@@ -919,18 +959,6 @@ void SearchViewModel::openUpload(int row)
     if (const std::optional<Route> route = catalog_routes::routeForItem(*item)) {
         m_navigator.push(*route);
     }
-}
-
-bool SearchViewModel::prepareUploadSongMenu(int row)
-{
-    const core::catalog::CatalogItem* item = m_uploads.itemAt(row);
-    if (item == nullptr || !item->track) {
-        return false;
-    }
-    core::Track song = *item->track;
-    song.liked = m_actions.likedLookup()(song);
-    m_trackMenu.prepare(song, m_uploads.tracks());
-    return true;
 }
 
 void SearchViewModel::openAllUploads()

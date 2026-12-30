@@ -262,6 +262,7 @@ set(LMP_UI_QML_FILES
     qml/player/AutoplayButton.qml
     qml/player/AutoplayHeading.qml
     qml/player/PlayerBar.qml
+    qml/player/PlayingSongMenu.qml
     qml/player/PlayerBarButton.qml
     qml/player/PlayerTrackBlock.qml
     qml/player/QualityBadge.qml
@@ -391,6 +392,7 @@ set(LMP_UI_QML_FILES
     qml/tracks/TableHeading.qml
     qml/tracks/PlaylistPopup.qml
     qml/tracks/RowSweep.qml
+    qml/tracks/CardMenus.qml
     qml/tracks/TrackMenus.qml
     qml/tracks/TrackNumberCell.qml
     qml/tracks/TrackListView.qml
@@ -739,9 +741,9 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
         shaders/coverground.frag
         shaders/endfade.frag
         shaders/lyricsweep.frag
+        shaders/meltcover.frag
         shaders/picturemelt.frag
         shaders/radioscale.frag
-        shaders/meltcover.frag
         shaders/radiostage.frag
         shaders/roundedclip.frag
         shaders/roundedcover.frag

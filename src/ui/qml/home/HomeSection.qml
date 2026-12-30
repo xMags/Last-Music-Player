@@ -20,9 +20,8 @@ Column {
     // The page: menus open in its coordinates.
     required property Item page
     required property StagedBuild stage
-    required property TrackMenus menus
+    required property CardMenus menus
     required property ActionMenu cardMenu
-    required property ActionMenu itemMenu
 
     readonly property TrackListModel shelfModel: key === "listenAgain" ? App.home.listenAgain
         : key === "mostPlayed" ? App.home.mostPlayed
@@ -147,14 +146,8 @@ Column {
                                                : section.cardModel?.leadsWithRound ?? false
                 onAllRequested: App.home.seeAll(section.key)
                 onCardClicked: index => App.home.playCatalogCard(section.key, index)
-                // The card's menu (openCatalogItemMenu); a song's is the song menu.
-                onCardMenuRequested: (index, card, at, fromKeyboard) => {
-                    if (!App.catalogItemMenu.prepare(section.cardModel, index))
-                        return
-                    const place = card.mapToItem(section.page, at.x, at.y)
-                    section.itemMenu.openAt(place.x, place.y)
-                    section.itemMenu.keyboardActive = fromKeyboard
-                }
+                onCardMenuRequested: (index, card, at, fromKeyboard) =>
+                    section.menus.openCard(section.cardModel, index, card, at, fromKeyboard)
             }
 
             Item { width: 1; height: section.gap }
@@ -321,6 +314,10 @@ Column {
                     width: charts.cardWidth
                     height: width
                     onClicked: App.home.openChart(section.key, chartCard.index)
+                    onMenuRequested: (at, fromKeyboard) => {
+                        if (App.home.prepareChartMenu(section.key, chartCard.index))
+                            section.menus.openItem(chartCard, at, fromKeyboard)
+                    }
                 }
             }
 

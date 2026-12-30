@@ -127,6 +127,8 @@ Item {
                         visible: index === 0
                         look: picture.look
                         onClicked: App.catalogArtist.openSectionCard("latest-release", index)
+                        onMenuRequested: (at, fromKeyboard) =>
+                            menus.openCard(releases.model, index, this, at, fromKeyboard)
                     }
                 }
             }
@@ -257,8 +259,9 @@ Item {
                         required round
 
                         width: sectionShelf.cardWidth
-                        hasMenu: false
                         onClicked: App.catalogArtist.openSectionCard(section.key, sectionCard.index)
+                        onMenuRequested: (at, fromKeyboard) =>
+                            menus.openCard(sectionShelf.model, sectionCard.index, sectionCard, at, fromKeyboard)
                     }
                 }
 
@@ -275,10 +278,14 @@ Item {
             model: page.catalogue ? null : page.model.albums
 
             delegate: CollectionCard {
+                id: ownAlbum
+
                 required property int index
 
                 width: ownAlbums.cardWidth
                 onClicked: page.model.openAlbum(index)
+                onMenuRequested: (at, fromKeyboard) =>
+                    libraryMenu.openFor(ownAlbum, at, fromKeyboard, ownAlbum.kind, ownAlbum.key, ownAlbum.title)
             }
         }
     }
@@ -288,7 +295,13 @@ Item {
         id: stage
     }
 
-    TrackMenus {
+    CardMenus {
         id: menus
+    }
+
+    LibraryCardMenu {
+        id: libraryMenu
+
+        parent: page
     }
 }

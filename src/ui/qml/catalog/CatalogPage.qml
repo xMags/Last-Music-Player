@@ -485,14 +485,7 @@ Item {
             page.pendingSongMenu = { row: row, x: at.x, y: at.y, keyboard: fromKeyboard }
             return
         }
-        page.openReleaseMenu(row, at, fromKeyboard)
-    }
-
-    function openReleaseMenu(row: int, at: point, fromKeyboard: bool) {
-        if (!App.catalogItemMenu.prepare(page.model.cards, row))
-            return
-        itemMenu.openAt(at.x, at.y)
-        itemMenu.keyboardActive = fromKeyboard
+        menus.openCard(page.model.cards, row, page, at, fromKeyboard)
     }
 
     Connections {
@@ -506,15 +499,8 @@ Item {
             if (song)
                 menus.open(page, pending.x, pending.y, pending.keyboard)
             else
-                page.openReleaseMenu(row, Qt.point(pending.x, pending.y), pending.keyboard)
+                menus.openCard(page.model.cards, row, page, Qt.point(pending.x, pending.y), pending.keyboard)
         }
-    }
-
-    ActionMenu {
-        id: itemMenu
-
-        items: App.catalogItemMenu.menu
-        onTriggered: itemId => App.catalogItemMenu.trigger(itemId)
     }
 
     Connections {
@@ -630,7 +616,7 @@ Item {
         onSortChosen: index => page.model.sort = index
     }
 
-    TrackMenus {
+    CardMenus {
         id: menus
     }
 }

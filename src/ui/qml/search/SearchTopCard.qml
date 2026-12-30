@@ -22,6 +22,8 @@ T.AbstractButton {
     readonly property string line: [App.search.topPill, App.search.topDetail]
         .filter(part => part !== "").join(" · ")
 
+    signal menuRequested(point at, bool fromKeyboard)
+
     implicitWidth: textWidth + 2 * (panelPadding + 1)
     implicitHeight: coverSize + 8 + titleText.implicitHeight + lineText.implicitHeight + 2 * (panelPadding + 1)
     enabled: !card.pending
@@ -35,6 +37,13 @@ T.AbstractButton {
         if (App.search.topKind !== "song" && App.search.topArtworkUrl.toString() !== "")
             App.coverFlight.notePress(cover.mapToItem(null, 0, 0, cover.width, cover.height), App.search.topArtworkUrl,
                                       App.search.topArtworkId, App.search.topKind === "artist")
+    }
+
+    Keys.onMenuPressed: card.menuRequested(Qt.point(width / 2, height / 2), true)
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: eventPoint => card.menuRequested(eventPoint.position, false)
     }
 
     HoverHandler {

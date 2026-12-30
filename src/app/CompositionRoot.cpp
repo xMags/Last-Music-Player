@@ -793,7 +793,8 @@ CompositionRoot::CompositionRoot()
                   [this](const QString& title, const QString& subtitle, const QString& artwork,
                          const QList<core::Track>& tracks) {
                       return m_offline.downloadTracks(title, subtitle, artwork, tracks);
-                  }})
+                  },
+              .itemMenu = &m_catalogItemMenu})
     , m_worldPages({.lists = m_homeLists,
                     .actions = m_trackActions,
                     .player = m_player,
@@ -1164,6 +1165,7 @@ CompositionRoot::CompositionRoot()
                      &ui::ShellLayoutViewModel::openHistory);
     // A queue row's menu also offers the song menu's items.
     m_queueRail.setTrackMenu(&m_trackMenu);
+    m_playerBar.setTrackMenu(&m_trackMenu);
     // Discord presence follows its setting and the player.
     m_presence.setEnabled(m_settings.boolean(core::settings::keys::DiscordPresence, false));
     m_presenceVisibilityTimer.setSingleShot(true);

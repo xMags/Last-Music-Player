@@ -7919,6 +7919,22 @@
         <translation>فشل %1</translation>
     </message>
     <message>
+        <source>Play now</source>
+        <translation>تشغيل الآن</translation>
+    </message>
+    <message>
+        <source>Play next</source>
+        <translation>تشغيل تاليًا</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>إضافة إلى قائمة الانتظار</translation>
+    </message>
+    <message>
+        <source>Shuffle</source>
+        <translation>تشغيل عشوائي</translation>
+    </message>
+    <message>
         <source>None yet · use Download on any song, album or playlist</source>
         <translation>لا شيء بعد · اختر «تنزيل» لأي أغنية أو ألبوم أو قائمة تشغيل</translation>
     </message>

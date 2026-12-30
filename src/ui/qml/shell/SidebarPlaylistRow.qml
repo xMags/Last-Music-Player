@@ -16,6 +16,7 @@ NavItem {
     property url artworkUrl
     property var collage: []
 
+    hasMenu: true
     gap: collapsed ? 14 : 10
     leading: Item {
         implicitWidth: row.collapsed ? 32 : 26

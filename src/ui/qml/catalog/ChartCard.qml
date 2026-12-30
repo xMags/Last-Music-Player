@@ -12,4 +12,5 @@ PictureCard {
     artworkId: "chart:" + card.name
     title: card.name
     label: card.kindLabel
+    hasMenu: true
 }

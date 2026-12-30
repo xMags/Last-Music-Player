@@ -5,6 +5,7 @@ import LastMusicPlayer
 // one for an artist.
 Card {
     required property string kind
+    required property string key
     required title
     required subtitle
     required artworkUrl
@@ -13,7 +14,4 @@ Card {
 
     // Only the Library's own artist cards centre their text.
     centred: kind === "artist"
-    // Every playlist, mix, album and genre card has the collection menu;
-    // artists have their own.
-    hasMenu: kind !== "artist" && kind !== "catalog"
 }

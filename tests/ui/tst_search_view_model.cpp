@@ -208,6 +208,7 @@ private slots:
     void aServersVideosAndPodcastsStandApart();
     void remixesAndUploadsHaveARow();
     void stationsJoinAServersSearch();
+    void cardsSayWhoseMenuTheyHave();
     void podcastsJoinTheBuiltInServicesSearch();
 
 private:
@@ -598,7 +599,7 @@ void SearchViewModelTest::remixesAndUploadsHaveARow()
     // A result by itself: the first ten of the kind that leads.
     QTRY_COMPARE(search.state(), QStringLiteral("results"));
     QCOMPARE(search.uploads()->count(), SearchViewModel::UploadsShown);
-    QVERIFY(search.prepareUploadSongMenu(0));
+    QVERIFY(m_menu->prepareCard(search.uploads(), 0));
     search.openAllUploads();
     QCOMPARE(m_navigator->current().kind(), Route::Kind::Uploads);
     QCOMPARE(m_navigator->current().param(QStringLiteral("query")), QStringLiteral("sky"));
@@ -611,7 +612,7 @@ void SearchViewModelTest::remixesAndUploadsHaveARow()
     search.setQuery(QStringLiteral("maker"));
     search.searchNow();
     QTRY_COMPARE(search.uploads()->count(), 1);
-    QVERIFY(!search.prepareUploadSongMenu(0));
+    QVERIFY(!m_menu->prepareCard(search.uploads(), 0));
     search.openUpload(0);
     QVERIFY(m_navigator->current().kind() != Route::Kind::Uploads);
 
@@ -621,6 +622,31 @@ void SearchViewModelTest::remixesAndUploadsHaveARow()
     search.searchNow();
     QTRY_COMPARE(search.state(), QStringLiteral("empty"));
     QCOMPARE(search.uploads()->count(), 0);
+}
+
+// A card found online has the catalogue's menu, one of the library's the library's.
+void SearchViewModelTest::cardsSayWhoseMenuTheyHave()
+{
+    QVERIFY(m_collections->createPlaylist(QStringLiteral("Night rides")));
+    const std::unique_ptr<SearchViewModel> search = makeAddonSearch();
+    search->setQuery(QStringLiteral("night"));
+    search->searchNow();
+    OnlineResults results = withSongs({QStringLiteral("Night Train")});
+    results.found.playlists = {online(ResourceType::Playlist, QStringLiteral("Night time"))};
+    m_online.answer(finished(results));
+    QCOMPARE(search->playlists()->count(), 2);
+
+    const QString playlists = QStringLiteral("playlists");
+    QCOMPARE(search->onlineCard(playlists, 0), nullptr);
+    lmp::ui::CatalogCardModel* card = search->onlineCard(playlists, 1);
+    QVERIFY(card != nullptr);
+    QCOMPARE(card->itemAt(0)->title, QStringLiteral("Night time"));
+    QCOMPARE(search->onlineCard(playlists, 2), nullptr);
+
+    QCOMPARE(search->topKind(), QStringLiteral("song"));
+    QVERIFY(search->prepareTopSongMenu());
+    QVERIFY(m_menu->menu()->rowCount() > 0);
+    QCOMPARE(search->onlineTopCard(), nullptr);
 }
 
 void SearchViewModelTest::stationsJoinAServersSearch()
