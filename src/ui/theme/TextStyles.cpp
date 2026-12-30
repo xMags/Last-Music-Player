@@ -142,7 +142,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
                                       .lineHeight = 40,
                                       .letterSpacingEm = -0.01}),
         // A page's title, larger than the titles of its rows.
-        .viewTitle = makeTextStyle({.family = display, .pixelSize = 40, .weight = kBold, .letterSpacingEm = -0.02}),
+        .viewTitle = makeTextStyle({.family = display, .pixelSize = 34, .weight = kBold, .letterSpacingEm = -0.02}),
         // The 13px line under a view title (.h-sub, .offline-summary, .offline-notice).
         .viewSubtitle = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
         // .offline-empty strong: 16px, 600.

@@ -58,6 +58,8 @@ void FontsTest::textStylesMatchReference()
     QCOMPARE(theme.sidebarSectionLabel().pixelSize(), 11);
     QCOMPARE(theme.sidebarSectionLabel().capitalization(), QFont::AllUppercase);
     QCOMPARE(theme.homeHeading().pixelSize(), 34);
+    // Every page's title is as large as Home's.
+    QCOMPARE(theme.viewTitle().pixelSize(), theme.homeHeading().pixelSize());
     QCOMPARE(theme.lineHeightHomeHeading(), 40.0);
 }
 
