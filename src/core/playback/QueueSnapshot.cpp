@@ -3,6 +3,7 @@
 #include <QJsonArray>
 #include <QJsonValue>
 #include <QLatin1StringView>
+#include <QStringList>
 
 #include <algorithm>
 #include <cmath>
@@ -15,6 +16,7 @@ namespace {
 constexpr QLatin1StringView kContextQueue{"contextQueue"};
 constexpr QLatin1StringView kContextIndex{"contextIndex"};
 constexpr QLatin1StringView kUserQueue{"userQueue"};
+constexpr QLatin1StringView kAutoplaySongs{"autoplaySongs"};
 
 QJsonArray tracksToJson(const QList<Track>& tracks)
 {
@@ -41,6 +43,26 @@ QList<Track> tracksFromJson(const QJsonValue& value)
     return tracks;
 }
 
+// Sorted, so the same queue is always written the same way.
+QJsonArray identitiesToJson(const QSet<QString>& identities)
+{
+    QStringList sorted(identities.cbegin(), identities.cend());
+    sorted.sort();
+    return QJsonArray::fromStringList(sorted);
+}
+
+QSet<QString> identitiesFromJson(const QJsonValue& value)
+{
+    QSet<QString> identities;
+    const QJsonArray array = value.toArray();
+    for (const QJsonValue& entry : array) {
+        if (entry.isString()) {
+            identities.insert(entry.toString());
+        }
+    }
+    return identities;
+}
+
 qsizetype indexFromJson(const QJsonValue& value)
 {
     if (!value.isDouble()) {
@@ -65,6 +87,7 @@ QJsonObject QueueSnapshot::toJson() const
     object.insert(kContextQueue, tracksToJson(contextQueue));
     object.insert(kContextIndex, static_cast<double>(contextIndex));
     object.insert(kUserQueue, tracksToJson(userQueue));
+    object.insert(kAutoplaySongs, identitiesToJson(autoplayIdentities));
     return object;
 }
 
@@ -74,6 +97,7 @@ QueueSnapshot QueueSnapshot::fromJson(const QJsonObject& object)
     snapshot.contextQueue = tracksFromJson(object.value(kContextQueue));
     snapshot.contextIndex = indexFromJson(object.value(kContextIndex));
     snapshot.userQueue = tracksFromJson(object.value(kUserQueue));
+    snapshot.autoplayIdentities = identitiesFromJson(object.value(kAutoplaySongs));
     return snapshot;
 }
 

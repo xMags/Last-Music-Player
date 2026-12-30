@@ -3,6 +3,8 @@
 #include "core/model/Track.h"
 
 #include <QList>
+#include <QSet>
+#include <QString>
 #include <QtGlobal>
 
 #include <functional>
@@ -37,6 +39,8 @@ struct QueueState {
     bool shuffle = false;
     QList<qsizetype> shuffleOrder;
     RepeatMode repeatMode = RepeatMode::Off;
+    // The context songs autoplay added, by queueTrackIdentity.
+    QSet<QString> autoplayIdentities;
 
     friend bool operator==(const QueueState&, const QueueState&) = default;
 };
@@ -49,6 +53,8 @@ struct QueueEntry {
     Track track;
     QueueEntryKind kind = QueueEntryKind::Context;
     qsizetype sourceIndex = 0;
+    // One of autoplay's songs at the end of the queue, listed apart from the listener's own.
+    bool autoplay = false;
 
     friend bool operator==(const QueueEntry&, const QueueEntry&) = default;
 };

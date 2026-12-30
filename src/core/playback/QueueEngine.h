@@ -50,7 +50,7 @@ public:
     [[nodiscard]] std::optional<Track> currentContextTrack() const;
     // The songs still to play: the user queue, then the context after the
     // current song in play order. With repeat-all the context wraps round to
-    // the song before the current one.
+    // the song before the current one, and has no part that is autoplay's own.
     [[nodiscard]] QList<QueueEntry> visibleQueue() const;
     // How many songs are still to play, without wrapping for repeat-all.
     [[nodiscard]] qsizetype upcomingCount() const;
@@ -75,7 +75,14 @@ public:
     [[nodiscard]] QueueEngine withRepeatMode(RepeatMode repeatMode) const;
     // Adds at most MaximumAutoplayTracks songs that are in neither queue to
     // the end of the context (and of the shuffle order, when it is in use).
+    // They stay behind the listener's own songs, also in a shuffled order.
     [[nodiscard]] QueueEngine appendAutoplayTracks(const QList<Track>& tracks) const;
+    // The same songs at the end, as the listener's own (a mix they started).
+    [[nodiscard]] QueueEngine appendContextTracks(const QList<Track>& tracks) const;
+    // Leaves out the upcoming songs autoplay added; all others are the listener's.
+    [[nodiscard]] QueueEngine withoutUpcomingAutoplay() const;
+    // Leaves out the listener's upcoming songs; autoplay's follow the current one.
+    [[nodiscard]] QueueEngine withoutUpcomingOwn() const;
 
     // Edits of the visible queue, by visible row (QueueEngineEdits.cpp). An
     // index outside it, or a move past either end, returns the queue unchanged.
@@ -84,7 +91,12 @@ public:
     // stays in the user queue and a context entry stays after it. Unchanged
     // when the song is already back in either queue.
     [[nodiscard]] QueueEngine restoreVisibleEntry(qsizetype visibleIndex, const QueueEntry& entry) const;
+    // One place up or down; at the border between the listener's songs and
+    // autoplay's the song changes sides instead.
     [[nodiscard]] QueueEngine moveVisibleEntry(qsizetype visibleIndex, QueueDirection delta) const;
+    // Moves a row to `target`. It belongs to the part it lands in: the
+    // listener's songs or autoplay's.
+    [[nodiscard]] QueueEngine moveVisibleEntryTo(qsizetype visibleIndex, qsizetype target) const;
     // Rebuilds both queues from a reordered visible list. The first rows (as
     // many as the user queue had) become the user queue, the rest follow the
     // current song. Played songs stay before it unless repeat-all is on or
@@ -122,6 +134,15 @@ private:
     // The context indices in play order: the shuffle order when in use,
     // otherwise 0 .. n-1.
     [[nodiscard]] QList<qsizetype> playOrder() const;
+    [[nodiscard]] bool isFromAutoplay(const Track& track) const;
+    // Marks the run of autoplay's songs at the end of `entries`.
+    void markAutoplayRows(QList<QueueEntry>& entries) const;
+    // A fresh order anchored on the current song, autoplay's songs last.
+    [[nodiscard]] static QList<qsizetype> freshShuffleOrder(const QueueState& state, const QueueRandom& random);
+    [[nodiscard]] QueueEngine withAppended(const QList<Track>& tracks, bool fromAutoplay) const;
+    [[nodiscard]] QueueEngine placeVisibleEntry(qsizetype from, qsizetype to, bool joinsAutoplay) const;
+    // commitVisibleOrder with the first `userCount` rows as the user queue.
+    [[nodiscard]] QueueEngine commitRows(const QList<Track>& visibleTracks, qsizetype userCount) const;
 
     QueueState m_state;
 };

@@ -49,6 +49,8 @@ QueueEngine QueueEngine::restored(const QueueSnapshot& snapshot, Shuffle shuffle
     if (queue.m_state.shuffle) {
         queue.m_state.shuffleOrder = canonicalQueueOrder(queue.m_state.contextQueue.size());
     }
+    queue.m_state.autoplayIdentities = snapshot.autoplayIdentities;
+    queue.m_state.autoplayIdentities.intersect(queueIdentitiesOf(queue.m_state.contextQueue));
     return queue;
 }
 
@@ -64,6 +66,38 @@ QList<qsizetype> QueueEngine::playOrder() const
 {
     const qsizetype size = m_state.contextQueue.size();
     return m_state.shuffle && m_state.shuffleOrder.size() == size ? m_state.shuffleOrder : canonicalQueueOrder(size);
+}
+
+bool QueueEngine::isFromAutoplay(const Track& track) const
+{
+    return !m_state.autoplayIdentities.isEmpty() && m_state.autoplayIdentities.contains(queueTrackIdentity(track));
+}
+
+void QueueEngine::markAutoplayRows(QList<QueueEntry>& entries) const
+{
+    // With repeat-all the queue goes round, so no part of it comes last.
+    if (m_state.repeatMode == RepeatMode::All) {
+        return;
+    }
+    for (qsizetype row = entries.size() - 1; row >= 0; --row) {
+        QueueEntry& entry = entries[row];
+        if (entry.kind == QueueEntryKind::User || !isFromAutoplay(entry.track)) {
+            return;
+        }
+        entry.autoplay = true;
+    }
+}
+
+QList<qsizetype> QueueEngine::freshShuffleOrder(const QueueState& state, const QueueRandom& random)
+{
+    QList<qsizetype> order = anchoredShuffleOrder(state.contextQueue.size(), state.contextIndex, random);
+    if (order.isEmpty() || state.autoplayIdentities.isEmpty()) {
+        return order;
+    }
+    std::stable_partition(order.begin() + 1, order.end(), [&state](qsizetype index) {
+        return !state.autoplayIdentities.contains(queueTrackIdentity(state.contextQueue.at(index)));
+    });
+    return order;
 }
 
 QList<QueueEntry> QueueEngine::visibleQueue() const
@@ -84,6 +118,7 @@ QList<QueueEntry> QueueEngine::visibleQueue() const
         for (const qsizetype sourceIndex : order) {
             appendContext(sourceIndex);
         }
+        markAutoplayRows(entries);
         return entries;
     }
     const qsizetype currentPosition = std::max<qsizetype>(0, order.indexOf(m_state.contextIndex));
@@ -96,6 +131,7 @@ QList<QueueEntry> QueueEngine::visibleQueue() const
             appendContext(order.at(position));
         }
     }
+    markAutoplayRows(entries);
     return entries;
 }
 
@@ -143,7 +179,7 @@ QueueAdvance QueueEngine::advance(QueueDirection direction, AdvanceTrigger trigg
     qsizetype nextIndex = next.contextIndex;
     if (next.shuffle && size > 1) {
         if (next.shuffleOrder.size() != size) {
-            next.shuffleOrder = anchoredShuffleOrder(size, next.contextIndex, random);
+            next.shuffleOrder = freshShuffleOrder(next, random);
         }
         const qsizetype position =
             next.contextIndex >= 0 ? std::max<qsizetype>(0, next.shuffleOrder.indexOf(next.contextIndex)) : -1;
@@ -202,7 +238,7 @@ QueueEngine QueueEngine::withShuffle(Shuffle shuffle, const QueueRandom& random)
     QueueState next = m_state;
     if (shuffle == Shuffle::On) {
         next.shuffle = true;
-        next.shuffleOrder = anchoredShuffleOrder(next.contextQueue.size(), next.contextIndex, random);
+        next.shuffleOrder = freshShuffleOrder(next, random);
         return QueueEngine(std::move(next));
     }
     next.shuffle = false;
@@ -232,6 +268,16 @@ QueueEngine QueueEngine::withRepeatMode(RepeatMode repeatMode) const
 
 QueueEngine QueueEngine::appendAutoplayTracks(const QList<Track>& tracks) const
 {
+    return withAppended(tracks, true);
+}
+
+QueueEngine QueueEngine::appendContextTracks(const QList<Track>& tracks) const
+{
+    return withAppended(tracks, false);
+}
+
+QueueEngine QueueEngine::withAppended(const QList<Track>& tracks, bool fromAutoplay) const
+{
     const QSet<QString> existing = queueIdentitiesOf(m_state.contextQueue + m_state.userQueue);
     QList<Track> appended;
     for (const Track& track : uniqueQueueTracks(tracks)) {
@@ -248,6 +294,9 @@ QueueEngine QueueEngine::appendAutoplayTracks(const QList<Track>& tracks) const
     QueueState next = m_state;
     const qsizetype before = next.contextQueue.size();
     next.contextQueue.append(appended);
+    if (fromAutoplay) {
+        next.autoplayIdentities.unite(queueIdentitiesOf(appended));
+    }
     if (next.shuffle && next.shuffleOrder.size() == before) {
         for (qsizetype offset = 0; offset < appended.size(); ++offset) {
             next.shuffleOrder.append(before + offset);
@@ -255,6 +304,7 @@ QueueEngine QueueEngine::appendAutoplayTracks(const QList<Track>& tracks) const
     }
     return QueueEngine(std::move(next));
 }
+
 QueueSnapshot QueueEngine::snapshot(const QueueSnapshotLimits& limits) const
 {
     const QList<qsizetype> order = playOrder();
@@ -268,12 +318,14 @@ QueueSnapshot QueueEngine::snapshot(const QueueSnapshotLimits& limits) const
     if (!isQueueIndexInRange(m_state.contextIndex, m_state.contextQueue.size())) {
         result.contextQueue = slicedQueueTracks(inPlayOrder, 0, limits.upcoming);
         result.contextIndex = -1;
+        result.autoplayIdentities = m_state.autoplayIdentities & queueIdentitiesOf(result.contextQueue);
         return result;
     }
     const qint64 position = std::max<qsizetype>(0, order.indexOf(m_state.contextIndex));
     const qint64 start = std::max<qint64>(0, position - limits.played);
     result.contextQueue = slicedQueueTracks(inPlayOrder, start, position + 1 + limits.upcoming);
     result.contextIndex = static_cast<qsizetype>(position - start);
+    result.autoplayIdentities = m_state.autoplayIdentities & queueIdentitiesOf(result.contextQueue);
     return result;
 }
 

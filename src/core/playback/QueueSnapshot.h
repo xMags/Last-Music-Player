@@ -4,6 +4,8 @@
 
 #include <QJsonObject>
 #include <QList>
+#include <QSet>
+#include <QString>
 #include <QtGlobal>
 
 #include <limits>
@@ -18,9 +20,12 @@ struct QueueSnapshot {
     // The current song in contextQueue, or -1 when none is current.
     qsizetype contextIndex = -1;
     QList<Track> userQueue;
+    // The songs of contextQueue autoplay added, by queueTrackIdentity.
+    QSet<QString> autoplayIdentities;
 
-    // {"contextQueue": [...], "contextIndex": n, "userQueue": [...]}, each
-    // song in the form Track::toSnapshotJson writes.
+    // {"contextQueue": [...], "contextIndex": n, "userQueue": [...],
+    // "autoplaySongs": [identities]}, each song in the form
+    // Track::toSnapshotJson writes.
     [[nodiscard]] QJsonObject toJson() const;
     // Never fails: a list that is missing or not an array reads as empty,
     // entries that are not objects are skipped, an index that is missing or

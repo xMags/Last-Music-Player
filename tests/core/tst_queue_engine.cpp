@@ -91,6 +91,24 @@ QStringList ids(const QList<Track>& list)
     return result;
 }
 
+QStringList autoplayIds(const QueueEngine& queue)
+{
+    QStringList list;
+    for (const QueueEntry& entry : queue.visibleQueue()) {
+        if (entry.autoplay) {
+            list.append(entry.track.remoteId);
+        }
+    }
+    return list;
+}
+
+// Plays t0 with t1 and t2 after it, "u" queued by hand, and r0 to r2 from autoplay.
+QueueEngine queueWithAutoplay()
+{
+    return QueueEngine::create(numberedTracks(3), 0, tracks({QStringLiteral("u")}))
+        .appendAutoplayTracks(tracks({QStringLiteral("r0"), QStringLiteral("r1"), QStringLiteral("r2")}));
+}
+
 QString idOf(const std::optional<Track>& song)
 {
     return song ? song->remoteId : QString();
@@ -132,6 +150,11 @@ private slots:
     void aSnapshotWithNoCurrentSongKeepsTheQueueFromItsStart();
 
     // Additional cases for behaviour the original suite does not reach.
+    void autoplaysSongsAreAPartOfTheirOwn();
+    void aSongBelongsToThePartItIsMovedTo();
+    void shuffleKeepsAutoplaysSongsLast();
+    void autoplaysSongsAreKnownAfterARestart();
+    void anUndoneRemovalGoesBackToItsPart();
     void localFilesUseTheirPathAsIdentity();
     void repeatAllWrapsTheVisibleQueue();
     void upcomingCountFollowsThePlayOrder();
@@ -316,6 +339,85 @@ void QueueEngineTest::aSnapshotWithNoCurrentSongKeepsTheQueueFromItsStart()
                           QStringLiteral("t4")}));
 }
 
+void QueueEngineTest::autoplaysSongsAreAPartOfTheirOwn()
+{
+    const QueueEngine queue = queueWithAutoplay();
+    QCOMPARE(ids(queue.visibleQueue()), QStringList({"u", "t1", "t2", "r0", "r1", "r2"}));
+    QCOMPARE(autoplayIds(queue), QStringList({"r0", "r1", "r2"}));
+
+    // Turned off, only its upcoming songs go; cleared, only the listener's.
+    QCOMPARE(ids(queue.withoutUpcomingAutoplay().visibleQueue()), QStringList({"u", "t1", "t2"}));
+    const QueueEngine cleared = queue.withoutUpcomingOwn();
+    QCOMPARE(ids(cleared.visibleQueue()), QStringList({"r0", "r1", "r2"}));
+    QCOMPARE(autoplayIds(cleared), QStringList({"r0", "r1", "r2"}));
+    QCOMPARE(idOf(cleared.currentContextTrack()), QStringLiteral("t0"));
+
+    // One that plays stays the current song.
+    const QueueEngine playing = cleared.advance(kNext, kAutomatic).queue;
+    const QueueEngine alone = playing.withoutUpcomingAutoplay();
+    QCOMPARE(idOf(alone.currentContextTrack()), QStringLiteral("r0"));
+    QVERIFY(alone.visibleQueue().isEmpty());
+
+    // Going round, the queue has one part; turned off, autoplay's songs still go.
+    const QueueEngine round = queue.withRepeatMode(RepeatMode::All);
+    QVERIFY(autoplayIds(round).isEmpty());
+    QCOMPARE(ids(round.withoutUpcomingAutoplay().visibleQueue()), QStringList({"u", "t1", "t2"}));
+
+    // The songs of a mix are the listener's own.
+    QVERIFY(autoplayIds(QueueEngine::create(numberedTracks(1), 0).appendContextTracks(tracks({"m"}))).isEmpty());
+}
+
+void QueueEngineTest::aSongBelongsToThePartItIsMovedTo()
+{
+    const QueueEngine queue = queueWithAutoplay();
+    const QueueEngine kept = queue.moveVisibleEntryTo(4, 1);
+    QCOMPARE(ids(kept.visibleQueue()), QStringList({"u", "r1", "t1", "t2", "r0", "r2"}));
+    QCOMPARE(autoplayIds(kept), QStringList({"r0", "r2"}));
+
+    const QueueEngine given = queue.moveVisibleEntryTo(0, 4);
+    QCOMPARE(ids(given.visibleQueue()), QStringList({"t1", "t2", "r0", "r1", "u", "r2"}));
+    QCOMPARE(autoplayIds(given), QStringList({"r0", "r1", "u", "r2"}));
+    QVERIFY(given.state().userQueue.isEmpty());
+
+    // One step over the border changes sides without passing another song.
+    const QueueEngine up = queue.moveVisibleEntry(3, kEarlier);
+    QCOMPARE(ids(up.visibleQueue()), ids(queue.visibleQueue()));
+    QCOMPARE(autoplayIds(up), QStringList({"r1", "r2"}));
+    QCOMPARE(autoplayIds(up.moveVisibleEntry(3, kNext)), QStringList({"r0", "r1", "r2"}));
+}
+
+void QueueEngineTest::shuffleKeepsAutoplaysSongsLast()
+{
+    const QueueEngine queue = queueWithAutoplay().withShuffle(Shuffle::On, constant(0));
+    QCOMPARE(autoplayIds(queue).size(), 3);
+    QCOMPARE(queue.visibleQueue().size(), 6);
+    QCOMPARE(ids(queue.withoutUpcomingAutoplay().visibleQueue()).size(), 3);
+}
+
+void QueueEngineTest::autoplaysSongsAreKnownAfterARestart()
+{
+    const QueueEngine queue = queueWithAutoplay();
+    const QueueSnapshot saved = QueueSnapshot::fromJson(queue.snapshot({}).toJson());
+    const QueueEngine restored = QueueEngine::restored(saved, Shuffle::Off, RepeatMode::Off);
+    QCOMPARE(autoplayIds(restored), QStringList({"r0", "r1", "r2"}));
+
+    // A window that ends before its songs keeps none of their marks.
+    QVERIFY(queue.snapshot({.upcoming = 1}).autoplayIdentities.isEmpty());
+}
+
+void QueueEngineTest::anUndoneRemovalGoesBackToItsPart()
+{
+    const QueueEngine queue = queueWithAutoplay();
+    const QueueEntry fromAutoplay = queue.visibleQueue().at(4);
+    QCOMPARE(queue.removeVisibleEntry(4).restoreVisibleEntry(4, fromAutoplay), queue);
+
+    // The listener's own songs have moved on meanwhile: theirs stays theirs.
+    const QueueEntry own = queue.visibleQueue().at(2);
+    const QueueEngine later = queue.removeVisibleEntry(2).removeVisibleEntry(0).restoreVisibleEntry(4, own);
+    QCOMPARE(ids(later.visibleQueue()), QStringList({"t1", "t2", "r0", "r1", "r2"}));
+    QCOMPARE(autoplayIds(later), QStringList({"r0", "r1", "r2"}));
+}
+
 void QueueEngineTest::localFilesUseTheirPathAsIdentity()
 {
     const Track first = localFile(QStringLiteral("D:\\Music\\one.flac"));
@@ -404,15 +506,18 @@ void QueueEngineTest::snapshotJsonRoundTrip()
                              localFile(QStringLiteral("D:\\Music\\two.flac"))};
     snapshot.contextIndex = 1;
     snapshot.userQueue = {localFile(QStringLiteral("D:\\Music\\three.flac"))};
+    snapshot.autoplayIdentities = {QStringLiteral("local|D:\\Music\\two.flac")};
     const QJsonObject json = snapshot.toJson();
     QStringList keys = json.keys();
     keys.sort();
     QCOMPARE(keys,
-             QStringList({QStringLiteral("contextIndex"), QStringLiteral("contextQueue"), QStringLiteral("userQueue")}));
+             QStringList({QStringLiteral("autoplaySongs"), QStringLiteral("contextIndex"),
+                          QStringLiteral("contextQueue"), QStringLiteral("userQueue")}));
     QCOMPARE(json.value(QStringLiteral("contextIndex")).toInt(), 1);
     QCOMPARE(json.value(QStringLiteral("contextQueue")).toArray().size(), 2);
 
     const QueueSnapshot back = QueueSnapshot::fromJson(json);
+    QCOMPARE(back.autoplayIdentities, snapshot.autoplayIdentities);
     QCOMPARE(back.contextIndex, 1);
     QCOMPARE(back.contextQueue.size(), 2);
     QCOMPARE(back.contextQueue.at(1).filePath, QStringLiteral("D:\\Music\\two.flac"));

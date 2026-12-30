@@ -7,12 +7,25 @@
 #include <QString>
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 // The edits of the visible queue. The rest of QueueEngine is in
 // QueueEngine.cpp.
 
 namespace lmp::core {
+
+namespace {
+
+// The row autoplay's songs start at; the number of rows when there are none.
+[[nodiscard]] qsizetype firstAutoplayRow(const QList<QueueEntry>& visible)
+{
+    const auto first = std::find_if(visible.cbegin(), visible.cend(),
+                                    [](const QueueEntry& entry) { return entry.autoplay; });
+    return std::distance(visible.cbegin(), first);
+}
+
+} // namespace
 
 QueueEngine QueueEngine::removeVisibleEntry(qsizetype visibleIndex) const
 {
@@ -40,11 +53,19 @@ QueueEngine QueueEngine::restoreVisibleEntry(qsizetype visibleIndex, const Queue
         next.userQueue.insert(std::clamp<qsizetype>(visibleIndex, 0, next.userQueue.size()), entry.track);
         return QueueEngine(std::move(next));
     }
-    QList<Track> restored = queueTracksOf(visibleQueue());
-    // Never inside the user queue, never past the end.
-    const qsizetype position = std::max(m_state.userQueue.size(), std::min(visibleIndex, restored.size()));
-    restored.insert(position, entry.track);
-    return commitVisibleOrder(restored);
+    const QList<QueueEntry> visible = visibleQueue();
+    const qsizetype firstAutoplay = firstAutoplayRow(visible);
+    // Never inside the user queue, never past the end, and in its own part.
+    const qsizetype first = entry.autoplay ? firstAutoplay : m_state.userQueue.size();
+    const qsizetype last = entry.autoplay ? visible.size() : firstAutoplay;
+    QList<Track> restored = queueTracksOf(visible);
+    restored.insert(std::clamp(visibleIndex, first, last), entry.track);
+
+    QueueState next = m_state;
+    if (entry.autoplay) {
+        next.autoplayIdentities.insert(identity);
+    }
+    return QueueEngine(std::move(next)).commitVisibleOrder(restored);
 }
 
 QueueEngine QueueEngine::moveVisibleEntry(qsizetype visibleIndex, QueueDirection delta) const
@@ -55,14 +76,68 @@ QueueEngine QueueEngine::moveVisibleEntry(qsizetype visibleIndex, QueueDirection
     if (!isQueueIndexInRange(visibleIndex, visible.size()) || target == visibleIndex) {
         return *this;
     }
+    const bool joinsAutoplay = visible.at(target).autoplay;
+    const bool changesSides = joinsAutoplay != visible.at(visibleIndex).autoplay;
+    return placeVisibleEntry(visibleIndex, changesSides ? visibleIndex : target, joinsAutoplay);
+}
+
+QueueEngine QueueEngine::moveVisibleEntryTo(qsizetype visibleIndex, qsizetype target) const
+{
+    const QList<QueueEntry> visible = visibleQueue();
+    if (!isQueueIndexInRange(visibleIndex, visible.size()) || !isQueueIndexInRange(target, visible.size())
+        || target == visibleIndex) {
+        return *this;
+    }
+    return placeVisibleEntry(visibleIndex, target, visible.at(target).autoplay);
+}
+
+QueueEngine QueueEngine::placeVisibleEntry(qsizetype from, qsizetype to, bool joinsAutoplay) const
+{
+    const QList<QueueEntry> visible = visibleQueue();
+    const QueueEntry& moved = visible.at(from);
+    QueueState next = m_state;
+    const QString identity = queueTrackIdentity(moved.track);
+    if (joinsAutoplay) {
+        next.autoplayIdentities.insert(identity);
+    } else if (moved.autoplay) {
+        next.autoplayIdentities.remove(identity);
+    }
+
+    // A queued song that joins autoplay's leaves the user queue one shorter.
+    const bool leavesUserQueue = joinsAutoplay && moved.kind == QueueEntryKind::User;
+    const qsizetype userCount = m_state.userQueue.size() - (leavesUserQueue ? 1 : 0);
     QList<Track> reordered = queueTracksOf(visible);
-    reordered.move(visibleIndex, target);
-    return commitVisibleOrder(reordered);
+    reordered.move(from, to);
+    return QueueEngine(std::move(next)).commitRows(reordered, userCount);
 }
 
 QueueEngine QueueEngine::commitVisibleOrder(const QList<Track>& visibleTracks) const
 {
-    const qsizetype userCount = std::min(m_state.userQueue.size(), visibleTracks.size());
+    return commitRows(visibleTracks, std::min(m_state.userQueue.size(), visibleTracks.size()));
+}
+
+QueueEngine QueueEngine::withoutUpcomingAutoplay() const
+{
+    // Going round (repeat-all), none is set apart, so each is known by its mark.
+    const bool goesRound = m_state.repeatMode == RepeatMode::All;
+    QList<QueueEntry> kept = visibleQueue();
+    kept.removeIf([this, goesRound](const QueueEntry& entry) {
+        return entry.autoplay || (goesRound && entry.kind == QueueEntryKind::Context && isFromAutoplay(entry.track));
+    });
+    QueueState next = m_state;
+    next.autoplayIdentities.clear();
+    return QueueEngine(std::move(next)).commitVisibleOrder(queueTracksOf(kept));
+}
+
+QueueEngine QueueEngine::withoutUpcomingOwn() const
+{
+    QList<QueueEntry> kept = visibleQueue();
+    kept.removeIf([](const QueueEntry& entry) { return !entry.autoplay; });
+    return commitRows(queueTracksOf(kept), 0);
+}
+
+QueueEngine QueueEngine::commitRows(const QList<Track>& visibleTracks, qsizetype userCount) const
+{
     const QList<Track> userQueue = uniqueQueueTracks(visibleTracks.first(userCount));
     const std::optional<Track> current = currentContextTrack();
     QList<Track> future;
@@ -92,6 +167,7 @@ QueueEngine QueueEngine::commitVisibleOrder(const QList<Track>& visibleTracks) c
     QList<Track> contextQueue = current ? prior + QList<Track>{*current} + future : future;
 
     QueueEngine rebuilt = create(contextQueue, contextIndex, userQueue, Shuffle::Off, m_state.repeatMode);
+    rebuilt.m_state.autoplayIdentities = m_state.autoplayIdentities & queueIdentitiesOf(rebuilt.m_state.contextQueue);
     rebuilt.m_state.shuffle = m_state.shuffle;
     if (m_state.shuffle) {
         // The order just committed is the play order from now on.
@@ -124,6 +200,7 @@ QueueEngine QueueEngine::withoutTracks(const std::function<bool(const Track&)>& 
             next.shuffleOrder.append(landing.at(index));
         }
     }
+    next.autoplayIdentities.intersect(queueIdentitiesOf(next.contextQueue));
     if (next == m_state) {
         return *this;
     }

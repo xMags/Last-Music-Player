@@ -119,7 +119,8 @@ public:
     void shuffleAndPlay(const QList<Track>& tracks);
     // Autoplay's songs at the end of the queue (at most 20, none already
     // queued); `resume` goes on to the first of them when the queue had run
-    // out and the last song stopped.
+    // out and the last song stopped. A mix started while autoplay is off, or
+    // while the queue repeats, adds its songs as the listener's own.
     void appendAutoplayTracks(const QList<Track>& tracks, bool resume);
     void playVisibleQueueEntry(qsizetype visibleIndex);
     void togglePlay();
@@ -128,7 +129,8 @@ public:
     // through the songs played before, then through the queue.
     void previous();
     void seek(double seconds);
-    // Empties the visible queue; the current song plays on.
+    // Takes the listener's own songs out of the visible queue; the current
+    // song plays on, and then autoplay's.
     void clearUpcoming();
     // Edits of the visible queue, by visible row (the QueueEngine edits of
     // the same names); the current song plays on. Out-of-range rows change
@@ -136,6 +138,7 @@ public:
     void removeVisibleEntry(qsizetype visibleIndex);
     void restoreVisibleEntry(qsizetype visibleIndex, const QueueEntry& entry);
     void moveVisibleEntry(qsizetype visibleIndex, QueueDirection delta);
+    void moveVisibleEntryTo(qsizetype visibleIndex, qsizetype target);
     void commitVisibleOrder(const QList<Track>& visibleTracks);
     // Shows `track` as the current song with `queue` as the queue, without
     // opening anything (the state stays Idle); the first togglePlay() opens
@@ -178,6 +181,7 @@ public:
 
     void setShuffle(Shuffle shuffle);
     void setRepeatMode(RepeatMode repeatMode);
+    // Off takes the songs autoplay added out of the queue again.
     void setAutoplay(bool autoplay);
     // Clamped to 0 to 1; unmutes; saved once changes pause.
     void setVolume(double volume);

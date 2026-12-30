@@ -178,7 +178,8 @@ void PlaybackStateFileTest::writesTheLegacyShapeAndQueueSnapshot()
     QVERIFY(object.value(QStringLiteral("Volume")).isDouble());
     QCOMPARE(object.value(QStringLiteral("Volume")).toDouble(), 0.25);
     const QJsonObject snapshot = object.value(QStringLiteral("QueueSnapshot")).toObject();
-    QCOMPARE(snapshot.keys(), (QStringList{QStringLiteral("contextIndex"), QStringLiteral("contextQueue"),
+    QCOMPARE(snapshot.keys(), (QStringList{QStringLiteral("autoplaySongs"), QStringLiteral("contextIndex"),
+                                           QStringLiteral("contextQueue"),
                                            QStringLiteral("currentTrack"), QStringLiteral("playOrder"),
                                            QStringLiteral("userQueue")}));
     QCOMPARE(snapshot.value(QStringLiteral("contextIndex")).toInt(), 1);

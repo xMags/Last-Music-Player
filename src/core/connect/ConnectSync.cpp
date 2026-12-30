@@ -326,7 +326,8 @@ void ConnectSync::onCommand(const Command& command)
         return;
     case Type::SetUpcoming: {
         if (command.tracks.isEmpty()) {
-            player.clearUpcoming();
+            // The other device cannot tell autoplay's songs apart: it asked for none.
+            player.commitVisibleOrder({});
             return;
         }
         QList<Track> visible;

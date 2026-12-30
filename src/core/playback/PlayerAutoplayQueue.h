@@ -16,6 +16,7 @@ public:
     [[nodiscard]] bool autoplay() const override;
     [[nodiscard]] bool repeatOff() const override;
     [[nodiscard]] qsizetype upcomingCount() const override;
+    [[nodiscard]] qsizetype upcomingAutoplayCount() const override;
     [[nodiscard]] QList<Track> queuedTracks() const override;
     void appendAutoplayTracks(const QList<Track>& tracks, bool resume) override;
     void playAlone(const Track& track) override;

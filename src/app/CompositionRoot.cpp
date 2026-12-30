@@ -1188,7 +1188,7 @@ CompositionRoot::CompositionRoot()
     QObject::connect(&m_player, &core::PlayerController::contextReplaced, &m_autoplay,
                      [this]() { m_autoplay.contextReplaced(); });
     QObject::connect(&m_player, &core::PlayerController::autoplayChanged, &m_autoplay,
-                     [this]() { m_autoplay.invalidate(); });
+                     [this]() { m_autoplay.autoplaySwitched(); });
     QObject::connect(&m_player, &core::PlayerController::repeatModeChanged, &m_autoplay,
                      [this]() { m_autoplay.invalidate(); });
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_autoplay, [this]() { m_autoplay.invalidate(); });

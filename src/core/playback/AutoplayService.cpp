@@ -35,6 +35,12 @@ void AutoplayService::contextReplaced()
     m_seen.clear();
 }
 
+void AutoplayService::autoplaySwitched()
+{
+    invalidate();
+    m_seen.clear();
+}
+
 QList<Track> AutoplayService::fresh(const QList<Track>& candidates, const Track& seed) const
 {
     // Rebuilt after every wait, so a song queued meanwhile is not added again.
@@ -117,7 +123,9 @@ void AutoplayService::extensionWanted(bool queueEnded)
         m_resumeWhenReady = m_resumeWhenReady || queueEnded;
         return;
     }
-    if (m_queue.upcomingCount() > TopUpThreshold) {
+    const qsizetype added = m_queue.upcomingAutoplayCount();
+    const qsizetype own = m_queue.upcomingCount() - added;
+    if (added > TopUpThreshold || own > OwnSongsAhead) {
         return;
     }
     m_resumeWhenReady = m_resumeWhenReady || queueEnded;

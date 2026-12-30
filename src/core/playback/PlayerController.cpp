@@ -216,7 +216,9 @@ void PlayerController::playVisibleQueueEntry(qsizetype visibleIndex)
 
 void PlayerController::appendAutoplayTracks(const QList<Track>& tracks, bool resume)
 {
-    const QueueEngine extended = m_queue.appendAutoplayTracks(tracks);
+    const bool fromAutoplay = m_preferences.autoplay() && repeatMode() == RepeatMode::Off;
+    const QueueEngine extended =
+        fromAutoplay ? m_queue.appendAutoplayTracks(tracks) : m_queue.appendContextTracks(tracks);
     if (extended.upcomingCount() == m_queue.upcomingCount()) {
         return;
     }
@@ -300,7 +302,8 @@ void PlayerController::seek(double seconds)
 
 void PlayerController::clearUpcoming()
 {
-    applyQueue(m_queue.commitVisibleOrder({}));
+    applyQueue(m_queue.withoutUpcomingOwn());
+    emit autoplayExtensionWanted(false);
 }
 
 void PlayerController::removeVisibleEntry(qsizetype visibleIndex)
@@ -310,12 +313,19 @@ void PlayerController::removeVisibleEntry(qsizetype visibleIndex)
 
 void PlayerController::restoreVisibleEntry(qsizetype visibleIndex, const QueueEntry& entry)
 {
-    applyQueue(m_queue.restoreVisibleEntry(visibleIndex, entry));
+    QueueEntry restored = entry;
+    restored.autoplay = entry.autoplay && m_preferences.autoplay();
+    applyQueue(m_queue.restoreVisibleEntry(visibleIndex, restored));
 }
 
 void PlayerController::moveVisibleEntry(qsizetype visibleIndex, QueueDirection delta)
 {
     applyQueue(m_queue.moveVisibleEntry(visibleIndex, delta));
+}
+
+void PlayerController::moveVisibleEntryTo(qsizetype visibleIndex, qsizetype target)
+{
+    applyQueue(m_queue.moveVisibleEntryTo(visibleIndex, target));
 }
 
 void PlayerController::commitVisibleOrder(const QList<Track>& visibleTracks)
@@ -471,6 +481,9 @@ void PlayerController::setAutoplay(bool autoplay)
         return;
     }
     m_preferences.setAutoplay(autoplay);
+    if (!autoplay) {
+        applyQueue(m_queue.withoutUpcomingAutoplay());
+    }
     emit autoplayChanged();
     if (autoplay) {
         emit autoplayExtensionWanted(false);

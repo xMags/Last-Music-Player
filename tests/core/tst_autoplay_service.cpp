@@ -38,6 +38,7 @@ public:
     bool repeatIsOff = true;
     QList<core::Track> queued;
     qsizetype upcoming = 0;
+    qsizetype upcomingFromAutoplay = 0;
     QList<core::Track> appended;
     bool resumed = false;
     int appends = 0;
@@ -46,6 +47,7 @@ public:
     [[nodiscard]] bool autoplay() const override { return autoplayOn; }
     [[nodiscard]] bool repeatOff() const override { return repeatIsOff; }
     [[nodiscard]] qsizetype upcomingCount() const override { return upcoming; }
+    [[nodiscard]] qsizetype upcomingAutoplayCount() const override { return upcomingFromAutoplay; }
     [[nodiscard]] QList<core::Track> queuedTracks() const override { return queued; }
     void appendAutoplayTracks(const QList<core::Track>& tracks, bool resume) override
     {
@@ -53,6 +55,7 @@ public:
         appended += tracks;
         queued += tracks;
         upcoming += tracks.size();
+        upcomingFromAutoplay += tracks.size();
         resumed = resumed || resume;
     }
     void playAlone(const core::Track& track) override
@@ -60,6 +63,7 @@ public:
         current = track;
         queued = {track};
         upcoming = 0;
+        upcomingFromAutoplay = 0;
     }
 };
 
@@ -126,6 +130,8 @@ class AutoplayServiceTest : public QObject {
 private slots:
     void topsUpNearTheEnd();
     void leavesAFullQueueAlone();
+    void songsFollowAnAlbumWhileItPlays();
+    void switchedOffAndOnTheSameSongsMayCome();
     void dropsDuplicatesAndCapsAt20();
     void searchesWhenRelatedFindsNothing();
     void resumesAQueueThatEnded();
@@ -161,7 +167,12 @@ void AutoplayServiceTest::leavesAFullQueueAlone()
     FakeSource fake;
     core::AutoplayService autoplay(queue, fake.source());
     queue.current = song(QStringLiteral("seed"));
-    queue.upcoming = 3;
+    // Enough of its own songs to go, or many of the listener's.
+    queue.upcoming = 8;
+    queue.upcomingFromAutoplay = 3;
+    autoplay.extensionWanted(false);
+    queue.upcomingFromAutoplay = 0;
+    queue.upcoming = core::AutoplayService::OwnSongsAhead + 1;
     autoplay.extensionWanted(false);
     queue.upcoming = 0;
     queue.autoplayOn = false;
@@ -171,6 +182,41 @@ void AutoplayServiceTest::leavesAFullQueueAlone()
     autoplay.extensionWanted(true);
     QCOMPARE(fake.relatedCalls, 0);
     QCOMPARE(fake.searchCalls, 0);
+}
+
+void AutoplayServiceTest::songsFollowAnAlbumWhileItPlays()
+{
+    FakeQueue queue;
+    FakeSource fake;
+    core::AutoplayService autoplay(queue, fake.source());
+    queue.current = song(QStringLiteral("seed"));
+    queue.upcoming = 11;
+    autoplay.extensionWanted(false);
+    QCOMPARE(fake.relatedCalls, 1);
+    FakeSource::answer(fake.relatedPending, songs({QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")}));
+    QTRY_COMPARE(queue.appends, 1);
+    // They are there now: the next song of the album asks for no more.
+    autoplay.extensionWanted(false);
+    QCOMPARE(fake.relatedCalls, 1);
+}
+
+void AutoplayServiceTest::switchedOffAndOnTheSameSongsMayCome()
+{
+    FakeQueue queue;
+    FakeSource fake;
+    core::AutoplayService autoplay(queue, fake.source());
+    queue.current = song(QStringLiteral("seed"));
+    autoplay.extensionWanted(false);
+    FakeSource::answer(fake.relatedPending, songs({QStringLiteral("a")}));
+    QTRY_COMPARE(queue.appends, 1);
+
+    queue.queued.clear();
+    queue.upcoming = 0;
+    queue.upcomingFromAutoplay = 0;
+    autoplay.autoplaySwitched();
+    autoplay.extensionWanted(false);
+    FakeSource::answer(fake.relatedPending, songs({QStringLiteral("a")}));
+    QTRY_COMPARE(queue.appends, 2);
 }
 
 void AutoplayServiceTest::dropsDuplicatesAndCapsAt20()
@@ -201,6 +247,7 @@ void AutoplayServiceTest::dropsDuplicatesAndCapsAt20()
     // Songs this run added are not added again, even once they leave the queue.
     queue.queued = {*queue.current};
     queue.upcoming = 0;
+    queue.upcomingFromAutoplay = 0;
     autoplay.extensionWanted(false);
     FakeSource::answer(fake.relatedPending, songs({QStringLiteral("x"), QStringLiteral("n0"), QStringLiteral("new")}));
     QTRY_COMPARE(queue.appends, 2);
@@ -208,6 +255,7 @@ void AutoplayServiceTest::dropsDuplicatesAndCapsAt20()
     // A new queue forgets them.
     autoplay.contextReplaced();
     queue.queued = {*queue.current};
+    queue.upcomingFromAutoplay = 0;
     autoplay.extensionWanted(false);
     FakeSource::answer(fake.relatedPending, songs({QStringLiteral("x")}));
     QTRY_COMPARE(queue.appends, 3);

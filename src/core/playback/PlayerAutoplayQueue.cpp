@@ -2,6 +2,8 @@
 
 #include "core/playback/PlayerController.h"
 
+#include <algorithm>
+
 namespace lmp::core {
 
 PlayerAutoplayQueue::PlayerAutoplayQueue(PlayerController& player)
@@ -27,6 +29,12 @@ bool PlayerAutoplayQueue::repeatOff() const
 qsizetype PlayerAutoplayQueue::upcomingCount() const
 {
     return m_player.queue().upcomingCount();
+}
+
+qsizetype PlayerAutoplayQueue::upcomingAutoplayCount() const
+{
+    const QList<QueueEntry> upcoming = m_player.visibleQueue();
+    return std::count_if(upcoming.cbegin(), upcoming.cend(), [](const QueueEntry& entry) { return entry.autoplay; });
 }
 
 QList<Track> PlayerAutoplayQueue::queuedTracks() const
