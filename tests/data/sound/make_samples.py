@@ -1,0 +1,165 @@
+"""Makes the sound files tests/core/tst_sound_file.cpp decodes.
+
+    python make_samples.py
+
+Needs numpy, and ffmpeg on the PATH for the formats it can write. The sound is
+made up, by the same rule as in the test: at 8 kHz every sample says where it is.
+"""
+
+import pathlib
+import struct
+import subprocess
+
+import numpy as np
+
+import ape_encoder
+
+FOLDER = pathlib.Path(__file__).parent
+RATE = 8000
+SECONDS = 2.5
+
+
+def ramp():
+    """The rule for the lossless files. The right channel is half as loud and upside down."""
+    n = np.arange(int(RATE * SECONDS))
+    left = (n % 400) * 20 - 4000 + n // 4
+    return np.stack([left, -(left // 2)], axis=1).astype("<i2")
+
+
+def ffmpeg(name, *options, rate=RATE, sound=None, codec="s16le", channels=2):
+    data = ramp().tobytes() if sound is None else sound
+    command = ["ffmpeg", "-v", "error", "-y", "-f", codec, "-ar", str(rate), "-ac", str(channels), "-i", "-"]
+    subprocess.run([*command, *options, str(FOLDER / name)], input=data, check=True)
+
+
+def tone(rate, channels=2, seconds=1.5):
+    """440 Hz, half of full scale: for the files that only sound alike."""
+    n = np.arange(int(rate * seconds))
+    wave = np.round(np.sin(2 * np.pi * 440 * n / rate) * 16384)
+    return np.repeat(wave[:, None], channels, axis=1).astype("<i2").tobytes()
+
+
+class Shorten:
+    """A plain Shorten file: every block as the difference from sample to sample."""
+    BLOCK = 256
+
+    def __init__(self):
+        self.bits = []
+
+    def number(self, value, size):
+        self.bits += [0] * (value >> size) + [1]
+        self.bits += [value >> bit & 1 for bit in reversed(range(size))]
+
+    def header_number(self, value):
+        size = value.bit_length()
+        self.number(size, 2)
+        self.number(value, size)
+
+    def encode(self, sound, rate):
+        channels = sound.shape[1]
+        # 16-bit little endian; no prediction beyond differences.
+        for value in (5, channels, self.BLOCK, 0, 0, 0):
+            self.header_number(value)
+        size = sound.size * 2
+        wave = struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + size, b"WAVE", b"fmt ", 16, 1, channels, rate,
+                           rate * channels * 2, channels * 2, 16, b"data", size)
+        self.number(9, 2)
+        self.number(len(wave), 5)
+        for byte in wave:
+            self.number(byte, 8)
+
+        last = [0] * channels
+        for start in range(0, len(sound), self.BLOCK):
+            block = sound[start:start + self.BLOCK]
+            if len(block) != self.BLOCK:
+                self.number(5, 2)
+                self.header_number(len(block))
+            for channel in range(channels):
+                self._block(block[:, channel].tolist(), last, channel)
+        self.number(4, 2)
+        self.bits += [0] * (-len(self.bits) % 32)
+        return b"ajkg\x02" + np.packbits(self.bits).tobytes()
+
+    def _block(self, samples, last, channel):
+        size = 6
+        self.number(1, 2)
+        self.number(size, 3)
+        for sample in samples:
+            change = sample - last[channel]
+            last[channel] = sample
+            self.number(change * 2 if change >= 0 else -change * 2 - 1, size + 1)
+
+
+def one_bit(rate, seconds):
+    """440 Hz as Direct Stream Digital: a second-order modulator."""
+    first = second = 0.0
+    bits = np.empty(int(rate * seconds) // 32768 * 32768, np.uint8)
+    for n, wanted in enumerate(0.5 * np.sin(2 * np.pi * 440 * np.arange(len(bits)) / rate)):
+        bit = second >= 0
+        out = 1.0 if bit else -1.0
+        first += wanted - out
+        second += first - 2 * out
+        bits[n] = bit
+    return bits
+
+
+def dsf(bits, rate):
+    data = np.packbits(bits, bitorder="little").tobytes()
+    total = 28 + 52 + 12 + len(data)
+    return (struct.pack("<4sQQQ", b"DSD ", 28, total, 0)
+            + struct.pack("<4sQIIIIIIQII", b"fmt ", 52, 1, 0, 1, 1, rate, 1, len(bits), 4096, 0)
+            + struct.pack("<4sQ", b"data", 12 + len(data)) + data)
+
+
+def dff(bits, rate):
+    def chunk(name, content):
+        return struct.pack(">4sQ", name, len(content)) + content + bytes(len(content) % 2)
+
+    properties = b"SND " + chunk(b"FS  ", struct.pack(">I", rate)) + chunk(b"CHNL", struct.pack(">H4s", 1, b"C   "))
+    properties += chunk(b"CMPR", b"DSD \x0enot compressed\x00")
+    content = (b"DSD " + chunk(b"FVER", struct.pack(">I", 0x01050000)) + chunk(b"PROP", properties)
+               + chunk(b"DSD ", np.packbits(bits).tobytes()))
+    return chunk(b"FRM8", content)
+
+
+def make_lossless():
+    tags = ["-metadata", "title=Paper boats", "-metadata", "artist=Mara Quill", "-metadata", "album=Evening pier",
+            "-metadata", "genre=Folk"]
+    cover = FOLDER / "cover.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=teal:size=16x16", "-frames:v", "1",
+                    str(cover)], check=True)
+    ffmpeg("tagged.aiff", "-i", str(cover), "-map", "0", "-map", "1", "-c:v", "copy", "-disposition:v",
+           "attached_pic", "-write_id3v2", "1", *tags)
+    cover.unlink()
+    ffmpeg("tagged.wv", *tags)
+    ffmpeg("ramp.tta", *tags)
+    ffmpeg("ramp.caf", "-c:a", "alac")
+    ffmpeg("ramp.mka", "-c:a", "flac")
+    ffmpeg("ramp.w64")
+    ffmpeg("ramp.au", "-c:a", "pcm_s16be")
+    (FOLDER / "fast.ape").write_bytes(ape_encoder.encode(ramp(), RATE, 1000, 9000))
+    (FOLDER / "normal.ape").write_bytes(ape_encoder.encode(ramp(), RATE, 2000, 9000))
+    (FOLDER / "extra-high.ape").write_bytes(ape_encoder.encode(ramp()[:, :1], RATE, 4000, 9000))
+    (FOLDER / "ramp.shn").write_bytes(Shorten().encode(ramp(), RATE))
+
+
+def make_compressed():
+    ffmpeg("surround.ac3", "-b:a", "192k", rate=48000, sound=tone(48000, 6), channels=6)
+    ffmpeg("tone.eac3", "-b:a", "64k", rate=48000, sound=tone(48000))
+    ffmpeg("tone.dts", "-strict", "-2", "-b:a", "768k", rate=48000, sound=tone(48000))
+    ffmpeg("tone.thd", "-strict", "-2", rate=48000, sound=tone(48000))
+    ffmpeg("tone.mp2", "-b:a", "64k", rate=48000, sound=tone(48000))
+    ffmpeg("tone.oga", "-c:a", "libvorbis", rate=48000, sound=tone(48000))
+    ffmpeg("tone.ogg", "-c:a", "libopus", rate=48000, sound=tone(48000))
+    ffmpeg("tone.adx", rate=24000, sound=tone(24000))
+    ffmpeg("tone.amr", "-c:a", "libopencore_amrnb", rate=8000, sound=tone(8000, 1), channels=1)
+    ffmpeg("tone.voc", "-c:a", "pcm_u8", rate=8000, sound=tone(8000, 1), channels=1)
+    rate = 2822400
+    bits = one_bit(rate, 0.25)
+    (FOLDER / "tone.dsf").write_bytes(dsf(bits, rate))
+    (FOLDER / "tone.dff").write_bytes(dff(bits, rate))
+
+
+if __name__ == "__main__":
+    make_lossless()
+    make_compressed()

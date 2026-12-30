@@ -6,8 +6,8 @@
 
 namespace lmp::core {
 
-// How the playing audio is labelled. Lossless codecs (FLAC, ALAC, PCM) are
-// Lossless, and Hi-Res Lossless above CD quality: more than 16 bits per
+// How the playing audio is labelled. Lossless codecs (FLAC, ALAC, PCM and
+// the like) are Lossless, and Hi-Res Lossless above CD quality: more than 16 bits per
 // sample or more than 48 kHz. Everything else, and a format the player could
 // not report, is Standard and gets no label.
 enum class AudioQuality { Standard, Lossless, HiResLossless };

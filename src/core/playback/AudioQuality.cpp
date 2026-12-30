@@ -12,8 +12,27 @@ constexpr int HighestStandardRateHz = 48000;
 
 [[nodiscard]] bool isLossless(platform::AudioCodec codec) noexcept
 {
-    return codec == platform::AudioCodec::Flac || codec == platform::AudioCodec::Alac
-           || codec == platform::AudioCodec::Pcm;
+    switch (codec) {
+    case platform::AudioCodec::Flac:
+    case platform::AudioCodec::Alac:
+    case platform::AudioCodec::Pcm:
+    case platform::AudioCodec::Ape:
+    case platform::AudioCodec::WavPack:
+    case platform::AudioCodec::Tta:
+    case platform::AudioCodec::Tak:
+    case platform::AudioCodec::Shorten:
+    case platform::AudioCodec::TrueHd:
+    case platform::AudioCodec::Dsd: return true;
+    default: return false;
+    }
+}
+
+// 44100 is "44.1 kHz", 96000 is "96 kHz", and 2822400, as DSD has it, "2.822 MHz".
+[[nodiscard]] QString rateText(int sampleRateHz)
+{
+    const bool inMegahertz = sampleRateHz >= 1'000'000;
+    const double rate = sampleRateHz / (inMegahertz ? 1'000'000.0 : 1000.0);
+    return QLocale::c().toString(rate, 'g', 4) + (inMegahertz ? QStringLiteral(" MHz") : QStringLiteral(" kHz"));
 }
 
 [[nodiscard]] QString codecName(platform::AudioCodec codec)
@@ -26,6 +45,16 @@ constexpr int HighestStandardRateHz = 48000;
     case platform::AudioCodec::Pcm: return QStringLiteral("PCM");
     case platform::AudioCodec::Opus: return QStringLiteral("Opus");
     case platform::AudioCodec::Vorbis: return QStringLiteral("Vorbis");
+    case platform::AudioCodec::Ape: return QStringLiteral("APE");
+    case platform::AudioCodec::WavPack: return QStringLiteral("WavPack");
+    case platform::AudioCodec::Tta: return QStringLiteral("TTA");
+    case platform::AudioCodec::Tak: return QStringLiteral("TAK");
+    case platform::AudioCodec::Shorten: return QStringLiteral("Shorten");
+    case platform::AudioCodec::TrueHd: return QStringLiteral("TrueHD");
+    case platform::AudioCodec::Dsd: return QStringLiteral("DSD");
+    case platform::AudioCodec::Ac3: return QStringLiteral("AC-3");
+    case platform::AudioCodec::Dts: return QStringLiteral("DTS");
+    case platform::AudioCodec::Musepack: return QStringLiteral("Musepack");
     case platform::AudioCodec::Other:
     case platform::AudioCodec::Unknown: break;
     }
@@ -54,9 +83,7 @@ QString audioFormatSummary(const platform::AudioFormat& format)
         parts.append(QStringLiteral("%1-bit").arg(format.bitsPerSample));
     }
     if (format.sampleRateHz > 0) {
-        // 44100 is "44.1 kHz", 96000 is "96 kHz".
-        const double khz = format.sampleRateHz / 1000.0;
-        parts.append(QStringLiteral("%1 kHz").arg(QLocale::c().toString(khz, 'g', 4)));
+        parts.append(rateText(format.sampleRateHz));
     }
     if (!isLossless(format.codec) && format.bitrate > 0) {
         parts.append(QStringLiteral("%1 kbps").arg((format.bitrate + 500) / 1000));

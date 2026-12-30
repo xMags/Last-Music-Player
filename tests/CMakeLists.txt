@@ -329,6 +329,10 @@ lmp_add_test(tst_windows_loudness_reader
     SOURCES platform/tst_windows_loudness_reader.cpp
     LIBS lmp_platform_windows)
 
+lmp_add_test(tst_sound_file
+    SOURCES core/tst_sound_file.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_loudness_meter
     SOURCES core/tst_loudness_meter.cpp
     LIBS lmp_core)

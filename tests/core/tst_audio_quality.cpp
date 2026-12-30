@@ -53,6 +53,10 @@ void AudioQualityTest::quality_data()
     QTest::newRow("hi-rate AAC") << format(AudioCodec::Aac, 24, 96000) << AudioQuality::Standard;
     QTest::newRow("MP3") << format(AudioCodec::Mp3, 16, 44100) << AudioQuality::Standard;
     QTest::newRow("Opus") << format(AudioCodec::Opus, 16, 48000) << AudioQuality::Standard;
+    QTest::newRow("CD APE") << format(AudioCodec::Ape, 16, 44100) << AudioQuality::Lossless;
+    QTest::newRow("24-bit WavPack") << format(AudioCodec::WavPack, 24, 96000) << AudioQuality::HiResLossless;
+    QTest::newRow("DSD") << format(AudioCodec::Dsd, 1, 2822400) << AudioQuality::HiResLossless;
+    QTest::newRow("DTS") << format(AudioCodec::Dts, 24, 48000) << AudioQuality::Standard;
     QTest::newRow("unknown") << AudioFormat{} << AudioQuality::Standard;
     QTest::newRow("other") << format(AudioCodec::Other, 24, 96000) << AudioQuality::Standard;
 }
@@ -74,6 +78,7 @@ void AudioQualityTest::summary_data()
     QTest::newRow("192 kHz") << format(AudioCodec::Alac, 24, 192000) << QStringLiteral("24-bit · 192 kHz · ALAC");
     QTest::newRow("88.2 kHz") << format(AudioCodec::Flac, 24, 88200) << QStringLiteral("24-bit · 88.2 kHz · FLAC");
     QTest::newRow("AAC") << format(AudioCodec::Aac, 16, 44100, 320008) << QStringLiteral("44.1 kHz · 320 kbps · AAC");
+    QTest::newRow("DSD") << format(AudioCodec::Dsd, 1, 2822400) << QStringLiteral("1-bit · 2.822 MHz · DSD");
     QTest::newRow("missing depth") << format(AudioCodec::Flac, 0, 44100) << QStringLiteral("44.1 kHz · FLAC");
     QTest::newRow("nothing") << AudioFormat{} << QString();
 }

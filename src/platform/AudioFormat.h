@@ -15,6 +15,16 @@ enum class AudioCodec {
     Pcm,
     Opus,
     Vorbis,
+    Ape,
+    WavPack,
+    Tta,
+    Tak,
+    Shorten,
+    TrueHd,
+    Dsd,
+    Ac3,
+    Dts,
+    Musepack,
     Other,
 };
 

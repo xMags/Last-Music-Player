@@ -282,6 +282,19 @@ qt_add_library(lmp_core STATIC
     db/TrackRows.cpp
     db/TrackRows.h
     db/TrackSchema.h
+    decoding/FfmpegHandles.h
+    decoding/OwnFormats.cpp
+    decoding/OwnFormats.h
+    decoding/SoundFile.cpp
+    decoding/SoundFile.h
+    decoding/SoundFileFacts.cpp
+    decoding/SoundFileFacts.h
+    decoding/SoundFileInput.cpp
+    decoding/SoundFileInput.h
+    decoding/SoundFileLoudnessReader.cpp
+    decoding/SoundFileLoudnessReader.h
+    decoding/SoundFileTagReader.cpp
+    decoding/SoundFileTagReader.h
     downloads/DownloadArtworkKeeper.cpp
     downloads/DownloadArtworkKeeper.h
     downloads/DownloadExtrasService.cpp
@@ -592,7 +605,7 @@ target_include_directories(lmp_core
     PRIVATE "${CMAKE_BINARY_DIR}/generated")
 
 target_link_libraries(lmp_core PUBLIC Qt6::Core Qt6::Concurrent Qt6::Network Qt6::WebSockets)
-target_link_libraries(lmp_core PRIVATE lmp_sqlite lmp_taglib)
+target_link_libraries(lmp_core PRIVATE lmp_sqlite lmp_taglib lmp_ffmpeg)
 
 target_compile_definitions(lmp_core PRIVATE
     LMP_VERSION_STRING="${PROJECT_VERSION}")
