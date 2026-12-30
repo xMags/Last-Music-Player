@@ -46,6 +46,16 @@
     </message>
 </context>
 <context>
+    <name>LatestRelease</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n song</numerusform>
+            <numerusform>%n songs</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>LibraryCards</name>
     <message numerus="yes">
         <source>%n song(s)</source>

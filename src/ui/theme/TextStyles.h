@@ -88,10 +88,6 @@ struct TextStyles {
     TextStyle welcomeText;
     TextStyle welcomeButton;
     TextStyle artistFollowLink;
-    TextStyle catalogHeroTitle;
-    TextStyle catalogHeroSubtitle;
-    TextStyle catalogHeroMeta;
-    TextStyle catalogDescToggle;
     TextStyle radioStop;
     TextStyle leadTitle;
     TextStyle leadTitleSmall;

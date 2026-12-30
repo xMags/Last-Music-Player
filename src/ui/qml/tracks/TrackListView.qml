@@ -11,12 +11,20 @@ import LastMusicPlayer
 //
 // The table (.track-table, views.css 153-172): a 12px-rounded surface with
 // a border and a shadow, its heading row (#, TITLE, ALBUM, TIME) on the
-// alternate surface.
+// alternate surface. On a page with a picture (`ground`) the rows lie on the
+// page itself instead, without a table round them.
 Item {
     id: root
 
     required property TrackListModel model
     property bool grid: false
+    // The page's picture, whose colours the rows take.
+    property PictureGround ground: null
+    // Under an album: numbers in place of covers, and an artist only where it is not the
+    // album's own.
+    property bool numbered: false
+    property string albumArtist: ""
+    readonly property bool plain: ground !== null
     // A release table (catalog.ts releaseCollection): RELEASED and SONGS
     // for ALBUM and TIME, and no heart.
     property string albumHeading: ""
@@ -28,7 +36,7 @@ Item {
     // and the arrow keys and a dragged row keep clear of it.
     property real topInset: 0
     // Rows go on a little above the view, where such a bar still blurs them.
-    readonly property int marginUnderBar: topInset > 0 ? Theme.titleBarHeight : 0
+    readonly property int marginUnderBar: topInset > 0 && !plain ? Theme.titleBarHeight : 0
 
     // Switching between List and Grid: the new form's rows or cards fade in
     // one after another (the plan's fade in place of the cover glide), and
@@ -53,7 +61,7 @@ Item {
     property real sidePadding: 0
     // The right side, when it differs (the scrollbar lane).
     property real rightSidePadding: sidePadding
-    // A collection page's extras (List only): Ctrl and Shift clicks select
+    // A collection page's extras (its plain rows only): Ctrl and Shift clicks select
     // instead of playing, the compact density, and dragging rows into a new
     // order. While a row is dragged the rows it passes make room for it.
     property bool selectable: false
@@ -78,9 +86,12 @@ Item {
     // `at` is in this item's coordinates.
     signal menuRequested(int row, point at, bool fromKeyboard)
 
-    // As TrackRow sizes itself: 41px compact, else 55px (.track-row).
-    readonly property int rowHeight: compact ? 28 + 2 * 6 + 1
-                                             : Math.max(36, Theme.lineHeightTrackTitle + Theme.lineHeightTrackArtist) + 2 * 8 + 1
+    // As the rows size themselves: CollectionSongRow, or a table's TrackRow (.track-row).
+    readonly property int rowHeight: {
+        if (plain)
+            return compact ? 42 : numbered ? 48 : 58
+        return Math.max(36, Theme.lineHeightTrackTitle + Theme.lineHeightTrackArtist) + 2 * 8 + 1
+    }
     readonly property int headHeight: 41
     // The list or grid that scrolls, for keeping its position.
     readonly property Flickable view: form.item as Flickable
@@ -241,8 +252,8 @@ Item {
 
                 TrackTableHead {
                     width: parent.width
-                    height: list.count > 0 ? root.headHeight : 0
-                    visible: list.count > 0
+                    height: visible ? root.headHeight : 0
+                    visible: list.count > 0 && !root.plain
                     albumTitle: root.albumHeading
                     timeTitle: root.timeHeading
                 }
@@ -262,7 +273,7 @@ Item {
                 y: -root.headHeight
                 width: list.rowWidth
                 height: list.count * root.rowHeight + root.headHeight
-                visible: list.count > 0
+                visible: list.count > 0 && !root.plain
                 layers: Theme.shadow
                 radius: 12
             }
@@ -274,7 +285,7 @@ Item {
                 y: 0
                 width: list.rowWidth
                 height: list.count * root.rowHeight
-                visible: list.count > 0
+                visible: list.count > 0 && !root.plain
                 color: Theme.surface
                 border.width: 1
                 border.color: Theme.stroke
@@ -292,82 +303,106 @@ Item {
                 }
             }
 
-            delegate: TrackRow {
-                id: row
+            delegate: root.plain ? plainRow : tableRow
 
-                required property int index
-                required selected
-                // Where this row sits while another is dragged past it.
-                readonly property real dragShift: {
-                    const from = root.dragFrom
-                    const to = root.dragTarget
-                    if (from < 0 || row.index === from)
+            Component {
+                id: tableRow
+
+                TrackRow {
+                    id: tableSong
+
+                    required property int index
+
+                    width: list.rowWidth
+                    showLike: root.likes
+                    showMore: root.moreButtons
+                    onClicked: root.activated(tableSong.index)
+                    onLikeRequested: root.likeRequested(tableSong.index)
+                    onMenuRequested: (at, fromKeyboard) => root.menuRequested(tableSong.index, tableSong.mapToItem(root, at), fromKeyboard)
+                    Keys.onReturnPressed: root.activated(tableSong.index)
+                    Keys.onEnterPressed: root.activated(tableSong.index)
+                }
+            }
+
+            Component {
+                id: plainRow
+
+                CollectionSongRow {
+                    id: row
+
+                    required property int index
+                    required selected
+                    // Where this row sits while another is dragged past it.
+                    readonly property real dragShift: {
+                        const from = root.dragFrom
+                        const to = root.dragTarget
+                        if (from < 0 || row.index === from)
+                            return 0
+                        if (from < to && row.index > from && row.index <= to)
+                            return -root.rowHeight
+                        if (to < from && row.index >= to && row.index < from)
+                            return root.rowHeight
                         return 0
-                    if (from < to && row.index > from && row.index <= to)
-                        return -root.rowHeight
-                    if (to < from && row.index >= to && row.index < from)
-                        return root.rowHeight
-                    return 0
-                }
-
-                width: list.rowWidth
-                compact: root.compact
-                showLike: root.likes
-                showMore: root.moreButtons
-                z: row.index === root.dragFrom ? 10 : 0
-                transform: Translate {
-                    y: row.index === root.dragFrom ? root.dragOffset : row.dragShift
-
-                    Behavior on y {
-                        enabled: row.index !== root.dragFrom && !Motion.reduced
-                        NumberAnimation { duration: Motion.controlFade; easing.type: Easing.OutCubic }
                     }
-                }
-                onClicked: {
-                    const toggle = (row.pressModifiers & Qt.ControlModifier) !== 0
-                    const extend = (row.pressModifiers & Qt.ShiftModifier) !== 0
-                    if (root.selectable && (toggle || extend))
-                        root.selectRequested(row.index, extend)
-                    else
-                        root.activated(row.index)
-                }
-                onLikeRequested: root.likeRequested(row.index)
-                onMenuRequested: (at, fromKeyboard) => root.menuRequested(row.index, row.mapToItem(root, at), fromKeyboard)
-                Keys.onReturnPressed: root.activated(row.index)
-                Keys.onEnterPressed: root.activated(row.index)
 
-                DragHandler {
-                    id: drag
+                    width: list.rowWidth
+                    look: root.ground?.look ?? Theme.pageLook("transparent", Theme.page, Theme.dark)
+                    numbered: root.numbered
+                    albumArtist: root.albumArtist
+                    compact: root.compact
+                    z: row.index === root.dragFrom ? 10 : 0
+                    transform: Translate {
+                        y: row.index === root.dragFrom ? root.dragOffset : row.dragShift
 
-                    enabled: root.reorderable
-                    target: null
-                    xAxis.enabled: false
-                    onActiveChanged: {
-                        if (drag.active) {
-                            root.dragStarted()
-                            root.dragPointerShift = 0
-                            root.release()
-                            root.dragStartContentY = list.contentY
-                            root.dragOffset = 0
-                            root.dragFrom = row.index
-                        } else if (root.dragFrom >= 0) {
-                            const from = root.dragFrom
-                            const to = root.dragTarget
-                            root.dragFrom = -1
-                            root.dragOffset = 0
-                            if (to >= 0 && to !== from)
-                                root.moveRequested(from, to)
+                        Behavior on y {
+                            enabled: row.index !== root.dragFrom && !Motion.reduced
+                            NumberAnimation { duration: Motion.controlFade; easing.type: Easing.OutCubic }
                         }
                     }
-                    onTranslationChanged: {
-                        if (!drag.active)
-                            return
-                        root.dragPointerShift = drag.translation.y
-                        root.dragOffset = root.dragPointerShift + list.contentY - root.dragStartContentY
+                    onClicked: {
+                        const toggle = (row.pressModifiers & Qt.ControlModifier) !== 0
+                        const extend = (row.pressModifiers & Qt.ShiftModifier) !== 0
+                        if (root.selectable && (toggle || extend))
+                            root.selectRequested(row.index, extend)
+                        else
+                            root.activated(row.index)
                     }
-                    onCentroidChanged: {
-                        if (drag.active)
-                            edgeScroll.pointerY = drag.centroid.scenePosition.y - list.mapToItem(null, 0, 0).y
+                    onLikeRequested: root.likeRequested(row.index)
+                    onMenuRequested: (at, fromKeyboard) => root.menuRequested(row.index, row.mapToItem(root, at), fromKeyboard)
+
+                    DragHandler {
+                        id: drag
+
+                        enabled: root.reorderable
+                        target: null
+                        xAxis.enabled: false
+                        onActiveChanged: {
+                            if (drag.active) {
+                                root.dragStarted()
+                                root.dragPointerShift = 0
+                                root.release()
+                                root.dragStartContentY = list.contentY
+                                root.dragOffset = 0
+                                root.dragFrom = row.index
+                            } else if (root.dragFrom >= 0) {
+                                const from = root.dragFrom
+                                const to = root.dragTarget
+                                root.dragFrom = -1
+                                root.dragOffset = 0
+                                if (to >= 0 && to !== from)
+                                    root.moveRequested(from, to)
+                            }
+                        }
+                        onTranslationChanged: {
+                            if (!drag.active)
+                                return
+                            root.dragPointerShift = drag.translation.y
+                            root.dragOffset = root.dragPointerShift + list.contentY - root.dragStartContentY
+                        }
+                        onCentroidChanged: {
+                            if (drag.active)
+                                edgeScroll.pointerY = drag.centroid.scenePosition.y - list.mapToItem(null, 0, 0).y
+                        }
                     }
                 }
             }

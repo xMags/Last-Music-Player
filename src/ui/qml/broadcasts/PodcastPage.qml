@@ -185,8 +185,6 @@ Item {
                 canPlay: page.model.episodes.count > 0
                 playing: page.model.playing
                 started: page.model.goesOn
-                showShuffle: false
-                showViewSwitch: false
                 showPodcastFollow: !page.pending && page.model.error === ""
                 followed: page.model.followed
                 onBackClicked: App.navigator.back()

@@ -146,6 +146,11 @@ QUrl ThemeConstants::placeholderArt(const QString& id, bool person) const
     return QUrl(PlaceholderArtImageProvider::sourceFor(id, person));
 }
 
+PageLook ThemeConstants::pageLook(const QColor& cover, const QColor& plainGround, bool isDark) const
+{
+    return PageLook::of(cover, plainGround, isDark);
+}
+
 QVariantList ThemeConstants::artworkGradientList()
 {
     QVariantList list;

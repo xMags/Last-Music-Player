@@ -6,6 +6,7 @@
 #include <QUrl>
 #include <QVariantList>
 
+#include "ui/theme/PageLook.h"
 #include "ui/theme/ThemeFullscreen.h"
 
 namespace lmp::ui {
@@ -108,6 +109,8 @@ public:
     Q_INVOKABLE QColor artworkGradientEnd(const QString& id) const;
     // The drawing for an item without a picture: a person or a cover design.
     Q_INVOKABLE QUrl placeholderArt(const QString& id, bool person) const;
+    // PageLook::of, for bindings: they pass Theme.page and Theme.dark to follow the theme.
+    Q_INVOKABLE lmp::ui::PageLook pageLook(const QColor& cover, const QColor& plainGround, bool isDark) const;
 
     [[nodiscard]] static QColor rippleFill();
     [[nodiscard]] static QColor rippleFillOnDark();

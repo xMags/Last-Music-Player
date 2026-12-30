@@ -5,13 +5,12 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The header every collection page shares (collection-header.ts; views.css
-// 361-571): the back link, then a 16px-rounded card tinted by the cover's
+// A podcast's header (collection-header.ts; views.css 361-571): the back link, then a 16px-rounded card tinted by the cover's
 // own colours (the cover drawn tiny and stretched, at 0.55, under a wash of
 // the page colour from 20% to 68% across), the cover (188 to 232px, 28% of
 // the card), and the words: eyebrow, title, description, the info line with
 // its bold byline, and the action row resting on the cover's bottom edge:
-// Play, Shuffle and the menu, and the List / Grid switch at the end.
+// Play, Follow and the menu.
 Column {
     id: header
 
@@ -25,12 +24,6 @@ Column {
     // For Play, as PlayPill takes them.
     property bool playing: false
     property bool started: false
-    property bool showShuffle: true
-    property bool showMenu: true
-    // The menu has something besides playing (Rename, Delete), so it shows
-    // while the collection is empty too.
-    property bool menuWithoutSongs: false
-    property bool showViewSwitch: true
     // The cover, as CollectionCover takes it.
     property string coverStyle: "image"
     property url artworkUrl
@@ -41,28 +34,13 @@ Column {
     property bool pending: false
     property var collage: []
     property bool roundCover: false
-    // A Follow button (artist pages), its state, and whether a change is on its way.
-    // The round Share button, after Shuffle; Download after it.
-    property bool showShare: false
-    // A catalogue album or playlist's Save (collection-header.ts saveButton):
-    // a round bookmark after Shuffle, accent once saved, waiting while busy.
-    property bool showSave: false
-    property bool saved: false
-    property bool saveBusy: false
-    property bool showDownload: false
-    property bool showFollow: false
-    // A podcast's Follow, right after Play.
+    // Follow, right after Play.
     property bool showPodcastFollow: false
     property bool followed: false
-    property bool followBusy: false
 
     signal backClicked()
     signal playClicked()
-    signal shuffleClicked()
     signal followClicked()
-    signal shareClicked()
-    signal saveClicked(Item button)
-    signal downloadClicked()
     // `at` is in the header's coordinates.
     signal menuClicked(point at)
 
@@ -386,63 +364,14 @@ Column {
                 }
 
                 RoundAction {
-                    visible: header.canPlay && header.showShuffle
-                    iconName: "shuffle"
-                    toolTip: qsTr("Shuffle")
-                    Accessible.name: qsTr("Shuffle")
-                    onClicked: header.shuffleClicked()
-                }
-
-                RoundAction {
-                    id: saveButton
-
-                    visible: header.showSave
-                    enabled: !header.saveBusy
-                    iconName: header.saved ? "bookmark-fill" : "bookmark"
-                    accent: header.saved
-                    toolTip: header.saved ? qsTr("Saved to your library") : qsTr("Save to your library")
-                    Accessible.name: toolTip
-                    Accessible.checked: header.saved
-                    onClicked: header.saveClicked(saveButton)
-                }
-
-                RoundAction {
-                    visible: header.showShare
-                    iconName: "share"
-                    toolTip: qsTr("Share")
-                    Accessible.name: qsTr("Share")
-                    onClicked: header.shareClicked()
-                }
-
-                RoundAction {
-                    visible: header.showDownload
-                    iconName: "download"
-                    toolTip: qsTr("Download")
-                    Accessible.name: qsTr("Download")
-                    onClicked: header.downloadClicked()
-                }
-
-                RoundAction {
                     id: menuButton
 
-                    visible: header.showMenu && (header.canPlay || header.menuWithoutSongs)
+                    visible: header.canPlay
                     iconName: "more"
                     Accessible.name: qsTr("More options")
                     onClicked: header.menuClicked(menuButton.mapToItem(header, menuButton.width / 2, menuButton.height))
                 }
 
-                FollowButton {
-                    visible: header.showFollow
-                    followed: header.followed
-                    busy: header.followBusy
-                    onClicked: header.followClicked()
-                }
-
-                Item { Layout.fillWidth: true }
-
-                ViewSwitch {
-                    visible: header.showViewSwitch && (header.canPlay || header.pending)
-                }
             }
         }
     }

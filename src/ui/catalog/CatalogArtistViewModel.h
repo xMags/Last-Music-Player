@@ -51,7 +51,7 @@ class TrackMenuController;
 
 // An artist page from the catalogue (App.catalogArtist; views/catalog.ts
 // artist part): the header with the artist's picture, Play, Shuffle and
-// Follow; the top songs (five, then all); and the page's other sections as
+// Follow; the top songs (six, then all); and the page's other sections as
 // shelves (latest release, albums, singles and EPs, similar artists), each
 // with "See all". The same ArtistPage component shows it and the library's
 // artist (App.localArtist): the properties it reads are named alike.
@@ -98,7 +98,7 @@ class CatalogArtistViewModel final : public QObject {
     Q_PROPERTY(lmp::ui::ArtistSectionListModel* sections READ sections CONSTANT FINAL)
 
 public:
-    static constexpr int TopSongsShown = 5;
+    static constexpr int TopSongsShown = 6;
 
     struct Parts {
         core::catalog::CatalogService& catalog;

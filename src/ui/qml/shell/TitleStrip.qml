@@ -8,8 +8,8 @@ import LastMusicPlayer
 Item {
     id: strip
 
-    // Over the full-screen player its buttons are light.
-    property bool overPlayer: false
+    // Over the full-screen player or a page's dark picture its buttons are light.
+    property bool onDark: false
     readonly property real buttonsWidth: buttons.width
 
     implicitHeight: Theme.titleBarHeight
@@ -41,7 +41,7 @@ Item {
 
             kind: "minimize"
             windowActive: App.windowChrome.active
-            overPlayer: strip.overPlayer
+            onDark: strip.onDark
             onClicked: App.windowChrome.minimize()
         }
 
@@ -52,7 +52,7 @@ Item {
 
             kind: App.windowChrome.maximized ? "restore" : "maximize"
             windowActive: App.windowChrome.active
-            overPlayer: strip.overPlayer
+            onDark: strip.onDark
             externalHover: App.windowChrome.maximizeHovered
             externalPress: App.windowChrome.maximizePressed
             onClicked: App.windowChrome.toggleMaximize()
@@ -65,7 +65,7 @@ Item {
             kind: "close"
             closeButton: true
             windowActive: App.windowChrome.active
-            overPlayer: strip.overPlayer
+            onDark: strip.onDark
             onClicked: App.windowChrome.close()
         }
     }

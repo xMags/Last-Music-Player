@@ -2,8 +2,10 @@ pragma Singleton
 
 import QtQuick
 
-// The PageHeading of the page on show, or null for a page without one. PageHeading sets it
-// and PageBar reads it. It is an Item here, as PageHeading itself needs this file.
+// What the frame around the pages knows of the one on show: its PageHeading and its
+// PictureGround, each null for a page without one. They set themselves here; they are Items
+// here, as both need this file.
 QtObject {
     property Item current: null
+    property Item ground: null
 }

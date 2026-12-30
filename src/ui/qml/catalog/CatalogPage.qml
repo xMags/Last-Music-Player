@@ -5,9 +5,9 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // The catalogue's album, playlist, chart and shelf pages (App.catalogPage;
-// views/catalog.ts): the collection header, Save to library on albums and
-// playlists, then the songs in the saved List or Grid layout, or the cards of
-// a list of albums, playlists or artists. Charts and the long shelves load
+// views/catalog.ts): a picture and one row of buttons on albums, playlists and
+// charts, or a plain heading, then the songs in the saved List or Grid layout,
+// or the cards of a list of albums, playlists or artists. Charts and the long shelves load
 // more as the end comes near. The page fills the panel and scrolls itself;
 // Back returns to where it was.
 Item {
@@ -26,6 +26,9 @@ Item {
     // releases.
     readonly property bool hasLayouts: page.pending ? page.model.expected === "song" || page.model.expected === "album"
                                                     : page.model.tracks.count > 0 || page.model.releaseList
+    // Albums, playlists and charts show their picture; the other lists have none.
+    readonly property bool pictured: page.model.kind !== "shelf"
+    readonly property int barHeight: page.pictured ? picture.barHeight : Theme.pageBarHeight
     // The save button a press that saves came from, until the page shows the
     // album saved; then the save motion starts there.
     property Item celebrateFrom: null
@@ -46,6 +49,19 @@ Item {
         target: page.currentView
     }
 
+    PictureGround {
+        id: picture
+
+        anchors.fill: parent
+        visible: page.pictured
+        viewHeight: page.height
+        scrolled: songs.view !== null ? songs.offsetOf(songs.view) : 0
+        album: page.model.kind === "album"
+        artworkUrl: page.model.artworkUrl
+        artworkId: page.model.artworkId
+        pending: page.pending
+    }
+
     Component {
         id: top
 
@@ -53,7 +69,7 @@ Item {
             width: parent ? parent.width : 0
             // .catalog-page: padding-top 2px. No spacing: the first song
             // starts where the first placeholder stood.
-            topPadding: 2
+            topPadding: page.pictured ? 0 : 2
 
             // A shelf or an artist's section (renderCatalogShelf,
             // renderArtistSection): Back, then a plain view header with the
@@ -227,56 +243,65 @@ Item {
                 }
             }
 
-            CollectionHeader {
-                visible: page.model.kind !== "shelf"
+            PictureHeader {
+                readonly property bool hasSongs: page.model.tracks.count > 0 || page.model.findText !== ""
+
                 width: parent.width
-                backLabel: qsTr("Back")
-                eyebrow: page.model.eyebrow
+                visible: page.pictured
+                ground: picture
+                kind: page.model.eyebrow
                 title: page.model.title
                 description: page.model.description
                 byline: page.model.byline
                 info: page.model.finding ? qsTr("Finding the album…") : page.model.info
-                canPlay: !page.model.showsCards && page.model.tracks.count > 0
-                // "More options for <title>": Play next, Add to queue,
-                // Download, then Share (catalog.ts openDetailMenu).
-                showMenu: !page.model.showsCards
-                onMenuClicked: at => {
-                    detailItems.clear()
-                    detailItems.addItem("next", qsTr("Play next"), "play-next")
-                    detailItems.addItem("queue", qsTr("Add to queue"), "queue-add")
-                    if (App.capabilities.downloadSongs && page.model.canShare)
-                        detailItems.addItem("download", qsTr("Download"), "download", false, true)
-                    if (App.share.available && page.model.canShare)
-                        detailItems.addItem("share", qsTr("Share"), "share", false, true)
-                    const place = mapToItem(page, at.x, at.y)
-                    detailMenu.openAt(Direction.mirrored ? place.x + 20 : place.x - 20, place.y + 4)
-                }
-                showViewSwitch: !page.model.showsCards
-                coverStyle: "image"
-                artworkUrl: page.model.artworkUrl
-                artworkId: page.model.artworkId
                 pending: page.pending
-                onBackClicked: App.navigator.back()
-                onPlayClicked: page.model.play()
-                onShuffleClicked: page.model.shuffle()
-                showShare: App.share.available && page.model.canShare
-                onShareClicked: page.model.share()
-                showDownload: App.capabilities.downloadSongs && page.model.canShare
-                onDownloadClicked: page.model.download()
+                canPlay: !page.model.showsCards && hasSongs
                 showSave: page.model.canSave
                 saved: page.model.saved
                 saveBusy: page.model.saving
+                showFind: page.model.canArrange
+                findText: page.model.findText
+                findPlaceholder: qsTr("Find in this list")
+                showShare: App.share.available && page.model.canShare
+                downloads: App.capabilities.downloadSongs && page.model.canShare ? page.model.tracks : null
+                showMenu: !page.model.showsCards && hasSongs
+                onBackClicked: App.navigator.back()
+                onPlayClicked: page.model.play()
+                onShuffleClicked: page.model.shuffle()
                 onSaveClicked: button => {
                     page.celebrateFrom = page.model.saved ? null : button
                     page.model.toggleSave()
                 }
+                onFindCommitted: text => page.model.findText = text
+                onShareClicked: page.model.share()
+                onDownloadClicked: page.model.download()
+                onMenuClicked: button => songsMenu.openUnder(button)
+            }
+
+            Item {
+                width: 1
+                height: 30
+                visible: page.pictured
+            }
+
+            AppText {
+                width: parent.width
+                visible: page.model.findText !== "" && page.model.tracks.count === 0
+                text: qsTr("No songs match “%1”").arg(page.model.findText.trim())
+                font: Theme.body
+                color: picture.look.quiet
+                wrapMode: Text.Wrap
             }
 
             Loader {
                 width: parent.width
                 active: page.pending
                 visible: active
-                sourceComponent: page.hasLayouts && App.settings.trackView === "list" ? pendingRows : pendingCards
+                sourceComponent: {
+                    if (!page.hasLayouts || App.settings.trackView !== "list")
+                        return pendingCards
+                    return page.pictured ? pendingSongs : pendingRows
+                }
             }
 
             ErrorState {
@@ -303,6 +328,16 @@ Item {
     }
 
     Component {
+        id: pendingSongs
+
+        SkeletonSongs {
+            bandColor: picture.look.ground
+            numbered: picture.album
+            compact: App.collection.compact
+        }
+    }
+
+    Component {
         id: pendingCards
 
         SkeletonGrid {
@@ -319,7 +354,11 @@ Item {
         id: songs
 
         anchors.fill: parent
-        topInset: Theme.pageBarHeight
+        topInset: page.barHeight
+        ground: page.pictured ? picture : null
+        numbered: picture.album
+        albumArtist: page.model.byline
+        compact: App.collection.compact
         visible: !page.model.showsCards
         model: page.model.tracks
         grid: App.settings.trackView !== "list"
@@ -570,24 +609,14 @@ Item {
         }
     }
 
-    MenuItemListModel {
-        id: detailItems
-    }
+    SongsMenu {
+        id: songsMenu
 
-    ActionMenu {
-        id: detailMenu
-
-        items: detailItems
-        onTriggered: itemId => {
-            if (itemId === "next")
-                page.model.playNextAll()
-            else if (itemId === "queue")
-                page.model.addAllToQueue()
-            else if (itemId === "download")
-                page.model.download()
-            else if (itemId === "share")
-                page.model.share()
-        }
+        sorts: page.model.sorts
+        sort: page.model.sort
+        onPlayNextRequested: page.model.playNextAll()
+        onQueueRequested: page.model.addAllToQueue()
+        onSortChosen: index => page.model.sort = index
     }
 
     TrackMenus {

@@ -32,7 +32,7 @@ class TrackMenuController;
 // the songs most played first, the picture of the first song with a cover,
 // and the albums the songs carry (case-insensitively grouped, "Unknown
 // Album" left out), each counting its songs. The page shows the header
-// with Play and Shuffle, the top songs (five, or all after "Show all") and
+// with Play and Shuffle, the top songs (six, or all after "Show all") and
 // the albums shelf. It follows the navigator: a Collection route of kind
 // "artist" opens it.
 //
@@ -49,7 +49,7 @@ class LocalArtistViewModel : public QObject {
     Q_PROPERTY(QString info READ info NOTIFY opened FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* topSongs READ topSongs CONSTANT FINAL)
     Q_PROPERTY(bool showingAll READ showingAll WRITE setShowingAll NOTIFY opened FINAL)
-    // More songs than the top five.
+    // More songs than the top six.
     Q_PROPERTY(bool hasMore READ hasMore NOTIFY opened FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* albums READ albums CONSTANT FINAL)
     // Following is offered for this artist here, and its state.
@@ -69,7 +69,7 @@ public:
         ToastQueue& toasts;
     };
 
-    static constexpr int TopSongCount = 5;
+    static constexpr int TopSongCount = 6;
 
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit LocalArtistViewModel(Parts parts, QObject* parent = nullptr);

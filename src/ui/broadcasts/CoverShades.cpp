@@ -1,15 +1,19 @@
 #include "ui/broadcasts/CoverShades.h"
 
 #include "core/playback/ArtworkAccent.h"
+#include "ui/images/PictureRim.h"
 #include "ui/player/AmbientAccentSampler.h"
 
+#include <QImageReader>
 #include <QQmlEngine>
 #include <QQuickAsyncImageProvider>
+#include <QQuickImageProvider>
 #include <QQuickTextureFactory>
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <memory>
 #include <optional>
+#include <utility>
 
 namespace lmp::ui {
 
@@ -35,6 +39,13 @@ constexpr QSize PictureSize(64, 64);
 [[nodiscard]] QString pictureId(const QUrl& source)
 {
     return source.toString(QUrl::RemoveScheme | QUrl::RemoveAuthority).mid(1);
+}
+
+[[nodiscard]] QImage readFile(const QString& path)
+{
+    QImageReader reader(path);
+    reader.setScaledSize(PictureSize);
+    return reader.read();
 }
 
 } // namespace
@@ -88,12 +99,20 @@ void CoverShades::ask(const QUrl& address)
     forgetRequest();
     m_asked = address;
     m_isMissing = false;
+    if (address.isLocalFile()) {
+        sampleInBackground([path = address.toLocalFile()]() { return readFile(path); });
+        return;
+    }
     const QQmlEngine* engine = qmlEngine(this);
     QQmlImageProviderBase* provider = engine != nullptr && address.scheme() == QLatin1StringView("image")
         ? engine->imageProvider(address.host())
         : nullptr;
     if (provider != nullptr && provider->imageType() == QQmlImageProviderBase::Image) {
-        askInBackground(*static_cast<QQuickImageProvider*>(provider), pictureId(address));
+        auto* pictures = static_cast<QQuickImageProvider*>(provider);
+        sampleInBackground([pictures, id = pictureId(address)]() {
+            QSize size;
+            return pictures->requestImage(id, &size, PictureSize);
+        });
         return;
     }
     if (provider == nullptr || provider->imageType() != QQmlImageProviderBase::ImageResponse) {
@@ -106,12 +125,11 @@ void CoverShades::ask(const QUrl& address)
     connect(m_request, &QQuickImageResponse::finished, this, &CoverShades::takePicture);
 }
 
-void CoverShades::askInBackground(QQuickImageProvider& pictures, const QString& id)
+void CoverShades::sampleInBackground(std::function<QImage()> readPicture)
 {
     const core::RequestScope::Token token = m_requests.next();
-    QtConcurrent::run(&m_pool, [&pictures, id]() {
-        QSize size;
-        return sampleOf(pictures.requestImage(id, &size, PictureSize));
+    QtConcurrent::run(&m_pool, [readPicture = std::move(readPicture)]() {
+        return sampleOf(readPicture());
     }).then(this, [this, token](const Sample& sample) {
         if (m_requests.isCurrent(token)) {
             take(sample);
@@ -141,7 +159,9 @@ void CoverShades::takePicture()
 
 CoverShades::Sample CoverShades::sampleOf(const QImage& picture)
 {
-    return {.loaded = !picture.isNull(), .accent = AmbientAccentSampler::sampleImage(picture)};
+    return {.loaded = !picture.isNull(),
+            .accent = AmbientAccentSampler::sampleImage(picture),
+            .rim = pictureRimColour(picture)};
 }
 
 void CoverShades::take(const Sample& sample)
@@ -153,6 +173,16 @@ void CoverShades::take(const Sample& sample)
     }
     m_isMissing = !sample.loaded;
     setAccent(sample.accent);
+    setRim(sample.rim);
+}
+
+void CoverShades::setRim(const QColor& rim)
+{
+    if (rim == m_rim) {
+        return;
+    }
+    m_rim = rim;
+    emit rimChanged();
 }
 
 void CoverShades::setAccent(const std::optional<core::AccentRgb>& accent)

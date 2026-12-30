@@ -392,32 +392,16 @@
 <context>
     <name>ArtistPage</name>
     <message>
-        <source>Back</source>
-        <translation>Atrás</translation>
-    </message>
-    <message>
-        <source>All artists</source>
-        <translation>Todos los artistas</translation>
-    </message>
-    <message>
-        <source>ARTIST</source>
-        <translation>ARTISTA</translation>
-    </message>
-    <message>
-        <source>Top songs</source>
-        <translation>Canciones populares</translation>
-    </message>
-    <message>
         <source>Trending</source>
         <translation>Tendencias</translation>
     </message>
     <message>
-        <source>Show less</source>
-        <translation>Mostrar menos</translation>
+        <source>Artist</source>
+        <translation>Artista</translation>
     </message>
     <message>
-        <source>Show all</source>
-        <translation>Mostrar todo</translation>
+        <source>Latest release</source>
+        <translation>Último lanzamiento</translation>
     </message>
     <message>
         <source>Albums</source>
@@ -769,65 +753,22 @@
     </message>
 </context>
 <context>
-    <name>CatalogArtistHero</name>
-    <message>
-        <source>ARTIST</source>
-        <translation>ARTISTA</translation>
-    </message>
-    <message>
-        <source>Show less</source>
-        <translation>Mostrar menos</translation>
-    </message>
-    <message>
-        <source>Read more</source>
-        <translation>Leer más</translation>
-    </message>
-    <message>
-        <source>Read on Wikipedia</source>
-        <translation>Leer en Wikipedia</translation>
-    </message>
-    <message>
-        <source>Photo: %1</source>
-        <translation>Foto: %1</translation>
-    </message>
-    <message>
-        <source>Shuffle</source>
-        <translation>Aleatorio</translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation>Compartir</translation>
-    </message>
-</context>
-<context>
     <name>CatalogPage</name>
     <message>
         <source>Shuffle</source>
         <translation>Aleatorio</translation>
     </message>
     <message>
-        <source>Back</source>
-        <translation>Atrás</translation>
-    </message>
-    <message>
-        <source>Play next</source>
-        <translation>Reproducir a continuación</translation>
-    </message>
-    <message>
-        <source>Add to queue</source>
-        <translation>Agregar a la cola</translation>
-    </message>
-    <message>
-        <source>Download</source>
-        <translation>Descargar</translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation>Compartir</translation>
-    </message>
-    <message>
         <source>Finding the album…</source>
         <translation>Buscando el álbum…</translation>
+    </message>
+    <message>
+        <source>Find in this list</source>
+        <translation>Buscar en esta lista</translation>
+    </message>
+    <message>
+        <source>No songs match “%1”</source>
+        <translation>Ninguna canción coincide con “%1”</translation>
     </message>
     <message>
         <source>RELEASED</source>
@@ -882,26 +823,6 @@
         <translation>Leer más</translation>
     </message>
     <message>
-        <source>Shuffle</source>
-        <translation>Aleatorio</translation>
-    </message>
-    <message>
-        <source>Saved to your library</source>
-        <translation>En tu biblioteca</translation>
-    </message>
-    <message>
-        <source>Save to your library</source>
-        <translation>Guardar en tu biblioteca</translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation>Compartir</translation>
-    </message>
-    <message>
-        <source>Download</source>
-        <translation>Descargar</translation>
-    </message>
-    <message>
         <source>More options</source>
         <translation>Más opciones</translation>
     </message>
@@ -919,18 +840,6 @@
     <message>
         <source>Delete album</source>
         <translation>Eliminar álbum</translation>
-    </message>
-    <message>
-        <source>Comfortable</source>
-        <translation>Amplia</translation>
-    </message>
-    <message>
-        <source>Compact</source>
-        <translation>Compacta</translation>
-    </message>
-    <message>
-        <source>Sort by</source>
-        <translation>Ordenar por</translation>
     </message>
     <message>
         <source>%1 selected</source>
@@ -2395,25 +2304,6 @@
     </message>
 </context>
 <context>
-    <name>FollowButton</name>
-    <message>
-        <source>Unfollow</source>
-        <translation>Dejar de seguir</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>Seguir</translation>
-    </message>
-    <message>
-        <source>Unfollow this artist</source>
-        <translation>Dejar de seguir a este artista</translation>
-    </message>
-    <message>
-        <source>Follow this artist</source>
-        <translation>Seguir a este artista</translation>
-    </message>
-</context>
-<context>
     <name>FollowPill</name>
     <message>
         <source>Following</source>
@@ -2977,6 +2867,16 @@
     <message>
         <source>The music on Home. Automatic uses your approximate location.</source>
         <translation>La música de Inicio. Automático usa tu ubicación aproximada.</translation>
+    </message>
+</context>
+<context>
+    <name>LatestRelease</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n canción</numerusform>
+            <numerusform>%n canciones</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -3622,6 +3522,33 @@
     </message>
 </context>
 <context>
+    <name>PageDownload</name>
+    <message>
+        <source>Remove download</source>
+        <translation>Quitar descarga</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>Cancelar descarga</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Descargar</translation>
+    </message>
+    <message>
+        <source>Remove these songs from this PC?</source>
+        <translation>¿Quitar estas canciones de este PC?</translation>
+    </message>
+    <message>
+        <source>They will no longer play without internet. You can download them again later.</source>
+        <translation>Ya no se reproducirán sin internet. Puedes volver a descargarlas más tarde.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+</context>
+<context>
     <name>PageHost</name>
     <message>
         <source>Genres</source>
@@ -3634,6 +3561,32 @@
     <message>
         <source>Topics</source>
         <translation>Temas</translation>
+    </message>
+</context>
+<context>
+    <name>PageNotes</name>
+    <message>
+        <source>Show less</source>
+        <translation>Mostrar menos</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Más</translation>
+    </message>
+    <message>
+        <source>Read on Wikipedia</source>
+        <translation>Leer en Wikipedia</translation>
+    </message>
+    <message>
+        <source>Photo: %1</source>
+        <translation>Foto: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PagePlay</name>
+    <message>
+        <source>Play</source>
+        <translation>Reproducir</translation>
     </message>
 </context>
 <context>
@@ -3727,6 +3680,56 @@
     <message>
         <source>More like %1</source>
         <translation>Más como %1</translation>
+    </message>
+</context>
+<context>
+    <name>PictureBar</name>
+    <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Reproducir</translation>
+    </message>
+    <message>
+        <source>Back to top</source>
+        <translation>Volver arriba</translation>
+    </message>
+</context>
+<context>
+    <name>PictureHeader</name>
+    <message>
+        <source>Shuffle</source>
+        <translation>Aleatorio</translation>
+    </message>
+    <message>
+        <source>Saved to your library</source>
+        <translation>Guardado en tu biblioteca</translation>
+    </message>
+    <message>
+        <source>Save to your library</source>
+        <translation>Guardar en tu biblioteca</translation>
+    </message>
+    <message>
+        <source>Unfollow this artist</source>
+        <translation>Dejar de seguir a este artista</translation>
+    </message>
+    <message>
+        <source>Follow this artist</source>
+        <translation>Seguir a este artista</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>Buscar</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>Compartir</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Más opciones</translation>
     </message>
 </context>
 <context>
@@ -4947,6 +4950,29 @@
     </message>
 </context>
 <context>
+    <name>SongsMenu</name>
+    <message>
+        <source>Play next</source>
+        <translation>Reproducir a continuación</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>Agregar a la cola</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Lista</translation>
+    </message>
+    <message>
+        <source>Compact list</source>
+        <translation>Lista compacta</translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>Cuadrícula</translation>
+    </message>
+</context>
+<context>
     <name>SongsPage</name>
     <message>
         <source>The songs in your music folder show here.</source>
@@ -5304,6 +5330,21 @@
     <message>
         <source>Close</source>
         <translation>Cerrar</translation>
+    </message>
+</context>
+<context>
+    <name>TopSongs</name>
+    <message>
+        <source>Top songs</source>
+        <translation>Canciones populares</translation>
+    </message>
+    <message>
+        <source>Show less</source>
+        <translation>Mostrar menos</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>Mostrar todo</translation>
     </message>
 </context>
 <context>
@@ -6559,6 +6600,30 @@
     <message>
         <source>ALBUM</source>
         <translation>ÁLBUM</translation>
+    </message>
+    <message>
+        <source>Album order</source>
+        <translation>Orden del álbum</translation>
+    </message>
+    <message>
+        <source>Chart order</source>
+        <translation>Orden de la lista de éxitos</translation>
+    </message>
+    <message>
+        <source>Playlist order</source>
+        <translation>Orden de la playlist</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Título</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>Artista</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>Duración</translation>
     </message>
     <message>
         <source>Could not share this song.</source>

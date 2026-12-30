@@ -4,13 +4,13 @@
 #include <QImage>
 #include <QObject>
 #include <QPointer>
-#include <QQuickImageProvider>
 #include <QQuickImageResponse>
 #include <QString>
 #include <QThreadPool>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
+#include <functional>
 #include <optional>
 
 #include "core/async/RequestScope.h"
@@ -24,9 +24,9 @@ namespace lmp::ui {
 // it. A cover without a colour of its own, or none at all, gives a quiet slate.
 //
 // It reads the picture the engine's image providers give for `source`, or for `standIn`
-// when there is none. GUI thread only;
-// a provider that answers at once is asked on a thread of its own, which the destructor
-// waits for, and an answer for an earlier source is dropped.
+// when there is none; a cover in a file on this PC is read from there. GUI thread only:
+// files, and providers that answer at once, are read on a thread of its own, which the
+// destructor waits for, and an answer for an earlier source is dropped.
 class CoverShades : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -37,6 +37,8 @@ class CoverShades : public QObject {
     Q_PROPERTY(QColor middle READ middle NOTIFY shadesChanged FINAL)
     Q_PROPERTY(QColor edge READ edge NOTIFY shadesChanged FINAL)
     Q_PROPERTY(lmp::ui::SilkLook silk READ silk NOTIFY shadesChanged FINAL)
+    // The colour along the picture's sides (pictureRimColour); invalid without a picture.
+    Q_PROPERTY(QColor rim READ rim NOTIFY rimChanged FINAL)
 
 public:
     explicit CoverShades(QObject* parent = nullptr);
@@ -52,29 +54,33 @@ public:
     [[nodiscard]] QColor middle() const { return m_middle; }
     [[nodiscard]] QColor edge() const { return m_edge; }
     [[nodiscard]] SilkLook silk() const { return m_silk; }
+    [[nodiscard]] QColor rim() const { return m_rim; }
 
 signals:
     void sourceChanged();
     void standInChanged();
     void shadesChanged();
+    void rimChanged();
 
 private:
     // What a picture showed; `loaded` is false without one.
     struct Sample {
         bool loaded = false;
         std::optional<core::AccentRgb> accent;
+        QColor rim;
     };
 
     [[nodiscard]] static Sample sampleOf(const QImage& picture);
     void askAgain();
     void ask(const QUrl& address);
     void forgetRequest();
-    void askInBackground(QQuickImageProvider& pictures, const QString& id);
+    void sampleInBackground(std::function<QImage()> readPicture);
     void takePicture();
     void take(const Sample& sample);
     void setAccent(const std::optional<core::AccentRgb>& accent);
     void setShades(const QColor& middle, const QColor& edge, const SilkLook& silk);
     void setSlate();
+    void setRim(const QColor& rim);
 
     QUrl m_source;
     QUrl m_standIn;
@@ -85,6 +91,7 @@ private:
     QColor m_middle;
     QColor m_edge;
     SilkLook m_silk;
+    QColor m_rim;
     // Deletes itself once it has finished.
     QPointer<QQuickImageResponse> m_request;
     core::RequestScope m_requests;

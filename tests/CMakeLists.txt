@@ -894,6 +894,10 @@ lmp_add_test(tst_cover_wash
     SOURCES ui/tst_cover_wash.cpp
     LIBS lmp_ui)
 
+lmp_add_test(tst_page_look
+    SOURCES ui/tst_page_look.cpp
+    LIBS lmp_ui)
+
 lmp_add_test(tst_cover_shades
     SOURCES ui/tst_cover_shades.cpp
     LIBS lmp_ui)

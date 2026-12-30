@@ -25,6 +25,8 @@ Item {
     // Only the gradient when there is no picture, no drawing: for tiles that
     // are a colour wash or sit inside a drawn cover.
     property bool bare: false
+    // It is an artist's picture: on its way, or missing, a portrait holds its place.
+    property bool person: round
     property real radius: Theme.radiusMd
     property bool shadow: false
     property var shadowLayers: Theme.shadowArt
@@ -178,7 +180,7 @@ Item {
             anchors.fill: parent
             active: skeleton.visible && root.loadingArtShown && root.decodeSize.width > 0
             sourceComponent: LoadingPicture {
-                person: root.round
+                person: root.person
                 onDark: root.onDark
                 radius: root.radius
                 longerSide: Math.max(root.decodeSize.width, root.decodeSize.height)
@@ -203,7 +205,7 @@ Item {
         sourceComponent: ArtPlaceholder {
             artworkId: root.artworkId
             standIn: root.standIn
-            person: root.round
+            person: root.person
             plain: root.bare
             radius: root.radius
             longerSide: Math.max(root.decodeSize.width, root.decodeSize.height)

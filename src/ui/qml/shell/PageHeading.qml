@@ -27,6 +27,13 @@ Item {
     readonly property bool barNeeded: heading.backLink !== null ? heading.topOf(heading.backLink) < 0 : heading.passed
     readonly property bool passed: heading.topOf(heading) < (heading.backLink !== null ? Theme.pageBarHeight : 0)
 
+    // How far a bar that comes with the scrolling has come (PictureBar), from 0 to 1: it is
+    // there once the heading's buttons, just above it, have gone up to where the bar lies.
+    readonly property real arrival:
+        Math.max(0, Math.min(1, (arrivalStart - heading.topOf(heading)) / arrivalLength))
+    readonly property int arrivalStart: 90
+    readonly property int arrivalLength: 40
+
     signal backClicked()
     signal playClicked()
 

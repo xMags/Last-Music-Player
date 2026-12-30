@@ -179,10 +179,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .artistFollowLink = makeTextStyle({.family = text, .pixelSize = 12, .weight = kSemiBold, .lineHeight = 18}),
         // A catalogue artist's hero (.catalog-hero, .catalog-subtitle,
         // .catalog-meta, .catalog-desc-toggle).
-        .catalogHeroTitle = makeTextStyle({.family = text, .pixelSize = 32, .weight = kBold, .lineHeight = 32 * 1.15, .letterSpacingEm = -0.03}),
-        .catalogHeroSubtitle = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
-        .catalogHeroMeta = makeTextStyle({.family = text, .pixelSize = 12, .weight = kRegular}),
-        .catalogDescToggle = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
         // The tuned stop's name on the Live radio page.
         .radioStop = makeTextStyle({.family = display, .pixelSize = 17, .weight = kBold}),
         // The podcast pages: the cards of the episodes to go on with, and the lists.

@@ -122,11 +122,6 @@ QVariantList Theme::shadowWelcomeFoot() const
     return shadowLayers({{0, 18, 44, -18, black(0.34f)}});
 }
 
-QVariantList Theme::shadowCatalogHeroArt() const
-{
-    return shadowLayers({{0, 12, 32, 0, black(0.16f)}});
-}
-
 QVariantList Theme::shadowHeroArt() const
 {
     return shadowLayers({{0, 18, 40, 0, black(0.35f)}});

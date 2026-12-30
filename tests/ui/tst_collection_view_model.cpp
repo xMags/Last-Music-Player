@@ -386,7 +386,7 @@ void CollectionViewModelTest::artistGroupsAlbumsAndTopSongs()
     m_artist->open(QStringLiteral("Night Owls"));
     // Most played first, five shown of seven.
     QCOMPARE(m_artist->topSongs()->trackAt(0).title, QStringLiteral("Charlie"));
-    QCOMPARE(m_artist->topSongs()->count(), 5);
+    QCOMPARE(m_artist->topSongs()->count(), 6);
     QVERIFY(m_artist->hasMore());
     m_artist->setShowingAll(true);
     QCOMPARE(m_artist->topSongs()->count(), 7);

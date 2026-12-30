@@ -27,7 +27,8 @@ Item {
 
     implicitHeight: Theme.titleBarHeight + Theme.pageBarHeight
     clip: true
-    visible: opacity > 0
+    // A page with a picture has a bar of its own (PictureBar).
+    visible: opacity > 0 && PageHeadings.ground === null
     opacity: 0
 
     function reportControls() {

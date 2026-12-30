@@ -1,7 +1,7 @@
 import QtQuick
 import LastMusicPlayer
 
-// The small search field of the Library's bar. What is typed counts once typing has paused,
+// The small search field of the Library's bar and of a page's buttons. What is typed counts once typing has paused,
 // or at once on Enter; Escape empties the field, then closes it.
 FocusScope {
     id: root
@@ -9,6 +9,7 @@ FocusScope {
     // What the page is searched for now.
     property string query: ""
     property string placeholderText: ""
+    property color ground: Theme.neutral
 
     signal queryCommitted(string text)
     signal closed()
@@ -36,7 +37,7 @@ FocusScope {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Theme.neutral
+        color: root.ground
         border.width: 1
         border.color: input.activeFocus ? Theme.accentColor : Theme.stroke
     }

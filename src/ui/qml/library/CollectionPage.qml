@@ -4,12 +4,11 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// A local collection's page (App.collection): the shared collection header,
-// the current app's detail toolbar (find, sort, density), then the songs in
-// the saved List or Grid layout. In List, Ctrl and Shift clicks select songs
-// and a bar at the bottom acts on them; a user playlist in its own order,
-// unfiltered, can be put in a new order by dragging its rows. The page
-// fills the panel and its list scrolls itself.
+// A local collection's page (App.collection): its picture and its name, one row of buttons,
+// then the songs in the saved List or Grid layout. In List, Ctrl and Shift clicks select songs
+// and a bar at the bottom acts on them; a user playlist in its own order, unfiltered, can be
+// put in a new order by dragging its rows. The page fills the panel and its list scrolls
+// itself.
 Item {
     id: page
 
@@ -23,101 +22,61 @@ Item {
         target: page.currentView
     }
 
+    PictureGround {
+        id: picture
+
+        anchors.fill: parent
+        viewHeight: page.height
+        scrolled: songs.view !== null ? songs.offsetOf(songs.view) : 0
+        album: page.model.kind === "album" || page.model.kind === "album-collection"
+        coverStyle: page.model.coverStyle
+        artworkUrl: page.model.artworkUrl
+        silk: page.model.silk
+        artworkId: page.model.artworkId
+        collage: page.model.collage
+    }
+
     Component {
         id: top
 
         Column {
             width: parent ? parent.width : 0
+            bottomPadding: 30
+            spacing: 30
 
-            CollectionHeader {
+            PictureHeader {
+                readonly property bool hasSongs: page.model.songCount > 0 || page.model.findText !== ""
+
                 width: parent.width
-                backLabel: page.model.backLabel
-                eyebrow: page.model.eyebrow
+                ground: picture
+                kind: page.model.eyebrow
                 title: page.model.title
                 description: page.model.description
                 byline: page.model.byline
                 info: page.model.info
-                canPlay: page.model.songCount > 0
-                // Share and Download whenever there are songs (library.ts
-                // 505-511); More only on what can be renamed or deleted.
+                canPlay: hasSongs
+                showFind: hasSongs
+                findText: page.model.findText
+                findPlaceholder: page.model.findPlaceholder
                 showShare: App.share.available && page.model.songCount > 0
-                showDownload: App.capabilities.downloadSongs && page.model.songCount > 0
-                showMenu: page.model.userPlaylist || page.model.kind === "album-collection"
-                menuWithoutSongs: true
-                coverStyle: page.model.coverStyle
-                artworkUrl: page.model.artworkUrl
-                silk: page.model.silk
-                artworkId: page.model.artworkId
-                collage: page.model.collage
+                downloads: App.capabilities.downloadSongs ? page.model.tracks : null
+                showMenu: hasSongs || songsMenu.extras.length > 0
                 onBackClicked: App.navigator.back()
                 onPlayClicked: page.model.play()
                 onShuffleClicked: page.model.shuffle()
                 onShareClicked: page.model.share()
                 onDownloadClicked: page.model.download()
-                onMenuClicked: at => {
-                    // "Playlist options": Rename and Delete only.
-                    moreItems.clear()
-                    if (page.model.userPlaylist) {
-                        moreItems.addItem("rename", qsTr("Rename playlist"))
-                        moreItems.addItem("delete", qsTr("Delete playlist"), "trash", true)
-                    } else if (page.model.kind === "album-collection") {
-                        moreItems.addItem("delete", qsTr("Delete album"), "trash", true)
-                    }
-                    const place = mapToItem(page, at.x, at.y)
-                    moreMenu.openAt(Direction.mirrored ? place.x + 20 : place.x - 20, place.y + 4)
-                }
+                onFindCommitted: text => page.model.findText = text
+                onMenuClicked: button => songsMenu.openUnder(button)
             }
 
-            // The detail toolbar: find, sort and density.
-            RowLayout {
+            AppText {
                 width: parent.width
-                spacing: 10
-                visible: page.model.songCount > 0 || page.model.findText !== ""
-
-                SearchField {
-                    id: find
-
-                    Layout.preferredWidth: 280
-                    placeholderText: page.model.findPlaceholder
-                    query: page.model.findText
-                    onTextChanged: findDelay.restart()
-                    onQueryCommitted: text => page.model.findText = text
-
-                    // The current app waits a moment after typing.
-                    Timer {
-                        id: findDelay
-
-                        interval: 250
-                        onTriggered: page.model.findText = find.text
-                    }
-                }
-
-                Item { Layout.fillWidth: true }
-
-                SegmentedControl {
-                    compact: true
-                    visible: App.settings.trackView === "list"
-                    choices: [qsTr("Comfortable"), qsTr("Compact")]
-                    currentIndex: page.model.compact ? 1 : 0
-                    onActivated: index => page.model.compact = index === 1
-                }
-
-                AppSelect {
-                    Accessible.name: qsTr("Sort by")
-                    model: page.model.sorts
-                    currentIndex: page.model.sort
-                    onActivated: index => page.model.sort = index
-                }
-            }
-
-            Item { width: 1; height: 16 }
-
-            // .empty-state (library.ts 351): the boxed sentence.
-            CompactEmptyState {
-                width: parent.width
-                compact: false
                 visible: page.model.tracks.count === 0
                 text: page.model.emptyText
+                font: Theme.body
+                color: picture.look.quiet
+                wrapMode: Text.Wrap
             }
         }
     }
@@ -126,7 +85,10 @@ Item {
         id: songs
 
         anchors.fill: parent
-        topInset: Theme.pageBarHeight
+        topInset: picture.barHeight
+        ground: picture
+        numbered: picture.album
+        albumArtist: page.model.byline
         model: page.model.tracks
         grid: App.settings.trackView !== "list"
         sidePadding: page.gutter
@@ -219,22 +181,30 @@ Item {
         }
     }
 
-    MenuItemListModel {
-        id: moreItems
-    }
+    SongsMenu {
+        id: songsMenu
 
-    ActionMenu {
-        id: moreMenu
-
-        items: moreItems
-        onTriggered: itemId => {
-            if (itemId === "playNext")
-                page.model.playNextAll()
-            else if (itemId === "addToQueue")
-                page.model.addAllToQueue()
-            else if (itemId === "rename")
+        canPlay: page.model.songCount > 0
+        sorts: page.model.sorts
+        sort: page.model.sort
+        extras: {
+            if (page.model.userPlaylist) {
+                return [
+                    { id: "rename", label: qsTr("Rename playlist"), danger: false },
+                    { id: "delete", label: qsTr("Delete playlist"), danger: true }
+                ]
+            }
+            if (page.model.kind === "album-collection")
+                return [{ id: "delete", label: qsTr("Delete album"), danger: true }]
+            return []
+        }
+        onPlayNextRequested: page.model.playNextAll()
+        onQueueRequested: page.model.addAllToQueue()
+        onSortChosen: index => page.model.sort = index
+        onExtraChosen: itemId => {
+            if (itemId === "rename")
                 App.collections.requestRename(page.model.key, page.model.title)
-            else if (itemId === "delete")
+            else
                 App.collections.requestDelete(page.model.kind, page.model.key, page.model.title)
         }
     }

@@ -17,8 +17,8 @@ T.AbstractButton {
     property bool externalHover: false
     property bool externalPress: false
     property bool windowActive: true
-    // Over the full-screen player: light glyphs and a faint white hover.
-    property bool overPlayer: false
+    // Over the full-screen player or a dark picture: light glyphs and a faint white hover.
+    property bool onDark: false
 
     readonly property bool lit: hovered || externalHover
 
@@ -40,7 +40,7 @@ T.AbstractButton {
         id: label
 
         kind: control.kind
-        color: control.overPlayer ? Theme.fullscreenCaptionGlyph : control.windowActive ? control.glyphInk : Theme.fgTertiary
+        color: control.onDark ? Theme.fullscreenCaptionGlyph : control.windowActive ? control.glyphInk : Theme.fgTertiary
     }
 
     background: Rectangle {
@@ -56,8 +56,8 @@ T.AbstractButton {
             PropertyChanges { surface.color: Theme.captionCloseHover; label.color: Theme.captionCloseGlyph }
         },
         State {
-            name: "playerHover"
-            when: control.overPlayer && (control.lit || control.down || control.externalPress)
+            name: "darkHover"
+            when: control.onDark && (control.lit || control.down || control.externalPress)
             PropertyChanges { surface.color: Theme.fullscreenButtonHover }
         },
         State {

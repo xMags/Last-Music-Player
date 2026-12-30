@@ -255,6 +255,16 @@ const std::vector<IconEntry>& lineIcons()
             {"M4 6L20 6 M7 12L17 12 M10 18L14 18",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        {"star",
+         {
+            {"M12 3.4l2.65 5.45 5.95.83-4.33 4.17 1.05 5.9L12 16.9l-5.32 2.85 1.05-5.9L3.4 9.68l5.95-.83Z",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"star-fill",
+         {
+            {"M12 3.4l2.65 5.45 5.95.83-4.33 4.17 1.05 5.9L12 16.9l-5.32 2.85 1.05-5.9L3.4 9.68l5.95-.83Z",
+             IconPaint::Current, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"plus",
          {
             {"M12 5L12 19 M5 12L19 12",

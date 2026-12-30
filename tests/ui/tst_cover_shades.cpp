@@ -5,6 +5,7 @@
 #include <QQmlEngine>
 #include <QQuickImageProvider>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 
 #include <memory>
 
@@ -71,6 +72,23 @@ private slots:
         QTRY_VERIFY(isRed(m_shades->middle()));
     }
 
+    void aCoverInAFileGivesItsColour()
+    {
+        const QTemporaryDir folder;
+        const QString path = folder.filePath(QStringLiteral("cover.png"));
+        QImage picture(300, 300, QImage::Format_RGB32);
+        picture.fill(QColor(200, 30, 30));
+        QVERIFY(picture.save(path));
+
+        m_shades->setStandIn(cover("blue"));
+        m_shades->setSource(QUrl::fromLocalFile(path));
+        QTRY_VERIFY(isRed(m_shades->middle()));
+        QCOMPARE(m_shades->rim(), QColor(200, 30, 30));
+
+        m_shades->setSource(QUrl::fromLocalFile(folder.filePath(QStringLiteral("gone.png"))));
+        QTRY_VERIFY(isBlue(m_shades->middle()));
+    }
+
     void theStandInGivesItsColourWithoutACover()
     {
         m_shades->setStandIn(cover("blue"));
@@ -106,6 +124,17 @@ private slots:
 
         m_shades->setSource(cover("grey"));
         QTRY_COMPARE(m_shades->middle(), m_slate);
+    }
+
+    void theRimIsTheColourOfTheSides()
+    {
+        QVERIFY(!m_shades->rim().isValid());
+
+        m_shades->setSource(cover("grey"));
+        QTRY_COMPARE(m_shades->rim(), QColor(120, 120, 120));
+
+        m_shades->setSource(cover("gone"));
+        QTRY_VERIFY(!m_shades->rim().isValid());
     }
 
     void withoutAnyPictureItIsSlate()

@@ -51,10 +51,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont welcomeText READ welcomeText CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeButton READ welcomeButton CONSTANT FINAL)
     Q_PROPERTY(QFont artistFollowLink READ artistFollowLink CONSTANT FINAL)
-    Q_PROPERTY(QFont catalogHeroTitle READ catalogHeroTitle CONSTANT FINAL)
-    Q_PROPERTY(QFont catalogHeroSubtitle READ catalogHeroSubtitle CONSTANT FINAL)
-    Q_PROPERTY(QFont catalogHeroMeta READ catalogHeroMeta CONSTANT FINAL)
-    Q_PROPERTY(QFont catalogDescToggle READ catalogDescToggle CONSTANT FINAL)
     Q_PROPERTY(QFont radioStop READ radioStop CONSTANT FINAL)
     Q_PROPERTY(QFont leadTitle READ leadTitle CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightLeadTitle READ lineHeightLeadTitle CONSTANT FINAL)
@@ -267,10 +263,6 @@ public:
     [[nodiscard]] QFont welcomeText() const { return m_text.welcomeText.font; }
     [[nodiscard]] QFont welcomeButton() const { return m_text.welcomeButton.font; }
     [[nodiscard]] QFont artistFollowLink() const { return m_text.artistFollowLink.font; }
-    [[nodiscard]] QFont catalogHeroTitle() const { return m_text.catalogHeroTitle.font; }
-    [[nodiscard]] QFont catalogHeroSubtitle() const { return m_text.catalogHeroSubtitle.font; }
-    [[nodiscard]] QFont catalogHeroMeta() const { return m_text.catalogHeroMeta.font; }
-    [[nodiscard]] QFont catalogDescToggle() const { return m_text.catalogDescToggle.font; }
     [[nodiscard]] QFont radioStop() const { return m_text.radioStop.font; }
     [[nodiscard]] QFont leadTitle() const { return m_text.leadTitle.font; }
     [[nodiscard]] qreal lineHeightLeadTitle() const { return m_text.leadTitle.lineHeight; }

@@ -4,10 +4,10 @@ import QtQuick
 import LastMusicPlayer
 
 // An artist page with two sources: the local library (App.localArtist) and
-// the catalogue (App.catalogArtist). The collection header with a round
-// picture, Play, Shuffle and Follow; the top songs (five, then all with
-// "Show all"); then the library's album shelf, or the catalogue's sections
-// (latest release, albums, singles and EPs, similar artists) with "See all".
+// the catalogue (App.catalogArtist). The artist's picture and name with one row
+// of buttons; the latest release beside the top songs (six, then all with "Show
+// all"); then the library's album shelf, or the catalogue's sections (albums,
+// singles and EPs, similar artists) with "See all".
 // It scrolls in the content panel like any other page.
 Item {
     id: page
@@ -17,13 +17,33 @@ Item {
     readonly property bool catalogue: page.model === App.catalogArtist
     // The page is on its way, and placeholders stand for its parts.
     readonly property bool pending: page.catalogue && page.model.loading
-    // Top songs shown until "Show all".
-    readonly property int shownSongs: 5
+    readonly property bool hasTopSongs: page.pending || page.model.topSongs.count > 0
     readonly property real gutter: Theme.contentGutter
     // The right side also keeps the scrollbar lane (scrollbar-gutter: stable).
     readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
 
     implicitHeight: content.implicitHeight
+
+    InViewWatch {
+        id: scroller
+
+        target: page
+    }
+
+    // Stays where it is while the page scrolls over it.
+    PictureGround {
+        id: picture
+
+        y: scrolled
+        width: page.width
+        height: viewHeight
+        viewHeight: scroller.viewport?.height ?? 0
+        scrolled: Math.max(0, scroller.viewport?.contentY ?? 0)
+        person: true
+        artworkUrl: page.model.artworkUrl
+        artworkId: page.model.artworkId
+        pending: page.catalogue && page.model.photoPending
+    }
 
     Column {
         id: content
@@ -33,38 +53,31 @@ Item {
         bottomPadding: 40
         spacing: 0
 
-        CatalogArtistHero {
+        PictureHeader {
             width: parent.width
-            visible: page.catalogue
-            model: page.catalogue ? page.model : App.catalogArtist
-            onBackClicked: App.navigator.back()
-        }
-
-        CollectionHeader {
-            width: parent.width
-            visible: !page.catalogue
-            backLabel: page.catalogue ? qsTr("Back") : qsTr("All artists")
-            eyebrow: qsTr("ARTIST")
+            ground: picture
+            kind: page.model.info === "" ? qsTr("Artist") : ""
             title: page.model.name
+            byline: page.catalogue ? page.model.subtitle : ""
             info: page.model.info
             description: page.catalogue ? page.model.description : ""
+            articleUrl: page.catalogue ? page.model.articleUrl : ""
+            photoCredit: page.catalogue ? page.model.photoCredit : ""
+            pending: page.pending
+            textPending: page.catalogue && page.model.textPending
             canPlay: page.model.topSongs.count > 0
-            showMenu: false
-            showViewSwitch: false
-            roundCover: true
-            coverStyle: "image"
-            artworkUrl: page.model.artworkUrl
-            artworkId: page.model.artworkId
-            onBackClicked: App.navigator.back()
-            onPlayClicked: page.model.play()
-            onShuffleClicked: page.model.shuffle()
-            showShare: page.catalogue && App.share.available && page.model.canShare
-            onShareClicked: page.model.share()
             showFollow: page.model.canFollow
             followed: page.model.followed
             followBusy: page.model.followBusy
+            showShare: page.catalogue && App.share.available && page.model.canShare
+            onBackClicked: App.navigator.back()
+            onPlayClicked: page.model.play()
+            onShuffleClicked: page.model.shuffle()
             onFollowClicked: page.model.toggleFollow()
+            onShareClicked: page.model.share()
         }
+
+        Item { width: 1; height: 30 }
 
         ErrorState {
             width: parent.width
@@ -73,68 +86,70 @@ Item {
             onActionClicked: page.model.retry()
         }
 
-        SectionHeader {
-            width: parent.width
-            visible: page.pending || page.model.topSongs.count > 0
-            title: qsTr("Top songs")
-            pill: page.catalogue ? qsTr("Trending") : ""
-            linkText: page.model.hasMore ? (page.model.showingAll ? qsTr("Show less") : qsTr("Show all")) : ""
-            onLinkClicked: page.model.showingAll = !page.model.showingAll
-        }
-
+        // The latest release beside the top songs, or over them where there is little room.
         Item {
-            width: 1
-            height: 8
-            visible: page.pending || page.model.topSongs.count > 0
-        }
+            id: lead
 
-        SkeletonRows {
+            readonly property bool stacked: page.width <= 1000
+            readonly property int gap: stacked ? 30 : 36
+            readonly property bool hasRelease: page.catalogue && releases.count > 0
+            // A third of the width for the release.
+            readonly property real releaseWidth: stacked ? width : Math.max(320, (width - gap) / 3)
+            readonly property real songsStart: hasRelease && !stacked ? releaseWidth + gap : 0
+
             width: parent.width
-            visible: page.pending
-            rows: page.shownSongs
-        }
+            height: Math.max(newest.visible ? newest.height : 0, topSongs.visible ? topSongs.y + topSongs.height : 0)
+            visible: hasRelease || page.hasTopSongs
 
-        Rectangle {
-            width: parent.width
-            visible: page.model.topSongs.count > 0
-            height: songs.implicitHeight
-            radius: 12
-            color: Theme.surface
-            border.width: 1
-            border.color: Theme.stroke
-
-            // The first and last rows round their own corners (TrackRow).
             Column {
-                id: songs
+                id: newest
 
-                width: parent.width
+                x: Direction.place(0, width, lead.width)
+                width: page.hasTopSongs ? lead.releaseWidth : Math.min(lead.width, 420)
+                visible: lead.hasRelease
+                spacing: 16
+
+                SectionHeader {
+                    width: parent.width
+                    title: qsTr("Latest release")
+                }
 
                 Repeater {
-                    model: page.model.topSongs
+                    id: releases
 
-                    TrackRow {
-                        id: row
+                    model: page.catalogue ? App.catalogArtist.sectionCards("latest-release") : null
 
+                    LatestRelease {
                         required property int index
 
-                        width: songs.width
-                        roundTop: row.index === 0
-                        roundBottom: row.index === page.model.topSongs.count - 1
-                        onClicked: page.model.playSong(row.index)
-                        onLikeRequested: page.model.likeSong(row.index)
-                        onMenuRequested: (at, fromKeyboard) => {
-                            page.model.prepareSongMenu(row.index)
-                            menus.open(row, at.x, at.y, fromKeyboard)
-                        }
+                        width: newest.width
+                        // The service names one; more would be older.
+                        visible: index === 0
+                        look: picture.look
+                        onClicked: App.catalogArtist.openSectionCard("latest-release", index)
                     }
                 }
+            }
+
+            TopSongs {
+                id: topSongs
+
+                x: Direction.place(lead.songsStart, width, lead.width)
+                y: lead.hasRelease && lead.stacked ? newest.height + lead.gap : 0
+                width: lead.width - lead.songsStart
+                visible: page.hasTopSongs
+                artist: page.model
+                look: picture.look
+                pending: page.pending
+                pill: page.catalogue ? qsTr("Trending") : ""
+                onMenuRequested: (row, at, fromKeyboard) => menus.open(row, at.x, at.y, fromKeyboard)
             }
         }
 
         Item {
             width: 1
-            height: 32
-            visible: page.pending || page.model.topSongs.count > 0
+            height: 36
+            visible: lead.visible
         }
 
         // The albums while they are still coming, or why they are not here.
@@ -208,6 +223,8 @@ Item {
                 Component.onCompleted: section.ticket = stage.take()
 
                 width: content.width
+                // The latest release has its place beside the top songs.
+                visible: section.key !== "latest-release"
                 // Not drawn while it lies wholly outside the visible part of the page.
                 opacity: sectionInView.inView ? 1 : 0
 
@@ -264,7 +281,6 @@ Item {
                 onClicked: page.model.openAlbum(index)
             }
         }
-
     }
 
     // Builds the sections' cards one section per turn, in page order.

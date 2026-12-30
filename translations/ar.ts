@@ -392,32 +392,16 @@
 <context>
     <name>ArtistPage</name>
     <message>
-        <source>Back</source>
-        <translation>رجوع</translation>
-    </message>
-    <message>
-        <source>All artists</source>
-        <translation>كل الفنانين</translation>
-    </message>
-    <message>
-        <source>ARTIST</source>
-        <translation>فنان</translation>
-    </message>
-    <message>
-        <source>Top songs</source>
-        <translation>أفضل الأغاني</translation>
-    </message>
-    <message>
         <source>Trending</source>
         <translation>الرائج</translation>
     </message>
     <message>
-        <source>Show less</source>
-        <translation>عرض أقل</translation>
+        <source>Artist</source>
+        <translation>الفنان</translation>
     </message>
     <message>
-        <source>Show all</source>
-        <translation>عرض الكل</translation>
+        <source>Latest release</source>
+        <translation>أحدث إصدار</translation>
     </message>
     <message>
         <source>Albums</source>
@@ -769,65 +753,22 @@
     </message>
 </context>
 <context>
-    <name>CatalogArtistHero</name>
-    <message>
-        <source>ARTIST</source>
-        <translation>فنان</translation>
-    </message>
-    <message>
-        <source>Show less</source>
-        <translation>عرض أقل</translation>
-    </message>
-    <message>
-        <source>Read more</source>
-        <translation>قراءة المزيد</translation>
-    </message>
-    <message>
-        <source>Read on Wikipedia</source>
-        <translation>القراءة على Wikipedia</translation>
-    </message>
-    <message>
-        <source>Photo: %1</source>
-        <translation>الصورة: %1</translation>
-    </message>
-    <message>
-        <source>Shuffle</source>
-        <translation>تشغيل عشوائي</translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation>مشاركة</translation>
-    </message>
-</context>
-<context>
     <name>CatalogPage</name>
     <message>
         <source>Shuffle</source>
         <translation>تشغيل عشوائي</translation>
     </message>
     <message>
-        <source>Back</source>
-        <translation>رجوع</translation>
-    </message>
-    <message>
-        <source>Play next</source>
-        <translation>تشغيل تاليًا</translation>
-    </message>
-    <message>
-        <source>Add to queue</source>
-        <translation>إضافة إلى قائمة الانتظار</translation>
-    </message>
-    <message>
-        <source>Download</source>
-        <translation>تنزيل</translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation>مشاركة</translation>
-    </message>
-    <message>
         <source>Finding the album…</source>
         <translation>جارٍ البحث عن الألبوم…</translation>
+    </message>
+    <message>
+        <source>Find in this list</source>
+        <translation>البحث في هذه القائمة</translation>
+    </message>
+    <message>
+        <source>No songs match “%1”</source>
+        <translation>لا توجد أغانٍ مطابقة لـ «%1»</translation>
     </message>
     <message>
         <source>RELEASED</source>
@@ -882,26 +823,6 @@
         <translation>قراءة المزيد</translation>
     </message>
     <message>
-        <source>Shuffle</source>
-        <translation>تشغيل عشوائي</translation>
-    </message>
-    <message>
-        <source>Saved to your library</source>
-        <translation>محفوظ في مكتبتك</translation>
-    </message>
-    <message>
-        <source>Save to your library</source>
-        <translation>حفظ في مكتبتك</translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation>مشاركة</translation>
-    </message>
-    <message>
-        <source>Download</source>
-        <translation>تنزيل</translation>
-    </message>
-    <message>
         <source>More options</source>
         <translation>خيارات أخرى</translation>
     </message>
@@ -919,18 +840,6 @@
     <message>
         <source>Delete album</source>
         <translation>حذف الألبوم</translation>
-    </message>
-    <message>
-        <source>Comfortable</source>
-        <translation>مريح</translation>
-    </message>
-    <message>
-        <source>Compact</source>
-        <translation>مضغوط</translation>
-    </message>
-    <message>
-        <source>Sort by</source>
-        <translation>ترتيب حسب</translation>
     </message>
     <message>
         <source>%1 selected</source>
@@ -2407,25 +2316,6 @@
     </message>
 </context>
 <context>
-    <name>FollowButton</name>
-    <message>
-        <source>Unfollow</source>
-        <translation>إلغاء المتابعة</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>متابعة</translation>
-    </message>
-    <message>
-        <source>Unfollow this artist</source>
-        <translation>إلغاء متابعة هذا الفنان</translation>
-    </message>
-    <message>
-        <source>Follow this artist</source>
-        <translation>متابعة هذا الفنان</translation>
-    </message>
-</context>
-<context>
     <name>FollowPill</name>
     <message>
         <source>Following</source>
@@ -2997,6 +2887,20 @@
     <message>
         <source>The music on Home. Automatic uses your approximate location.</source>
         <translation>الموسيقى في الصفحة الرئيسية. يستخدم الخيار التلقائي موقعك التقريبي.</translation>
+    </message>
+</context>
+<context>
+    <name>LatestRelease</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>لا أغاني</numerusform>
+            <numerusform>أغنية واحدة</numerusform>
+            <numerusform>أغنيتان</numerusform>
+            <numerusform>%n أغانٍ</numerusform>
+            <numerusform>%n أغنية</numerusform>
+            <numerusform>%n أغنية</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -3666,6 +3570,33 @@
     </message>
 </context>
 <context>
+    <name>PageDownload</name>
+    <message>
+        <source>Remove download</source>
+        <translation>إزالة التنزيل</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>إلغاء التنزيل</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>تنزيل</translation>
+    </message>
+    <message>
+        <source>Remove these songs from this PC?</source>
+        <translation>هل تريد إزالة هذه الأغاني من هذا الكمبيوتر؟</translation>
+    </message>
+    <message>
+        <source>They will no longer play without internet. You can download them again later.</source>
+        <translation>لن تعمل بعد الآن بدون إنترنت. يمكنك تنزيلها مرة أخرى لاحقًا.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>إزالة</translation>
+    </message>
+</context>
+<context>
     <name>PageHost</name>
     <message>
         <source>Genres</source>
@@ -3678,6 +3609,32 @@
     <message>
         <source>Topics</source>
         <translation>المواضيع</translation>
+    </message>
+</context>
+<context>
+    <name>PageNotes</name>
+    <message>
+        <source>Show less</source>
+        <translation>عرض أقل</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>المزيد</translation>
+    </message>
+    <message>
+        <source>Read on Wikipedia</source>
+        <translation>القراءة على ويكيبيديا</translation>
+    </message>
+    <message>
+        <source>Photo: %1</source>
+        <translation>الصورة: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PagePlay</name>
+    <message>
+        <source>Play</source>
+        <translation>تشغيل</translation>
     </message>
 </context>
 <context>
@@ -3771,6 +3728,56 @@
     <message>
         <source>More like %1</source>
         <translation>المزيد مثل %1</translation>
+    </message>
+</context>
+<context>
+    <name>PictureBar</name>
+    <message>
+        <source>Back</source>
+        <translation>رجوع</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>Back to top</source>
+        <translation>العودة إلى الأعلى</translation>
+    </message>
+</context>
+<context>
+    <name>PictureHeader</name>
+    <message>
+        <source>Shuffle</source>
+        <translation>تشغيل عشوائي</translation>
+    </message>
+    <message>
+        <source>Saved to your library</source>
+        <translation>محفوظ في مكتبتك</translation>
+    </message>
+    <message>
+        <source>Save to your library</source>
+        <translation>حفظ في مكتبتك</translation>
+    </message>
+    <message>
+        <source>Unfollow this artist</source>
+        <translation>إلغاء متابعة هذا الفنان</translation>
+    </message>
+    <message>
+        <source>Follow this artist</source>
+        <translation>متابعة هذا الفنان</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>بحث</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>مشاركة</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>خيارات أخرى</translation>
     </message>
 </context>
 <context>
@@ -5027,6 +5034,29 @@
     </message>
 </context>
 <context>
+    <name>SongsMenu</name>
+    <message>
+        <source>Play next</source>
+        <translation>تشغيل تاليًا</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>إضافة إلى قائمة الانتظار</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>قائمة</translation>
+    </message>
+    <message>
+        <source>Compact list</source>
+        <translation>قائمة مضغوطة</translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>شبكة</translation>
+    </message>
+</context>
+<context>
     <name>SongsPage</name>
     <message>
         <source>The songs in your music folder show here.</source>
@@ -5388,6 +5418,21 @@
     <message>
         <source>Close</source>
         <translation>إغلاق</translation>
+    </message>
+</context>
+<context>
+    <name>TopSongs</name>
+    <message>
+        <source>Top songs</source>
+        <translation>أفضل الأغاني</translation>
+    </message>
+    <message>
+        <source>Show less</source>
+        <translation>عرض أقل</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>عرض الكل</translation>
     </message>
 </context>
 <context>
@@ -6659,6 +6704,30 @@
     <message>
         <source>ALBUM</source>
         <translation>الألبوم</translation>
+    </message>
+    <message>
+        <source>Album order</source>
+        <translation>ترتيب الألبوم</translation>
+    </message>
+    <message>
+        <source>Chart order</source>
+        <translation>ترتيب القائمة</translation>
+    </message>
+    <message>
+        <source>Playlist order</source>
+        <translation>ترتيب قائمة التشغيل</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>العنوان</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>الفنان</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>المدة</translation>
     </message>
     <message>
         <source>Could not share this song.</source>

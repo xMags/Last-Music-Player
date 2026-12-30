@@ -148,11 +148,13 @@ Item {
             clip: true
 
             // Only the ground and a scrolled page's bar reach under the title strip;
-            // Live radio's stage goes up to the window's top.
+            // Live radio's stage and a page with a picture go up to the window's top.
             Item {
                 id: pagePlace
 
-                readonly property int titleStrip: App.navigator.currentKind === Route.Stations ? 0 : shell.titleHeight
+                readonly property bool fillsWindow: App.navigator.currentKind === Route.Stations
+                    || PageHeadings.ground !== null
+                readonly property int titleStrip: fillsWindow ? 0 : shell.titleHeight
                 readonly property bool makesRoom: App.layout.panelBesidePage && sidePanel.open
 
                 // Takes its new width at once, so that it is laid out once and not
@@ -209,7 +211,9 @@ Item {
         x: App.fullscreen.open || Direction.mirrored ? 0 : sidebarSlot.width
         width: shell.width - (App.fullscreen.open ? 0 : sidebarSlot.width)
         visible: App.windowChrome.custom
-        overPlayer: App.fullscreen.open
+        onDark: App.fullscreen.open || (overPicture && !sidePanel.open)
+
+        readonly property bool overPicture: (PageHeadings.ground as PictureGround)?.lightCaptions ?? false
         z: 95
     }
 

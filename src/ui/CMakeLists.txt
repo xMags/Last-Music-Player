@@ -195,6 +195,18 @@ set(LMP_UI_QML_FILES
     qml/library/CollectionDialogs.qml
     qml/library/CollectionHeader.qml
     qml/library/CollectionPage.qml
+    qml/collection/CollectionSongRow.qml
+    qml/collection/LatestRelease.qml
+    qml/collection/PageAction.qml
+    qml/collection/PageDownload.qml
+    qml/collection/PageNotes.qml
+    qml/collection/PagePlay.qml
+    qml/collection/PictureGround.qml
+    qml/collection/PictureHeader.qml
+    qml/collection/SkeletonSongs.qml
+    qml/collection/SongsMenu.qml
+    qml/collection/TopSongs.qml
+    qml/downloads/DownloadedGroup.qml
     qml/downloads/OfflinePage.qml
     qml/downloads/ConnectionNotice.qml
     qml/downloads/PendingRow.qml
@@ -230,8 +242,6 @@ set(LMP_UI_QML_FILES
     qml/library/PlayPill.qml
     qml/library/PodcastFollowButton.qml
     qml/library/RoundAction.qml
-    qml/library/CatalogArtistHero.qml
-    qml/library/FollowButton.qml
     qml/library/ViewSwitch.qml
     qml/player/ConnectPanel.qml
     qml/player/FullscreenBackdrop.qml
@@ -354,6 +364,7 @@ set(LMP_UI_QML_FILES
     qml/shell/ThisPcOnlyLabel.qml
     qml/shell/GlassSurface.qml
     qml/shell/InViewWatch.qml
+    qml/shell/PictureBar.qml
     qml/shell/CaptionButton.qml
     qml/shell/CaptionGlyph.qml
     qml/shell/NavItem.qml
@@ -531,6 +542,8 @@ qt_add_qml_module(lmp_ui
         images/CountryPictures.h
         images/CoverResize.cpp
         images/CoverResize.h
+        images/PictureRim.cpp
+        images/PictureRim.h
         images/CoverWash.cpp
         images/CoverWash.h
         images/PlaceholderArtImageProvider.cpp
@@ -639,6 +652,8 @@ qt_add_qml_module(lmp_ui
         shell/SidebarViewModel.h
         shell/WindowChromeViewModel.cpp
         shell/WindowChromeViewModel.h
+        theme/PageLook.cpp
+        theme/PageLook.h
         theme/ColorMix.cpp
         theme/ColorMix.h
         theme/FontLoader.cpp
@@ -718,6 +733,7 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
         shaders/coverground.frag
         shaders/endfade.frag
         shaders/lyricsweep.frag
+        shaders/picturemelt.frag
         shaders/radioscale.frag
         shaders/radiostage.frag
         shaders/roundedclip.frag

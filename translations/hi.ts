@@ -392,32 +392,16 @@
 <context>
     <name>ArtistPage</name>
     <message>
-        <source>Back</source>
-        <translation>वापस</translation>
-    </message>
-    <message>
-        <source>All artists</source>
-        <translation>सभी आर्टिस्ट</translation>
-    </message>
-    <message>
-        <source>ARTIST</source>
-        <translation>आर्टिस्ट</translation>
-    </message>
-    <message>
-        <source>Top songs</source>
-        <translation>टॉप गाने</translation>
-    </message>
-    <message>
         <source>Trending</source>
         <translation>ट्रेंडिंग</translation>
     </message>
     <message>
-        <source>Show less</source>
-        <translation>कम दिखाएं</translation>
+        <source>Artist</source>
+        <translation>आर्टिस्ट</translation>
     </message>
     <message>
-        <source>Show all</source>
-        <translation>सभी दिखाएं</translation>
+        <source>Latest release</source>
+        <translation>नई रिलीज़</translation>
     </message>
     <message>
         <source>Albums</source>
@@ -769,65 +753,22 @@
     </message>
 </context>
 <context>
-    <name>CatalogArtistHero</name>
-    <message>
-        <source>ARTIST</source>
-        <translation>आर्टिस्ट</translation>
-    </message>
-    <message>
-        <source>Show less</source>
-        <translation>कम दिखाएं</translation>
-    </message>
-    <message>
-        <source>Read more</source>
-        <translation>और पढ़ें</translation>
-    </message>
-    <message>
-        <source>Read on Wikipedia</source>
-        <translation>Wikipedia पर पढ़ें</translation>
-    </message>
-    <message>
-        <source>Photo: %1</source>
-        <translation>फ़ोटो: %1</translation>
-    </message>
-    <message>
-        <source>Shuffle</source>
-        <translation>शफ़ल करें</translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation>शेयर करें</translation>
-    </message>
-</context>
-<context>
     <name>CatalogPage</name>
     <message>
         <source>Shuffle</source>
         <translation>शफ़ल करें</translation>
     </message>
     <message>
-        <source>Back</source>
-        <translation>वापस</translation>
-    </message>
-    <message>
-        <source>Play next</source>
-        <translation>इसके बाद चलाएं</translation>
-    </message>
-    <message>
-        <source>Add to queue</source>
-        <translation>क्यू में जोड़ें</translation>
-    </message>
-    <message>
-        <source>Download</source>
-        <translation>डाउनलोड करें</translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation>शेयर करें</translation>
-    </message>
-    <message>
         <source>Finding the album…</source>
         <translation>एल्बम खोजा जा रहा है…</translation>
+    </message>
+    <message>
+        <source>Find in this list</source>
+        <translation>इस लिस्ट में खोजें</translation>
+    </message>
+    <message>
+        <source>No songs match “%1”</source>
+        <translation>“%1” से मिलता कोई गाना नहीं है</translation>
     </message>
     <message>
         <source>RELEASED</source>
@@ -882,26 +823,6 @@
         <translation>और पढ़ें</translation>
     </message>
     <message>
-        <source>Shuffle</source>
-        <translation>शफ़ल करें</translation>
-    </message>
-    <message>
-        <source>Saved to your library</source>
-        <translation>आपकी लाइब्रेरी में सेव है</translation>
-    </message>
-    <message>
-        <source>Save to your library</source>
-        <translation>अपनी लाइब्रेरी में सेव करें</translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation>शेयर करें</translation>
-    </message>
-    <message>
-        <source>Download</source>
-        <translation>डाउनलोड करें</translation>
-    </message>
-    <message>
         <source>More options</source>
         <translation>और विकल्प</translation>
     </message>
@@ -919,18 +840,6 @@
     <message>
         <source>Delete album</source>
         <translation>एल्बम मिटाएं</translation>
-    </message>
-    <message>
-        <source>Comfortable</source>
-        <translation>आरामदायक</translation>
-    </message>
-    <message>
-        <source>Compact</source>
-        <translation>कॉम्पैक्ट</translation>
-    </message>
-    <message>
-        <source>Sort by</source>
-        <translation>इससे क्रम में लगाएं</translation>
     </message>
     <message>
         <source>%1 selected</source>
@@ -2395,25 +2304,6 @@
     </message>
 </context>
 <context>
-    <name>FollowButton</name>
-    <message>
-        <source>Unfollow</source>
-        <translation>अनफ़ॉलो करें</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>फ़ॉलो करें</translation>
-    </message>
-    <message>
-        <source>Unfollow this artist</source>
-        <translation>इस आर्टिस्ट को अनफ़ॉलो करें</translation>
-    </message>
-    <message>
-        <source>Follow this artist</source>
-        <translation>इस आर्टिस्ट को फ़ॉलो करें</translation>
-    </message>
-</context>
-<context>
     <name>FollowPill</name>
     <message>
         <source>Following</source>
@@ -2977,6 +2867,16 @@
     <message>
         <source>The music on Home. Automatic uses your approximate location.</source>
         <translation>होम पर दिखने वाला म्यूज़िक। “अपने-आप” आपकी अनुमानित लोकेशन का इस्तेमाल करता है।</translation>
+    </message>
+</context>
+<context>
+    <name>LatestRelease</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n गाना</numerusform>
+            <numerusform>%n गाने</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -3622,6 +3522,33 @@
     </message>
 </context>
 <context>
+    <name>PageDownload</name>
+    <message>
+        <source>Remove download</source>
+        <translation>डाउनलोड हटाएं</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>डाउनलोड रद्द करें</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>डाउनलोड करें</translation>
+    </message>
+    <message>
+        <source>Remove these songs from this PC?</source>
+        <translation>इन गानों को इस PC से हटाएँ?</translation>
+    </message>
+    <message>
+        <source>They will no longer play without internet. You can download them again later.</source>
+        <translation>ये अब इंटरनेट के बिना नहीं चलेंगे। आप इन्हें बाद में फिर से डाउनलोड कर सकते हैं।</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>हटाएं</translation>
+    </message>
+</context>
+<context>
     <name>PageHost</name>
     <message>
         <source>Genres</source>
@@ -3634,6 +3561,32 @@
     <message>
         <source>Topics</source>
         <translation>विषय</translation>
+    </message>
+</context>
+<context>
+    <name>PageNotes</name>
+    <message>
+        <source>Show less</source>
+        <translation>कम दिखाएं</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>और</translation>
+    </message>
+    <message>
+        <source>Read on Wikipedia</source>
+        <translation>विकिपीडिया पर पढ़ें</translation>
+    </message>
+    <message>
+        <source>Photo: %1</source>
+        <translation>फ़ोटो: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PagePlay</name>
+    <message>
+        <source>Play</source>
+        <translation>चलाएं</translation>
     </message>
 </context>
 <context>
@@ -3727,6 +3680,56 @@
     <message>
         <source>More like %1</source>
         <translation>%1 जैसे और गाने</translation>
+    </message>
+</context>
+<context>
+    <name>PictureBar</name>
+    <message>
+        <source>Back</source>
+        <translation>वापस</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>चलाएं</translation>
+    </message>
+    <message>
+        <source>Back to top</source>
+        <translation>ऊपर वापस जाएँ</translation>
+    </message>
+</context>
+<context>
+    <name>PictureHeader</name>
+    <message>
+        <source>Shuffle</source>
+        <translation>शफ़ल करें</translation>
+    </message>
+    <message>
+        <source>Saved to your library</source>
+        <translation>आपकी लाइब्रेरी में सेव है</translation>
+    </message>
+    <message>
+        <source>Save to your library</source>
+        <translation>अपनी लाइब्रेरी में सेव करें</translation>
+    </message>
+    <message>
+        <source>Unfollow this artist</source>
+        <translation>इस आर्टिस्ट को अनफ़ॉलो करें</translation>
+    </message>
+    <message>
+        <source>Follow this artist</source>
+        <translation>इस आर्टिस्ट को फ़ॉलो करें</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>खोजें</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>शेयर करें</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>और विकल्प</translation>
     </message>
 </context>
 <context>
@@ -4947,6 +4950,29 @@
     </message>
 </context>
 <context>
+    <name>SongsMenu</name>
+    <message>
+        <source>Play next</source>
+        <translation>इसके बाद चलाएं</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>क्यू में जोड़ें</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>लिस्ट</translation>
+    </message>
+    <message>
+        <source>Compact list</source>
+        <translation>छोटी सूची</translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>ग्रिड</translation>
+    </message>
+</context>
+<context>
     <name>SongsPage</name>
     <message>
         <source>The songs in your music folder show here.</source>
@@ -5304,6 +5330,21 @@
     <message>
         <source>Close</source>
         <translation>बंद करें</translation>
+    </message>
+</context>
+<context>
+    <name>TopSongs</name>
+    <message>
+        <source>Top songs</source>
+        <translation>टॉप गाने</translation>
+    </message>
+    <message>
+        <source>Show less</source>
+        <translation>कम दिखाएं</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>सभी दिखाएं</translation>
     </message>
 </context>
 <context>
@@ -6559,6 +6600,30 @@
     <message>
         <source>ALBUM</source>
         <translation>एल्बम</translation>
+    </message>
+    <message>
+        <source>Album order</source>
+        <translation>एल्बम का क्रम</translation>
+    </message>
+    <message>
+        <source>Chart order</source>
+        <translation>चार्ट का क्रम</translation>
+    </message>
+    <message>
+        <source>Playlist order</source>
+        <translation>प्लेलिस्ट का क्रम</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>टाइटल</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>आर्टिस्ट</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>अवधि</translation>
     </message>
     <message>
         <source>Could not share this song.</source>

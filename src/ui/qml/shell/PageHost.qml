@@ -17,12 +17,11 @@ Item {
     // Where the bars' buttons are in the window.
     property var pageBarControls: []
     property var libraryBarControls: []
+    property var pictureBarControls: []
 
     // The buttons on the title strip take clicks; the rest of it drags the window.
-    function keepClickable(pageBar, libraryBar) {
-        host.pageBarControls = pageBar
-        host.libraryBarControls = libraryBar
-        App.windowChrome.setStripControls(pageBar.concat(libraryBar))
+    function keepClickable() {
+        App.windowChrome.setStripControls(host.pageBarControls.concat(host.libraryBarControls, host.pictureBarControls))
     }
 
     // Only the selected loader participates in layout and focus restoration.
@@ -148,7 +147,10 @@ Item {
         width: parent.width
         backdrop: scroller
         reservedEnd: host.coveredEnd
-        onControlsMoved: places => host.keepClickable(places, host.libraryBarControls)
+        onControlsMoved: places => {
+            host.pageBarControls = places
+            host.keepClickable()
+        }
     }
 
     // The Library's pages have a bar of their own, always there.
@@ -158,7 +160,20 @@ Item {
         width: parent.width
         backdrop: scroller
         reservedEnd: host.coveredEnd
-        onControlsMoved: places => host.keepClickable(host.pageBarControls, places)
+        onControlsMoved: places => {
+            host.libraryBarControls = places
+            host.keepClickable()
+        }
+    }
+
+    PictureBar {
+        z: 1
+        width: parent.width
+        reservedEnd: host.coveredEnd
+        onControlsMoved: places => {
+            host.pictureBarControls = places
+            host.keepClickable()
+        }
     }
 
     // Clipped here and not by the scroller or its lists: the bar blurs what has left them too.
@@ -186,7 +201,12 @@ Item {
 
             AppScrollBar.vertical: AppScrollBar {
                 visible: !scroller.pageScrollsItself && size < 1
-                laneTopMargin: PageHeadings.current !== null ? Theme.pageBarHeight : 0
+                laneTopMargin: {
+                    const ground = PageHeadings.ground as PictureGround
+                    if (ground !== null)
+                        return ground.barHeight
+                    return PageHeadings.current !== null ? Theme.pageBarHeight : 0
+                }
             }
 
             WheelScroll { flickable: scroller }

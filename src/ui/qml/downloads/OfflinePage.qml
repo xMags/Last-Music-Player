@@ -114,7 +114,7 @@ RetainedPage {
     }
 
     // The list that shows: the songs, a tab's cards, or an opened card's songs.
-    readonly property Flickable currentView: page.groupOpen ? (group.item as TrackListView)?.view ?? null
+    readonly property Flickable currentView: page.groupOpen ? (group.item as DownloadedGroup)?.view ?? null
         : App.offline.showsCards ? cardsView : songs
 
     // The page scrolls itself; Back returns its list to where it was.
@@ -206,42 +206,16 @@ RetainedPage {
         menus.open(from, at.x, at.y, fromKeyboard)
     }
 
-    // An opened card, under the header Library's collections use.
+    // An opened card: a page like Library's collections have.
     Loader {
         id: group
 
         anchors.fill: parent
         active: page.groupOpen
+        sourceComponent: DownloadedGroup {
+            id: opened
 
-        sourceComponent: TrackListView {
-            id: groupSongs
-
-            topInset: Theme.pageBarHeight
-            model: App.offline.songs
-            grid: App.settings.trackView !== "list"
-            sidePadding: page.gutter
-            rightSidePadding: page.rightGutter
-            onActivated: row => App.offline.playRow(row)
-            onLikeRequested: row => App.offline.likeRow(row)
-            onMenuRequested: (row, at, fromKeyboard) => page.openSongMenu(groupSongs, row, at, fromKeyboard)
-
-            header: Component {
-                CollectionHeader {
-                    backLabel: App.offline.groupBackLabel
-                    eyebrow: App.offline.groupEyebrow
-                    title: App.offline.groupTitle
-                    byline: App.offline.groupByline
-                    info: App.offline.groupInfo
-                    canPlay: App.offline.songs.count > 0
-                    showMenu: false
-                    artworkUrl: App.offline.groupArtworkUrl
-                    artworkId: "offline:" + App.offline.groupTitle
-                    roundCover: App.offline.groupRound
-                    onBackClicked: App.offline.closeGroup()
-                    onPlayClicked: App.offline.play()
-                    onShuffleClicked: App.offline.shuffle()
-                }
-            }
+            onMenuRequested: (row, at, fromKeyboard) => page.openSongMenu(opened, row, at, fromKeyboard)
         }
     }
 

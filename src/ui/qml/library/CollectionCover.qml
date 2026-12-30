@@ -21,6 +21,7 @@ Item {
     property var collage: []
     property real radius: 12
     property bool plain: false
+    property alias person: single.person
     // The owner is still loading; an empty `source` is not known yet.
     property bool pending: false
     // It shows what it is meant to: its picture is there, or there is none to wait for.

@@ -274,7 +274,7 @@ T.Popup {
             z: 5
             active: dialog.visible && App.windowChrome.custom
             sourceComponent: TitleStrip {
-                overPlayer: true
+                onDark: true
             }
         }
 
