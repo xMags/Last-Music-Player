@@ -4664,17 +4664,6 @@
     </message>
 </context>
 <context>
-    <name>ShelfArrow</name>
-    <message>
-        <source>Previous</source>
-        <translation>पिछला</translation>
-    </message>
-    <message>
-        <source>Next</source>
-        <translation>अगला</translation>
-    </message>
-</context>
-<context>
     <name>Shell</name>
     <message>
         <source>You&apos;re offline. Downloaded songs still play.</source>

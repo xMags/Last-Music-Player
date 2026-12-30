@@ -5,9 +5,10 @@ import LastMusicPlayer
 
 // A horizontal row of cards with its heading (.row-scroll and .row-nav,
 // styles.css 555-562 and 1046-1099): as many whole cards as fit, no scroll bar,
-// and round arrow buttons at the covers' middle that appear while the row is
+// and slim arrow buttons beside the covers that appear while the row is
 // hovered and only where there is more to scroll to. The wheel and the
-// arrows scroll it; a page of cards per arrow. The row runs edge to edge:
+// arrows scroll it; a page of cards per arrow. However it is scrolled or
+// resized, it comes to rest on whole cards. The row runs edge to edge:
 // it reaches through the page's side gutter (`bleed`), so cards clip at the
 // panel's edge rather than in the middle of the gutter, and a matching
 // margin keeps the first card under the heading at rest. The clip
@@ -73,10 +74,6 @@ Column {
         width: shelf.width
         height: shelf.cardHeight + 8
 
-        HoverHandler {
-            id: hover
-        }
-
         Loader {
             width: parent.width
             height: parent.height
@@ -121,39 +118,80 @@ Column {
                     NumberAnimation { duration: Motion.page; easing: Motion.water }
                 }
 
-                function scrollPage(direction) {
-                    const first = originX - leftMargin
-                    const last = originX + contentWidth + rightMargin - width
-                    const start = Direction.mirrored ? last : first
-                    const cardStep = shelf.cardWidth + shelf.cardSpacing
-                    // Counted in whole cards, so the row stops with none of them cut.
-                    const passed = Math.round(Math.abs(contentX - start) / cardStep) + direction * shelf.cardsInView
-                    const place = Direction.mirrored ? start - passed * cardStep : start + passed * cardStep
-                    const target = Math.max(first, Math.min(place, last))
-                    glide.enabled = !Motion.reduced
+                // How many cards the row has scrolled past; kept while it is resized.
+                property int cardsPassed: 0
+                readonly property real cardStep: shelf.cardWidth + shelf.cardSpacing
+
+                onModelChanged: cardsPassed = 0
+                onCardStepChanged: Qt.callLater(keepPlace)
+                // Let go between two cards, by the touchpad or the wheel.
+                onMovementEnded: showFrom(cardsBefore(), true)
+
+                function firstPlace(): real {
+                    return originX - leftMargin
+                }
+
+                function lastPlace(): real {
+                    return Math.max(firstPlace(), originX + contentWidth + rightMargin - width)
+                }
+
+                function cardsBefore(): int {
+                    const start = Direction.mirrored ? lastPlace() : firstPlace()
+                    return Math.round(Math.abs(contentX - start) / cardStep)
+                }
+
+                // Counted in whole cards, so the row stops with none of them cut.
+                function showFrom(card: int, glides: bool): void {
+                    const place = Direction.mirrored ? lastPlace() - card * cardStep : firstPlace() + card * cardStep
+                    const target = Math.max(firstPlace(), Math.min(place, lastPlace()))
+                    const start = Direction.mirrored ? lastPlace() : firstPlace()
+                    cardsPassed = Math.round(Math.abs(target - start) / cardStep)
+                    glide.enabled = glides && !Motion.reduced
                     contentX = target
                     glide.enabled = false
+                }
+
+                function scrollPage(direction: int): void {
+                    showFrom(cardsBefore() + direction * shelf.cardsInView, true)
+                }
+
+                function keepPlace(): void {
+                    if (count === 0 || cardStep <= 0)
+                        return
+                    forceLayout()
+                    showFrom(cardsPassed, false)
                 }
             }
         }
 
-        ShelfArrow {
-            Accessible.name: Direction.mirrored ? qsTr("Scroll right") : qsTr("Scroll left")
-            x: Direction.place(-10, width, viewport.width)
-            y: shelf.coverHeight / 2 - height / 2
-            iconName: "chevron"
-            pointsBack: true
-            shown: hover.hovered && !(Direction.mirrored ? row.atXEnd : row.atXBeginning)
-            onClicked: row.scrollPage(-1)
-        }
+        // Where the row shows its arrows: also in the gutters, where they stand.
+        Item {
+            id: reach
 
-        ShelfArrow {
-            Accessible.name: Direction.mirrored ? qsTr("Scroll left") : qsTr("Scroll right")
-            x: Direction.place(viewport.width - width + 10, width, viewport.width)
-            y: shelf.coverHeight / 2 - height / 2
-            iconName: "chevron"
-            shown: hover.hovered && !(Direction.mirrored ? row.atXBeginning : row.atXEnd)
-            onClicked: row.scrollPage(1)
+            x: -shelf.bleed
+            width: viewport.width + 2 * shelf.bleed
+            height: viewport.height
+
+            HoverHandler {
+                id: hover
+            }
+
+            ShelfArrow {
+                x: Direction.place((shelf.bleed - width) / 2, width, reach.width)
+                y: (shelf.coverHeight - height) / 2
+                hint: Direction.mirrored ? qsTr("Scroll right") : qsTr("Scroll left")
+                pointsBack: true
+                shown: hover.hovered && !(Direction.mirrored ? row.atXEnd : row.atXBeginning)
+                onClicked: row.scrollPage(-1)
+            }
+
+            ShelfArrow {
+                x: Direction.place(reach.width - (shelf.bleed + width) / 2, width, reach.width)
+                y: (shelf.coverHeight - height) / 2
+                hint: Direction.mirrored ? qsTr("Scroll left") : qsTr("Scroll right")
+                shown: hover.hovered && !(Direction.mirrored ? row.atXBeginning : row.atXEnd)
+                onClicked: row.scrollPage(1)
+            }
         }
     }
 }

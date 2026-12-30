@@ -4740,17 +4740,6 @@
     </message>
 </context>
 <context>
-    <name>ShelfArrow</name>
-    <message>
-        <source>Previous</source>
-        <translation>السابق</translation>
-    </message>
-    <message>
-        <source>Next</source>
-        <translation>التالي</translation>
-    </message>
-</context>
-<context>
     <name>Shell</name>
     <message>
         <source>You&apos;re offline. Downloaded songs still play.</source>

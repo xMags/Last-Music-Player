@@ -111,6 +111,44 @@ private slots:
         QTRY_COMPARE(cardsPassed(), 4.0);
     }
 
+    void restsOnWholeCards_data()
+    {
+        anArrowMovesByWholeCards_data();
+    }
+
+    void restsOnWholeCards()
+    {
+        QFETCH(Qt::LayoutDirection, direction);
+        QGuiApplication::setLayoutDirection(direction);
+        const auto restored = qScopeGuard([] { QGuiApplication::setLayoutDirection(Qt::LeftToRight); });
+        const std::unique_ptr<QQuickItem> shelf = makeShelf(747);
+        QVERIFY(shelf);
+        QQuickItem* row = itemsNamed(shelf.get(), "QQuickListView").constFirst();
+        QVERIFY(QMetaObject::invokeMethod(row, "forceLayout"));
+        const qreal sign = direction == Qt::RightToLeft ? -1 : 1;
+        const auto step = [&shelf] {
+            return shelf->property("cardWidth").toReal() + shelf->property("cardSpacing").toReal();
+        };
+        // The start edge of the first card, or its right edge when mirrored.
+        const auto start = [row, direction] {
+            const qreal origin = row->property("originX").toReal();
+            return direction == Qt::RightToLeft
+                ? origin + row->property("contentWidth").toReal() + row->property("rightMargin").toReal() - row->width()
+                : origin - row->property("leftMargin").toReal();
+        };
+        const auto cardsPassed = [&] { return (row->property("contentX").toReal() - start()) * sign / step(); };
+
+        // Let go between two cards.
+        row->setProperty("contentX", start() + 2.7 * sign * step());
+        QVERIFY(QMetaObject::invokeMethod(row, "movementEnded"));
+        QTRY_VERIFY(qAbs(cardsPassed() - 3.0) < 0.01);
+
+        // The same card leads at another width.
+        shelf->setWidth(1000);
+        QCOMPARE(shelf->property("cardsInView").toInt(), 5);
+        QTRY_VERIFY(qAbs(cardsPassed() - 3.0) < 0.01);
+    }
+
 private:
     std::unique_ptr<QQuickItem> makeShelf(int width)
     {

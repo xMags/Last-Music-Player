@@ -1,26 +1,29 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A shelf's arrow (.row-nav, styles.css 1075-1097): a 36px round surface
-// button with a soft shadow; it fades in while the shelf is hovered, takes
-// no clicks while hidden, and shrinks a little when pressed.
+// A shelf's arrow: a slim, tall button in the page's side gutter, beside the covers and
+// never over a whole one. It fades in while the shelf is hovered and takes no clicks
+// while hidden.
 T.AbstractButton {
     id: arrow
 
-    property string iconName: "chevron"
+    // What it does, for its tooltip and for screen readers.
+    required property string hint
     property bool pointsBack: false
     property bool shown: false
 
-    implicitWidth: 36
-    implicitHeight: 36
-    z: 6
+    implicitWidth: 20
+    implicitHeight: 60
     opacity: shown || visualFocus ? 1 : 0
     enabled: opacity > 0
-    scale: down ? 0.92 : 1
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
-    Accessible.name: pointsBack ? qsTr("Previous") : qsTr("Next")
+    Accessible.name: hint
+    ToolTip.visible: hovered && shown
+    ToolTip.text: hint
+    ToolTip.delay: 500
 
     Behavior on opacity {
         enabled: !Motion.reduced
@@ -31,30 +34,31 @@ T.AbstractButton {
         cursorShape: Qt.PointingHandCursor
     }
 
-    background: Item {
-        BoxShadow {
-            anchors.fill: parent
-            radius: width / 2
-            // 0 2px 12px rgba(0, 0, 0, .22)
-            layers: Theme.shadowShelfArrow
-        }
+    // The page's own colour, seen only where a half-scrolled card passes under it.
+    background: Rectangle {
+        radius: Theme.radiusSm
+        color: Qt.alpha(Theme.page, 0.85)
 
         Rectangle {
             anchors.fill: parent
-            radius: width / 2
-            // :hover asks for --surface-hover, which the theme does not
-            // define, so it stays the surface.
-            color: Theme.surface
+            radius: parent.radius
+            color: arrow.hovered || arrow.visualFocus ? Theme.hover : "transparent"
+
+            Behavior on color {
+                enabled: !Motion.reduced
+                ColorAnimation { duration: Motion.controlFade; easing: Motion.ease }
+            }
         }
     }
 
     contentItem: Item {
         Icon {
             anchors.centerIn: parent
-            name: arrow.iconName
-            size: 18
-            color: Theme.fg
+            name: "chevron"
+            size: 36
+            color: arrow.hovered ? Theme.fg : Theme.fgSecondary
             rotation: arrow.pointsBack ? 180 : 0
+            scale: arrow.down ? 0.86 : 1
         }
     }
 }
