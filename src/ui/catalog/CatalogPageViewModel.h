@@ -102,7 +102,13 @@ class CatalogPageViewModel final : public QObject {
     Q_PROPERTY(int uploadKindIndex READ uploadKindIndex NOTIFY changed FINAL)
     // "idle", "loading", "failed" or "done".
     Q_PROPERTY(QString pagingState READ pagingState NOTIFY changed FINAL)
+    // The songs that show: those that match findText, in the order of sorts[sort].
     Q_PROPERTY(lmp::ui::TrackListModel* tracks READ tracks CONSTANT FINAL)
+    // Finding and sorting are offered once every song is here.
+    Q_PROPERTY(bool canArrange READ canArrange NOTIFY changed FINAL)
+    Q_PROPERTY(QString findText READ findText WRITE setFindText NOTIFY changed FINAL)
+    Q_PROPERTY(QStringList sorts READ sorts NOTIFY changed FINAL)
+    Q_PROPERTY(int sort READ sort WRITE setSort NOTIFY changed FINAL)
     Q_PROPERTY(lmp::ui::CatalogCardModel* cards READ cards CONSTANT FINAL)
     // The release rows (releaseCollection in the List view): the title, who
     // made it, the release date in the album column and the song count in
@@ -171,6 +177,12 @@ public:
     [[nodiscard]] int uploadKindIndex() const;
     [[nodiscard]] QString pagingState() const;
     [[nodiscard]] TrackListModel* tracks() { return &m_tracks; }
+    [[nodiscard]] bool canArrange() const;
+    [[nodiscard]] QString findText() const { return m_findText; }
+    void setFindText(const QString& text);
+    [[nodiscard]] QStringList sorts() const;
+    [[nodiscard]] int sort() const { return m_sort; }
+    void setSort(int index);
     [[nodiscard]] CatalogCardModel* cards() { return &m_cards; }
     [[nodiscard]] TrackListModel* releases() { return &m_releases; }
 
@@ -247,6 +259,9 @@ private:
     void fail(const QString& message);
     void startPager(QList<core::catalog::CatalogItem> items, std::optional<int> nextOffset, bool seed);
     void applyPagerItems();
+    void setSongs(QList<core::Track> songs);
+    // Shows m_songs as findText and the order in use say.
+    void arrangeSongs();
 
     core::catalog::CatalogService& m_catalog;
     core::account::AccountLibraryEditor& m_editor;
@@ -289,6 +304,10 @@ private:
     QString m_sourceUrl;
     bool m_showsCards = false;
     bool m_saving = false;
+    // All of the page's songs, in its own order.
+    QList<core::Track> m_songs;
+    QString m_findText;
+    int m_sort = 0;
     TrackListModel m_tracks;
     CatalogCardModel m_cards;
     SingleSongLookup m_singleSongs;

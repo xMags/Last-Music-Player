@@ -10,12 +10,14 @@
 #include "core/catalog/CollectionSourceKey.h"
 #include "core/catalog/ContentLanguages.h"
 #include "core/home/ServedHome.h"
+#include "core/library/DetailSortPolicy.h"
 #include "core/library/SavedAlbums.h"
 #include "core/library/TrackActions.h"
 #include "core/melometa/DailyLists.h"
 #include "core/melometa/HomeCountry.h"
 #include "core/melometa/MelometaPages.h"
 #include "core/melometa/SimilarSongs.h"
+#include "core/model/CatalogSourceKey.h"
 #include "core/net/UserMessages.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/share/ShareController.h"
@@ -27,7 +29,9 @@
 
 #include <QLatin1StringView>
 
+#include <array>
 #include <cmath>
+#include <utility>
 
 namespace lmp::ui {
 
@@ -35,6 +39,10 @@ namespace catalog = core::catalog;
 namespace routes = catalog_routes;
 
 namespace {
+
+// The orders sorts() names, the page's own first.
+constexpr std::array kSorts{core::DetailSort::Curated, core::DetailSort::Title, core::DetailSort::Artist,
+                            core::DetailSort::Duration};
 
 [[nodiscard]] QUrl coverUrl(const QString& artworkUrl)
 {
@@ -192,6 +200,11 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     connect(&m_editor, &core::account::AccountLibraryEditor::playlistsChanged, this, &CatalogPageViewModel::changed);
     connect(&m_actions, &core::TrackActions::likedChanged, this, [this](const QString& sourceKey, bool liked) {
         m_tracks.setLiked(sourceKey, liked);
+        for (core::Track& song : m_songs) {
+            if (core::catalogSourceKey(song) == sourceKey) {
+                song.liked = liked;
+            }
+        }
     });
 }
 
@@ -253,6 +266,8 @@ void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expe
     m_expected = expected;
     m_finding = false;
     m_error.clear();
+    m_findText.clear();
+    m_sort = 0;
     m_eyebrow.clear();
     m_title.clear();
     m_byline.clear();
@@ -272,7 +287,7 @@ void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expe
     m_artistId.clear();
     m_artistSection.reset();
     m_uploads.reset();
-    m_tracks.setTracks({});
+    setSongs({});
     m_cards.setItems({});
 }
 
@@ -328,7 +343,7 @@ void CatalogPageViewModel::load(const Route& route, bool force)
                 m_artworkUrl = coverUrl(item.artworkUrl);
                 m_shareArtwork = item.artworkUrl;
                 m_showsCards = false;
-                m_tracks.setTracks(item.tracks);
+                setSongs(item.tracks);
                 emit changed();
             });
         return;
@@ -712,7 +727,7 @@ void CatalogPageViewModel::showUploads(catalog::ResourceType type)
 {
     m_shelfType = m_uploads->of(type).isEmpty() ? m_uploads->leadingType() : type;
     m_showsCards = m_shelfType != catalog::ResourceType::Song;
-    m_tracks.setTracks({});
+    setSongs({});
     m_cards.setItems({});
     startPager(withLikes(m_uploads->of(m_shelfType)), std::nullopt, false);
 }
@@ -826,7 +841,7 @@ void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QStri
     m_shareArtwork = shown.item.artworkUrl;
     m_sourceUrl = shown.item.sourceUrl;
     m_showsCards = false;
-    m_tracks.setTracks(savesHere() ? m_actions.withLikes(shown.tracks) : shown.tracks);
+    setSongs(savesHere() ? m_actions.withLikes(shown.tracks) : shown.tracks);
     emit changed();
 }
 
@@ -844,14 +859,72 @@ void CatalogPageViewModel::applyPagerItems()
     if (m_showsCards) {
         m_cards.setItems(m_pager->items());
     } else {
-        m_tracks.setTracks(songsOf(m_pager->items()));
+        setSongs(songsOf(m_pager->items()));
     }
+    emit changed();
+}
+
+void CatalogPageViewModel::setSongs(QList<core::Track> songs)
+{
+    m_songs = std::move(songs);
+    arrangeSongs();
+}
+
+void CatalogPageViewModel::arrangeSongs()
+{
+    QList<core::DetailTrackSortKey> keys;
+    keys.reserve(m_songs.size());
+    for (const core::Track& song : m_songs) {
+        keys.append({.title = song.title, .artist = song.artist, .album = song.album,
+                     .durationSeconds = song.durationSeconds});
+    }
+    QList<core::Track> shown;
+    shown.reserve(m_songs.size());
+    for (const qsizetype index : core::detailTrackOrder(keys, m_findText.trimmed(), kSorts.at(m_sort))) {
+        shown.append(m_songs.at(index));
+    }
+    m_tracks.setTracks(std::move(shown));
+}
+
+bool CatalogPageViewModel::canArrange() const
+{
+    return !m_loading && !m_showsCards && m_songs.size() > 1 && pagingState() == QLatin1StringView("done");
+}
+
+void CatalogPageViewModel::setFindText(const QString& text)
+{
+    if (text == m_findText || (!canArrange() && !text.isEmpty())) {
+        return;
+    }
+    m_findText = text;
+    arrangeSongs();
+    emit changed();
+}
+
+QStringList CatalogPageViewModel::sorts() const
+{
+    if (!canArrange()) {
+        return {};
+    }
+    const QString own = m_kind == QLatin1StringView("album") ? tr("Album order")
+        : m_kind == QLatin1StringView("chart")               ? tr("Chart order")
+                                                             : tr("Playlist order");
+    return {own, tr("Title"), tr("Artist"), tr("Duration")};
+}
+
+void CatalogPageViewModel::setSort(int index)
+{
+    if (index == m_sort || !canArrange() || index < 0 || index >= static_cast<int>(kSorts.size())) {
+        return;
+    }
+    m_sort = index;
+    arrangeSongs();
     emit changed();
 }
 
 bool CatalogPageViewModel::canShare() const
 {
-    return !m_loading && !m_showsCards && m_tracks.count() > 0 && !m_title.isEmpty();
+    return !m_loading && !m_showsCards && !m_songs.isEmpty() && !m_title.isEmpty();
 }
 
 void CatalogPageViewModel::download()
@@ -866,7 +939,7 @@ void CatalogPageViewModel::share()
     if (m_share == nullptr || !canShare()) {
         return;
     }
-    const QList<core::Track>& songs = m_tracks.tracks();
+    const QList<core::Track>& songs = m_songs;
     if (songs.size() == 1 && m_eyebrow == tr("SONG")) {
         m_share->share({.kind = core::share::ShareKind::Song, .track = songs.first()}, tr("Could not share this song."));
         return;
@@ -940,7 +1013,7 @@ QString CatalogPageViewModel::pagingState() const
 
 QString CatalogPageViewModel::info() const
 {
-    const QList<core::Track>& songs = m_tracks.tracks();
+    const QList<core::Track>& songs = m_songs;
     QStringList parts;
     if (!m_showsCards && !songs.isEmpty()) {
         double seconds = 0;
@@ -978,7 +1051,7 @@ QString CatalogPageViewModel::info() const
 bool CatalogPageViewModel::canSave() const
 {
     return (m_kind == QLatin1StringView("album") || m_kind == QLatin1StringView("playlist")) && !m_loading
-        && m_tracks.count() > 0 && !catalog::canonicalSourceKey(m_sourceUrl).isEmpty();
+        && !m_songs.isEmpty() && !catalog::canonicalSourceKey(m_sourceUrl).isEmpty();
 }
 
 bool CatalogPageViewModel::saved() const
@@ -1001,7 +1074,7 @@ void CatalogPageViewModel::toggleSaveHere()
                                                                    .artist = m_byline,
                                                                    .artworkUrl = m_shareArtwork,
                                                                    .sourceUrl = m_sourceUrl,
-                                                                   .tracks = m_tracks.tracks()});
+                                                                   .tracks = m_songs});
     if (!done) {
         emit saveFailed(core::net::userMessageOr(done.failure(), tr("Could not change your library.")));
     }
@@ -1027,7 +1100,7 @@ void CatalogPageViewModel::toggleSave()
         m_editor.removeSavedCollection(m_sourceUrl).then(this, [done](const core::Result<void>&) { done(); });
         return;
     }
-    m_editor.saveCollection(m_title, m_description, m_tracks.tracks(), m_sourceUrl)
+    m_editor.saveCollection(m_title, m_description, m_songs, m_sourceUrl)
         .then(this, [done](const core::Result<QString>&) { done(); });
 }
 

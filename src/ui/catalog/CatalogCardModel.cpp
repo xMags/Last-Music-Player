@@ -75,7 +75,9 @@ QHash<int, QByteArray> CatalogCardModel::roleNames() const
             {ArtworkUrlRole, "artworkUrl"},
             {ArtworkIdRole, "artworkId"},
             {KindRole, "kind"},
-            {RoundRole, "round"}};
+            {RoundRole, "round"},
+            {ReleaseDateRole, "releaseDate"},
+            {TrackCountRole, "trackCount"}};
 }
 
 const core::catalog::CatalogItem* CatalogCardModel::itemAt(int row) const

@@ -203,6 +203,7 @@ private slots:
     void aSingleSaysSoAboveItsTitle();
     void melometaSavesAlbumsOnThisPc();
     void melometasDailyListsOpenInFull();
+    void aPagesSongsCanBeFoundAndSorted();
     void anAddonsRowOpensInFull();
     void aSongsAlbumOpensInMelometaAndCanBeTriedAgain();
     void aLoadingPageKnowsWhatItWillList();
@@ -472,6 +473,53 @@ void CatalogPageViewModelTest::melometasDailyListsOpenInFull()
     // A list that left with a newer file.
     fixture.navigator.push(lmp::ui::catalog_routes::routeForShelf(QStringLiteral("genre-polka")));
     QTRY_VERIFY(!fixture.page.error().isEmpty());
+}
+
+void CatalogPageViewModelTest::aPagesSongsCanBeFoundAndSorted()
+{
+    PageFixture fixture;
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    QFile file(fixture.dailyFolder.filePath(QStringLiteral("daily.json")));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(lmp::test::dailyListsJson());
+    file.close();
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForShelf(QStringLiteral("genre-hip-hop")));
+    QTRY_VERIFY(!fixture.page.loading());
+    QVERIFY(fixture.page.canArrange());
+    QCOMPARE(fixture.page.sorts().size(), 4);
+
+    const auto titles = [&fixture] {
+        QStringList shown;
+        for (const lmp::core::Track& song : fixture.page.tracks()->tracks()) {
+            shown.append(song.title);
+        }
+        return shown;
+    };
+    const QStringList ownOrder = titles();
+    QCOMPARE(ownOrder.size(), 2);
+    const QString info = fixture.page.info();
+
+    QStringList byTitle = ownOrder;
+    byTitle.sort(Qt::CaseInsensitive);
+    fixture.page.setSort(1);
+    QCOMPARE(titles(), byTitle);
+
+    // The page still speaks of all its songs while some are looked for.
+    fixture.page.setFindText(ownOrder.last());
+    QCOMPARE(titles(), QStringList{ownOrder.last()});
+    QCOMPARE(fixture.page.info(), info);
+    QVERIFY(fixture.page.canArrange());
+
+    fixture.page.setFindText({});
+    fixture.page.setSort(0);
+    QCOMPARE(titles(), ownOrder);
+
+    // Another page starts afresh.
+    fixture.page.setSort(1);
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForShelf(QStringLiteral("decade-1980s")));
+    QTRY_COMPARE(fixture.page.title(), QStringLiteral("80s"));
+    QCOMPARE(fixture.page.sort(), 0);
 }
 
 void CatalogPageViewModelTest::anAddonsRowOpensInFull()
