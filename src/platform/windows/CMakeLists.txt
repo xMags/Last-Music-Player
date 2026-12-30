@@ -17,6 +17,8 @@ qt_add_library(lmp_platform_windows STATIC
     WindowsBroadcastFeed.h
     WindowsBroadcastQueue.cpp
     WindowsBroadcastQueue.h
+    WindowsChineseReading.cpp
+    WindowsChineseReading.h
     WindowsCredentialStore.cpp
     WindowsCredentialStore.h
     WindowsExternalLinks.cpp

@@ -429,6 +429,14 @@ lmp_add_test(tst_missing_details_finder
     SOURCES core/tst_missing_details_finder.cpp core/TempLibrary.h
     LIBS lmp_core)
 
+lmp_add_test(tst_songwriters
+    SOURCES core/tst_songwriters.cpp core/FakeHttpTransport.h
+    LIBS lmp_core)
+
+lmp_add_test(tst_pronunciation
+    SOURCES core/tst_pronunciation.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_melometa_lyrics
     SOURCES core/tst_melometa_lyrics.cpp core/FakeHttpTransport.h
     LIBS lmp_core)

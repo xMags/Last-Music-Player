@@ -47,6 +47,11 @@ public:
     [[nodiscard]] Answer release(const QString& releaseId);
     [[nodiscard]] Answer releasesOfGroup(const QString& releaseGroupId);
 
+    // Up to 10 recordings of the song with this title by this artist.
+    [[nodiscard]] Answer findRecordings(const QString& title, const QString& artist);
+    // The recording with the works it plays, and who wrote them.
+    [[nodiscard]] Answer recordingWorks(const QString& recordingId);
+
     // `languages` as in parseArtistSources.
     [[nodiscard]] Answer artistSources(const QString& wikidataId, const QStringList& languages);
     [[nodiscard]] Answer article(const QString& language, const QString& title);

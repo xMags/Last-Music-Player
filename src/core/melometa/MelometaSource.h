@@ -9,6 +9,7 @@
 #include "core/melometa/PacedTransport.h"
 #include "core/melometa/SimilarSongs.h"
 #include "core/melometa/SongListStore.h"
+#include "core/melometa/Songwriters.h"
 #include "core/net/StoredAnswers.h"
 #include "core/net/IHttpTransport.h"
 
@@ -52,6 +53,7 @@ public:
     [[nodiscard]] MelometaPages& pages() { return m_pages; }
     [[nodiscard]] SimilarSongs& similarSongs() { return m_similarSongs; }
     [[nodiscard]] MelometaLyrics& lyrics() { return m_lyrics; }
+    [[nodiscard]] Songwriters& songwriters() { return m_songwriters; }
     [[nodiscard]] MelometaAlbums& albums() { return m_albums; }
 
 private:
@@ -70,6 +72,7 @@ private:
     MelometaPages m_pages;
     SimilarSongs m_similarSongs;
     MelometaLyrics m_lyrics;
+    Songwriters m_songwriters;
     MelometaAlbums m_albums;
 };
 

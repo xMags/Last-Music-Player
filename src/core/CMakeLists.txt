@@ -156,10 +156,15 @@ qt_add_library(lmp_core STATIC
     catalog/CatalogValues.h
     catalog/ServiceBroadcasts.cpp
     catalog/ServiceBroadcasts.h
+    lyrics/CyrillicReading.cpp
+    lyrics/DevanagariReading.cpp
+    lyrics/HangulReading.cpp
     lyrics/LrcText.cpp
     lyrics/LrcText.h
     lyrics/LyricsService.cpp
     lyrics/LyricsService.h
+    lyrics/Pronunciation.cpp
+    lyrics/Pronunciation.h
     lyrics/WordTiming.cpp
     lyrics/WordTiming.h
     melometa/DailyLists.cpp
@@ -200,6 +205,8 @@ qt_add_library(lmp_core STATIC
     melometa/SongList.h
     melometa/SongListStore.cpp
     melometa/SongListStore.h
+    melometa/Songwriters.cpp
+    melometa/Songwriters.h
     melometa/WordIndex.cpp
     melometa/WordIndex.h
     catalog/CollectionSourceKey.cpp

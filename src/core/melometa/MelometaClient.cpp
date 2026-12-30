@@ -185,6 +185,26 @@ MelometaClient::Answer MelometaClient::releasesOfGroup(const QString& releaseGro
                           {QLatin1StringView("fmt"), QStringLiteral("json")}}));
 }
 
+MelometaClient::Answer MelometaClient::findRecordings(const QString& title, const QString& artist)
+{
+    const QString query = QStringLiteral("recording:") + phrase(title) + QStringLiteral(" AND artist:") + phrase(artist);
+    return get(m_transports.musicBrainz, withQuery(kMusicBrainz + QLatin1StringView("recording"),
+                                                   {{QLatin1StringView("query"), query},
+                                                    {QLatin1StringView("limit"), QStringLiteral("10")},
+                                                    {QLatin1StringView("fmt"), QStringLiteral("json")}}));
+}
+
+MelometaClient::Answer MelometaClient::recordingWorks(const QString& recordingId)
+{
+    if (!isMusicBrainzId(recordingId)) {
+        return refused("not a recording id");
+    }
+    return get(m_transports.musicBrainz,
+               withQuery(kMusicBrainz + QLatin1StringView("recording/") + recordingId,
+                         {{QLatin1StringView("inc"), QStringLiteral("work-rels work-level-rels artist-rels")},
+                          {QLatin1StringView("fmt"), QStringLiteral("json")}}));
+}
+
 MelometaClient::Answer MelometaClient::artistSources(const QString& wikidataId, const QStringList& languages)
 {
     QStringList sites;
