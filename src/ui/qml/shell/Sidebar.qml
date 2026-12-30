@@ -231,13 +231,15 @@ GlassSurface {
     ProfileButton {
         id: profile
 
+        readonly property bool invitesToSignIn: App.source.signInOffered && !App.source.signedIn
+            && App.settings.displayName === ""
+
         y: sidebar.height - height
         width: sidebar.width
-        name: App.profile.name
+        name: invitesToSignIn ? qsTr("Sign in") : App.profile.name
         plan: App.profile.plan
         avatarUrl: App.profile.avatarUrl
         collapsed: sidebar.collapsed
-        // Settings, where Sign out also is (main.ts 476-481).
-        onClicked: App.navigator.openView(Route.Settings)
+        onClicked: App.navigator.openSettings("accounts")
     }
 }

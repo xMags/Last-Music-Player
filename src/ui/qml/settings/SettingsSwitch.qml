@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// The switch of Settings: 44 by 24, round. Off, a 1px grey border round the
+// The switch of Settings, round. Off, a 1px grey border round the
 // page colour with a grey knob at the left; on, the accent with a dark knob
 // at the right. A card in colours of its own sets others.
 T.AbstractButton {
@@ -15,8 +15,8 @@ T.AbstractButton {
     property color offKnobColor: Theme.fgSecondary
     property color focusColor: Theme.accentColor
 
-    implicitWidth: 44
-    implicitHeight: 24
+    implicitWidth: 40
+    implicitHeight: 20
     checkable: true
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
@@ -32,9 +32,9 @@ T.AbstractButton {
     }
 
     background: Rectangle {
-        implicitWidth: 44
-        implicitHeight: 24
-        radius: 12
+        implicitWidth: 40
+        implicitHeight: 20
+        radius: 10
         color: control.checked ? control.onColor : control.offColor
         border.width: 1
         border.color: control.checked ? control.onColor : control.offBorderColor
@@ -44,13 +44,12 @@ T.AbstractButton {
             ColorAnimation { duration: Motion.chipFade; easing: Motion.ease }
         }
 
-        // 4px inside the border.
         Rectangle {
-            x: control.checked !== Direction.mirrored ? 25 : 5
-            y: 5
-            width: 14
-            height: 14
-            radius: 7
+            x: control.checked !== Direction.mirrored ? 24 : 4
+            y: 4
+            width: 12
+            height: 12
+            radius: 6
             color: control.checked ? control.onKnobColor : control.offKnobColor
 
             Behavior on x {
@@ -61,7 +60,7 @@ T.AbstractButton {
 
         FocusRing {
             shown: control.visualFocus
-            controlRadius: 12
+            controlRadius: 10
             border.color: control.focusColor
         }
     }

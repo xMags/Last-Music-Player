@@ -106,6 +106,7 @@ void PlaybackNoticeToastsTest::anAddonsFaultIsNamed()
 
 void PlaybackNoticeToastsTest::otherModesKeepTheirWords()
 {
+    m_modes->modes.setOnlyThisPc(true);
     QSignalSpy needed(m_notices.get(), &PlaybackNoticeToasts::playbackSourceNeeded);
     QCOMPARE(toastAfter(FailureKind::NotAvailable), QStringLiteral("Select a remote integration to play this track."));
     QCOMPARE(toastAfter(FailureKind::Network), QStringLiteral("No playable source for \"Blue Sky\"."));

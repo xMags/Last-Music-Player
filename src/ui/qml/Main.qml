@@ -26,7 +26,7 @@ ApplicationWindow {
     Loader {
         anchors.fill: parent
         active: !App.showGallery
-        source: App.firstRun.shown ? "shell/FirstRunPage.qml" : "shell/Shell.qml"
+        source: "shell/Shell.qml"
     }
 
     // Started with --gallery: the design gallery below a full-width strip.

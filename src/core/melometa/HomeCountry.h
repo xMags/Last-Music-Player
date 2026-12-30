@@ -6,7 +6,6 @@
 #include <QString>
 #include <QUrl>
 
-#include <functional>
 
 namespace lmp::core {
 class SettingsStore;
@@ -40,10 +39,9 @@ public:
     static constexpr QLatin1StringView Worldwide{"world"};
 
     // `settings` and `transport` outlive this. `listsAddress` is where the
-    // lists are published (listsAddress()), if they are. While `mayAsk` says
-    // no, locate() asks nobody; without it, it always may.
+    // lists are published (listsAddress()), if they are.
     HomeCountry(SettingsStore& settings, net::IHttpTransport& transport, const QUrl& listsAddress = {},
-                std::function<bool()> mayAsk = {}, QObject* parent = nullptr);
+                QObject* parent = nullptr);
 
     // Automatic, Worldwide or a country's code.
     [[nodiscard]] QString choice() const;
@@ -67,7 +65,6 @@ private:
     SettingsStore& m_settings;
     net::IHttpTransport& m_transport;
     const QUrl m_locationAddress;
-    const std::function<bool()> m_mayAsk;
     // Asked and not refused, so there is nothing to ask again.
     bool m_located = false;
 };

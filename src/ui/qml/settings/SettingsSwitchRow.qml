@@ -3,16 +3,14 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A whole row that toggles: the row is the switch, so a click or Space
-// anywhere on it flips the setting; disabled it fades to half. Laid out as
-// SettingsRow. `changeRequested` reports the new value; the owner writes it
-// and binds `checked` back.
+// A whole row that is a switch: a press or Space anywhere on it flips the setting.
+// `changeRequested` reports the new value; the owner writes it and binds `checked` back.
 T.AbstractButton {
     id: row
 
     property string title: ""
     property string description: ""
-    // The icon left of the words (an Icons name), or none.
+    // The icon before the words (an Icons name), or none.
     property string iconName: ""
     // Other words a search finds the row by.
     property string keywords: ""
@@ -22,10 +20,12 @@ T.AbstractButton {
 
     width: parent ? parent.width : 0
     visible: shown && search.matches
-    implicitHeight: 1 + 14 + Math.max(44, layout.implicitHeight) + 14
+    implicitHeight: Math.max(SettingsStyle.rowHeight, layout.implicitHeight + 2 * SettingsStyle.rowPadding)
+    leftPadding: SettingsStyle.rowInset
+    rightPadding: SettingsStyle.rowInset
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    opacity: enabled ? 1 : 0.5
+    opacity: enabled ? 1 : Theme.disabledOpacity
 
     Accessible.role: Accessible.CheckBox
     Accessible.checkable: true
@@ -36,11 +36,6 @@ T.AbstractButton {
     Accessible.description: description
 
     onClicked: row.changeRequested(!row.checked)
-
-    SettingsRowLine {
-        row: row
-        danger: search.hostSection !== null && search.hostSection.danger
-    }
 
     SettingsSearchable {
         id: search
@@ -53,42 +48,40 @@ T.AbstractButton {
         cursorShape: row.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
     }
 
-    background: Item {
-        FocusRing {
-            shown: row.visualFocus
-            controlRadius: 12
-            offset: -2 - Theme.focusRingWidth
-        }
+    background: SettingsRowFace {
+        row: row
+        lit: row.enabled && row.hovered
+        pressed: row.down
+        focusShown: row.visualFocus
     }
 
-    contentItem: Item {
-        RowLayout {
-            id: layout
+    contentItem: RowLayout {
+        id: layout
 
-            x: 20
-            y: 15
-            width: parent.width - 2 * 20
-            height: Math.max(44, implicitHeight)
-            spacing: 16
+        spacing: 12
 
-            SettingsRowText {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                title: row.title
-                description: row.description
-                iconName: row.iconName
-            }
+        SettingsRowText {
+            Layout.fillWidth: true
+            title: row.title
+            description: row.description
+            iconName: row.iconName
+        }
 
-            // Part of the row: a click on it toggles the row like a click
-            // anywhere else.
-            SettingsSwitch {
-                Layout.alignment: Qt.AlignVCenter
-                checkable: false
-                checked: row.checked
-                focusPolicy: Qt.NoFocus
-                Accessible.ignored: true
-                onClicked: row.changeRequested(!row.checked)
-            }
+        AppText {
+            text: row.checked ? qsTr("On") : qsTr("Off")
+            font.family: SettingsStyle.family
+            font.pixelSize: 14
+            color: SettingsStyle.title
+            Accessible.ignored: true
+        }
+
+        // Part of the row: a click on it toggles the row like a click anywhere else.
+        SettingsSwitch {
+            checkable: false
+            checked: row.checked
+            focusPolicy: Qt.NoFocus
+            Accessible.ignored: true
+            onClicked: row.changeRequested(!row.checked)
         }
     }
 }

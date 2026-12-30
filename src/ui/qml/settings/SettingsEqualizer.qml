@@ -4,48 +4,29 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// Sound: the equalizer row with its preset and switch, then the ten bands
-// (a 96px track each, the knob at the band's gain, the band under it) and
-// the preamp with Reset. Shown disabled, with the reason, while this
-// version's audio engine cannot apply it (App.equalizer.applies is false),
-// so the saved values can still be seen.
-SettingsSection {
-    id: section
+// The equalizer: its preset, the ten bands and the preamp. Greyed, with the reason, while
+// this version's audio engine cannot apply it (App.equalizer.applies).
+SettingsFold {
+    id: fold
 
-    title: qsTr("Sound")
+    title: qsTr("Equalizer")
+    iconName: "eq"
+    description: App.equalizer.unavailableReason !== "" ? App.equalizer.unavailableReason
+                                                        : qsTr("Shape the sound with a preset or the bands")
+    faded: !App.equalizer.applies
+    onToggled: open = !open
 
-    SettingsRow {
-        title: qsTr("Equalizer")
-        iconName: "eq"
-        description: App.equalizer.unavailableReason !== "" ? App.equalizer.unavailableReason
-                                                            : qsTr("Shape the sound with a preset or the bands")
-
-        Row {
-            spacing: 16
-
-            SettingsSelect {
-                anchors.verticalCenter: parent.verticalCenter
-                enabled: App.equalizer.applies
-                implicitWidth: Math.max(160, implicitContentWidth + leftPadding + rightPadding)
-                model: App.equalizer.presetNames
-                currentIndex: App.equalizer.presetIndex
-                onActivated: index => App.equalizer.choosePreset(index)
-                Accessible.name: qsTr("Equalizer preset")
-            }
-
-            SettingsSwitch {
-                anchors.verticalCenter: parent.verticalCenter
-                enabled: App.equalizer.applies
-                checked: false
-                Accessible.name: qsTr("Equalizer")
-            }
-        }
+    SettingsSelectRow {
+        title: qsTr("Preset")
+        opacity: selectEnabled ? 1 : Theme.disabledOpacity
+        selectEnabled: App.equalizer.applies
+        choices: App.equalizer.presetNames
+        currentIndex: App.equalizer.presetIndex
+        onActivated: index => App.equalizer.choosePreset(index)
     }
 
     SettingsBlock {
-        keywords: qsTr("Equalizer") + "\n" + qsTr("Preamp")
-        topPadding: 14
-        bottomPadding: 20
+        keywords: qsTr("Preamp")
 
         ColumnLayout {
             width: parent.width

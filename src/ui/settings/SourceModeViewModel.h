@@ -15,10 +15,6 @@ class AccountClient;
 class AccountServerChoice;
 } // namespace lmp::core::account
 
-namespace lmp::core::db {
-class LibraryQueries;
-}
-
 namespace lmp::core::mode {
 class ModeService;
 }
@@ -41,9 +37,6 @@ class SourceModeViewModel : public QObject {
 
     // Only the music on this PC plays; the addons and the account pause.
     Q_PROPERTY(bool onlyThisPc READ onlyThisPc NOTIFY changed FINAL)
-    // The songs on this PC as last counted, and the same in words.
-    Q_PROPERTY(int songsOnThisPc READ songsOnThisPc NOTIFY songsOnThisPcChanged FINAL)
-    Q_PROPERTY(QString filesStatus READ filesStatus NOTIFY songsOnThisPcChanged FINAL)
 
     // This build has an account service to sign in to.
     Q_PROPERTY(bool signInOffered READ signInOffered NOTIFY changed FINAL)
@@ -84,15 +77,12 @@ public:
         core::account::AccountServerChoice& serverChoice;
         platform::IExternalLinks& links;
         // Null when the database did not open.
-        core::db::LibraryQueries* library = nullptr;
     };
 
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit SourceModeViewModel(Parts parts, QObject* parent = nullptr);
 
     [[nodiscard]] bool onlyThisPc() const;
-    [[nodiscard]] int songsOnThisPc() const { return m_songsOnThisPc; }
-    [[nodiscard]] QString filesStatus() const;
     [[nodiscard]] bool signInOffered() const;
     [[nodiscard]] bool accountShown() const;
     [[nodiscard]] bool signedIn() const;
@@ -121,11 +111,10 @@ public:
     Q_INVOKABLE void useBuiltInServer();
 
     Q_INVOKABLE void setOnlyThisPc(bool only);
-    // Counts the songs on this PC again.
-    Q_INVOKABLE void countSongs();
 
-    // Asks the page for the sign-in dialog (signInRequested).
-    Q_INVOKABLE void requestSignIn();
+    // Asks the page for the sign-in dialog (signInRequested), where it starts at the
+    // service built into the app or at a server of the user's own.
+    Q_INVOKABLE void requestSignIn(bool atOwnServer = false);
     // Opens the browser sign-in (again, when one is waiting). Success
     // switches to Account mode and reports signInFinished.
     Q_INVOKABLE void beginSignIn();
@@ -140,9 +129,8 @@ public:
 
 signals:
     void changed();
-    void songsOnThisPcChanged();
     void signInErrorChanged();
-    void signInRequested();
+    void signInRequested(bool atOwnServer);
     // A song was asked to play that this source only finds.
     void playbackSourceNeeded();
     // The sign-in finished and Account mode is active.
@@ -169,9 +157,7 @@ private:
     core::account::AccountSignOutCoordinator& m_signOut;
     core::account::AccountServerChoice& m_serverChoice;
     platform::IExternalLinks& m_links;
-    core::db::LibraryQueries* m_library;
 
-    int m_songsOnThisPc = 0;
     bool m_signingOut = false;
     bool m_checkingServer = false;
     QString m_signOutError;

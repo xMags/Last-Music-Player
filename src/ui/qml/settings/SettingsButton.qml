@@ -2,8 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// The button of Settings: 36px high, padded 16px, 8px corners, a 1px border
-// round a face a shade off the card, 13.5px text; hover lightens the face.
+// The button of Settings: a 1px border round a face a shade off the card; hover lightens the face.
 // `primary` is filled with the accent and dark semibold text; `danger` has a
 // red border, a faint red face and red text; `link` is the accent text
 // alone. Small is 28px high, padded 12px. While `working` the label follows
@@ -25,7 +24,7 @@ T.Button {
         : control.link ? Theme.accentColor
         : SettingsStyle.title
 
-    implicitHeight: small ? 28 : 36
+    implicitHeight: small ? 28 : SettingsStyle.controlHeight
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
     leftPadding: link ? 0 : (small ? 12 : 16)
     rightPadding: link ? 0 : (small ? 12 : 16)
@@ -67,7 +66,7 @@ T.Button {
 
     background: Rectangle {
         implicitHeight: control.implicitHeight
-        radius: 8
+        radius: SettingsStyle.controlRadius
         visible: !control.link
         border.width: 1
         border.color: control.primary ? Theme.accentColor
@@ -88,7 +87,7 @@ T.Button {
 
         FocusRing {
             shown: control.visualFocus
-            controlRadius: 8
+            controlRadius: SettingsStyle.controlRadius
         }
     }
 }

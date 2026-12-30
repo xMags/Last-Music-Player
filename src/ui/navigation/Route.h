@@ -21,9 +21,9 @@ public:
         Home,
         Browse,
         Library,
+        // The list of its topics, or the topic of param "topic" ("playback", "addons"...).
         Settings,
         Offline,
-        Addons,
         Podcasts,
         // The new episodes of the followed podcasts, and those podcasts.
         NewEpisodes,

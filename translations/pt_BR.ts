@@ -2,6 +2,85 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="pt_BR" sourcelanguage="en">
 <context>
+    <name>AccountsTopic</name>
+    <message>
+        <source>Accounts</source>
+        <translation>Contas</translation>
+    </message>
+    <message>
+        <source>Sign out first to switch</source>
+        <translation>Saia primeiro para trocar</translation>
+    </message>
+    <message>
+        <source>Magneto account</source>
+        <translation>Conta Magneto</translation>
+    </message>
+    <message>
+        <source>Signing out…</source>
+        <translation>Saindo…</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>Desconectar</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>Sair</translation>
+    </message>
+    <message>
+        <source>Your library, playlists and likes on all your devices</source>
+        <translation>Sua biblioteca, playlists e curtidas em todos os seus dispositivos</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Entrar</translation>
+    </message>
+    <message>
+        <source>Your own server</source>
+        <translation>Seu próprio servidor</translation>
+    </message>
+    <message>
+        <source>Your library, from a media server you run</source>
+        <translation>Sua biblioteca, de um servidor de mídia que você mantém</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Conectar</translation>
+    </message>
+    <message>
+        <source>Music from your Jellyfin server</source>
+        <translation>Músicas do seu servidor Jellyfin</translation>
+    </message>
+    <message>
+        <source>Navidrome and other Subsonic servers</source>
+        <translation>Navidrome e outros servidores Subsonic</translation>
+    </message>
+    <message>
+        <source>Songs you keep in your Drive</source>
+        <translation>Músicas que você guarda no seu Drive</translation>
+    </message>
+    <message>
+        <source>Songs from your chats and channels</source>
+        <translation>Músicas das suas conversas e canais</translation>
+    </message>
+    <message>
+        <source>Coming later</source>
+        <translation>Em breve</translation>
+    </message>
+    <message>
+        <source>Disconnect from %1?</source>
+        <translation>Desconectar de %1?</translation>
+    </message>
+    <message>
+        <source>Sign out of %1?</source>
+        <translation>Sair de %1?</translation>
+    </message>
+    <message>
+        <source>Your synced library will require signing in again on this device.</source>
+        <translation>Para usar sua biblioteca sincronizada neste dispositivo, você vai precisar entrar de novo.</translation>
+    </message>
+</context>
+<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
@@ -207,6 +286,81 @@
     <message>
         <source>Loading</source>
         <translation>Carregando</translation>
+    </message>
+</context>
+<context>
+    <name>AppearanceTopic</name>
+    <message>
+        <source>Appearance</source>
+        <translation>Aparência</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>Light, dark, or follow Windows</source>
+        <translation>Claro, escuro ou igual ao do Windows</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Claro</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Escuro</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Sistema</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>Cor de destaque</translation>
+    </message>
+    <message>
+        <source>Highlights, sliders and the progress bar</source>
+        <translation>Destaques, controles deslizantes e barra de progresso</translation>
+    </message>
+    <message>
+        <source>Window background</source>
+        <translation>Fundo da janela</translation>
+    </message>
+    <message>
+        <source>Restart Last Music Player to see it</source>
+        <translation>Reinicie o Last Music Player para ver a mudança</translation>
+    </message>
+    <message>
+        <source>A plain sidebar and title bar</source>
+        <translation>Barra lateral e barra de título lisas</translation>
+    </message>
+    <message>
+        <source>The sidebar takes a soft tint of your wallpaper</source>
+        <translation>A barra lateral ganha um leve tom do seu papel de parede</translation>
+    </message>
+    <message>
+        <source>The sidebar shows a blur of what is behind the window</source>
+        <translation>A barra lateral mostra desfocado o que está atrás da janela</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Sólido</translation>
+    </message>
+    <message>
+        <source>Mica</source>
+        <translation>Mica</translation>
+    </message>
+    <message>
+        <source>Acrylic</source>
+        <translation>Acrylic</translation>
+    </message>
+    <message>
+        <source>Album art on player bar</source>
+        <translation>Capa do álbum na barra de reprodução</translation>
+    </message>
+    <message>
+        <source>Display artwork next to the now-playing track.</source>
+        <translation>Mostra a capa ao lado da faixa que está tocando.</translation>
     </message>
 </context>
 <context>
@@ -1967,6 +2121,133 @@
     </message>
 </context>
 <context>
+    <name>DataTopic</name>
+    <message>
+        <source>Privacy and data</source>
+        <translation>Privacidade e dados</translation>
+    </message>
+    <message>
+        <source>Data folder</source>
+        <translation>Pasta de dados</translation>
+    </message>
+    <message>
+        <source>Where the library, settings and caches are kept on this PC</source>
+        <translation>Onde a biblioteca, as configurações e os caches ficam neste PC</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>Clear listening history</source>
+        <translation>Limpar histórico de reprodução</translation>
+    </message>
+    <message>
+        <source>Working…</source>
+        <translation>Processando…</translation>
+    </message>
+    <message>
+        <source>Clear history</source>
+        <translation>Limpar histórico</translation>
+    </message>
+    <message>
+        <source>Remove all downloads</source>
+        <translation>Remover todos os downloads</translation>
+    </message>
+    <message>
+        <source>Frees the space they use. Songs stay in your library.</source>
+        <translation>Libera o espaço que eles ocupam. As músicas continuam na sua biblioteca.</translation>
+    </message>
+    <message>
+        <source>Remove all</source>
+        <translation>Remover todos</translation>
+    </message>
+    <message>
+        <source>Reset settings</source>
+        <translation>Redefinir configurações</translation>
+    </message>
+    <message>
+        <source>Restore all preferences to their defaults. Your music and data are not affected.</source>
+        <translation>Volta todas as preferências ao padrão. Suas músicas e seus dados não são afetados.</translation>
+    </message>
+    <message>
+        <source>Reset app data</source>
+        <translation>Redefinir dados do app</translation>
+    </message>
+    <message>
+        <source>Sign out and erase settings, queue, artwork and audio caches on this computer. Your synced likes, playlists and history stay online.</source>
+        <translation>Sai da conta e apaga configurações, fila e caches de capas e áudio neste computador. Suas curtidas, playlists e histórico sincronizados continuam online.</translation>
+    </message>
+    <message>
+        <source>Delete all data</source>
+        <translation>Excluir todos os dados</translation>
+    </message>
+    <message>
+        <source>Clears the library, history, likes, playlists, queues, settings, sign-in and caches. Music files on disk are not deleted.</source>
+        <translation>Limpa biblioteca, histórico, curtidas, playlists, filas, configurações, login e caches. Os arquivos de música no disco não são excluídos.</translation>
+    </message>
+    <message>
+        <source>Cleaning up…</source>
+        <translation>Limpando…</translation>
+    </message>
+    <message>
+        <source>Clear listening history?</source>
+        <translation>Limpar histórico de reprodução?</translation>
+    </message>
+    <message>
+        <source>This permanently removes your synced play history and resets Listen Again and Most Played. Liked songs and playlists stay intact.</source>
+        <translation>Isso remove para sempre seu histórico sincronizado e zera Ouvir de novo e Mais tocadas. As músicas curtidas e as playlists não mudam.</translation>
+    </message>
+    <message>
+        <source>Remove all downloads?</source>
+        <translation>Remover todos os downloads?</translation>
+    </message>
+    <message>
+        <source>This deletes every downloaded song from this PC. Songs stay in your library and can be downloaded again.</source>
+        <translation>Isso exclui deste PC todas as músicas baixadas. Elas continuam na sua biblioteca e podem ser baixadas de novo.</translation>
+    </message>
+    <message>
+        <source>Reset settings?</source>
+        <translation>Redefinir configurações?</translation>
+    </message>
+    <message>
+        <source>Restore all preferences to their defaults? Your music library and data are not affected.</source>
+        <translation>Voltar todas as preferências ao padrão? Sua biblioteca de músicas e seus dados não são afetados.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Redefinir</translation>
+    </message>
+    <message>
+        <source>Reset %1?</source>
+        <translation>Redefinir o %1?</translation>
+    </message>
+    <message>
+        <source>This signs you out and erases %1 settings, queue, and cached audio on this device. Your synced likes, playlists, and history stay online.</source>
+        <translation>Isso desconecta você e apaga as configurações, a fila e o áudio em cache do %1 neste dispositivo. Suas curtidas, playlists e histórico sincronizados continuam online.</translation>
+    </message>
+    <message>
+        <source>Reset app</source>
+        <translation>Redefinir app</translation>
+    </message>
+    <message>
+        <source>Delete all data?</source>
+        <translation>Excluir todos os dados?</translation>
+    </message>
+    <message>
+        <source>This clears the local library database, playback history, liked tracks, playlists, queues, settings, provider config and app caches. Music files on disk are not deleted.</source>
+        <translation>Isso limpa o banco de dados da biblioteca local, o histórico de reprodução, as faixas curtidas, as playlists, as filas, as configurações, os dados do provedor e os caches do app. Os arquivos de música no disco não são excluídos.</translation>
+    </message>
+    <message>
+        <source>Type CLEAN UP to confirm</source>
+        <translation>Digite CLEAN UP para confirmar</translation>
+    </message>
+    <message>
+        <source>Type CLEAN UP in capitals to confirm.</source>
+        <translation>Digite CLEAN UP em maiúsculas para confirmar.</translation>
+    </message>
+</context>
+<context>
     <name>EpisodeButton</name>
     <message>
         <source>Pause %1</source>
@@ -2085,21 +2366,6 @@
     <message>
         <source>Try again</source>
         <translation>Tentar de novo</translation>
-    </message>
-</context>
-<context>
-    <name>FirstRunPage</name>
-    <message>
-        <source>Welcome to %1</source>
-        <translation>Boas-vindas ao %1</translation>
-    </message>
-    <message>
-        <source>Find music from around the world, listen to live radio, and play the songs on your PC.</source>
-        <translation>Encontre músicas do mundo todo, ouça rádio ao vivo e toque as músicas do seu PC.</translation>
-    </message>
-    <message>
-        <source>Continue</source>
-        <translation>Continuar</translation>
     </message>
 </context>
 <context>
@@ -2669,6 +2935,25 @@
     </message>
 </context>
 <context>
+    <name>LanguageTopic</name>
+    <message>
+        <source>Language and region</source>
+        <translation>Idioma e região</translation>
+    </message>
+    <message>
+        <source>Music region</source>
+        <translation>Região musical</translation>
+    </message>
+    <message>
+        <source>Charts, new releases and catalog in Browse</source>
+        <translation>Paradas, lançamentos e catálogo em Explorar</translation>
+    </message>
+    <message>
+        <source>The music on Home. Automatic uses your approximate location.</source>
+        <translation>As músicas do Início. Automático usa sua localização aproximada.</translation>
+    </message>
+</context>
+<context>
     <name>LeadEpisodeCard</name>
     <message>
         <source>Continue</source>
@@ -2866,6 +3151,113 @@
     <message>
         <source>Plays</source>
         <translation>Reproduções</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryTopic</name>
+    <message>
+        <source>Library and downloads</source>
+        <translation>Biblioteca e downloads</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>Biblioteca</translation>
+    </message>
+    <message>
+        <source>Music folder</source>
+        <translation>Pasta de músicas</translation>
+    </message>
+    <message>
+        <source>No folder selected</source>
+        <translation>Nenhuma pasta selecionada</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Alterar</translation>
+    </message>
+    <message>
+        <source>File formats</source>
+        <translation>Formatos de arquivo</translation>
+    </message>
+    <message>
+        <source>Included when scanning.</source>
+        <translation>Incluídos na verificação.</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 de %2</translation>
+    </message>
+    <message>
+        <source>Scan for new songs</source>
+        <translation>Procurar novas músicas</translation>
+    </message>
+    <message>
+        <source>Finds songs added to the folder since the last scan.</source>
+        <translation>Encontra músicas adicionadas à pasta desde a última verificação.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Scan now</source>
+        <translation>Verificar agora</translation>
+    </message>
+    <message>
+        <source>Find missing covers</source>
+        <translation>Encontrar capas que faltam</translation>
+    </message>
+    <message>
+        <source>Looks up covers and album names online by artist, album and song. Your music files aren&apos;t changed.</source>
+        <translation>Procura capas e nomes de álbuns online por artista, álbum e música. Seus arquivos de música não são alterados.</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <source>Downloaded songs</source>
+        <translation>Músicas baixadas</translation>
+    </message>
+    <message>
+        <source>Download folder</source>
+        <translation>Pasta de downloads</translation>
+    </message>
+    <message>
+        <source>Download Liked Songs</source>
+        <translation>Baixar Músicas curtidas</translation>
+    </message>
+    <message>
+        <source>Keep every song you like on this PC</source>
+        <translation>Mantém neste PC todas as músicas que você curte</translation>
+    </message>
+    <message>
+        <source>Keep recently played songs</source>
+        <translation>Manter músicas tocadas recentemente</translation>
+    </message>
+    <message>
+        <source>Songs you play are saved on this PC for later.</source>
+        <translation>As músicas que você toca ficam salvas neste PC para depois.</translation>
+    </message>
+    <message>
+        <source>Download only on Wi-Fi</source>
+        <translation>Baixar só por Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Wait for a connection that does not count against a data plan.</source>
+        <translation>Espera uma conexão que não gaste seu plano de dados.</translation>
+    </message>
+    <message>
+        <source>Download on battery</source>
+        <translation>Baixar usando a bateria</translation>
+    </message>
+    <message>
+        <source>Keep downloading when the PC is not plugged in.</source>
+        <translation>Continua baixando quando o PC não está na tomada.</translation>
     </message>
 </context>
 <context>
@@ -3116,77 +3508,6 @@
     </message>
 </context>
 <context>
-    <name>MusicSources</name>
-    <message>
-        <source>Your music</source>
-        <translation>Sua música</translation>
-    </message>
-    <message>
-        <source>Music source</source>
-        <translation>Fonte de música</translation>
-    </message>
-    <message>
-        <source>Sign in</source>
-        <translation>Entrar</translation>
-    </message>
-    <message>
-        <source>Sign out</source>
-        <translation>Sair</translation>
-    </message>
-    <message>
-        <source>Addons</source>
-        <translation>Complementos</translation>
-    </message>
-    <message>
-        <source>Find music, listen to live radio and play more with the addons you add.</source>
-        <translation>Encontre músicas, ouça rádio ao vivo e toque mais com os complementos que você adicionar.</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>Gerenciar</translation>
-    </message>
-    <message>
-        <source>Manage addons</source>
-        <translation>Gerenciar complementos</translation>
-    </message>
-    <message>
-        <source>Account</source>
-        <translation>Conta</translation>
-    </message>
-    <message>
-        <source>Your library, playlists and likes, from your server at %1.</source>
-        <translation>Sua biblioteca, playlists e curtidas, do seu servidor em %1.</translation>
-    </message>
-    <message>
-        <source>Your library, playlists and likes, the same on all your devices.</source>
-        <translation>Sua biblioteca, playlists e curtidas, iguais em todos os seus dispositivos.</translation>
-    </message>
-    <message>
-        <source>Signing out…</source>
-        <translation>Saindo…</translation>
-    </message>
-    <message>
-        <source>Your files</source>
-        <translation>Seus arquivos</translation>
-    </message>
-    <message>
-        <source>Your music folder and downloads on this PC. They always play.</source>
-        <translation>Sua pasta de músicas e seus downloads neste PC. Eles sempre tocam.</translation>
-    </message>
-    <message>
-        <source>Manage your files</source>
-        <translation>Gerenciar seus arquivos</translation>
-    </message>
-    <message>
-        <source>Sign out of %1?</source>
-        <translation>Sair de %1?</translation>
-    </message>
-    <message>
-        <source>Your synced library will require signing in again on this device.</source>
-        <translation>Para usar sua biblioteca sincronizada neste dispositivo, você vai precisar entrar de novo.</translation>
-    </message>
-</context>
-<context>
     <name>NewEpisodesPage</name>
     <message>
         <source>New episodes</source>
@@ -3430,6 +3751,69 @@
     <message>
         <source>Sign in</source>
         <translation>Entrar</translation>
+    </message>
+</context>
+<context>
+    <name>PlaybackTopic</name>
+    <message>
+        <source>Playback</source>
+        <translation>Reprodução</translation>
+    </message>
+    <message>
+        <source>Only play music on this PC</source>
+        <translation>Tocar só as músicas deste PC</translation>
+    </message>
+    <message>
+        <source>Pauses your addons and account until you turn it off</source>
+        <translation>Pausa seus complementos e sua conta até você desativar</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Offline</translation>
+    </message>
+    <message>
+        <source>Autoplay</source>
+        <translation>Autoplay</translation>
+    </message>
+    <message>
+        <source>Keep playing similar music when your queue ends</source>
+        <translation>Continua com músicas parecidas quando sua fila termina</translation>
+    </message>
+    <message>
+        <source>Stop when your queue ends</source>
+        <translation>A música para quando sua fila termina</translation>
+    </message>
+    <message>
+        <source>Gapless playback</source>
+        <translation>Reprodução sem intervalos</translation>
+    </message>
+    <message>
+        <source>Remove silence between consecutive tracks.</source>
+        <translation>Remove o silêncio entre faixas seguidas.</translation>
+    </message>
+    <message>
+        <source>Even volume</source>
+        <translation>Volume uniforme</translation>
+    </message>
+    <message>
+        <source>Play loud and quiet songs at about the same level.</source>
+        <translation>Toca músicas altas e baixas em um nível parecido.</translation>
+    </message>
+    <message>
+        <source>Skip talking in videos</source>
+        <translation>Pular conversas nos vídeos</translation>
+    </message>
+    <message>
+        <source>Go straight to the music when a song plays from a video.</source>
+        <translation>Vai direto para a música quando ela toca a partir de um vídeo.</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Som</translation>
+    </message>
+    <message>
+        <source>Output device</source>
+        <translation>Dispositivo de saída</translation>
     </message>
 </context>
 <context>
@@ -3944,15 +4328,7 @@
     </message>
 </context>
 <context>
-    <name>SettingsAboutCard</name>
-    <message>
-        <source>Version</source>
-        <translation>Versão</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>Sobre</translation>
-    </message>
+    <name>SettingsAbout</name>
     <message>
         <source>Version %1</source>
         <translation>Versão %1</translation>
@@ -3970,44 +4346,24 @@
         <translation>Site</translation>
     </message>
     <message>
-        <source>Open</source>
-        <translation>Abrir</translation>
-    </message>
-    <message>
-        <source>Music information in Melometa</source>
-        <translation>Informações musicais no Melometa</translation>
+        <source>Where music information comes from</source>
+        <translation>De onde vêm as informações das músicas</translation>
     </message>
     <message>
         <source>From MusicBrainz, ListenBrainz, the Cover Art Archive, Wikipedia and LRCLIB</source>
         <translation>De MusicBrainz, ListenBrainz, Cover Art Archive, Wikipedia e LRCLIB</translation>
     </message>
     <message>
-        <source>Open MusicBrainz</source>
-        <translation>Abrir o MusicBrainz</translation>
-    </message>
-    <message>
-        <source>Live radio in Radiometa</source>
-        <translation>Rádio ao vivo no Radiometa</translation>
+        <source>Where live radio comes from</source>
+        <translation>De onde vem a rádio ao vivo</translation>
     </message>
     <message>
         <source>From Radio Browser, a public directory that listeners keep up to date</source>
         <translation>Do Radio Browser, um diretório público que os ouvintes mantêm atualizado</translation>
     </message>
     <message>
-        <source>Open Radio Browser</source>
-        <translation>Abrir o Radio Browser</translation>
-    </message>
-    <message>
         <source>Licenses and credits</source>
         <translation>Licenças e créditos</translation>
-    </message>
-    <message>
-        <source>The open-source parts this app is built with</source>
-        <translation>Os componentes de código aberto usados neste app</translation>
-    </message>
-    <message>
-        <source>View</source>
-        <translation>Ver</translation>
     </message>
 </context>
 <context>
@@ -4030,81 +4386,6 @@
     </message>
 </context>
 <context>
-    <name>SettingsAppearanceCard</name>
-    <message>
-        <source>Appearance</source>
-        <translation>Aparência</translation>
-    </message>
-    <message>
-        <source>Theme</source>
-        <translation>Tema</translation>
-    </message>
-    <message>
-        <source>Light, dark, or follow Windows</source>
-        <translation>Claro, escuro ou igual ao do Windows</translation>
-    </message>
-    <message>
-        <source>Light</source>
-        <translation>Claro</translation>
-    </message>
-    <message>
-        <source>Dark</source>
-        <translation>Escuro</translation>
-    </message>
-    <message>
-        <source>System</source>
-        <translation>Sistema</translation>
-    </message>
-    <message>
-        <source>Window background</source>
-        <translation>Fundo da janela</translation>
-    </message>
-    <message>
-        <source>Restart Last Music Player to see it</source>
-        <translation>Reinicie o Last Music Player para ver a mudança</translation>
-    </message>
-    <message>
-        <source>A plain sidebar and title bar</source>
-        <translation>Barra lateral e barra de título lisas</translation>
-    </message>
-    <message>
-        <source>The sidebar takes a soft tint of your wallpaper</source>
-        <translation>A barra lateral ganha um leve tom do seu papel de parede</translation>
-    </message>
-    <message>
-        <source>The sidebar shows a blur of what is behind the window</source>
-        <translation>A barra lateral mostra desfocado o que está atrás da janela</translation>
-    </message>
-    <message>
-        <source>Solid</source>
-        <translation>Sólido</translation>
-    </message>
-    <message>
-        <source>Mica</source>
-        <translation>Mica</translation>
-    </message>
-    <message>
-        <source>Acrylic</source>
-        <translation>Acrylic</translation>
-    </message>
-    <message>
-        <source>Accent color</source>
-        <translation>Cor de destaque</translation>
-    </message>
-    <message>
-        <source>Highlights, sliders and the progress bar</source>
-        <translation>Destaques, controles deslizantes e barra de progresso</translation>
-    </message>
-    <message>
-        <source>Album art on player bar</source>
-        <translation>Capa do álbum na barra de reprodução</translation>
-    </message>
-    <message>
-        <source>Display artwork next to the now-playing track.</source>
-        <translation>Mostra a capa ao lado da faixa que está tocando.</translation>
-    </message>
-</context>
-<context>
     <name>SettingsConfirmDialog</name>
     <message>
         <source>Cancel</source>
@@ -4112,205 +4393,7 @@
     </message>
 </context>
 <context>
-    <name>SettingsDataSection</name>
-    <message>
-        <source>Your data</source>
-        <translation>Seus dados</translation>
-    </message>
-    <message>
-        <source>Data folder</source>
-        <translation>Pasta de dados</translation>
-    </message>
-    <message>
-        <source>Where the library, settings and caches are kept on this PC</source>
-        <translation>Onde a biblioteca, as configurações e os caches ficam neste PC</translation>
-    </message>
-    <message>
-        <source>Open data folder</source>
-        <translation>Abrir pasta de dados</translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation>Limpar</translation>
-    </message>
-    <message>
-        <source>Clear listening history</source>
-        <translation>Limpar histórico de reprodução</translation>
-    </message>
-    <message>
-        <source>Working…</source>
-        <translation>Processando…</translation>
-    </message>
-    <message>
-        <source>Clear history</source>
-        <translation>Limpar histórico</translation>
-    </message>
-    <message>
-        <source>Remove all downloads</source>
-        <translation>Remover todos os downloads</translation>
-    </message>
-    <message>
-        <source>Frees the space they use. Songs stay in your library.</source>
-        <translation>Libera o espaço que eles ocupam. As músicas continuam na sua biblioteca.</translation>
-    </message>
-    <message>
-        <source>Remove all</source>
-        <translation>Remover todos</translation>
-    </message>
-    <message>
-        <source>Reset</source>
-        <translation>Redefinir</translation>
-    </message>
-    <message>
-        <source>Reset settings</source>
-        <translation>Redefinir configurações</translation>
-    </message>
-    <message>
-        <source>Restore all preferences to their defaults. Your music and data are not affected.</source>
-        <translation>Volta todas as preferências ao padrão. Suas músicas e seus dados não são afetados.</translation>
-    </message>
-    <message>
-        <source>Reset app data</source>
-        <translation>Redefinir dados do app</translation>
-    </message>
-    <message>
-        <source>Sign out and erase settings, queue, artwork and audio caches on this computer. Your synced likes, playlists and history stay online.</source>
-        <translation>Sai da conta e apaga configurações, fila e caches de capas e áudio neste computador. Suas curtidas, playlists e histórico sincronizados continuam online.</translation>
-    </message>
-    <message>
-        <source>Delete everything</source>
-        <translation>Excluir tudo</translation>
-    </message>
-    <message>
-        <source>Delete all data</source>
-        <translation>Excluir todos os dados</translation>
-    </message>
-    <message>
-        <source>Clears the library, history, likes, playlists, queues, settings, sign-in and caches. Music files on disk are not deleted.</source>
-        <translation>Limpa biblioteca, histórico, curtidas, playlists, filas, configurações, login e caches. Os arquivos de música no disco não são excluídos.</translation>
-    </message>
-    <message>
-        <source>Cleaning up…</source>
-        <translation>Limpando…</translation>
-    </message>
-    <message>
-        <source>Clear listening history?</source>
-        <translation>Limpar histórico de reprodução?</translation>
-    </message>
-    <message>
-        <source>This permanently removes your synced play history and resets Listen Again and Most Played. Liked songs and playlists stay intact.</source>
-        <translation>Isso remove para sempre seu histórico sincronizado e zera Ouvir de novo e Mais tocadas. As músicas curtidas e as playlists não mudam.</translation>
-    </message>
-    <message>
-        <source>Remove all downloads?</source>
-        <translation>Remover todos os downloads?</translation>
-    </message>
-    <message>
-        <source>This deletes every downloaded song from this PC. Songs stay in your library and can be downloaded again.</source>
-        <translation>Isso exclui deste PC todas as músicas baixadas. Elas continuam na sua biblioteca e podem ser baixadas de novo.</translation>
-    </message>
-    <message>
-        <source>Reset settings?</source>
-        <translation>Redefinir configurações?</translation>
-    </message>
-    <message>
-        <source>Restore all preferences to their defaults? Your music library and data are not affected.</source>
-        <translation>Voltar todas as preferências ao padrão? Sua biblioteca de músicas e seus dados não são afetados.</translation>
-    </message>
-    <message>
-        <source>Reset %1?</source>
-        <translation>Redefinir o %1?</translation>
-    </message>
-    <message>
-        <source>This signs you out and erases %1 settings, queue, and cached audio on this device. Your synced likes, playlists, and history stay online.</source>
-        <translation>Isso desconecta você e apaga as configurações, a fila e o áudio em cache do %1 neste dispositivo. Suas curtidas, playlists e histórico sincronizados continuam online.</translation>
-    </message>
-    <message>
-        <source>Reset app</source>
-        <translation>Redefinir app</translation>
-    </message>
-    <message>
-        <source>Delete all data?</source>
-        <translation>Excluir todos os dados?</translation>
-    </message>
-    <message>
-        <source>This clears the local library database, playback history, liked tracks, playlists, queues, settings, provider config and app caches. Music files on disk are not deleted.</source>
-        <translation>Isso limpa o banco de dados da biblioteca local, o histórico de reprodução, as faixas curtidas, as playlists, as filas, as configurações, os dados do provedor e os caches do app. Os arquivos de música no disco não são excluídos.</translation>
-    </message>
-    <message>
-        <source>Type CLEAN UP to confirm</source>
-        <translation>Digite CLEAN UP para confirmar</translation>
-    </message>
-    <message>
-        <source>Type CLEAN UP in capitals to confirm.</source>
-        <translation>Digite CLEAN UP em maiúsculas para confirmar.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsDownloadsCard</name>
-    <message>
-        <source>Downloads</source>
-        <translation>Downloads</translation>
-    </message>
-    <message>
-        <source>Downloaded songs</source>
-        <translation>Músicas baixadas</translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>Abrir</translation>
-    </message>
-    <message>
-        <source>Download folder</source>
-        <translation>Pasta de downloads</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>Alterar</translation>
-    </message>
-    <message>
-        <source>Download Liked Songs</source>
-        <translation>Baixar Músicas curtidas</translation>
-    </message>
-    <message>
-        <source>On · every song you like is kept on this PC</source>
-        <translation>Ativado · todas as músicas que você curte ficam neste PC</translation>
-    </message>
-    <message>
-        <source>Off · only songs you download yourself</source>
-        <translation>Desativado · só as músicas que você mesmo baixar</translation>
-    </message>
-    <message>
-        <source>Keep recently played songs</source>
-        <translation>Manter músicas tocadas recentemente</translation>
-    </message>
-    <message>
-        <source>Songs you play are saved on this PC for later.</source>
-        <translation>As músicas que você toca ficam salvas neste PC para depois.</translation>
-    </message>
-    <message>
-        <source>Download only on Wi-Fi</source>
-        <translation>Baixar só por Wi-Fi</translation>
-    </message>
-    <message>
-        <source>Wait for a connection that does not count against a data plan.</source>
-        <translation>Espera uma conexão que não gaste seu plano de dados.</translation>
-    </message>
-    <message>
-        <source>Download on battery</source>
-        <translation>Baixar usando a bateria</translation>
-    </message>
-    <message>
-        <source>Keep downloading when the PC is not plugged in.</source>
-        <translation>Continua baixando quando o PC não está na tomada.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsEqualizerCard</name>
-    <message>
-        <source>Sound</source>
-        <translation>Som</translation>
-    </message>
+    <name>SettingsEqualizer</name>
     <message>
         <source>Equalizer</source>
         <translation>Equalizador</translation>
@@ -4320,8 +4403,8 @@
         <translation>Ajuste o som com uma predefinição ou pelas bandas</translation>
     </message>
     <message>
-        <source>Equalizer preset</source>
-        <translation>Predefinição do equalizador</translation>
+        <source>Preset</source>
+        <translation>Predefinição</translation>
     </message>
     <message>
         <source>Preamp</source>
@@ -4333,132 +4416,10 @@
     </message>
 </context>
 <context>
-    <name>SettingsHomeCountrySection</name>
+    <name>SettingsHeader</name>
     <message>
-        <source>Region</source>
-        <translation>Região</translation>
-    </message>
-    <message>
-        <source>Music region</source>
-        <translation>Região musical</translation>
-    </message>
-    <message>
-        <source>The music on Home. Automatic uses your approximate location.</source>
-        <translation>As músicas do Início. Automático usa sua localização aproximada.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsIntegrationsSection</name>
-    <message>
-        <source>Discord</source>
-        <translation>Discord</translation>
-    </message>
-    <message>
-        <source>Discord Rich Presence</source>
-        <translation>Discord Rich Presence</translation>
-    </message>
-    <message>
-        <source>Show what you&apos;re listening to. Needs Discord running.</source>
-        <translation>Mostra o que você está ouvindo. O Discord precisa estar aberto.</translation>
-    </message>
-    <message>
-        <source>Sharing paused until %1</source>
-        <translation>Compartilhamento pausado até %1</translation>
-    </message>
-    <message>
-        <source>Discord shows what you are listening to</source>
-        <translation>O Discord mostra o que você está ouvindo</translation>
-    </message>
-    <message>
-        <source>Show on Discord</source>
-        <translation>Mostrar no Discord</translation>
-    </message>
-    <message>
-        <source>The song, artist and cover</source>
-        <translation>A música, o artista e a capa</translation>
-    </message>
-    <message>
-        <source>Only that you are listening, never which song</source>
-        <translation>Só que você está ouvindo, nunca qual música</translation>
-    </message>
-    <message>
-        <source>Song and artist</source>
-        <translation>Música e artista</translation>
-    </message>
-    <message>
-        <source>Only that I&apos;m listening</source>
-        <translation>Só que estou ouvindo</translation>
-    </message>
-    <message>
-        <source>Card layout</source>
-        <translation>Layout do cartão</translation>
-    </message>
-    <message>
-        <source>How the song is laid out on your profile</source>
-        <translation>Como a música aparece no seu perfil</translation>
-    </message>
-    <message>
-        <source>Not used while the song is kept private</source>
-        <translation>Não é usado enquanto a música fica privada</translation>
-    </message>
-    <message>
-        <source>When paused</source>
-        <translation>Quando pausado</translation>
-    </message>
-    <message>
-        <source>What your profile shows while the music is paused</source>
-        <translation>O que seu perfil mostra enquanto a música está pausada</translation>
-    </message>
-    <message>
-        <source>Show Cast device</source>
-        <translation>Mostrar dispositivo de transmissão</translation>
-    </message>
-    <message>
-        <source>Adds the speaker or TV you are casting to</source>
-        <translation>Inclui o alto-falante ou a TV para onde você está transmitindo</translation>
-    </message>
-    <message>
-        <source>Casting looks the same as playing here</source>
-        <translation>Transmitir aparece igual a tocar aqui</translation>
-    </message>
-    <message>
-        <source>Pause sharing</source>
-        <translation>Pausar compartilhamento</translation>
-    </message>
-    <message>
-        <source>Nothing is shared until %1</source>
-        <translation>Nada é compartilhado até %1</translation>
-    </message>
-    <message>
-        <source>Hide your listening from Discord for an hour</source>
-        <translation>Oculta do Discord o que você ouve por uma hora</translation>
-    </message>
-    <message>
-        <source>Resume now</source>
-        <translation>Retomar agora</translation>
-    </message>
-    <message>
-        <source>Pause for 1 hour</source>
-        <translation>Pausar por 1 hora</translation>
-    </message>
-    <message>
-        <source>Windows</source>
-        <translation>Windows</translation>
-    </message>
-    <message>
-        <source>Windows media controls</source>
-        <translation>Controles de mídia do Windows</translation>
-    </message>
-    <message>
-        <source>Play and pause from the system media controls and the media keys.</source>
-        <translation>Toque e pause pelos controles de mídia do sistema e pelas teclas de mídia.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsLanguagePill</name>
-    <message>
-        <source>Remove %1</source>
-        <translation>Remover %1</translation>
+        <source>Settings</source>
+        <translation>Configurações</translation>
     </message>
 </context>
 <context>
@@ -4466,14 +4427,6 @@
     <message>
         <source>Region and languages</source>
         <translation>Região e idiomas</translation>
-    </message>
-    <message>
-        <source>Music region</source>
-        <translation>Região musical</translation>
-    </message>
-    <message>
-        <source>Charts, new releases and catalog in Browse</source>
-        <translation>Paradas, lançamentos e catálogo em Explorar</translation>
     </message>
     <message>
         <source>Recommendation languages</source>
@@ -4496,10 +4449,6 @@
         <translation>Desativado</translation>
     </message>
     <message>
-        <source>Detected from your listening:</source>
-        <translation>Detectados pelo que você ouve:</translation>
-    </message>
-    <message>
         <source>Detecting your languages…</source>
         <translation>Detectando seus idiomas…</translation>
     </message>
@@ -4514,10 +4463,6 @@
     <message>
         <source>Detected languages</source>
         <translation>Idiomas detectados</translation>
-    </message>
-    <message>
-        <source>Region languages</source>
-        <translation>Idiomas da região</translation>
     </message>
     <message>
         <source>Updated %1</source>
@@ -4546,14 +4491,6 @@
     <message>
         <source>No languages chosen yet.</source>
         <translation>Nenhum idioma escolhido ainda.</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>Concluir</translation>
-    </message>
-    <message>
-        <source>Edit</source>
-        <translation>Editar</translation>
     </message>
     <message>
         <source>Chosen languages</source>
@@ -4589,219 +4526,14 @@
     </message>
 </context>
 <context>
-    <name>SettingsLibraryCard</name>
-    <message>
-        <source>Music folder</source>
-        <translation>Pasta de músicas</translation>
-    </message>
-    <message>
-        <source>Folder</source>
-        <translation>Pasta</translation>
-    </message>
-    <message>
-        <source>No folder selected</source>
-        <translation>Nenhuma pasta selecionada</translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>Abrir</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>Alterar</translation>
-    </message>
-    <message>
-        <source>File formats</source>
-        <translation>Formatos de arquivo</translation>
-    </message>
-    <message>
-        <source>Tick the formats to include.</source>
-        <translation>Marque os formatos que quer incluir.</translation>
-    </message>
-    <message>
-        <source>Included when scanning.</source>
-        <translation>Incluídos na verificação.</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>Concluir</translation>
-    </message>
-    <message>
-        <source>Edit</source>
-        <translation>Editar</translation>
-    </message>
-    <message>
-        <source>Scan for new songs</source>
-        <translation>Procurar novas músicas</translation>
-    </message>
-    <message>
-        <source>Finds songs added to the folder since the last scan.</source>
-        <translation>Encontra músicas adicionadas à pasta desde a última verificação.</translation>
-    </message>
-    <message>
-        <source>Scan now</source>
-        <translation>Verificar agora</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Cancelar</translation>
-    </message>
-    <message>
-        <source>Find missing covers</source>
-        <translation>Encontrar capas que faltam</translation>
-    </message>
-    <message>
-        <source>Looks up covers and album names online by artist, album and song. Your music files aren&apos;t changed.</source>
-        <translation>Procura capas e nomes de álbuns online por artista, álbum e música. Seus arquivos de música não são alterados.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsPage</name>
-    <message>
-        <source>Settings</source>
-        <translation>Configurações</translation>
-    </message>
-    <message>
-        <source>Search settings</source>
-        <translation>Buscar nas configurações</translation>
-    </message>
-    <message>
-        <source>Clear search</source>
-        <translation>Limpar busca</translation>
-    </message>
-    <message>
-        <source>Your music</source>
-        <translation>Sua música</translation>
-    </message>
-    <message>
-        <source>Where your songs, radio and podcasts come from.</source>
-        <translation>De onde vêm suas músicas, o rádio e os podcasts.</translation>
-    </message>
-    <message>
-        <source>Only play music on this PC</source>
-        <translation>Tocar só as músicas deste PC</translation>
-    </message>
-    <message>
-        <source>Pauses your addons and account until you turn it off</source>
-        <translation>Pausa seus complementos e sua conta até você desativar</translation>
-    </message>
-    <message>
-        <source>Offline</source>
-        <translation>Offline</translation>
-    </message>
-    <message>
-        <source>Playback and sound</source>
-        <translation>Reprodução e som</translation>
-    </message>
-    <message>
-        <source>Library and downloads</source>
-        <translation>Biblioteca e downloads</translation>
-    </message>
-    <message>
-        <source>Library</source>
-        <translation>Biblioteca</translation>
-    </message>
-    <message>
-        <source>Look and language</source>
-        <translation>Aparência e idioma</translation>
-    </message>
-    <message>
-        <source>Connections</source>
-        <translation>Conexões</translation>
-    </message>
-    <message>
-        <source>Privacy and data</source>
-        <translation>Privacidade e dados</translation>
-    </message>
-    <message>
-        <source>Everything that removes something, in one place, mildest first.</source>
-        <translation>Tudo que remove alguma coisa, em um só lugar, do mais leve ao mais drástico.</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>Sobre</translation>
-    </message>
-    <message>
-        <source>No settings match “%1”.</source>
-        <translation>Nenhuma configuração corresponde a “%1”.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsPlaybackSection</name>
-    <message>
-        <source>Playback</source>
-        <translation>Reprodução</translation>
-    </message>
-    <message>
-        <source>Autoplay</source>
-        <translation>Autoplay</translation>
-    </message>
-    <message>
-        <source>Keep playing similar music when your queue ends</source>
-        <translation>Continua com músicas parecidas quando sua fila termina</translation>
-    </message>
-    <message>
-        <source>Stop when your queue ends</source>
-        <translation>A música para quando sua fila termina</translation>
-    </message>
-    <message>
-        <source>Gapless playback</source>
-        <translation>Reprodução sem intervalos</translation>
-    </message>
-    <message>
-        <source>Remove silence between consecutive tracks.</source>
-        <translation>Remove o silêncio entre faixas seguidas.</translation>
-    </message>
-    <message>
-        <source>Even volume</source>
-        <translation>Volume uniforme</translation>
-    </message>
-    <message>
-        <source>Play loud and quiet songs at about the same level.</source>
-        <translation>Toca músicas altas e baixas em um nível parecido.</translation>
-    </message>
-    <message>
-        <source>Skip talking in videos</source>
-        <translation>Pular conversas nos vídeos</translation>
-    </message>
-    <message>
-        <source>Go straight to the music when a song plays from a video.</source>
-        <translation>Vai direto para a música quando ela toca a partir de um vídeo.</translation>
-    </message>
-    <message>
-        <source>Output device</source>
-        <translation>Dispositivo de saída</translation>
-    </message>
-    <message>
-        <source>Where the sound plays.</source>
-        <translation>Onde o som toca.</translation>
-    </message>
-    <message>
-        <source>When closing the window</source>
-        <translation>Ao fechar a janela</translation>
-    </message>
-    <message>
-        <source>%1 keeps playing in the notification area</source>
-        <translation>O %1 continua tocando na área de notificação</translation>
-    </message>
-    <message>
-        <source>Closing the window quits %1</source>
-        <translation>Fechar a janela encerra o %1</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsProfileCard</name>
-    <message>
-        <source>Profile</source>
-        <translation>Perfil</translation>
-    </message>
+    <name>SettingsNameRow</name>
     <message>
         <source>Display name</source>
         <translation>Nome de exibição</translation>
     </message>
     <message>
-        <source>Shown in the greeting and the sidebar</source>
-        <translation>Aparece na saudação e na barra lateral</translation>
+        <source>Shown in the left panel</source>
+        <translation>Aparece no painel lateral</translation>
     </message>
     <message>
         <source>Listener</source>
@@ -4813,38 +4545,123 @@
     </message>
 </context>
 <context>
-    <name>SettingsQualitySection</name>
+    <name>SettingsPage</name>
     <message>
-        <source>Audio Quality</source>
+        <source>Accounts</source>
+        <translation>Contas</translation>
+    </message>
+    <message>
+        <source>Sign in and connect other services</source>
+        <translation>Entre e conecte outros serviços</translation>
+    </message>
+    <message>
+        <source>Addons</source>
+        <translation>Complementos</translation>
+    </message>
+    <message>
+        <source>What finds and plays your music</source>
+        <translation>O que encontra e toca suas músicas</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>Reprodução</translation>
+    </message>
+    <message>
+        <source>Autoplay, sound quality and output</source>
+        <translation>Reprodução automática, qualidade e saída de som</translation>
+    </message>
+    <message>
+        <source>Library and downloads</source>
+        <translation>Biblioteca e downloads</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>Biblioteca</translation>
+    </message>
+    <message>
+        <source>Your music folder and songs kept on this PC</source>
+        <translation>Sua pasta de músicas e as músicas salvas neste PC</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Aparência</translation>
+    </message>
+    <message>
+        <source>Theme, colors and the player bar</source>
+        <translation>Tema, cores e a barra do player</translation>
+    </message>
+    <message>
+        <source>Language and region</source>
+        <translation>Idioma e região</translation>
+    </message>
+    <message>
+        <source>App language and the music you are shown</source>
+        <translation>Idioma do app e as músicas mostradas a você</translation>
+    </message>
+    <message>
+        <source>Discord and Windows</source>
+        <translation>Discord e Windows</translation>
+    </message>
+    <message>
+        <source>What others see, media keys and closing</source>
+        <translation>O que os outros veem, teclas de mídia e fechamento</translation>
+    </message>
+    <message>
+        <source>Clear, reset or delete what is kept here</source>
+        <translation>Limpe, redefina ou exclua o que fica guardado aqui</translation>
+    </message>
+    <message>
+        <source>Privacy and data</source>
+        <translation>Privacidade e dados</translation>
+    </message>
+    <message>
+        <source>No settings match “%1”.</source>
+        <translation>Nenhuma configuração corresponde a “%1”.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsQualityRow</name>
+    <message>
+        <source>Audio quality</source>
         <translation>Qualidade do áudio</translation>
     </message>
     <message>
-        <source>Best available</source>
-        <translation>Melhor disponível</translation>
-    </message>
-    <message>
-        <source>Allow lossless playback when the source supports it.</source>
-        <translation>Permite reprodução lossless quando a fonte oferece.</translation>
-    </message>
-    <message>
-        <source>Data Saver</source>
-        <translation>Economia de dados</translation>
-    </message>
-    <message>
-        <source>Stream at lower quality on metered networks.</source>
-        <translation>Transmite em qualidade menor em redes limitadas.</translation>
-    </message>
-    <message>
-        <source>Source quality</source>
-        <translation>Qualidade da fonte</translation>
+        <source>Now playing: %1</source>
+        <translation>Tocando agora: %1</translation>
     </message>
     <message>
         <source>Songs play as this source sends them. It has no lower quality to choose.</source>
         <translation>As músicas tocam como esta fonte as envia. Não há qualidade menor para escolher.</translation>
     </message>
     <message>
-        <source>Now playing</source>
-        <translation>Tocando agora</translation>
+        <source>Best available</source>
+        <translation>Melhor disponível</translation>
+    </message>
+    <message>
+        <source>Data Saver</source>
+        <translation>Economia de dados</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSearchField</name>
+    <message>
+        <source>Search settings</source>
+        <translation>Buscar nas configurações</translation>
+    </message>
+    <message>
+        <source>Clear search</source>
+        <translation>Limpar busca</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSwitchRow</name>
+    <message>
+        <source>On</source>
+        <translation>Ativado</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desativado</translation>
     </message>
 </context>
 <context>
@@ -4893,6 +4710,10 @@
     <message>
         <source>Liked Songs</source>
         <translation>Músicas curtidas</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Entrar</translation>
     </message>
     <message>
         <source>All playlists</source>
@@ -5727,6 +5548,133 @@
     <message>
         <source>Try again</source>
         <translation>Tentar de novo</translation>
+    </message>
+</context>
+<context>
+    <name>WindowsTopic</name>
+    <message>
+        <source>Discord and Windows</source>
+        <translation>Discord e Windows</translation>
+    </message>
+    <message>
+        <source>Discord Rich Presence</source>
+        <translation>Discord Rich Presence</translation>
+    </message>
+    <message>
+        <source>Discord</source>
+        <translation>Discord</translation>
+    </message>
+    <message>
+        <source>Show what you&apos;re listening to. Needs Discord running.</source>
+        <translation>Mostra o que você está ouvindo. O Discord precisa estar aberto.</translation>
+    </message>
+    <message>
+        <source>Sharing paused until %1</source>
+        <translation>Compartilhamento pausado até %1</translation>
+    </message>
+    <message>
+        <source>Discord shows what you are listening to</source>
+        <translation>O Discord mostra o que você está ouvindo</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Ativado</translation>
+    </message>
+    <message>
+        <source>Share on Discord</source>
+        <translation>Compartilhar no Discord</translation>
+    </message>
+    <message>
+        <source>Show on Discord</source>
+        <translation>Mostrar no Discord</translation>
+    </message>
+    <message>
+        <source>The song, artist and cover</source>
+        <translation>A música, o artista e a capa</translation>
+    </message>
+    <message>
+        <source>Only that you are listening, never which song</source>
+        <translation>Só que você está ouvindo, nunca qual música</translation>
+    </message>
+    <message>
+        <source>Song and artist</source>
+        <translation>Música e artista</translation>
+    </message>
+    <message>
+        <source>Only that I&apos;m listening</source>
+        <translation>Só que estou ouvindo</translation>
+    </message>
+    <message>
+        <source>Card layout</source>
+        <translation>Layout do cartão</translation>
+    </message>
+    <message>
+        <source>How the song is laid out on your profile</source>
+        <translation>Como a música aparece no seu perfil</translation>
+    </message>
+    <message>
+        <source>Not used while the song is kept private</source>
+        <translation>Não é usado enquanto a música fica privada</translation>
+    </message>
+    <message>
+        <source>When paused</source>
+        <translation>Quando pausado</translation>
+    </message>
+    <message>
+        <source>What your profile shows while the music is paused</source>
+        <translation>O que seu perfil mostra enquanto a música está pausada</translation>
+    </message>
+    <message>
+        <source>Show Cast device</source>
+        <translation>Mostrar dispositivo de transmissão</translation>
+    </message>
+    <message>
+        <source>Adds the speaker or TV you are casting to</source>
+        <translation>Inclui o alto-falante ou a TV para onde você está transmitindo</translation>
+    </message>
+    <message>
+        <source>Casting looks the same as playing here</source>
+        <translation>Transmitir aparece igual a tocar aqui</translation>
+    </message>
+    <message>
+        <source>Pause sharing</source>
+        <translation>Pausar compartilhamento</translation>
+    </message>
+    <message>
+        <source>Nothing is shared until %1</source>
+        <translation>Nada é compartilhado até %1</translation>
+    </message>
+    <message>
+        <source>Hide your listening from Discord for an hour</source>
+        <translation>Oculta do Discord o que você ouve por uma hora</translation>
+    </message>
+    <message>
+        <source>Resume now</source>
+        <translation>Retomar agora</translation>
+    </message>
+    <message>
+        <source>Pause for 1 hour</source>
+        <translation>Pausar por 1 hora</translation>
+    </message>
+    <message>
+        <source>Windows media controls</source>
+        <translation>Controles de mídia do Windows</translation>
+    </message>
+    <message>
+        <source>Play and pause from the system media controls and the media keys.</source>
+        <translation>Toque e pause pelos controles de mídia do sistema e pelas teclas de mídia.</translation>
+    </message>
+    <message>
+        <source>When closing the window</source>
+        <translation>Ao fechar a janela</translation>
+    </message>
+    <message>
+        <source>%1 keeps playing in the notification area</source>
+        <translation>O %1 continua tocando na área de notificação</translation>
+    </message>
+    <message>
+        <source>Closing the window quits %1</source>
+        <translation>Fechar a janela encerra o %1</translation>
     </message>
 </context>
 <context>
@@ -7477,10 +7425,6 @@
         <translation>Downloads</translation>
     </message>
     <message>
-        <source>Addons</source>
-        <translation>Complementos</translation>
-    </message>
-    <message>
         <source>Podcasts</source>
         <translation>Podcasts</translation>
     </message>
@@ -8178,17 +8122,6 @@
     <message>
         <source>Unavailable in this build</source>
         <translation>Indisponível nesta versão</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>%n música</numerusform>
-            <numerusform>%n músicas</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>No songs yet</source>
-        <translation>Nenhuma música ainda</translation>
     </message>
     <message>
         <source>Account library</source>

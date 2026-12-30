@@ -8,14 +8,14 @@ Rectangle {
 
     required property T.Button picker
 
-    implicitHeight: 36
-    radius: 8
+    implicitHeight: SettingsStyle.controlHeight
+    radius: SettingsStyle.controlRadius
     color: box.picker.hovered ? SettingsStyle.controlHover : SettingsStyle.control
     border.width: 1
     border.color: SettingsStyle.controlBorder
 
     FocusRing {
         shown: box.picker.visualFocus
-        controlRadius: 8
+        controlRadius: SettingsStyle.controlRadius
     }
 }

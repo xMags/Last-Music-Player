@@ -1,35 +1,27 @@
 import QtQuick
 import LastMusicPlayer
 
-// One card of Settings with its rows: its title as a 13px uppercase label
-// inside the card (none when the group above already names it), an optional
-// note under it, and an optional line under the card saying how an action
-// went. `shown` is the card's own condition. While the page is searched the
-// card shows when its title or its group's matches (all its rows then), or
-// while any of its rows does.
+// Settings that belong together: their cards, close under each other. `title` is not drawn,
+// a search finds all of them by it. `shown` is the section's own condition.
 Column {
     id: section
 
-    // Kept for the cards that set it; the label has no icon.
-    property string iconName: ""
     property string title: ""
-    property string note: ""
-    property bool danger: false
     property bool shown: true
-    // A line under the card saying how an action went (.settings-feedback):
-    // the accent colour, or the danger colour when `feedbackError`.
+    // A line under the cards saying how an action went, in the danger colour when it failed.
     property string feedback: ""
     property bool feedbackError: false
-    default property alias rows: card.rows
+    default property alias rows: cards.data
 
-    // The group this card is in, found once it is placed.
+    // The topic this section is in, found once it is placed.
     property SettingsGroup hostGroup: null
     readonly property bool searchForced: SettingsStyle.needle === ""
         || (section.title !== "" && SettingsStyle.matches(section.title))
-        || (section.hostGroup !== null && section.hostGroup.groupSearchForced)
+        || (section.hostGroup !== null && section.hostGroup.searchForced)
 
-    visible: shown && (SettingsStyle.needle === "" || card.hasRows)
-    spacing: 10
+    width: parent ? parent.width : 0
+    visible: shown
+    spacing: 8
 
     Component.onCompleted: {
         for (let up = section.parent; up; up = up.parent) {
@@ -40,57 +32,17 @@ Column {
         }
     }
 
-    SettingsCard {
-        id: card
+    Column {
+        id: cards
 
         width: section.width
-        danger: section.danger
-
-        // The label: 18px above, 20px at the sides, 6px below.
-        Item {
-            objectName: "settingsCardLabel"
-            width: parent ? parent.width : 0
-            visible: section.title !== ""
-            implicitHeight: visible ? label.y + label.implicitHeight + (note.visible ? 2 + note.implicitHeight : 0) + 6 : 0
-
-            AppText {
-                id: label
-
-                x: 20
-                y: 18
-                width: parent.width - 2 * 20
-                text: section.title
-                font.family: SettingsStyle.family
-                font.pixelSize: 13
-                font.weight: Font.DemiBold
-                font.capitalization: Font.AllUppercase
-                color: section.danger ? SettingsStyle.dangerText : SettingsStyle.label
-                elide: Text.ElideRight
-                Accessible.role: Accessible.Heading
-                Accessible.name: section.title
-            }
-
-            AppText {
-                id: note
-
-                x: 20
-                y: label.y + label.implicitHeight + 2
-                width: parent.width - 2 * 20
-                visible: section.note !== ""
-                text: section.note
-                font.family: SettingsStyle.family
-                font.pixelSize: 12
-                color: SettingsStyle.description
-                wrapMode: Text.Wrap
-            }
-        }
+        spacing: SettingsStyle.cardGap
     }
 
-    // margin: 0 4px
     AppText {
         x: 4
         width: section.width - 2 * 4
-        visible: section.feedback !== ""
+        visible: section.feedback !== "" && cards.implicitHeight > 0
         text: section.feedback
         font: Theme.settingsFeedback
         lineHeight: Theme.lineHeightSettingsFeedback

@@ -11,7 +11,6 @@
 #include "core/account/AccountSessionState.h"
 #include "core/account/AccountSignOutCoordinator.h"
 #include "core/async/Result.h"
-#include "core/db/LibraryQueries.h"
 #include "core/mode/ModeService.h"
 #include "core/mode/SourceMode.h"
 #include "core/net/UserMessages.h"
@@ -29,7 +28,6 @@ SourceModeViewModel::SourceModeViewModel(Parts parts, QObject* parent)
     , m_signOut(parts.signOut)
     , m_serverChoice(parts.serverChoice)
     , m_links(parts.links)
-    , m_library(parts.library)
 {
     connect(&m_mode, &core::mode::ModeService::changed, this, &SourceModeViewModel::changed);
     connect(&m_session, &core::account::AccountSessionService::stateChanged, this, &SourceModeViewModel::changed);
@@ -46,30 +44,15 @@ void SourceModeViewModel::setOnlyThisPc(bool only)
     m_mode.setOnlyThisPc(only);
 }
 
-QString SourceModeViewModel::filesStatus() const
-{
-    return m_songsOnThisPc > 0 ? tr("%n song(s)", nullptr, m_songsOnThisPc) : tr("No songs yet");
-}
-
-void SourceModeViewModel::countSongs()
-{
-    const int count = m_library == nullptr ? 0 : m_library->countSongsOnThisPc();
-    if (count == m_songsOnThisPc) {
-        return;
-    }
-    m_songsOnThisPc = count;
-    emit songsOnThisPcChanged();
-}
-
 bool SourceModeViewModel::signInOffered() const
 {
     return m_session.isAvailable();
 }
 
-void SourceModeViewModel::requestSignIn()
+void SourceModeViewModel::requestSignIn(bool atOwnServer)
 {
     if (signInOffered()) {
-        emit signInRequested();
+        emit signInRequested(atOwnServer);
     }
 }
 

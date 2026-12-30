@@ -61,7 +61,7 @@ GlassSurface {
         anchors.verticalCenter: parent.verticalCenter
         text: !bar.idle && fits ? App.playerBar.quality : ""
         detail: App.playerBar.qualityDetail
-        onSettingsRequested: App.navigator.openAudioQuality()
+        onSettingsRequested: App.navigator.openSettings("playback")
     }
 
     // Use the space beside the centred transport before shortening the slider.

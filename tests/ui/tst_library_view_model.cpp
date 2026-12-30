@@ -468,8 +468,8 @@ void LibraryViewModelTest::songMenuGoesToAlbum()
 
 void LibraryViewModelTest::aFoundCoverReachesTheLibraryAndThePlayer()
 {
-    // Offline: a found cover is a file on this PC.
-    QCOMPARE(m_modes->modes.mode(), lmp::core::mode::SourceMode::LocalOnly);
+    // Only this PC's music: a found cover is a file here.
+    m_modes->modes.setOnlyThisPc(true);
     for (const QString& title : {QStringLiteral("One"), QStringLiteral("Two")}) {
         addSong(title, QStringLiteral("Mira Sol"), QStringLiteral("Daylight"), QStringLiteral("Pop"));
     }

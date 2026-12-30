@@ -88,12 +88,19 @@ void Navigator::openView(int kind)
     push(route);
 }
 
-void Navigator::openAudioQuality()
+void Navigator::openSettings(const QString& topic)
 {
-    if (current().kind() != Route::Kind::Settings) {
-        push(Route(Route::Kind::Settings));
+    const Route wanted = topic.isEmpty() ? Route(Route::Kind::Settings)
+                                         : Route(Route::Kind::Settings, {{QStringLiteral("topic"), topic}});
+    if (current() == wanted) {
+        return;
     }
-    emit audioQualityRequested();
+    const bool cameFromTheList = topic.isEmpty() && canGoBack() && m_entries.at(m_entries.size() - 2).route == wanted;
+    if (cameFromTheList) {
+        back();
+    } else {
+        push(wanted);
+    }
 }
 
 void Navigator::startOver()
@@ -178,8 +185,6 @@ QString Navigator::titleFor(Route::Kind kind)
         return tr("Settings");
     case Route::Kind::Offline:
         return tr("Downloads");
-    case Route::Kind::Addons:
-        return tr("Addons");
     case Route::Kind::Podcasts:
         return tr("Podcasts");
     case Route::Kind::NewEpisodes:

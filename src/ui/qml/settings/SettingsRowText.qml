@@ -1,9 +1,7 @@
 import QtQuick
 import LastMusicPlayer
 
-// A Settings row's words: the 14px title, then the 12.5px description 2px
-// under it, at 1.4 line height. With an `icon`, a 20px icon sits on their
-// left, centred on them, and the words start 16px after it (`textInset`).
+// A Settings row's words, the title and a quieter line under it, after the row's icon.
 // `iconName` is an Icons name; `icon` is a button's own property in Qt.
 Item {
     id: rowText
@@ -11,12 +9,7 @@ Item {
     property string title: ""
     property string description: ""
     property string iconName: ""
-    property bool titleDanger: false
     property bool descriptionError: false
-    // A larger or semibold title (the account's name, the app's name).
-    property int titleSize: 14
-    property bool titleStrong: false
-    // Where the words start: content below the row lines up with them.
     readonly property int textInset: iconName !== "" ? SettingsStyle.iconInset : 0
 
     // Takes the width the row gives it (Layout.fillWidth), not its words'.
@@ -26,10 +19,10 @@ Item {
     Icon {
         visible: rowText.iconName !== ""
         name: rowText.iconName !== "" ? rowText.iconName : "settings"
-        size: 20
+        size: SettingsStyle.iconSize
         anchors.left: parent.left
         y: Math.round((words.implicitHeight - size) / 2)
-        color: rowText.titleDanger ? SettingsStyle.dangerText : SettingsStyle.title
+        color: SettingsStyle.title
     }
 
     Column {
@@ -43,9 +36,8 @@ Item {
             width: words.width
             text: rowText.title
             font.family: SettingsStyle.family
-            font.pixelSize: rowText.titleSize
-            font.weight: rowText.titleStrong ? Font.DemiBold : Font.Normal
-            color: rowText.titleDanger ? SettingsStyle.dangerText : SettingsStyle.title
+            font.pixelSize: 14
+            color: SettingsStyle.title
             elide: Text.ElideRight
         }
 

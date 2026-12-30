@@ -4,15 +4,15 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The addons that find and play music for the app: the built-in ones, then the
-// playback addons in the order they are asked.
+// A topic of Settings: the addons that find and play music for the app, the built-in ones,
+// then the playback addons in the order they are asked.
 Item {
     id: page
 
     readonly property PlaybackAddonModel playbackAddons: App.addons.playbackAddons
     readonly property bool paused: App.addons.paused
 
-    implicitHeight: content.implicitHeight + content.anchors.topMargin + 40
+    implicitHeight: content.implicitHeight
 
     Component.onCompleted: App.addons.openPage()
     Component.onDestruction: App.addons.closePage()
@@ -23,27 +23,11 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.topMargin: 32
-        anchors.leftMargin: Theme.contentGutter
-        anchors.rightMargin: Theme.contentGutter + Theme.contentScrollLane
         spacing: 0
 
-        RowLayout {
+        SettingsHeader {
             Layout.fillWidth: true
-            Layout.bottomMargin: 20
-            spacing: 12
-
-            AppText {
-                Layout.fillWidth: true
-                text: qsTr("Addons")
-                font: Theme.viewTitle
-                lineHeight: 48
-                lineHeightMode: Text.FixedHeight
-                color: Theme.fg
-                horizontalAlignment: Text.AlignLeft
-                elide: Text.ElideRight
-                Accessible.role: Accessible.Heading
-            }
+            topic: qsTr("Addons")
 
             AppButton {
                 text: qsTr("Add addon")

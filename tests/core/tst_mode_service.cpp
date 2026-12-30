@@ -23,7 +23,7 @@ class ModeServiceTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void firstRunIsLocalOnly();
+    void firstRunFindsMusicWithAddons();
     void theRetiredApiKeyModeIsReplaced();
     void storedValueIsRead_data();
     void storedValueIsRead();
@@ -52,12 +52,12 @@ private slots:
     void capabilitiesFollowModeAndConnectivity();
 };
 
-void ModeServiceTest::firstRunIsLocalOnly()
+void ModeServiceTest::firstRunFindsMusicWithAddons()
 {
     ModeServiceFixture fixture;
     fixture.modes.start();
-    QCOMPARE(fixture.modes.mode(), SourceMode::LocalOnly);
-    QCOMPARE(fixture.storedMode(), QStringLiteral("LocalOnly"));
+    QCOMPARE(fixture.modes.mode(), SourceMode::Addons);
+    QCOMPARE(fixture.storedMode(), QStringLiteral("Addons"));
 }
 
 void ModeServiceTest::theRetiredApiKeyModeIsReplaced()
@@ -102,8 +102,8 @@ void ModeServiceTest::nonTextValueCountsAsFirstRun()
     ModeServiceFixture fixture;
     fixture.session.settings.setInteger(keys::RemoteAccessMode, 1);
     fixture.modes.start();
-    QCOMPARE(fixture.modes.mode(), SourceMode::LocalOnly);
-    QCOMPARE(fixture.storedMode(), QStringLiteral("LocalOnly"));
+    QCOMPARE(fixture.modes.mode(), SourceMode::Addons);
+    QCOMPARE(fixture.storedMode(), QStringLiteral("Addons"));
 }
 
 void ModeServiceTest::startSetsTheDatabaseContext_data()
@@ -132,6 +132,7 @@ void ModeServiceTest::startSetsTheDatabaseContext()
 void ModeServiceTest::onlyThisPcPausesWhatWasInUse()
 {
     ModeServiceFixture fixture;
+    fixture.session.settings.setString(keys::RemoteAccessMode, QStringLiteral("LocalOnly"));
     fixture.modes.start();
     QVERIFY(fixture.modes.onlyThisPc());
     fixture.modes.setOnlyThisPc(false);
@@ -169,6 +170,7 @@ void ModeServiceTest::aSessionTakesOverFromTheAddons()
 void ModeServiceTest::aSessionLeavesOnlyThisPcOn()
 {
     ModeServiceFixture fixture;
+    fixture.session.settings.setString(keys::RemoteAccessMode, QStringLiteral("LocalOnly"));
     fixture.modes.start();
     QVERIFY(fixture.validate(QStringLiteral("owner-a")));
     QVERIFY(fixture.modes.onlyThisPc());
@@ -220,6 +222,7 @@ void ModeServiceTest::radiometaCanBeSwitchedOff()
 void ModeServiceTest::availabilityFollowsTheSources()
 {
     ModeServiceFixture fixture;
+    fixture.session.settings.setString(keys::RemoteAccessMode, QStringLiteral("LocalOnly"));
     fixture.modes.start();
     QVERIFY(fixture.modes.isAvailable(SourceMode::LocalOnly));
     QVERIFY(fixture.modes.isAvailable(SourceMode::Addons));
@@ -235,6 +238,7 @@ void ModeServiceTest::availabilityFollowsTheSources()
 void ModeServiceTest::accountNeedsASession()
 {
     ModeServiceFixture fixture;
+    fixture.session.settings.setString(keys::RemoteAccessMode, QStringLiteral("LocalOnly"));
     fixture.modes.start();
     const RemoteScope before = fixture.modes.captureScope();
     QSignalSpy changes(&fixture.modes, &ModeService::changed);
@@ -341,7 +345,7 @@ void ModeServiceTest::scopeStartsAtOneOnEveryStart()
     ModeServiceFixture first;
     first.modes.start();
     const RemoteScope scope = first.modes.captureScope();
-    QCOMPARE(scope.mode, SourceMode::LocalOnly);
+    QCOMPARE(scope.mode, SourceMode::Addons);
     QCOMPARE(scope.generation, quint64{1});
     QVERIFY(first.modes.isCurrent(scope));
 
@@ -411,6 +415,7 @@ void ModeServiceTest::sessionChangesOutsideAccountKeepTheScope()
 void ModeServiceTest::capabilitiesFollowModeAndConnectivity()
 {
     ModeServiceFixture fixture;
+    fixture.session.settings.setString(keys::RemoteAccessMode, QStringLiteral("LocalOnly"));
     fixture.modes.start();
     QVERIFY(!fixture.modes.capabilities().searchOnline);
     QVERIFY(fixture.validate(QStringLiteral("owner-a")));

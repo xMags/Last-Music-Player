@@ -21,7 +21,8 @@ class NavigatorTest : public QObject {
 
 private slots:
     void startsAtHome();
-    void audioQualityOpensSettingsOnce();
+    void aTopicOfSettingsOpensOnce();
+    void upFromATopicOfSettings();
     void pushAndBack();
     void replaceKeepsDepth();
     void scrollOffsetIsKeptPerEntry();
@@ -43,20 +44,36 @@ private slots:
     void artistSectionsAreKnownIds();
 };
 
-void NavigatorTest::audioQualityOpensSettingsOnce()
+void NavigatorTest::aTopicOfSettingsOpensOnce()
 {
     Navigator navigator;
-    QSignalSpy requested(&navigator, &Navigator::audioQualityRequested);
-    navigator.openAudioQuality();
+    navigator.openSettings(QStringLiteral("playback"));
+    navigator.openSettings(QStringLiteral("playback"));
     QCOMPARE(navigator.current().kind(), Route::Kind::Settings);
-    QCOMPARE(requested.count(), 1);
-
-    // Settings is already open: it scrolls, and Back still leads Home.
-    navigator.openAudioQuality();
-    QCOMPARE(requested.count(), 2);
+    QCOMPARE(navigator.current().param(QStringLiteral("topic")), QStringLiteral("playback"));
     QCOMPARE(navigator.depth(), 2);
     navigator.back();
     QCOMPARE(navigator.current().kind(), Route::Kind::Home);
+}
+
+void NavigatorTest::upFromATopicOfSettings()
+{
+    Navigator navigator;
+    navigator.openSettings();
+    navigator.openSettings(QStringLiteral("data"));
+    QCOMPARE(navigator.depth(), 3);
+
+    // The list the topic was opened from is a step back, not a new page.
+    navigator.openSettings();
+    QCOMPARE(navigator.current(), Route(Route::Kind::Settings));
+    QCOMPARE(navigator.depth(), 2);
+
+    // Opened from elsewhere, there is no list to go back to.
+    navigator.back();
+    navigator.openSettings(QStringLiteral("data"));
+    navigator.openSettings();
+    QCOMPARE(navigator.current(), Route(Route::Kind::Settings));
+    QCOMPARE(navigator.depth(), 3);
 }
 
 void NavigatorTest::startsAtHome()

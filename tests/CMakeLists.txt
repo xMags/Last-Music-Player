@@ -565,14 +565,6 @@ lmp_add_test(tst_addons_view_model
     SOURCES ui/tst_addons_view_model.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_ui)
 
-lmp_add_test(tst_source_choice
-    SOURCES core/tst_source_choice.cpp
-    LIBS lmp_core)
-
-lmp_add_test(tst_first_run_view_model
-    SOURCES ui/tst_first_run_view_model.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
-    LIBS lmp_ui)
-
 lmp_add_test(tst_profile_identity
     SOURCES core/tst_profile_identity.cpp
     LIBS lmp_core)
@@ -990,8 +982,12 @@ lmp_add_test(tst_addons_page
     SOURCES ui/tst_addons_page.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
-lmp_add_test(tst_music_sources
-    SOURCES ui/tst_music_sources.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
+lmp_add_test(tst_settings_search
+    SOURCES ui/tst_settings_search.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
+lmp_add_test(tst_accounts_topic
+    SOURCES ui/tst_accounts_topic.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
 lmp_add_test(tst_stations_page

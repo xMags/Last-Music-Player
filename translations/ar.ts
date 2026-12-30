@@ -2,6 +2,85 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ar" sourcelanguage="en">
 <context>
+    <name>AccountsTopic</name>
+    <message>
+        <source>Accounts</source>
+        <translation>الحسابات</translation>
+    </message>
+    <message>
+        <source>Sign out first to switch</source>
+        <translation>سجّل الخروج أولاً للتبديل</translation>
+    </message>
+    <message>
+        <source>Magneto account</source>
+        <translation>حساب Magneto</translation>
+    </message>
+    <message>
+        <source>Signing out…</source>
+        <translation>جارٍ تسجيل الخروج…</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>قطع الاتصال</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>تسجيل الخروج</translation>
+    </message>
+    <message>
+        <source>Your library, playlists and likes on all your devices</source>
+        <translation>مكتبتك وقوائم التشغيل وإعجاباتك على كل أجهزتك</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>Your own server</source>
+        <translation>خادمك الخاص</translation>
+    </message>
+    <message>
+        <source>Your library, from a media server you run</source>
+        <translation>مكتبتك من خادم وسائط تديره بنفسك</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>اتصال</translation>
+    </message>
+    <message>
+        <source>Music from your Jellyfin server</source>
+        <translation>موسيقى من خادم Jellyfin لديك</translation>
+    </message>
+    <message>
+        <source>Navidrome and other Subsonic servers</source>
+        <translation>Navidrome وخوادم Subsonic الأخرى</translation>
+    </message>
+    <message>
+        <source>Songs you keep in your Drive</source>
+        <translation>الأغاني المحفوظة في Drive لديك</translation>
+    </message>
+    <message>
+        <source>Songs from your chats and channels</source>
+        <translation>أغانٍ من محادثاتك وقنواتك</translation>
+    </message>
+    <message>
+        <source>Coming later</source>
+        <translation>قريبًا</translation>
+    </message>
+    <message>
+        <source>Disconnect from %1?</source>
+        <translation>هل تريد قطع الاتصال بـ %1؟</translation>
+    </message>
+    <message>
+        <source>Sign out of %1?</source>
+        <translation>تسجيل الخروج من %1؟</translation>
+    </message>
+    <message>
+        <source>Your synced library will require signing in again on this device.</source>
+        <translation>ستحتاج إلى تسجيل الدخول مجددًا على هذا الجهاز للوصول إلى مكتبتك المتزامنة.</translation>
+    </message>
+</context>
+<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
@@ -207,6 +286,81 @@
     <message>
         <source>Loading</source>
         <translation>جارٍ التحميل</translation>
+    </message>
+</context>
+<context>
+    <name>AppearanceTopic</name>
+    <message>
+        <source>Appearance</source>
+        <translation>المظهر</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>السمة</translation>
+    </message>
+    <message>
+        <source>Light, dark, or follow Windows</source>
+        <translation>فاتح أو داكن أو حسب إعداد Windows</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>فاتح</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>داكن</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>النظام</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>لون التمييز</translation>
+    </message>
+    <message>
+        <source>Highlights, sliders and the progress bar</source>
+        <translation>العناصر المميزة والمؤشرات المنزلقة وشريط التقدم</translation>
+    </message>
+    <message>
+        <source>Window background</source>
+        <translation>خلفية النافذة</translation>
+    </message>
+    <message>
+        <source>Restart Last Music Player to see it</source>
+        <translation>أعد تشغيل Last Music Player لرؤية التغيير</translation>
+    </message>
+    <message>
+        <source>A plain sidebar and title bar</source>
+        <translation>شريط جانبي وشريط عنوان بلون ثابت</translation>
+    </message>
+    <message>
+        <source>The sidebar takes a soft tint of your wallpaper</source>
+        <translation>يأخذ الشريط الجانبي لمسة خفيفة من ألوان خلفية سطح المكتب</translation>
+    </message>
+    <message>
+        <source>The sidebar shows a blur of what is behind the window</source>
+        <translation>يُظهر الشريط الجانبي ما وراء النافذة بشكل ضبابي</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>لون ثابت</translation>
+    </message>
+    <message>
+        <source>Mica</source>
+        <translation>Mica</translation>
+    </message>
+    <message>
+        <source>Acrylic</source>
+        <translation>Acrylic</translation>
+    </message>
+    <message>
+        <source>Album art on player bar</source>
+        <translation>غلاف الألبوم في شريط المشغّل</translation>
+    </message>
+    <message>
+        <source>Display artwork next to the now-playing track.</source>
+        <translation>عرض صورة الغلاف بجانب الأغنية قيد التشغيل.</translation>
     </message>
 </context>
 <context>
@@ -1979,6 +2133,133 @@
     </message>
 </context>
 <context>
+    <name>DataTopic</name>
+    <message>
+        <source>Privacy and data</source>
+        <translation>الخصوصية والبيانات</translation>
+    </message>
+    <message>
+        <source>Data folder</source>
+        <translation>مجلد البيانات</translation>
+    </message>
+    <message>
+        <source>Where the library, settings and caches are kept on this PC</source>
+        <translation>مكان حفظ المكتبة والإعدادات والملفات المؤقتة على هذا الكمبيوتر</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>فتح</translation>
+    </message>
+    <message>
+        <source>Clear listening history</source>
+        <translation>مسح سجل الاستماع</translation>
+    </message>
+    <message>
+        <source>Working…</source>
+        <translation>جارٍ التنفيذ…</translation>
+    </message>
+    <message>
+        <source>Clear history</source>
+        <translation>مسح السجل</translation>
+    </message>
+    <message>
+        <source>Remove all downloads</source>
+        <translation>إزالة كل التنزيلات</translation>
+    </message>
+    <message>
+        <source>Frees the space they use. Songs stay in your library.</source>
+        <translation>يحرّر المساحة التي تستخدمها. تبقى الأغاني في مكتبتك.</translation>
+    </message>
+    <message>
+        <source>Remove all</source>
+        <translation>إزالة الكل</translation>
+    </message>
+    <message>
+        <source>Reset settings</source>
+        <translation>إعادة تعيين الإعدادات</translation>
+    </message>
+    <message>
+        <source>Restore all preferences to their defaults. Your music and data are not affected.</source>
+        <translation>استعادة كل التفضيلات إلى قيمها الافتراضية. لن تتأثر موسيقاك أو بياناتك.</translation>
+    </message>
+    <message>
+        <source>Reset app data</source>
+        <translation>إعادة تعيين بيانات التطبيق</translation>
+    </message>
+    <message>
+        <source>Sign out and erase settings, queue, artwork and audio caches on this computer. Your synced likes, playlists and history stay online.</source>
+        <translation>تسجيل الخروج ومسح الإعدادات وقائمة الانتظار وصور الأغلفة والملفات الصوتية المؤقتة على هذا الكمبيوتر. تبقى المفضلة وقوائم التشغيل والسجل المتزامنة محفوظة على الإنترنت.</translation>
+    </message>
+    <message>
+        <source>Delete all data</source>
+        <translation>حذف كل البيانات</translation>
+    </message>
+    <message>
+        <source>Clears the library, history, likes, playlists, queues, settings, sign-in and caches. Music files on disk are not deleted.</source>
+        <translation>يمسح المكتبة والسجل والمفضلة وقوائم التشغيل وقوائم الانتظار والإعدادات وتسجيل الدخول والملفات المؤقتة. لا تُحذف ملفات الموسيقى من القرص.</translation>
+    </message>
+    <message>
+        <source>Cleaning up…</source>
+        <translation>جارٍ التنظيف…</translation>
+    </message>
+    <message>
+        <source>Clear listening history?</source>
+        <translation>مسح سجل الاستماع؟</translation>
+    </message>
+    <message>
+        <source>This permanently removes your synced play history and resets Listen Again and Most Played. Liked songs and playlists stay intact.</source>
+        <translation>يؤدي هذا إلى إزالة سجل التشغيل المتزامن نهائيًا وبدء «استمع مجددًا» و«الأكثر تشغيلًا» من جديد. لن تتأثر الأغاني المفضلة أو قوائم التشغيل.</translation>
+    </message>
+    <message>
+        <source>Remove all downloads?</source>
+        <translation>إزالة كل التنزيلات؟</translation>
+    </message>
+    <message>
+        <source>This deletes every downloaded song from this PC. Songs stay in your library and can be downloaded again.</source>
+        <translation>يؤدي هذا إلى حذف كل الأغاني المنزَّلة من هذا الكمبيوتر. تبقى الأغاني في مكتبتك ويمكن تنزيلها مجددًا.</translation>
+    </message>
+    <message>
+        <source>Reset settings?</source>
+        <translation>إعادة تعيين الإعدادات؟</translation>
+    </message>
+    <message>
+        <source>Restore all preferences to their defaults? Your music library and data are not affected.</source>
+        <translation>هل تريد استعادة كل التفضيلات إلى قيمها الافتراضية؟ لن تتأثر مكتبتك الموسيقية أو بياناتك.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>إعادة التعيين</translation>
+    </message>
+    <message>
+        <source>Reset %1?</source>
+        <translation>إعادة تعيين %1؟</translation>
+    </message>
+    <message>
+        <source>This signs you out and erases %1 settings, queue, and cached audio on this device. Your synced likes, playlists, and history stay online.</source>
+        <translation>سيتم تسجيل خروجك ومسح إعدادات %1 وقائمة الانتظار والملفات الصوتية المؤقتة على هذا الجهاز. تبقى المفضلة وقوائم التشغيل والسجل المتزامنة محفوظة على الإنترنت.</translation>
+    </message>
+    <message>
+        <source>Reset app</source>
+        <translation>إعادة تعيين التطبيق</translation>
+    </message>
+    <message>
+        <source>Delete all data?</source>
+        <translation>حذف كل البيانات؟</translation>
+    </message>
+    <message>
+        <source>This clears the local library database, playback history, liked tracks, playlists, queues, settings, provider config and app caches. Music files on disk are not deleted.</source>
+        <translation>يمسح هذا قاعدة بيانات المكتبة المحلية وسجل التشغيل والأغاني المفضلة وقوائم التشغيل وقوائم الانتظار والإعدادات وإعدادات المزوّد والملفات المؤقتة للتطبيق. لا تُحذف ملفات الموسيقى من القرص.</translation>
+    </message>
+    <message>
+        <source>Type CLEAN UP to confirm</source>
+        <translation>اكتب CLEAN UP للتأكيد</translation>
+    </message>
+    <message>
+        <source>Type CLEAN UP in capitals to confirm.</source>
+        <translation>اكتب CLEAN UP بأحرف إنجليزية كبيرة للتأكيد.</translation>
+    </message>
+</context>
+<context>
     <name>EpisodeButton</name>
     <message>
         <source>Pause %1</source>
@@ -2097,21 +2378,6 @@
     <message>
         <source>Try again</source>
         <translation>إعادة المحاولة</translation>
-    </message>
-</context>
-<context>
-    <name>FirstRunPage</name>
-    <message>
-        <source>Welcome to %1</source>
-        <translation>مرحبًا بك في %1</translation>
-    </message>
-    <message>
-        <source>Find music from around the world, listen to live radio, and play the songs on your PC.</source>
-        <translation>اعثر على موسيقى من حول العالم، واستمع إلى الراديو المباشر، وشغّل الأغاني الموجودة على الكمبيوتر.</translation>
-    </message>
-    <message>
-        <source>Continue</source>
-        <translation>استمرار</translation>
     </message>
 </context>
 <context>
@@ -2689,6 +2955,25 @@
     </message>
 </context>
 <context>
+    <name>LanguageTopic</name>
+    <message>
+        <source>Language and region</source>
+        <translation>اللغة والمنطقة</translation>
+    </message>
+    <message>
+        <source>Music region</source>
+        <translation>منطقة الموسيقى</translation>
+    </message>
+    <message>
+        <source>Charts, new releases and catalog in Browse</source>
+        <translation>قوائم الأفضل والإصدارات الجديدة والموسيقى المعروضة في «تصفّح»</translation>
+    </message>
+    <message>
+        <source>The music on Home. Automatic uses your approximate location.</source>
+        <translation>الموسيقى في الصفحة الرئيسية. يستخدم الخيار التلقائي موقعك التقريبي.</translation>
+    </message>
+</context>
+<context>
     <name>LeadEpisodeCard</name>
     <message>
         <source>Continue</source>
@@ -2898,6 +3183,113 @@
     <message>
         <source>Plays</source>
         <translation>مرات التشغيل</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryTopic</name>
+    <message>
+        <source>Library and downloads</source>
+        <translation>المكتبة والتنزيلات</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>المكتبة</translation>
+    </message>
+    <message>
+        <source>Music folder</source>
+        <translation>مجلد الموسيقى</translation>
+    </message>
+    <message>
+        <source>No folder selected</source>
+        <translation>لم يتم تحديد مجلد</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>فتح</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>تغيير</translation>
+    </message>
+    <message>
+        <source>File formats</source>
+        <translation>تنسيقات الملفات</translation>
+    </message>
+    <message>
+        <source>Included when scanning.</source>
+        <translation>يتم تضمينها عند الفحص.</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 من %2</translation>
+    </message>
+    <message>
+        <source>Scan for new songs</source>
+        <translation>البحث عن أغانٍ جديدة</translation>
+    </message>
+    <message>
+        <source>Finds songs added to the folder since the last scan.</source>
+        <translation>يعثر على الأغاني التي أُضيفت إلى المجلد منذ آخر فحص.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Scan now</source>
+        <translation>فحص الآن</translation>
+    </message>
+    <message>
+        <source>Find missing covers</source>
+        <translation>العثور على الأغلفة المفقودة</translation>
+    </message>
+    <message>
+        <source>Looks up covers and album names online by artist, album and song. Your music files aren&apos;t changed.</source>
+        <translation>يبحث عبر الإنترنت عن الأغلفة وأسماء الألبومات حسب الفنان والألبوم والأغنية. لا تتغير ملفات الموسيقى لديك.</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>التنزيلات</translation>
+    </message>
+    <message>
+        <source>Downloaded songs</source>
+        <translation>الأغاني المنزَّلة</translation>
+    </message>
+    <message>
+        <source>Download folder</source>
+        <translation>مجلد التنزيل</translation>
+    </message>
+    <message>
+        <source>Download Liked Songs</source>
+        <translation>تنزيل الأغاني المفضلة</translation>
+    </message>
+    <message>
+        <source>Keep every song you like on this PC</source>
+        <translation>الاحتفاظ بكل أغنية تعجبك على هذا الكمبيوتر</translation>
+    </message>
+    <message>
+        <source>Keep recently played songs</source>
+        <translation>الاحتفاظ بالأغاني المشغَّلة مؤخرًا</translation>
+    </message>
+    <message>
+        <source>Songs you play are saved on this PC for later.</source>
+        <translation>تُحفظ على هذا الكمبيوتر الأغاني التي تشغّلها، لتستمع إليها لاحقًا.</translation>
+    </message>
+    <message>
+        <source>Download only on Wi-Fi</source>
+        <translation>التنزيل عبر Wi-Fi فقط</translation>
+    </message>
+    <message>
+        <source>Wait for a connection that does not count against a data plan.</source>
+        <translation>انتظار اتصال لا يُحتسب من باقة البيانات.</translation>
+    </message>
+    <message>
+        <source>Download on battery</source>
+        <translation>التنزيل أثناء استخدام البطارية</translation>
+    </message>
+    <message>
+        <source>Keep downloading when the PC is not plugged in.</source>
+        <translation>متابعة التنزيل عندما لا يكون الكمبيوتر موصولًا بالكهرباء.</translation>
     </message>
 </context>
 <context>
@@ -3145,77 +3537,6 @@
     <message>
         <source>This list is not available right now.</source>
         <translation>هذه القائمة غير متاحة حاليًا.</translation>
-    </message>
-</context>
-<context>
-    <name>MusicSources</name>
-    <message>
-        <source>Your music</source>
-        <translation>موسيقاك</translation>
-    </message>
-    <message>
-        <source>Music source</source>
-        <translation>مصدر الموسيقى</translation>
-    </message>
-    <message>
-        <source>Sign in</source>
-        <translation>تسجيل الدخول</translation>
-    </message>
-    <message>
-        <source>Sign out</source>
-        <translation>تسجيل الخروج</translation>
-    </message>
-    <message>
-        <source>Addons</source>
-        <translation>الملحقات</translation>
-    </message>
-    <message>
-        <source>Find music, listen to live radio and play more with the addons you add.</source>
-        <translation>اعثر على الموسيقى، واستمع إلى الراديو المباشر، وشغّل المزيد بالملحقات التي تضيفها.</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>إدارة</translation>
-    </message>
-    <message>
-        <source>Manage addons</source>
-        <translation>إدارة الملحقات</translation>
-    </message>
-    <message>
-        <source>Account</source>
-        <translation>الحساب</translation>
-    </message>
-    <message>
-        <source>Your library, playlists and likes, from your server at %1.</source>
-        <translation>مكتبتك وقوائم التشغيل والأغاني المفضلة، من خادمك على %1.</translation>
-    </message>
-    <message>
-        <source>Your library, playlists and likes, the same on all your devices.</source>
-        <translation>مكتبتك وقوائم التشغيل والأغاني المفضلة، نفسها على جميع أجهزتك.</translation>
-    </message>
-    <message>
-        <source>Signing out…</source>
-        <translation>جارٍ تسجيل الخروج…</translation>
-    </message>
-    <message>
-        <source>Your files</source>
-        <translation>ملفاتك</translation>
-    </message>
-    <message>
-        <source>Your music folder and downloads on this PC. They always play.</source>
-        <translation>مجلد الموسيقى والتنزيلات على هذا الكمبيوتر. تعمل دائمًا.</translation>
-    </message>
-    <message>
-        <source>Manage your files</source>
-        <translation>إدارة ملفاتك</translation>
-    </message>
-    <message>
-        <source>Sign out of %1?</source>
-        <translation>تسجيل الخروج من %1؟</translation>
-    </message>
-    <message>
-        <source>Your synced library will require signing in again on this device.</source>
-        <translation>ستحتاج إلى تسجيل الدخول مجددًا على هذا الجهاز للوصول إلى مكتبتك المتزامنة.</translation>
     </message>
 </context>
 <context>
@@ -3474,6 +3795,69 @@
     <message>
         <source>Sign in</source>
         <translation>تسجيل الدخول</translation>
+    </message>
+</context>
+<context>
+    <name>PlaybackTopic</name>
+    <message>
+        <source>Playback</source>
+        <translation>التشغيل</translation>
+    </message>
+    <message>
+        <source>Only play music on this PC</source>
+        <translation>تشغيل موسيقى هذا الكمبيوتر فقط</translation>
+    </message>
+    <message>
+        <source>Pauses your addons and account until you turn it off</source>
+        <translation>يوقف الملحقات والحساب مؤقتًا حتى توقف هذا الخيار</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>دون اتصال</translation>
+    </message>
+    <message>
+        <source>Autoplay</source>
+        <translation>التشغيل التلقائي</translation>
+    </message>
+    <message>
+        <source>Keep playing similar music when your queue ends</source>
+        <translation>متابعة تشغيل موسيقى مشابهة عند انتهاء قائمة الانتظار</translation>
+    </message>
+    <message>
+        <source>Stop when your queue ends</source>
+        <translation>التوقف عند انتهاء قائمة الانتظار</translation>
+    </message>
+    <message>
+        <source>Gapless playback</source>
+        <translation>التشغيل بلا فواصل</translation>
+    </message>
+    <message>
+        <source>Remove silence between consecutive tracks.</source>
+        <translation>إزالة الصمت بين الأغاني المتتالية.</translation>
+    </message>
+    <message>
+        <source>Even volume</source>
+        <translation>صوت متوازن</translation>
+    </message>
+    <message>
+        <source>Play loud and quiet songs at about the same level.</source>
+        <translation>تشغيل الأغاني العالية والهادئة بمستوى متقارب.</translation>
+    </message>
+    <message>
+        <source>Skip talking in videos</source>
+        <translation>تخطي الكلام في مقاطع الفيديو</translation>
+    </message>
+    <message>
+        <source>Go straight to the music when a song plays from a video.</source>
+        <translation>الانتقال مباشرة إلى الموسيقى عند تشغيل أغنية من مقطع فيديو.</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>الصوت</translation>
+    </message>
+    <message>
+        <source>Output device</source>
+        <translation>جهاز الإخراج</translation>
     </message>
 </context>
 <context>
@@ -4024,15 +4408,7 @@
     </message>
 </context>
 <context>
-    <name>SettingsAboutCard</name>
-    <message>
-        <source>Version</source>
-        <translation>الإصدار</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>حول</translation>
-    </message>
+    <name>SettingsAbout</name>
     <message>
         <source>Version %1</source>
         <translation>الإصدار %1</translation>
@@ -4050,44 +4426,24 @@
         <translation>الموقع</translation>
     </message>
     <message>
-        <source>Open</source>
-        <translation>فتح</translation>
-    </message>
-    <message>
-        <source>Music information in Melometa</source>
-        <translation>معلومات الموسيقى في Melometa</translation>
+        <source>Where music information comes from</source>
+        <translation>مصدر معلومات الموسيقى</translation>
     </message>
     <message>
         <source>From MusicBrainz, ListenBrainz, the Cover Art Archive, Wikipedia and LRCLIB</source>
         <translation>من MusicBrainz وListenBrainz وCover Art Archive وWikipedia وLRCLIB</translation>
     </message>
     <message>
-        <source>Open MusicBrainz</source>
-        <translation>فتح MusicBrainz</translation>
-    </message>
-    <message>
-        <source>Live radio in Radiometa</source>
-        <translation>الراديو المباشر في Radiometa</translation>
+        <source>Where live radio comes from</source>
+        <translation>مصدر الراديو المباشر</translation>
     </message>
     <message>
         <source>From Radio Browser, a public directory that listeners keep up to date</source>
         <translation>من Radio Browser، وهو دليل عام يحدّثه المستمعون</translation>
     </message>
     <message>
-        <source>Open Radio Browser</source>
-        <translation>فتح Radio Browser</translation>
-    </message>
-    <message>
         <source>Licenses and credits</source>
         <translation>التراخيص وحقوق المساهمين</translation>
-    </message>
-    <message>
-        <source>The open-source parts this app is built with</source>
-        <translation>المكوّنات مفتوحة المصدر المستخدمة في هذا التطبيق</translation>
-    </message>
-    <message>
-        <source>View</source>
-        <translation>عرض</translation>
     </message>
 </context>
 <context>
@@ -4110,81 +4466,6 @@
     </message>
 </context>
 <context>
-    <name>SettingsAppearanceCard</name>
-    <message>
-        <source>Appearance</source>
-        <translation>المظهر</translation>
-    </message>
-    <message>
-        <source>Theme</source>
-        <translation>السمة</translation>
-    </message>
-    <message>
-        <source>Light, dark, or follow Windows</source>
-        <translation>فاتح أو داكن أو حسب إعداد Windows</translation>
-    </message>
-    <message>
-        <source>Light</source>
-        <translation>فاتح</translation>
-    </message>
-    <message>
-        <source>Dark</source>
-        <translation>داكن</translation>
-    </message>
-    <message>
-        <source>System</source>
-        <translation>النظام</translation>
-    </message>
-    <message>
-        <source>Window background</source>
-        <translation>خلفية النافذة</translation>
-    </message>
-    <message>
-        <source>Restart Last Music Player to see it</source>
-        <translation>أعد تشغيل Last Music Player لرؤية التغيير</translation>
-    </message>
-    <message>
-        <source>A plain sidebar and title bar</source>
-        <translation>شريط جانبي وشريط عنوان بلون ثابت</translation>
-    </message>
-    <message>
-        <source>The sidebar takes a soft tint of your wallpaper</source>
-        <translation>يأخذ الشريط الجانبي لمسة خفيفة من ألوان خلفية سطح المكتب</translation>
-    </message>
-    <message>
-        <source>The sidebar shows a blur of what is behind the window</source>
-        <translation>يُظهر الشريط الجانبي ما وراء النافذة بشكل ضبابي</translation>
-    </message>
-    <message>
-        <source>Solid</source>
-        <translation>لون ثابت</translation>
-    </message>
-    <message>
-        <source>Mica</source>
-        <translation>Mica</translation>
-    </message>
-    <message>
-        <source>Acrylic</source>
-        <translation>Acrylic</translation>
-    </message>
-    <message>
-        <source>Accent color</source>
-        <translation>لون التمييز</translation>
-    </message>
-    <message>
-        <source>Highlights, sliders and the progress bar</source>
-        <translation>العناصر المميزة والمؤشرات المنزلقة وشريط التقدم</translation>
-    </message>
-    <message>
-        <source>Album art on player bar</source>
-        <translation>غلاف الألبوم في شريط المشغّل</translation>
-    </message>
-    <message>
-        <source>Display artwork next to the now-playing track.</source>
-        <translation>عرض صورة الغلاف بجانب الأغنية قيد التشغيل.</translation>
-    </message>
-</context>
-<context>
     <name>SettingsConfirmDialog</name>
     <message>
         <source>Cancel</source>
@@ -4192,205 +4473,7 @@
     </message>
 </context>
 <context>
-    <name>SettingsDataSection</name>
-    <message>
-        <source>Your data</source>
-        <translation>بياناتك</translation>
-    </message>
-    <message>
-        <source>Data folder</source>
-        <translation>مجلد البيانات</translation>
-    </message>
-    <message>
-        <source>Where the library, settings and caches are kept on this PC</source>
-        <translation>مكان حفظ المكتبة والإعدادات والملفات المؤقتة على هذا الكمبيوتر</translation>
-    </message>
-    <message>
-        <source>Open data folder</source>
-        <translation>فتح مجلد البيانات</translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation>مسح</translation>
-    </message>
-    <message>
-        <source>Clear listening history</source>
-        <translation>مسح سجل الاستماع</translation>
-    </message>
-    <message>
-        <source>Working…</source>
-        <translation>جارٍ التنفيذ…</translation>
-    </message>
-    <message>
-        <source>Clear history</source>
-        <translation>مسح السجل</translation>
-    </message>
-    <message>
-        <source>Remove all downloads</source>
-        <translation>إزالة كل التنزيلات</translation>
-    </message>
-    <message>
-        <source>Frees the space they use. Songs stay in your library.</source>
-        <translation>يحرّر المساحة التي تستخدمها. تبقى الأغاني في مكتبتك.</translation>
-    </message>
-    <message>
-        <source>Remove all</source>
-        <translation>إزالة الكل</translation>
-    </message>
-    <message>
-        <source>Reset</source>
-        <translation>إعادة التعيين</translation>
-    </message>
-    <message>
-        <source>Reset settings</source>
-        <translation>إعادة تعيين الإعدادات</translation>
-    </message>
-    <message>
-        <source>Restore all preferences to their defaults. Your music and data are not affected.</source>
-        <translation>استعادة كل التفضيلات إلى قيمها الافتراضية. لن تتأثر موسيقاك أو بياناتك.</translation>
-    </message>
-    <message>
-        <source>Reset app data</source>
-        <translation>إعادة تعيين بيانات التطبيق</translation>
-    </message>
-    <message>
-        <source>Sign out and erase settings, queue, artwork and audio caches on this computer. Your synced likes, playlists and history stay online.</source>
-        <translation>تسجيل الخروج ومسح الإعدادات وقائمة الانتظار وصور الأغلفة والملفات الصوتية المؤقتة على هذا الكمبيوتر. تبقى المفضلة وقوائم التشغيل والسجل المتزامنة محفوظة على الإنترنت.</translation>
-    </message>
-    <message>
-        <source>Delete everything</source>
-        <translation>حذف كل شيء</translation>
-    </message>
-    <message>
-        <source>Delete all data</source>
-        <translation>حذف كل البيانات</translation>
-    </message>
-    <message>
-        <source>Clears the library, history, likes, playlists, queues, settings, sign-in and caches. Music files on disk are not deleted.</source>
-        <translation>يمسح المكتبة والسجل والمفضلة وقوائم التشغيل وقوائم الانتظار والإعدادات وتسجيل الدخول والملفات المؤقتة. لا تُحذف ملفات الموسيقى من القرص.</translation>
-    </message>
-    <message>
-        <source>Cleaning up…</source>
-        <translation>جارٍ التنظيف…</translation>
-    </message>
-    <message>
-        <source>Clear listening history?</source>
-        <translation>مسح سجل الاستماع؟</translation>
-    </message>
-    <message>
-        <source>This permanently removes your synced play history and resets Listen Again and Most Played. Liked songs and playlists stay intact.</source>
-        <translation>يؤدي هذا إلى إزالة سجل التشغيل المتزامن نهائيًا وبدء «استمع مجددًا» و«الأكثر تشغيلًا» من جديد. لن تتأثر الأغاني المفضلة أو قوائم التشغيل.</translation>
-    </message>
-    <message>
-        <source>Remove all downloads?</source>
-        <translation>إزالة كل التنزيلات؟</translation>
-    </message>
-    <message>
-        <source>This deletes every downloaded song from this PC. Songs stay in your library and can be downloaded again.</source>
-        <translation>يؤدي هذا إلى حذف كل الأغاني المنزَّلة من هذا الكمبيوتر. تبقى الأغاني في مكتبتك ويمكن تنزيلها مجددًا.</translation>
-    </message>
-    <message>
-        <source>Reset settings?</source>
-        <translation>إعادة تعيين الإعدادات؟</translation>
-    </message>
-    <message>
-        <source>Restore all preferences to their defaults? Your music library and data are not affected.</source>
-        <translation>هل تريد استعادة كل التفضيلات إلى قيمها الافتراضية؟ لن تتأثر مكتبتك الموسيقية أو بياناتك.</translation>
-    </message>
-    <message>
-        <source>Reset %1?</source>
-        <translation>إعادة تعيين %1؟</translation>
-    </message>
-    <message>
-        <source>This signs you out and erases %1 settings, queue, and cached audio on this device. Your synced likes, playlists, and history stay online.</source>
-        <translation>سيتم تسجيل خروجك ومسح إعدادات %1 وقائمة الانتظار والملفات الصوتية المؤقتة على هذا الجهاز. تبقى المفضلة وقوائم التشغيل والسجل المتزامنة محفوظة على الإنترنت.</translation>
-    </message>
-    <message>
-        <source>Reset app</source>
-        <translation>إعادة تعيين التطبيق</translation>
-    </message>
-    <message>
-        <source>Delete all data?</source>
-        <translation>حذف كل البيانات؟</translation>
-    </message>
-    <message>
-        <source>This clears the local library database, playback history, liked tracks, playlists, queues, settings, provider config and app caches. Music files on disk are not deleted.</source>
-        <translation>يمسح هذا قاعدة بيانات المكتبة المحلية وسجل التشغيل والأغاني المفضلة وقوائم التشغيل وقوائم الانتظار والإعدادات وإعدادات المزوّد والملفات المؤقتة للتطبيق. لا تُحذف ملفات الموسيقى من القرص.</translation>
-    </message>
-    <message>
-        <source>Type CLEAN UP to confirm</source>
-        <translation>اكتب CLEAN UP للتأكيد</translation>
-    </message>
-    <message>
-        <source>Type CLEAN UP in capitals to confirm.</source>
-        <translation>اكتب CLEAN UP بأحرف إنجليزية كبيرة للتأكيد.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsDownloadsCard</name>
-    <message>
-        <source>Downloads</source>
-        <translation>التنزيلات</translation>
-    </message>
-    <message>
-        <source>Downloaded songs</source>
-        <translation>الأغاني المنزَّلة</translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>فتح</translation>
-    </message>
-    <message>
-        <source>Download folder</source>
-        <translation>مجلد التنزيل</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>تغيير</translation>
-    </message>
-    <message>
-        <source>Download Liked Songs</source>
-        <translation>تنزيل الأغاني المفضلة</translation>
-    </message>
-    <message>
-        <source>On · every song you like is kept on this PC</source>
-        <translation>مفعّل · تُحفظ كل أغنية تضيفها إلى المفضلة على هذا الكمبيوتر</translation>
-    </message>
-    <message>
-        <source>Off · only songs you download yourself</source>
-        <translation>متوقف · الأغاني التي تنزّلها بنفسك فقط</translation>
-    </message>
-    <message>
-        <source>Keep recently played songs</source>
-        <translation>الاحتفاظ بالأغاني المشغَّلة مؤخرًا</translation>
-    </message>
-    <message>
-        <source>Songs you play are saved on this PC for later.</source>
-        <translation>تُحفظ على هذا الكمبيوتر الأغاني التي تشغّلها، لتستمع إليها لاحقًا.</translation>
-    </message>
-    <message>
-        <source>Download only on Wi-Fi</source>
-        <translation>التنزيل عبر Wi-Fi فقط</translation>
-    </message>
-    <message>
-        <source>Wait for a connection that does not count against a data plan.</source>
-        <translation>انتظار اتصال لا يُحتسب من باقة البيانات.</translation>
-    </message>
-    <message>
-        <source>Download on battery</source>
-        <translation>التنزيل أثناء استخدام البطارية</translation>
-    </message>
-    <message>
-        <source>Keep downloading when the PC is not plugged in.</source>
-        <translation>متابعة التنزيل عندما لا يكون الكمبيوتر موصولًا بالكهرباء.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsEqualizerCard</name>
-    <message>
-        <source>Sound</source>
-        <translation>الصوت</translation>
-    </message>
+    <name>SettingsEqualizer</name>
     <message>
         <source>Equalizer</source>
         <translation>معادل الصوت</translation>
@@ -4400,8 +4483,8 @@
         <translation>اضبط الصوت بإعداد جاهز أو عبر نطاقات التردد</translation>
     </message>
     <message>
-        <source>Equalizer preset</source>
-        <translation>إعداد معادل الصوت الجاهز</translation>
+        <source>Preset</source>
+        <translation>إعداد مسبق</translation>
     </message>
     <message>
         <source>Preamp</source>
@@ -4413,132 +4496,10 @@
     </message>
 </context>
 <context>
-    <name>SettingsHomeCountrySection</name>
+    <name>SettingsHeader</name>
     <message>
-        <source>Region</source>
-        <translation>المنطقة</translation>
-    </message>
-    <message>
-        <source>Music region</source>
-        <translation>منطقة الموسيقى</translation>
-    </message>
-    <message>
-        <source>The music on Home. Automatic uses your approximate location.</source>
-        <translation>الموسيقى في الصفحة الرئيسية. يستخدم الخيار التلقائي موقعك التقريبي.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsIntegrationsSection</name>
-    <message>
-        <source>Discord</source>
-        <translation>Discord</translation>
-    </message>
-    <message>
-        <source>Discord Rich Presence</source>
-        <translation>Discord Rich Presence</translation>
-    </message>
-    <message>
-        <source>Show what you&apos;re listening to. Needs Discord running.</source>
-        <translation>إظهار ما تستمع إليه. يجب أن يكون Discord قيد التشغيل.</translation>
-    </message>
-    <message>
-        <source>Sharing paused until %1</source>
-        <translation>المشاركة متوقفة مؤقتًا حتى %1</translation>
-    </message>
-    <message>
-        <source>Discord shows what you are listening to</source>
-        <translation>يعرض Discord ما تستمع إليه</translation>
-    </message>
-    <message>
-        <source>Show on Discord</source>
-        <translation>العرض على Discord</translation>
-    </message>
-    <message>
-        <source>The song, artist and cover</source>
-        <translation>الأغنية والفنان والغلاف</translation>
-    </message>
-    <message>
-        <source>Only that you are listening, never which song</source>
-        <translation>أنك تستمع فقط، دون ذكر الأغنية أبدًا</translation>
-    </message>
-    <message>
-        <source>Song and artist</source>
-        <translation>الأغنية والفنان</translation>
-    </message>
-    <message>
-        <source>Only that I&apos;m listening</source>
-        <translation>أنني أستمع فقط</translation>
-    </message>
-    <message>
-        <source>Card layout</source>
-        <translation>تخطيط البطاقة</translation>
-    </message>
-    <message>
-        <source>How the song is laid out on your profile</source>
-        <translation>طريقة عرض الأغنية في ملفك الشخصي</translation>
-    </message>
-    <message>
-        <source>Not used while the song is kept private</source>
-        <translation>لا يُستخدم ما دامت الأغنية مخفية</translation>
-    </message>
-    <message>
-        <source>When paused</source>
-        <translation>عند الإيقاف المؤقت</translation>
-    </message>
-    <message>
-        <source>What your profile shows while the music is paused</source>
-        <translation>ما يعرضه ملفك الشخصي أثناء إيقاف الموسيقى مؤقتًا</translation>
-    </message>
-    <message>
-        <source>Show Cast device</source>
-        <translation>إظهار جهاز البث</translation>
-    </message>
-    <message>
-        <source>Adds the speaker or TV you are casting to</source>
-        <translation>يضيف مكبر الصوت أو التلفزيون الذي تبث إليه</translation>
-    </message>
-    <message>
-        <source>Casting looks the same as playing here</source>
-        <translation>يظهر البث كأنه تشغيل على هذا الجهاز</translation>
-    </message>
-    <message>
-        <source>Pause sharing</source>
-        <translation>إيقاف المشاركة مؤقتًا</translation>
-    </message>
-    <message>
-        <source>Nothing is shared until %1</source>
-        <translation>لن تتم مشاركة أي شيء حتى %1</translation>
-    </message>
-    <message>
-        <source>Hide your listening from Discord for an hour</source>
-        <translation>إخفاء ما تستمع إليه عن Discord لمدة ساعة</translation>
-    </message>
-    <message>
-        <source>Resume now</source>
-        <translation>استئناف الآن</translation>
-    </message>
-    <message>
-        <source>Pause for 1 hour</source>
-        <translation>إيقاف لمدة ساعة</translation>
-    </message>
-    <message>
-        <source>Windows</source>
-        <translation>Windows</translation>
-    </message>
-    <message>
-        <source>Windows media controls</source>
-        <translation>عناصر التحكم بالوسائط في Windows</translation>
-    </message>
-    <message>
-        <source>Play and pause from the system media controls and the media keys.</source>
-        <translation>التشغيل والإيقاف المؤقت من عناصر التحكم بالوسائط في النظام ومن مفاتيح الوسائط.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsLanguagePill</name>
-    <message>
-        <source>Remove %1</source>
-        <translation>إزالة %1</translation>
+        <source>Settings</source>
+        <translation>الإعدادات</translation>
     </message>
 </context>
 <context>
@@ -4546,14 +4507,6 @@
     <message>
         <source>Region and languages</source>
         <translation>المنطقة واللغات</translation>
-    </message>
-    <message>
-        <source>Music region</source>
-        <translation>منطقة الموسيقى</translation>
-    </message>
-    <message>
-        <source>Charts, new releases and catalog in Browse</source>
-        <translation>قوائم الأفضل والإصدارات الجديدة والموسيقى المعروضة في «تصفّح»</translation>
     </message>
     <message>
         <source>Recommendation languages</source>
@@ -4576,10 +4529,6 @@
         <translation>متوقف</translation>
     </message>
     <message>
-        <source>Detected from your listening:</source>
-        <translation>اللغات المكتشفة من استماعك:</translation>
-    </message>
-    <message>
         <source>Detecting your languages…</source>
         <translation>جارٍ اكتشاف لغاتك…</translation>
     </message>
@@ -4594,10 +4543,6 @@
     <message>
         <source>Detected languages</source>
         <translation>اللغات المكتشفة</translation>
-    </message>
-    <message>
-        <source>Region languages</source>
-        <translation>لغات المنطقة</translation>
     </message>
     <message>
         <source>Updated %1</source>
@@ -4626,14 +4571,6 @@
     <message>
         <source>No languages chosen yet.</source>
         <translation>لم يتم اختيار أي لغة بعد.</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>تم</translation>
-    </message>
-    <message>
-        <source>Edit</source>
-        <translation>تعديل</translation>
     </message>
     <message>
         <source>Chosen languages</source>
@@ -4669,219 +4606,14 @@
     </message>
 </context>
 <context>
-    <name>SettingsLibraryCard</name>
-    <message>
-        <source>Music folder</source>
-        <translation>مجلد الموسيقى</translation>
-    </message>
-    <message>
-        <source>Folder</source>
-        <translation>المجلد</translation>
-    </message>
-    <message>
-        <source>No folder selected</source>
-        <translation>لم يتم تحديد مجلد</translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>فتح</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>تغيير</translation>
-    </message>
-    <message>
-        <source>File formats</source>
-        <translation>تنسيقات الملفات</translation>
-    </message>
-    <message>
-        <source>Tick the formats to include.</source>
-        <translation>حدد التنسيقات التي تريد تضمينها.</translation>
-    </message>
-    <message>
-        <source>Included when scanning.</source>
-        <translation>يتم تضمينها عند الفحص.</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>تم</translation>
-    </message>
-    <message>
-        <source>Edit</source>
-        <translation>تعديل</translation>
-    </message>
-    <message>
-        <source>Scan for new songs</source>
-        <translation>البحث عن أغانٍ جديدة</translation>
-    </message>
-    <message>
-        <source>Finds songs added to the folder since the last scan.</source>
-        <translation>يعثر على الأغاني التي أُضيفت إلى المجلد منذ آخر فحص.</translation>
-    </message>
-    <message>
-        <source>Scan now</source>
-        <translation>فحص الآن</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>إلغاء</translation>
-    </message>
-    <message>
-        <source>Find missing covers</source>
-        <translation>العثور على الأغلفة المفقودة</translation>
-    </message>
-    <message>
-        <source>Looks up covers and album names online by artist, album and song. Your music files aren&apos;t changed.</source>
-        <translation>يبحث عبر الإنترنت عن الأغلفة وأسماء الألبومات حسب الفنان والألبوم والأغنية. لا تتغير ملفات الموسيقى لديك.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsPage</name>
-    <message>
-        <source>Settings</source>
-        <translation>الإعدادات</translation>
-    </message>
-    <message>
-        <source>Search settings</source>
-        <translation>البحث في الإعدادات</translation>
-    </message>
-    <message>
-        <source>Clear search</source>
-        <translation>مسح البحث</translation>
-    </message>
-    <message>
-        <source>Your music</source>
-        <translation>موسيقاك</translation>
-    </message>
-    <message>
-        <source>Where your songs, radio and podcasts come from.</source>
-        <translation>من أين تأتي أغانيك والراديو والبودكاست.</translation>
-    </message>
-    <message>
-        <source>Only play music on this PC</source>
-        <translation>تشغيل موسيقى هذا الكمبيوتر فقط</translation>
-    </message>
-    <message>
-        <source>Pauses your addons and account until you turn it off</source>
-        <translation>يوقف الملحقات والحساب مؤقتًا حتى توقف هذا الخيار</translation>
-    </message>
-    <message>
-        <source>Offline</source>
-        <translation>دون اتصال</translation>
-    </message>
-    <message>
-        <source>Playback and sound</source>
-        <translation>التشغيل والصوت</translation>
-    </message>
-    <message>
-        <source>Library and downloads</source>
-        <translation>المكتبة والتنزيلات</translation>
-    </message>
-    <message>
-        <source>Library</source>
-        <translation>المكتبة</translation>
-    </message>
-    <message>
-        <source>Look and language</source>
-        <translation>المظهر واللغة</translation>
-    </message>
-    <message>
-        <source>Connections</source>
-        <translation>الاتصالات</translation>
-    </message>
-    <message>
-        <source>Privacy and data</source>
-        <translation>الخصوصية والبيانات</translation>
-    </message>
-    <message>
-        <source>Everything that removes something, in one place, mildest first.</source>
-        <translation>كل ما يزيل شيئًا في مكان واحد، بدءًا بالأخف أثرًا.</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>حول</translation>
-    </message>
-    <message>
-        <source>No settings match “%1”.</source>
-        <translation>لا توجد إعدادات مطابقة لـ «%1».</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsPlaybackSection</name>
-    <message>
-        <source>Playback</source>
-        <translation>التشغيل</translation>
-    </message>
-    <message>
-        <source>Autoplay</source>
-        <translation>التشغيل التلقائي</translation>
-    </message>
-    <message>
-        <source>Keep playing similar music when your queue ends</source>
-        <translation>متابعة تشغيل موسيقى مشابهة عند انتهاء قائمة الانتظار</translation>
-    </message>
-    <message>
-        <source>Stop when your queue ends</source>
-        <translation>التوقف عند انتهاء قائمة الانتظار</translation>
-    </message>
-    <message>
-        <source>Gapless playback</source>
-        <translation>التشغيل بلا فواصل</translation>
-    </message>
-    <message>
-        <source>Remove silence between consecutive tracks.</source>
-        <translation>إزالة الصمت بين الأغاني المتتالية.</translation>
-    </message>
-    <message>
-        <source>Even volume</source>
-        <translation>صوت متوازن</translation>
-    </message>
-    <message>
-        <source>Play loud and quiet songs at about the same level.</source>
-        <translation>تشغيل الأغاني العالية والهادئة بمستوى متقارب.</translation>
-    </message>
-    <message>
-        <source>Skip talking in videos</source>
-        <translation>تخطي الكلام في مقاطع الفيديو</translation>
-    </message>
-    <message>
-        <source>Go straight to the music when a song plays from a video.</source>
-        <translation>الانتقال مباشرة إلى الموسيقى عند تشغيل أغنية من مقطع فيديو.</translation>
-    </message>
-    <message>
-        <source>Output device</source>
-        <translation>جهاز الإخراج</translation>
-    </message>
-    <message>
-        <source>Where the sound plays.</source>
-        <translation>المكان الذي يصدر منه الصوت.</translation>
-    </message>
-    <message>
-        <source>When closing the window</source>
-        <translation>عند إغلاق النافذة</translation>
-    </message>
-    <message>
-        <source>%1 keeps playing in the notification area</source>
-        <translation>يستمر %1 في التشغيل في منطقة الإشعارات</translation>
-    </message>
-    <message>
-        <source>Closing the window quits %1</source>
-        <translation>يؤدي إغلاق النافذة إلى إنهاء %1</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsProfileCard</name>
-    <message>
-        <source>Profile</source>
-        <translation>الملف الشخصي</translation>
-    </message>
+    <name>SettingsNameRow</name>
     <message>
         <source>Display name</source>
         <translation>الاسم المعروض</translation>
     </message>
     <message>
-        <source>Shown in the greeting and the sidebar</source>
-        <translation>يظهر في الترحيب والشريط الجانبي</translation>
+        <source>Shown in the left panel</source>
+        <translation>يظهر في اللوحة الجانبية</translation>
     </message>
     <message>
         <source>Listener</source>
@@ -4893,38 +4625,123 @@
     </message>
 </context>
 <context>
-    <name>SettingsQualitySection</name>
+    <name>SettingsPage</name>
     <message>
-        <source>Audio Quality</source>
+        <source>Accounts</source>
+        <translation>الحسابات</translation>
+    </message>
+    <message>
+        <source>Sign in and connect other services</source>
+        <translation>تسجيل الدخول وربط خدمات أخرى</translation>
+    </message>
+    <message>
+        <source>Addons</source>
+        <translation>الملحقات</translation>
+    </message>
+    <message>
+        <source>What finds and plays your music</source>
+        <translation>ما يعثر على موسيقاك ويشغّلها</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>التشغيل</translation>
+    </message>
+    <message>
+        <source>Autoplay, sound quality and output</source>
+        <translation>التشغيل التلقائي وجودة الصوت والإخراج</translation>
+    </message>
+    <message>
+        <source>Library and downloads</source>
+        <translation>المكتبة والتنزيلات</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>المكتبة</translation>
+    </message>
+    <message>
+        <source>Your music folder and songs kept on this PC</source>
+        <translation>مجلد الموسيقى والأغاني المحفوظة على هذا الكمبيوتر</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>المظهر</translation>
+    </message>
+    <message>
+        <source>Theme, colors and the player bar</source>
+        <translation>المظهر والألوان وشريط المشغّل</translation>
+    </message>
+    <message>
+        <source>Language and region</source>
+        <translation>اللغة والمنطقة</translation>
+    </message>
+    <message>
+        <source>App language and the music you are shown</source>
+        <translation>لغة التطبيق والموسيقى المعروضة لك</translation>
+    </message>
+    <message>
+        <source>Discord and Windows</source>
+        <translation>Discord وWindows</translation>
+    </message>
+    <message>
+        <source>What others see, media keys and closing</source>
+        <translation>ما يراه الآخرون ومفاتيح الوسائط والإغلاق</translation>
+    </message>
+    <message>
+        <source>Clear, reset or delete what is kept here</source>
+        <translation>مسح ما هو محفوظ هنا أو إعادة ضبطه أو حذفه</translation>
+    </message>
+    <message>
+        <source>Privacy and data</source>
+        <translation>الخصوصية والبيانات</translation>
+    </message>
+    <message>
+        <source>No settings match “%1”.</source>
+        <translation>لا توجد إعدادات مطابقة لـ «%1».</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsQualityRow</name>
+    <message>
+        <source>Audio quality</source>
         <translation>جودة الصوت</translation>
     </message>
     <message>
-        <source>Best available</source>
-        <translation>أفضل جودة متاحة</translation>
-    </message>
-    <message>
-        <source>Allow lossless playback when the source supports it.</source>
-        <translation>السماح بالتشغيل بلا فقدان عندما يدعمه المصدر.</translation>
-    </message>
-    <message>
-        <source>Data Saver</source>
-        <translation>توفير البيانات</translation>
-    </message>
-    <message>
-        <source>Stream at lower quality on metered networks.</source>
-        <translation>الاستماع بجودة أقل على الشبكات محدودة البيانات.</translation>
-    </message>
-    <message>
-        <source>Source quality</source>
-        <translation>جودة المصدر</translation>
+        <source>Now playing: %1</source>
+        <translation>قيد التشغيل: %1</translation>
     </message>
     <message>
         <source>Songs play as this source sends them. It has no lower quality to choose.</source>
         <translation>تُشغَّل الأغاني كما يرسلها هذا المصدر، ولا تتوفر فيه جودة أقل للاختيار.</translation>
     </message>
     <message>
-        <source>Now playing</source>
-        <translation>قيد التشغيل الآن</translation>
+        <source>Best available</source>
+        <translation>أفضل جودة متاحة</translation>
+    </message>
+    <message>
+        <source>Data Saver</source>
+        <translation>توفير البيانات</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSearchField</name>
+    <message>
+        <source>Search settings</source>
+        <translation>البحث في الإعدادات</translation>
+    </message>
+    <message>
+        <source>Clear search</source>
+        <translation>مسح البحث</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSwitchRow</name>
+    <message>
+        <source>On</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>متوقف</translation>
     </message>
 </context>
 <context>
@@ -4973,6 +4790,10 @@
     <message>
         <source>Liked Songs</source>
         <translation>الأغاني المفضلة</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>تسجيل الدخول</translation>
     </message>
     <message>
         <source>All playlists</source>
@@ -5811,6 +5632,133 @@
     <message>
         <source>Try again</source>
         <translation>إعادة المحاولة</translation>
+    </message>
+</context>
+<context>
+    <name>WindowsTopic</name>
+    <message>
+        <source>Discord and Windows</source>
+        <translation>Discord وWindows</translation>
+    </message>
+    <message>
+        <source>Discord Rich Presence</source>
+        <translation>Discord Rich Presence</translation>
+    </message>
+    <message>
+        <source>Discord</source>
+        <translation>Discord</translation>
+    </message>
+    <message>
+        <source>Show what you&apos;re listening to. Needs Discord running.</source>
+        <translation>إظهار ما تستمع إليه. يجب أن يكون Discord قيد التشغيل.</translation>
+    </message>
+    <message>
+        <source>Sharing paused until %1</source>
+        <translation>المشاركة متوقفة مؤقتًا حتى %1</translation>
+    </message>
+    <message>
+        <source>Discord shows what you are listening to</source>
+        <translation>يعرض Discord ما تستمع إليه</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>Share on Discord</source>
+        <translation>المشاركة على Discord</translation>
+    </message>
+    <message>
+        <source>Show on Discord</source>
+        <translation>العرض على Discord</translation>
+    </message>
+    <message>
+        <source>The song, artist and cover</source>
+        <translation>الأغنية والفنان والغلاف</translation>
+    </message>
+    <message>
+        <source>Only that you are listening, never which song</source>
+        <translation>أنك تستمع فقط، دون ذكر الأغنية أبدًا</translation>
+    </message>
+    <message>
+        <source>Song and artist</source>
+        <translation>الأغنية والفنان</translation>
+    </message>
+    <message>
+        <source>Only that I&apos;m listening</source>
+        <translation>أنني أستمع فقط</translation>
+    </message>
+    <message>
+        <source>Card layout</source>
+        <translation>تخطيط البطاقة</translation>
+    </message>
+    <message>
+        <source>How the song is laid out on your profile</source>
+        <translation>طريقة عرض الأغنية في ملفك الشخصي</translation>
+    </message>
+    <message>
+        <source>Not used while the song is kept private</source>
+        <translation>لا يُستخدم ما دامت الأغنية مخفية</translation>
+    </message>
+    <message>
+        <source>When paused</source>
+        <translation>عند الإيقاف المؤقت</translation>
+    </message>
+    <message>
+        <source>What your profile shows while the music is paused</source>
+        <translation>ما يعرضه ملفك الشخصي أثناء إيقاف الموسيقى مؤقتًا</translation>
+    </message>
+    <message>
+        <source>Show Cast device</source>
+        <translation>إظهار جهاز البث</translation>
+    </message>
+    <message>
+        <source>Adds the speaker or TV you are casting to</source>
+        <translation>يضيف مكبر الصوت أو التلفزيون الذي تبث إليه</translation>
+    </message>
+    <message>
+        <source>Casting looks the same as playing here</source>
+        <translation>يظهر البث كأنه تشغيل على هذا الجهاز</translation>
+    </message>
+    <message>
+        <source>Pause sharing</source>
+        <translation>إيقاف المشاركة مؤقتًا</translation>
+    </message>
+    <message>
+        <source>Nothing is shared until %1</source>
+        <translation>لن تتم مشاركة أي شيء حتى %1</translation>
+    </message>
+    <message>
+        <source>Hide your listening from Discord for an hour</source>
+        <translation>إخفاء ما تستمع إليه عن Discord لمدة ساعة</translation>
+    </message>
+    <message>
+        <source>Resume now</source>
+        <translation>استئناف الآن</translation>
+    </message>
+    <message>
+        <source>Pause for 1 hour</source>
+        <translation>إيقاف لمدة ساعة</translation>
+    </message>
+    <message>
+        <source>Windows media controls</source>
+        <translation>عناصر التحكم بالوسائط في Windows</translation>
+    </message>
+    <message>
+        <source>Play and pause from the system media controls and the media keys.</source>
+        <translation>التشغيل والإيقاف المؤقت من عناصر التحكم بالوسائط في النظام ومن مفاتيح الوسائط.</translation>
+    </message>
+    <message>
+        <source>When closing the window</source>
+        <translation>عند إغلاق النافذة</translation>
+    </message>
+    <message>
+        <source>%1 keeps playing in the notification area</source>
+        <translation>يستمر %1 في التشغيل في منطقة الإشعارات</translation>
+    </message>
+    <message>
+        <source>Closing the window quits %1</source>
+        <translation>يؤدي إغلاق النافذة إلى إنهاء %1</translation>
     </message>
 </context>
 <context>
@@ -7641,10 +7589,6 @@
         <translation>التنزيلات</translation>
     </message>
     <message>
-        <source>Addons</source>
-        <translation>الملحقات</translation>
-    </message>
-    <message>
         <source>Podcasts</source>
         <translation>البودكاست</translation>
     </message>
@@ -8362,21 +8306,6 @@
     <message>
         <source>Unavailable in this build</source>
         <translation>غير متاح في هذا الإصدار</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>لا أغاني</numerusform>
-            <numerusform>أغنية واحدة</numerusform>
-            <numerusform>أغنيتان</numerusform>
-            <numerusform>%n أغانٍ</numerusform>
-            <numerusform>%n أغنية</numerusform>
-            <numerusform>%n أغنية</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>No songs yet</source>
-        <translation>لا توجد أغانٍ بعد</translation>
     </message>
     <message>
         <source>Account library</source>

@@ -8,8 +8,6 @@
 #include "../core/ModeServiceFixture.h"
 #include "core/account/AccountSignOutCoordinator.h"
 #include "core/async/Result.h"
-#include "core/db/LibraryQueries.h"
-#include "core/db/TrackRepository.h"
 #include "core/mode/SourceMode.h"
 #include "core/net/UserMessages.h"
 #include "core/account/AccountServerChoice.h"
@@ -40,7 +38,6 @@ private slots:
     void signInSwitchesToAccount();
     void signInTurnsOnlyThisPcOff();
     void signOutReturnsToTheAddons();
-    void countsTheSongsOnThisPc();
     void cancelledSignInShowsNoError();
     void failedSignInShowsWhy();
     void refreshesTheChosenServerAtStart();
@@ -49,7 +46,6 @@ private:
     [[nodiscard]] bool signIn(const QString& owner);
 
     std::unique_ptr<lmp::test::ModeServiceFixture> m_fixture;
-    std::unique_ptr<lmp::core::db::LibraryQueries> m_library;
     std::unique_ptr<lmp::core::account::LocalAccountSignOut> m_signOut;
     std::unique_ptr<lmp::core::account::AccountServerChoice> m_serverChoice;
     std::unique_ptr<SourceModeViewModel> m_model;
@@ -60,7 +56,6 @@ void SourceModeViewModelTest::init()
     m_fixture = std::make_unique<lmp::test::ModeServiceFixture>();
     m_fixture->modes.start();
     m_fixture->modes.setOnlyThisPc(false);
-    m_library = std::make_unique<lmp::core::db::LibraryQueries>(m_fixture->library.database());
     m_signOut = std::make_unique<lmp::core::account::LocalAccountSignOut>(m_fixture->session.service);
     m_serverChoice = std::make_unique<lmp::core::account::AccountServerChoice>(
         lmp::core::account::AccountServerChoice::Dependencies{.client = m_fixture->session.client,
@@ -75,7 +70,6 @@ void SourceModeViewModelTest::init()
         .signOut = *m_signOut,
         .serverChoice = *m_serverChoice,
         .links = m_fixture->session.links,
-        .library = m_library.get(),
     });
 }
 
@@ -84,7 +78,6 @@ void SourceModeViewModelTest::cleanup()
     m_model.reset();
     m_serverChoice.reset();
     m_signOut.reset();
-    m_library.reset();
     m_fixture.reset();
 }
 
@@ -177,6 +170,9 @@ void SourceModeViewModelTest::aRequestOpensTheSignIn()
     QSignalSpy requested(m_model.get(), &SourceModeViewModel::signInRequested);
     m_model->requestSignIn();
     QCOMPARE(requested.count(), 1);
+    QVERIFY(!requested.takeFirst().constFirst().toBool());
+    m_model->requestSignIn(true);
+    QVERIFY(requested.takeFirst().constFirst().toBool());
     QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
 }
 
@@ -202,26 +198,6 @@ void SourceModeViewModelTest::signInTurnsOnlyThisPcOff()
     QVERIFY(signIn(QStringLiteral("owner-a")));
     QVERIFY(!m_model->onlyThisPc());
     QCOMPARE(m_fixture->modes.mode(), SourceMode::Account);
-}
-
-void SourceModeViewModelTest::countsTheSongsOnThisPc()
-{
-    QCOMPARE(m_model->filesStatus(), QStringLiteral("No songs yet"));
-    lmp::core::db::TrackRepository tracks(m_fixture->library.database());
-    lmp::core::Track song;
-    song.title = QStringLiteral("Song");
-    QVERIFY(tracks.upsertLocalTrack(song, QStringLiteral("local|song")).isOk());
-
-    QSignalSpy counted(m_model.get(), &SourceModeViewModel::songsOnThisPcChanged);
-    m_model->countSongs();
-    m_model->countSongs();
-    QCOMPARE(counted.count(), 1);
-    QCOMPARE(m_model->songsOnThisPc(), 1);
-
-    // The files are the same whoever is signed in.
-    QVERIFY(signIn(QStringLiteral("owner-a")));
-    m_model->countSongs();
-    QCOMPARE(m_model->songsOnThisPc(), 1);
 }
 
 void SourceModeViewModelTest::signOutReturnsToTheAddons()

@@ -405,16 +405,6 @@
     </message>
 </context>
 <context>
-    <name>lmp::ui::SourceModeViewModel</name>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>%n song</numerusform>
-            <numerusform>%n songs</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
     <name>lmp::ui::WelcomeViewModel</name>
     <message numerus="yes">
         <source>%n language(s) chosen</source>

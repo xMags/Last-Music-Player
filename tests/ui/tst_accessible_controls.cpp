@@ -22,7 +22,7 @@ private slots:
     void initTestCase();
     void slidersSayTheirValueInWords();
     void aSettingsRowIsOneNamedCheckBox();
-    void aChosenRowSaysSo();
+    void aTickedChoiceSaysSo();
     void fieldsAreNamedAfterTheirLabels();
     void selectsAreNamedAndSayTheChoice();
 
@@ -108,9 +108,9 @@ void AccessibleControlsTest::aSettingsRowIsOneNamedCheckBox()
     }
 }
 
-void AccessibleControlsTest::aChosenRowSaysSo()
+void AccessibleControlsTest::aTickedChoiceSaysSo()
 {
-    QQuickItem* row = create("SettingsRadioRow { title: 'Direct'; picked: true }");
+    QQuickItem* row = create("SettingsTick { text: 'FLAC'; checked: true }");
     QVERIFY(row != nullptr);
     QAccessibleInterface* interface = QAccessible::queryAccessibleInterface(row);
     QVERIFY(interface != nullptr);

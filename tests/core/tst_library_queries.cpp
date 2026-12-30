@@ -349,8 +349,6 @@ void LibraryQueriesTest::playedStationsAreNoSongs()
     QCOMPARE(queries.loadTrackPage(query).totalCount, 7);
     QCOMPARE(queries.libraryStats().songCount, 7);
     QCOMPARE(queries.libraryStats().artistCount, 4);
-    // Songs found online have no file here.
-    QCOMPARE(queries.countSongsOnThisPc(), 6);
     query.filter = QStringLiteral("Most");
     QCOMPARE(titles(queries.loadTracksForQuery(query)), QStringList{QStringLiteral("Song")});
     query.filter = QStringLiteral("History");

@@ -201,7 +201,7 @@ Item {
                     detail: App.playerBar.qualityDetail
                     onSettingsRequested: {
                         App.fullscreen.close()
-                        App.navigator.openAudioQuality()
+                        App.navigator.openSettings("playback")
                     }
                 }
             }

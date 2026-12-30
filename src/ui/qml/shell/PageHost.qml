@@ -268,7 +268,6 @@ Item {
                     height: scroller.pageScrollsItself ? parent.height : implicitHeight
                     source: {
                         switch (App.navigator.currentKind) {
-                        case Route.Addons: return "../addons/AddonsPage.qml"
                         case Route.Podcasts: return "../broadcasts/PodcastsPage.qml"
                         case Route.NewEpisodes: return "../broadcasts/NewEpisodesPage.qml"
                         case Route.FollowedPodcasts: return "../broadcasts/FollowedPodcastsPage.qml"

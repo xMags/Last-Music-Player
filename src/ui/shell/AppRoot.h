@@ -49,7 +49,6 @@
 #include "ui/settings/RegionLanguagesViewModel.h"
 #include "ui/shell/ConnectivityViewModel.h"
 #include "ui/welcome/WelcomeViewModel.h"
-#include "ui/settings/FirstRunViewModel.h"
 #include "ui/tracks/TrackMenuController.h"
 #include "ui/settings/LibrarySettingsViewModel.h"
 #include "ui/settings/SettingsAboutViewModel.h"
@@ -101,8 +100,6 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::SettingsAboutViewModel* settingsAbout READ settingsAbout CONSTANT FINAL)
     // The music source cards, account block and sign-in.
     Q_PROPERTY(lmp::ui::SourceModeViewModel* source READ source CONSTANT FINAL)
-    // The one-time music source choice shown before the shell.
-    Q_PROPERTY(lmp::ui::FirstRunViewModel* firstRun READ firstRun CONSTANT FINAL)
     // Who the app presents: the sidebar's profile card and its menu.
     Q_PROPERTY(lmp::ui::ProfileViewModel* profile READ profile CONSTANT FINAL)
     // The Library card of Settings: music folder, scan and formats.
@@ -188,7 +185,6 @@ public:
         StationsViewModel* stations = nullptr;
         LiveRadioViewModel* liveRadio = nullptr;
         SourceModeViewModel* source = nullptr;
-        FirstRunViewModel* firstRun = nullptr;
         ProfileViewModel* profile = nullptr;
         LibrarySettingsViewModel* librarySettings = nullptr;
         LibraryViewModel* library = nullptr;
@@ -252,7 +248,6 @@ public:
     [[nodiscard]] AppLanguageViewModel* language() const { return m_parts.language; }
     [[nodiscard]] SettingsAboutViewModel* settingsAbout() const { return m_parts.settingsAbout; }
     [[nodiscard]] SourceModeViewModel* source() const { return m_parts.source; }
-    [[nodiscard]] FirstRunViewModel* firstRun() const { return m_parts.firstRun; }
     [[nodiscard]] ProfileViewModel* profile() const { return m_parts.profile; }
     [[nodiscard]] LibrarySettingsViewModel* librarySettings() const { return m_parts.librarySettings; }
     [[nodiscard]] LibraryViewModel* library() const { return m_parts.library; }

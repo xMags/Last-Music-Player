@@ -18,10 +18,8 @@ import LastMusicPlayer
 T.Popup {
     id: dialog
 
-    // On the first start there is nothing behind it to go back to with Escape.
-    property bool firstStart: false
-
-    signal continued()
+    // Whether it opens at the fields for a server of the user's own.
+    property bool startsAtServer: App.source.customServer
 
     // The gate's fixed colours (auth.css 40-48).
     readonly property color ground: "#0E1416"
@@ -187,11 +185,13 @@ T.Popup {
     padding: 0
     modal: true
     focus: true
-    closePolicy: firstStart ? T.Popup.NoAutoClose : T.Popup.CloseOnEscape
+    closePolicy: T.Popup.CloseOnEscape
 
     onAboutToShow: {
         App.source.clearSignInError()
-        dialog.ownServer = App.source.customServer
+        if (App.source.customServer && !dialog.startsAtServer)
+            App.source.useBuiltInServer()
+        dialog.ownServer = dialog.startsAtServer
         dialog.usePassword = App.source.customServer && !App.source.serverBrowserSignIn
         dialog.playEntrance()
     }
@@ -1180,10 +1180,7 @@ T.Popup {
 
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: qsTr("Continue without an account")
-                    onClicked: {
-                        dialog.close()
-                        dialog.continued()
-                    }
+                    onClicked: dialog.close()
                 }
 
                 // .auth-help: 14px at 1.55, muted, at most 460px.

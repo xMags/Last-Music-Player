@@ -92,7 +92,7 @@ Item {
         ToolTip.visible: hovered
         ToolTip.text: Accessible.name
         ToolTip.delay: 500
-        onClicked: App.navigator.openView(Route.Settings)
+        onClicked: App.navigator.openSettings("playback")
 
         HoverHandler {
             cursorShape: Qt.PointingHandCursor

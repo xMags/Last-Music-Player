@@ -189,7 +189,8 @@ void TrackActionsTest::openingPagesIsReported()
 void TrackActionsTest::songsThatOnlyCanBeFoundAskForASource()
 {
     QSignalSpy needed(m_actions.get(), &TrackActions::playbackSourceNeeded);
-    // Offline never offered these songs, so it stays quiet.
+    // Only this PC's music never offered these songs, so it stays quiet.
+    m_modes->modes.setOnlyThisPc(true);
     QVERIFY(!m_actions->play(remoteSong()));
     QCOMPARE(needed.count(), 0);
 

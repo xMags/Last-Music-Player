@@ -11,7 +11,7 @@
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
 
-// The player bar's quality badge with its panel, and the Audio Quality card
+// The player bar's quality badge with its panel, and the Audio quality row
 // of Settings.
 class AudioQualityUiTest : public QObject {
     Q_OBJECT
@@ -21,7 +21,7 @@ private slots:
     void cleanup();
     void thePanelLeadsToSettings();
     void theChoiceFollowsTheSetting();
-    void theCardShowsOnlyWhatApplies();
+    void theRowShowsOnlyWhatApplies();
 
 private:
     [[nodiscard]] QQuickItem* item(const char* name) const;
@@ -59,8 +59,8 @@ Item {
         onSettingsRequested: scene.settingsOpened += 1
     }
 
-    SettingsQualitySection {
-        objectName: "card"
+    SettingsQualityRow {
+        objectName: "row"
         width: 600
         canChoose: true
         dataSaver: false
@@ -106,43 +106,35 @@ void AudioQualityUiTest::thePanelLeadsToSettings()
 
 void AudioQualityUiTest::theChoiceFollowsTheSetting()
 {
-    QQuickItem* card = item("card");
-    QQuickItem* best = item("bestAvailable");
-    QQuickItem* saver = item("dataSaver");
-    QVERIFY(card != nullptr && best != nullptr && saver != nullptr);
-    QVERIFY(best->property("picked").toBool());
+    QQuickItem* row = item("row");
+    QVERIFY(row != nullptr);
+    QCOMPARE(row->property("currentIndex").toInt(), 0);
 
-    QVERIFY(QMetaObject::invokeMethod(saver, "click"));
-    QVERIFY(card->property("dataSaver").toBool());
-    QVERIFY(saver->property("picked").toBool());
-    QVERIFY(!best->property("picked").toBool());
+    QVERIFY(QMetaObject::invokeMethod(row, "activated", Q_ARG(int, 1)));
+    QVERIFY(row->property("dataSaver").toBool());
+    QCOMPARE(row->property("currentIndex").toInt(), 1);
 
     // Changed on another device.
-    card->setProperty("dataSaver", false);
-    QVERIFY(best->property("picked").toBool());
-    QVERIFY(!saver->property("picked").toBool());
+    row->setProperty("dataSaver", false);
+    QCOMPARE(row->property("currentIndex").toInt(), 0);
 }
 
-void AudioQualityUiTest::theCardShowsOnlyWhatApplies()
+void AudioQualityUiTest::theRowShowsOnlyWhatApplies()
 {
-    QQuickItem* card = item("card");
+    QQuickItem* row = item("row");
     QQuickItem* badge = item("badge");
-    QQuickItem* playing = item("nowPlaying");
-    QVERIFY(card != nullptr && badge != nullptr && playing != nullptr);
-    QCOMPARE(playing->property("description").toString(), QStringLiteral("Lossless · 16-bit 44.1 kHz ALAC"));
-    QVERIFY(playing->isVisible());
-    QVERIFY(!item("sourceQuality")->isVisible());
-
-    // A source with one quality says so instead of offering a choice.
-    card->setProperty("canChoose", false);
-    QVERIFY(!item("bestAvailable")->isVisible());
-    QVERIFY(!item("dataSaver")->isVisible());
-    QVERIFY(item("sourceQuality")->isVisible());
+    QVERIFY(row != nullptr && badge != nullptr);
+    QCOMPARE(row->property("description").toString(), QStringLiteral("Now playing: Lossless · 16-bit 44.1 kHz ALAC"));
 
     // Nothing lossless playing.
     badge->setProperty("text", QString());
-    QVERIFY(!playing->isVisible());
-    QVERIFY(card->isVisible());
+    QCOMPARE(row->property("description").toString(), QString());
+    QVERIFY(row->property("selectShown").toBool());
+
+    // A source with one quality says so instead of offering a choice.
+    row->setProperty("canChoose", false);
+    QVERIFY(!row->property("selectShown").toBool());
+    QVERIFY(!row->property("description").toString().isEmpty());
 }
 
 QTEST_MAIN(AudioQualityUiTest)

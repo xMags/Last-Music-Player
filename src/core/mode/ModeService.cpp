@@ -41,14 +41,12 @@ void ModeService::start()
 SourceMode ModeService::resolveStoredMode()
 {
     const QString stored = m_settings.string(keys::RemoteAccessMode);
-    const bool usedApiKey = stored == RetiredApiKeyModeName;
-    if (!stored.isEmpty() && !usedApiKey) {
+    if (!stored.isEmpty() && stored != RetiredApiKeyModeName) {
         return sourceModeFromStored(stored);
     }
-    // Nothing goes online for a new user before the first-start page asked them.
-    const SourceMode initial = usedApiKey ? SourceMode::Addons : SourceMode::LocalOnly;
-    m_settings.setString(keys::RemoteAccessMode, QString(sourceModeName(initial)));
-    return initial;
+    // A new user has music to find from the first start on.
+    m_settings.setString(keys::RemoteAccessMode, QString(sourceModeName(SourceMode::Addons)));
+    return SourceMode::Addons;
 }
 
 ModeConditions ModeService::conditions() const

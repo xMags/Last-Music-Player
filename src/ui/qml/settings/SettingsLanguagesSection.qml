@@ -5,13 +5,8 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// Region and languages (views/settings-languages.ts renderLanguageSettings;
-// views.css 1403-1570): the music region Browse shows, then which languages
-// recommendations keep to. Under the mode
-// choice, in the same row, a panel (parts 12px apart): Automatic shows what was detected from listening and Detect
-// again; Choose the chosen languages as pills with Edit, which opens the
-// checklist (saved as it is ticked); Off says every language is included.
-// Then "Tune your recommendations" opens the welcome flow.
+// Which languages recommendations keep to: found from listening, ticked by the user, or any.
+// Then the welcome flow again, to pick languages and artists in one go.
 SettingsSection {
     id: section
 
@@ -19,310 +14,224 @@ SettingsSection {
     readonly property var modes: ["auto", "custom", "off"]
     readonly property bool automatic: section.model.mode === "auto"
     readonly property bool choosing: section.model.mode === "custom"
-    // Choose with a catalogue to choose from.
-    readonly property bool catalogReady: section.choosing && !section.model.catalogLoading
-        && section.model.catalogError === "" && !section.model.catalogEmpty
 
-    iconName: "music-note"
     title: qsTr("Region and languages")
 
-    SettingsRow {
-        title: qsTr("Music region")
-        iconName: "globe"
-        description: section.model.regionError !== "" ? section.model.regionError
-                                                      : qsTr("Charts, new releases and catalog in Browse")
-        descriptionError: section.model.regionError !== ""
-
-        // The region list, in the Settings dropdown's box.
-        SettingsRegionPicker {
-            id: regionPicker
-
-            implicitHeight: 36
-            implicitWidth: Math.max(200, implicitContentWidth + leftPadding + rightPadding)
-            background: SettingsPickerBox {
-                picker: regionPicker
-            }
-        }
+    function namesOf(languages: var): string {
+        return languages.map(language => language.name).join(", ")
     }
 
-    SettingsRow {
+    function detectedLine(): string {
+        if (section.model.detectError !== "")
+            return section.model.detectError
+        if (section.model.detected.length > 0) {
+            const names = section.namesOf(section.model.detected)
+            return section.model.detectedAgo !== "" ? names + " · " + qsTr("Updated %1").arg(section.model.detectedAgo) : names
+        }
+        if (section.model.detecting)
+            return qsTr("Detecting your languages…")
+        if (section.model.regionLanguages.length > 0)
+            return qsTr("Not enough listening yet. Until then, recommendations keep to your region's languages:")
+                + " " + section.namesOf(section.model.regionLanguages)
+        return qsTr("Not enough listening yet. Keep playing and it will learn your languages.")
+    }
+
+    SettingsSelectRow {
         title: qsTr("Recommendation languages")
         iconName: "languages"
-        description: qsTr("Autoplay, Home and similar artists keep to these. Search, charts, your library and playlists still show everything.")
+        description: section.model.mode === "off" ? qsTr("Recommendations include every language.")
+            : qsTr("Autoplay, Home and similar artists keep to these. Search, charts, your library and playlists still show everything.")
+        choices: [qsTr("Automatic"), qsTr("Choose"), qsTr("Off")]
+        currentIndex: section.modes.indexOf(section.model.mode)
+        onActivated: index => section.model.selectMode(section.modes[index])
+    }
 
-        SettingsSegmented {
-            choices: [qsTr("Automatic"), qsTr("Choose"), qsTr("Off")]
-            currentIndex: section.modes.indexOf(section.model.mode)
-            Accessible.name: qsTr("Recommendation languages")
-            onActivated: index => section.model.selectMode(section.modes[index])
+    SettingsRow {
+        shown: section.automatic
+        title: qsTr("Detected languages")
+        iconName: "waveform"
+        description: section.detectedLine()
+        descriptionError: section.model.detectError !== ""
+
+        SettingsButton {
+            working: section.model.detecting
+            // Faded while it runs, but it keeps the keyboard focus.
+            opacity: section.model.detecting ? Theme.disabledOpacity : 1
+            text: section.model.detecting ? qsTr("Detecting…") : qsTr("Detect again")
+            onClicked: {
+                if (!section.model.detecting)
+                    section.model.detect()
+            }
         }
     }
 
-    // Under the choice, part of its row: what was detected, the chosen
-    // languages, or that every language is included.
-    SettingsBlock {
-        joined: true
-        underRowText: true
-        keywords: qsTr("Recommendation languages")
+    SettingsFold {
+        shown: section.choosing
+        title: qsTr("Chosen languages")
+        iconName: "check"
+        description: section.model.chosen.length > 0 ? section.namesOf(section.model.chosen)
+                                                     : qsTr("No languages chosen yet.")
+        // Without any chosen the list stays open until one is.
+        open: section.model.editorOpen
+        onToggled: section.model.toggleEditor()
 
-        ColumnLayout {
-            id: panel
-
-            width: parent.width
-            spacing: 12
-
-            // --- Automatic ---------------------------------------------
-            Lead {
-                visible: section.automatic
-                busy: section.model.detected.length === 0 && section.model.detecting
-                text: section.model.detected.length > 0 ? qsTr("Detected from your listening:")
-                    : section.model.detecting ? qsTr("Detecting your languages…")
-                    : section.model.regionLanguages.length > 0
-                        ? qsTr("Not enough listening yet. Until then, recommendations keep to your region's languages:")
-                        : qsTr("Not enough listening yet. Keep playing and it will learn your languages.")
-            }
-
-            Pills {
-                visible: section.automatic && (section.model.detected.length > 0
-                    || (!section.model.detecting && section.model.regionLanguages.length > 0))
-                languages: section.model.detected.length > 0 ? section.model.detected : section.model.regionLanguages
-                Accessible.name: section.model.detected.length > 0 ? qsTr("Detected languages") : qsTr("Region languages")
-            }
-
-            // .settings-language-updated: 12px, the secondary colour.
-            AppText {
-                Layout.fillWidth: true
-                visible: section.automatic && section.model.detected.length > 0 && section.model.detectedAgo !== ""
-                text: qsTr("Updated %1").arg(section.model.detectedAgo)
-                font: Theme.settingsLanguageNative
-                color: Theme.fgSecondary
-            }
-
-            // .settings-language-actions: Detect again, then its error.
-            Flow {
-                Layout.fillWidth: true
-                visible: section.automatic
-                spacing: 12
-
-                SettingsButton {
-                    link: true
-                    small: true
-                    working: section.model.detecting
-                    // aria-disabled while it runs: faded, but still focusable.
-                    opacity: section.model.detecting ? Theme.disabledOpacity : 1
-                    text: section.model.detecting ? qsTr("Detecting…") : qsTr("Detect again")
-                    onClicked: {
-                        if (!section.model.detecting)
-                            section.model.detect()
-                    }
-                }
-
-                Hint {
-                    visible: section.model.detectError !== ""
-                    error: true
-                    text: section.model.detectError
-                }
-            }
-
-            // --- Choose ------------------------------------------------
-            Lead {
-                visible: section.choosing && section.model.catalogLoading
-                busy: true
-                text: qsTr("Loading languages…")
-            }
-
-            Flow {
-                Layout.fillWidth: true
-                visible: section.choosing && !section.model.catalogLoading && section.model.catalogError !== ""
-                spacing: 12
-
-                Hint {
-                    error: true
-                    text: section.model.catalogError
-                }
-
-                SettingsButton {
-                    small: true
-                    text: qsTr("Retry")
-                    onClicked: section.model.retryCatalog()
-                }
-            }
-
-            Lead {
-                visible: section.choosing && !section.model.catalogLoading && section.model.catalogError === ""
-                    && section.model.catalogEmpty
-                text: qsTr("No languages are available right now.")
-            }
-
-            Lead {
-                visible: section.catalogReady && section.model.chosen.length === 0
-                text: qsTr("No languages chosen yet.")
-            }
-
-            // .settings-language-summary: the pills flow, Edit at the end of
-            // the line (margin-left: auto), at least 64px wide.
-            Item {
-                Layout.fillWidth: true
-                visible: section.catalogReady && section.model.chosen.length > 0
-                implicitHeight: summary.implicitHeight
-
-                Flow {
-                    id: summary
-
-                    width: parent.width
-                    spacing: 10
-
-                    Repeater {
-                        model: section.model.chosen
-
-                        SettingsLanguagePill {
-                            required property var modelData
-
-                            language: modelData
-                        }
-                    }
-
-                    // Holds Edit's place after the last pill: on that line
-                    // when it fits, else on a line of its own.
-                    Item {
-                        id: editSlot
-
-                        width: edit.width
-                        // A pill's height, so Edit centres on the line.
-                        height: Math.max(edit.height, 30)
-                    }
-                }
-
-                // margin-left: auto: at the end of the line its place is on.
-                SettingsButton {
-                    id: edit
-
-                    x: Direction.place(summary.width - width, width, summary.width)
-                    y: editSlot.y + (editSlot.height - height) / 2
-                    small: true
-                    implicitWidth: Math.max(64, implicitContentWidth + leftPadding + rightPadding)
-                    text: section.model.editorOpen ? qsTr("Done") : qsTr("Edit")
-                    Accessible.description: qsTr("Chosen languages")
-                    onClicked: section.model.toggleEditor()
-                }
-            }
-
-            // .settings-language-editor: search, groups, hint, foot; 14px
-            // apart. An empty Choose keeps it open until a pick.
+        SettingsBlock {
             ColumnLayout {
                 id: editor
 
-                Layout.fillWidth: true
-                visible: section.catalogReady && (section.model.editorOpen || section.model.chosen.length === 0)
+                readonly property bool ready: !section.model.catalogLoading && section.model.catalogError === ""
+                    && !section.model.catalogEmpty
+
+                width: parent.width
                 spacing: 14
 
-                LanguageSearch {
-                    Layout.fillWidth: true
+                RowLayout {
+                    visible: section.model.catalogLoading
+                    spacing: 8
+
+                    SettingsSpinner {}
+
+                    Hint {
+                        text: qsTr("Loading languages…")
+                    }
                 }
 
-                Repeater {
-                    model: section.model.groups
+                RowLayout {
+                    visible: !section.model.catalogLoading && section.model.catalogError !== ""
+                    spacing: 12
 
-                    // .settings-language-group: the title over the list, 6px.
-                    ColumnLayout {
-                        id: group
+                    Hint {
+                        error: true
+                        text: section.model.catalogError
+                    }
 
-                        required property var modelData
+                    SettingsButton {
+                        small: true
+                        text: qsTr("Retry")
+                        onClicked: section.model.retryCatalog()
+                    }
+                }
 
+                Hint {
+                    visible: !section.model.catalogLoading && section.model.catalogError === ""
+                        && section.model.catalogEmpty
+                    text: qsTr("No languages are available right now.")
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: editor.ready
+                    spacing: 14
+
+                    LanguageSearch {
                         Layout.fillWidth: true
-                        spacing: 6
+                    }
 
-                        AppText {
+                    Repeater {
+                        model: section.model.groups
+
+                        // .settings-language-group: the title over the list, 6px.
+                        ColumnLayout {
+                            id: group
+
+                            required property var modelData
+
                             Layout.fillWidth: true
-                            text: group.modelData.label.toUpperCase()
-                            font: Theme.settingsLanguageGroup
-                            lineHeight: Theme.lineHeightSettingsLanguageGroup
-                            lineHeightMode: Text.FixedHeight
-                            color: Theme.fgTertiary
-                        }
+                            spacing: 6
 
-                        // .settings-language-list: margin 0 -8px; columns of
-                        // at least 190px filling the width, 2px by 12px apart.
-                        Grid {
-                            id: list
+                            AppText {
+                                Layout.fillWidth: true
+                                text: group.modelData.label.toUpperCase()
+                                font: Theme.settingsLanguageGroup
+                                lineHeight: Theme.lineHeightSettingsLanguageGroup
+                                lineHeightMode: Text.FixedHeight
+                                color: Theme.fgTertiary
+                            }
 
-                            // From the editor's width, not the group's: the group
-                            // is sized from this list, which would loop.
-                            readonly property real span: editor.width + 16
-                            readonly property int count: Math.max(1, Math.floor((span + 12) / (190 + 12)))
+                            // .settings-language-list: margin 0 -8px; columns of
+                            // at least 190px filling the width, 2px by 12px apart.
+                            Grid {
+                                id: list
 
-                            Layout.leftMargin: -8
-                            Layout.rightMargin: -8
-                            // Its width follows the editor's; asking for it
-                            // as a minimum widened the editor, which widened
-                            // this, without end.
-                            Layout.minimumWidth: 0
-                            Layout.preferredWidth: span
-                            columns: count
-                            rowSpacing: 2
-                            columnSpacing: 12
+                                // From the editor's width, not the group's: the group
+                                // is sized from this list, which would loop.
+                                readonly property real span: editor.width + 16
+                                readonly property int count: Math.max(1, Math.floor((span + 12) / (190 + 12)))
 
-                            Repeater {
-                                model: group.modelData.languages
+                                Layout.leftMargin: -8
+                                Layout.rightMargin: -8
+                                // Its width follows the editor's; asking for it
+                                // as a minimum widened the editor, which widened
+                                // this, without end.
+                                Layout.minimumWidth: 0
+                                Layout.preferredWidth: span
+                                columns: count
+                                rowSpacing: 2
+                                columnSpacing: 12
 
-                                SettingsLanguageOption {
-                                    required property var modelData
+                                Repeater {
+                                    model: group.modelData.languages
 
-                                    width: (list.span - (list.count - 1) * list.columnSpacing) / list.count
-                                    language: modelData
+                                    SettingsTick {
+                                        required property var modelData
+
+                                        width: (list.span - (list.count - 1) * list.columnSpacing) / list.count
+                                        text: modelData.name
+                                        detail: modelData.nativeName
+                                        checked: modelData.checked === true
+                                        refused: modelData.refused === true
+                                        onClicked: {
+                                            if (!refused || checked)
+                                                section.model.toggleLanguage(modelData.code)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                // .settings-language-empty: 13px, the tertiary colour.
-                AppText {
-                    Layout.fillWidth: true
-                    visible: section.model.groups.length === 0
-                    text: qsTr("No languages match")
-                    font: Theme.settingsLanguageText
-                    color: Theme.fgTertiary
-                }
-
-                Hint {
-                    Layout.fillWidth: true
-                    visible: text !== ""
-                    text: section.model.hint
-                }
-
-                // .settings-language-foot: the count and how it saves, at
-                // either end, 12px/17px.
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: 16
-
+                    // .settings-language-empty: 13px, the tertiary colour.
                     AppText {
-                        id: countLabel
-
-                        text: section.model.countText
-                        font: Theme.settingsRowDescription
-                        lineHeight: Theme.lineHeightSettingsRowDescription
-                        lineHeightMode: Text.FixedHeight
+                        Layout.fillWidth: true
+                        visible: section.model.groups.length === 0
+                        text: qsTr("No languages match")
+                        font: Theme.settingsLanguageText
                         color: Theme.fgTertiary
                     }
 
-                    AppText {
-                        width: Math.max(implicitWidth, parent.width - (Direction.mirrored ? countLabel.width + 16 : x))
-                        horizontalAlignment: Text.AlignRight
-                        text: qsTr("Changes save as you tick")
-                        font: Theme.settingsRowDescription
-                        lineHeight: Theme.lineHeightSettingsRowDescription
-                        lineHeightMode: Text.FixedHeight
-                        color: Theme.fgTertiary
+                    Hint {
+                        Layout.fillWidth: true
+                        visible: text !== ""
+                        text: section.model.hint
+                    }
+
+                    // .settings-language-foot: the count and how it saves, at
+                    // either end, 12px/17px.
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 16
+
+                        AppText {
+                            id: countLabel
+
+                            text: section.model.countText
+                            font: Theme.settingsRowDescription
+                            lineHeight: Theme.lineHeightSettingsRowDescription
+                            lineHeightMode: Text.FixedHeight
+                            color: Theme.fgTertiary
+                        }
+
+                        AppText {
+                            width: Math.max(implicitWidth, parent.width - (Direction.mirrored ? countLabel.width + 16 : x))
+                            horizontalAlignment: Text.AlignRight
+                            text: qsTr("Changes save as you tick")
+                            font: Theme.settingsRowDescription
+                            lineHeight: Theme.lineHeightSettingsRowDescription
+                            lineHeightMode: Text.FixedHeight
+                            color: Theme.fgTertiary
+                        }
                     }
                 }
-            }
-
-            // --- Off ---------------------------------------------------
-            Lead {
-                visible: section.model.mode === "off"
-                text: qsTr("Recommendations include every language.")
             }
         }
     }
@@ -338,60 +247,13 @@ SettingsSection {
         }
     }
 
-    // The flow saves on its own; once it closes the section shows what was
-    // picked there.
+    // The flow saves on its own; once it closes the section shows what was picked there.
     Connections {
         target: App.welcome
 
         function onVisibleChanged() {
             if (!App.welcome.visible)
                 section.model.refresh()
-        }
-    }
-
-    // .settings-language-lead: 13px/18px, the secondary colour, a spinner in
-    // front while busy, 8px apart.
-    component Lead: RowLayout {
-        property alias text: leadText.text
-        property bool busy: false
-
-        Layout.fillWidth: true
-        spacing: 8
-
-        SettingsSpinner {
-            visible: parent.busy
-        }
-
-        AppText {
-            id: leadText
-
-            Layout.fillWidth: true
-            font: Theme.settingsLanguageText
-            lineHeight: Theme.lineHeightSettingsLanguageText
-            lineHeightMode: Text.FixedHeight
-            color: Theme.fgSecondary
-            wrapMode: Text.Wrap
-        }
-    }
-
-    // .settings-language-pills: a wrapping row, 8px apart.
-    component Pills: Flow {
-        id: pillFlow
-
-        property var languages: []
-
-        Layout.fillWidth: true
-        spacing: 8
-        Accessible.role: Accessible.List
-
-        Repeater {
-            model: pillFlow.languages
-
-            SettingsLanguagePill {
-                required property var modelData
-
-                language: modelData
-            }
         }
     }
 

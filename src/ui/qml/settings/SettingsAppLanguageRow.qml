@@ -7,7 +7,7 @@ SettingsRow {
     id: row
 
     title: qsTr("App language")
-    iconName: "globe"
+    iconName: "languages"
     description: App.language.needsRestart ? qsTr("Restart the app to use it")
                                            : qsTr("The language of menus, buttons and messages")
 
@@ -23,7 +23,7 @@ SettingsRow {
         CountryPicker {
             id: picker
 
-            implicitHeight: 36
+            implicitHeight: SettingsStyle.controlHeight
             implicitWidth: Math.max(200, implicitContentWidth + leftPadding + rightPadding)
             searchable: false
             listName: row.title

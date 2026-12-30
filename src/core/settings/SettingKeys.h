@@ -155,9 +155,6 @@ inline constexpr QLatin1StringView OfflineTab{"OfflineTab"};
 // string "default", "followed" or "all", default "default". Which account
 // artists Library's Artists tab lists. Added by this version.
 inline constexpr QLatin1StringView AccountArtistsView{"AccountArtistsView"};
-// bool. The first-run music source page: stored false when it is shown and
-// true once a source was chosen; missing until then. Added by this version.
-inline constexpr QLatin1StringView SourceChoiceSeen{"SourceChoiceSeen"};
 // bool, default false. The one-time move of the old home history into the database.
 inline constexpr QLatin1StringView LegacyHomeHistoryMigrated{"LegacyHomeHistoryMigrated"};
 // string, default "" (as Windows). The language of the app's own texts, a code

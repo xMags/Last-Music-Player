@@ -1,55 +1,37 @@
 import QtQuick
 import LastMusicPlayer
 
-// One group of the Settings page: its 20px title (and a line under it),
-// then its cards, 20px apart. While the page is searched the group shows
-// all its cards when its title matches, else only the cards that match,
-// and hides when none does.
+// The settings of one topic. On the topic's own page the header names it; in a search its
+// title stands over what was found. A search that finds the title shows everything here.
 Column {
     id: group
 
     property string title: ""
-    property string note: ""
-    property bool shown: true
-    default property alias cards: stack.data
+    default property alias sections: stack.data
 
-    // Read by the cards inside (SettingsSection.hostGroup).
-    readonly property bool groupSearchForced: SettingsStyle.needle === "" || SettingsStyle.matches(group.title)
+    readonly property bool searching: SettingsStyle.needle !== ""
+    readonly property bool searchForced: !group.searching || SettingsStyle.matches(group.title)
 
-    visible: shown && (SettingsStyle.needle === "" || stack.visibleChildren.some(item => item.height > 0))
-    spacing: 20
+    spacing: 8
 
-    Column {
-        width: group.width
-        spacing: 6
-
-        AppText {
-            width: parent.width
-            text: group.title
-            font.family: SettingsStyle.family
-            font.pixelSize: 20
-            font.weight: Font.DemiBold
-            color: SettingsStyle.title
-            elide: Text.ElideRight
-            Accessible.role: Accessible.Heading
-            Accessible.name: group.title
-        }
-
-        AppText {
-            width: parent.width
-            visible: group.note !== ""
-            text: group.note
-            font.family: SettingsStyle.family
-            font.pixelSize: 13
-            color: SettingsStyle.description
-            wrapMode: Text.Wrap
-        }
+    AppText {
+        x: 2
+        width: group.width - x
+        // Told by height: `visible` would hide the sections from the count for good.
+        visible: group.searching && stack.implicitHeight > 0
+        text: group.title
+        font.family: SettingsStyle.family
+        font.pixelSize: 14
+        font.weight: Font.DemiBold
+        color: SettingsStyle.title
+        elide: Text.ElideRight
+        Accessible.role: Accessible.Heading
     }
 
     Column {
         id: stack
 
         width: group.width
-        spacing: 20
+        spacing: group.searching ? SettingsStyle.cardGap : SettingsStyle.sectionGap
     }
 }

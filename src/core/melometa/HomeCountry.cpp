@@ -62,12 +62,11 @@ QUrl locationAddress(const QUrl& listsAddress)
 }
 
 HomeCountry::HomeCountry(SettingsStore& settings, net::IHttpTransport& transport, const QUrl& listsAddress,
-                         std::function<bool()> mayAsk, QObject* parent)
+                         QObject* parent)
     : QObject(parent)
     , m_settings(settings)
     , m_transport(transport)
     , m_locationAddress(locationAddress(listsAddress))
-    , m_mayAsk(std::move(mayAsk))
 {
 }
 
@@ -98,7 +97,7 @@ QString HomeCountry::wanted() const
 
 void HomeCountry::locate()
 {
-    if (m_located || choice() != Automatic || (m_mayAsk && !m_mayAsk())) {
+    if (m_located || choice() != Automatic) {
         return;
     }
     m_located = true;

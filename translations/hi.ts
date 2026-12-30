@@ -2,6 +2,85 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="hi" sourcelanguage="en">
 <context>
+    <name>AccountsTopic</name>
+    <message>
+        <source>Accounts</source>
+        <translation>खाते</translation>
+    </message>
+    <message>
+        <source>Sign out first to switch</source>
+        <translation>बदलने के लिए पहले साइन आउट करें</translation>
+    </message>
+    <message>
+        <source>Magneto account</source>
+        <translation>Magneto खाता</translation>
+    </message>
+    <message>
+        <source>Signing out…</source>
+        <translation>साइन आउट हो रहा है…</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>डिस्कनेक्ट करें</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>साइन आउट करें</translation>
+    </message>
+    <message>
+        <source>Your library, playlists and likes on all your devices</source>
+        <translation>आपकी लाइब्रेरी, प्लेलिस्ट और पसंद आपके सभी डिवाइस पर</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>साइन इन करें</translation>
+    </message>
+    <message>
+        <source>Your own server</source>
+        <translation>आपका अपना सर्वर</translation>
+    </message>
+    <message>
+        <source>Your library, from a media server you run</source>
+        <translation>आपकी लाइब्रेरी, आपके चलाए मीडिया सर्वर से</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>कनेक्ट करें</translation>
+    </message>
+    <message>
+        <source>Music from your Jellyfin server</source>
+        <translation>आपके Jellyfin सर्वर का संगीत</translation>
+    </message>
+    <message>
+        <source>Navidrome and other Subsonic servers</source>
+        <translation>Navidrome और दूसरे Subsonic सर्वर</translation>
+    </message>
+    <message>
+        <source>Songs you keep in your Drive</source>
+        <translation>आपकी Drive में रखे गाने</translation>
+    </message>
+    <message>
+        <source>Songs from your chats and channels</source>
+        <translation>आपकी चैट और चैनलों के गाने</translation>
+    </message>
+    <message>
+        <source>Coming later</source>
+        <translation>बाद में आएगा</translation>
+    </message>
+    <message>
+        <source>Disconnect from %1?</source>
+        <translation>%1 से डिस्कनेक्ट करें?</translation>
+    </message>
+    <message>
+        <source>Sign out of %1?</source>
+        <translation>%1 से साइन आउट करें?</translation>
+    </message>
+    <message>
+        <source>Your synced library will require signing in again on this device.</source>
+        <translation>सिंक की गई लाइब्रेरी के लिए इस डिवाइस पर फिर से साइन इन करना होगा।</translation>
+    </message>
+</context>
+<context>
     <name>AddAddonDialog</name>
     <message>
         <source>Add a playback addon</source>
@@ -207,6 +286,81 @@
     <message>
         <source>Loading</source>
         <translation>लोड हो रहा है</translation>
+    </message>
+</context>
+<context>
+    <name>AppearanceTopic</name>
+    <message>
+        <source>Appearance</source>
+        <translation>दिखावट</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>थीम</translation>
+    </message>
+    <message>
+        <source>Light, dark, or follow Windows</source>
+        <translation>लाइट, डार्क या Windows के अनुसार</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>लाइट</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>डार्क</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>सिस्टम</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>एक्सेंट रंग</translation>
+    </message>
+    <message>
+        <source>Highlights, sliders and the progress bar</source>
+        <translation>हाइलाइट, स्लाइडर और प्रोग्रेस बार</translation>
+    </message>
+    <message>
+        <source>Window background</source>
+        <translation>विंडो का बैकग्राउंड</translation>
+    </message>
+    <message>
+        <source>Restart Last Music Player to see it</source>
+        <translation>इसे देखने के लिए Last Music Player रीस्टार्ट करें</translation>
+    </message>
+    <message>
+        <source>A plain sidebar and title bar</source>
+        <translation>सादा साइडबार और टाइटल बार</translation>
+    </message>
+    <message>
+        <source>The sidebar takes a soft tint of your wallpaper</source>
+        <translation>साइडबार पर आपके वॉलपेपर का हल्का रंग आता है</translation>
+    </message>
+    <message>
+        <source>The sidebar shows a blur of what is behind the window</source>
+        <translation>साइडबार में विंडो के पीछे की चीज़ें धुंधली दिखती हैं</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>सॉलिड</translation>
+    </message>
+    <message>
+        <source>Mica</source>
+        <translation>Mica</translation>
+    </message>
+    <message>
+        <source>Acrylic</source>
+        <translation>Acrylic</translation>
+    </message>
+    <message>
+        <source>Album art on player bar</source>
+        <translation>प्लेयर बार पर एल्बम कवर</translation>
+    </message>
+    <message>
+        <source>Display artwork next to the now-playing track.</source>
+        <translation>अभी चल रहे गाने के साथ कवर दिखाएं।</translation>
     </message>
 </context>
 <context>
@@ -1967,6 +2121,133 @@
     </message>
 </context>
 <context>
+    <name>DataTopic</name>
+    <message>
+        <source>Privacy and data</source>
+        <translation>प्राइवेसी और डेटा</translation>
+    </message>
+    <message>
+        <source>Data folder</source>
+        <translation>डेटा फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Where the library, settings and caches are kept on this PC</source>
+        <translation>इस PC पर लाइब्रेरी, सेटिंग और कैश रखने की जगह</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>खोलें</translation>
+    </message>
+    <message>
+        <source>Clear listening history</source>
+        <translation>सुनने की हिस्ट्री मिटाएं</translation>
+    </message>
+    <message>
+        <source>Working…</source>
+        <translation>काम चल रहा है…</translation>
+    </message>
+    <message>
+        <source>Clear history</source>
+        <translation>हिस्ट्री मिटाएं</translation>
+    </message>
+    <message>
+        <source>Remove all downloads</source>
+        <translation>सभी डाउनलोड हटाएं</translation>
+    </message>
+    <message>
+        <source>Frees the space they use. Songs stay in your library.</source>
+        <translation>इससे जगह खाली होगी। गाने आपकी लाइब्रेरी में रहेंगे।</translation>
+    </message>
+    <message>
+        <source>Remove all</source>
+        <translation>सभी हटाएं</translation>
+    </message>
+    <message>
+        <source>Reset settings</source>
+        <translation>सेटिंग रीसेट करें</translation>
+    </message>
+    <message>
+        <source>Restore all preferences to their defaults. Your music and data are not affected.</source>
+        <translation>सभी सेटिंग डिफ़ॉल्ट पर वापस लाएं। आपके म्यूज़िक और डेटा पर असर नहीं पड़ेगा।</translation>
+    </message>
+    <message>
+        <source>Reset app data</source>
+        <translation>ऐप का डेटा रीसेट करें</translation>
+    </message>
+    <message>
+        <source>Sign out and erase settings, queue, artwork and audio caches on this computer. Your synced likes, playlists and history stay online.</source>
+        <translation>साइन आउट करें और इस कंप्यूटर से सेटिंग, क्यू, कवर और ऑडियो कैश मिटाएं। आपके सिंक किए हुए लाइक, प्लेलिस्ट और हिस्ट्री ऑनलाइन बने रहेंगे।</translation>
+    </message>
+    <message>
+        <source>Delete all data</source>
+        <translation>सारा डेटा मिटाएं</translation>
+    </message>
+    <message>
+        <source>Clears the library, history, likes, playlists, queues, settings, sign-in and caches. Music files on disk are not deleted.</source>
+        <translation>लाइब्रेरी, हिस्ट्री, लाइक, प्लेलिस्ट, क्यू, सेटिंग, साइन-इन और कैश मिटाता है। डिस्क पर रखी म्यूज़िक फ़ाइलें नहीं मिटतीं।</translation>
+    </message>
+    <message>
+        <source>Cleaning up…</source>
+        <translation>सफ़ाई हो रही है…</translation>
+    </message>
+    <message>
+        <source>Clear listening history?</source>
+        <translation>सुनने की हिस्ट्री मिटाएं?</translation>
+    </message>
+    <message>
+        <source>This permanently removes your synced play history and resets Listen Again and Most Played. Liked songs and playlists stay intact.</source>
+        <translation>इससे आपकी सिंक की हुई हिस्ट्री हमेशा के लिए मिट जाएगी, और “फिर से सुनें” और “सबसे ज़्यादा चलाए गए” रीसेट हो जाएंगे। लाइक किए गाने और प्लेलिस्ट बने रहेंगे।</translation>
+    </message>
+    <message>
+        <source>Remove all downloads?</source>
+        <translation>सभी डाउनलोड हटाएं?</translation>
+    </message>
+    <message>
+        <source>This deletes every downloaded song from this PC. Songs stay in your library and can be downloaded again.</source>
+        <translation>इससे डाउनलोड किए सभी गाने इस PC से मिट जाएंगे। गाने आपकी लाइब्रेरी में रहेंगे और फिर से डाउनलोड किए जा सकते हैं।</translation>
+    </message>
+    <message>
+        <source>Reset settings?</source>
+        <translation>सेटिंग रीसेट करें?</translation>
+    </message>
+    <message>
+        <source>Restore all preferences to their defaults? Your music library and data are not affected.</source>
+        <translation>सभी सेटिंग डिफ़ॉल्ट पर वापस लाएं? आपकी म्यूज़िक लाइब्रेरी और डेटा पर असर नहीं पड़ेगा।</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>रीसेट करें</translation>
+    </message>
+    <message>
+        <source>Reset %1?</source>
+        <translation>%1 को रीसेट करें?</translation>
+    </message>
+    <message>
+        <source>This signs you out and erases %1 settings, queue, and cached audio on this device. Your synced likes, playlists, and history stay online.</source>
+        <translation>इससे आप साइन आउट हो जाएंगे और इस डिवाइस से %1 की सेटिंग, क्यू और कैश किया ऑडियो मिट जाएगा। आपके सिंक किए हुए लाइक, प्लेलिस्ट और हिस्ट्री ऑनलाइन बने रहेंगे।</translation>
+    </message>
+    <message>
+        <source>Reset app</source>
+        <translation>ऐप रीसेट करें</translation>
+    </message>
+    <message>
+        <source>Delete all data?</source>
+        <translation>सारा डेटा मिटाएं?</translation>
+    </message>
+    <message>
+        <source>This clears the local library database, playback history, liked tracks, playlists, queues, settings, provider config and app caches. Music files on disk are not deleted.</source>
+        <translation>इससे लोकल लाइब्रेरी डेटाबेस, प्लेबैक हिस्ट्री, लाइक किए गाने, प्लेलिस्ट, क्यू, सेटिंग, प्रोवाइडर की सेटिंग और ऐप के कैश मिट जाएंगे। डिस्क पर रखी म्यूज़िक फ़ाइलें नहीं मिटेंगी।</translation>
+    </message>
+    <message>
+        <source>Type CLEAN UP to confirm</source>
+        <translation>पुष्टि के लिए CLEAN UP लिखें</translation>
+    </message>
+    <message>
+        <source>Type CLEAN UP in capitals to confirm.</source>
+        <translation>पुष्टि के लिए बड़े अक्षरों में CLEAN UP लिखें।</translation>
+    </message>
+</context>
+<context>
     <name>EpisodeButton</name>
     <message>
         <source>Pause %1</source>
@@ -2085,21 +2366,6 @@
     <message>
         <source>Try again</source>
         <translation>फिर से कोशिश करें</translation>
-    </message>
-</context>
-<context>
-    <name>FirstRunPage</name>
-    <message>
-        <source>Welcome to %1</source>
-        <translation>%1 में आपका स्वागत है</translation>
-    </message>
-    <message>
-        <source>Find music from around the world, listen to live radio, and play the songs on your PC.</source>
-        <translation>दुनिया भर का म्यूज़िक खोजें, लाइव रेडियो सुनें और अपने PC के गाने चलाएँ।</translation>
-    </message>
-    <message>
-        <source>Continue</source>
-        <translation>जारी रखें</translation>
     </message>
 </context>
 <context>
@@ -2669,6 +2935,25 @@
     </message>
 </context>
 <context>
+    <name>LanguageTopic</name>
+    <message>
+        <source>Language and region</source>
+        <translation>भाषा और क्षेत्र</translation>
+    </message>
+    <message>
+        <source>Music region</source>
+        <translation>म्यूज़िक क्षेत्र</translation>
+    </message>
+    <message>
+        <source>Charts, new releases and catalog in Browse</source>
+        <translation>ब्राउज़ में चार्ट, नई रिलीज़ और कैटलॉग</translation>
+    </message>
+    <message>
+        <source>The music on Home. Automatic uses your approximate location.</source>
+        <translation>होम पर दिखने वाला म्यूज़िक। “अपने-आप” आपकी अनुमानित लोकेशन का इस्तेमाल करता है।</translation>
+    </message>
+</context>
+<context>
     <name>LeadEpisodeCard</name>
     <message>
         <source>Continue</source>
@@ -2866,6 +3151,113 @@
     <message>
         <source>Plays</source>
         <translation>चलाया गया</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryTopic</name>
+    <message>
+        <source>Library and downloads</source>
+        <translation>लाइब्रेरी और डाउनलोड</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>लाइब्रेरी</translation>
+    </message>
+    <message>
+        <source>Music folder</source>
+        <translation>म्यूज़िक फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>No folder selected</source>
+        <translation>कोई फ़ोल्डर नहीं चुना गया</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>खोलें</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>बदलें</translation>
+    </message>
+    <message>
+        <source>File formats</source>
+        <translation>फ़ाइल फ़ॉर्मैट</translation>
+    </message>
+    <message>
+        <source>Included when scanning.</source>
+        <translation>स्कैन करते समय शामिल होते हैं।</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%2 में से %1</translation>
+    </message>
+    <message>
+        <source>Scan for new songs</source>
+        <translation>नए गानों के लिए स्कैन करें</translation>
+    </message>
+    <message>
+        <source>Finds songs added to the folder since the last scan.</source>
+        <translation>पिछले स्कैन के बाद फ़ोल्डर में जोड़े गए गाने खोजता है।</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>Scan now</source>
+        <translation>अभी स्कैन करें</translation>
+    </message>
+    <message>
+        <source>Find missing covers</source>
+        <translation>छूटे हुए कवर खोजें</translation>
+    </message>
+    <message>
+        <source>Looks up covers and album names online by artist, album and song. Your music files aren&apos;t changed.</source>
+        <translation>आर्टिस्ट, एल्बम और गाने के नाम से कवर और एल्बम के नाम ऑनलाइन खोजता है। आपकी म्यूज़िक फ़ाइलें नहीं बदलतीं।</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>डाउनलोड</translation>
+    </message>
+    <message>
+        <source>Downloaded songs</source>
+        <translation>डाउनलोड किए गाने</translation>
+    </message>
+    <message>
+        <source>Download folder</source>
+        <translation>डाउनलोड फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Download Liked Songs</source>
+        <translation>लाइक किए गाने डाउनलोड करें</translation>
+    </message>
+    <message>
+        <source>Keep every song you like on this PC</source>
+        <translation>आपकी पसंद का हर गाना इस PC पर रखें</translation>
+    </message>
+    <message>
+        <source>Keep recently played songs</source>
+        <translation>हाल ही में चलाए गाने रखें</translation>
+    </message>
+    <message>
+        <source>Songs you play are saved on this PC for later.</source>
+        <translation>आपके चलाए गाने बाद के लिए इस PC पर सेव होते हैं।</translation>
+    </message>
+    <message>
+        <source>Download only on Wi-Fi</source>
+        <translation>सिर्फ़ Wi-Fi पर डाउनलोड करें</translation>
+    </message>
+    <message>
+        <source>Wait for a connection that does not count against a data plan.</source>
+        <translation>ऐसे कनेक्शन का इंतज़ार करें जिससे डेटा प्लान खर्च न हो।</translation>
+    </message>
+    <message>
+        <source>Download on battery</source>
+        <translation>बैटरी पर डाउनलोड करें</translation>
+    </message>
+    <message>
+        <source>Keep downloading when the PC is not plugged in.</source>
+        <translation>PC चार्जिंग पर न हो, तब भी डाउनलोड जारी रखें।</translation>
     </message>
 </context>
 <context>
@@ -3116,77 +3508,6 @@
     </message>
 </context>
 <context>
-    <name>MusicSources</name>
-    <message>
-        <source>Your music</source>
-        <translation>आपका म्यूज़िक</translation>
-    </message>
-    <message>
-        <source>Music source</source>
-        <translation>म्यूज़िक सोर्स</translation>
-    </message>
-    <message>
-        <source>Sign in</source>
-        <translation>साइन इन करें</translation>
-    </message>
-    <message>
-        <source>Sign out</source>
-        <translation>साइन आउट करें</translation>
-    </message>
-    <message>
-        <source>Addons</source>
-        <translation>ऐड-ऑन</translation>
-    </message>
-    <message>
-        <source>Find music, listen to live radio and play more with the addons you add.</source>
-        <translation>म्यूज़िक खोजें, लाइव रेडियो सुनें और अपने जोड़े गए ऐड-ऑन से और भी चलाएँ।</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>मैनेज करें</translation>
-    </message>
-    <message>
-        <source>Manage addons</source>
-        <translation>ऐड-ऑन मैनेज करें</translation>
-    </message>
-    <message>
-        <source>Account</source>
-        <translation>अकाउंट</translation>
-    </message>
-    <message>
-        <source>Your library, playlists and likes, from your server at %1.</source>
-        <translation>आपकी लाइब्रेरी, प्लेलिस्ट और लाइक किए गाने, %1 पर मौजूद आपके सर्वर से।</translation>
-    </message>
-    <message>
-        <source>Your library, playlists and likes, the same on all your devices.</source>
-        <translation>आपकी लाइब्रेरी, प्लेलिस्ट और लाइक किए गाने, आपके सभी डिवाइस पर एक जैसे।</translation>
-    </message>
-    <message>
-        <source>Signing out…</source>
-        <translation>साइन आउट हो रहा है…</translation>
-    </message>
-    <message>
-        <source>Your files</source>
-        <translation>आपकी फ़ाइलें</translation>
-    </message>
-    <message>
-        <source>Your music folder and downloads on this PC. They always play.</source>
-        <translation>इस PC पर आपका म्यूज़िक फ़ोल्डर और डाउनलोड। ये हमेशा चलते हैं।</translation>
-    </message>
-    <message>
-        <source>Manage your files</source>
-        <translation>अपनी फ़ाइलें मैनेज करें</translation>
-    </message>
-    <message>
-        <source>Sign out of %1?</source>
-        <translation>%1 से साइन आउट करें?</translation>
-    </message>
-    <message>
-        <source>Your synced library will require signing in again on this device.</source>
-        <translation>सिंक की गई लाइब्रेरी के लिए इस डिवाइस पर फिर से साइन इन करना होगा।</translation>
-    </message>
-</context>
-<context>
     <name>NewEpisodesPage</name>
     <message>
         <source>New episodes</source>
@@ -3430,6 +3751,69 @@
     <message>
         <source>Sign in</source>
         <translation>साइन इन करें</translation>
+    </message>
+</context>
+<context>
+    <name>PlaybackTopic</name>
+    <message>
+        <source>Playback</source>
+        <translation>प्लेबैक</translation>
+    </message>
+    <message>
+        <source>Only play music on this PC</source>
+        <translation>सिर्फ़ इस PC का म्यूज़िक चलाएँ</translation>
+    </message>
+    <message>
+        <source>Pauses your addons and account until you turn it off</source>
+        <translation>इसे बंद करने तक आपके ऐड-ऑन और अकाउंट रुके रहते हैं</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>ऑफ़लाइन</translation>
+    </message>
+    <message>
+        <source>Autoplay</source>
+        <translation>ऑटोप्ले</translation>
+    </message>
+    <message>
+        <source>Keep playing similar music when your queue ends</source>
+        <translation>क्यू खत्म होने पर मिलता-जुलता म्यूज़िक चलाते रहें</translation>
+    </message>
+    <message>
+        <source>Stop when your queue ends</source>
+        <translation>क्यू खत्म होने पर रुक जाएं</translation>
+    </message>
+    <message>
+        <source>Gapless playback</source>
+        <translation>गैपलेस प्लेबैक</translation>
+    </message>
+    <message>
+        <source>Remove silence between consecutive tracks.</source>
+        <translation>एक के बाद एक चलने वाले गानों के बीच की खामोशी हटाएं।</translation>
+    </message>
+    <message>
+        <source>Even volume</source>
+        <translation>एक जैसा वॉल्यूम</translation>
+    </message>
+    <message>
+        <source>Play loud and quiet songs at about the same level.</source>
+        <translation>तेज़ और धीमे गाने लगभग एक ही स्तर पर चलाएं।</translation>
+    </message>
+    <message>
+        <source>Skip talking in videos</source>
+        <translation>वीडियो में बातचीत छोड़ें</translation>
+    </message>
+    <message>
+        <source>Go straight to the music when a song plays from a video.</source>
+        <translation>जब गाना किसी वीडियो से चले, तो सीधे संगीत पर जाएं।</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>साउंड</translation>
+    </message>
+    <message>
+        <source>Output device</source>
+        <translation>आउटपुट डिवाइस</translation>
     </message>
 </context>
 <context>
@@ -3944,15 +4328,7 @@
     </message>
 </context>
 <context>
-    <name>SettingsAboutCard</name>
-    <message>
-        <source>Version</source>
-        <translation>वर्शन</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>ऐप के बारे में</translation>
-    </message>
+    <name>SettingsAbout</name>
     <message>
         <source>Version %1</source>
         <translation>वर्शन %1</translation>
@@ -3970,44 +4346,24 @@
         <translation>वेबसाइट</translation>
     </message>
     <message>
-        <source>Open</source>
-        <translation>खोलें</translation>
-    </message>
-    <message>
-        <source>Music information in Melometa</source>
-        <translation>Melometa में म्यूज़िक की जानकारी</translation>
+        <source>Where music information comes from</source>
+        <translation>संगीत की जानकारी कहाँ से आती है</translation>
     </message>
     <message>
         <source>From MusicBrainz, ListenBrainz, the Cover Art Archive, Wikipedia and LRCLIB</source>
         <translation>MusicBrainz, ListenBrainz, Cover Art Archive, Wikipedia और LRCLIB से</translation>
     </message>
     <message>
-        <source>Open MusicBrainz</source>
-        <translation>MusicBrainz खोलें</translation>
-    </message>
-    <message>
-        <source>Live radio in Radiometa</source>
-        <translation>Radiometa में लाइव रेडियो</translation>
+        <source>Where live radio comes from</source>
+        <translation>लाइव रेडियो कहाँ से आता है</translation>
     </message>
     <message>
         <source>From Radio Browser, a public directory that listeners keep up to date</source>
         <translation>Radio Browser से, एक सार्वजनिक डायरेक्टरी जिसे श्रोता अप टू डेट रखते हैं</translation>
     </message>
     <message>
-        <source>Open Radio Browser</source>
-        <translation>Radio Browser खोलें</translation>
-    </message>
-    <message>
         <source>Licenses and credits</source>
         <translation>लाइसेंस और क्रेडिट</translation>
-    </message>
-    <message>
-        <source>The open-source parts this app is built with</source>
-        <translation>वे ओपन-सोर्स हिस्से जिनसे यह ऐप बना है</translation>
-    </message>
-    <message>
-        <source>View</source>
-        <translation>देखें</translation>
     </message>
 </context>
 <context>
@@ -4030,81 +4386,6 @@
     </message>
 </context>
 <context>
-    <name>SettingsAppearanceCard</name>
-    <message>
-        <source>Appearance</source>
-        <translation>दिखावट</translation>
-    </message>
-    <message>
-        <source>Theme</source>
-        <translation>थीम</translation>
-    </message>
-    <message>
-        <source>Light, dark, or follow Windows</source>
-        <translation>लाइट, डार्क या Windows के अनुसार</translation>
-    </message>
-    <message>
-        <source>Light</source>
-        <translation>लाइट</translation>
-    </message>
-    <message>
-        <source>Dark</source>
-        <translation>डार्क</translation>
-    </message>
-    <message>
-        <source>System</source>
-        <translation>सिस्टम</translation>
-    </message>
-    <message>
-        <source>Window background</source>
-        <translation>विंडो का बैकग्राउंड</translation>
-    </message>
-    <message>
-        <source>Restart Last Music Player to see it</source>
-        <translation>इसे देखने के लिए Last Music Player रीस्टार्ट करें</translation>
-    </message>
-    <message>
-        <source>A plain sidebar and title bar</source>
-        <translation>सादा साइडबार और टाइटल बार</translation>
-    </message>
-    <message>
-        <source>The sidebar takes a soft tint of your wallpaper</source>
-        <translation>साइडबार पर आपके वॉलपेपर का हल्का रंग आता है</translation>
-    </message>
-    <message>
-        <source>The sidebar shows a blur of what is behind the window</source>
-        <translation>साइडबार में विंडो के पीछे की चीज़ें धुंधली दिखती हैं</translation>
-    </message>
-    <message>
-        <source>Solid</source>
-        <translation>सॉलिड</translation>
-    </message>
-    <message>
-        <source>Mica</source>
-        <translation>Mica</translation>
-    </message>
-    <message>
-        <source>Acrylic</source>
-        <translation>Acrylic</translation>
-    </message>
-    <message>
-        <source>Accent color</source>
-        <translation>एक्सेंट रंग</translation>
-    </message>
-    <message>
-        <source>Highlights, sliders and the progress bar</source>
-        <translation>हाइलाइट, स्लाइडर और प्रोग्रेस बार</translation>
-    </message>
-    <message>
-        <source>Album art on player bar</source>
-        <translation>प्लेयर बार पर एल्बम कवर</translation>
-    </message>
-    <message>
-        <source>Display artwork next to the now-playing track.</source>
-        <translation>अभी चल रहे गाने के साथ कवर दिखाएं।</translation>
-    </message>
-</context>
-<context>
     <name>SettingsConfirmDialog</name>
     <message>
         <source>Cancel</source>
@@ -4112,205 +4393,7 @@
     </message>
 </context>
 <context>
-    <name>SettingsDataSection</name>
-    <message>
-        <source>Your data</source>
-        <translation>आपका डेटा</translation>
-    </message>
-    <message>
-        <source>Data folder</source>
-        <translation>डेटा फ़ोल्डर</translation>
-    </message>
-    <message>
-        <source>Where the library, settings and caches are kept on this PC</source>
-        <translation>इस PC पर लाइब्रेरी, सेटिंग और कैश रखने की जगह</translation>
-    </message>
-    <message>
-        <source>Open data folder</source>
-        <translation>डेटा फ़ोल्डर खोलें</translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation>साफ़ करें</translation>
-    </message>
-    <message>
-        <source>Clear listening history</source>
-        <translation>सुनने की हिस्ट्री मिटाएं</translation>
-    </message>
-    <message>
-        <source>Working…</source>
-        <translation>काम चल रहा है…</translation>
-    </message>
-    <message>
-        <source>Clear history</source>
-        <translation>हिस्ट्री मिटाएं</translation>
-    </message>
-    <message>
-        <source>Remove all downloads</source>
-        <translation>सभी डाउनलोड हटाएं</translation>
-    </message>
-    <message>
-        <source>Frees the space they use. Songs stay in your library.</source>
-        <translation>इससे जगह खाली होगी। गाने आपकी लाइब्रेरी में रहेंगे।</translation>
-    </message>
-    <message>
-        <source>Remove all</source>
-        <translation>सभी हटाएं</translation>
-    </message>
-    <message>
-        <source>Reset</source>
-        <translation>रीसेट करें</translation>
-    </message>
-    <message>
-        <source>Reset settings</source>
-        <translation>सेटिंग रीसेट करें</translation>
-    </message>
-    <message>
-        <source>Restore all preferences to their defaults. Your music and data are not affected.</source>
-        <translation>सभी सेटिंग डिफ़ॉल्ट पर वापस लाएं। आपके म्यूज़िक और डेटा पर असर नहीं पड़ेगा।</translation>
-    </message>
-    <message>
-        <source>Reset app data</source>
-        <translation>ऐप का डेटा रीसेट करें</translation>
-    </message>
-    <message>
-        <source>Sign out and erase settings, queue, artwork and audio caches on this computer. Your synced likes, playlists and history stay online.</source>
-        <translation>साइन आउट करें और इस कंप्यूटर से सेटिंग, क्यू, कवर और ऑडियो कैश मिटाएं। आपके सिंक किए हुए लाइक, प्लेलिस्ट और हिस्ट्री ऑनलाइन बने रहेंगे।</translation>
-    </message>
-    <message>
-        <source>Delete everything</source>
-        <translation>सब कुछ मिटाएं</translation>
-    </message>
-    <message>
-        <source>Delete all data</source>
-        <translation>सारा डेटा मिटाएं</translation>
-    </message>
-    <message>
-        <source>Clears the library, history, likes, playlists, queues, settings, sign-in and caches. Music files on disk are not deleted.</source>
-        <translation>लाइब्रेरी, हिस्ट्री, लाइक, प्लेलिस्ट, क्यू, सेटिंग, साइन-इन और कैश मिटाता है। डिस्क पर रखी म्यूज़िक फ़ाइलें नहीं मिटतीं।</translation>
-    </message>
-    <message>
-        <source>Cleaning up…</source>
-        <translation>सफ़ाई हो रही है…</translation>
-    </message>
-    <message>
-        <source>Clear listening history?</source>
-        <translation>सुनने की हिस्ट्री मिटाएं?</translation>
-    </message>
-    <message>
-        <source>This permanently removes your synced play history and resets Listen Again and Most Played. Liked songs and playlists stay intact.</source>
-        <translation>इससे आपकी सिंक की हुई हिस्ट्री हमेशा के लिए मिट जाएगी, और “फिर से सुनें” और “सबसे ज़्यादा चलाए गए” रीसेट हो जाएंगे। लाइक किए गाने और प्लेलिस्ट बने रहेंगे।</translation>
-    </message>
-    <message>
-        <source>Remove all downloads?</source>
-        <translation>सभी डाउनलोड हटाएं?</translation>
-    </message>
-    <message>
-        <source>This deletes every downloaded song from this PC. Songs stay in your library and can be downloaded again.</source>
-        <translation>इससे डाउनलोड किए सभी गाने इस PC से मिट जाएंगे। गाने आपकी लाइब्रेरी में रहेंगे और फिर से डाउनलोड किए जा सकते हैं।</translation>
-    </message>
-    <message>
-        <source>Reset settings?</source>
-        <translation>सेटिंग रीसेट करें?</translation>
-    </message>
-    <message>
-        <source>Restore all preferences to their defaults? Your music library and data are not affected.</source>
-        <translation>सभी सेटिंग डिफ़ॉल्ट पर वापस लाएं? आपकी म्यूज़िक लाइब्रेरी और डेटा पर असर नहीं पड़ेगा।</translation>
-    </message>
-    <message>
-        <source>Reset %1?</source>
-        <translation>%1 को रीसेट करें?</translation>
-    </message>
-    <message>
-        <source>This signs you out and erases %1 settings, queue, and cached audio on this device. Your synced likes, playlists, and history stay online.</source>
-        <translation>इससे आप साइन आउट हो जाएंगे और इस डिवाइस से %1 की सेटिंग, क्यू और कैश किया ऑडियो मिट जाएगा। आपके सिंक किए हुए लाइक, प्लेलिस्ट और हिस्ट्री ऑनलाइन बने रहेंगे।</translation>
-    </message>
-    <message>
-        <source>Reset app</source>
-        <translation>ऐप रीसेट करें</translation>
-    </message>
-    <message>
-        <source>Delete all data?</source>
-        <translation>सारा डेटा मिटाएं?</translation>
-    </message>
-    <message>
-        <source>This clears the local library database, playback history, liked tracks, playlists, queues, settings, provider config and app caches. Music files on disk are not deleted.</source>
-        <translation>इससे लोकल लाइब्रेरी डेटाबेस, प्लेबैक हिस्ट्री, लाइक किए गाने, प्लेलिस्ट, क्यू, सेटिंग, प्रोवाइडर की सेटिंग और ऐप के कैश मिट जाएंगे। डिस्क पर रखी म्यूज़िक फ़ाइलें नहीं मिटेंगी।</translation>
-    </message>
-    <message>
-        <source>Type CLEAN UP to confirm</source>
-        <translation>पुष्टि के लिए CLEAN UP लिखें</translation>
-    </message>
-    <message>
-        <source>Type CLEAN UP in capitals to confirm.</source>
-        <translation>पुष्टि के लिए बड़े अक्षरों में CLEAN UP लिखें।</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsDownloadsCard</name>
-    <message>
-        <source>Downloads</source>
-        <translation>डाउनलोड</translation>
-    </message>
-    <message>
-        <source>Downloaded songs</source>
-        <translation>डाउनलोड किए गाने</translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>खोलें</translation>
-    </message>
-    <message>
-        <source>Download folder</source>
-        <translation>डाउनलोड फ़ोल्डर</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>बदलें</translation>
-    </message>
-    <message>
-        <source>Download Liked Songs</source>
-        <translation>लाइक किए गाने डाउनलोड करें</translation>
-    </message>
-    <message>
-        <source>On · every song you like is kept on this PC</source>
-        <translation>चालू · आपका लाइक किया हर गाना इस PC पर रखा जाता है</translation>
-    </message>
-    <message>
-        <source>Off · only songs you download yourself</source>
-        <translation>बंद · सिर्फ़ वे गाने जो आप खुद डाउनलोड करते हैं</translation>
-    </message>
-    <message>
-        <source>Keep recently played songs</source>
-        <translation>हाल ही में चलाए गाने रखें</translation>
-    </message>
-    <message>
-        <source>Songs you play are saved on this PC for later.</source>
-        <translation>आपके चलाए गाने बाद के लिए इस PC पर सेव होते हैं।</translation>
-    </message>
-    <message>
-        <source>Download only on Wi-Fi</source>
-        <translation>सिर्फ़ Wi-Fi पर डाउनलोड करें</translation>
-    </message>
-    <message>
-        <source>Wait for a connection that does not count against a data plan.</source>
-        <translation>ऐसे कनेक्शन का इंतज़ार करें जिससे डेटा प्लान खर्च न हो।</translation>
-    </message>
-    <message>
-        <source>Download on battery</source>
-        <translation>बैटरी पर डाउनलोड करें</translation>
-    </message>
-    <message>
-        <source>Keep downloading when the PC is not plugged in.</source>
-        <translation>PC चार्जिंग पर न हो, तब भी डाउनलोड जारी रखें।</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsEqualizerCard</name>
-    <message>
-        <source>Sound</source>
-        <translation>साउंड</translation>
-    </message>
+    <name>SettingsEqualizer</name>
     <message>
         <source>Equalizer</source>
         <translation>इक्वलाइज़र</translation>
@@ -4320,8 +4403,8 @@
         <translation>प्रीसेट या बैंड से साउंड को अपने हिसाब से सेट करें</translation>
     </message>
     <message>
-        <source>Equalizer preset</source>
-        <translation>इक्वलाइज़र प्रीसेट</translation>
+        <source>Preset</source>
+        <translation>प्रीसेट</translation>
     </message>
     <message>
         <source>Preamp</source>
@@ -4333,132 +4416,10 @@
     </message>
 </context>
 <context>
-    <name>SettingsHomeCountrySection</name>
+    <name>SettingsHeader</name>
     <message>
-        <source>Region</source>
-        <translation>क्षेत्र</translation>
-    </message>
-    <message>
-        <source>Music region</source>
-        <translation>म्यूज़िक क्षेत्र</translation>
-    </message>
-    <message>
-        <source>The music on Home. Automatic uses your approximate location.</source>
-        <translation>होम पर दिखने वाला म्यूज़िक। “अपने-आप” आपकी अनुमानित लोकेशन का इस्तेमाल करता है।</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsIntegrationsSection</name>
-    <message>
-        <source>Discord</source>
-        <translation>Discord</translation>
-    </message>
-    <message>
-        <source>Discord Rich Presence</source>
-        <translation>Discord Rich Presence</translation>
-    </message>
-    <message>
-        <source>Show what you&apos;re listening to. Needs Discord running.</source>
-        <translation>दिखाएं कि आप क्या सुन रहे हैं। इसके लिए Discord चालू होना चाहिए।</translation>
-    </message>
-    <message>
-        <source>Sharing paused until %1</source>
-        <translation>शेयर करना %1 तक रुका है</translation>
-    </message>
-    <message>
-        <source>Discord shows what you are listening to</source>
-        <translation>Discord दिखाता है कि आप क्या सुन रहे हैं</translation>
-    </message>
-    <message>
-        <source>Show on Discord</source>
-        <translation>Discord पर दिखाएं</translation>
-    </message>
-    <message>
-        <source>The song, artist and cover</source>
-        <translation>गाना, आर्टिस्ट और कवर</translation>
-    </message>
-    <message>
-        <source>Only that you are listening, never which song</source>
-        <translation>सिर्फ़ यह कि आप सुन रहे हैं, कौन सा गाना यह कभी नहीं</translation>
-    </message>
-    <message>
-        <source>Song and artist</source>
-        <translation>गाना और आर्टिस्ट</translation>
-    </message>
-    <message>
-        <source>Only that I&apos;m listening</source>
-        <translation>सिर्फ़ यह कि म्यूज़िक चल रहा है</translation>
-    </message>
-    <message>
-        <source>Card layout</source>
-        <translation>कार्ड लेआउट</translation>
-    </message>
-    <message>
-        <source>How the song is laid out on your profile</source>
-        <translation>आपकी प्रोफ़ाइल पर गाना किस तरह दिखता है</translation>
-    </message>
-    <message>
-        <source>Not used while the song is kept private</source>
-        <translation>गाना निजी रखने पर इस्तेमाल नहीं होता</translation>
-    </message>
-    <message>
-        <source>When paused</source>
-        <translation>पॉज़ होने पर</translation>
-    </message>
-    <message>
-        <source>What your profile shows while the music is paused</source>
-        <translation>म्यूज़िक पॉज़ होने पर आपकी प्रोफ़ाइल क्या दिखाती है</translation>
-    </message>
-    <message>
-        <source>Show Cast device</source>
-        <translation>कास्ट डिवाइस दिखाएं</translation>
-    </message>
-    <message>
-        <source>Adds the speaker or TV you are casting to</source>
-        <translation>वह स्पीकर या TV भी दिखता है जिस पर आप कास्ट कर रहे हैं</translation>
-    </message>
-    <message>
-        <source>Casting looks the same as playing here</source>
-        <translation>कास्ट करना यहां चलाने जैसा ही दिखता है</translation>
-    </message>
-    <message>
-        <source>Pause sharing</source>
-        <translation>शेयर करना रोकें</translation>
-    </message>
-    <message>
-        <source>Nothing is shared until %1</source>
-        <translation>%1 तक कुछ भी शेयर नहीं होगा</translation>
-    </message>
-    <message>
-        <source>Hide your listening from Discord for an hour</source>
-        <translation>एक घंटे तक Discord से छिपाएं कि आप क्या सुन रहे हैं</translation>
-    </message>
-    <message>
-        <source>Resume now</source>
-        <translation>अभी फिर शुरू करें</translation>
-    </message>
-    <message>
-        <source>Pause for 1 hour</source>
-        <translation>1 घंटे के लिए रोकें</translation>
-    </message>
-    <message>
-        <source>Windows</source>
-        <translation>Windows</translation>
-    </message>
-    <message>
-        <source>Windows media controls</source>
-        <translation>Windows मीडिया कंट्रोल</translation>
-    </message>
-    <message>
-        <source>Play and pause from the system media controls and the media keys.</source>
-        <translation>सिस्टम के मीडिया कंट्रोल और मीडिया बटन से चलाएं और पॉज़ करें।</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsLanguagePill</name>
-    <message>
-        <source>Remove %1</source>
-        <translation>%1 को हटाएं</translation>
+        <source>Settings</source>
+        <translation>सेटिंग</translation>
     </message>
 </context>
 <context>
@@ -4466,14 +4427,6 @@
     <message>
         <source>Region and languages</source>
         <translation>क्षेत्र और भाषाएं</translation>
-    </message>
-    <message>
-        <source>Music region</source>
-        <translation>म्यूज़िक क्षेत्र</translation>
-    </message>
-    <message>
-        <source>Charts, new releases and catalog in Browse</source>
-        <translation>ब्राउज़ में चार्ट, नई रिलीज़ और कैटलॉग</translation>
     </message>
     <message>
         <source>Recommendation languages</source>
@@ -4496,10 +4449,6 @@
         <translation>बंद</translation>
     </message>
     <message>
-        <source>Detected from your listening:</source>
-        <translation>आपके सुने गानों से पता चली भाषाएं:</translation>
-    </message>
-    <message>
         <source>Detecting your languages…</source>
         <translation>आपकी भाषाओं का पता लगाया जा रहा है…</translation>
     </message>
@@ -4514,10 +4463,6 @@
     <message>
         <source>Detected languages</source>
         <translation>पता चली भाषाएं</translation>
-    </message>
-    <message>
-        <source>Region languages</source>
-        <translation>क्षेत्र की भाषाएं</translation>
     </message>
     <message>
         <source>Updated %1</source>
@@ -4546,14 +4491,6 @@
     <message>
         <source>No languages chosen yet.</source>
         <translation>अभी कोई भाषा नहीं चुनी गई है।</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>हो गया</translation>
-    </message>
-    <message>
-        <source>Edit</source>
-        <translation>बदलें</translation>
     </message>
     <message>
         <source>Chosen languages</source>
@@ -4589,219 +4526,14 @@
     </message>
 </context>
 <context>
-    <name>SettingsLibraryCard</name>
-    <message>
-        <source>Music folder</source>
-        <translation>म्यूज़िक फ़ोल्डर</translation>
-    </message>
-    <message>
-        <source>Folder</source>
-        <translation>फ़ोल्डर</translation>
-    </message>
-    <message>
-        <source>No folder selected</source>
-        <translation>कोई फ़ोल्डर नहीं चुना गया</translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>खोलें</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>बदलें</translation>
-    </message>
-    <message>
-        <source>File formats</source>
-        <translation>फ़ाइल फ़ॉर्मैट</translation>
-    </message>
-    <message>
-        <source>Tick the formats to include.</source>
-        <translation>जो फ़ॉर्मैट शामिल करने हैं, उन पर टिक करें।</translation>
-    </message>
-    <message>
-        <source>Included when scanning.</source>
-        <translation>स्कैन करते समय शामिल होते हैं।</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>हो गया</translation>
-    </message>
-    <message>
-        <source>Edit</source>
-        <translation>बदलें</translation>
-    </message>
-    <message>
-        <source>Scan for new songs</source>
-        <translation>नए गानों के लिए स्कैन करें</translation>
-    </message>
-    <message>
-        <source>Finds songs added to the folder since the last scan.</source>
-        <translation>पिछले स्कैन के बाद फ़ोल्डर में जोड़े गए गाने खोजता है।</translation>
-    </message>
-    <message>
-        <source>Scan now</source>
-        <translation>अभी स्कैन करें</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>रद्द करें</translation>
-    </message>
-    <message>
-        <source>Find missing covers</source>
-        <translation>छूटे हुए कवर खोजें</translation>
-    </message>
-    <message>
-        <source>Looks up covers and album names online by artist, album and song. Your music files aren&apos;t changed.</source>
-        <translation>आर्टिस्ट, एल्बम और गाने के नाम से कवर और एल्बम के नाम ऑनलाइन खोजता है। आपकी म्यूज़िक फ़ाइलें नहीं बदलतीं।</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsPage</name>
-    <message>
-        <source>Settings</source>
-        <translation>सेटिंग</translation>
-    </message>
-    <message>
-        <source>Search settings</source>
-        <translation>सेटिंग में खोजें</translation>
-    </message>
-    <message>
-        <source>Clear search</source>
-        <translation>खोज साफ़ करें</translation>
-    </message>
-    <message>
-        <source>Your music</source>
-        <translation>आपका म्यूज़िक</translation>
-    </message>
-    <message>
-        <source>Where your songs, radio and podcasts come from.</source>
-        <translation>आपके गाने, रेडियो और पॉडकास्ट कहाँ से आते हैं।</translation>
-    </message>
-    <message>
-        <source>Only play music on this PC</source>
-        <translation>सिर्फ़ इस PC का म्यूज़िक चलाएँ</translation>
-    </message>
-    <message>
-        <source>Pauses your addons and account until you turn it off</source>
-        <translation>इसे बंद करने तक आपके ऐड-ऑन और अकाउंट रुके रहते हैं</translation>
-    </message>
-    <message>
-        <source>Offline</source>
-        <translation>ऑफ़लाइन</translation>
-    </message>
-    <message>
-        <source>Playback and sound</source>
-        <translation>प्लेबैक और साउंड</translation>
-    </message>
-    <message>
-        <source>Library and downloads</source>
-        <translation>लाइब्रेरी और डाउनलोड</translation>
-    </message>
-    <message>
-        <source>Library</source>
-        <translation>लाइब्रेरी</translation>
-    </message>
-    <message>
-        <source>Look and language</source>
-        <translation>दिखावट और भाषा</translation>
-    </message>
-    <message>
-        <source>Connections</source>
-        <translation>कनेक्शन</translation>
-    </message>
-    <message>
-        <source>Privacy and data</source>
-        <translation>प्राइवेसी और डेटा</translation>
-    </message>
-    <message>
-        <source>Everything that removes something, in one place, mildest first.</source>
-        <translation>कुछ भी हटाने वाले सभी विकल्प एक ही जगह, सबसे कम असर वाला सबसे पहले।</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>ऐप के बारे में</translation>
-    </message>
-    <message>
-        <source>No settings match “%1”.</source>
-        <translation>“%1” से मिलती कोई सेटिंग नहीं है।</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsPlaybackSection</name>
-    <message>
-        <source>Playback</source>
-        <translation>प्लेबैक</translation>
-    </message>
-    <message>
-        <source>Autoplay</source>
-        <translation>ऑटोप्ले</translation>
-    </message>
-    <message>
-        <source>Keep playing similar music when your queue ends</source>
-        <translation>क्यू खत्म होने पर मिलता-जुलता म्यूज़िक चलाते रहें</translation>
-    </message>
-    <message>
-        <source>Stop when your queue ends</source>
-        <translation>क्यू खत्म होने पर रुक जाएं</translation>
-    </message>
-    <message>
-        <source>Gapless playback</source>
-        <translation>गैपलेस प्लेबैक</translation>
-    </message>
-    <message>
-        <source>Remove silence between consecutive tracks.</source>
-        <translation>एक के बाद एक चलने वाले गानों के बीच की खामोशी हटाएं।</translation>
-    </message>
-    <message>
-        <source>Even volume</source>
-        <translation>एक जैसा वॉल्यूम</translation>
-    </message>
-    <message>
-        <source>Play loud and quiet songs at about the same level.</source>
-        <translation>तेज़ और धीमे गाने लगभग एक ही स्तर पर चलाएं।</translation>
-    </message>
-    <message>
-        <source>Skip talking in videos</source>
-        <translation>वीडियो में बातचीत छोड़ें</translation>
-    </message>
-    <message>
-        <source>Go straight to the music when a song plays from a video.</source>
-        <translation>जब गाना किसी वीडियो से चले, तो सीधे संगीत पर जाएं।</translation>
-    </message>
-    <message>
-        <source>Output device</source>
-        <translation>आउटपुट डिवाइस</translation>
-    </message>
-    <message>
-        <source>Where the sound plays.</source>
-        <translation>आवाज़ कहां से आए।</translation>
-    </message>
-    <message>
-        <source>When closing the window</source>
-        <translation>विंडो बंद करने पर</translation>
-    </message>
-    <message>
-        <source>%1 keeps playing in the notification area</source>
-        <translation>%1 सूचना क्षेत्र में चलता रहता है</translation>
-    </message>
-    <message>
-        <source>Closing the window quits %1</source>
-        <translation>विंडो बंद करने पर %1 बंद हो जाता है</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsProfileCard</name>
-    <message>
-        <source>Profile</source>
-        <translation>प्रोफ़ाइल</translation>
-    </message>
+    <name>SettingsNameRow</name>
     <message>
         <source>Display name</source>
         <translation>दिखने वाला नाम</translation>
     </message>
     <message>
-        <source>Shown in the greeting and the sidebar</source>
-        <translation>अभिवादन और साइडबार में दिखता है</translation>
+        <source>Shown in the left panel</source>
+        <translation>साइड पैनल में दिखता है</translation>
     </message>
     <message>
         <source>Listener</source>
@@ -4813,38 +4545,123 @@
     </message>
 </context>
 <context>
-    <name>SettingsQualitySection</name>
+    <name>SettingsPage</name>
     <message>
-        <source>Audio Quality</source>
+        <source>Accounts</source>
+        <translation>खाते</translation>
+    </message>
+    <message>
+        <source>Sign in and connect other services</source>
+        <translation>साइन इन करें और दूसरी सेवाएँ जोड़ें</translation>
+    </message>
+    <message>
+        <source>Addons</source>
+        <translation>ऐड-ऑन</translation>
+    </message>
+    <message>
+        <source>What finds and plays your music</source>
+        <translation>जो आपका संगीत ढूँढते और चलाते हैं</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>प्लेबैक</translation>
+    </message>
+    <message>
+        <source>Autoplay, sound quality and output</source>
+        <translation>ऑटोप्ले, साउंड क्वालिटी और आउटपुट</translation>
+    </message>
+    <message>
+        <source>Library and downloads</source>
+        <translation>लाइब्रेरी और डाउनलोड</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>लाइब्रेरी</translation>
+    </message>
+    <message>
+        <source>Your music folder and songs kept on this PC</source>
+        <translation>आपका संगीत फ़ोल्डर और इस PC पर रखे गाने</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>दिखावट</translation>
+    </message>
+    <message>
+        <source>Theme, colors and the player bar</source>
+        <translation>थीम, रंग और प्लेयर बार</translation>
+    </message>
+    <message>
+        <source>Language and region</source>
+        <translation>भाषा और क्षेत्र</translation>
+    </message>
+    <message>
+        <source>App language and the music you are shown</source>
+        <translation>ऐप की भाषा और आपको दिखने वाला संगीत</translation>
+    </message>
+    <message>
+        <source>Discord and Windows</source>
+        <translation>Discord और Windows</translation>
+    </message>
+    <message>
+        <source>What others see, media keys and closing</source>
+        <translation>दूसरे क्या देखते हैं, मीडिया कुंजियाँ और बंद करना</translation>
+    </message>
+    <message>
+        <source>Clear, reset or delete what is kept here</source>
+        <translation>यहाँ रखी चीज़ें साफ़, रीसेट या डिलीट करें</translation>
+    </message>
+    <message>
+        <source>Privacy and data</source>
+        <translation>प्राइवेसी और डेटा</translation>
+    </message>
+    <message>
+        <source>No settings match “%1”.</source>
+        <translation>“%1” से मिलती कोई सेटिंग नहीं है।</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsQualityRow</name>
+    <message>
+        <source>Audio quality</source>
         <translation>ऑडियो क्वालिटी</translation>
     </message>
     <message>
-        <source>Best available</source>
-        <translation>सबसे अच्छी उपलब्ध</translation>
-    </message>
-    <message>
-        <source>Allow lossless playback when the source supports it.</source>
-        <translation>सोर्स में सुविधा हो तो लॉसलेस प्लेबैक की अनुमति दें।</translation>
-    </message>
-    <message>
-        <source>Data Saver</source>
-        <translation>डेटा सेवर</translation>
-    </message>
-    <message>
-        <source>Stream at lower quality on metered networks.</source>
-        <translation>मीटर्ड नेटवर्क पर कम क्वालिटी में स्ट्रीम करें।</translation>
-    </message>
-    <message>
-        <source>Source quality</source>
-        <translation>सोर्स की क्वालिटी</translation>
+        <source>Now playing: %1</source>
+        <translation>अभी चल रहा है: %1</translation>
     </message>
     <message>
         <source>Songs play as this source sends them. It has no lower quality to choose.</source>
         <translation>गाने वैसे ही चलते हैं जैसे यह सोर्स उन्हें भेजता है। इसमें कम क्वालिटी चुनने का विकल्प नहीं है।</translation>
     </message>
     <message>
-        <source>Now playing</source>
-        <translation>अभी चल रहा है</translation>
+        <source>Best available</source>
+        <translation>सबसे अच्छी उपलब्ध</translation>
+    </message>
+    <message>
+        <source>Data Saver</source>
+        <translation>डेटा सेवर</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSearchField</name>
+    <message>
+        <source>Search settings</source>
+        <translation>सेटिंग में खोजें</translation>
+    </message>
+    <message>
+        <source>Clear search</source>
+        <translation>खोज साफ़ करें</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSwitchRow</name>
+    <message>
+        <source>On</source>
+        <translation>चालू</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>बंद</translation>
     </message>
 </context>
 <context>
@@ -4893,6 +4710,10 @@
     <message>
         <source>Liked Songs</source>
         <translation>लाइक किए गाने</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>साइन इन करें</translation>
     </message>
     <message>
         <source>All playlists</source>
@@ -5727,6 +5548,133 @@
     <message>
         <source>Try again</source>
         <translation>फिर से कोशिश करें</translation>
+    </message>
+</context>
+<context>
+    <name>WindowsTopic</name>
+    <message>
+        <source>Discord and Windows</source>
+        <translation>Discord और Windows</translation>
+    </message>
+    <message>
+        <source>Discord Rich Presence</source>
+        <translation>Discord Rich Presence</translation>
+    </message>
+    <message>
+        <source>Discord</source>
+        <translation>Discord</translation>
+    </message>
+    <message>
+        <source>Show what you&apos;re listening to. Needs Discord running.</source>
+        <translation>दिखाएं कि आप क्या सुन रहे हैं। इसके लिए Discord चालू होना चाहिए।</translation>
+    </message>
+    <message>
+        <source>Sharing paused until %1</source>
+        <translation>शेयर करना %1 तक रुका है</translation>
+    </message>
+    <message>
+        <source>Discord shows what you are listening to</source>
+        <translation>Discord दिखाता है कि आप क्या सुन रहे हैं</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>चालू</translation>
+    </message>
+    <message>
+        <source>Share on Discord</source>
+        <translation>Discord पर शेयर करें</translation>
+    </message>
+    <message>
+        <source>Show on Discord</source>
+        <translation>Discord पर दिखाएं</translation>
+    </message>
+    <message>
+        <source>The song, artist and cover</source>
+        <translation>गाना, आर्टिस्ट और कवर</translation>
+    </message>
+    <message>
+        <source>Only that you are listening, never which song</source>
+        <translation>सिर्फ़ यह कि आप सुन रहे हैं, कौन सा गाना यह कभी नहीं</translation>
+    </message>
+    <message>
+        <source>Song and artist</source>
+        <translation>गाना और आर्टिस्ट</translation>
+    </message>
+    <message>
+        <source>Only that I&apos;m listening</source>
+        <translation>सिर्फ़ यह कि म्यूज़िक चल रहा है</translation>
+    </message>
+    <message>
+        <source>Card layout</source>
+        <translation>कार्ड लेआउट</translation>
+    </message>
+    <message>
+        <source>How the song is laid out on your profile</source>
+        <translation>आपकी प्रोफ़ाइल पर गाना किस तरह दिखता है</translation>
+    </message>
+    <message>
+        <source>Not used while the song is kept private</source>
+        <translation>गाना निजी रखने पर इस्तेमाल नहीं होता</translation>
+    </message>
+    <message>
+        <source>When paused</source>
+        <translation>पॉज़ होने पर</translation>
+    </message>
+    <message>
+        <source>What your profile shows while the music is paused</source>
+        <translation>म्यूज़िक पॉज़ होने पर आपकी प्रोफ़ाइल क्या दिखाती है</translation>
+    </message>
+    <message>
+        <source>Show Cast device</source>
+        <translation>कास्ट डिवाइस दिखाएं</translation>
+    </message>
+    <message>
+        <source>Adds the speaker or TV you are casting to</source>
+        <translation>वह स्पीकर या TV भी दिखता है जिस पर आप कास्ट कर रहे हैं</translation>
+    </message>
+    <message>
+        <source>Casting looks the same as playing here</source>
+        <translation>कास्ट करना यहां चलाने जैसा ही दिखता है</translation>
+    </message>
+    <message>
+        <source>Pause sharing</source>
+        <translation>शेयर करना रोकें</translation>
+    </message>
+    <message>
+        <source>Nothing is shared until %1</source>
+        <translation>%1 तक कुछ भी शेयर नहीं होगा</translation>
+    </message>
+    <message>
+        <source>Hide your listening from Discord for an hour</source>
+        <translation>एक घंटे तक Discord से छिपाएं कि आप क्या सुन रहे हैं</translation>
+    </message>
+    <message>
+        <source>Resume now</source>
+        <translation>अभी फिर शुरू करें</translation>
+    </message>
+    <message>
+        <source>Pause for 1 hour</source>
+        <translation>1 घंटे के लिए रोकें</translation>
+    </message>
+    <message>
+        <source>Windows media controls</source>
+        <translation>Windows मीडिया कंट्रोल</translation>
+    </message>
+    <message>
+        <source>Play and pause from the system media controls and the media keys.</source>
+        <translation>सिस्टम के मीडिया कंट्रोल और मीडिया बटन से चलाएं और पॉज़ करें।</translation>
+    </message>
+    <message>
+        <source>When closing the window</source>
+        <translation>विंडो बंद करने पर</translation>
+    </message>
+    <message>
+        <source>%1 keeps playing in the notification area</source>
+        <translation>%1 सूचना क्षेत्र में चलता रहता है</translation>
+    </message>
+    <message>
+        <source>Closing the window quits %1</source>
+        <translation>विंडो बंद करने पर %1 बंद हो जाता है</translation>
     </message>
 </context>
 <context>
@@ -7477,10 +7425,6 @@
         <translation>डाउनलोड</translation>
     </message>
     <message>
-        <source>Addons</source>
-        <translation>ऐड-ऑन</translation>
-    </message>
-    <message>
         <source>Podcasts</source>
         <translation>पॉडकास्ट</translation>
     </message>
@@ -8178,17 +8122,6 @@
     <message>
         <source>Unavailable in this build</source>
         <translation>इस बिल्ड में उपलब्ध नहीं है</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>%n गाना</numerusform>
-            <numerusform>%n गाने</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>No songs yet</source>
-        <translation>अभी कोई गाना नहीं है</translation>
     </message>
     <message>
         <source>Account library</source>

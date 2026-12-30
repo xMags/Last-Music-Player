@@ -140,7 +140,6 @@
 #include "ui/player/PlayerBarViewModel.h"
 #include "ui/player/PodcastSpeedViewModel.h"
 #include "ui/player/QueueRailViewModel.h"
-#include "ui/settings/FirstRunViewModel.h"
 #include "ui/home/HomeViewModel.h"
 #include "ui/home/WorldPagesViewModel.h"
 #include "platform/windows/WindowsWindowPlacement.h"
@@ -237,7 +236,8 @@ public:
     void showSearchForReview(const QString& query);
     // For reviewing a page: "library", "settings", "offline", "charts", "shelf" (New Albums)
     // "artist" (a catalogue artist page), "connect" (the Connect panel)
-    // or "signin" (the sign-in gate), "library-" and a tab's name, "queue"
+    // or "signin" (the sign-in gate), "library-" and a tab's name,
+    // "settings-" and a topic's name, "queue"
     // (Up Next), "player" (the full-screen player), "new-playlist" (a dialog),
     // "station" (one plays, muted) or "saved-stations", also with "-player"
     // (others are ignored).
@@ -257,9 +257,6 @@ private:
 public:
 
 private:
-    // False while the first-run page is open: until the user has chosen a
-    // source there, Melometa asks nobody online.
-    [[nodiscard]] bool sourceChosen() const { return !m_firstRun.shown(); }
     // Keeps Melometa's lists up to date, and has the views show new ones.
     // Whether songs, pages and Home come from the user's addons.
     [[nodiscard]] bool usesAddons() const;
@@ -463,7 +460,6 @@ private:
     ui::SettingsAboutViewModel m_settingsAbout;
     ui::SourceModeViewModel m_source;
     ui::AddonsViewModel m_addons;
-    ui::FirstRunViewModel m_firstRun;
     ui::ProfileViewModel m_profile;
     ui::LibrarySettingsViewModel m_librarySettings;
     ui::TrackMenuController m_trackMenu;

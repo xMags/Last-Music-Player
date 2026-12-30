@@ -42,7 +42,6 @@
 #include "core/app/AppIdentity.h"
 #include "core/app/RetiredApiKey.h"
 #include "core/async/Result.h"
-#include "core/mode/SourceChoice.h"
 #include "core/net/ArtworkUrl.h"
 #include "core/settings/AppearanceSettings.h"
 #include "core/settings/SettingKeys.h"
@@ -284,7 +283,7 @@ CompositionRoot::CompositionRoot()
                        .followed = m_followedArtists,
                        .gate = m_userDataGate})
     , m_listsAddress(core::melometa::listsAddress())
-    , m_homeCountry(m_settings, m_http, m_listsAddress, [this]() { return sourceChosen(); })
+    , m_homeCountry(m_settings, m_http, m_listsAddress)
     , m_melometa({.transport = m_http,
                   .clock = m_clock,
                   .userAgent = core::AppIdentity::publicUserAgent(),
@@ -368,7 +367,7 @@ CompositionRoot::CompositionRoot()
                        .paths = {.songList = m_paths.songListFile(),
                                  .dailyLists = m_paths.dailyListsFile(),
                                  .record = m_paths.listsRecordFile()},
-                       .allowed = [this]() { return m_mode.melometaInUse() && sourceChosen(); },
+                       .allowed = [this]() { return m_mode.melometaInUse(); },
                        .online = [this]() { return m_network.online(); },
                        .metered = [this]() { return m_network.metered(); },
                        .homeCountry = [this]() { return m_homeCountry.wanted(); }})
@@ -383,7 +382,7 @@ CompositionRoot::CompositionRoot()
                             },
                         .allowed =
                             [this]() {
-                                return m_mode.capabilities().lookUpMissingDetails && sourceChosen()
+                                return m_mode.capabilities().lookUpMissingDetails
                                     && m_librarySettings.findsMissingDetails() && m_network.online()
                                     && !m_network.metered();
                             }})
@@ -451,14 +450,11 @@ CompositionRoot::CompositionRoot()
                 .accountClient = m_accountClient,
                 .signOut = m_signOut,
                 .serverChoice = m_accountServerChoice,
-                .links = m_externalLinks,
-                .library = m_databaseOpen ? &m_library : nullptr})
+                .links = m_externalLinks})
     , m_addons({.mode = m_mode,
                 .addons = m_addonList,
                 .status = m_addonStatus,
                 .fetchPicture = [this](const QString& url) { return m_artwork.fetch(url); }})
-    , m_firstRun({.settings = m_settings,
-                  .mode = m_mode})
     , m_profile({.settings = m_settings,
                  .mode = m_mode,
                  .session = m_session,
@@ -939,7 +935,6 @@ CompositionRoot::CompositionRoot()
           .stations = &m_stations,
           .liveRadio = &m_liveRadio,
           .source = &m_source,
-          .firstRun = &m_firstRun,
           .profile = &m_profile,
           .librarySettings = &m_librarySettings,
           .library = &m_libraryPage,
@@ -1218,16 +1213,6 @@ CompositionRoot::CompositionRoot()
                          }
                      });
 
-    // Whether this is a first run, read before the mode service stores its
-    // first-run default.
-    core::mode::SourceChoiceInputs sourceChoice{
-        .choiceSeenStored = m_settings.contains(core::settings::keys::SourceChoiceSeen),
-        .choiceSeen = m_settings.boolean(core::settings::keys::SourceChoiceSeen, false),
-        .modeStoredBefore = !m_settings.string(core::settings::keys::RemoteAccessMode).isEmpty(),
-        .libraryHasSongs = m_databaseOpen && m_library.libraryStats().songCount > 0,
-        .sessionStored = storedSessionExists(m_secrets),
-    };
-
     // A sign-out that could not clear its data finishes now, unless the same
     // account signed in again (decided once the stored session was checked).
     if (!m_settings.string(core::settings::keys::PendingAccountCleanupOwnerId).isEmpty()) {
@@ -1244,8 +1229,6 @@ CompositionRoot::CompositionRoot()
     // Reads the stored music source (writing the first-run default) and
     // sets the library's active context.
     m_mode.start();
-    sourceChoice.mode = m_mode.mode();
-    m_firstRun.decide(sourceChoice);
     // Checks a stored account session with the service (or falls back to
     // the saved profile while offline); without one it stays signed out.
     // The chosen server first, so the stored session is checked with the
@@ -1373,7 +1356,6 @@ CompositionRoot::CompositionRoot()
     QObject::connect(&m_scanner, &core::LibraryScanner::finished, &m_missingDetails, findMissingDetails);
     QObject::connect(&m_librarySettings, &ui::LibrarySettingsViewModel::findsMissingDetailsChanged, &m_missingDetails,
                      findMissingDetails);
-    QObject::connect(&m_firstRun, &ui::FirstRunViewModel::shownChanged, &m_missingDetails, findMissingDetails);
     QObject::connect(&m_missingDetails, &core::MissingDetailsFinder::changed, &m_missingDetails, [this]() {
         refreshLibraryViewsSoon();
         m_player.updateTrackDetails([this](core::Track& track) { m_foundDetails.fillIn(track); });
@@ -1521,9 +1503,6 @@ void CompositionRoot::startListsDownload()
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_listsDownload, update);
     QObject::connect(&m_network, &platform::windows::WindowsNetworkStatus::changed, &m_listsDownload, update);
     QObject::connect(&m_homeCountry, &core::melometa::HomeCountry::changed, &m_listsDownload, update);
-    QObject::connect(&m_firstRun, &ui::FirstRunViewModel::shownChanged, &m_listsDownload, update);
-    // Home asks for the country again.
-    QObject::connect(&m_firstRun, &ui::FirstRunViewModel::shownChanged, &m_home, &ui::HomeViewModel::refresh);
 
     QObject::connect(&m_listsDownload, &core::melometa::ListsDownload::bringingHomeListsChanged, &m_home,
                      &ui::HomeViewModel::followListsDownload);
@@ -1567,8 +1546,13 @@ CompositionRoot::providerAlbumDetail(const core::account::LibraryArtistIdentity&
 void CompositionRoot::showViewForReview(const QString& view)
 {
     if (view == QLatin1StringView("signin")) {
-        m_navigator.openView(static_cast<int>(ui::Route::Kind::Settings));
-        QTimer::singleShot(1500, &m_source, [this]() { emit m_source.signInRequested(); });
+        m_navigator.openSettings(QStringLiteral("accounts"));
+        QTimer::singleShot(1500, &m_source, [this]() { m_source.requestSignIn(); });
+        return;
+    }
+    // One topic of Settings: "settings-playback", "settings-addons" and so on.
+    if (constexpr QLatin1StringView prefix("settings-"); view.startsWith(prefix)) {
+        m_navigator.openSettings(view.sliced(prefix.size()));
         return;
     }
     if (view == QLatin1StringView("connect")) {
@@ -1699,7 +1683,6 @@ void CompositionRoot::showViewForReview(const QString& view)
     const std::optional<ui::Route::Kind> kind = view == QLatin1StringView("library") ? std::optional(ui::Route::Kind::Library)
         : view == QLatin1StringView("settings")                                     ? std::optional(ui::Route::Kind::Settings)
         : view == QLatin1StringView("offline")                                      ? std::optional(ui::Route::Kind::Offline)
-        : view == QLatin1StringView("addons")                                       ? std::optional(ui::Route::Kind::Addons)
         : view == QLatin1StringView("podcasts")                                     ? std::optional(ui::Route::Kind::Podcasts)
         : view == QLatin1StringView("stations")                                     ? std::optional(ui::Route::Kind::Stations)
         : view == QLatin1StringView("browse")                                       ? std::optional(ui::Route::Kind::Browse)
@@ -1839,7 +1822,6 @@ void CompositionRoot::refreshLibraryViews()
     m_sidebar.refreshPlaylists();
     m_libraryPage.refresh();
     m_home.refresh();
-    m_source.countSongs();
 }
 
 void CompositionRoot::leaveOldSource()

@@ -11,17 +11,16 @@
 #include <memory>
 
 #include "../core/ModeServiceFixture.h"
+#include "../core/PlayerFixture.h"
 #include "core/account/AccountServerChoice.h"
 #include "core/account/AccountSignOutCoordinator.h"
 #include "core/addon/AddonStatusCheck.h"
-#include "core/db/LibraryQueries.h"
-#include "core/mode/SourceChoice.h"
 #include "ui/addons/AddonsViewModel.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/motion/MotionEffects.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
-#include "ui/settings/FirstRunViewModel.h"
+#include "ui/settings/SettingsViewModel.h"
 #include "ui/settings/SourceModeViewModel.h"
 #include "ui/shell/AppRoot.h"
 #include "ui/shell/ProfileViewModel.h"
@@ -35,36 +34,20 @@ using lmp::ui::Route;
 
 namespace {
 
-constexpr char SourcesQml[] = R"(
+constexpr char AccountsQml[] = R"(
 import QtQuick
 import LastMusicPlayer
 Window {
     width: 900
-    height: 700
+    height: 800
     visible: true
-    signal filesRequested()
-    MusicSources {
+    AccountsTopic {
         width: 820
-        onFilesRequested: Window.window.filesRequested()
     }
     ThisPcOnlyLabel {
-        y: 500
+        y: 640
         width: 240
         visible: App.source.onlyThisPc
-    }
-    Component.onCompleted: Motion.reduced = true
-}
-)";
-
-constexpr char FirstStartQml[] = R"(
-import QtQuick
-import LastMusicPlayer
-Window {
-    width: 1200
-    height: 900
-    visible: true
-    FirstRunPage {
-        anchors.fill: parent
     }
     Component.onCompleted: Motion.reduced = true
 }
@@ -119,18 +102,18 @@ QQuickItem* findText(QQuickItem* root, const QString& text)
 
 } // namespace
 
-// The cards of Settings that say where the music comes from, the sidebar's
-// label while only this PC's music plays, and the page of the first start.
-class MusicSourcesTest : public QObject {
+// The accounts in Settings, the sidebar's label while only this PC's music plays, and the
+// dialogs that set up where songs play from.
+class AccountsTopicTest : public QObject {
     Q_OBJECT
 
 private slots:
     void init();
     void cleanup();
-    void eachCardSaysHowItsSourceIs();
-    void theCardsLeadToTheirSources();
+    void eachServiceSaysHowItIs();
+    void oneAccountAtATime();
+    void signInOpensWhereItWasAskedFor();
     void theLabelTurnsOnlyThisPcOff();
-    void theFirstStartGoesOnWithoutAnAccount();
     void playbackSetupReleasesEachDialogOnClose();
     void theSignInScreenGoesOnWithoutAnAccount();
 
@@ -140,6 +123,8 @@ private:
     void click(const QString& text)
     {
         QTRY_VERIFY(find(text));
+        // What just appeared takes clicks once it has been laid out and drawn.
+        m_window->grabWindow();
         const QQuickItem* item = find(text);
         const QPointF centre = item->mapToScene(QPointF(item->width() / 2, item->height() / 2));
         QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, centre.toPoint());
@@ -148,7 +133,8 @@ private:
     lmp::ui::MotionEffects m_effects;
     lmp::ui::WindowChromeViewModel m_chrome{nullptr};
     std::unique_ptr<ModeServiceFixture> m_modes;
-    std::unique_ptr<lmp::core::db::LibraryQueries> m_library;
+    std::unique_ptr<PlayerFixture> m_player;
+    std::unique_ptr<lmp::core::PlayerController> m_controller;
     std::unique_ptr<lmp::core::account::LocalAccountSignOut> m_signOut;
     std::unique_ptr<lmp::core::account::AccountServerChoice> m_serverChoice;
     std::unique_ptr<lmp::core::addon::AddonStatusCheck> m_status;
@@ -156,18 +142,17 @@ private:
     std::unique_ptr<lmp::ui::AddonsViewModel> m_addons;
     std::unique_ptr<lmp::ui::SourceModeViewModel> m_source;
     std::unique_ptr<lmp::ui::ProfileViewModel> m_profile;
-    std::unique_ptr<lmp::ui::FirstRunViewModel> m_firstRun;
+    std::unique_ptr<lmp::ui::SettingsViewModel> m_settings;
     std::unique_ptr<lmp::ui::AppRoot> m_app;
     std::unique_ptr<QQmlEngine> m_engine;
     std::unique_ptr<QQuickWindow> m_window;
 };
 
-void MusicSourcesTest::init()
+void AccountsTopicTest::init()
 {
     QTest::failOnWarning(QRegularExpression(QStringLiteral("^qrc:|TypeError|ReferenceError")));
     m_modes = std::make_unique<ModeServiceFixture>();
     m_modes->modes.start();
-    m_library = std::make_unique<lmp::core::db::LibraryQueries>(m_modes->library.database());
     auto& session = m_modes->session;
     m_signOut = std::make_unique<lmp::core::account::LocalAccountSignOut>(session.service);
     m_serverChoice = std::make_unique<lmp::core::account::AccountServerChoice>(
@@ -186,32 +171,35 @@ void MusicSourcesTest::init()
                                             .accountClient = session.client,
                                             .signOut = *m_signOut,
                                             .serverChoice = *m_serverChoice,
-                                            .links = session.links,
-                                            .library = m_library.get()});
+                                            .links = session.links});
     m_profile = std::make_unique<lmp::ui::ProfileViewModel>(
         lmp::ui::ProfileViewModel::Parts{.settings = session.settings,
                                          .mode = m_modes->modes,
                                          .session = session.service,
                                          .signOut = *m_signOut,
                                          .navigator = *m_navigator});
-    m_firstRun = std::make_unique<lmp::ui::FirstRunViewModel>(
-        lmp::ui::FirstRunViewModel::Parts{.settings = session.settings, .mode = m_modes->modes});
+    m_player = std::make_unique<PlayerFixture>();
+    QVERIFY(m_player->ok());
+    m_controller = m_player->makeController();
+    m_settings = std::make_unique<lmp::ui::SettingsViewModel>(m_player->settings, *m_controller, m_modes->modes);
     m_app = std::make_unique<lmp::ui::AppRoot>(lmp::ui::AppRoot::Parts{.windowChrome = &m_chrome,
                                                                         .navigator = m_navigator.get(),
+                                                                        .settings = m_settings.get(),
                                                                         .addons = m_addons.get(),
                                                                         .source = m_source.get(),
-                                                                        .firstRun = m_firstRun.get(),
                                                                         .profile = m_profile.get(),
                                                                         .effects = &m_effects});
     lmp::ui::AppRoot::registerInstance(m_app.get());
 }
 
-void MusicSourcesTest::cleanup()
+void AccountsTopicTest::cleanup()
 {
     m_window.reset();
     m_engine.reset();
     m_app.reset();
-    m_firstRun.reset();
+    m_settings.reset();
+    m_controller.reset();
+    m_player.reset();
     m_profile.reset();
     m_source.reset();
     m_addons.reset();
@@ -219,11 +207,10 @@ void MusicSourcesTest::cleanup()
     m_status.reset();
     m_serverChoice.reset();
     m_signOut.reset();
-    m_library.reset();
     m_modes.reset();
 }
 
-void MusicSourcesTest::show(const char* qml)
+void AccountsTopicTest::show(const char* qml)
 {
     m_engine = std::make_unique<QQmlEngine>();
     m_engine->addImageProvider(QString(lmp::ui::PlaceholderArtImageProvider::ProviderId),
@@ -235,48 +222,51 @@ void MusicSourcesTest::show(const char* qml)
     QVERIFY(QTest::qWaitForWindowExposed(m_window.get()));
 }
 
-void MusicSourcesTest::eachCardSaysHowItsSourceIs()
+void AccountsTopicTest::eachServiceSaysHowItIs()
 {
-    m_modes->modes.setOnlyThisPc(false);
-    show(SourcesQml);
-    QVERIFY(find(QStringLiteral("2 on")));
-    QVERIFY(find(QStringLiteral("Not signed in")));
-    QVERIFY(find(QStringLiteral("No songs yet")));
-    QVERIFY(find(QStringLiteral("Sign in")));
-
-    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
-    QTRY_VERIFY(find(QStringLiteral("Signed in as user")));
-    QVERIFY(find(QStringLiteral("Sign out")));
-    QVERIFY(find(QStringLiteral("Paused while you're signed in")));
-
-    m_modes->modes.setOnlyThisPc(true);
-    QTRY_VERIFY(!find(QStringLiteral("Signed in as user")));
-    QVERIFY(find(QStringLiteral("Paused")));
-    QVERIFY(find(QStringLiteral("No songs yet")));
+    show(AccountsQml);
+    QVERIFY(find(QStringLiteral("Last Music")));
+    QVERIFY(find(QStringLiteral("Your own server")));
+    QVERIFY(find(QStringLiteral("Sign in"))->isEnabled());
+    QVERIFY(find(QStringLiteral("Display name")));
+    // Shown, but not to be used yet.
+    QVERIFY(find(QStringLiteral("Google Drive")));
+    QVERIFY(find(QStringLiteral("Coming later")));
 }
 
-void MusicSourcesTest::theCardsLeadToTheirSources()
+void AccountsTopicTest::oneAccountAtATime()
 {
-    m_modes->modes.setOnlyThisPc(false);
-    show(SourcesQml);
-    QSignalSpy signInRequested(m_source.get(), &lmp::ui::SourceModeViewModel::signInRequested);
-    click(QStringLiteral("Sign in"));
-    QCOMPARE(signInRequested.count(), 1);
-
-    // The first of the two is the addons'.
-    click(QStringLiteral("Manage"));
-    QCOMPARE(m_navigator->currentKind(), static_cast<int>(Route::Kind::Addons));
+    show(AccountsQml);
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    QTRY_VERIFY(find(QStringLiteral("Name owner-a")));
+    QVERIFY(find(QStringLiteral("Magneto account")));
+    QVERIFY(!find(QStringLiteral("Last Music")));
+    QVERIFY(!find(QStringLiteral("Display name")));
+    QVERIFY(find(QStringLiteral("Sign out first to switch")));
+    QVERIFY(!find(QStringLiteral("Connect"))->isEnabled());
 
     // Signing out asks first.
-    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
     click(QStringLiteral("Sign out"));
     QTRY_VERIFY(find(QStringLiteral("Your synced library will require signing in again on this device.")));
     QVERIFY(m_source->signedIn());
 }
 
-void MusicSourcesTest::theLabelTurnsOnlyThisPcOff()
+void AccountsTopicTest::signInOpensWhereItWasAskedFor()
 {
-    show(SourcesQml);
+    show(AccountsQml);
+    click(QStringLiteral("Sign in"));
+    QTRY_VERIFY(find(QStringLiteral("Sign in with Magneto")));
+    QTest::keyClick(m_window.get(), Qt::Key_Escape);
+    QTRY_VERIFY(!find(QStringLiteral("Sign in with Magneto")));
+
+    click(QStringLiteral("Connect"));
+    QTRY_VERIFY(find(QStringLiteral("Your server's owner can send you an invite.")));
+}
+
+void AccountsTopicTest::theLabelTurnsOnlyThisPcOff()
+{
+    m_modes->modes.setOnlyThisPc(true);
+    show(AccountsQml);
     QVERIFY(m_source->onlyThisPc());
     QVERIFY(find(QStringLiteral("This PC only")));
     click(QStringLiteral("Turn off"));
@@ -284,23 +274,7 @@ void MusicSourcesTest::theLabelTurnsOnlyThisPcOff()
     QCOMPARE(m_modes->modes.mode(), SourceMode::Addons);
 }
 
-void MusicSourcesTest::theFirstStartGoesOnWithoutAnAccount()
-{
-    m_firstRun->decide(lmp::core::mode::SourceChoiceInputs{});
-    show(FirstStartQml);
-    QTRY_VERIFY(find(QStringLiteral("Sign in with Magneto")));
-
-    // The way back out of it is on, not away.
-    QTest::keyClick(m_window.get(), Qt::Key_Escape);
-    QVERIFY(find(QStringLiteral("Sign in with Magneto")));
-
-    click(QStringLiteral("Continue without an account"));
-    QTRY_VERIFY(!m_firstRun->shown());
-    QCOMPARE(m_modes->modes.mode(), SourceMode::Addons);
-    QVERIFY(!find(QStringLiteral("Sign in with Magneto")));
-}
-
-void MusicSourcesTest::playbackSetupReleasesEachDialogOnClose()
+void AccountsTopicTest::playbackSetupReleasesEachDialogOnClose()
 {
     m_modes->modes.setOnlyThisPc(false);
     show(PlaybackSourceQml);
@@ -323,7 +297,7 @@ void MusicSourcesTest::playbackSetupReleasesEachDialogOnClose()
     }
 }
 
-void MusicSourcesTest::theSignInScreenGoesOnWithoutAnAccount()
+void AccountsTopicTest::theSignInScreenGoesOnWithoutAnAccount()
 {
     show(SignInQml);
     QTRY_VERIFY(find(QStringLiteral("Sign in with Magneto")));
@@ -332,5 +306,5 @@ void MusicSourcesTest::theSignInScreenGoesOnWithoutAnAccount()
     QVERIFY(!m_source->signedIn());
 }
 
-QTEST_MAIN(MusicSourcesTest)
-#include "tst_music_sources.moc"
+QTEST_MAIN(AccountsTopicTest)
+#include "tst_accounts_topic.moc"

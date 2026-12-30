@@ -297,24 +297,30 @@ set(LMP_UI_QML_FILES
     qml/addons/PlaybackAddonCard.qml
     qml/addons/RadiometaCard.qml
     qml/addons/RadiometaLogo.qml
-    qml/settings/MusicSourceCard.qml
-    qml/settings/MusicSources.qml
-    qml/settings/SettingsAboutCard.qml
-    qml/settings/SettingsAppearanceCard.qml
     qml/settings/SettingsAppLanguageRow.qml
-    qml/settings/SettingsCard.qml
-    qml/settings/SettingsDownloadsCard.qml
-    qml/settings/SettingsEqualizerCard.qml
     qml/settings/HistoryImportDialog.qml
-    qml/settings/SettingsLibraryCard.qml
+    qml/settings/AccountsTopic.qml
+    qml/settings/AppearanceTopic.qml
+    qml/settings/DataTopic.qml
+    qml/settings/LanguageTopic.qml
+    qml/settings/LibraryTopic.qml
+    qml/settings/PlaybackTopic.qml
+    qml/settings/WindowsTopic.qml
+    qml/settings/SettingsAbout.qml
+    qml/settings/SettingsAccountRow.qml
+    qml/settings/SettingsEqualizer.qml
+    qml/settings/SettingsFold.qml
+    qml/settings/SettingsFoldBody.qml
+    qml/settings/SettingsHeader.qml
+    qml/settings/SettingsNameRow.qml
+    qml/settings/SettingsQualityRow.qml
+    qml/settings/SettingsRowFace.qml
+    qml/settings/SettingsSearchField.qml
+    qml/settings/SettingsTick.qml
+    qml/settings/SettingsTopicRow.qml
     qml/settings/SettingsLanguagesSection.qml
     qml/settings/SettingsPage.qml
-    qml/settings/SettingsExtras.qml
-    qml/settings/SettingsProfileCard.qml
-    qml/settings/SettingsQualitySection.qml
-    qml/settings/SettingsHomeCountrySection.qml
     qml/settings/SettingsPickerBox.qml
-    qml/settings/SettingsRadioRow.qml
     qml/settings/SettingsRow.qml
     qml/settings/SettingsSection.qml
     qml/settings/SettingsSelectRow.qml
@@ -322,29 +328,20 @@ set(LMP_UI_QML_FILES
     qml/settings/SettingsSpinner.qml
     qml/settings/SettingsConfirmDialog.qml
     qml/settings/SettingsRegionPicker.qml
-    qml/settings/SettingsPlaybackSection.qml
-    qml/settings/SettingsIntegrationsSection.qml
-    qml/settings/SettingsDataSection.qml
     qml/settings/SettingsGroup.qml
     qml/settings/SettingsBlock.qml
-    qml/settings/SettingsChip.qml
-    qml/settings/SettingsRowLine.qml
     qml/settings/SettingsRowText.qml
     qml/settings/SettingsSearchable.qml
-    qml/settings/SettingsSegmented.qml
     qml/settings/SettingsSelect.qml
     qml/settings/SettingsStyle.qml
     qml/settings/SettingsSwatch.qml
     qml/settings/SettingsSwitch.qml
     qml/settings/SettingsTextField.qml
-    qml/settings/SettingsLanguagePill.qml
-    qml/settings/SettingsLanguageOption.qml
     qml/settings/SettingsSwitchRow.qml
     qml/settings/ThemeTile.qml
     qml/shell/BrandMark.qml
     qml/shell/ContentPanel.qml
     qml/shell/Direction.qml
-    qml/shell/FirstRunPage.qml
     qml/shell/ThisPcOnlyLabel.qml
     qml/shell/GlassSurface.qml
     qml/shell/InViewWatch.qml
@@ -603,8 +600,6 @@ qt_add_qml_module(lmp_ui
         settings/RegionLanguagesViewModel.cpp
         settings/RegionLanguagesViewModel.h
         settings/DataSettingsViewModel.h
-        settings/FirstRunViewModel.cpp
-        settings/FirstRunViewModel.h
         settings/LibrarySettingsViewModel.cpp
         settings/LibrarySettingsViewModel.h
         settings/SettingsAboutViewModel.cpp
