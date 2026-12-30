@@ -33,8 +33,8 @@ Column {
     readonly property CatalogCardModel cardModel:
         section.kind === "catalog" && !section.pending ? App.home.catalogShelf(section.key) : null
 
-    // Rows of moods, of genres and of countries, and how many decades; the rest
-    // are behind "See all".
+    // Rows of genres and of countries, and how many decades; the rest are
+    // behind "See all".
     readonly property int categoryRows: 2
     readonly property int decadeCount: 4
 
@@ -218,22 +218,35 @@ Column {
     Component {
         id: worldMoodsSection
 
-        TileSection {
-            id: moods
+        Column {
+            Shelf {
+                id: moods
 
-            width: section.width
-            bottomPadding: section.gap
-            title: section.title
-            opensAll: moods.hasMore
-            rowLimit: section.categoryRows
-            model: App.home.worldMoods
-            pending: section.pending
-            onAllRequested: App.home.seeAll(section.key)
+                width: section.width
+                title: section.title
+                opensAll: App.home.worldMoods.count > moods.cardsInView
+                model: App.home.worldMoods
+                cardsBuilt: section.cardsBuilt
+                pending: section.pending
+                // Tall cards read well a little narrower than covers.
+                minimumCardWidth: 155
+                coverHeight: Math.round(cardWidth * 4 / 3)
+                cardHeight: coverHeight
+                onAllRequested: App.home.seeAll(section.key)
 
-            delegate: CategoryPreview {
-                grid: moods
-                onOpened: row => App.home.openMood(row)
+                delegate: MoodCard {
+                    id: mood
+
+                    required title
+
+                    width: moods.cardWidth
+                    height: moods.cardHeight
+                    moving: sectionInView.inView
+                    onClicked: App.home.openMood(mood.index)
+                }
             }
+
+            Item { width: 1; height: section.gap }
         }
     }
 

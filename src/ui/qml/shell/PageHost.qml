@@ -289,9 +289,7 @@ Item {
     Component {
         id: moodsPage
 
-        MusicCategoriesPage {
-            title: qsTr("Moods")
-            categories: App.home.worldMoods
+        MoodsPage {
             onOpened: index => App.home.openMood(index)
         }
     }

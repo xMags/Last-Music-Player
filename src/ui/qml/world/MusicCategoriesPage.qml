@@ -12,6 +12,13 @@ Column {
     // The categories are being asked for.
     property bool pending: App.home.worldLoading
 
+    // The tiles, unless a page has cards of its own.
+    property alias delegate: grid.delegate
+    property int columns: inner < 660 ? 2 : 4
+    property int spacingBetween: 12
+    property real tileHeight: 104
+    readonly property alias tileWidth: grid.tileWidth
+
     readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
     readonly property real inner: width - leftPadding - rightPadding
 
@@ -36,7 +43,9 @@ Column {
     TileSkeletons {
         width: page.inner
         visible: page.categories.count === 0 && page.pending
-        columns: grid.columns
+        columns: page.columns
+        spacing: page.spacingBetween
+        tileHeight: page.tileHeight
         rowCount: 4
     }
 
@@ -44,6 +53,8 @@ Column {
         id: grid
 
         width: page.inner
+        columns: page.columns
+        spacing: page.spacingBetween
         model: page.categories
 
         delegate: CategoryTile {

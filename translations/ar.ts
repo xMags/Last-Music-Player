@@ -2977,6 +2977,20 @@
     </message>
 </context>
 <context>
+    <name>MoodCard</name>
+    <message>
+        <source>Browse %1</source>
+        <translation>تصفّح %1</translation>
+    </message>
+</context>
+<context>
+    <name>MoodsPage</name>
+    <message>
+        <source>Moods</source>
+        <translation>الأجواء</translation>
+    </message>
+</context>
+<context>
     <name>MusicCategoriesPage</name>
     <message>
         <source>This list is not available right now.</source>
@@ -3221,10 +3235,6 @@
 </context>
 <context>
     <name>PageHost</name>
-    <message>
-        <source>Moods</source>
-        <translation>الأجواء</translation>
-    </message>
     <message>
         <source>Genres</source>
         <translation>الأنواع الموسيقية</translation>

@@ -47,6 +47,7 @@ set(LMP_UI_QML_FILES
     qml/cards/MixCard.qml
     qml/cards/SeeAllCard.qml
     qml/cards/PictureCard.qml
+    qml/cards/LivePicture.qml
     qml/cards/SilkClock.qml
     qml/cards/SilkPicture.qml
     qml/cards/SectionHeader.qml
@@ -92,6 +93,9 @@ set(LMP_UI_QML_FILES
     qml/world/CountryCard.qml
     qml/world/CountryCardSkeletons.qml
     qml/world/CountryPage.qml
+    qml/world/MoodCard.qml
+    qml/world/MoodScene.qml
+    qml/world/MoodsPage.qml
     qml/world/MusicCategoriesPage.qml
     qml/world/TileGrid.qml
     qml/world/TileSection.qml
@@ -671,6 +675,27 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
         shaders/roundedclip.frag
         shaders/roundedcover.frag
         shaders/silk.frag)
+
+# The moods' scenes. Built for Direct3D here: doing it as each first shows would hold up the
+# window. They share scene.glsl, which the build does not notice by itself.
+set(LMP_MOOD_SCENES
+    shaders/moods/any.frag
+    shaders/moods/chill.frag
+    shaders/moods/commute.frag
+    shaders/moods/energize.frag
+    shaders/moods/feel-good.frag
+    shaders/moods/focus.frag
+    shaders/moods/gaming.frag
+    shaders/moods/party.frag
+    shaders/moods/romance.frag
+    shaders/moods/sad.frag
+    shaders/moods/sleep.frag
+    shaders/moods/workout.frag)
+set_property(SOURCE ${LMP_MOOD_SCENES} APPEND PROPERTY OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shaders/moods/scene.glsl")
+qt_add_shaders(lmp_ui "lmp_ui_mood_scenes"
+    PRECOMPILE
+    PREFIX "/qt/qml/LastMusicPlayer"
+    FILES ${LMP_MOOD_SCENES})
 
 # Pictures for what has none of its own (PlaceholderArtImageProvider): the flat covers.
 # artwork.json says which item gets which picture.

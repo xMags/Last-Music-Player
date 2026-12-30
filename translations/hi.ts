@@ -2949,6 +2949,20 @@
     </message>
 </context>
 <context>
+    <name>MoodCard</name>
+    <message>
+        <source>Browse %1</source>
+        <translation>%1 ब्राउज़ करें</translation>
+    </message>
+</context>
+<context>
+    <name>MoodsPage</name>
+    <message>
+        <source>Moods</source>
+        <translation>मूड</translation>
+    </message>
+</context>
+<context>
     <name>MusicCategoriesPage</name>
     <message>
         <source>This list is not available right now.</source>
@@ -3181,10 +3195,6 @@
 </context>
 <context>
     <name>PageHost</name>
-    <message>
-        <source>Moods</source>
-        <translation>मूड</translation>
-    </message>
     <message>
         <source>Genres</source>
         <translation>जॉनर</translation>

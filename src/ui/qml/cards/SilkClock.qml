@@ -3,8 +3,8 @@ pragma Singleton
 import QtQuick
 import LastMusicPlayer
 
-// The time all silk moves by (SilkPicture), so one mix looks the same on its card and on
-// its page. It rests while no silk is on show.
+// The time all silk and other live pictures move by (LivePicture), so one mix looks the same
+// on its card and on its page. It rests while none is on show.
 QtObject {
     id: clock
 
