@@ -66,7 +66,7 @@ T.Button {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                name: control.fullScreen ? "fullscreen-sleep" : "snooze"
+                name: "snooze"
                 size: 20
                 color: control.ink
             }

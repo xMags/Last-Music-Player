@@ -216,11 +216,6 @@ const std::vector<IconEntry>& lineIcons()
             {"M9 6h11 M9 12h11 M9 18h11 M4 6h.01 M4 12h.01 M4 18h.01",
              IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
          }},
-        {"fullscreen-sleep",
-         {
-            {"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z",
-             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
-         }},
         {"fullscreen-exit",
          {
             {"M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5",
