@@ -21,8 +21,10 @@ Shelf {
     signal songMenuRequested(Item item, point at)
     signal mixMenuRequested(int index, Item item, point at)
 
-    cardsInView: width >= 1500 ? 6 : width >= 1040 ? 5 : width >= 700 ? 4 : width >= 520 ? 3 : 2
-    coverHeight: Math.round(Math.max(300, Math.min(width * 0.34, 400)))
+    cardsInView: width >= 1300 ? 5 : width >= 1000 ? 4 : width >= 640 ? 3 : 2
+    // A little taller than wide, but never so low that the words reach the cover, nor so high
+    // that two of them fill a small window.
+    coverHeight: Math.round(Math.max(290, Math.min(cardWidth * 1.25, 330)))
     cardHeight: coverHeight
     model: App.home.mixes
 
