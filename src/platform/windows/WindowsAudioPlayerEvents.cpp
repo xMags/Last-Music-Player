@@ -92,7 +92,8 @@ namespace wmp = winrt::Windows::Media::Playback;
         || is(L"{0000F1AC-0000-0010-8000-00AA00389B71}")) {
         return AudioCodec::Flac;
     }
-    if (is(L"ALAC") || is(L"{63616C61-767A-494D-B478-F29D25DC9037}")
+    if (is(L"ALAC") || is(L"{616C6163-767A-494D-B478-F29D25DC9037}")
+        || is(L"{63616C61-767A-494D-B478-F29D25DC9037}")
         || is(L"{00006C61-0000-0010-8000-00AA00389B71}")) {
         return AudioCodec::Alac;
     }

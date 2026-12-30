@@ -157,6 +157,31 @@ public:
     return frame.repeated(static_cast<qsizetype>(seconds / FrameSeconds));
 }
 
+// A fifth of a second of 16-bit mono silence at 44100 Hz, as FLAC and as ALAC in an MP4 file.
+[[nodiscard]] QByteArray silentFlac()
+{
+    return QByteArray::fromBase64(
+        "ZkxhQwAAACIEAAQAAAALAAANCsRA8AAAInSILHAppQl3abhb0Xb1dSaEhAAADgYAAABmZm1wZWcAAAAA//ipCABQAAAAA5//"
+        "+KkIAVcAAABv5//4qQgCXgAAANtv//ipCANZAAAAtxf/+KkIBEwAAAAyev/4qQgFSwAAAF4C//ipCAZCAAAA6or/+KkIB0UA"
+        "AACG8v/4eQgIAnNEAAAA+Y4=");
+}
+
+[[nodiscard]] QByteArray silentAlac()
+{
+    return QByteArray::fromBase64(
+        "AAAAHGZ0eXBNNEEgAAACAE00QSBpc29taXNvMgAAAAhmcmVlAAAARW1kYXQAAAAAAA8IAQAAAAAAAAD/h//wAAAAAAAPCAEA"
+        "AAAAAAAA/4f/8AAAEAAABOgAAA8IAQAAAAAAAAD/gTnwAAACmm1vb3YAAABsbXZoZAAAAAAAAAAAAAAAAAAArEQAACJ0AAEA"
+        "AAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAIAAAHpdHJhawAAAFx0a2hkAAAAAwAAAAAAAAAAAAAAAQAAAAAAACJ0AAAAAAAAAAAAAAABAQAAAAABAAAAAAAAAAAA"
+        "AAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAJGVkdHMAAAAcZWxzdAAAAAAAAAABAAAidAAAAAAAAQAAAAAB"
+        "YW1kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAArEQAACJ0VcQAAAAAAC1oZGxyAAAAAAAAAABzb3VuAAAAAAAAAAAAAAAAU291"
+        "bmRIYW5kbGVyAAAAAQxtaW5mAAAAEHNtaGQAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAA"
+        "ANBzdGJsAAAAWHN0c2QAAAAAAAAAAQAAAEhhbGFjAAAAAAAAAAEAAAAAAAAAAAABABAAAAAArEQAAAAAACRhbGFjAAAAAAAA"
+        "EAAAECgKDgEAAAAAIAQACsRAAACsRAAAACBzdHRzAAAAAAAAAAIAAAACAAAQAAAAAAEAAAJ0AAAAHHN0c2MAAAAAAAAAAQAA"
+        "AAEAAAADAAAAAQAAACBzdHN6AAAAAAAAAAAAAAADAAAAEwAAABMAAAAXAAAAFHN0Y28AAAAAAAAAAQAAACwAAAA9dWR0YQAA"
+        "ADVtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAAhpbHN0");
+}
+
 // Answers every request with the same first bytes and keeps the line open.
 class LocalStation : public QTcpServer {
 public:
@@ -201,6 +226,8 @@ private slots:
     void filesWithAnyNameOpen_data();
     void filesWithAnyNameOpen();
     void reportsTheFormatBeforeReady();
+    void losslessFilesAreNamed_data();
+    void losslessFilesAreNamed();
     void aBroadcastPlaysUntilItStops();
     void aBroadcastOfAnotherKindOpensToo();
     void aBroadcastThatIsRefusedFails();
@@ -429,6 +456,43 @@ void WindowsAudioPlayerTest::reportsTheFormatBeforeReady()
     QCOMPARE(formats.first().channels, 1);
     // Before the Paused that means "ready".
     QCOMPARE(log.states(id, formatAt), QList<State>{State::Paused});
+}
+
+void WindowsAudioPlayerTest::losslessFilesAreNamed_data()
+{
+    QTest::addColumn<QString>("fileName");
+    QTest::addColumn<QByteArray>("sound");
+    QTest::addColumn<lmp::platform::AudioCodec>("codec");
+    QTest::newRow("flac") << QStringLiteral("silence.flac") << silentFlac() << lmp::platform::AudioCodec::Flac;
+    QTest::newRow("alac") << QStringLiteral("silence.m4a") << silentAlac() << lmp::platform::AudioCodec::Alac;
+}
+
+void WindowsAudioPlayerTest::losslessFilesAreNamed()
+{
+    QFETCH(const QString, fileName);
+    QFETCH(const QByteArray, sound);
+    QFETCH(const lmp::platform::AudioCodec, codec);
+    QFile file(m_folder.filePath(fileName));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QCOMPARE(file.write(sound), sound.size());
+    file.close();
+
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    QList<lmp::platform::AudioFormat> formats;
+    connect(&player, &IAudioPlayer::formatChanged, this,
+            [&formats](quint64, const lmp::platform::AudioFormat& format) { formats.append(format); });
+
+    const quint64 id = player.open(QUrl::fromLocalFile(file.fileName()), false, 0.0);
+    QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Paused) || log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QCOMPARE(formats.size(), 1);
+    QCOMPARE(formats.first().codec, codec);
+    QCOMPARE(formats.first().bitsPerSample, 16);
+    QCOMPARE(formats.first().sampleRateHz, 44100);
 }
 
 void WindowsAudioPlayerTest::aBroadcastPlaysUntilItStops()
