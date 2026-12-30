@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A shelf's arrow: a slim, tall button in the page's side gutter, beside the covers and
+// A shelf's arrow: a slim button in the page's side gutter, beside the covers and
 // never over a whole one. It fades in while the shelf is hovered and takes no clicks
 // while hidden.
 T.AbstractButton {
@@ -14,8 +14,8 @@ T.AbstractButton {
     property bool pointsBack: false
     property bool shown: false
 
-    implicitWidth: 20
-    implicitHeight: 60
+    implicitWidth: 18
+    implicitHeight: 40
     opacity: shown || visualFocus ? 1 : 0
     enabled: opacity > 0
     hoverEnabled: true

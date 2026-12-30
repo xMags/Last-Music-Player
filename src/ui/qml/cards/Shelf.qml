@@ -47,6 +47,8 @@ Column {
     property int cardHeight: coverHeight + 12 + 22 + 18
     // How far the row reaches past each side: the page's gutter.
     property real bleed: Theme.contentGutter
+    // Between an arrow and the cover beside it.
+    readonly property int arrowGap: 5
     // Room above the cards inside the clip, into the 16px under the heading.
     readonly property int overhang: 8
     // Room below the row, into the gap before the next one: with the row's
@@ -177,7 +179,7 @@ Column {
             }
 
             ShelfArrow {
-                x: Direction.place((shelf.bleed - width) / 2, width, reach.width)
+                x: Direction.place(shelf.bleed - shelf.arrowGap - width, width, reach.width)
                 y: (shelf.coverHeight - height) / 2
                 hint: Direction.mirrored ? qsTr("Scroll right") : qsTr("Scroll left")
                 pointsBack: true
@@ -186,7 +188,7 @@ Column {
             }
 
             ShelfArrow {
-                x: Direction.place(reach.width - (shelf.bleed + width) / 2, width, reach.width)
+                x: Direction.place(reach.width - shelf.bleed + shelf.arrowGap, width, reach.width)
                 y: (shelf.coverHeight - height) / 2
                 hint: Direction.mirrored ? qsTr("Scroll left") : qsTr("Scroll right")
                 shown: hover.hovered && !(Direction.mirrored ? row.atXBeginning : row.atXEnd)
