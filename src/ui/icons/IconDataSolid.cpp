@@ -102,6 +102,41 @@ const std::vector<IconEntry>& solidIcons()
             {"M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0Z M11.1 8a.9.9 0 0 1 1.8 0v5.75l1.7-1.7a.9.9 0 0 1 1.27 1.27l-3.23 3.23a.9.9 0 0 1-1.28 0l-3.23-3.23a.9.9 0 0 1 1.27-1.27l1.7 1.7Z",
              IconPaint::Current, {}, IconPaint::None, {}, 1, true, Qt::RoundCap, Qt::RoundJoin},
          }},
+        {"nav-clock",
+         {
+            {"M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0ZM12 7.5V12l3 2",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-microphone",
+         {
+            {"M14.5 4a4.5 4.5 0 1 0 5 5a4.5 4.5 0 0 0-5-5ZM11 9.5L4 18.5L5.5 20l9-7",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-album",
+         {
+            {"M5 9h14v11.5H5ZM6.5 6h11M8 3.5h8",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-songs",
+         {
+            {"M9.5 18V5.5L18 4v11.5M9.5 18a2.7 2.7 0 1 1-2.7-2.7A2.7 2.7 0 0 1 9.5 18M18 15.5a2.7 2.7 0 1 1-2.7-2.7a2.7 2.7 0 0 1 2.7 2.7",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-history",
+         {
+            {"M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5M12 8v4.5l3 1.5",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-playlists",
+         {
+            {"M4 5h5v5H4ZM4 14h5v5H4ZM13 6h7M13 9h5M13 15h7M13 18h5",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-grid",
+         {
+            {"M4.5 4.5h6v6h-6ZM13.5 4.5h6v6h-6ZM4.5 13.5h6v6h-6ZM13.5 13.5h6v6h-6Z",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"solid-devices",
          {
             {"M4 7c0 -0.55 0.45 -1 1 -1h16c0.55 0 1 -0.45 1 -1s-0.45 -1 -1 -1L4 4c-1.1 0 -2 0.9 -2 2v11h-0.5c-0.83 0 -1.5 0.67 -1.5 1.5S0.67 20 1.5 20L14 20v-3L4 17L4 7ZM23 8h-6c-0.55 0 -1 0.45 -1 1v10c0 0.55 0.45 1 1 1h6c0.55 0 1 -0.45 1 -1L24 9c0 -0.55 -0.45 -1 -1 -1ZM22 17h-4v-7h4v7Z",
