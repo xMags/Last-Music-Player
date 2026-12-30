@@ -106,6 +106,7 @@ class CatalogServiceTest : public QObject {
 
 private slots:
     void requestsAreBuilt();
+    void albumsLikeOneAreAskedByItsIdentity();
     void needsASession();
     void aFreshCopyIsReused();
     void aStaleCopyShowsWhileItRefreshes();
@@ -178,6 +179,36 @@ void CatalogServiceTest::requestsAreBuilt()
     (void)fixture.client.externalPlaylist(bearer, QStringLiteral("XPshort"), testTags());
     (void)fixture.client.search(bearer, QStringLiteral("   "));
     QCOMPARE(fixture.transport().requests.size(), sent);
+}
+
+void CatalogServiceTest::albumsLikeOneAreAskedByItsIdentity()
+{
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+    const QString path = QStringLiteral("/v1/music/catalog/albums/more");
+    const auto answer = FakeHttpTransport::ok(json(
+        "{'relatedAlbums':["
+        "{'resourceType':'album','provider':'tag-a','catalogId':'42','title':'Slow Tide','artistName':'Mara Quill'},"
+        "{'resourceType':'album','provider':'tag-a','title':'No id'}],'otherVersions':[],'appearsOn':[]}"));
+
+    fixture.transport().script(path, answer);
+    const auto byId = fixture.outcome(fixture.service.relatedAlbums({QStringLiteral("7"), {}, {}, {}}, {}));
+    QVERIFY(byId && *byId);
+    QCOMPARE(byId->value().size(), 1);
+    QCOMPARE(byId->value().constFirst().title, QStringLiteral("Slow Tide"));
+    QCOMPARE(byId->value().constFirst().subtitle, QStringLiteral("Mara Quill"));
+    QVERIFY(fixture.lastQuery(path).startsWith(QStringLiteral("catalogId=7&storefront=")));
+
+    fixture.transport().script(path, answer);
+    (void)fixture.outcome(
+        fixture.service.relatedAlbums({{}, {}, QStringLiteral("Evening Pier"), {}}, QStringLiteral("Ivo Senn")));
+    QVERIFY(fixture.lastQuery(path).startsWith(
+        QStringLiteral("name=Evening%20Pier&artist=Ivo%20Senn&storefront=")));
+
+    // A service without this address reads "more" as an album's id.
+    fixture.transport().script(path, FakeHttpTransport::ok(json("{'album':{}}")));
+    const auto unknown = fixture.outcome(fixture.service.relatedAlbums({QStringLiteral("8"), {}, {}, {}}, {}));
+    QVERIFY(unknown && !*unknown);
 }
 
 void CatalogServiceTest::needsASession()

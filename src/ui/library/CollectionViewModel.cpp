@@ -86,6 +86,7 @@ CollectionViewModel::CollectionViewModel(Parts parts, QObject* parent)
     , m_navigator(parts.navigator)
     , m_share(parts.share)
     , m_moreByArtist(parts.moreByArtist)
+    , m_moreLikeThis(parts.moreLikeThis)
     , m_download(std::move(parts.download))
     , m_mixService(parts.mixes)
 {
@@ -176,12 +177,27 @@ void CollectionViewModel::open(const QString& kind, const QString& key, const QS
     emit toolbarChanged();
     emit selectionChanged();
     reload();
-    if (m_moreByArtist == nullptr) {
+    showOtherAlbums();
+}
+
+void CollectionViewModel::showOtherAlbums()
+{
+    if (m_moreByArtist != nullptr) {
+        m_moreByArtist->clear();
+    }
+    if (m_moreLikeThis != nullptr) {
+        m_moreLikeThis->clear();
+    }
+    if (!isAlbum()) {
         return;
     }
-    m_moreByArtist->clear();
-    if (isAlbum()) {
+    if (m_moreByArtist != nullptr) {
         m_moreByArtist->showBeside({.title = m_title, .artist = m_byline, .songs = m_tracks.tracks()});
+    }
+    if (m_moreLikeThis != nullptr) {
+        core::account::LibraryArtistIdentity byTitle;
+        byTitle.name = m_title;
+        m_moreLikeThis->showBeside({.identity = byTitle, .artist = m_byline, .songs = m_tracks.tracks()});
     }
 }
 

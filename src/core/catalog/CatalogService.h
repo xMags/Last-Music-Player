@@ -120,6 +120,9 @@ public:
                                                                bool force = false);
     [[nodiscard]] QFuture<Result<Detail>> providerAlbum(const account::LibraryArtistIdentity& identity,
                                                         const QString& artist, bool force = false);
+    // Albums like one of the built-in service's; other servers have no such list.
+    [[nodiscard]] QFuture<Result<QList<CatalogItem>>> relatedAlbums(const account::LibraryArtistIdentity& identity,
+                                                                    const QString& artist);
     [[nodiscard]] QFuture<Result<Detail>> externalPlaylist(const QString& id, bool force = false);
     // A page of a discovery shelf that has more (not kept).
     [[nodiscard]] QFuture<Result<ItemPage>> shelfPage(const QString& shelfId, int offset);

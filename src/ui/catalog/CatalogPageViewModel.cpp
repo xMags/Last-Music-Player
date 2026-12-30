@@ -168,6 +168,7 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     , m_personalRows(parts.personalRows)
     , m_addonPages(parts.addonPages)
     , m_moreByArtist(parts.moreByArtist)
+    , m_moreLikeThis(parts.moreLikeThis)
     , m_download(std::move(parts.download))
     , m_singleSongs({.catalog = parts.catalog,
                      .providerAlbum =
@@ -292,6 +293,9 @@ void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expe
     m_cards.setItems({});
     if (m_moreByArtist != nullptr) {
         m_moreByArtist->clear();
+    }
+    if (m_moreLikeThis != nullptr) {
+        m_moreLikeThis->clear();
     }
 }
 
@@ -848,6 +852,9 @@ void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QStri
     setSongs(savesHere() ? m_actions.withLikes(shown.tracks) : shown.tracks);
     if (m_moreByArtist != nullptr && kind == QLatin1StringView("album")) {
         m_moreByArtist->showBeside({.title = m_title, .artist = m_byline, .songs = m_songs});
+    }
+    if (m_moreLikeThis != nullptr && kind == QLatin1StringView("album")) {
+        m_moreLikeThis->showBeside({.identity = routes::albumIdentityOf(shown.item), .artist = m_byline, .songs = m_songs});
     }
     emit changed();
 }

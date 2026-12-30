@@ -82,6 +82,10 @@ public:
     [[nodiscard]] QFuture<Result<QByteArray>> providerAlbum(const QString& bearer,
                                                             const account::LibraryArtistIdentity& identity,
                                                             const QString& artist);
+    // GET /v1/music/catalog/albums/more?<one identity>[&artist]&storefront
+    [[nodiscard]] QFuture<Result<QByteArray>> relatedAlbums(const QString& bearer, const QString& region,
+                                                            const account::LibraryArtistIdentity& identity,
+                                                            const QString& artist);
     // GET /v1/music/catalog/playlists/detail?id=<playlist page id>
     [[nodiscard]] QFuture<Result<QByteArray>> externalPlaylist(const QString& bearer, const QString& id,
                                                                const SourceTags& tags);

@@ -65,6 +65,14 @@ std::optional<Route> routeForItem(const catalog::CatalogItem& item)
     return std::nullopt;
 }
 
+core::account::LibraryArtistIdentity albumIdentityOf(const catalog::CatalogItem& album)
+{
+    if (album.collectionTarget) {
+        return *album.collectionTarget;
+    }
+    return {album.catalogId, album.sourceUrl, album.title, {}};
+}
+
 Route routeForPlaylist(const QString& catalogId, const QString& title)
 {
     return Route(Route::Kind::CatalogDetail, {{QStringLiteral("type"), QStringLiteral("playlist")},

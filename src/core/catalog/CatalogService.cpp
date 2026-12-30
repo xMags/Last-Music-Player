@@ -476,6 +476,22 @@ QFuture<Result<Detail>> CatalogService::serverPodcast(const account::LibraryArti
     });
 }
 
+QFuture<Result<QList<CatalogItem>>> CatalogService::relatedAlbums(const account::LibraryArtistIdentity& identity,
+                                                                  const QString& artist)
+{
+    if (!m_deps.client.asksBuiltInService()) {
+        return ready<QList<CatalogItem>>(
+            Failure::of(FailureKind::NotAvailable, QStringLiteral("This server has no related albums.")));
+    }
+    const QString code = region();
+    return cached<QList<CatalogItem>>(
+        QStringLiteral("related-albums:") + code + QLatin1Char('\n') + identityKey(identity) + QLatin1Char('\n') + artist,
+        [this, code, identity, artist](const QString& bearer) {
+            return m_deps.client.relatedAlbums(bearer, code, identity, artist);
+        },
+        [this](const QByteArray& payload) { return parseRelatedAlbums(payload, m_deps.tags); }, false, CatalogFresh);
+}
+
 QFuture<Result<Detail>> CatalogService::externalPlaylist(const QString& id, bool force)
 {
     if (!m_deps.tags.isPlaylistPageId(id)) {

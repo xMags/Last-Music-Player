@@ -666,6 +666,9 @@ CompositionRoot::CompositionRoot()
                       .usesCatalogue = [this]() { return m_mode.capabilities().browseCatalogue; },
                       .melometa = &m_melometa.pages(),
                       .addonPages = &m_addonPages})
+    , m_moreLikeThis({.catalog = m_catalog,
+                      .navigator = m_navigator,
+                      .usesCatalogue = [this]() { return m_mode.capabilities().browseCatalogue; }})
     , m_collectionPage({.library = m_library,
                         .actions = m_trackActions,
                         .collections = m_collectionActions,
@@ -680,7 +683,8 @@ CompositionRoot::CompositionRoot()
                                    const QList<core::Track>& tracks) {
                                 return m_offline.downloadTracks(title, subtitle, artwork, tracks);
                             },
-                        .moreByArtist = &m_moreByArtist})
+                        .moreByArtist = &m_moreByArtist,
+                        .moreLikeThis = &m_moreLikeThis})
     , m_artistPage({.library = m_library,
                     .actions = m_trackActions,
                     .player = m_player,
@@ -744,7 +748,8 @@ CompositionRoot::CompositionRoot()
                      .addonRows = &m_addonHomeRows,
                      .personalRows = &m_personalRows,
                      .addonPages = &m_addonPages,
-                     .moreByArtist = &m_moreByArtist})
+                     .moreByArtist = &m_moreByArtist,
+                     .moreLikeThis = &m_moreLikeThis})
     , m_albumLinks({.navigator = m_navigator,
                     .page = m_catalogPage,
                     .catalogueReady = [this]() { return m_mode.capabilities().browseCatalogue; },

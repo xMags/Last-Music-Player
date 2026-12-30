@@ -3,12 +3,17 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// Under an album's songs: the other albums of its artist, once they are found.
+// A row of other albums under an album's songs; it takes no room while there are none.
 Item {
     id: row
 
-    required property MoreByArtist others
-    readonly property bool hasAlbums: (row.others?.albums.count ?? 0) > 0
+    required property string title
+    required property CatalogCardModel albums
+    property bool opensAll: false
+    readonly property bool hasAlbums: (row.albums?.count ?? 0) > 0
+
+    signal opened(int index)
+    signal allRequested()
 
     implicitHeight: hasAlbums ? shelf.y + shelf.height : 0
     visible: hasAlbums
@@ -18,10 +23,10 @@ Item {
 
         y: 40
         width: parent.width
-        title: row.others?.title ?? ""
-        opensAll: true
-        model: row.hasAlbums ? row.others.albums : null
-        onAllRequested: row.others.openAll()
+        title: row.title
+        opensAll: row.opensAll
+        model: row.hasAlbums ? row.albums : null
+        onAllRequested: row.allRequested()
 
         delegate: Card {
             id: card
@@ -35,7 +40,7 @@ Item {
 
             width: shelf.cardWidth
             hasMenu: false
-            onClicked: row.others.openAlbum(card.index)
+            onClicked: row.opened(card.index)
         }
     }
 }

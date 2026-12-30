@@ -20,6 +20,7 @@
 #include "core/catalog/CatalogPresentation.h"
 #include "ui/catalog/CatalogCardModel.h"
 #include "ui/catalog/MoreByArtist.h"
+#include "ui/catalog/MoreLikeThis.h"
 #include "ui/catalog/SingleSongLookup.h"
 #include "ui/tracks/TrackListModel.h"
 
@@ -117,6 +118,7 @@ class CatalogPageViewModel final : public QObject {
     Q_PROPERTY(lmp::ui::TrackListModel* releases READ releases CONSTANT FINAL)
     // An album's row of its artist's other albums; none in tests.
     Q_PROPERTY(lmp::ui::MoreByArtist* moreByArtist READ moreByArtist CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::MoreLikeThis* moreLikeThis READ moreLikeThis CONSTANT FINAL)
 
 public:
     struct Parts {
@@ -151,6 +153,7 @@ public:
         // Lists the sections of the artists an addon knows.
         core::addon::AddonPages* addonPages = nullptr;
         MoreByArtist* moreByArtist = nullptr;
+        MoreLikeThis* moreLikeThis = nullptr;
     };
 
     // Everything in `parts` outlives this object.
@@ -190,6 +193,7 @@ public:
     [[nodiscard]] CatalogCardModel* cards() { return &m_cards; }
     [[nodiscard]] TrackListModel* releases() { return &m_releases; }
     [[nodiscard]] MoreByArtist* moreByArtist() const { return m_moreByArtist; }
+    [[nodiscard]] MoreLikeThis* moreLikeThis() const { return m_moreLikeThis; }
 
     Q_INVOKABLE void playRow(int row);
     Q_INVOKABLE void play();
@@ -307,6 +311,7 @@ private:
     core::addon::PersonalRows* m_personalRows = nullptr;
     core::addon::AddonPages* m_addonPages = nullptr;
     MoreByArtist* m_moreByArtist = nullptr;
+    MoreLikeThis* m_moreLikeThis = nullptr;
     QString m_sourceUrl;
     bool m_showsCards = false;
     bool m_saving = false;

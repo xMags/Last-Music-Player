@@ -913,6 +913,16 @@ Result<Shelf> parseDecadePlaylists(const QByteArray& payload, const SourceTags& 
     return namedPlaylists(payload, QLatin1StringView("items"), tags);
 }
 
+Result<QList<CatalogItem>> parseRelatedAlbums(const QByteArray& payload, const SourceTags& tags)
+{
+    const QJsonValue albums =
+        QJsonDocument::fromJson(payload).object().value(QLatin1StringView("relatedAlbums"));
+    if (!albums.isArray()) {
+        return listNotFound();
+    }
+    return collectItems(albums, [&tags](const QJsonValue& album) { return searchAlbum(album, tags); });
+}
+
 Result<QList<CountryArtists>> parseCountries(const QByteArray& payload)
 {
     const QJsonObject root = QJsonDocument::fromJson(payload).object();

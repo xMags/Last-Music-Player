@@ -160,6 +160,10 @@ struct SearchAll {
 [[nodiscard]] Result<Shelf> parseMoodPlaylists(const QByteArray& payload, const SourceTags& tags);
 [[nodiscard]] Result<Shelf> parseDecadePlaylists(const QByteArray& payload, const SourceTags& tags);
 
+// {"relatedAlbums": [...]} of an album; the ones the app cannot open are dropped. Fails
+// without the list.
+[[nodiscard]] Result<QList<CatalogItem>> parseRelatedAlbums(const QByteArray& payload, const SourceTags& tags);
+
 // {"items": [{"country", "artists": [...]}]}: every country that has artists.
 [[nodiscard]] Result<QList<CountryArtists>> parseCountries(const QByteArray& payload);
 // {"popularArtistsShelf", "topSongsShelf"} of `country`; fails without both.

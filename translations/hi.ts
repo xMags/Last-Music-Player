@@ -3496,6 +3496,13 @@
     </message>
 </context>
 <context>
+    <name>OtherAlbums</name>
+    <message>
+        <source>More like this</source>
+        <translation>इसके जैसे और</translation>
+    </message>
+</context>
+<context>
     <name>PageBar</name>
     <message>
         <source>Back</source>

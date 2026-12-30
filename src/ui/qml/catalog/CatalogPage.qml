@@ -353,9 +353,10 @@ Item {
     Component {
         id: others
 
-        MoreByArtistRow {
+        OtherAlbums {
             width: parent ? parent.width : 0
-            others: page.model.moreByArtist
+            byArtist: page.model.moreByArtist
+            alike: page.model.moreLikeThis
         }
     }
 

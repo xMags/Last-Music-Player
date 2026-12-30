@@ -213,6 +213,19 @@ QFuture<Result<QByteArray>> CatalogClient::providerAlbum(const QString& bearer,
     return get(bearer, QStringLiteral("/v1/music/catalog/albums/detail?") + identityText(*query));
 }
 
+QFuture<Result<QByteArray>> CatalogClient::relatedAlbums(const QString& bearer, const QString& region,
+                                                         const account::LibraryArtistIdentity& identity,
+                                                         const QString& artist)
+{
+    const std::optional<QString> code = normalizeRegionCode(region);
+    std::optional<QUrlQuery> query = detailIdentityQuery(identity, artist);
+    if (!code || !query) {
+        return refused(QStringLiteral("This album cannot be looked up."));
+    }
+    query->addQueryItem(QStringLiteral("storefront"), *code);
+    return get(bearer, QStringLiteral("/v1/music/catalog/albums/more?") + identityText(*query));
+}
+
 QFuture<Result<QByteArray>> CatalogClient::externalPlaylist(const QString& bearer, const QString& id,
                                                             const SourceTags& tags)
 {

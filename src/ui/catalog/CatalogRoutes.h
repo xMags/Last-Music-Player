@@ -34,6 +34,8 @@ namespace lmp::ui::catalog_routes {
 [[nodiscard]] std::optional<core::catalog::ChartRef> chartFromRoute(const Route& route);
 [[nodiscard]] Route routeForAlbumIdentity(const core::account::LibraryArtistIdentity& identity, const QString& artist);
 [[nodiscard]] core::account::LibraryArtistIdentity identityFromRoute(const Route& route);
+// What names an album to the services that open it.
+[[nodiscard]] core::account::LibraryArtistIdentity albumIdentityOf(const core::catalog::CatalogItem& album);
 // A song's first artist, as the song names it.
 [[nodiscard]] core::account::LibraryArtistIdentity artistIdentityOf(const core::Track& song,
                                                                     const core::catalog::SourceTags& tags);

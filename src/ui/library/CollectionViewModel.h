@@ -15,6 +15,7 @@
 #include "core/text/StoredTexts.h"
 #include "ui/home/SilkLook.h"
 #include "ui/catalog/MoreByArtist.h"
+#include "ui/catalog/MoreLikeThis.h"
 #include "ui/tracks/TrackListModel.h"
 
 namespace lmp::core {
@@ -77,6 +78,7 @@ class CollectionViewModel : public QObject {
     Q_PROPERTY(int songCount READ songCount NOTIFY contentChanged FINAL)
     // An album's row of its artist's other albums; none in tests.
     Q_PROPERTY(lmp::ui::MoreByArtist* moreByArtist READ moreByArtist CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::MoreLikeThis* moreLikeThis READ moreLikeThis CONSTANT FINAL)
     // What the list says when it has no rows.
     Q_PROPERTY(QString emptyText READ emptyText NOTIFY contentChanged FINAL)
 
@@ -108,6 +110,7 @@ public:
         ShareController* share = nullptr;
         std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> download = {};
         MoreByArtist* moreByArtist = nullptr;
+        MoreLikeThis* moreLikeThis = nullptr;
     };
 
     // Everything in `parts` is owned by the composition root and outlives this.
@@ -132,6 +135,7 @@ public:
     [[nodiscard]] TrackListModel* tracks() { return &m_tracks; }
     [[nodiscard]] int songCount() const { return m_tracks.totalCount(); }
     [[nodiscard]] MoreByArtist* moreByArtist() const { return m_moreByArtist; }
+    [[nodiscard]] MoreLikeThis* moreLikeThis() const { return m_moreLikeThis; }
     [[nodiscard]] QString emptyText() const;
 
     [[nodiscard]] QString findText() const { return m_findText; }
@@ -188,6 +192,8 @@ private:
     void reloadMix();
     void readCover();
     [[nodiscard]] bool isAlbum() const;
+    // Fills the rows under an album's songs, or empties them.
+    void showOtherAlbums();
     void followPlayer();
     void setSelection(QList<int> rows);
     [[nodiscard]] QList<core::Track> selectedTracks() const;
@@ -202,6 +208,7 @@ private:
     Navigator& m_navigator;
     ShareController* m_share = nullptr;
     MoreByArtist* m_moreByArtist = nullptr;
+    MoreLikeThis* m_moreLikeThis = nullptr;
     std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> m_download;
     core::HomeMixService& m_mixService;
 
