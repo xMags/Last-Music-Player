@@ -1,3 +1,4 @@
+#include <QDateTime>
 #include <QFile>
 #include <QObject>
 #include <QSignalSpy>
@@ -21,6 +22,7 @@
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
 #include "core/model/CatalogSourceKey.h"
+#include "ui/library/LibraryCards.h"
 #include "ui/library/LibraryViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
@@ -50,6 +52,9 @@ private slots:
     void choicesAreKeptBetweenRuns();
     void cardsOpenCollectionPages();
     void songsSortAndFilter();
+    void albumsSortAndAreFound();
+    void recentlyAddedGroupsTheNewestAlbums();
+    void seeAllMixesShowsOnlyMixes();
     void likingUpdatesFavourites();
     void historyFollowsPlaysAndSorts();
     void songMenuGoesToAlbum();
@@ -205,26 +210,22 @@ void LibraryViewModelTest::tabsReadTheLibrary()
     QCOMPARE(m_model->playlists()->cardAt(0).key, QStringLiteral("smart-liked"));
     QCOMPARE(m_model->playlists()->cardAt(0).artworkUrl, QUrl(QStringLiteral("image://placeholder/mixes/liked-songs")));
 
-    // "Auto mixes": today's mixes, each marked as one.
-    m_model->setPlaylistFilter(QStringLiteral("auto"));
-    QCOMPARE(m_model->playlists()->count(), 9);
-    QCOMPARE(m_model->playlists()->cardAt(0).kind, QStringLiteral("mix"));
+    // Today's mixes, each marked as one.
+    QCOMPARE(m_model->mixes()->count(), 9);
+    QCOMPARE(m_model->mixes()->cardAt(0).kind, QStringLiteral("mix"));
     // Named after its genre, as on Home.
-    QCOMPARE(m_model->playlists()->cardAt(0).title, QStringLiteral("Rock"));
-    QCOMPARE(m_model->playlists()->cardAt(0).label, QStringLiteral("Daily mix"));
+    QCOMPARE(m_model->mixes()->cardAt(0).title, QStringLiteral("Rock"));
+    QCOMPARE(m_model->mixes()->cardAt(0).label, QStringLiteral("Daily mix"));
     // On silk of its own, as on Home, instead of a picture.
-    QCOMPARE(m_model->playlists()->cardAt(0).artworkUrl, QUrl());
-    QCOMPARE(m_model->playlists()->cardAt(0).silk, lmp::ui::SilkLook::forCover(QStringLiteral("daily-1")));
-    m_model->setPlaylistFilter(QStringLiteral("manual"));
+    QCOMPARE(m_model->mixes()->cardAt(0).artworkUrl, QUrl());
+    QCOMPARE(m_model->mixes()->cardAt(0).silk, lmp::ui::SilkLook::forCover(QStringLiteral("daily-1")));
 
     // Every collection card has the collection menu; its items play the
     // card's songs (Download and Share join where they exist).
-    QVERIFY(m_model->prepareCardMenu(QStringLiteral("playlists"), 1));
+    m_model->prepareCollectionMenu(QStringLiteral("system"), QStringLiteral("smart-recent"), QStringLiteral("Recently Added"));
     QCOMPARE(m_model->cardMenu()->count(), 4);
     QCOMPARE(m_model->cardMenu()->idAt(0), QStringLiteral("play"));
     QCOMPARE(m_model->cardMenu()->idAt(3), QStringLiteral("shuffle"));
-    QVERIFY(m_model->prepareCardMenu(QStringLiteral("albums"), 0));
-    QVERIFY(!m_model->prepareCardMenu(QStringLiteral("artists"), 0));
     // An account artist's menu: the saved songs, then Follow and View artist.
     QVERIFY(m_model->prepareArtistMenu(QStringLiteral("Night Owls"), true));
     QCOMPARE(m_model->cardMenu()->idAt(0), QStringLiteral("play"));
@@ -244,18 +245,14 @@ void LibraryViewModelTest::tabsReadTheLibrary()
     artists.sort();
     QCOMPARE(artists, (QStringList{QStringLiteral("Canyon"), QStringLiteral("Night Owls")}));
     QCOMPARE(m_model->artists()->cardAt(0).kind, QStringLiteral("artist"));
-    QStringList genres = titles(*m_model->genres());
-    genres.sort();
-    QCOMPARE(genres, (QStringList{QStringLiteral("Ambient"), QStringLiteral("Rock")}));
-    const CollectionCardModel::Card genre = m_model->genres()->cardAt(0);
-    QCOMPARE(genre.artworkUrl, QUrl(QStringLiteral("image://placeholder/genres/") + genre.title.toLower()));
     QCOMPARE(m_model->songs()->totalCount(), 3);
 }
 
 void LibraryViewModelTest::tabIsKeptInTheHistoryEntry()
 {
     m_navigator->push(Route(Route::Kind::Library));
-    QCOMPARE(m_model->tab(), QStringLiteral("playlists"));
+    QCOMPARE(m_model->tab(), QStringLiteral("recent"));
+    QCOMPARE(m_navigator->current().param(QStringLiteral("tab")), QStringLiteral("recent"));
     QSignalSpy tab(m_model.get(), &LibraryViewModel::tabChanged);
     m_model->setTab(QStringLiteral("albums"));
     QCOMPARE(tab.count(), 1);
@@ -263,10 +260,10 @@ void LibraryViewModelTest::tabIsKeptInTheHistoryEntry()
     QCOMPARE(m_model->tab(), QStringLiteral("albums"));
     QCOMPARE(m_navigator->current().param(QStringLiteral("tab")), QStringLiteral("albums"));
 
-    // A fresh Library entry starts on Playlists; Back returns to Albums.
+    // A fresh Library entry starts on Recently added; Back returns to Albums.
     m_navigator->push(Route(Route::Kind::Settings));
     m_navigator->push(Route(Route::Kind::Library));
-    QCOMPARE(m_model->tab(), QStringLiteral("playlists"));
+    QCOMPARE(m_model->tab(), QStringLiteral("recent"));
     m_navigator->back();
     m_navigator->back();
     QCOMPARE(m_navigator->current().kind(), Route::Kind::Library);
@@ -275,6 +272,8 @@ void LibraryViewModelTest::tabIsKeptInTheHistoryEntry()
 
 void LibraryViewModelTest::choicesAreKeptBetweenRuns()
 {
+    // Only one library follows the pages at a time, as in the app.
+    m_model.reset();
     const auto make = [this]() {
         return std::make_unique<LibraryViewModel>(LibraryViewModel::Parts{.library = *m_queries,
                                                                            .groups = *m_groups,
@@ -289,11 +288,15 @@ void LibraryViewModelTest::choicesAreKeptBetweenRuns()
     };
     std::unique_ptr<LibraryViewModel> first = make();
     m_navigator->push(Route(Route::Kind::Library));
-    QCOMPARE(first->tab(), QStringLiteral("playlists"));
+    QCOMPARE(first->tab(), QStringLiteral("recent"));
+    first->setTab(QStringLiteral("songs"));
+    first->sortBy(QStringLiteral("Artist"));
+    first->sortBy(QStringLiteral("Artist"));
+    first->chooseSort(QStringLiteral("covers"));
+    first->setTab(QStringLiteral("history"));
+    first->sortBy(QStringLiteral("Duration"));
     first->setTab(QStringLiteral("albums"));
-    first->setSongsSort(2);
-    first->setHistorySort(3);
-    first->setPlaylistFilter(QStringLiteral("auto"));
+    first->sortBy(QStringLiteral("Title"));
     first.reset();
 
     // The next run: Library opened afresh shows what the user last chose.
@@ -301,9 +304,11 @@ void LibraryViewModelTest::choicesAreKeptBetweenRuns()
     std::unique_ptr<LibraryViewModel> next = make();
     m_navigator->push(Route(Route::Kind::Library));
     QCOMPARE(next->tab(), QStringLiteral("albums"));
-    QCOMPARE(next->songsSort(), 2);
-    QCOMPARE(next->historySort(), 3);
-    QCOMPARE(next->playlistFilter(), QStringLiteral("auto"));
+    QCOMPARE(next->albumsSort(), QStringLiteral("Title"));
+    QCOMPARE(next->songsSort(), QStringLiteral("Artist"));
+    QVERIFY(next->songsReversed());
+    QVERIFY(next->songsAsCovers());
+    QCOMPARE(next->historySort(), QStringLiteral("Duration"));
     // A route that names its tab still opens that tab.
     m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("history")}}));
     QCOMPARE(next->tab(), QStringLiteral("history"));
@@ -313,13 +318,14 @@ void LibraryViewModelTest::cardsOpenCollectionPages()
 {
     addSong(QStringLiteral("One"), QStringLiteral("Night Owls"), QStringLiteral("Late Hours"), QStringLiteral("Rock"));
     m_navigator->push(Route(Route::Kind::Library));
-    m_model->openCard(QStringLiteral("genres"), 0);
+    m_model->openCard(QStringLiteral("albums"), 0);
     QCOMPARE(m_navigator->current().kind(), Route::Kind::Collection);
-    QCOMPARE(m_navigator->current().param(QStringLiteral("kind")), QStringLiteral("genre"));
-    QCOMPARE(m_navigator->current().param(QStringLiteral("title")), QStringLiteral("Rock"));
+    QCOMPARE(m_navigator->current().param(QStringLiteral("kind")), QStringLiteral("album"));
+    QCOMPARE(m_navigator->current().param(QStringLiteral("title")), QStringLiteral("Late Hours"));
     QVERIFY(!m_navigator->current().param(QStringLiteral("key")).isEmpty());
 
     m_navigator->back();
+    m_model->setTab(QStringLiteral("playlists"));
     m_model->openCard(QStringLiteral("playlists"), 0);
     QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("smart-liked"));
 
@@ -335,23 +341,87 @@ void LibraryViewModelTest::songsSortAndFilter()
     addSong(QStringLiteral("Bravo"), QStringLiteral("A"), QStringLiteral("X"), QString(), 300);
     addSong(QStringLiteral("Alpha"), QStringLiteral("B"), QStringLiteral("X"), QString(), 100);
     addSong(QStringLiteral("Charlie"), QStringLiteral("C"), QStringLiteral("Y"), QString(), 200);
-    m_model->refresh();
+    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("songs")}}));
 
-    m_model->setSongsSort(1);
+    m_model->sortBy(QStringLiteral("Title"));
     lmp::ui::TrackListModel* songs = m_model->songs();
     QCOMPARE(songs->trackAt(0).title, QStringLiteral("Alpha"));
     QCOMPARE(songs->trackAt(2).title, QStringLiteral("Charlie"));
-    m_model->setSongsSort(99);
-    QCOMPARE(m_model->songsSort(), 1);
+    m_model->sortBy(QStringLiteral("Nonsense"));
+    QCOMPARE(m_model->songsSort(), QStringLiteral("Title"));
 
-    m_model->setSongsFilter(QStringLiteral("char"));
+    // The same column again turns it round; the menu's choice does not.
+    m_model->sortBy(QStringLiteral("Title"));
+    QCOMPARE(songs->trackAt(0).title, QStringLiteral("Charlie"));
+    m_model->chooseSort(QStringLiteral("Title"));
+    QVERIFY(m_model->songsReversed());
+
+    m_model->setFindText(QStringLiteral("char"));
     QCOMPARE(songs->totalCount(), 1);
     QCOMPARE(songs->trackAt(0).title, QStringLiteral("Charlie"));
-    // A filter with no match is not an empty library.
-    m_model->setSongsFilter(QStringLiteral("zzz"));
+    // A search with no match is not an empty library.
+    m_model->setFindText(QStringLiteral("zzz"));
     m_model->refresh();
     QCOMPARE(songs->totalCount(), 0);
     QVERIFY(!m_model->empty());
+
+    // Another page starts without it, and the songs are whole again.
+    m_model->setTab(QStringLiteral("albums"));
+    QVERIFY(m_model->findText().isEmpty());
+    QCOMPARE(m_model->albums()->count(), 2);
+    QCOMPARE(songs->totalCount(), 3);
+}
+
+void LibraryViewModelTest::albumsSortAndAreFound()
+{
+    addSong(QStringLiteral("One"), QStringLiteral("Canyon"), QStringLiteral("Beta"), QString());
+    addSong(QStringLiteral("Two"), QStringLiteral("Aurora"), QStringLiteral("Gamma"), QString());
+    addSong(QStringLiteral("Three"), QStringLiteral("Birch"), QStringLiteral("alpha"), QString());
+    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("albums")}}));
+
+    m_model->sortBy(QStringLiteral("Title"));
+    QCOMPARE(titles(*m_model->albums()), (QStringList{QStringLiteral("alpha"), QStringLiteral("Beta"), QStringLiteral("Gamma")}));
+    m_model->sortBy(QStringLiteral("Artist"));
+    QCOMPARE(titles(*m_model->albums()), (QStringList{QStringLiteral("Gamma"), QStringLiteral("alpha"), QStringLiteral("Beta")}));
+    QVERIFY(m_model->prepareSortMenu());
+    QCOMPARE(m_model->sortMenu()->count(), 3);
+    QCOMPARE(m_model->sortMenu()->index(2).data(lmp::ui::MenuItemListModel::IconNameRole).toString(), QStringLiteral("check"));
+
+    // By its name or its artist.
+    m_model->setFindText(QStringLiteral("can"));
+    QCOMPARE(titles(*m_model->albums()), QStringList{QStringLiteral("Beta")});
+}
+
+void LibraryViewModelTest::recentlyAddedGroupsTheNewestAlbums()
+{
+    using lmp::ui::AddedWhen;
+    const QDateTime now(QDate(2026, 11, 23), QTime(1, 0));
+    const auto secondsAt = [](const QDateTime& time) { return time.toSecsSinceEpoch(); };
+    QCOMPARE(lmp::ui::addedWhen(secondsAt(now.addSecs(-1800)), now), AddedWhen::Today);
+    // Yesterday evening is another day, however few hours ago.
+    QCOMPARE(lmp::ui::addedWhen(secondsAt(now.addSecs(-3 * 3600)), now), AddedWhen::ThisWeek);
+    QCOMPARE(lmp::ui::addedWhen(secondsAt(now.addDays(-8)), now), AddedWhen::ThisMonth);
+    QCOMPARE(lmp::ui::addedWhen(secondsAt(now.addDays(-40)), now), AddedWhen::Earlier);
+    QCOMPARE(lmp::ui::addedWhen(0, now), AddedWhen::Earlier);
+
+    addSong(QStringLiteral("One"), QStringLiteral("Canyon"), QStringLiteral("Beta"), QString());
+    addSong(QStringLiteral("Two"), QStringLiteral("Aurora"), QStringLiteral("Gamma"), QString());
+    m_navigator->push(Route(Route::Kind::Library));
+    QCOMPARE(m_model->recentCount(), 2);
+    QCOMPARE(m_model->recentGroups().size(), 4);
+    m_model->setFindText(QStringLiteral("gam"));
+    QCOMPARE(m_model->recentCount(), 1);
+}
+
+void LibraryViewModelTest::seeAllMixesShowsOnlyMixes()
+{
+    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("playlists")},
+                                                   {QStringLiteral("filter"), QStringLiteral("auto")}}));
+    QVERIFY(m_model->onlyMixes());
+    QCOMPARE(m_model->title(), QStringLiteral("Made for you"));
+    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("playlists")}}));
+    QVERIFY(!m_model->onlyMixes());
+    QCOMPARE(m_model->title(), QStringLiteral("Playlists"));
 }
 
 void LibraryViewModelTest::likingUpdatesFavourites()
@@ -374,7 +444,8 @@ void LibraryViewModelTest::historyFollowsPlaysAndSorts()
     QCOMPARE(m_model->history()->count(), 2);
     // Most recent first, then by title.
     QCOMPARE(m_model->history()->trackAt(0).title, QStringLiteral("Bravo"));
-    m_model->setHistorySort(1);
+    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("history")}}));
+    m_model->sortBy(QStringLiteral("Title"));
     QCOMPARE(m_model->history()->trackAt(0).title, QStringLiteral("Alpha"));
     // Played songs make Most Played appear.
     QVERIFY(titles(*m_model->playlists()).contains(QStringLiteral("Most Played")));

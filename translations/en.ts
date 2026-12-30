@@ -46,6 +46,16 @@
     </message>
 </context>
 <context>
+    <name>LibraryCards</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n song</numerusform>
+            <numerusform>%n songs</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>LibraryGroups</name>
     <message numerus="yes">
         <source>%n album(s)</source>
@@ -202,6 +212,16 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::ArtistAlbumModel</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n song</numerusform>
+            <numerusform>%n songs</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::CatalogPageViewModel</name>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -294,22 +314,29 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::LibraryArtistViewModel</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n song</numerusform>
+            <numerusform>%n songs</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n album(s)</source>
+        <translation>
+            <numerusform>%n album</numerusform>
+            <numerusform>%n albums</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::LibrarySettingsViewModel</name>
     <message numerus="yes">
         <source>%n track(s) in your library</source>
         <translation>
             <numerusform>%n track in your library</numerusform>
             <numerusform>%n tracks in your library</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
-    <name>lmp::ui::LibraryViewModel</name>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>%n song</numerusform>
-            <numerusform>%n songs</numerusform>
         </translation>
     </message>
 </context>

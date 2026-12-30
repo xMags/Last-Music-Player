@@ -38,6 +38,8 @@ QVariant SidebarNavListModel::data(const QModelIndex& index, int role) const
         return item.label;
     case IconNameRole:
         return item.iconName;
+    case PageRole:
+        return item.page;
     default:
         return {};
     }
@@ -45,7 +47,7 @@ QVariant SidebarNavListModel::data(const QModelIndex& index, int role) const
 
 QHash<int, QByteArray> SidebarNavListModel::roleNames() const
 {
-    return {{KindRole, "kind"}, {LabelRole, "label"}, {IconNameRole, "iconName"}};
+    return {{KindRole, "kind"}, {LabelRole, "label"}, {IconNameRole, "iconName"}, {PageRole, "page"}};
 }
 
 SidebarPlaylistListModel::SidebarPlaylistListModel(QObject* parent)

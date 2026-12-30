@@ -64,6 +64,7 @@ struct TextStyles {
     TextStyle trackTitle;
     TextStyle trackArtist;
     TextStyle modalTitle;
+    TextStyle paneTitle;
     TextStyle settingsHeading;
     TextStyle viewTitle;
     TextStyle viewSubtitle;

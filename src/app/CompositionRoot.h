@@ -169,6 +169,7 @@
 #include "ui/library/CollectionEditor.h"
 #include "ui/library/CollectionViewModel.h"
 #include "ui/library/LibraryViewModel.h"
+#include "ui/library/LibraryArtistViewModel.h"
 #include "ui/library/LocalArtistViewModel.h"
 #include "ui/settings/DataPrivacyViewModel.h"
 #include "ui/settings/DataSettingsViewModel.h"
@@ -469,6 +470,7 @@ private:
     ui::LibraryViewModel m_libraryPage;
     ui::CollectionViewModel m_collectionPage;
     ui::LocalArtistViewModel m_artistPage;
+    ui::LibraryArtistViewModel m_libraryArtist;
     // The Artists tab in Account mode: the account service's artist list.
     ui::AccountArtistsViewModel m_accountArtists;
     // The welcome flow a new account sees once.

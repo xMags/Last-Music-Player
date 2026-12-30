@@ -91,6 +91,8 @@ public:
     // The first page again (the tab opens, the library changed).
     Q_INVOKABLE void reload();
     Q_INVOKABLE void loadMore();
+    // The service's id for the artist of a card, for following it.
+    Q_INVOKABLE QString publicIdAt(int row) const { return m_ids.value(row); }
     // Opens the artist's page.
     Q_INVOKABLE void openCard(int row);
     // The card's Follow / Unfollow; a toast says how it went.

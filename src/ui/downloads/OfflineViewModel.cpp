@@ -78,6 +78,21 @@ namespace {
     return track;
 }
 
+[[nodiscard]] QList<core::Track> songsMatching(const QList<core::Track>& songs, const QString& text)
+{
+    if (text.isEmpty()) {
+        return songs;
+    }
+    QList<core::Track> matching;
+    for (const core::Track& song : songs) {
+        if (song.title.contains(text, Qt::CaseInsensitive) || song.artist.contains(text, Qt::CaseInsensitive)
+            || song.album.contains(text, Qt::CaseInsensitive)) {
+            matching.append(song);
+        }
+    }
+    return matching;
+}
+
 } // namespace
 
 OfflineViewModel::OfflineViewModel(Parts parts, QObject* parent)
@@ -120,13 +135,12 @@ OfflineViewModel::OfflineViewModel(Parts parts, QObject* parent)
 
 QStringList OfflineViewModel::tabs() const
 {
-    return {tr("Songs"), tr("Playlists"), tr("History"), tr("Albums"), tr("Artists"), tr("Genres")};
+    return {tr("Songs"), tr("Albums"), tr("Artists"), tr("Playlists")};
 }
 
 QStringList OfflineViewModel::tabKeys() const
 {
-    return {QStringLiteral("songs"),  QStringLiteral("playlists"), QStringLiteral("history"),
-            QStringLiteral("albums"), QStringLiteral("artists"),   QStringLiteral("genres")};
+    return {QStringLiteral("songs"), QStringLiteral("albums"), QStringLiteral("artists"), QStringLiteral("playlists")};
 }
 
 void OfflineViewModel::setTab(const QString& tab)
@@ -143,6 +157,16 @@ void OfflineViewModel::setTab(const QString& tab)
     refresh();
 }
 
+void OfflineViewModel::setFindText(const QString& text)
+{
+    if (text == m_findText) {
+        return;
+    }
+    m_findText = text;
+    showTab();
+    emit changed();
+}
+
 void OfflineViewModel::refresh()
 {
     m_groupsSignature.clear();
@@ -153,7 +177,7 @@ void OfflineViewModel::refresh()
 
 bool OfflineViewModel::showsCards() const
 {
-    return m_tab != QLatin1StringView("songs") && m_tab != QLatin1StringView("history") && m_groupKey.isEmpty();
+    return m_tab != QLatin1StringView("songs") && m_groupKey.isEmpty();
 }
 
 const core::offline::OfflineGroup* OfflineViewModel::openedGroup() const
@@ -164,7 +188,6 @@ const core::offline::OfflineGroup* OfflineViewModel::openedGroup() const
     const QList<core::offline::OfflineGroup>* groups = m_tab == QLatin1StringView("playlists") ? &m_playlistGroups
         : m_tab == QLatin1StringView("albums")                                                  ? &m_albumGroups
         : m_tab == QLatin1StringView("artists")                                                 ? &m_artistGroups
-        : m_tab == QLatin1StringView("genres")                                                  ? &m_genreGroups
                                                                                                 : nullptr;
     if (groups == nullptr) {
         return nullptr;
@@ -358,19 +381,14 @@ QString OfflineViewModel::emptyTabText() const
     if (m_tab == QLatin1StringView("playlists") && m_playlistGroups.isEmpty()) {
         return tr("None of your playlists has a downloaded song yet.");
     }
-    if (m_tab == QLatin1StringView("history") && m_history.isEmpty()) {
-        return tr("None of the songs you played lately is downloaded.");
-    }
     if (m_tab == QLatin1StringView("albums") && m_albumGroups.isEmpty()) {
         return tr("Download two or more songs from an album and it shows here.");
     }
     if (m_tab == QLatin1StringView("artists") && m_artistGroups.isEmpty()) {
         return tr("The artists of the songs you download show here.");
     }
-    if (m_tab == QLatin1StringView("genres") && m_genreGroups.isEmpty()) {
-        return tr("The genres of the songs you download show here.");
-    }
-    return {};
+    return !m_findText.isEmpty() && m_songs.count() + m_cards.count() == 0 ? tr("Nothing here matches your search.")
+                                                                           : QString();
 }
 
 QString OfflineViewModel::summary() const
@@ -706,47 +724,34 @@ void OfflineViewModel::applyGroups(const OfflineLibraryRead& read)
         }
         m_artistPhotos->lookUp(names);
     }
-    m_genreGroups = core::offline::genreGroups(m_detailed);
-    m_history = historySongs(read.history);
     // An opened card whose songs are all gone closes.
     if (!m_groupKey.isEmpty() && openedGroup() == nullptr) {
         m_groupKey.clear();
     }
 }
 
-QList<core::Track> OfflineViewModel::historySongs(const QList<core::Track>& history) const
-{
-    if (m_downloaded.isEmpty() || !m_stableKey) {
-        return {};
-    }
-    QStringList keys;
-    for (const core::Track& track : history) {
-        keys.append(track.isRemote() ? core::track_keys::downloadMatchKey(m_stableKey(track)) : QString());
-    }
-    return core::offline::downloadedPart(keys, m_detailed, m_downloadedKeys);
-}
-
 void OfflineViewModel::showTab()
 {
+    const QString wanted = m_findText.trimmed();
     if (m_tab == QLatin1StringView("songs")) {
-        m_songs.setTracks(m_detailed);
-        return;
-    }
-    if (m_tab == QLatin1StringView("history")) {
-        m_songs.setTracks(m_history);
+        m_cards.setCards({});
+        m_songs.setTracks(songsMatching(m_detailed, wanted));
         return;
     }
     if (const core::offline::OfflineGroup* group = openedGroup()) {
         m_songs.setTracks(group->tracks);
         return;
     }
+    m_songs.setTracks({});
     const QList<core::offline::OfflineGroup>& groups = m_tab == QLatin1StringView("playlists") ? m_playlistGroups
         : m_tab == QLatin1StringView("albums")                                                  ? m_albumGroups
-        : m_tab == QLatin1StringView("artists")                                                 ? m_artistGroups
-                                                                                                : m_genreGroups;
+                                                                                                : m_artistGroups;
     QList<CollectionCardModel::Card> cards;
     cards.reserve(groups.size());
     for (const core::offline::OfflineGroup& group : groups) {
+        if (!group.name.contains(wanted, Qt::CaseInsensitive) && !group.subtitle.contains(wanted, Qt::CaseInsensitive)) {
+            continue;
+        }
         // A song's cover, loaded as every cover is (an account cover link
         // goes through the account; a kept one comes from disk).
         QUrl artwork;
@@ -874,7 +879,7 @@ void OfflineViewModel::rereadHearts()
     };
     reread(m_downloaded);
     reread(m_detailed);
-    for (QList<core::offline::OfflineGroup>* groups : {&m_playlistGroups, &m_albumGroups, &m_artistGroups, &m_genreGroups}) {
+    for (QList<core::offline::OfflineGroup>* groups : {&m_playlistGroups, &m_albumGroups, &m_artistGroups}) {
         for (core::offline::OfflineGroup& group : *groups) {
             reread(group.tracks);
         }
@@ -958,11 +963,6 @@ void OfflineViewModel::cancelAll()
         m_downloads.cancelItem(fields.value(QStringLiteral("jobId")).toString(),
                                fields.value(QStringLiteral("itemId")).toString());
     }
-}
-
-void OfflineViewModel::clearCompleted()
-{
-    m_downloads.clearCompletedHistory();
 }
 
 QString OfflineViewModel::storedSummary() const

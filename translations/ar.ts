@@ -196,6 +196,13 @@
     </message>
 </context>
 <context>
+    <name>AlbumsPage</name>
+    <message>
+        <source>Play or like some music to build your album collection.</source>
+        <translation>شغّل بعض الموسيقى أو أضفها إلى المفضلة لتكوين مجموعة ألبوماتك.</translation>
+    </message>
+</context>
+<context>
     <name>AppSlider</name>
     <message>
         <source>Loading</source>
@@ -207,6 +214,25 @@
     <message>
         <source>Around the world</source>
         <translation>حول العالم</translation>
+    </message>
+</context>
+<context>
+    <name>ArtistAlbumBlock</name>
+    <message>
+        <source>Download</source>
+        <translation>تنزيل</translation>
+    </message>
+    <message>
+        <source>Download %1</source>
+        <translation>تنزيل %1</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>خيارات أخرى</translation>
+    </message>
+    <message>
+        <source>More options for %1</source>
+        <translation>خيارات أخرى لـ %1</translation>
     </message>
 </context>
 <context>
@@ -250,6 +276,29 @@
     <message>
         <source>Try again</source>
         <translation>إعادة المحاولة</translation>
+    </message>
+</context>
+<context>
+    <name>ArtistsPage</name>
+    <message>
+        <source>Loading more artists...</source>
+        <translation>جارٍ تحميل المزيد من الفنانين...</translation>
+    </message>
+    <message>
+        <source>Load more</source>
+        <translation>تحميل المزيد</translation>
+    </message>
+    <message>
+        <source>No artists match this view.</source>
+        <translation>لا يوجد فنانون في هذا العرض.</translation>
+    </message>
+    <message>
+        <source>Nothing here matches your search.</source>
+        <translation>لا شيء هنا يطابق بحثك.</translation>
+    </message>
+    <message>
+        <source>The artists of your songs show here.</source>
+        <translation>يظهر هنا فنانو أغانيك.</translation>
     </message>
 </context>
 <context>
@@ -768,6 +817,13 @@
     <message>
         <source>Last Music on your other computers, browsers and Android phones, and Google Cast TVs and speakers. Choosing one moves the music there; the others become remotes.</source>
         <translation>تطبيق Last Music على أجهزة الكمبيوتر والمتصفحات وهواتف Android الأخرى لديك، وأجهزة التلفزيون ومكبرات الصوت التي تدعم Google Cast. عند اختيار جهاز تنتقل الموسيقى إليه، وتصبح الأجهزة الأخرى أدوات تحكم عن بُعد.</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionNotice</name>
+    <message>
+        <source>You&apos;re offline. Downloaded songs still play.</source>
+        <translation>أنت غير متصل بالإنترنت. ما زال بإمكانك تشغيل الأغاني التي نزّلتها.</translation>
     </message>
 </context>
 <context>
@@ -2078,6 +2134,25 @@
     </message>
 </context>
 <context>
+    <name>FollowPill</name>
+    <message>
+        <source>Following</source>
+        <translation>تتابعه</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>متابعة</translation>
+    </message>
+    <message>
+        <source>Unfollow this artist</source>
+        <translation>إلغاء متابعة هذا الفنان</translation>
+    </message>
+    <message>
+        <source>Follow this artist</source>
+        <translation>متابعة هذا الفنان</translation>
+    </message>
+</context>
+<context>
     <name>FollowedPodcastsPage</name>
     <message>
         <source>Your shows</source>
@@ -2528,6 +2603,13 @@
     </message>
 </context>
 <context>
+    <name>HistoryPage</name>
+    <message>
+        <source>The songs you play show here.</source>
+        <translation>تظهر هنا الأغاني التي تشغّلها.</translation>
+    </message>
+</context>
+<context>
     <name>HomeLeadRow</name>
     <message>
         <source>Play %1</source>
@@ -2622,6 +2704,117 @@
     </message>
 </context>
 <context>
+    <name>LibraryArtistPane</name>
+    <message>
+        <source>Play</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>Shuffle</source>
+        <translation>تشغيل عشوائي</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>خيارات أخرى</translation>
+    </message>
+    <message>
+        <source>None of this artist&apos;s songs are in your library yet.</source>
+        <translation>لا توجد أغانٍ لهذا الفنان في مكتبتك بعد.</translation>
+    </message>
+    <message>
+        <source>View artist</source>
+        <translation>عرض الفنان</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryBar</name>
+    <message>
+        <source>Downloads</source>
+        <translation>التنزيلات</translation>
+    </message>
+    <message>
+        <source>Find in %1</source>
+        <translation>البحث في %1</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>بحث</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>إظهار</translation>
+    </message>
+    <message>
+        <source>Sort</source>
+        <translation>ترتيب</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>إضافة</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>الأبرز</translation>
+    </message>
+    <message>
+        <source>Followed</source>
+        <translation>المتابَعون</translation>
+    </message>
+    <message>
+        <source>All Artists</source>
+        <translation>كل الفنانين</translation>
+    </message>
+    <message>
+        <source>New playlist</source>
+        <translation>قائمة تشغيل جديدة</translation>
+    </message>
+    <message>
+        <source>New album</source>
+        <translation>ألبوم جديد</translation>
+    </message>
+    <message>
+        <source>Import link</source>
+        <translation>استيراد رابط</translation>
+    </message>
+    <message>
+        <source>Import playlist</source>
+        <translation>استيراد قائمة تشغيل</translation>
+    </message>
+    <message>
+        <source>Import album</source>
+        <translation>استيراد ألبوم</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryCards</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>لا أغاني</numerusform>
+            <numerusform>أغنية واحدة</numerusform>
+            <numerusform>أغنيتان</numerusform>
+            <numerusform>%n أغانٍ</numerusform>
+            <numerusform>%n أغنية</numerusform>
+            <numerusform>%n أغنية</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>LibraryCover</name>
+    <message>
+        <source>%1, %2</source>
+        <translation>%1، %2</translation>
+    </message>
+    <message>
+        <source>Play %1</source>
+        <translation>تشغيل %1</translation>
+    </message>
+    <message>
+        <source>More options for %1</source>
+        <translation>خيارات أخرى لـ %1</translation>
+    </message>
+</context>
+<context>
     <name>LibraryGroups</name>
     <message>
         <source>Following</source>
@@ -2651,103 +2844,14 @@
     </message>
 </context>
 <context>
+    <name>LibraryNote</name>
+    <message>
+        <source>Nothing here matches your search.</source>
+        <translation>لا شيء هنا يطابق بحثك.</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPage</name>
-    <message>
-        <source>Library</source>
-        <translation>المكتبة</translation>
-    </message>
-    <message>
-        <source>Import link</source>
-        <translation>استيراد رابط</translation>
-    </message>
-    <message>
-        <source>Import album</source>
-        <translation>استيراد ألبوم</translation>
-    </message>
-    <message>
-        <source>Import playlist</source>
-        <translation>استيراد قائمة تشغيل</translation>
-    </message>
-    <message>
-        <source>New album</source>
-        <translation>ألبوم جديد</translation>
-    </message>
-    <message>
-        <source>New playlist</source>
-        <translation>قائمة تشغيل جديدة</translation>
-    </message>
-    <message>
-        <source>Filter songs</source>
-        <translation>تصفية الأغاني</translation>
-    </message>
-    <message>
-        <source>List</source>
-        <translation>قائمة</translation>
-    </message>
-    <message>
-        <source>Grid</source>
-        <translation>شبكة</translation>
-    </message>
-    <message>
-        <source>Sort by</source>
-        <translation>ترتيب حسب</translation>
-    </message>
-    <message>
-        <source>Loading more artists...</source>
-        <translation>جارٍ تحميل المزيد من الفنانين...</translation>
-    </message>
-    <message>
-        <source>Load more</source>
-        <translation>تحميل المزيد</translation>
-    </message>
-    <message>
-        <source>Your playlists</source>
-        <translation>قوائم التشغيل الخاصة بك</translation>
-    </message>
-    <message>
-        <source>Auto mixes</source>
-        <translation>ميكسات تلقائية</translation>
-    </message>
-    <message>
-        <source>Top</source>
-        <translation>الأبرز</translation>
-    </message>
-    <message>
-        <source>Followed</source>
-        <translation>المتابَعون</translation>
-    </message>
-    <message>
-        <source>All Artists</source>
-        <translation>كل الفنانين</translation>
-    </message>
-    <message>
-        <source>Search all artists</source>
-        <translation>البحث في كل الفنانين</translation>
-    </message>
-    <message>
-        <source>No genre tags in your library yet. Genres appear as tagged tracks arrive.</source>
-        <translation>لا توجد أنواع موسيقية في مكتبتك بعد. ستظهر عند إضافة أغانٍ تتضمن معلومات النوع.</translation>
-    </message>
-    <message>
-        <source>No artists match this view.</source>
-        <translation>لا يوجد فنانون في هذا العرض.</translation>
-    </message>
-    <message>
-        <source>Play or like some music to build your album collection.</source>
-        <translation>شغّل بعض الموسيقى أو أضفها إلى المفضلة لتكوين مجموعة ألبوماتك.</translation>
-    </message>
-    <message>
-        <source>Following</source>
-        <translation>تتابعه</translation>
-    </message>
-    <message>
-        <source>Unfollow</source>
-        <translation>إلغاء المتابعة</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>متابعة</translation>
-    </message>
     <message>
         <source>Your library is empty</source>
         <translation>مكتبتك فارغة</translation>
@@ -2759,6 +2863,41 @@
     <message>
         <source>Choose music folder</source>
         <translation>اختيار مجلد الموسيقى</translation>
+    </message>
+</context>
+<context>
+    <name>LibrarySongTable</name>
+    <message>
+        <source>Sort by %1</source>
+        <translation>الترتيب حسب %1</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>العنوان</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>المدة</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>الفنان</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>الألبوم</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>النوع</translation>
+    </message>
+    <message>
+        <source>Liked</source>
+        <translation>المفضلة</translation>
+    </message>
+    <message>
+        <source>Plays</source>
+        <translation>مرات التشغيل</translation>
     </message>
 </context>
 <context>
@@ -3118,18 +3257,6 @@
 <context>
     <name>OfflinePage</name>
     <message>
-        <source>Downloads</source>
-        <translation>التنزيلات</translation>
-    </message>
-    <message>
-        <source>Clear completed</source>
-        <translation>مسح المكتملة</translation>
-    </message>
-    <message>
-        <source>You&apos;re offline. Downloaded songs still play.</source>
-        <translation>أنت غير متصل بالإنترنت. ما زال بإمكانك تشغيل الأغاني التي نزّلتها.</translation>
-    </message>
-    <message>
         <source>Shuffle</source>
         <translation>تشغيل عشوائي</translation>
     </message>
@@ -3160,6 +3287,78 @@
             <numerusform>إزالة كل الأغاني (%n) من هذا الكمبيوتر</numerusform>
         </translation>
     </message>
+</context>
+<context>
+    <name>PageBar</name>
+    <message>
+        <source>Back</source>
+        <translation>رجوع</translation>
+    </message>
+    <message>
+        <source>Back to top</source>
+        <translation>العودة إلى الأعلى</translation>
+    </message>
+</context>
+<context>
+    <name>PageHost</name>
+    <message>
+        <source>Genres</source>
+        <translation>الأنواع الموسيقية</translation>
+    </message>
+    <message>
+        <source>Decades</source>
+        <translation>العقود الزمنية</translation>
+    </message>
+    <message>
+        <source>Topics</source>
+        <translation>المواضيع</translation>
+    </message>
+</context>
+<context>
+    <name>PendingRow</name>
+    <message>
+        <source>Downloading %1</source>
+        <translation>جارٍ التنزيل (%1)</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>فشل</translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation>جارٍ البدء…</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>متوقف مؤقتًا</translation>
+    </message>
+    <message>
+        <source>Queued</source>
+        <translation>في الانتظار</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>إعادة المحاولة</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>إزالة</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>إلغاء التنزيل</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>إزالة %1</translation>
+    </message>
+    <message>
+        <source>Cancel download %1</source>
+        <translation>إلغاء تنزيل %1</translation>
+    </message>
+</context>
+<context>
+    <name>PendingStrip</name>
     <message>
         <source>Retry all</source>
         <translation>إعادة محاولة الكل</translation>
@@ -3195,68 +3394,6 @@
     <message>
         <source>Remove failed downloads</source>
         <translation>إزالة التنزيلات الفاشلة</translation>
-    </message>
-    <message>
-        <source>Downloading %1</source>
-        <translation>جارٍ التنزيل (%1)</translation>
-    </message>
-    <message>
-        <source>Failed</source>
-        <translation>فشل</translation>
-    </message>
-    <message>
-        <source>Starting…</source>
-        <translation>جارٍ البدء…</translation>
-    </message>
-    <message>
-        <source>Paused</source>
-        <translation>متوقف مؤقتًا</translation>
-    </message>
-    <message>
-        <source>Queued</source>
-        <translation>في الانتظار</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>إزالة</translation>
-    </message>
-    <message>
-        <source>Cancel download</source>
-        <translation>إلغاء التنزيل</translation>
-    </message>
-    <message>
-        <source>Remove %1</source>
-        <translation>إزالة %1</translation>
-    </message>
-    <message>
-        <source>Cancel download %1</source>
-        <translation>إلغاء تنزيل %1</translation>
-    </message>
-</context>
-<context>
-    <name>PageBar</name>
-    <message>
-        <source>Back</source>
-        <translation>رجوع</translation>
-    </message>
-    <message>
-        <source>Back to top</source>
-        <translation>العودة إلى الأعلى</translation>
-    </message>
-</context>
-<context>
-    <name>PageHost</name>
-    <message>
-        <source>Genres</source>
-        <translation>الأنواع الموسيقية</translation>
-    </message>
-    <message>
-        <source>Decades</source>
-        <translation>العقود الزمنية</translation>
-    </message>
-    <message>
-        <source>Topics</source>
-        <translation>المواضيع</translation>
     </message>
 </context>
 <context>
@@ -3515,6 +3652,21 @@
     <message>
         <source>Create</source>
         <translation>إنشاء</translation>
+    </message>
+</context>
+<context>
+    <name>PlaylistsPage</name>
+    <message>
+        <source>Your playlists</source>
+        <translation>قوائم التشغيل الخاصة بك</translation>
+    </message>
+    <message>
+        <source>Made for you</source>
+        <translation>مخصص لك</translation>
+    </message>
+    <message>
+        <source>Mixes show here once you have played some music.</source>
+        <translation>تظهر المزيجات هنا بعد أن تشغّل بعض الموسيقى.</translation>
     </message>
 </context>
 <context>
@@ -3779,6 +3931,13 @@
     <message>
         <source>Recently played</source>
         <translation>شُغّلت مؤخرًا</translation>
+    </message>
+</context>
+<context>
+    <name>RecentlyAddedPage</name>
+    <message>
+        <source>Albums you add show here, the newest first.</source>
+        <translation>تظهر هنا الألبومات التي تضيفها، الأحدث أولًا.</translation>
     </message>
 </context>
 <context>
@@ -4796,6 +4955,10 @@
 <context>
     <name>Sidebar</name>
     <message>
+        <source>Library</source>
+        <translation>المكتبة</translation>
+    </message>
+    <message>
         <source>%1 downloading</source>
         <translation>قيد التنزيل: %1</translation>
     </message>
@@ -4970,10 +5133,46 @@
     </message>
 </context>
 <context>
+    <name>SongButton</name>
+    <message>
+        <source>Play %1 by %2</source>
+        <translation>تشغيل %1 لـ %2</translation>
+    </message>
+</context>
+<context>
+    <name>SongHeart</name>
+    <message>
+        <source>Remove from Liked Songs</source>
+        <translation>إزالة من الأغاني المفضلة</translation>
+    </message>
+    <message>
+        <source>Add to Liked Songs</source>
+        <translation>إضافة إلى الأغاني المفضلة</translation>
+    </message>
+</context>
+<context>
+    <name>SongMore</name>
+    <message>
+        <source>More options for %1</source>
+        <translation>خيارات أخرى لـ %1</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>المزيد</translation>
+    </message>
+</context>
+<context>
     <name>SongOnAirButton</name>
     <message>
         <source>Find this song</source>
         <translation>البحث عن هذه الأغنية</translation>
+    </message>
+</context>
+<context>
+    <name>SongsPage</name>
+    <message>
+        <source>The songs in your music folder show here.</source>
+        <translation>تظهر هنا الأغاني الموجودة في مجلد الموسيقى.</translation>
     </message>
 </context>
 <context>
@@ -6138,6 +6337,28 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::ArtistAlbumModel</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>لا أغاني</numerusform>
+            <numerusform>أغنية واحدة</numerusform>
+            <numerusform>أغنيتان</numerusform>
+            <numerusform>%n أغانٍ</numerusform>
+            <numerusform>%n أغنية</numerusform>
+            <numerusform>%n أغنية</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>الأغاني</translation>
+    </message>
+    <message>
+        <source>Other songs</source>
+        <translation>أغانٍ أخرى</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::AudioOutputViewModel</name>
     <message>
         <source>System default</source>
@@ -7108,6 +7329,43 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::LibraryArtistViewModel</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>لا أغاني</numerusform>
+            <numerusform>أغنية واحدة</numerusform>
+            <numerusform>أغنيتان</numerusform>
+            <numerusform>%n أغانٍ</numerusform>
+            <numerusform>%n أغنية</numerusform>
+            <numerusform>%n أغنية</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n album(s)</source>
+        <translation>
+            <numerusform>لا ألبومات</numerusform>
+            <numerusform>ألبوم واحد</numerusform>
+            <numerusform>ألبومان</numerusform>
+            <numerusform>%n ألبومات</numerusform>
+            <numerusform>%n ألبومًا</numerusform>
+            <numerusform>%n ألبوم</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Artist followed</source>
+        <translation>تمت متابعة الفنان</translation>
+    </message>
+    <message>
+        <source>Artist unfollowed</source>
+        <translation>تم إلغاء متابعة الفنان</translation>
+    </message>
+    <message>
+        <source>Could not update artist follow state.</source>
+        <translation>تعذّر تحديث حالة متابعة الفنان.</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::LibrarySettingsViewModel</name>
     <message>
         <source>Updating library database...</source>
@@ -7159,17 +7417,6 @@
 </context>
 <context>
     <name>lmp::ui::LibraryViewModel</name>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>لا أغاني</numerusform>
-            <numerusform>أغنية واحدة</numerusform>
-            <numerusform>أغنيتان</numerusform>
-            <numerusform>%n أغانٍ</numerusform>
-            <numerusform>%n أغنية</numerusform>
-            <numerusform>%n أغنية</numerusform>
-        </translation>
-    </message>
     <message>
         <source>Playlists</source>
         <translation>قوائم التشغيل</translation>
@@ -7177,6 +7424,38 @@
     <message>
         <source>History</source>
         <translation>السجل</translation>
+    </message>
+    <message>
+        <source>Recently added</source>
+        <translation>المضافة حديثًا</translation>
+    </message>
+    <message>
+        <source>Last played</source>
+        <translation>آخر تشغيل</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>الاسم</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>الألبوم</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>النوع</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>المدة</translation>
+    </message>
+    <message>
+        <source>Liked</source>
+        <translation>المفضلة</translation>
+    </message>
+    <message>
+        <source>Most songs</source>
+        <translation>الأكثر أغانٍ</translation>
     </message>
     <message>
         <source>Albums</source>
@@ -7187,16 +7466,8 @@
         <translation>الفنانون</translation>
     </message>
     <message>
-        <source>Genres</source>
-        <translation>الأنواع الموسيقية</translation>
-    </message>
-    <message>
         <source>Songs</source>
         <translation>الأغاني</translation>
-    </message>
-    <message>
-        <source>Relevance</source>
-        <translation>الأكثر صلة</translation>
     </message>
     <message>
         <source>Title</source>
@@ -7207,16 +7478,36 @@
         <translation>الفنان</translation>
     </message>
     <message>
-        <source>Duration</source>
-        <translation>المدة</translation>
-    </message>
-    <message>
-        <source>Date added</source>
-        <translation>تاريخ الإضافة</translation>
-    </message>
-    <message>
         <source>Most played</source>
         <translation>الأكثر تشغيلًا</translation>
+    </message>
+    <message>
+        <source>Made for you</source>
+        <translation>مخصص لك</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>قائمة</translation>
+    </message>
+    <message>
+        <source>Covers</source>
+        <translation>الأغلفة</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>اليوم</translation>
+    </message>
+    <message>
+        <source>This week</source>
+        <translation>هذا الأسبوع</translation>
+    </message>
+    <message>
+        <source>This month</source>
+        <translation>هذا الشهر</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>سابقًا</translation>
     </message>
     <message>
         <source>Play now</source>
@@ -7433,20 +7724,12 @@
         <translation>قوائم التشغيل</translation>
     </message>
     <message>
-        <source>History</source>
-        <translation>السجل</translation>
-    </message>
-    <message>
         <source>Albums</source>
         <translation>الألبومات</translation>
     </message>
     <message>
         <source>Artists</source>
         <translation>الفنانون</translation>
-    </message>
-    <message>
-        <source>Genres</source>
-        <translation>الأنواع الموسيقية</translation>
     </message>
     <message>
         <source>DOWNLOADED PLAYLIST</source>
@@ -7521,8 +7804,8 @@
         <translation>لا تحتوي أي من قوائم التشغيل لديك على أغنية منزَّلة بعد.</translation>
     </message>
     <message>
-        <source>None of the songs you played lately is downloaded.</source>
-        <translation>لم يتم تنزيل أي من الأغاني التي شغّلتها مؤخرًا.</translation>
+        <source>Nothing here matches your search.</source>
+        <translation>لا شيء هنا يطابق بحثك.</translation>
     </message>
     <message>
         <source>Download two or more songs from an album and it shows here.</source>
@@ -7531,10 +7814,6 @@
     <message>
         <source>The artists of the songs you download show here.</source>
         <translation>يظهر هنا فنانو الأغاني التي تنزّلها.</translation>
-    </message>
-    <message>
-        <source>The genres of the songs you download show here.</source>
-        <translation>تظهر هنا الأنواع الموسيقية للأغاني التي تنزّلها.</translation>
     </message>
     <message>
         <source>Paused: %1 left</source>
@@ -7995,6 +8274,30 @@
 <context>
     <name>lmp::ui::SidebarViewModel</name>
     <message>
+        <source>Recently added</source>
+        <translation>المضافة حديثًا</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>الفنانون</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>الألبومات</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>الأغاني</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>التنزيلات</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>السجل</translation>
+    </message>
+    <message>
         <source>Liked Songs</source>
         <translation>الأغاني المفضلة</translation>
     </message>
@@ -8172,6 +8475,22 @@
 </context>
 <context>
     <name>lmp::ui::TrackListModel</name>
+    <message>
+        <source>Today</source>
+        <translation>اليوم</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>أمس</translation>
+    </message>
+    <message>
+        <source>Earlier this week</source>
+        <translation>في وقت سابق من هذا الأسبوع</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>سابقًا</translation>
+    </message>
     <message>
         <source>This song no longer exists.</source>
         <translation>لم تعد هذه الأغنية موجودة.</translation>

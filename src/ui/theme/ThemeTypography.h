@@ -26,6 +26,8 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont trackTitle READ trackTitle CONSTANT FINAL)
     Q_PROPERTY(QFont trackArtist READ trackArtist CONSTANT FINAL)
     Q_PROPERTY(QFont modalTitle READ modalTitle CONSTANT FINAL)
+    // The name over one part of a page, such as the artist beside the list of artists.
+    Q_PROPERTY(QFont paneTitle READ paneTitle CONSTANT FINAL)
     Q_PROPERTY(QFont settingsHeading READ settingsHeading CONSTANT FINAL)
     Q_PROPERTY(QFont viewTitle READ viewTitle CONSTANT FINAL)
     Q_PROPERTY(QFont viewSubtitle READ viewSubtitle CONSTANT FINAL)
@@ -242,6 +244,7 @@ public:
     [[nodiscard]] QFont trackTitle() const { return m_text.trackTitle.font; }
     [[nodiscard]] QFont trackArtist() const { return m_text.trackArtist.font; }
     [[nodiscard]] QFont modalTitle() const { return m_text.modalTitle.font; }
+    [[nodiscard]] QFont paneTitle() const { return m_text.paneTitle.font; }
     [[nodiscard]] QFont settingsHeading() const { return m_text.settingsHeading.font; }
     [[nodiscard]] QFont viewTitle() const { return m_text.viewTitle.font; }
     [[nodiscard]] QFont viewSubtitle() const { return m_text.viewSubtitle.font; }

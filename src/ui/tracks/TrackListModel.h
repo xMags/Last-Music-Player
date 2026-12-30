@@ -74,6 +74,12 @@ public:
         RemoteUrlRole,
         // Whether it can be among the liked songs.
         LikeableRole,
+        GenreRole,
+        // How often it was played; empty for never, or where the list does not say.
+        PlayCountRole,
+        // "Today", "Yesterday", "Earlier this week" or "Earlier": when it was
+        // last played, for a history's headings.
+        PlayedDayRole,
     };
     Q_ENUM(Role)
 

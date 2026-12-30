@@ -44,6 +44,8 @@ public:
     Navigator& operator=(const Navigator&) = delete;
 
     [[nodiscard]] Route current() const;
+    // The routes of the history, the current one last.
+    [[nodiscard]] QList<Route> routes() const;
     [[nodiscard]] int currentKind() const { return static_cast<int>(current().kind()); }
     [[nodiscard]] QString currentTitle() const;
     [[nodiscard]] bool canGoBack() const { return m_entries.size() > 1; }
@@ -94,6 +96,8 @@ signals:
     void leaving();
     void currentChanged();
     void currentPageChanged();
+    // setCurrentParam changed the current entry.
+    void currentParamChanged();
     // The number of pages in the history changed (canGoBack may differ).
     void historyChanged();
     // Settings is open and should bring its Audio Quality card into view.

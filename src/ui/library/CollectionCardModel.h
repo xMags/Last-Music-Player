@@ -69,6 +69,9 @@ public:
 
     [[nodiscard]] int count() const { return static_cast<int>(m_cards.size()); }
     [[nodiscard]] Card cardAt(int row) const;
+    // Empty past the end; -1 for a key no card has.
+    Q_INVOKABLE QString keyAt(int row) const { return cardAt(row).key; }
+    Q_INVOKABLE int rowOf(const QString& key) const;
 
     // Cards that open the same thing as before keep their items in the views.
     void setCards(const QList<Card>& cards);

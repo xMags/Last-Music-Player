@@ -4,7 +4,7 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // One row of the sidebar (.nav-item, styles.css 302-336): an icon and a
-// label, 42px high. The active row is tinted with the accent and shows its
+// label, 38px high. The active row is tinted with the accent and shows its
 // filled icon. In the collapsed (icon-only) sidebar the label hides and the
 // name shows as a tooltip instead.
 T.AbstractButton {
@@ -15,18 +15,27 @@ T.AbstractButton {
     // The icon on the left; any item can replace it (playlist swatches).
     property Component leading: null
     property int gap: 18
+    // A page of the row above it starts further in.
+    property int indent: 0
+    // Its menu is open, which says more than its name.
+    property bool menuOpen: false
+    // Kept free at the row's end, for buttons of its own.
+    property int trailingSpace: 0
     // .nav-count: a small accent pill at the row's end ("3" songs on their
     // way); hidden at 0 and in the collapsed sidebar.
     property int count: 0
     property string countLabel: ""
 
-    implicitHeight: 42
-    leftPadding: collapsed ? 0 : 12
-    rightPadding: collapsed ? 0 : 12
+    readonly property int startPadding: collapsed ? 0 : 12 + indent
+    readonly property int endPadding: collapsed ? 0 : 12 + trailingSpace
+
+    implicitHeight: collapsed ? 42 : 38
+    leftPadding: Direction.mirrored ? endPadding : startPadding
+    rightPadding: Direction.mirrored ? startPadding : endPadding
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
 
-    ToolTip.visible: collapsed && hovered
+    ToolTip.visible: !menuOpen && collapsed && hovered
     ToolTip.text: text
     ToolTip.delay: 500
 
@@ -44,13 +53,15 @@ T.AbstractButton {
             spacing: control.collapsed ? 0 : control.gap
 
             Loader {
+                id: leadingSlot
+
                 anchors.verticalCenter: parent.verticalCenter
                 sourceComponent: control.leading
             }
 
             AppText {
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, control.availableWidth - 20 - control.gap
+                width: Math.min(implicitWidth, control.availableWidth - leadingSlot.width - control.gap
                                 - (countPill.visible ? countPill.width + 8 : 0))
                 visible: !control.collapsed
                 text: control.text

@@ -196,6 +196,13 @@
     </message>
 </context>
 <context>
+    <name>AlbumsPage</name>
+    <message>
+        <source>Play or like some music to build your album collection.</source>
+        <translation>Reproduce música o márcala como favorita para crear tu colección de álbumes.</translation>
+    </message>
+</context>
+<context>
     <name>AppSlider</name>
     <message>
         <source>Loading</source>
@@ -207,6 +214,25 @@
     <message>
         <source>Around the world</source>
         <translation>Alrededor del mundo</translation>
+    </message>
+</context>
+<context>
+    <name>ArtistAlbumBlock</name>
+    <message>
+        <source>Download</source>
+        <translation>Descargar</translation>
+    </message>
+    <message>
+        <source>Download %1</source>
+        <translation>Descargar %1</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Más opciones</translation>
+    </message>
+    <message>
+        <source>More options for %1</source>
+        <translation>Más opciones para %1</translation>
     </message>
 </context>
 <context>
@@ -250,6 +276,29 @@
     <message>
         <source>Try again</source>
         <translation>Reintentar</translation>
+    </message>
+</context>
+<context>
+    <name>ArtistsPage</name>
+    <message>
+        <source>Loading more artists...</source>
+        <translation>Cargando más artistas...</translation>
+    </message>
+    <message>
+        <source>Load more</source>
+        <translation>Cargar más</translation>
+    </message>
+    <message>
+        <source>No artists match this view.</source>
+        <translation>Ningún artista coincide con esta vista.</translation>
+    </message>
+    <message>
+        <source>Nothing here matches your search.</source>
+        <translation>Nada aquí coincide con tu búsqueda.</translation>
+    </message>
+    <message>
+        <source>The artists of your songs show here.</source>
+        <translation>Aquí aparecen los artistas de tus canciones.</translation>
     </message>
 </context>
 <context>
@@ -768,6 +817,13 @@
     <message>
         <source>Last Music on your other computers, browsers and Android phones, and Google Cast TVs and speakers. Choosing one moves the music there; the others become remotes.</source>
         <translation>A Last Music en tus otros equipos, navegadores y teléfonos Android, y a televisores y altavoces con Google Cast. Al elegir uno, la música pasa a ese dispositivo y los demás sirven de control remoto.</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionNotice</name>
+    <message>
+        <source>You&apos;re offline. Downloaded songs still play.</source>
+        <translation>Estás sin conexión. Las canciones descargadas se pueden seguir reproduciendo.</translation>
     </message>
 </context>
 <context>
@@ -2066,6 +2122,25 @@
     </message>
 </context>
 <context>
+    <name>FollowPill</name>
+    <message>
+        <source>Following</source>
+        <translation>Siguiendo</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Seguir</translation>
+    </message>
+    <message>
+        <source>Unfollow this artist</source>
+        <translation>Dejar de seguir a este artista</translation>
+    </message>
+    <message>
+        <source>Follow this artist</source>
+        <translation>Seguir a este artista</translation>
+    </message>
+</context>
+<context>
     <name>FollowedPodcastsPage</name>
     <message>
         <source>Your shows</source>
@@ -2508,6 +2583,13 @@
     </message>
 </context>
 <context>
+    <name>HistoryPage</name>
+    <message>
+        <source>The songs you play show here.</source>
+        <translation>Aquí aparecen las canciones que reproduces.</translation>
+    </message>
+</context>
+<context>
     <name>HomeLeadRow</name>
     <message>
         <source>Play %1</source>
@@ -2602,6 +2684,113 @@
     </message>
 </context>
 <context>
+    <name>LibraryArtistPane</name>
+    <message>
+        <source>Play</source>
+        <translation>Reproducir</translation>
+    </message>
+    <message>
+        <source>Shuffle</source>
+        <translation>Aleatorio</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Más opciones</translation>
+    </message>
+    <message>
+        <source>None of this artist&apos;s songs are in your library yet.</source>
+        <translation>Aún no hay canciones de este artista en tu biblioteca.</translation>
+    </message>
+    <message>
+        <source>View artist</source>
+        <translation>Ver artista</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryBar</name>
+    <message>
+        <source>Downloads</source>
+        <translation>Descargas</translation>
+    </message>
+    <message>
+        <source>Find in %1</source>
+        <translation>Buscar en %1</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>Buscar</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Mostrar</translation>
+    </message>
+    <message>
+        <source>Sort</source>
+        <translation>Ordenar</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Añadir</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Principales</translation>
+    </message>
+    <message>
+        <source>Followed</source>
+        <translation>Seguidos</translation>
+    </message>
+    <message>
+        <source>All Artists</source>
+        <translation>Todos los artistas</translation>
+    </message>
+    <message>
+        <source>New playlist</source>
+        <translation>Nueva playlist</translation>
+    </message>
+    <message>
+        <source>New album</source>
+        <translation>Nuevo álbum</translation>
+    </message>
+    <message>
+        <source>Import link</source>
+        <translation>Importar enlace</translation>
+    </message>
+    <message>
+        <source>Import playlist</source>
+        <translation>Importar playlist</translation>
+    </message>
+    <message>
+        <source>Import album</source>
+        <translation>Importar álbum</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryCards</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n canción</numerusform>
+            <numerusform>%n canciones</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>LibraryCover</name>
+    <message>
+        <source>%1, %2</source>
+        <translation>%1, %2</translation>
+    </message>
+    <message>
+        <source>Play %1</source>
+        <translation>Reproducir %1</translation>
+    </message>
+    <message>
+        <source>More options for %1</source>
+        <translation>Más opciones para %1</translation>
+    </message>
+</context>
+<context>
     <name>LibraryGroups</name>
     <message>
         <source>Following</source>
@@ -2623,103 +2812,14 @@
     </message>
 </context>
 <context>
+    <name>LibraryNote</name>
+    <message>
+        <source>Nothing here matches your search.</source>
+        <translation>Nada aquí coincide con tu búsqueda.</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPage</name>
-    <message>
-        <source>Library</source>
-        <translation>Biblioteca</translation>
-    </message>
-    <message>
-        <source>Import link</source>
-        <translation>Importar enlace</translation>
-    </message>
-    <message>
-        <source>Import album</source>
-        <translation>Importar álbum</translation>
-    </message>
-    <message>
-        <source>Import playlist</source>
-        <translation>Importar playlist</translation>
-    </message>
-    <message>
-        <source>New album</source>
-        <translation>Nuevo álbum</translation>
-    </message>
-    <message>
-        <source>New playlist</source>
-        <translation>Nueva playlist</translation>
-    </message>
-    <message>
-        <source>Filter songs</source>
-        <translation>Filtrar canciones</translation>
-    </message>
-    <message>
-        <source>List</source>
-        <translation>Lista</translation>
-    </message>
-    <message>
-        <source>Grid</source>
-        <translation>Cuadrícula</translation>
-    </message>
-    <message>
-        <source>Sort by</source>
-        <translation>Ordenar por</translation>
-    </message>
-    <message>
-        <source>Loading more artists...</source>
-        <translation>Cargando más artistas...</translation>
-    </message>
-    <message>
-        <source>Load more</source>
-        <translation>Cargar más</translation>
-    </message>
-    <message>
-        <source>Your playlists</source>
-        <translation>Tus playlists</translation>
-    </message>
-    <message>
-        <source>Auto mixes</source>
-        <translation>Mixes automáticos</translation>
-    </message>
-    <message>
-        <source>Top</source>
-        <translation>Principales</translation>
-    </message>
-    <message>
-        <source>Followed</source>
-        <translation>Seguidos</translation>
-    </message>
-    <message>
-        <source>All Artists</source>
-        <translation>Todos los artistas</translation>
-    </message>
-    <message>
-        <source>Search all artists</source>
-        <translation>Buscar entre todos los artistas</translation>
-    </message>
-    <message>
-        <source>No genre tags in your library yet. Genres appear as tagged tracks arrive.</source>
-        <translation>Aún no hay etiquetas de género en tu biblioteca. Los géneros aparecerán cuando haya canciones etiquetadas.</translation>
-    </message>
-    <message>
-        <source>No artists match this view.</source>
-        <translation>Ningún artista coincide con esta vista.</translation>
-    </message>
-    <message>
-        <source>Play or like some music to build your album collection.</source>
-        <translation>Reproduce música o márcala como favorita para crear tu colección de álbumes.</translation>
-    </message>
-    <message>
-        <source>Following</source>
-        <translation>Siguiendo</translation>
-    </message>
-    <message>
-        <source>Unfollow</source>
-        <translation>Dejar de seguir</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>Seguir</translation>
-    </message>
     <message>
         <source>Your library is empty</source>
         <translation>Tu biblioteca está vacía</translation>
@@ -2731,6 +2831,41 @@
     <message>
         <source>Choose music folder</source>
         <translation>Elegir carpeta de música</translation>
+    </message>
+</context>
+<context>
+    <name>LibrarySongTable</name>
+    <message>
+        <source>Sort by %1</source>
+        <translation>Ordenar por %1</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Título</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Duración</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>Artista</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Álbum</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>Género</translation>
+    </message>
+    <message>
+        <source>Liked</source>
+        <translation>Me gusta</translation>
+    </message>
+    <message>
+        <source>Plays</source>
+        <translation>Reproducciones</translation>
     </message>
 </context>
 <context>
@@ -3082,18 +3217,6 @@
 <context>
     <name>OfflinePage</name>
     <message>
-        <source>Downloads</source>
-        <translation>Descargas</translation>
-    </message>
-    <message>
-        <source>Clear completed</source>
-        <translation>Borrar completadas</translation>
-    </message>
-    <message>
-        <source>You&apos;re offline. Downloaded songs still play.</source>
-        <translation>Estás sin conexión. Las canciones descargadas se pueden seguir reproduciendo.</translation>
-    </message>
-    <message>
         <source>Shuffle</source>
         <translation>Aleatorio</translation>
     </message>
@@ -3120,6 +3243,78 @@
             <numerusform>Quitar las %n canciones de este equipo</numerusform>
         </translation>
     </message>
+</context>
+<context>
+    <name>PageBar</name>
+    <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
+    <message>
+        <source>Back to top</source>
+        <translation>Volver arriba</translation>
+    </message>
+</context>
+<context>
+    <name>PageHost</name>
+    <message>
+        <source>Genres</source>
+        <translation>Géneros</translation>
+    </message>
+    <message>
+        <source>Decades</source>
+        <translation>Décadas</translation>
+    </message>
+    <message>
+        <source>Topics</source>
+        <translation>Temas</translation>
+    </message>
+</context>
+<context>
+    <name>PendingRow</name>
+    <message>
+        <source>Downloading %1</source>
+        <translation>Descargando %1</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Error</translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation>Iniciando…</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>En pausa</translation>
+    </message>
+    <message>
+        <source>Queued</source>
+        <translation>En cola</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Reintentar</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>Cancelar descarga</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Quitar %1</translation>
+    </message>
+    <message>
+        <source>Cancel download %1</source>
+        <translation>Cancelar la descarga de %1</translation>
+    </message>
+</context>
+<context>
+    <name>PendingStrip</name>
     <message>
         <source>Retry all</source>
         <translation>Reintentar todo</translation>
@@ -3155,68 +3350,6 @@
     <message>
         <source>Remove failed downloads</source>
         <translation>Quitar descargas con error</translation>
-    </message>
-    <message>
-        <source>Downloading %1</source>
-        <translation>Descargando %1</translation>
-    </message>
-    <message>
-        <source>Failed</source>
-        <translation>Error</translation>
-    </message>
-    <message>
-        <source>Starting…</source>
-        <translation>Iniciando…</translation>
-    </message>
-    <message>
-        <source>Paused</source>
-        <translation>En pausa</translation>
-    </message>
-    <message>
-        <source>Queued</source>
-        <translation>En cola</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Quitar</translation>
-    </message>
-    <message>
-        <source>Cancel download</source>
-        <translation>Cancelar descarga</translation>
-    </message>
-    <message>
-        <source>Remove %1</source>
-        <translation>Quitar %1</translation>
-    </message>
-    <message>
-        <source>Cancel download %1</source>
-        <translation>Cancelar la descarga de %1</translation>
-    </message>
-</context>
-<context>
-    <name>PageBar</name>
-    <message>
-        <source>Back</source>
-        <translation>Atrás</translation>
-    </message>
-    <message>
-        <source>Back to top</source>
-        <translation>Volver arriba</translation>
-    </message>
-</context>
-<context>
-    <name>PageHost</name>
-    <message>
-        <source>Genres</source>
-        <translation>Géneros</translation>
-    </message>
-    <message>
-        <source>Decades</source>
-        <translation>Décadas</translation>
-    </message>
-    <message>
-        <source>Topics</source>
-        <translation>Temas</translation>
     </message>
 </context>
 <context>
@@ -3455,6 +3588,21 @@
     <message>
         <source>Create</source>
         <translation>Crear</translation>
+    </message>
+</context>
+<context>
+    <name>PlaylistsPage</name>
+    <message>
+        <source>Your playlists</source>
+        <translation>Tus playlists</translation>
+    </message>
+    <message>
+        <source>Made for you</source>
+        <translation>Hecho para ti</translation>
+    </message>
+    <message>
+        <source>Mixes show here once you have played some music.</source>
+        <translation>Los mixes aparecen aquí cuando hayas reproducido algo de música.</translation>
     </message>
 </context>
 <context>
@@ -3715,6 +3863,13 @@
     <message>
         <source>Recently played</source>
         <translation>Escuchado recientemente</translation>
+    </message>
+</context>
+<context>
+    <name>RecentlyAddedPage</name>
+    <message>
+        <source>Albums you add show here, the newest first.</source>
+        <translation>Aquí aparecen los álbumes que añades, los más nuevos primero.</translation>
     </message>
 </context>
 <context>
@@ -4720,6 +4875,10 @@
 <context>
     <name>Sidebar</name>
     <message>
+        <source>Library</source>
+        <translation>Biblioteca</translation>
+    </message>
+    <message>
         <source>%1 downloading</source>
         <translation>Descargando: %1</translation>
     </message>
@@ -4894,10 +5053,46 @@
     </message>
 </context>
 <context>
+    <name>SongButton</name>
+    <message>
+        <source>Play %1 by %2</source>
+        <translation>Reproducir %1 de %2</translation>
+    </message>
+</context>
+<context>
+    <name>SongHeart</name>
+    <message>
+        <source>Remove from Liked Songs</source>
+        <translation>Quitar de favoritas</translation>
+    </message>
+    <message>
+        <source>Add to Liked Songs</source>
+        <translation>Agregar a favoritas</translation>
+    </message>
+</context>
+<context>
+    <name>SongMore</name>
+    <message>
+        <source>More options for %1</source>
+        <translation>Más opciones para %1</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Más</translation>
+    </message>
+</context>
+<context>
     <name>SongOnAirButton</name>
     <message>
         <source>Find this song</source>
         <translation>Buscar esta canción</translation>
+    </message>
+</context>
+<context>
+    <name>SongsPage</name>
+    <message>
+        <source>The songs in your music folder show here.</source>
+        <translation>Aquí aparecen las canciones de tu carpeta de música.</translation>
     </message>
 </context>
 <context>
@@ -6046,6 +6241,24 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::ArtistAlbumModel</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n canción</numerusform>
+            <numerusform>%n canciones</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>Canciones</translation>
+    </message>
+    <message>
+        <source>Other songs</source>
+        <translation>Otras canciones</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::AudioOutputViewModel</name>
     <message>
         <source>System default</source>
@@ -6972,6 +7185,35 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::LibraryArtistViewModel</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n canción</numerusform>
+            <numerusform>%n canciones</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n album(s)</source>
+        <translation>
+            <numerusform>%n álbum</numerusform>
+            <numerusform>%n álbumes</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Artist followed</source>
+        <translation>Ahora sigues a este artista</translation>
+    </message>
+    <message>
+        <source>Artist unfollowed</source>
+        <translation>Ya no sigues a este artista</translation>
+    </message>
+    <message>
+        <source>Could not update artist follow state.</source>
+        <translation>No se pudo actualizar el seguimiento del artista.</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::LibrarySettingsViewModel</name>
     <message>
         <source>Updating library database...</source>
@@ -7019,13 +7261,6 @@
 </context>
 <context>
     <name>lmp::ui::LibraryViewModel</name>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>%n canción</numerusform>
-            <numerusform>%n canciones</numerusform>
-        </translation>
-    </message>
     <message>
         <source>Playlists</source>
         <translation>Playlists</translation>
@@ -7033,6 +7268,38 @@
     <message>
         <source>History</source>
         <translation>Historial</translation>
+    </message>
+    <message>
+        <source>Recently added</source>
+        <translation>Agregado recientemente</translation>
+    </message>
+    <message>
+        <source>Last played</source>
+        <translation>Última reproducción</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Álbum</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>Género</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Duración</translation>
+    </message>
+    <message>
+        <source>Liked</source>
+        <translation>Me gusta</translation>
+    </message>
+    <message>
+        <source>Most songs</source>
+        <translation>Más canciones</translation>
     </message>
     <message>
         <source>Albums</source>
@@ -7043,16 +7310,8 @@
         <translation>Artistas</translation>
     </message>
     <message>
-        <source>Genres</source>
-        <translation>Géneros</translation>
-    </message>
-    <message>
         <source>Songs</source>
         <translation>Canciones</translation>
-    </message>
-    <message>
-        <source>Relevance</source>
-        <translation>Relevancia</translation>
     </message>
     <message>
         <source>Title</source>
@@ -7063,16 +7322,36 @@
         <translation>Artista</translation>
     </message>
     <message>
-        <source>Duration</source>
-        <translation>Duración</translation>
-    </message>
-    <message>
-        <source>Date added</source>
-        <translation>Fecha de adición</translation>
-    </message>
-    <message>
         <source>Most played</source>
         <translation>Más escuchadas</translation>
+    </message>
+    <message>
+        <source>Made for you</source>
+        <translation>Hecho para ti</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Lista</translation>
+    </message>
+    <message>
+        <source>Covers</source>
+        <translation>Portadas</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Hoy</translation>
+    </message>
+    <message>
+        <source>This week</source>
+        <translation>Esta semana</translation>
+    </message>
+    <message>
+        <source>This month</source>
+        <translation>Este mes</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>Antes</translation>
     </message>
     <message>
         <source>Play now</source>
@@ -7281,20 +7560,12 @@
         <translation>Playlists</translation>
     </message>
     <message>
-        <source>History</source>
-        <translation>Historial</translation>
-    </message>
-    <message>
         <source>Albums</source>
         <translation>Álbumes</translation>
     </message>
     <message>
         <source>Artists</source>
         <translation>Artistas</translation>
-    </message>
-    <message>
-        <source>Genres</source>
-        <translation>Géneros</translation>
     </message>
     <message>
         <source>DOWNLOADED PLAYLIST</source>
@@ -7369,8 +7640,8 @@
         <translation>Ninguna de tus playlists tiene canciones descargadas todavía.</translation>
     </message>
     <message>
-        <source>None of the songs you played lately is downloaded.</source>
-        <translation>Ninguna de las canciones que escuchaste últimamente está descargada.</translation>
+        <source>Nothing here matches your search.</source>
+        <translation>Nada aquí coincide con tu búsqueda.</translation>
     </message>
     <message>
         <source>Download two or more songs from an album and it shows here.</source>
@@ -7379,10 +7650,6 @@
     <message>
         <source>The artists of the songs you download show here.</source>
         <translation>Aquí aparecen los artistas de las canciones que descargas.</translation>
-    </message>
-    <message>
-        <source>The genres of the songs you download show here.</source>
-        <translation>Aquí aparecen los géneros de las canciones que descargas.</translation>
     </message>
     <message>
         <source>Paused: %1 left</source>
@@ -7823,6 +8090,30 @@
 <context>
     <name>lmp::ui::SidebarViewModel</name>
     <message>
+        <source>Recently added</source>
+        <translation>Agregado recientemente</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>Artistas</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>Álbumes</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>Canciones</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>Descargas</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Historial</translation>
+    </message>
+    <message>
         <source>Liked Songs</source>
         <translation>Canciones favoritas</translation>
     </message>
@@ -7996,6 +8287,22 @@
 </context>
 <context>
     <name>lmp::ui::TrackListModel</name>
+    <message>
+        <source>Today</source>
+        <translation>Hoy</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>Ayer</translation>
+    </message>
+    <message>
+        <source>Earlier this week</source>
+        <translation>A principios de esta semana</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>Antes</translation>
+    </message>
     <message>
         <source>This song no longer exists.</source>
         <translation>Esta canción ya no existe.</translation>

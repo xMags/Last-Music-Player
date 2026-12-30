@@ -33,7 +33,6 @@ OfflineLibraryRead readOfflineLibrary(core::db::Database& database, const QList<
         query.groupKey = playlist.sourceUrl;
         read.playlistSongs.append(library.loadTracksForQuery(query));
     }
-    read.history = library.loadHistoryTracks();
     return read;
 }
 

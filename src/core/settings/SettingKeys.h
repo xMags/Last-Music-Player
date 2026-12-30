@@ -123,20 +123,34 @@ inline constexpr QLatin1StringView QueueRailClosed{"QueueRailClosed"};
 // string "queue" or "lyrics", default "queue". The queue rail's tab. Added by
 // this version.
 inline constexpr QLatin1StringView QueueRailTab{"QueueRailTab"};
-// string, default "playlists": "playlists", "history", "albums", "artists",
-// "genres" or "songs". The Library tab last chosen. Added by this version.
+// string, default "recent": "recent", "artists", "albums", "songs", "history"
+// or "playlists". The Library page last opened. Added by this version.
 inline constexpr QLatin1StringView LibraryTab{"LibraryTab"};
-// string "manual" or "auto", default "manual". Library's playlists filter.
+// string "DateAdded", "Title" or "Artist", default "DateAdded". Library's
+// Albums sort. Added by this version.
+inline constexpr QLatin1StringView LibraryAlbumsSort{"LibraryAlbumsSort"};
+// string "Title" or "SongCount", default "Title". Library's Artists sort.
 // Added by this version.
-inline constexpr QLatin1StringView LibraryPlaylistFilter{"LibraryPlaylistFilter"};
+inline constexpr QLatin1StringView LibraryArtistsSort{"LibraryArtistsSort"};
 // string "Relevance", "Title", "Artist" or "Duration", default "Relevance".
 // Library's History sort. Added by this version.
 inline constexpr QLatin1StringView LibraryHistorySort{"LibraryHistorySort"};
-// string "DateAdded", "Title", "Artist", "Duration" or "MostPlayed", default
-// "DateAdded". Library's Songs sort. Added by this version.
+// string "DateAdded", "Title", "Artist", "Album", "Genre", "Duration",
+// "MostPlayed" or "Liked", default "DateAdded". Library's Songs sort. Added by
+// this version.
 inline constexpr QLatin1StringView LibrarySongsSort{"LibrarySongsSort"};
-// string, default "songs": "songs", "playlists", "history", "albums",
-// "artists" or "genres". The Offline tab last chosen. Added by this version.
+// bool, default false. The Songs sort runs the other way round. Added by this
+// version.
+inline constexpr QLatin1StringView LibrarySongsReversed{"LibrarySongsReversed"};
+// bool, default false. Library's Songs as covers instead of a table. Added by
+// this version.
+inline constexpr QLatin1StringView LibrarySongsCovers{"LibrarySongsCovers"};
+// bool, default true. The sidebar shows Library's pages, and the playlists.
+// Added by this version.
+inline constexpr QLatin1StringView SidebarLibraryOpen{"SidebarLibraryOpen"};
+inline constexpr QLatin1StringView SidebarPlaylistsOpen{"SidebarPlaylistsOpen"};
+// string, default "songs": "songs", "albums", "artists" or "playlists". The
+// Downloads list last chosen. Added by this version.
 inline constexpr QLatin1StringView OfflineTab{"OfflineTab"};
 // string "default", "followed" or "all", default "default". Which account
 // artists Library's Artists tab lists. Added by this version.

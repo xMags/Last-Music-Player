@@ -6,23 +6,17 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // The left sidebar (index.html 72-93; styles.css 250-406): the brand row, the
-// navigation, the playlists section, a label while only this PC's music plays
+// main views, Library and Playlists with their pages below them, a label while only this PC's music plays
 // and the profile card. At 899px and below
-// it is a 64px icon rail: labels, the section title and the profile text hide
-// and the rows centre their icons.
+// it is a 64px icon rail: labels and the profile text hide, the rows centre
+// their icons and Library opens its pages as a menu.
 GlassSurface {
     id: sidebar
 
     readonly property bool collapsed: App.layout.sidebarCollapsed
-    // How many playlists fit below Liked Songs without scrolling (one place
-    // goes to "All playlists" when some are left out).
-    readonly property int playlistRowHeight: 42 + column.spacing
-    readonly property int playlistCount: App.sidebar.playlists.count
-    readonly property real playlistsTop: column.y + likedAnchor.y + playlistRowHeight
-    readonly property int fitting: Math.max(0, Math.floor((scroller.height - playlistsTop - 8) / playlistRowHeight))
-    readonly property bool overflowing: playlistCount > fitting
-    readonly property int shownPlaylists: overflowing ? Math.max(0, fitting - 1) : playlistCount
-
+    // Library's pages stand below its row, further in, with smaller icons.
+    readonly property int pageIndent: 32
+    readonly property int pageIconSize: 18
 
     // The brand row: 56px high, padding 0 16px; centred when collapsed.
     Row {
@@ -85,8 +79,6 @@ GlassSurface {
                     text: label
                     active: kind === App.sidebar.activeKind
                     collapsed: sidebar.collapsed
-                    count: kind === Route.Offline ? App.offline.waitingCount : 0
-                    countLabel: qsTr("%1 downloading").arg(count)
                     leading: Icon {
                         name: "nav-" + navRow.iconName + (navRow.active ? "-active" : "")
                         size: 22
@@ -96,113 +88,134 @@ GlassSurface {
                 }
             }
 
-            // PLAYLISTS and its "+": margin 32px 0 10px after the nav, padding
-            // 0 4px, 16px line. The column's 2px spacing is part of each margin.
-            Item {
+            NavItem {
+                id: libraryIcon
+
                 width: column.width
-                height: (32 - 2) + 16 + (10 - 2)
+                visible: sidebar.collapsed
+                text: qsTr("Library")
+                active: App.sidebar.activeInLibrary
+                collapsed: true
+                menuOpen: libraryMenu.visible
+                leading: Icon {
+                    name: libraryIcon.active ? "nav-library-active" : "nav-library"
+                    size: 22
+                    color: libraryIcon.active ? Theme.accentColor : Theme.fg
+                }
+                onClicked: {
+                    const place = libraryIcon.mapToItem(sidebar, Direction.place(libraryIcon.width + 8, 0, libraryIcon.width), 0)
+                    libraryMenu.openAt(place.x, place.y)
+                }
+            }
+
+            SidebarFold {
+                width: column.width
                 visible: !sidebar.collapsed
+                title: qsTr("Library")
+                iconName: "nav-library"
+                activeIconName: "nav-library-active"
+                open: App.sidebar.libraryOpen
+                holdsActive: App.sidebar.activeInLibrary
+                count: App.offline.waitingCount
+                countLabel: qsTr("%1 downloading").arg(count)
+                onToggled: App.sidebar.libraryOpen = !App.sidebar.libraryOpen
 
-                AppText {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 4
-                    y: 32 - 2
-                    text: qsTr("Playlists")
-                    font: Theme.sidebarSectionLabel
-                    lineHeight: Theme.lineHeightSidebarSectionLabel
-                    lineHeightMode: Text.FixedHeight
-                    color: Theme.fgTertiary
-                }
+                Repeater {
+                    model: App.sidebar.libraryItems
 
-                // .sidebar-add-button: the 14px plus padded 2px, radius 4px,
-                // in the tertiary colour, no hover change; the title as a
-                // tooltip.
-                T.AbstractButton {
-                    id: addPlaylist
+                    PageRow {
+                        required property int kind
+                        required property string label
+                        required property string iconName
 
-                    anchors.right: parent.right
-                    anchors.rightMargin: 4
-                    y: 32 - 2 + (16 - height) / 2
-                    implicitWidth: 14 + 2 * 2
-                    implicitHeight: 14 + 2 * 2
-                    hoverEnabled: true
-                    focusPolicy: Qt.StrongFocus
-                    Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("New playlist")
-                    ToolTip.visible: hovered
-                    ToolTip.text: qsTr("New playlist")
-                    ToolTip.delay: 500
-                    onClicked: App.collections.requestCreatePlaylist()
-
-                    HoverHandler {
-                        cursorShape: Qt.PointingHandCursor
-                    }
-
-                    contentItem: Icon {
-                        name: "plus"
-                        size: 14
-                        color: Theme.fgTertiary
-                    }
-
-                    background: Item {
-                        FocusRing {
-                            shown: addPlaylist.visualFocus
-                            controlRadius: 4
-                            offset: 1
-                        }
+                        width: column.width
+                        text: label
+                        glyph: "nav-" + iconName
+                        count: kind === Route.Offline ? App.offline.waitingCount : 0
+                        countLabel: qsTr("%1 downloading").arg(count)
+                        onClicked: App.sidebar.openLibraryPage(page)
                     }
                 }
             }
 
-            SidebarPlaylistRow {
-                id: likedAnchor
-
+            SidebarFold {
                 width: column.width
-                text: qsTr("Liked Songs")
-                liked: true
+                title: qsTr("Playlists")
+                iconName: "nav-playlists"
                 collapsed: sidebar.collapsed
-                onClicked: App.sidebar.openLiked()
-            }
+                open: App.sidebar.playlistsOpen
+                holdsActive: App.sidebar.activePage !== "" && !App.sidebar.activeInLibrary
+                addLabel: qsTr("New playlist")
+                onToggled: App.sidebar.playlistsOpen = !App.sidebar.playlistsOpen
+                onAddRequested: App.collections.requestCreatePlaylist()
 
-            // Only the playlists that fit without scrolling; when some are
-            // left out, "All playlists" takes the last place and opens
-            // Library (main.ts fitSidebarPlaylists).
-            Repeater {
-                model: App.sidebar.playlists
-
-                Loader {
-                    id: playlist
-
-                    required property int index
-                    required property string name
-                    required property string coverStyle
-                    required property url artworkUrl
-                    required property var collage
-
+                PageRow {
                     width: column.width
-                    active: index < sidebar.shownPlaylists
-                    visible: active
+                    text: qsTr("All playlists")
+                    page: "playlists"
+                    glyph: "nav-grid"
+                    iconSize: sidebar.collapsed ? 22 : sidebar.pageIconSize
+                    onClicked: App.sidebar.openAllPlaylists()
+                }
 
-                    sourceComponent: SidebarPlaylistRow {
-                        text: playlist.name
-                        coverStyle: playlist.coverStyle
-                        artworkUrl: playlist.artworkUrl
-                        collage: playlist.collage
+                SidebarPlaylistRow {
+                    width: column.width
+                    text: qsTr("Liked Songs")
+                    liked: true
+                    active: App.sidebar.activePage === "liked"
+                    indent: sidebar.pageIndent - 4
+                    collapsed: sidebar.collapsed
+                    onClicked: App.sidebar.openLiked()
+                }
+
+                Repeater {
+                    model: App.sidebar.playlists
+
+                    SidebarPlaylistRow {
+                        required property int index
+                        required property string playlistId
+                        required property string name
+
+                        required coverStyle
+                        required artworkUrl
+                        required collage
+
+                        width: column.width
+                        text: name
+                        active: App.sidebar.activePage === playlistId
+                        indent: sidebar.pageIndent - 4
                         collapsed: sidebar.collapsed
-                        onClicked: App.sidebar.openPlaylist(playlist.index)
+                        onClicked: App.sidebar.openPlaylist(index)
                     }
                 }
-            }
-
-            SidebarPlaylistRow {
-                width: column.width
-                visible: sidebar.overflowing
-                text: qsTr("All playlists")
-                more: true
-                collapsed: sidebar.collapsed
-                onClicked: App.sidebar.openAllPlaylists()
             }
         }
+    }
+
+    // A page of Library or Playlists.
+    component PageRow: NavItem {
+        id: pageRow
+
+        required property string page
+        required property string glyph
+        property int iconSize: sidebar.pageIconSize
+
+        active: App.sidebar.activePage === page
+        collapsed: sidebar.collapsed
+        indent: sidebar.pageIndent
+        gap: 14
+        leading: Icon {
+            name: pageRow.glyph
+            size: pageRow.iconSize
+            color: pageRow.active ? Theme.accentColor : Theme.fg
+        }
+    }
+
+    ActionMenu {
+        id: libraryMenu
+
+        items: App.sidebar.libraryMenu
+        onTriggered: itemId => App.sidebar.openLibraryPage(itemId)
     }
 
     ThisPcOnlyLabel {

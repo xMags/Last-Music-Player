@@ -14,6 +14,16 @@ Item {
     property int titleStrip: 0
     // What the window's own buttons take of that strip's end.
     property real windowButtonsWidth: 0
+    // Where the bars' buttons are in the window.
+    property var pageBarControls: []
+    property var libraryBarControls: []
+
+    // The buttons on the title strip take clicks; the rest of it drags the window.
+    function keepClickable(pageBar, libraryBar) {
+        host.pageBarControls = pageBar
+        host.libraryBarControls = libraryBar
+        App.windowChrome.setStripControls(pageBar.concat(libraryBar))
+    }
 
     // Only the selected loader participates in layout and focus restoration.
     readonly property Loader content: {
@@ -138,7 +148,16 @@ Item {
         width: parent.width
         backdrop: scroller
         reservedEnd: host.windowButtonsWidth
-        onControlsMoved: places => App.windowChrome.setStripControls(places)
+        onControlsMoved: places => host.keepClickable(places, host.libraryBarControls)
+    }
+
+    // The Library's pages have a bar of their own, always there.
+    LibraryBar {
+        z: 1
+        y: -host.titleStrip
+        width: parent.width
+        reservedEnd: host.windowButtonsWidth
+        onControlsMoved: places => host.keepClickable(host.pageBarControls, places)
     }
 
     // Clipped here and not by the scroller or its lists: the bar blurs what has left them too.

@@ -35,12 +35,11 @@ class OfflineArtistPhotos;
 class TrackMenuController;
 class ToastQueue;
 
-// The Offline page and the download controls (`App.offline`; the
+// Library's Downloads page and the download controls (`App.offline`; the
 // reference's views/offline.ts): the songs downloaded on this PC with Play
-// and Shuffle; Library's Playlists, History, Albums, Artists and Genres cut
-// down to what is downloaded, a card opening as a page of its own; the strip
-// of downloads on their way (pause or resume all, cancel, retry), the
-// storage summary and Clear completed; the Download buttons of the player
+// and Shuffle; the albums, artists and playlists cut down to what is
+// downloaded, a card opening as a page of its own; the strip of downloads on
+// their way (pause or resume all, cancel, retry) and the storage summary; the Download buttons of the player
 // bar and collection headers; and the Settings "Downloads" card (the four
 // rules and the folder).
 //
@@ -53,8 +52,10 @@ class OfflineViewModel : public QObject {
     Q_PROPERTY(QStringList tabs READ tabs CONSTANT FINAL)
     // The tabs' keys, in the order of `tabs`.
     Q_PROPERTY(QStringList tabKeys READ tabKeys CONSTANT FINAL)
-    // "songs", "albums" or "artists".
+    // "songs", "albums", "artists" or "playlists".
     Q_PROPERTY(QString tab READ tab WRITE setTab NOTIFY changed FINAL)
+    // What the shown songs or cards are searched for.
+    Q_PROPERTY(QString findText READ findText WRITE setFindText NOTIFY changed FINAL)
     // An album or artist opened from its card; empty for the tab's cards.
     Q_PROPERTY(QString groupTitle READ groupTitle NOTIFY changed FINAL)
     // An opened card's header: "DOWNLOADED ALBUM", "All albums", an album's
@@ -80,7 +81,6 @@ class OfflineViewModel : public QObject {
     Q_PROPERTY(bool hasAnyDownloads READ hasAnyDownloads NOTIFY changed FINAL)
     // "42 songs · 312 MB", empty with nothing downloaded.
     Q_PROPERTY(QString summary READ summary NOTIFY changed FINAL)
-    Q_PROPERTY(bool hasCompleted READ hasCompleted NOTIFY changed FINAL)
 
     // The strip of downloads on their way.
     Q_PROPERTY(bool pendingShown READ pendingShown NOTIFY changed FINAL)
@@ -140,6 +140,8 @@ public:
     [[nodiscard]] QStringList tabKeys() const;
     [[nodiscard]] QString tab() const { return m_tab; }
     void setTab(const QString& tab);
+    [[nodiscard]] QString findText() const { return m_findText; }
+    void setFindText(const QString& text);
     [[nodiscard]] QString groupTitle() const;
     [[nodiscard]] QString groupEyebrow() const;
     [[nodiscard]] QString groupBackLabel() const;
@@ -156,7 +158,6 @@ public:
     [[nodiscard]] QString storedSummary() const;
     [[nodiscard]] bool hasAnyDownloads() const;
     [[nodiscard]] QString summary() const;
-    [[nodiscard]] bool hasCompleted() const { return !m_downloaded.isEmpty(); }
     [[nodiscard]] bool pendingShown() const { return !m_pending.isEmpty(); }
     [[nodiscard]] QString pendingTitle() const { return m_pendingTitle; }
     [[nodiscard]] QString pendingDetail() const { return m_pendingDetail; }
@@ -216,7 +217,6 @@ public:
     // The strip's close button: the songs still coming, or, with none, the
     // failed ones. Finished songs stay.
     Q_INVOKABLE void cancelAll();
-    Q_INVOKABLE void clearCompleted();
     // Removes every download from this PC and says how it went in a toast.
     Q_INVOKABLE void removeAll();
     Q_INVOKABLE void chooseFolder();
@@ -255,7 +255,6 @@ private:
     // A like changed somewhere: every heart is read again, in place.
     void rereadHearts();
     [[nodiscard]] const core::offline::OfflineGroup* openedGroup() const;
-    [[nodiscard]] QList<core::Track> historySongs(const QList<core::Track>& history) const;
 
     core::DownloadManager& m_downloads;
     core::TrackActions& m_actions;
@@ -270,6 +269,7 @@ private:
     OfflineArtistPhotos* m_artistPhotos = nullptr;
     quintptr m_ownerWindow = 0;
     QString m_tab = QStringLiteral("songs");
+    QString m_findText;
     // The opened card's key on a collection tab; empty for the tab's cards.
     QString m_groupKey;
     QList<core::Track> m_downloaded;
@@ -286,8 +286,6 @@ private:
     QList<core::offline::OfflineGroup> m_playlistGroups;
     QList<core::offline::OfflineGroup> m_albumGroups;
     QList<core::offline::OfflineGroup> m_artistGroups;
-    QList<core::offline::OfflineGroup> m_genreGroups;
-    QList<core::Track> m_history;
     std::uint64_t m_bytes = 0;
     TrackListModel m_songs;
     CollectionCardModel m_cards;

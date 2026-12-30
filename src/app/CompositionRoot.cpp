@@ -432,7 +432,8 @@ CompositionRoot::CompositionRoot()
     , m_sidebar({.navigator = m_navigator,
                  .reader = m_reader,
                  .collections = m_collectionActions,
-                 .actions = m_trackActions})
+                 .actions = m_trackActions,
+                 .settings = &m_settings})
     , m_playerBar(m_player, &m_connectSync, &m_trackActions)
     , m_playbackNotices(m_player, m_mode, m_toasts)
     , m_savedStationToasts(m_savedStations, m_toasts)
@@ -669,6 +670,12 @@ CompositionRoot::CompositionRoot()
                     .navigator = m_navigator,
                     .follows = m_artistFollows,
                     .toasts = m_toasts})
+    , m_libraryArtist({.library = m_library,
+                       .actions = m_trackActions,
+                       .player = m_player,
+                       .follows = m_artistFollows,
+                       .trackMenu = m_trackMenu,
+                       .toasts = m_toasts})
     , m_accountArtists({.client = m_accountClient,
                         .session = m_session,
                         .mode = m_mode,
@@ -939,6 +946,7 @@ CompositionRoot::CompositionRoot()
           .trackMenu = &m_trackMenu,
           .collection = &m_collectionPage,
           .localArtist = &m_artistPage,
+          .libraryArtist = &m_libraryArtist,
           .collections = &m_collectionEditor,
           .home = &m_home,
           .search = &m_search,
@@ -1331,6 +1339,8 @@ CompositionRoot::CompositionRoot()
     // the history starts over.
     followShownViews();
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_sidebar, [this]() { followShownViews(); });
+    QObject::connect(&m_libraryPage, &ui::LibraryViewModel::contentChanged, &m_libraryArtist,
+                     &ui::LibraryArtistViewModel::reload);
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_mode,
                      [this, shown = m_mode.mode(), discovering = m_mode.melometaInUse()]() mutable {
                          const bool discovers = m_mode.melometaInUse();
@@ -1452,6 +1462,7 @@ void CompositionRoot::followShownViews()
 {
     const core::mode::Capabilities capabilities = m_mode.capabilities();
     const ui::SidebarViewModel::ShownViews shown{
+        .songs = !capabilities.browseCatalogue,
         .offline = !core::mode::keepsLibraryOnThisPc(m_mode.mode()) || capabilities.downloadSongs,
         .podcasts = capabilities.playPodcasts,
         .stations = capabilities.playStations,
@@ -1460,8 +1471,11 @@ void CompositionRoot::followShownViews()
 
     // A page that is gone from the sidebar closes.
     const int open = m_navigator.currentKind();
-    if (!shown.offline && open == static_cast<int>(ui::Route::Kind::Offline)) {
-        m_navigator.openView(static_cast<int>(ui::Route::Kind::Library));
+    const bool isDownloads = !shown.offline && open == static_cast<int>(ui::Route::Kind::Offline);
+    const bool isSongs = !shown.songs && open == static_cast<int>(ui::Route::Kind::Library)
+        && m_libraryPage.tab() == QLatin1StringView("songs");
+    if (isDownloads || isSongs) {
+        m_sidebar.openLibraryPage(QStringLiteral("recent"));
     }
     const bool isPodcasts = !shown.podcasts && ui::PodcastsViewModel::isPodcastPage(m_navigator.current().kind());
     const bool isStations = !shown.stations && open == static_cast<int>(ui::Route::Kind::Stations);
@@ -1561,7 +1575,7 @@ void CompositionRoot::showViewForReview(const QString& view)
         m_layout.toggleConnect();
         return;
     }
-    // One tab of Library: "library-albums", "library-artists" and so on.
+    // One page of Library: "library-albums", "library-artists" and so on.
     if (constexpr QLatin1StringView prefix("library-"); view.startsWith(prefix)) {
         m_navigator.openView(static_cast<int>(ui::Route::Kind::Library));
         m_libraryPage.setTab(view.sliced(prefix.size()));

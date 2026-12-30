@@ -26,6 +26,7 @@
 #include "ui/library/CollectionEditor.h"
 #include "ui/library/CollectionViewModel.h"
 #include "ui/library/LibraryViewModel.h"
+#include "ui/library/LibraryArtistViewModel.h"
 #include "ui/library/LocalArtistViewModel.h"
 #include "ui/library/AccountArtistsViewModel.h"
 #include "ui/settings/DataPrivacyViewModel.h"
@@ -113,6 +114,8 @@ class AppRoot : public QObject {
     // The album, genre and playlist pages, and the local artist page.
     Q_PROPERTY(lmp::ui::CollectionViewModel* collection READ collection CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::LocalArtistViewModel* localArtist READ localArtist CONSTANT FINAL)
+    // The artist chosen on Library's Artists page.
+    Q_PROPERTY(lmp::ui::LibraryArtistViewModel* libraryArtist READ libraryArtist CONSTANT FINAL)
     // New, rename and delete for playlists and albums, with their dialogs.
     Q_PROPERTY(lmp::ui::CollectionEditor* collections READ collections CONSTANT FINAL)
     // Home in its offline form.
@@ -192,6 +195,7 @@ public:
         TrackMenuController* trackMenu = nullptr;
         CollectionViewModel* collection = nullptr;
         LocalArtistViewModel* localArtist = nullptr;
+        LibraryArtistViewModel* libraryArtist = nullptr;
         CollectionEditor* collections = nullptr;
         HomeViewModel* home = nullptr;
         SearchViewModel* search = nullptr;
@@ -255,6 +259,7 @@ public:
     [[nodiscard]] TrackMenuController* trackMenu() const { return m_parts.trackMenu; }
     [[nodiscard]] CollectionViewModel* collection() const { return m_parts.collection; }
     [[nodiscard]] LocalArtistViewModel* localArtist() const { return m_parts.localArtist; }
+    [[nodiscard]] LibraryArtistViewModel* libraryArtist() const { return m_parts.libraryArtist; }
     [[nodiscard]] CollectionEditor* collections() const { return m_parts.collections; }
     [[nodiscard]] HomeViewModel* home() const { return m_parts.home; }
     [[nodiscard]] SearchViewModel* search() const { return m_parts.search; }

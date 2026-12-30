@@ -196,6 +196,13 @@
     </message>
 </context>
 <context>
+    <name>AlbumsPage</name>
+    <message>
+        <source>Play or like some music to build your album collection.</source>
+        <translation>अपना एल्बम कलेक्शन बनाने के लिए कुछ गाने चलाएं या लाइक करें।</translation>
+    </message>
+</context>
+<context>
     <name>AppSlider</name>
     <message>
         <source>Loading</source>
@@ -207,6 +214,25 @@
     <message>
         <source>Around the world</source>
         <translation>दुनिया भर से</translation>
+    </message>
+</context>
+<context>
+    <name>ArtistAlbumBlock</name>
+    <message>
+        <source>Download</source>
+        <translation>डाउनलोड करें</translation>
+    </message>
+    <message>
+        <source>Download %1</source>
+        <translation>%1 डाउनलोड करें</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>और विकल्प</translation>
+    </message>
+    <message>
+        <source>More options for %1</source>
+        <translation>%1 के लिए और विकल्प</translation>
     </message>
 </context>
 <context>
@@ -250,6 +276,29 @@
     <message>
         <source>Try again</source>
         <translation>फिर से कोशिश करें</translation>
+    </message>
+</context>
+<context>
+    <name>ArtistsPage</name>
+    <message>
+        <source>Loading more artists...</source>
+        <translation>और आर्टिस्ट लोड हो रहे हैं...</translation>
+    </message>
+    <message>
+        <source>Load more</source>
+        <translation>और लोड करें</translation>
+    </message>
+    <message>
+        <source>No artists match this view.</source>
+        <translation>इस व्यू में कोई आर्टिस्ट नहीं मिला।</translation>
+    </message>
+    <message>
+        <source>Nothing here matches your search.</source>
+        <translation>यहाँ आपकी खोज से मेल खाता कुछ नहीं है।</translation>
+    </message>
+    <message>
+        <source>The artists of your songs show here.</source>
+        <translation>आपके गानों के कलाकार यहाँ दिखते हैं।</translation>
     </message>
 </context>
 <context>
@@ -768,6 +817,13 @@
     <message>
         <source>Last Music on your other computers, browsers and Android phones, and Google Cast TVs and speakers. Choosing one moves the music there; the others become remotes.</source>
         <translation>आपके दूसरे कंप्यूटर, ब्राउज़र और Android फ़ोन पर Last Music, और Google Cast वाले TV और स्पीकर। किसी एक को चुनने पर म्यूज़िक वहां चलने लगता है और बाकी डिवाइस रिमोट बन जाते हैं।</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionNotice</name>
+    <message>
+        <source>You&apos;re offline. Downloaded songs still play.</source>
+        <translation>आप ऑफ़लाइन हैं। डाउनलोड किए गाने फिर भी चलेंगे।</translation>
     </message>
 </context>
 <context>
@@ -2066,6 +2122,25 @@
     </message>
 </context>
 <context>
+    <name>FollowPill</name>
+    <message>
+        <source>Following</source>
+        <translation>फ़ॉलो कर रहे हैं</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>फ़ॉलो करें</translation>
+    </message>
+    <message>
+        <source>Unfollow this artist</source>
+        <translation>इस आर्टिस्ट को अनफ़ॉलो करें</translation>
+    </message>
+    <message>
+        <source>Follow this artist</source>
+        <translation>इस आर्टिस्ट को फ़ॉलो करें</translation>
+    </message>
+</context>
+<context>
     <name>FollowedPodcastsPage</name>
     <message>
         <source>Your shows</source>
@@ -2508,6 +2583,13 @@
     </message>
 </context>
 <context>
+    <name>HistoryPage</name>
+    <message>
+        <source>The songs you play show here.</source>
+        <translation>आपके चलाए गाने यहाँ दिखते हैं।</translation>
+    </message>
+</context>
+<context>
     <name>HomeLeadRow</name>
     <message>
         <source>Play %1</source>
@@ -2602,6 +2684,113 @@
     </message>
 </context>
 <context>
+    <name>LibraryArtistPane</name>
+    <message>
+        <source>Play</source>
+        <translation>चलाएं</translation>
+    </message>
+    <message>
+        <source>Shuffle</source>
+        <translation>शफ़ल करें</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>और विकल्प</translation>
+    </message>
+    <message>
+        <source>None of this artist&apos;s songs are in your library yet.</source>
+        <translation>इस कलाकार का कोई गाना अभी आपकी लाइब्रेरी में नहीं है।</translation>
+    </message>
+    <message>
+        <source>View artist</source>
+        <translation>आर्टिस्ट देखें</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryBar</name>
+    <message>
+        <source>Downloads</source>
+        <translation>डाउनलोड</translation>
+    </message>
+    <message>
+        <source>Find in %1</source>
+        <translation>%1 में खोजें</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>खोजें</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>दिखाएं</translation>
+    </message>
+    <message>
+        <source>Sort</source>
+        <translation>क्रम</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>जोड़ें</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>टॉप</translation>
+    </message>
+    <message>
+        <source>Followed</source>
+        <translation>फ़ॉलो किए हुए</translation>
+    </message>
+    <message>
+        <source>All Artists</source>
+        <translation>सभी आर्टिस्ट</translation>
+    </message>
+    <message>
+        <source>New playlist</source>
+        <translation>नई प्लेलिस्ट</translation>
+    </message>
+    <message>
+        <source>New album</source>
+        <translation>नया एल्बम</translation>
+    </message>
+    <message>
+        <source>Import link</source>
+        <translation>लिंक इंपोर्ट करें</translation>
+    </message>
+    <message>
+        <source>Import playlist</source>
+        <translation>प्लेलिस्ट इंपोर्ट करें</translation>
+    </message>
+    <message>
+        <source>Import album</source>
+        <translation>एल्बम इंपोर्ट करें</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryCards</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n गाना</numerusform>
+            <numerusform>%n गाने</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>LibraryCover</name>
+    <message>
+        <source>%1, %2</source>
+        <translation>%1, %2</translation>
+    </message>
+    <message>
+        <source>Play %1</source>
+        <translation>%1 चलाएं</translation>
+    </message>
+    <message>
+        <source>More options for %1</source>
+        <translation>%1 के लिए और विकल्प</translation>
+    </message>
+</context>
+<context>
     <name>LibraryGroups</name>
     <message>
         <source>Following</source>
@@ -2623,103 +2812,14 @@
     </message>
 </context>
 <context>
+    <name>LibraryNote</name>
+    <message>
+        <source>Nothing here matches your search.</source>
+        <translation>यहाँ आपकी खोज से मेल खाता कुछ नहीं है।</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPage</name>
-    <message>
-        <source>Library</source>
-        <translation>लाइब्रेरी</translation>
-    </message>
-    <message>
-        <source>Import link</source>
-        <translation>लिंक इंपोर्ट करें</translation>
-    </message>
-    <message>
-        <source>Import album</source>
-        <translation>एल्बम इंपोर्ट करें</translation>
-    </message>
-    <message>
-        <source>Import playlist</source>
-        <translation>प्लेलिस्ट इंपोर्ट करें</translation>
-    </message>
-    <message>
-        <source>New album</source>
-        <translation>नया एल्बम</translation>
-    </message>
-    <message>
-        <source>New playlist</source>
-        <translation>नई प्लेलिस्ट</translation>
-    </message>
-    <message>
-        <source>Filter songs</source>
-        <translation>गाने फ़िल्टर करें</translation>
-    </message>
-    <message>
-        <source>List</source>
-        <translation>लिस्ट</translation>
-    </message>
-    <message>
-        <source>Grid</source>
-        <translation>ग्रिड</translation>
-    </message>
-    <message>
-        <source>Sort by</source>
-        <translation>इससे क्रम में लगाएं</translation>
-    </message>
-    <message>
-        <source>Loading more artists...</source>
-        <translation>और आर्टिस्ट लोड हो रहे हैं...</translation>
-    </message>
-    <message>
-        <source>Load more</source>
-        <translation>और लोड करें</translation>
-    </message>
-    <message>
-        <source>Your playlists</source>
-        <translation>आपकी प्लेलिस्ट</translation>
-    </message>
-    <message>
-        <source>Auto mixes</source>
-        <translation>ऑटो मिक्स</translation>
-    </message>
-    <message>
-        <source>Top</source>
-        <translation>टॉप</translation>
-    </message>
-    <message>
-        <source>Followed</source>
-        <translation>फ़ॉलो किए हुए</translation>
-    </message>
-    <message>
-        <source>All Artists</source>
-        <translation>सभी आर्टिस्ट</translation>
-    </message>
-    <message>
-        <source>Search all artists</source>
-        <translation>सभी आर्टिस्ट में खोजें</translation>
-    </message>
-    <message>
-        <source>No genre tags in your library yet. Genres appear as tagged tracks arrive.</source>
-        <translation>आपकी लाइब्रेरी में अभी जॉनर टैग नहीं हैं। टैग वाले गाने आने पर जॉनर यहां दिखेंगे।</translation>
-    </message>
-    <message>
-        <source>No artists match this view.</source>
-        <translation>इस व्यू में कोई आर्टिस्ट नहीं मिला।</translation>
-    </message>
-    <message>
-        <source>Play or like some music to build your album collection.</source>
-        <translation>अपना एल्बम कलेक्शन बनाने के लिए कुछ गाने चलाएं या लाइक करें।</translation>
-    </message>
-    <message>
-        <source>Following</source>
-        <translation>फ़ॉलो कर रहे हैं</translation>
-    </message>
-    <message>
-        <source>Unfollow</source>
-        <translation>अनफ़ॉलो करें</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>फ़ॉलो करें</translation>
-    </message>
     <message>
         <source>Your library is empty</source>
         <translation>आपकी लाइब्रेरी खाली है</translation>
@@ -2731,6 +2831,41 @@
     <message>
         <source>Choose music folder</source>
         <translation>म्यूज़िक फ़ोल्डर चुनें</translation>
+    </message>
+</context>
+<context>
+    <name>LibrarySongTable</name>
+    <message>
+        <source>Sort by %1</source>
+        <translation>%1 के अनुसार क्रम</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>टाइटल</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>समय</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>आर्टिस्ट</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>एल्बम</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>शैली</translation>
+    </message>
+    <message>
+        <source>Liked</source>
+        <translation>पसंद</translation>
+    </message>
+    <message>
+        <source>Plays</source>
+        <translation>चलाया गया</translation>
     </message>
 </context>
 <context>
@@ -3082,18 +3217,6 @@
 <context>
     <name>OfflinePage</name>
     <message>
-        <source>Downloads</source>
-        <translation>डाउनलोड</translation>
-    </message>
-    <message>
-        <source>Clear completed</source>
-        <translation>पूरे हो चुके हटाएं</translation>
-    </message>
-    <message>
-        <source>You&apos;re offline. Downloaded songs still play.</source>
-        <translation>आप ऑफ़लाइन हैं। डाउनलोड किए गाने फिर भी चलेंगे।</translation>
-    </message>
-    <message>
         <source>Shuffle</source>
         <translation>शफ़ल करें</translation>
     </message>
@@ -3120,6 +3243,78 @@
             <numerusform>इस PC से सभी %n गाने हटाएं</numerusform>
         </translation>
     </message>
+</context>
+<context>
+    <name>PageBar</name>
+    <message>
+        <source>Back</source>
+        <translation>वापस</translation>
+    </message>
+    <message>
+        <source>Back to top</source>
+        <translation>ऊपर वापस जाएँ</translation>
+    </message>
+</context>
+<context>
+    <name>PageHost</name>
+    <message>
+        <source>Genres</source>
+        <translation>जॉनर</translation>
+    </message>
+    <message>
+        <source>Decades</source>
+        <translation>दशक</translation>
+    </message>
+    <message>
+        <source>Topics</source>
+        <translation>विषय</translation>
+    </message>
+</context>
+<context>
+    <name>PendingRow</name>
+    <message>
+        <source>Downloading %1</source>
+        <translation>डाउनलोड जारी: %1</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>फ़ेल हुआ</translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation>शुरू हो रहा है…</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>पॉज़ है</translation>
+    </message>
+    <message>
+        <source>Queued</source>
+        <translation>क्यू में है</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>फिर कोशिश करें</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>हटाएं</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>डाउनलोड रद्द करें</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>%1 को हटाएं</translation>
+    </message>
+    <message>
+        <source>Cancel download %1</source>
+        <translation>%1 का डाउनलोड रद्द करें</translation>
+    </message>
+</context>
+<context>
+    <name>PendingStrip</name>
     <message>
         <source>Retry all</source>
         <translation>सभी फिर आज़माएं</translation>
@@ -3155,68 +3350,6 @@
     <message>
         <source>Remove failed downloads</source>
         <translation>फ़ेल हुए डाउनलोड हटाएं</translation>
-    </message>
-    <message>
-        <source>Downloading %1</source>
-        <translation>डाउनलोड जारी: %1</translation>
-    </message>
-    <message>
-        <source>Failed</source>
-        <translation>फ़ेल हुआ</translation>
-    </message>
-    <message>
-        <source>Starting…</source>
-        <translation>शुरू हो रहा है…</translation>
-    </message>
-    <message>
-        <source>Paused</source>
-        <translation>पॉज़ है</translation>
-    </message>
-    <message>
-        <source>Queued</source>
-        <translation>क्यू में है</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>हटाएं</translation>
-    </message>
-    <message>
-        <source>Cancel download</source>
-        <translation>डाउनलोड रद्द करें</translation>
-    </message>
-    <message>
-        <source>Remove %1</source>
-        <translation>%1 को हटाएं</translation>
-    </message>
-    <message>
-        <source>Cancel download %1</source>
-        <translation>%1 का डाउनलोड रद्द करें</translation>
-    </message>
-</context>
-<context>
-    <name>PageBar</name>
-    <message>
-        <source>Back</source>
-        <translation>वापस</translation>
-    </message>
-    <message>
-        <source>Back to top</source>
-        <translation>ऊपर वापस जाएँ</translation>
-    </message>
-</context>
-<context>
-    <name>PageHost</name>
-    <message>
-        <source>Genres</source>
-        <translation>जॉनर</translation>
-    </message>
-    <message>
-        <source>Decades</source>
-        <translation>दशक</translation>
-    </message>
-    <message>
-        <source>Topics</source>
-        <translation>विषय</translation>
     </message>
 </context>
 <context>
@@ -3455,6 +3588,21 @@
     <message>
         <source>Create</source>
         <translation>बनाएं</translation>
+    </message>
+</context>
+<context>
+    <name>PlaylistsPage</name>
+    <message>
+        <source>Your playlists</source>
+        <translation>आपकी प्लेलिस्ट</translation>
+    </message>
+    <message>
+        <source>Made for you</source>
+        <translation>आपके लिए बनाया गया</translation>
+    </message>
+    <message>
+        <source>Mixes show here once you have played some music.</source>
+        <translation>कुछ संगीत चलाने के बाद मिक्स यहाँ दिखते हैं।</translation>
     </message>
 </context>
 <context>
@@ -3715,6 +3863,13 @@
     <message>
         <source>Recently played</source>
         <translation>हाल ही में चलाया गया</translation>
+    </message>
+</context>
+<context>
+    <name>RecentlyAddedPage</name>
+    <message>
+        <source>Albums you add show here, the newest first.</source>
+        <translation>आपके जोड़े एल्बम यहाँ दिखते हैं, सबसे नए पहले।</translation>
     </message>
 </context>
 <context>
@@ -4720,6 +4875,10 @@
 <context>
     <name>Sidebar</name>
     <message>
+        <source>Library</source>
+        <translation>लाइब्रेरी</translation>
+    </message>
+    <message>
         <source>%1 downloading</source>
         <translation>%1 डाउनलोड जारी</translation>
     </message>
@@ -4894,10 +5053,46 @@
     </message>
 </context>
 <context>
+    <name>SongButton</name>
+    <message>
+        <source>Play %1 by %2</source>
+        <translation>%2 का गाना %1 चलाएं</translation>
+    </message>
+</context>
+<context>
+    <name>SongHeart</name>
+    <message>
+        <source>Remove from Liked Songs</source>
+        <translation>लाइक किए गानों से हटाएं</translation>
+    </message>
+    <message>
+        <source>Add to Liked Songs</source>
+        <translation>लाइक किए गानों में जोड़ें</translation>
+    </message>
+</context>
+<context>
+    <name>SongMore</name>
+    <message>
+        <source>More options for %1</source>
+        <translation>%1 के लिए और विकल्प</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>और</translation>
+    </message>
+</context>
+<context>
     <name>SongOnAirButton</name>
     <message>
         <source>Find this song</source>
         <translation>यह गाना खोजें</translation>
+    </message>
+</context>
+<context>
+    <name>SongsPage</name>
+    <message>
+        <source>The songs in your music folder show here.</source>
+        <translation>आपके संगीत फ़ोल्डर के गाने यहाँ दिखते हैं।</translation>
     </message>
 </context>
 <context>
@@ -6046,6 +6241,24 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::ArtistAlbumModel</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n गाना</numerusform>
+            <numerusform>%n गाने</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>गाने</translation>
+    </message>
+    <message>
+        <source>Other songs</source>
+        <translation>अन्य गाने</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::AudioOutputViewModel</name>
     <message>
         <source>System default</source>
@@ -6972,6 +7185,35 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::LibraryArtistViewModel</name>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n गाना</numerusform>
+            <numerusform>%n गाने</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n album(s)</source>
+        <translation>
+            <numerusform>%n एल्बम</numerusform>
+            <numerusform>%n एल्बम</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Artist followed</source>
+        <translation>आर्टिस्ट को फ़ॉलो किया गया</translation>
+    </message>
+    <message>
+        <source>Artist unfollowed</source>
+        <translation>आर्टिस्ट को अनफ़ॉलो किया गया</translation>
+    </message>
+    <message>
+        <source>Could not update artist follow state.</source>
+        <translation>आर्टिस्ट का फ़ॉलो स्टेटस अपडेट नहीं हो सका।</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::LibrarySettingsViewModel</name>
     <message>
         <source>Updating library database...</source>
@@ -7019,13 +7261,6 @@
 </context>
 <context>
     <name>lmp::ui::LibraryViewModel</name>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>%n गाना</numerusform>
-            <numerusform>%n गाने</numerusform>
-        </translation>
-    </message>
     <message>
         <source>Playlists</source>
         <translation>प्लेलिस्ट</translation>
@@ -7033,6 +7268,38 @@
     <message>
         <source>History</source>
         <translation>हिस्ट्री</translation>
+    </message>
+    <message>
+        <source>Recently added</source>
+        <translation>हाल ही में जोड़े गए</translation>
+    </message>
+    <message>
+        <source>Last played</source>
+        <translation>पिछली बार चलाया गया</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>नाम</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>एल्बम</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>शैली</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>समय</translation>
+    </message>
+    <message>
+        <source>Liked</source>
+        <translation>पसंद</translation>
+    </message>
+    <message>
+        <source>Most songs</source>
+        <translation>सबसे ज़्यादा गाने</translation>
     </message>
     <message>
         <source>Albums</source>
@@ -7043,16 +7310,8 @@
         <translation>आर्टिस्ट</translation>
     </message>
     <message>
-        <source>Genres</source>
-        <translation>जॉनर</translation>
-    </message>
-    <message>
         <source>Songs</source>
         <translation>गाने</translation>
-    </message>
-    <message>
-        <source>Relevance</source>
-        <translation>प्रासंगिकता</translation>
     </message>
     <message>
         <source>Title</source>
@@ -7063,16 +7322,36 @@
         <translation>आर्टिस्ट</translation>
     </message>
     <message>
-        <source>Duration</source>
-        <translation>अवधि</translation>
-    </message>
-    <message>
-        <source>Date added</source>
-        <translation>जोड़ने की तारीख</translation>
-    </message>
-    <message>
         <source>Most played</source>
         <translation>सबसे ज़्यादा चलाए गए</translation>
+    </message>
+    <message>
+        <source>Made for you</source>
+        <translation>आपके लिए बनाया गया</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>लिस्ट</translation>
+    </message>
+    <message>
+        <source>Covers</source>
+        <translation>कवर</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>आज</translation>
+    </message>
+    <message>
+        <source>This week</source>
+        <translation>इस सप्ताह</translation>
+    </message>
+    <message>
+        <source>This month</source>
+        <translation>इस महीने</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>पहले</translation>
     </message>
     <message>
         <source>Play now</source>
@@ -7281,20 +7560,12 @@
         <translation>प्लेलिस्ट</translation>
     </message>
     <message>
-        <source>History</source>
-        <translation>हिस्ट्री</translation>
-    </message>
-    <message>
         <source>Albums</source>
         <translation>एल्बम</translation>
     </message>
     <message>
         <source>Artists</source>
         <translation>आर्टिस्ट</translation>
-    </message>
-    <message>
-        <source>Genres</source>
-        <translation>जॉनर</translation>
     </message>
     <message>
         <source>DOWNLOADED PLAYLIST</source>
@@ -7369,8 +7640,8 @@
         <translation>आपकी किसी प्लेलिस्ट में अभी कोई डाउनलोड किया गाना नहीं है।</translation>
     </message>
     <message>
-        <source>None of the songs you played lately is downloaded.</source>
-        <translation>हाल में चलाए गए गानों में से कोई भी डाउनलोड नहीं है।</translation>
+        <source>Nothing here matches your search.</source>
+        <translation>यहाँ आपकी खोज से मेल खाता कुछ नहीं है।</translation>
     </message>
     <message>
         <source>Download two or more songs from an album and it shows here.</source>
@@ -7379,10 +7650,6 @@
     <message>
         <source>The artists of the songs you download show here.</source>
         <translation>आपके डाउनलोड किए गानों के आर्टिस्ट यहां दिखते हैं।</translation>
-    </message>
-    <message>
-        <source>The genres of the songs you download show here.</source>
-        <translation>आपके डाउनलोड किए गानों के जॉनर यहां दिखते हैं।</translation>
     </message>
     <message>
         <source>Paused: %1 left</source>
@@ -7823,6 +8090,30 @@
 <context>
     <name>lmp::ui::SidebarViewModel</name>
     <message>
+        <source>Recently added</source>
+        <translation>हाल ही में जोड़े गए</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>आर्टिस्ट</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>एल्बम</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>गाने</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>डाउनलोड</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>हिस्ट्री</translation>
+    </message>
+    <message>
         <source>Liked Songs</source>
         <translation>लाइक किए गाने</translation>
     </message>
@@ -7996,6 +8287,22 @@
 </context>
 <context>
     <name>lmp::ui::TrackListModel</name>
+    <message>
+        <source>Today</source>
+        <translation>आज</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>कल</translation>
+    </message>
+    <message>
+        <source>Earlier this week</source>
+        <translation>इस सप्ताह पहले</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>पहले</translation>
+    </message>
     <message>
         <source>This song no longer exists.</source>
         <translation>यह गाना अब मौजूद नहीं है।</translation>

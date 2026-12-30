@@ -12,14 +12,14 @@
 
 namespace lmp::ui {
 
-// The sidebar's navigation items: the main views, in order.
+// Navigation items of the sidebar, in order: the main views, or Library's pages.
 class SidebarNavListModel : public QAbstractListModel {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.sidebar")
 
 public:
-    enum Role { KindRole = Qt::UserRole + 1, LabelRole, IconNameRole };
+    enum Role { KindRole = Qt::UserRole + 1, LabelRole, IconNameRole, PageRole };
     Q_ENUM(Role)
 
     struct Item {
@@ -28,6 +28,8 @@ public:
         // Base icon name; the outlined glyph is "nav-<name>", the filled one
         // for the active item "nav-<name>-active".
         QString iconName;
+        // Which of Library's pages it opens; empty for the other views.
+        QString page;
 
         friend bool operator==(const Item&, const Item&) = default;
     };

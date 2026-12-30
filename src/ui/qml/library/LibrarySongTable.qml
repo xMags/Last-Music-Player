@@ -1,0 +1,184 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Templates as T
+import LastMusicPlayer
+
+// The Songs page as a table from edge to edge. Its headings stay at the top; clicking one
+// sorts by it, clicking it again turns the order round.
+Item {
+    id: table
+
+    readonly property Flickable view: list
+
+    SongColumns {
+        id: sizes
+
+        tableWidth: table.width
+    }
+
+    signal activated(int row)
+    signal likeRequested(int row)
+    signal menuRequested(int row, point at, bool fromKeyboard)
+
+    component HeadCell: T.AbstractButton {
+        id: head
+
+        required property string sort
+        property string iconName: ""
+        property bool numeric: false
+        property int edge: sizes.cellPadding
+        // The heart and the plays start with the most.
+        property bool startsDescending: false
+        readonly property bool chosen: App.library.songsSort === sort
+        readonly property bool descending: startsDescending !== App.library.songsReversed
+
+        height: 41
+        hoverEnabled: true
+        focusPolicy: Qt.StrongFocus
+        Accessible.name: qsTr("Sort by %1").arg(text)
+        onClicked: App.library.sortBy(head.sort)
+
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+
+        contentItem: Item {
+            Row {
+                readonly property real space: head.width
+                readonly property real start: head.numeric ? space - width - sizes.cellPadding
+                    : head.iconName !== "" ? (space - width) / 2 : head.edge
+
+                x: Direction.place(start, width, space)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+
+                Icon {
+                    visible: head.iconName !== ""
+                    name: head.iconName
+                    size: 14
+                    color: head.chosen ? Theme.fg : Theme.fgSecondary
+                }
+
+                AppText {
+                    visible: head.iconName === ""
+                    text: head.text
+                    font: head.chosen ? Theme.collectionInfoStrong : Theme.collectionInfo
+                    color: head.chosen || head.hovered ? Theme.fg : Theme.fgSecondary
+                }
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: head.chosen
+                    name: "chevron"
+                    size: 11
+                    rotation: head.descending ? 90 : -90
+                    color: Theme.fg
+                }
+            }
+        }
+
+        FocusRing {
+            shown: head.visualFocus
+            controlRadius: Theme.radiusSm
+            offset: -2
+        }
+    }
+
+    ListView {
+        id: list
+
+        anchors.fill: parent
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        reuseItems: true
+        keyNavigationEnabled: true
+        currentIndex: -1
+        bottomMargin: 32
+        model: App.library.songs
+        headerPositioning: ListView.OverlayHeader
+
+        header: Rectangle {
+            z: 2
+            width: list.width
+            height: 42
+            color: Theme.page
+
+            // The headings take the presses, not the rows behind them.
+            MouseArea { anchors.fill: parent }
+
+            Row {
+                HeadCell {
+                    width: sizes.title
+                    edge: sizes.edgePadding
+                    sort: "Title"
+                    text: qsTr("Title")
+                }
+
+                HeadCell {
+                    width: sizes.time
+                    numeric: true
+                    sort: "Duration"
+                    text: qsTr("Time")
+                }
+
+                HeadCell {
+                    width: sizes.artist
+                    sort: "Artist"
+                    text: qsTr("Artist")
+                }
+
+                HeadCell {
+                    width: sizes.album
+                    sort: "Album"
+                    text: qsTr("Album")
+                }
+
+                HeadCell {
+                    visible: sizes.wide
+                    width: sizes.genre
+                    sort: "Genre"
+                    text: qsTr("Genre")
+                }
+
+                HeadCell {
+                    width: sizes.heart
+                    sort: "Liked"
+                    text: qsTr("Liked")
+                    iconName: "heart"
+                    startsDescending: true
+                }
+
+                HeadCell {
+                    visible: sizes.wide
+                    width: sizes.plays
+                    numeric: true
+                    sort: "MostPlayed"
+                    text: qsTr("Plays")
+                    startsDescending: true
+                }
+            }
+
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 1
+                color: Theme.stroke
+            }
+        }
+
+        delegate: LibrarySongRow {
+            id: row
+
+            width: list.width
+            columns: sizes
+            onClicked: table.activated(row.index)
+            onLikeRequested: table.likeRequested(row.index)
+            onMenuRequested: (at, fromKeyboard) => table.menuRequested(row.index, row.mapToItem(table, at), fromKeyboard)
+        }
+
+        AppScrollBar.vertical: AppScrollBar {
+            laneTopMargin: 42
+        }
+
+        WheelScroll { flickable: list }
+    }
+}

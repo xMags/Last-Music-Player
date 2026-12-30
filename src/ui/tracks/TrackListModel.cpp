@@ -5,6 +5,7 @@
 #include "core/net/RemoteUrlPolicy.h"
 
 #include <QDateTime>
+#include <QLocale>
 
 #include <algorithm>
 #include <utility>
@@ -23,6 +24,20 @@ namespace {
 {
     return !shown.isEmpty() && tracks.size() > shown.size()
         && std::equal(shown.cbegin(), shown.cend(), tracks.cbegin());
+}
+
+[[nodiscard]] QString playedDayText(const QString& playedAt)
+{
+    constexpr int DaysOfAWeek = 7;
+    const QDate day = QDateTime::fromString(playedAt, Qt::ISODate).toLocalTime().date();
+    const qint64 daysAgo = day.isValid() ? day.daysTo(QDate::currentDate()) : DaysOfAWeek;
+    if (daysAgo <= 0) {
+        return TrackListModel::tr("Today");
+    }
+    if (daysAgo == 1) {
+        return TrackListModel::tr("Yesterday");
+    }
+    return daysAgo < DaysOfAWeek ? TrackListModel::tr("Earlier this week") : TrackListModel::tr("Earlier");
 }
 
 } // namespace
@@ -78,6 +93,12 @@ QVariant TrackListModel::data(const QModelIndex& index, int role) const
     case PlayedWhenRole:
         return core::home::relativePlayedText(track.lastPlayedAt.isEmpty() ? track.addedAt : track.lastPlayedAt,
                                               QDateTime::currentDateTimeUtc());
+    case GenreRole:
+        return core::text::shownText(track.genre);
+    case PlayCountRole:
+        return track.playCount > 0 ? QLocale().toString(track.playCount) : QString();
+    case PlayedDayRole:
+        return playedDayText(track.lastPlayedAt);
     case SelectedRole:
         return m_selected.contains(index.row());
     default:
@@ -105,6 +126,9 @@ QHash<int, QByteArray> TrackListModel::roleNames() const
         {PlayedWhenRole, "playedWhen"},
         {RemoteUrlRole, "remoteUrl"},
         {LikeableRole, "likeable"},
+        {GenreRole, "genre"},
+        {PlayCountRole, "playCount"},
+        {PlayedDayRole, "playedDay"},
     };
 }
 

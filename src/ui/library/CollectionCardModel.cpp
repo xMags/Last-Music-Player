@@ -73,6 +73,16 @@ CollectionCardModel::Card CollectionCardModel::cardAt(int row) const
     return row >= 0 && row < count() ? m_cards.at(row) : Card{};
 }
 
+int CollectionCardModel::rowOf(const QString& key) const
+{
+    for (int row = 0; row < count(); ++row) {
+        if (m_cards.at(row).key == key) {
+            return row;
+        }
+    }
+    return -1;
+}
+
 void CollectionCardModel::setCards(const QList<Card>& cards)
 {
     if (cards == m_cards) {

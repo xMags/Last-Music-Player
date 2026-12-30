@@ -195,6 +195,37 @@ set(LMP_UI_QML_FILES
     qml/library/CollectionHeader.qml
     qml/library/CollectionPage.qml
     qml/downloads/OfflinePage.qml
+    qml/downloads/ConnectionNotice.qml
+    qml/downloads/PendingRow.qml
+    qml/downloads/PendingStrip.qml
+    qml/downloads/ProgressLine.qml
+    qml/downloads/StripPill.qml
+    qml/downloads/StripRound.qml
+    qml/library/AlbumsPage.qml
+    qml/library/ArtistAlbumBlock.qml
+    qml/library/ArtistRow.qml
+    qml/library/ArtistsPage.qml
+    qml/library/FindField.qml
+    qml/library/FollowPill.qml
+    qml/library/HistoryPage.qml
+    qml/library/LibraryArtistPane.qml
+    qml/library/LibraryBar.qml
+    qml/library/LibraryCardMenu.qml
+    qml/library/LibraryCover.qml
+    qml/library/LibraryHeading.qml
+    qml/library/LibraryNote.qml
+    qml/library/LibraryPart.qml
+    qml/library/LibraryScroller.qml
+    qml/library/PlaylistsPage.qml
+    qml/library/RecentlyAddedPage.qml
+    qml/library/SongButton.qml
+    qml/library/SongColumns.qml
+    qml/library/SongHeart.qml
+    qml/library/SongLine.qml
+    qml/library/SongMore.qml
+    qml/library/LibrarySongTable.qml
+    qml/library/LibrarySongRow.qml
+    qml/library/SongsPage.qml
     qml/library/LibraryPage.qml
     qml/library/PlayPill.qml
     qml/library/PodcastFollowButton.qml
@@ -333,6 +364,7 @@ set(LMP_UI_QML_FILES
     qml/shell/Shell.qml
     qml/welcome/WelcomeFlow.qml
     qml/shell/Sidebar.qml
+    qml/shell/SidebarFold.qml
     qml/shell/SidebarPlaylistRow.qml
     qml/shell/TitleStrip.qml
     qml/tracks/EqBars.qml
@@ -435,6 +467,8 @@ qt_add_qml_module(lmp_ui
         home/WorldSongs.h
         library/AccountArtistsViewModel.cpp
         library/AccountArtistsViewModel.h
+        library/ArtistAlbumModel.cpp
+        library/ArtistAlbumModel.h
         library/CollectionCardModel.cpp
         library/CollectionCardModel.h
         library/CollectionEditor.cpp
@@ -445,6 +479,10 @@ qt_add_qml_module(lmp_ui
         library/PlaylistCoverArt.h
         library/LibraryViewModel.cpp
         library/LibraryViewModel.h
+        library/LibraryArtistViewModel.cpp
+        library/LibraryArtistViewModel.h
+        library/LibraryCards.cpp
+        library/LibraryCards.h
         library/LocalArtistViewModel.cpp
         library/LocalArtistViewModel.h
         library/SystemPlaylists.cpp

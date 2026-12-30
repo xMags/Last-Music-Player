@@ -12,9 +12,8 @@ class Database;
 namespace lmp::ui {
 
 // What the Offline page's collection tabs read from the library: the songs
-// that downloads are matched against, the system playlists' and the user's
-// playlists' songs, and the play history. Read on the database reader's
-// thread, then cut down to the downloaded songs on the GUI thread.
+// that downloads are matched against, and the system playlists' and the
+// user's playlists' songs. Read on the database reader's thread, then cut down to the downloaded songs on the GUI thread.
 struct OfflineLibraryRead {
     // The library's remote songs (a download is matched to one by key).
     QList<core::Track> remoteSongs;
@@ -23,8 +22,6 @@ struct OfflineLibraryRead {
     // The user's own playlists, and each one's songs in the same order.
     QList<core::Track> playlists;
     QList<QList<core::Track>> playlistSongs;
-    // The play history, newest first.
-    QList<core::Track> history;
 };
 
 // Reads everything above from `database`. `systemQueries` are the system

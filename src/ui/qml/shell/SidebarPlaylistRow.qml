@@ -3,25 +3,23 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// A playlist in the sidebar (.playlist-item, styles.css 346-367): a 32px
-// swatch beside the name, 14px apart. Liked Songs has a white heart on the
+// A playlist in the sidebar (.playlist-item, styles.css 346-367): a 26px
+// swatch (32px without labels) beside the name. Liked Songs has a white heart on the
 // accent gradient; other playlists their cover mosaic (playlist-art.ts) with a
 // 1px inset stroke, or a note when no song has a cover.
 NavItem {
     id: row
 
     property bool liked: false
-    // The "All playlists" row.
-    property bool more: false
     // The cover (PlaylistCoverArt): "collage" or "image".
     property string coverStyle: "image"
     property url artworkUrl
     property var collage: []
 
-    gap: 14
+    gap: collapsed ? 14 : 10
     leading: Item {
-        implicitWidth: 32
-        implicitHeight: 32
+        implicitWidth: row.collapsed ? 32 : 26
+        implicitHeight: implicitWidth
 
         // linear-gradient(135deg, accent-fill-2, accent-fill) for Liked Songs.
         DiagonalGradient {
@@ -42,8 +40,7 @@ NavItem {
                 source: row.artworkUrl
                 collage: row.collage
                 radius: Theme.radiusSm
-                standIn: row.liked ? "image://placeholder/spots/white-heart"
-                    : row.more ? "image://placeholder/spots/every-playlist" : "image://placeholder/objects/any-name"
+                standIn: row.liked ? "image://placeholder/spots/white-heart" : "image://placeholder/objects/any-name"
             }
         }
 

@@ -136,6 +136,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
             {.family = text, .pixelSize = 12.5, .weight = kRegular, .lineHeight = 18}),
         .modalTitle = makeTextStyle(
             {.family = display, .pixelSize = 20, .weight = kSemiBold, .lineHeight = 26}),
+        .paneTitle = makeTextStyle({.family = display, .pixelSize = 24, .weight = kBold, .letterSpacingEm = -0.01}),
         .settingsHeading = makeTextStyle({.family = display,
                                       .pixelSize = 32,
                                       .weight = kBold,

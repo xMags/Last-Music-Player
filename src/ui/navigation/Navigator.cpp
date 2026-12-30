@@ -18,6 +18,16 @@ Route Navigator::current() const
     return m_entries.constLast().route;
 }
 
+QList<Route> Navigator::routes() const
+{
+    QList<Route> routes;
+    routes.reserve(m_entries.size());
+    for (const Entry& entry : m_entries) {
+        routes.append(entry.route);
+    }
+    return routes;
+}
+
 QString Navigator::currentTitle() const
 {
     const QString title = current().param(QStringLiteral("title"));
@@ -219,7 +229,11 @@ QString Navigator::titleFor(Route::Kind kind)
 
 void Navigator::setCurrentParam(const QString& name, const QString& value)
 {
+    if (current().param(name) == value) {
+        return;
+    }
     m_entries.last().route.setParam(name, value);
+    emit currentParamChanged();
 }
 
 void Navigator::releasePage(Entry& entry)
