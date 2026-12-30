@@ -19,6 +19,7 @@ Item {
         id: sizes
 
         tableWidth: table.width
+        lastNumber: App.library.songs.totalCount
     }
 
     signal activated(int row)
@@ -31,7 +32,6 @@ Item {
         required property string sort
         property string iconName: ""
         property bool numeric: false
-        property int edge: sizes.cellPadding
         // The heart and the plays start with the most.
         property bool startsDescending: false
         readonly property bool chosen: App.library.songsSort === sort
@@ -49,7 +49,7 @@ Item {
             Row {
                 readonly property real space: head.width
                 readonly property real start: head.numeric ? space - width - sizes.cellPadding
-                    : head.iconName !== "" ? (space - width) / 2 : head.edge
+                    : head.iconName !== "" ? (space - width) / 2 : sizes.cellPadding
 
                 x: Direction.place(start, width, space)
                 anchors.verticalCenter: parent.verticalCenter
@@ -142,10 +142,11 @@ Item {
         Row {
             // As wide as a song's row, so that a mirrored one starts at the same edge.
             width: parent.width
+            leftPadding: Direction.mirrored ? 0 : sizes.edgePadding + sizes.number
+            rightPadding: Direction.mirrored ? sizes.edgePadding + sizes.number : 0
 
             HeadCell {
                 width: sizes.title
-                edge: sizes.edgePadding
                 sort: "Title"
                 text: qsTr("Title")
             }

@@ -28,6 +28,17 @@ SongButton {
 
     contentItem: Row {
         opacity: row.contentOpacity
+        leftPadding: Direction.mirrored ? 0 : row.columns.edgePadding
+        rightPadding: Direction.mirrored ? row.columns.edgePadding : 0
+
+        TrackNumberCell {
+            width: row.columns.number
+            height: row.height
+            number: row.number
+            hovered: row.hovered
+            playing: row.playing
+            unavailable: row.unavailable
+        }
 
         Item {
             width: row.columns.title
@@ -35,7 +46,7 @@ SongButton {
 
             AppText {
                 anchors.left: parent.left
-                anchors.leftMargin: row.columns.edgePadding
+                anchors.leftMargin: row.columns.cellPadding
                 anchors.right: more.left
                 anchors.rightMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
