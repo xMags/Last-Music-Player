@@ -19,7 +19,8 @@ struct TrackQuery {
     QString sort = QStringLiteral("DateAdded");
     // The sort the other way round. Not for playlists and album collections.
     bool reversed = false;
-    // "All", "Account" or "OnThisPc" (compared exactly).
+    // "All", "Account", "OnThisPc", "Downloads" (songs the player saved here) or
+    // "OwnFiles" (all but those). Compared exactly.
     QString scope = QStringLiteral("All");
     // Empty, "album", "artist", "genre", "album-collection" or "playlist".
     QString groupKind;

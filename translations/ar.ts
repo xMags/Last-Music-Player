@@ -5052,6 +5052,10 @@
 <context>
     <name>SongsPage</name>
     <message>
+        <source>The songs you download show here.</source>
+        <translation>تظهر هنا الأغاني التي تنزّلها.</translation>
+    </message>
+    <message>
         <source>The songs in your music folder show here.</source>
         <translation>تظهر هنا الأغاني الموجودة في مجلد الموسيقى.</translation>
     </message>
@@ -7478,8 +7482,20 @@
         <translation>الأكثر تشغيلًا</translation>
     </message>
     <message>
+        <source>Downloaded songs</source>
+        <translation>الأغاني المنزَّلة</translation>
+    </message>
+    <message>
+        <source>Your own files</source>
+        <translation>ملفاتك الخاصة</translation>
+    </message>
+    <message>
         <source>Made for you</source>
         <translation>مخصص لك</translation>
+    </message>
+    <message>
+        <source>All songs</source>
+        <translation>كل الأغاني</translation>
     </message>
     <message>
         <source>List</source>

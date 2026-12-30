@@ -74,6 +74,8 @@ class LibraryViewModel : public QObject {
     Q_PROPERTY(bool songsReversed READ songsReversed NOTIFY sortChanged FINAL)
     // The songs as covers instead of a table.
     Q_PROPERTY(bool songsAsCovers READ songsAsCovers NOTIFY sortChanged FINAL)
+    // "all", "files" (the user's own) or "downloads".
+    Q_PROPERTY(QString songsShown READ songsShown NOTIFY tabChanged FINAL)
     // The library has no songs at all (the empty state with a folder button).
     Q_PROPERTY(bool empty READ empty NOTIFY contentChanged FINAL)
     // Whether songs can be kept on this PC now.
@@ -126,6 +128,7 @@ public:
     [[nodiscard]] QString songsSort() const { return m_songsSort; }
     [[nodiscard]] bool songsReversed() const { return m_songsReversed; }
     [[nodiscard]] bool songsAsCovers() const { return m_songsAsCovers; }
+    [[nodiscard]] QString songsShown() const { return m_songsShown; }
     [[nodiscard]] bool canDownload() const;
     [[nodiscard]] bool empty() const { return m_empty; }
 
@@ -178,6 +181,9 @@ private:
     void updateEmpty();
     void showTab(const QString& tab);
     void setSongsAsCovers(bool covers);
+    void showSongs(const QString& which);
+    // The songs page can be narrowed: there are downloads, or it already is.
+    [[nodiscard]] bool canNarrowSongs();
     void saveChoice(QLatin1StringView key, const QString& value);
     // Whether `card` is among what the page is searched for.
     [[nodiscard]] bool isFound(const CollectionCardModel::Card& card) const;
@@ -221,6 +227,7 @@ private:
     QString m_songsSort;
     bool m_songsReversed = false;
     bool m_songsAsCovers = false;
+    QString m_songsShown;
     bool m_empty = false;
 };
 

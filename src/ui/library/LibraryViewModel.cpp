@@ -59,6 +59,20 @@ const QStringList kSongSorts{QStringLiteral("DateAdded"), QStringLiteral("Title"
 constexpr QLatin1StringView kAsList{"list"};
 constexpr QLatin1StringView kAsCovers{"covers"};
 
+constexpr QLatin1StringView kAllSongs{"all"};
+constexpr QLatin1StringView kOwnFiles{"files"};
+constexpr QLatin1StringView kDownloads{"downloads"};
+const QStringList kSongsShown{kAllSongs, kOwnFiles, kDownloads};
+
+// TrackQuery's word for the songs shown.
+[[nodiscard]] QString scopeOf(const QString& songsShown)
+{
+    if (songsShown == kOwnFiles) {
+        return QStringLiteral("OwnFiles");
+    }
+    return songsShown == kDownloads ? QStringLiteral("Downloads") : QStringLiteral("All");
+}
+
 [[nodiscard]] QString sortLabel(const QString& page, const QString& sort)
 {
     if (sort == QLatin1StringView("DateAdded")) {
@@ -86,10 +100,10 @@ constexpr QLatin1StringView kAsCovers{"covers"};
                                                   : LibraryViewModel::tr("Most played");
 }
 
-[[nodiscard]] QString savedSort(const core::SettingsStore* settings, QLatin1StringView key, const QStringList& sorts)
+[[nodiscard]] QString savedChoice(const core::SettingsStore* settings, QLatin1StringView key, const QStringList& choices)
 {
     const QString saved = settings != nullptr ? settings->string(key) : QString();
-    return sorts.contains(saved) ? saved : sorts.first();
+    return choices.contains(saved) ? saved : choices.first();
 }
 
 [[nodiscard]] QCollator nameOrder()
@@ -116,9 +130,10 @@ LibraryViewModel::LibraryViewModel(Parts parts, QObject* parent)
     , m_settings(parts.settings)
 {
     m_tab = savedTab();
-    m_albumsSort = savedSort(m_settings, keys::LibraryAlbumsSort, kAlbumSorts);
-    m_artistsSort = savedSort(m_settings, keys::LibraryArtistsSort, kArtistSorts);
-    m_songsSort = savedSort(m_settings, keys::LibrarySongsSort, kSongSorts);
+    m_albumsSort = savedChoice(m_settings, keys::LibraryAlbumsSort, kAlbumSorts);
+    m_artistsSort = savedChoice(m_settings, keys::LibraryArtistsSort, kArtistSorts);
+    m_songsSort = savedChoice(m_settings, keys::LibrarySongsSort, kSongSorts);
+    m_songsShown = savedChoice(m_settings, keys::LibrarySongsShown, kSongsShown);
     if (m_settings != nullptr) {
         m_songsReversed = m_settings->boolean(keys::LibrarySongsReversed, false);
         m_songsAsCovers = m_settings->boolean(keys::LibrarySongsCovers, false);
@@ -223,7 +238,9 @@ QString LibraryViewModel::title() const
         return tr("Albums");
     }
     if (m_tab == kSongs) {
-        return tr("Songs");
+        return m_songsShown == kDownloads ? tr("Downloaded songs")
+            : m_songsShown == kOwnFiles   ? tr("Your own files")
+                                          : tr("Songs");
     }
     if (m_tab == kPlaylists) {
         return m_onlyMixes ? tr("Made for you") : tr("Playlists");
@@ -311,6 +328,13 @@ bool LibraryViewModel::prepareSortMenu()
         items.append({.id = sort, .label = sortLabel(m_tab, sort), .iconName = tick(sort == chosen)});
     }
     if (m_tab == kSongs) {
+        if (canNarrowSongs()) {
+            items.append({.id = kAllSongs, .label = tr("All songs"), .iconName = tick(m_songsShown == kAllSongs),
+                          .separatorBefore = true});
+            items.append({.id = kOwnFiles, .label = tr("Your own files"), .iconName = tick(m_songsShown == kOwnFiles)});
+            items.append({.id = kDownloads, .label = tr("Downloaded songs"),
+                          .iconName = tick(m_songsShown == kDownloads)});
+        }
         items.append({.id = kAsList, .label = tr("List"), .iconName = tick(!m_songsAsCovers), .separatorBefore = true});
         items.append({.id = kAsCovers, .label = tr("Covers"), .iconName = tick(m_songsAsCovers)});
     }
@@ -322,6 +346,10 @@ void LibraryViewModel::chooseSort(const QString& itemId)
 {
     if (itemId == kAsList || itemId == kAsCovers) {
         setSongsAsCovers(itemId == kAsCovers);
+        return;
+    }
+    if (kSongsShown.contains(itemId)) {
+        showSongs(itemId);
         return;
     }
     // Only a column's head turns an order round.
@@ -340,6 +368,31 @@ void LibraryViewModel::setSongsAsCovers(bool covers)
         m_settings->setBoolean(keys::LibrarySongsCovers, covers);
     }
     emit sortChanged();
+}
+
+bool LibraryViewModel::canNarrowSongs()
+{
+    if (m_songsShown != kAllSongs) {
+        return true;
+    }
+    core::db::TrackQuery downloads;
+    downloads.includeRemote = false;
+    downloads.scope = scopeOf(kDownloads);
+    downloads.limit = 1;
+    return m_library.loadTrackPage(downloads).totalCount > 0;
+}
+
+void LibraryViewModel::showSongs(const QString& which)
+{
+    if (which == m_songsShown) {
+        return;
+    }
+    m_songsShown = which;
+    saveChoice(keys::LibrarySongsShown, which);
+    // The page is named after what it shows.
+    emit tabChanged();
+    readSongs();
+    emit contentChanged();
 }
 
 void LibraryViewModel::refresh()
@@ -471,6 +524,7 @@ void LibraryViewModel::readSongs()
     query.searchText = searchFor(kSongs);
     query.searchGenre = true;
     query.withPlays = true;
+    query.scope = scopeOf(m_songsShown);
     // Local files only, as the current app's Songs tab: it answers "what is
     // on this disk"; streamed songs reach the library through the other pages.
     query.includeRemote = false;

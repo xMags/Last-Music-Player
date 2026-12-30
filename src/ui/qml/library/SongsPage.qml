@@ -62,7 +62,8 @@ LibraryPart {
         y: page.topInset + 30 + (App.library.songsAsCovers ? 0 : 42)
         width: page.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         visible: App.library.songs.totalCount === 0
-        whenEmpty: qsTr("The songs in your music folder show here.")
+        whenEmpty: App.library.songsShown === "downloads" ? qsTr("The songs you download show here.")
+                                                          : qsTr("The songs in your music folder show here.")
     }
 
     TrackMenus {

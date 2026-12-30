@@ -52,6 +52,7 @@ private slots:
     void choicesAreKeptBetweenRuns();
     void cardsOpenCollectionPages();
     void songsSortAndFilter();
+    void downloadsAreToldFromOwnFiles();
     void albumsSortAndAreFound();
     void recentlyAddedGroupsTheNewestAlbums();
     void seeAllMixesShowsOnlyMixes();
@@ -292,6 +293,7 @@ void LibraryViewModelTest::choicesAreKeptBetweenRuns()
     first->sortBy(QStringLiteral("Artist"));
     first->sortBy(QStringLiteral("Artist"));
     first->chooseSort(QStringLiteral("covers"));
+    first->chooseSort(QStringLiteral("files"));
     first->setTab(QStringLiteral("albums"));
     first->sortBy(QStringLiteral("Title"));
     first.reset();
@@ -305,6 +307,7 @@ void LibraryViewModelTest::choicesAreKeptBetweenRuns()
     QCOMPARE(next->songsSort(), QStringLiteral("Artist"));
     QVERIFY(next->songsReversed());
     QVERIFY(next->songsAsCovers());
+    QCOMPARE(next->songsShown(), QStringLiteral("files"));
     // A route that names its tab still opens that tab.
     m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("artists")}}));
     QCOMPARE(next->tab(), QStringLiteral("artists"));
@@ -372,6 +375,37 @@ void LibraryViewModelTest::songsSortAndFilter()
     QVERIFY(m_model->findText().isEmpty());
     QCOMPARE(m_model->albums()->count(), 2);
     QCOMPARE(songs->totalCount(), 3);
+}
+
+void LibraryViewModelTest::downloadsAreToldFromOwnFiles()
+{
+    addSong(QStringLiteral("Own"), QStringLiteral("A"), QStringLiteral("X"), QString());
+    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("songs")}}));
+    // With nothing downloaded there is nothing to tell apart.
+    QVERIFY(m_model->prepareSortMenu());
+    const int withoutDownloads = m_model->sortMenu()->count();
+
+    lmp::core::db::TrackRepository::DownloadedTrack saved;
+    saved.track = m_player->song(QStringLiteral("Saved"));
+    saved.track.sourceUrl = QStringLiteral("https://music.example.test/saved");
+    QVERIFY(m_player->tracks.syncDownloadTracks({saved}).isOk());
+    m_model->refresh();
+    QCOMPARE(m_model->songs()->totalCount(), 2);
+    QVERIFY(m_model->prepareSortMenu());
+    QCOMPARE(m_model->sortMenu()->count(), withoutDownloads + 3);
+
+    m_model->chooseSort(QStringLiteral("downloads"));
+    QCOMPARE(m_model->songs()->totalCount(), 1);
+    QCOMPARE(m_model->songs()->trackAt(0).title, QStringLiteral("Saved"));
+    QCOMPARE(m_model->title(), QStringLiteral("Downloaded songs"));
+
+    m_model->chooseSort(QStringLiteral("files"));
+    QCOMPARE(m_model->songs()->totalCount(), 1);
+    QCOMPARE(m_model->songs()->trackAt(0).title, QStringLiteral("Own"));
+
+    m_model->chooseSort(QStringLiteral("all"));
+    QCOMPARE(m_model->songs()->totalCount(), 2);
+    QCOMPARE(m_model->title(), QStringLiteral("Songs"));
 }
 
 void LibraryViewModelTest::albumsSortAndAreFound()

@@ -270,6 +270,10 @@ TrackPage LibraryQueries::loadFlatPage(const TrackQuery& query)
         where += " AND Provider='account'";
     } else if (query.scope == QLatin1StringView("OnThisPc")) {
         where += " AND Provider<>'account'";
+    } else if (query.scope == QLatin1StringView("Downloads")) {
+        where += " AND Provider='download'";
+    } else if (query.scope == QLatin1StringView("OwnFiles")) {
+        where += " AND COALESCE(Provider,'')<>'download'";
     }
     where += groupFilter;
 

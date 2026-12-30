@@ -4968,6 +4968,10 @@
 <context>
     <name>SongsPage</name>
     <message>
+        <source>The songs you download show here.</source>
+        <translation>As músicas que você baixar aparecem aqui.</translation>
+    </message>
+    <message>
         <source>The songs in your music folder show here.</source>
         <translation>As músicas da sua pasta aparecem aqui.</translation>
     </message>
@@ -7326,8 +7330,20 @@
         <translation>Mais tocadas</translation>
     </message>
     <message>
+        <source>Downloaded songs</source>
+        <translation>Músicas baixadas</translation>
+    </message>
+    <message>
+        <source>Your own files</source>
+        <translation>Seus próprios arquivos</translation>
+    </message>
+    <message>
         <source>Made for you</source>
         <translation>Feito para você</translation>
+    </message>
+    <message>
+        <source>All songs</source>
+        <translation>Todas as músicas</translation>
     </message>
     <message>
         <source>List</source>

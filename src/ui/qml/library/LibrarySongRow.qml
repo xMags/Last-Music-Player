@@ -44,16 +44,32 @@ SongButton {
             width: row.columns.title
             height: row.height
 
-            AppText {
+            Row {
+                id: name
+
+                readonly property real markSpace: mark.visible ? mark.width + spacing : 0
+
                 anchors.left: parent.left
                 anchors.leftMargin: row.columns.cellPadding
                 anchors.right: more.left
                 anchors.rightMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
-                text: row.title
-                font: Theme.trackTitle
-                color: row.titleInk
-                elide: Text.ElideRight
+                spacing: 6
+
+                AppText {
+                    width: Math.min(Math.ceil(implicitWidth), name.width - name.markSpace)
+                    text: row.title
+                    font: Theme.trackTitle
+                    color: row.titleInk
+                    elide: Text.ElideRight
+                }
+
+                DownloadMark {
+                    id: mark
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    remoteUrl: row.remoteUrl
+                }
             }
 
             SongMore {

@@ -142,6 +142,9 @@ inline constexpr QLatin1StringView LibrarySongsReversed{"LibrarySongsReversed"};
 // bool, default false. Library's Songs as covers instead of a table. Added by
 // this version.
 inline constexpr QLatin1StringView LibrarySongsCovers{"LibrarySongsCovers"};
+// string, "all" (default), "files" or "downloads". Which songs Library's Songs
+// lists. Added by this version.
+inline constexpr QLatin1StringView LibrarySongsShown{"LibrarySongsShown"};
 // bool, default true. The sidebar shows Library's pages, and the playlists.
 // Added by this version.
 inline constexpr QLatin1StringView SidebarLibraryOpen{"SidebarLibraryOpen"};
