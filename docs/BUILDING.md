@@ -11,6 +11,7 @@ Requirements:
   ```
 
   It installs into `C:\Qt\6.10.3-fixes`. A kit elsewhere, or a stock Qt 6.10.3 for MSVC 2022 64-bit, works with `LMP_QT_ROOT` pointing at it; the build warns that its text will not match release builds
+- [MSYS2](https://www.msys2.org/) with `pacman -S make diffutils nasm`, for the first build only. The app decodes the music files Windows can't play with FFmpeg; `tools\build-ffmpeg.ps1` downloads its source, checks it and builds the sound decoders into `.build\ffmpeg`, which takes a few minutes. The other scripts run it when they are missing. For an MSYS2 or nasm elsewhere than in `C:\msys64`, set `LMP_MSYS_ROOT` and `LMP_NASM`
 
 The scripts in `tools/` load the compiler environment themselves, so a plain PowerShell 7 window is enough:
 
@@ -96,7 +97,7 @@ A text without a translation shows in English; the tests list those, and fail wh
 .\tools\test.ps1
 ```
 
-builds Debug, checks every QML file with `qmllint`, and runs all tests through CTest. The tests use generated files and fake network transports; none of them contacts a real service.
+builds Debug, checks every QML file with `qmllint`, and runs all tests through CTest. The tests use generated files and fake network transports; none of them contacts a real service. The short sound files in `tests/data/sound` are made by the `make_samples.py` beside them.
 
 ## Source layout
 
@@ -112,7 +113,7 @@ tests/           Tests for core, platform and ui, with shared fakes.
 tools/           Build, run, test, package and check scripts.
 installer/       Inno Setup script.
 assets/          Icons, images and bundled fonts.
-third_party/     Vendored SQLite and TagLib.
+third_party/     Vendored SQLite and TagLib, and how FFmpeg is linked.
 licenses/        End-user terms and third-party notices.
 ```
 

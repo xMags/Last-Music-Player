@@ -87,6 +87,11 @@ function Invoke-Checked {
 }
 
 # Configures on first use, then builds one configuration: everything, or one target.
+# Builds FFmpeg's sound decoders the first time; later it only looks for them.
+function Confirm-Ffmpeg {
+    & (Join-Path $PSScriptRoot 'build-ffmpeg.ps1')
+}
+
 function Invoke-Build {
     param(
         [ValidateSet('Debug', 'Release')][string]$Config = 'Debug',
@@ -94,6 +99,7 @@ function Invoke-Build {
     )
 
     Enter-BuildEnvironment
+    Confirm-Ffmpeg
     Push-Location (Get-RepoRoot)
     try {
         $cache = '.build\qt\CMakeCache.txt'

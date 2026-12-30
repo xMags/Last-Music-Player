@@ -43,6 +43,7 @@ include(SourceGroups)
 
 add_subdirectory(third_party/sqlite)
 add_subdirectory(third_party/taglib)
+add_subdirectory(third_party/ffmpeg)
 add_subdirectory(src/core)
 add_subdirectory(src/platform/windows)
 add_subdirectory(src/ui)

@@ -89,6 +89,7 @@ if (Test-Path -LiteralPath $cache) {
 if ($Fresh) {
     $configureArgs += '--fresh'
 }
+Confirm-Ffmpeg
 Invoke-Checked cmake @configureArgs
 
 $generatedSolution = @('LastMusicPlayer.slnx', 'LastMusicPlayer.sln') |

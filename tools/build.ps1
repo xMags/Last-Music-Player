@@ -25,6 +25,7 @@ if ($Reconfigure) {
     Enter-BuildEnvironment
     Push-Location (Get-RepoRoot)
     try {
+        Confirm-Ffmpeg
         Invoke-Checked cmake --preset windows
     }
     finally {

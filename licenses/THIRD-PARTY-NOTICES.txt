@@ -127,6 +127,25 @@ TagLib includes utfcpp 4.2.0 by Nemanja Trifunovic, under the Boost Software
 License 1.0: licenses/third-party/taglib/utfcpp-LICENSE.txt.
 
 
+FFmpeg 9.0.2
+------------
+
+Copyright (C) the FFmpeg developers.
+
+This software uses libraries from the FFmpeg project under the GNU Lesser
+General Public License version 2.1 or later: libavformat, libavcodec,
+libswresample and libavutil. They decode the music files Windows cannot play,
+and are linked into the application. See
+licenses/third-party/ffmpeg/COPYING.LGPLv2.1.
+
+They are built from the unchanged release at
+https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz with only their sound decoders,
+and without the parts under the GPL or non-free terms. How exactly is in
+tools/build-ffmpeg.ps1 of the Last Music Player source, from which the
+application can also be built with a changed FFmpeg. FFmpeg is a trademark of
+Fabrice Bellard, originator of the FFmpeg project.
+
+
 Inno Setup
 ----------
 
