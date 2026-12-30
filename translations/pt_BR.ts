@@ -4096,6 +4096,13 @@
     </message>
 </context>
 <context>
+    <name>ProfileButton</name>
+    <message>
+        <source>Settings</source>
+        <translation>Configurações</translation>
+    </message>
+</context>
+<context>
     <name>ProfileIdentity</name>
     <message>
         <source>Listener</source>
@@ -4712,8 +4719,12 @@
         <translation>Músicas curtidas</translation>
     </message>
     <message>
-        <source>Sign in</source>
-        <translation>Entrar</translation>
+        <source>Settings</source>
+        <translation>Configurações</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Não conectado</translation>
     </message>
     <message>
         <source>All playlists</source>

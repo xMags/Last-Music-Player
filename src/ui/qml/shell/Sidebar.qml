@@ -48,7 +48,7 @@ GlassSurface {
 
         y: brand.height
         width: sidebar.width
-        height: (thisPcOnly.visible ? thisPcOnly.y - 8 : profile.y) - y
+        height: (thisPcOnly.visible ? thisPcOnly.y : profile.y) - 8 - y
         contentHeight: column.implicitHeight + column.y + (sidebar.collapsed ? 8 : 8)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -231,15 +231,17 @@ GlassSurface {
     ProfileButton {
         id: profile
 
-        readonly property bool invitesToSignIn: App.source.signInOffered && !App.source.signedIn
-            && App.settings.displayName === ""
+        // No account and no name of the user's own to show.
+        readonly property bool isNobody: !App.source.signedIn && App.settings.displayName === ""
 
-        y: sidebar.height - height
-        width: sidebar.width
-        name: invitesToSignIn ? qsTr("Sign in") : App.profile.name
-        plan: App.profile.plan
+        x: sidebar.collapsed ? 8 : 16
+        y: sidebar.height - height - 12
+        width: sidebar.width - 2 * x
+        name: isNobody ? qsTr("Settings") : App.profile.name
+        plan: isNobody && App.source.signInOffered ? qsTr("Not signed in").toUpperCase() : App.profile.plan
+        active: App.sidebar.activeKind === Route.Settings
         avatarUrl: App.profile.avatarUrl
         collapsed: sidebar.collapsed
-        onClicked: App.navigator.openSettings("accounts")
+        onClicked: App.navigator.openSettings()
     }
 }

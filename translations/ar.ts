@@ -4160,6 +4160,13 @@
     </message>
 </context>
 <context>
+    <name>ProfileButton</name>
+    <message>
+        <source>Settings</source>
+        <translation>الإعدادات</translation>
+    </message>
+</context>
+<context>
     <name>ProfileIdentity</name>
     <message>
         <source>Listener</source>
@@ -4792,8 +4799,12 @@
         <translation>الأغاني المفضلة</translation>
     </message>
     <message>
-        <source>Sign in</source>
-        <translation>تسجيل الدخول</translation>
+        <source>Settings</source>
+        <translation>الإعدادات</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>لم يتم تسجيل الدخول</translation>
     </message>
     <message>
         <source>All playlists</source>

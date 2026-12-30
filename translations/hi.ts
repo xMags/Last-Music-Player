@@ -4096,6 +4096,13 @@
     </message>
 </context>
 <context>
+    <name>ProfileButton</name>
+    <message>
+        <source>Settings</source>
+        <translation>सेटिंग</translation>
+    </message>
+</context>
+<context>
     <name>ProfileIdentity</name>
     <message>
         <source>Listener</source>
@@ -4712,8 +4719,12 @@
         <translation>लाइक किए गाने</translation>
     </message>
     <message>
-        <source>Sign in</source>
-        <translation>साइन इन करें</translation>
+        <source>Settings</source>
+        <translation>सेटिंग</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>साइन इन नहीं है</translation>
     </message>
     <message>
         <source>All playlists</source>

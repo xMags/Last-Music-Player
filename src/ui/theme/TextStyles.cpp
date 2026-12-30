@@ -365,9 +365,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
         // .profile-tier: 10px, 700, letter-spacing 0.08em.
         .profileTier = makeTextStyle(
             {.family = text, .pixelSize = 10, .weight = kBold, .letterSpacingEm = 0.08}),
-        // .profile-menu-dots: 20px, line-height 1.
-        .profileDots =
-            makeTextStyle({.family = text, .pixelSize = 20, .weight = kRegular, .lineHeight = 20}),
         // .pb-time: 11px, 500, tabular figures.
         .playerTime = makeTextStyle(
             {.family = text, .pixelSize = 11, .weight = kMedium, .tabularNumbers = true}),

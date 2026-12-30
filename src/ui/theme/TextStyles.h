@@ -206,7 +206,6 @@ struct TextStyles {
     TextStyle navLabel;
     TextStyle navLabelActive;
     TextStyle profileTier;
-    TextStyle profileDots;
     TextStyle playerTime;
     TextStyle liveLabel;
     TextStyle repeatBadge;

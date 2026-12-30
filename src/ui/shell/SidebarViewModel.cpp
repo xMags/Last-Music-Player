@@ -32,7 +32,6 @@ QList<SidebarNavListModel::Item> mainViews(const SidebarViewModel::ShownViews& s
     if (shown.stations) {
         views.append({static_cast<int>(Route::Kind::Stations), Navigator::tr("Live radio"), QStringLiteral("stations")});
     }
-    views.append({static_cast<int>(Route::Kind::Settings), Navigator::tr("Settings"), QStringLiteral("settings")});
     return views;
 }
 

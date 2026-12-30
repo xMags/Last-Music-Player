@@ -192,7 +192,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont navLabel READ navLabel CONSTANT FINAL)
     Q_PROPERTY(QFont navLabelActive READ navLabelActive CONSTANT FINAL)
     Q_PROPERTY(QFont profileTier READ profileTier CONSTANT FINAL)
-    Q_PROPERTY(QFont profileDots READ profileDots CONSTANT FINAL)
     Q_PROPERTY(QFont playerTime READ playerTime CONSTANT FINAL)
     Q_PROPERTY(QFont liveLabel READ liveLabel CONSTANT FINAL)
     Q_PROPERTY(QFont repeatBadge READ repeatBadge CONSTANT FINAL)
@@ -409,7 +408,6 @@ public:
     [[nodiscard]] QFont navLabel() const { return m_text.navLabel.font; }
     [[nodiscard]] QFont navLabelActive() const { return m_text.navLabelActive.font; }
     [[nodiscard]] QFont profileTier() const { return m_text.profileTier.font; }
-    [[nodiscard]] QFont profileDots() const { return m_text.profileDots.font; }
     [[nodiscard]] QFont playerTime() const { return m_text.playerTime.font; }
     [[nodiscard]] QFont liveLabel() const { return m_text.liveLabel.font; }
     [[nodiscard]] QFont repeatBadge() const { return m_text.repeatBadge.font; }
