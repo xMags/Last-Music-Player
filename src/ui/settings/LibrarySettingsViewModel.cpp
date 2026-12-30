@@ -16,12 +16,6 @@ namespace lmp::ui {
 
 namespace keys = core::settings::keys;
 
-namespace {
-
-const QString kDefaultScanFormats = QStringLiteral(".mp3,.flac");
-
-} // namespace
-
 LibrarySettingsViewModel::LibrarySettingsViewModel(Parts parts, QObject* parent)
     : QObject(parent)
     , m_settings(parts.settings)
@@ -52,8 +46,7 @@ LibrarySettingsViewModel::LibrarySettingsViewModel(Parts parts, QObject* parent)
 
 QStringList LibrarySettingsViewModel::formatChoices()
 {
-    return {QStringLiteral(".mp3"), QStringLiteral(".flac"), QStringLiteral(".wav"), QStringLiteral(".m4a"),
-            QStringLiteral(".aac"), QStringLiteral(".ogg"), QStringLiteral(".opus"), QStringLiteral(".wma")};
+    return core::LibraryScanner::scanExtensions(keys::DefaultScanFormats);
 }
 
 QString LibrarySettingsViewModel::folder() const
@@ -64,7 +57,7 @@ QString LibrarySettingsViewModel::folder() const
 QVariantList LibrarySettingsViewModel::formats() const
 {
     const QStringList chosen =
-        core::LibraryScanner::scanExtensions(m_settings.string(keys::ScanFormats, kDefaultScanFormats));
+        core::LibraryScanner::scanExtensions(m_settings.string(keys::ScanFormats, keys::DefaultScanFormats));
     QVariantList chips;
     for (const QString& extension : formatChoices()) {
         chips.append(QVariantMap{
@@ -136,7 +129,7 @@ void LibrarySettingsViewModel::cancelScan()
 void LibrarySettingsViewModel::toggleFormat(const QString& extension)
 {
     QStringList chosen =
-        core::LibraryScanner::scanExtensions(m_settings.string(keys::ScanFormats, kDefaultScanFormats));
+        core::LibraryScanner::scanExtensions(m_settings.string(keys::ScanFormats, keys::DefaultScanFormats));
     if (chosen.contains(extension)) {
         chosen.removeAll(extension);
     } else if (formatChoices().contains(extension)) {

@@ -128,7 +128,9 @@ void LibraryScannerTest::extensionsReadLikeEarlierVersions()
     QCOMPARE(LibraryScanner::scanExtensions(QStringLiteral(" MP3 , .Wav,,ogg ")),
              (QStringList{QStringLiteral(".mp3"), QStringLiteral(".wav"), QStringLiteral(".ogg")}));
     QCOMPARE(LibraryScanner::scanExtensions(QStringLiteral(" , ")),
-             (QStringList{QStringLiteral(".mp3"), QStringLiteral(".flac")}));
+             (QStringList{QStringLiteral(".mp3"), QStringLiteral(".flac"), QStringLiteral(".wav"),
+                          QStringLiteral(".m4a"), QStringLiteral(".aac"), QStringLiteral(".ogg"),
+                          QStringLiteral(".opus"), QStringLiteral(".wma")}));
 }
 
 void LibraryScannerTest::tagsFallBackLikeEarlierVersions()
@@ -154,6 +156,7 @@ void LibraryScannerTest::tagsFallBackLikeEarlierVersions()
 
 void LibraryScannerTest::scanWritesEverySongWithItsSourceKey()
 {
+    m_settings->setString(keys::ScanFormats, QStringLiteral(".mp3,.flac"));
     touch(QStringLiteral("A - One.mp3"));
     touch(QStringLiteral("Sub/B - Two.FLAC"));
     touch(QStringLiteral("untagged.mp3"));

@@ -62,8 +62,10 @@ inline constexpr QLatin1StringView OutputDeviceIndex{"OutputDeviceIndex"};
 inline constexpr QLatin1StringView EqPreamp{"EqPreamp"};
 // The number of equaliser bands; see eqBand().
 inline constexpr int EqBandCount = 10;
-// string of comma-separated extensions, default ".mp3,.flac".
+// string of comma-separated extensions, default DefaultScanFormats.
 inline constexpr QLatin1StringView ScanFormats{"ScanFormats"};
+// Every format Settings offers, in the order it shows them.
+inline constexpr QLatin1StringView DefaultScanFormats{".mp3,.flac,.wav,.m4a,.aac,.ogg,.opus,.wma"};
 // string, default "". The music folder.
 inline constexpr QLatin1StringView MusicLibraryPath{"MusicLibraryPath"};
 // string, default "". The name typed in Settings.

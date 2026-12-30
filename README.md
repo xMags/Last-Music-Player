@@ -52,7 +52,7 @@
 **Your music**
 
 - Songs, albums, artists, genres, history and most played, from the folder you choose
-- MP3 and FLAC from the start; WAV, M4A, AAC, OGG, Opus and WMA can be switched on
+- MP3, FLAC, WAV, M4A (AAC and ALAC), AAC, OGG, Opus and WMA
 - Playlists, liked songs, and mixes made from what you play
 
 **Listening**

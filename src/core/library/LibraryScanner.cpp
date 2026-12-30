@@ -24,12 +24,6 @@
 
 namespace lmp::core {
 
-namespace {
-
-const QString kDefaultScanFormats = QStringLiteral(".mp3,.flac");
-
-} // namespace
-
 LibraryScanner::LibraryScanner(const Dependencies& dependencies, QObject* parent)
     : QObject(parent)
     , m_tags(dependencies.tags)
@@ -64,7 +58,7 @@ QStringList LibraryScanner::scanExtensions(const QString& stored)
         extensions.append(token);
     }
     if (extensions.isEmpty()) {
-        extensions = {QStringLiteral(".mp3"), QStringLiteral(".flac")};
+        return QString(settings::keys::DefaultScanFormats).split(QLatin1Char(','));
     }
     return extensions;
 }
@@ -130,7 +124,7 @@ bool LibraryScanner::start(const QString& folder)
     m_state = std::make_shared<ScanState>();
 
     const QStringList extensions =
-        scanExtensions(m_settings.string(settings::keys::ScanFormats, kDefaultScanFormats));
+        scanExtensions(m_settings.string(settings::keys::ScanFormats, settings::keys::DefaultScanFormats));
     const std::shared_ptr<ScanState> state = m_state;
     platform::ITagReader& tags = m_tags;
     const ArtworkCache& artwork = m_artwork;

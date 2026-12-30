@@ -147,14 +147,16 @@ void LibrarySettingsViewModelTest::chipsFollowScanFormats()
     const QVariantList chips = m_model->formats();
     QCOMPARE(chips.size(), 8);
     QCOMPARE(chips.at(0).toMap().value(QStringLiteral("label")).toString(), QStringLiteral("MP3"));
-    QVERIFY(chips.at(0).toMap().value(QStringLiteral("checked")).toBool());
-    QVERIFY(chips.at(1).toMap().value(QStringLiteral("checked")).toBool());
-    QVERIFY(!chips.at(2).toMap().value(QStringLiteral("checked")).toBool());
+    // A new user's music is found whatever its format.
+    for (const QVariant& chip : chips) {
+        QVERIFY(chip.toMap().value(QStringLiteral("checked")).toBool());
+    }
     QCOMPARE(chips.at(7).toMap().value(QStringLiteral("label")).toString(), QStringLiteral("WMA"));
 }
 
 void LibrarySettingsViewModelTest::togglingWritesTheFormatsInChipOrder()
 {
+    m_settings->setString(keys::ScanFormats, QStringLiteral(".mp3,.flac"));
     QSignalSpy changed(m_model.get(), &LibrarySettingsViewModel::formatsChanged);
     m_model->toggleFormat(QStringLiteral(".ogg"));
     m_model->toggleFormat(QStringLiteral(".wav"));

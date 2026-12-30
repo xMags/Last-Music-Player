@@ -17,7 +17,7 @@ void resetPreferencesToDefaults(SettingsStore& store)
     store.setBoolean(keys::SkipTalking, true);
     store.setBoolean(keys::DiscordPresence, false);
     store.setInteger(keys::CloseBehavior, 0);
-    store.setString(keys::ScanFormats, QStringLiteral(".mp3,.flac"));
+    store.setString(keys::ScanFormats, keys::DefaultScanFormats);
     store.setString(keys::Theme, settings::storedThemeChoice(settings::ThemeChoice::System));
     store.setString(keys::AccentColor, settings::storedAccentChoice(0));
     store.setString(keys::WindowBackdrop, settings::storedBackdropChoice(settings::BackdropChoice::Solid));

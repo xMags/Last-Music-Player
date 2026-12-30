@@ -91,7 +91,7 @@ public:
     bool pruneMissingTracks();
 
     // The extensions in ScanFormats: comma-separated, each trimmed, lower
-    // case and given a leading dot; ".mp3" and ".flac" when none is left.
+    // case and given a leading dot; those of DefaultScanFormats when none is left.
     [[nodiscard]] static QStringList scanExtensions(const QString& stored);
     // Every file under `folder` with one of `extensions` (lower case, with
     // the dot), in path order without regard to case.
