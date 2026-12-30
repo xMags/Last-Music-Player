@@ -5,7 +5,8 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // The bar over a scrolled page: Back once the page's own Back has left, then also the page's
-// cover, title and Play once its header has. The page's PageHeading says what and when.
+// cover, title and Play once its header has. At its end, the way back to the top. The page's
+// PageHeading says what and when.
 Item {
     id: bar
 
@@ -25,15 +26,15 @@ Item {
     // With another page the bar is there or gone at once: it never fades under a title that
     // is not the one it came with.
     onHeadingChanged: {
-        barFade.show(bar.heading !== null && bar.heading.backPassed, false)
+        barFade.show(bar.heading !== null && bar.heading.barNeeded, false)
         detailsFade.show(bar.heading !== null && bar.heading.passed, false)
     }
 
     Connections {
         target: bar.heading
 
-        function onBackPassedChanged() {
-            barFade.show(bar.heading.backPassed, true)
+        function onBarNeededChanged() {
+            barFade.show(bar.heading.barNeeded, true)
         }
 
         function onPassedChanged() {
@@ -114,6 +115,7 @@ Item {
         spacing: 14
 
         RoundAction {
+            visible: bar.heading !== null && bar.heading.backLink !== null
             iconName: "chevron"
             iconRotation: 180
             toolTip: qsTr("Back")
@@ -165,6 +167,13 @@ Item {
         Item {
             Layout.fillWidth: true
             visible: !details.visible
+        }
+
+        RoundAction {
+            iconName: "arrow-up"
+            toolTip: qsTr("Back to top")
+            Accessible.name: qsTr("Back to top")
+            onClicked: bar.heading.scrollToTop()
         }
     }
 

@@ -3192,6 +3192,10 @@
         <source>Back</source>
         <translation>رجوع</translation>
     </message>
+    <message>
+        <source>Back to top</source>
+        <translation>العودة إلى الأعلى</translation>
+    </message>
 </context>
 <context>
     <name>PageHost</name>

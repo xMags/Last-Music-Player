@@ -24,6 +24,7 @@ Item {
 
     property bool deepPageOpen: true
     property bool hasSongs: true
+    property bool hasBack: true
     property int backs: 0
     property int plays: 0
     property int clicksBehind: 0
@@ -63,7 +64,7 @@ Item {
             y: 300
             active: host.deepPageOpen
             sourceComponent: PageHeading {
-                backLink: back
+                backLink: host.hasBack ? back : null
                 title: "Morning songs"
                 canPlay: host.hasSongs
                 onBackClicked: host.backs++
@@ -99,6 +100,9 @@ private slots:
     void itsButtonsAreThePagesOwn();
     void hasPlayOnlyForAPageWithSongs();
     void keepsClicksButLetsTheWheelScroll();
+    void leadsBackToTheTop();
+    void theUsersScrollingStopsTheWayUp();
+    void aPageWithoutBackHasTheBarOnceItsTitleHasLeft();
 
 private:
     [[nodiscard]] QQuickItem* item(const char* name) const { return m_host->findChild<QQuickItem*>(QLatin1StringView(name)); }
@@ -222,6 +226,43 @@ void PageBarTest::keepsClicksButLetsTheWheelScroll()
                       Qt::NoScrollPhase, false);
     QGuiApplication::sendEvent(m_window.get(), &wheel);
     QTRY_VERIFY(scroller->property("contentY").toReal() > ScrolledPast);
+}
+
+void PageBarTest::leadsBackToTheTop()
+{
+    scrollTo(1500);
+    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+
+    QQuickItem* up = inBar("toolTip", QStringLiteral("Back to top"));
+    QVERIFY(up != nullptr);
+    clickOn(*m_window, *up);
+
+    QTRY_COMPARE(item("scroller")->property("contentY").toReal(), 0.0);
+    QTRY_VERIFY(!item("bar")->isVisible());
+}
+
+void PageBarTest::theUsersScrollingStopsTheWayUp()
+{
+    scrollTo(700);
+    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+    clickOn(*m_window, *inBar("toolTip", QStringLiteral("Back to top")));
+
+    scrollTo(900);
+
+    QTest::qWait(500);
+    QCOMPARE(item("scroller")->property("contentY").toReal(), 900.0);
+}
+
+void PageBarTest::aPageWithoutBackHasTheBarOnceItsTitleHasLeft()
+{
+    m_host->setProperty("hasBack", false);
+    scrollTo(290);
+    QVERIFY(!item("bar")->isVisible());
+
+    scrollTo(ScrolledPast);
+    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+    QVERIFY(inBar("text", QStringLiteral("Morning songs")) != nullptr);
+    QVERIFY(inBar("toolTip", QStringLiteral("Back")) == nullptr);
 }
 
 QTEST_MAIN(PageBarTest)

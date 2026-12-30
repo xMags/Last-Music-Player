@@ -3152,6 +3152,10 @@
         <source>Back</source>
         <translation>Atrás</translation>
     </message>
+    <message>
+        <source>Back to top</source>
+        <translation>Volver arriba</translation>
+    </message>
 </context>
 <context>
     <name>PageHost</name>
