@@ -19,8 +19,8 @@ Item {
 
             QueueSectionHeader {
                 Layout.fillWidth: true
-                Layout.topMargin: 22
-                Layout.bottomMargin: 8
+                gapAbove: 22
+                gapBelow: 4
             }
         }
     }

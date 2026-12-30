@@ -12,6 +12,10 @@ import LastMusicPlayer
 // When the queue changes, rows glide to their new places, new rows slide in
 // from the right one after another, and rows that left fade and shrink away.
 //
+// The songs autoplay added come last, under a heading of their own. The rows stay
+// evenly spaced for the list; those below the heading are drawn further down, so the
+// heading keeps still while songs come and go around it.
+//
 // The list is 8px wider than its column on each side, as the rows reach
 // 8px past the text (.queue-item margin 0 -8px); `listHeader` is laid out
 // inside those 8px. `onDark` takes the full-screen player's colours.
@@ -30,6 +34,9 @@ Item {
     readonly property color subColor: onDark ? Theme.fullscreenTertiaryText : Theme.fgTertiary
     readonly property color hoverColor: onDark ? Theme.fullscreenRowHover : Theme.hover
 
+    readonly property real rowHeight: 44 + 2 * 6
+    readonly property real headingRoom: App.queueRail.showsAutoplay ? autoplayHeading.implicitHeight : 0
+
     ListView {
         id: list
 
@@ -37,6 +44,8 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: App.queueRail.queue
+        // Rows drawn further down are still in sight when their own place has left it.
+        displayMarginBeginning: root.headingRoom
 
         T.ScrollBar.vertical: AppScrollBar {
             // Just outside the rows, in the panel's padding.
@@ -67,14 +76,14 @@ Item {
 
         footer: Item {
             width: list.width
-            height: list.count === 0 ? empty.implicitHeight : 0
+            height: root.headingRoom + (empty.visible ? empty.implicitHeight : 0)
 
             CompactEmptyState {
                 id: empty
 
                 x: 8
                 width: parent.width - 2 * 8
-                visible: list.count === 0
+                visible: list.count === 0 && !App.queueRail.showsAutoplay
                 text: qsTr("Your queue is clear.")
                 boxed: !root.onDark
                 textColor: root.onDark ? Theme.fullscreenEmptyText : Theme.fgTertiary
@@ -125,6 +134,12 @@ Item {
             id: row
 
             width: list.width
+            Binding on headingShift {
+                // A row on its way out has no place any more and stays where it was.
+                when: row.index >= 0
+                value: row.index >= App.queueRail.ownCount ? root.headingRoom : 0
+                restoreMode: Binding.RestoreNone
+            }
             lifted: drag.dragging && drag.liftedRow === row.index
             carried: row.lifted ? drag.liftOffset : 0
             dropEdge: drag.dragging && !row.lifted && row.index === drag.targetRow ? (drag.targetRow < drag.liftedRow ? -1 : 1) : 0
@@ -143,14 +158,44 @@ Item {
             onMenuRequested: (at, fromKeyboard) => root.openMenu(row, at, fromKeyboard)
         }
 
+        // Where the first row stands in the content.
+        Item {
+            parent: list.contentItem
+            y: list.originY + (list.headerItem ? list.headerItem.height : 0)
+            z: 1
+
+            AutoplayHeading {
+                id: autoplayHeading
+
+                x: 8
+                y: App.queueRail.ownCount * root.rowHeight
+                width: list.width - 2 * 8
+                enabled: App.queueRail.showsAutoplay
+                visible: opacity > 0
+                opacity: App.queueRail.showsAutoplay ? 1 : 0
+                onDark: root.onDark
+
+                Behavior on y {
+                    enabled: !Motion.reduced
+                    NumberAnimation { duration: Motion.listGlide; easing: Motion.water }
+                }
+                Behavior on opacity {
+                    enabled: !Motion.reduced
+                    NumberAnimation { duration: Motion.listLeave; easing: Motion.ease }
+                }
+            }
+        }
+
         WheelScroll { flickable: list }
     }
 
     QueueRowDrag {
         id: drag
 
-        rowHeight: 44 + 2 * 6
+        rowHeight: root.rowHeight
         rowCount: list.count
+        gapRow: App.queueRail.showsAutoplay ? App.queueRail.ownCount : -1
+        gapHeight: root.headingRoom
         viewportHeight: list.height
         // About a third of the row's width.
         swipeThreshold: list.width * 0.35

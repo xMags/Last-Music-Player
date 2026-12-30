@@ -42,6 +42,8 @@ Item {
     // Removed by a swipe: slides out. Undone after a while if the row stays
     // (the removal did not happen), so it can never be left off to the side.
     property bool dismissing: false
+    // How far a heading above the row pushes it down.
+    property real headingShift: 0
     // In the full-screen player.
     property bool onDark: false
     property color titleColor: Theme.fg
@@ -65,7 +67,20 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: title
 
-    transform: Translate {
+    transform: [shift, headingRoom]
+
+    Translate {
+        id: headingRoom
+
+        y: row.headingShift
+
+        Behavior on y {
+            enabled: !Motion.reduced
+            NumberAnimation { duration: Motion.listGlide; easing: Motion.water }
+        }
+    }
+
+    Translate {
         id: shift
 
         x: !row.dismissing ? row.swipe : Direction.mirrored ? row.width : -row.width

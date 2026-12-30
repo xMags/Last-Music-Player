@@ -40,6 +40,24 @@ void QueueRowDrag::setRowCount(int count)
     }
 }
 
+void QueueRowDrag::setGapRow(int row)
+{
+    if (row == m_gap.row) {
+        return;
+    }
+    m_gap.row = row;
+    emit layoutChanged();
+}
+
+void QueueRowDrag::setGapHeight(qreal height)
+{
+    if (height == m_gap.height) {
+        return;
+    }
+    m_gap.height = height;
+    emit layoutChanged();
+}
+
 void QueueRowDrag::setViewportHeight(qreal height)
 {
     if (height == m_viewportHeight) {
@@ -180,7 +198,7 @@ qreal QueueRowDrag::scrolledContentY(qreal contentY, qreal minimum, qreal maximu
     return next;
 }
 
-int QueueRowDrag::dropSlot(int from, qreal y, qreal rowHeight, int rowCount)
+int QueueRowDrag::dropSlot(int from, qreal y, qreal rowHeight, int rowCount, Gap gap)
 {
     int slot = rowCount - 1;
     for (int index = 0; index < rowCount; ++index) {
@@ -188,7 +206,8 @@ int QueueRowDrag::dropSlot(int from, qreal y, qreal rowHeight, int rowCount)
         if (index == from) {
             continue;
         }
-        if (y < index * rowHeight + rowHeight / 2) {
+        const qreal above = gap.row >= 0 && index >= gap.row ? gap.height : 0;
+        if (y < above + index * rowHeight + rowHeight / 2) {
             slot = index > from ? index - 1 : index;
             break;
         }
@@ -216,7 +235,7 @@ void QueueRowDrag::startSwipe()
 
 void QueueRowDrag::updateTarget()
 {
-    m_target = dropSlot(m_row, m_pointerY - m_origin, m_rowHeight, m_rowCount);
+    m_target = dropSlot(m_row, m_pointerY - m_origin, m_rowHeight, m_rowCount, m_gap);
     emit dragChanged();
 }
 

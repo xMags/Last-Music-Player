@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <utility>
 
+#include "core/addon/AddonSongIdentity.h"
 #include "core/connect/ConnectSync.h"
 #include "core/playback/PlayerController.h"
 #include "core/playback/QueueTrackIdentity.h"
@@ -41,17 +42,18 @@ QueueRailViewModel::QueueRailViewModel(core::PlayerController& player, ToastQueu
     , m_menu(this)
 {
     connect(&m_player, &core::PlayerController::queueChanged, this, &QueueRailViewModel::refreshQueue);
-    connect(&m_player, &core::PlayerController::currentTrackChanged, this, &QueueRailViewModel::trackChanged);
-    connect(&m_player, &core::PlayerController::autoplayChanged, this,
-            &QueueRailViewModel::autoplayStatusChanged);
-    connect(&m_player, &core::PlayerController::repeatModeChanged, this,
-            &QueueRailViewModel::autoplayStatusChanged);
+    connect(&m_player, &core::PlayerController::currentTrackChanged, this, [this]() {
+        emit trackChanged();
+        emit partsChanged();
+    });
+    connect(&m_player, &core::PlayerController::autoplayChanged, this, &QueueRailViewModel::partsChanged);
+    connect(&m_player, &core::PlayerController::repeatModeChanged, this, &QueueRailViewModel::partsChanged);
     connect(&m_toasts, &ToastQueue::actionTriggered, this, &QueueRailViewModel::undo);
     if (m_connect != nullptr) {
         connect(m_connect, &core::connect::ConnectSync::remoteChanged, this, [this]() {
             refreshQueue();
             emit trackChanged();
-            emit autoplayStatusChanged();
+            emit partsChanged();
         });
     }
     refreshQueue();
@@ -72,12 +74,36 @@ bool QueueRailViewModel::hasTrack() const
     return remote() ? m_connect->remote().track.has_value() : m_player.currentTrack().has_value();
 }
 
-QString QueueRailViewModel::autoplayStatus() const
+int QueueRailViewModel::ownCount() const
 {
-    if (remote()) {
-        return {};
-    }
-    return m_player.autoplay() && m_player.repeatMode() == core::RepeatMode::Off ? QString() : tr("Autoplay off");
+    return m_queue.ownCount();
+}
+
+bool QueueRailViewModel::showsUpNext() const
+{
+    return ownCount() > 0 || !showsAutoplay();
+}
+
+bool QueueRailViewModel::showsAutoplay() const
+{
+    // With repeat-all the queue goes round, and nothing comes after it.
+    return autoplayOffered() && autoplayOn() && m_player.repeatMode() != core::RepeatMode::All;
+}
+
+bool QueueRailViewModel::autoplayOffered() const
+{
+    const std::optional<core::Track>& current = m_player.currentTrack();
+    return !remote() && current && !core::addon::isEpisode(*current) && !core::addon::isStation(*current);
+}
+
+bool QueueRailViewModel::autoplayOn() const
+{
+    return m_player.autoplay();
+}
+
+bool QueueRailViewModel::autoplayPaused() const
+{
+    return m_player.repeatMode() != core::RepeatMode::Off;
 }
 
 void QueueRailViewModel::playRow(int row, const QString& rowKey)
@@ -97,17 +123,9 @@ void QueueRailViewModel::moveRow(int from, int to, const QString& rowKey)
     if (remote()) {
         return;
     }
-    QList<core::QueueEntry> entries = m_player.visibleQueue();
-    if (!rowStillMatches(from, rowKey) || !inRange(to, entries.size()) || from == to) {
-        return;
+    if (rowStillMatches(from, rowKey)) {
+        m_player.moveVisibleEntryTo(from, to);
     }
-    entries.move(from, to);
-    QList<core::Track> reordered;
-    reordered.reserve(entries.size());
-    for (const core::QueueEntry& entry : std::as_const(entries)) {
-        reordered.append(entry.track);
-    }
-    m_player.commitVisibleOrder(reordered);
 }
 
 void QueueRailViewModel::removeRow(int row, const QString& rowKey)
@@ -178,7 +196,7 @@ void QueueRailViewModel::triggerMenu(const QString& itemId)
     if (itemId == kPlay) {
         m_player.playVisibleQueueEntry(now);
     } else if (itemId == kNext) {
-        moveToFront(now);
+        m_player.moveVisibleEntryTo(now, 0);
     } else if (itemId == kUp) {
         m_player.moveVisibleEntry(now, core::QueueDirection::Previous);
     } else if (itemId == kDown) {
@@ -195,6 +213,11 @@ void QueueRailViewModel::clearUpcoming()
         return;
     }
     m_player.clearUpcoming();
+}
+
+void QueueRailViewModel::toggleAutoplay()
+{
+    m_player.setAutoplay(!m_player.autoplay());
 }
 
 bool QueueRailViewModel::rowStillMatches(int row, const QString& rowKey) const
@@ -244,21 +267,6 @@ void QueueRailViewModel::removeWithUndo(qsizetype position)
     m_toasts.show(tr("Removed from queue"), false, tr("Undo"), actionId);
 }
 
-void QueueRailViewModel::moveToFront(qsizetype position)
-{
-    QList<core::QueueEntry> entries = m_player.visibleQueue();
-    if (!inRange(position, entries.size())) {
-        return;
-    }
-    entries.move(position, 0);
-    QList<core::Track> reordered;
-    reordered.reserve(entries.size());
-    for (const core::QueueEntry& entry : std::as_const(entries)) {
-        reordered.append(entry.track);
-    }
-    m_player.commitVisibleOrder(reordered);
-}
-
 void QueueRailViewModel::undo(const QString& actionId)
 {
     const auto pending = std::find_if(m_undos.cbegin(), m_undos.cend(), [&actionId](const PendingUndo& undo) {
@@ -282,9 +290,10 @@ void QueueRailViewModel::refreshQueue()
             entries.append({.track = upcoming.at(index), .kind = core::QueueEntryKind::Context, .sourceIndex = index});
         }
         m_queue.setEntries(entries);
-        return;
+    } else {
+        m_queue.setEntries(m_player.visibleQueue());
     }
-    m_queue.setEntries(m_player.visibleQueue());
+    emit partsChanged();
 }
 
 } // namespace lmp::ui

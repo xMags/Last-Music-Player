@@ -160,13 +160,20 @@ void QueueRowDragTest::holdingLiftsTheRowWithoutMovingIt()
 void QueueRowDragTest::dropSlotSkipsTheLiftedRow()
 {
     // Five rows of 10px; the row lifted from 1.
-    QCOMPARE(QueueRowDrag::dropSlot(1, 2, 10, 5), 0);   // above row 0's middle
-    QCOMPARE(QueueRowDrag::dropSlot(1, 12, 10, 5), 1);  // over itself: below row 0's middle
-    QCOMPARE(QueueRowDrag::dropSlot(1, 24, 10, 5), 1);  // above row 2's middle
-    QCOMPARE(QueueRowDrag::dropSlot(1, 26, 10, 5), 2);  // past row 2's middle
-    QCOMPARE(QueueRowDrag::dropSlot(1, 90, 10, 5), 4);  // below every row: the last slot
-    QCOMPARE(QueueRowDrag::dropSlot(3, 26, 10, 5), 3);  // lifted from 3, past row 2's middle
-    QCOMPARE(QueueRowDrag::dropSlot(0, 0, 10, 0), 0);
+    QCOMPARE(QueueRowDrag::dropSlot(1, 2, 10, 5, {}), 0);   // above row 0's middle
+    QCOMPARE(QueueRowDrag::dropSlot(1, 12, 10, 5, {}), 1);  // over itself: below row 0's middle
+    QCOMPARE(QueueRowDrag::dropSlot(1, 24, 10, 5, {}), 1);  // above row 2's middle
+    QCOMPARE(QueueRowDrag::dropSlot(1, 26, 10, 5, {}), 2);  // past row 2's middle
+    QCOMPARE(QueueRowDrag::dropSlot(1, 90, 10, 5, {}), 4);  // below every row: the last slot
+    QCOMPARE(QueueRowDrag::dropSlot(3, 26, 10, 5, {}), 3);  // lifted from 3, past row 2's middle
+    QCOMPARE(QueueRowDrag::dropSlot(0, 0, 10, 0, {}), 0);
+
+    // A heading of 20px above row 2 moves that row and those below it down.
+    const QueueRowDrag::Gap heading{.row = 2, .height = 20};
+    QCOMPARE(QueueRowDrag::dropSlot(1, 44, 10, 5, heading), 1); // over the heading: stays above it
+    QCOMPARE(QueueRowDrag::dropSlot(1, 46, 10, 5, heading), 2); // past row 2's middle
+    QCOMPARE(QueueRowDrag::dropSlot(3, 16, 10, 5, heading), 2); // the first place below the heading
+    QCOMPARE(QueueRowDrag::dropSlot(3, 14, 10, 5, heading), 1); // above row 1's middle
 }
 
 void QueueRowDragTest::nearAnEdgeTheListScrolls()

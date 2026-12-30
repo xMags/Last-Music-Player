@@ -42,8 +42,17 @@ class QueueRailViewModel : public QObject {
     // The items of the row menu last prepared with prepareMenu().
     Q_PROPERTY(lmp::ui::MenuItemListModel* menu READ menu CONSTANT FINAL)
     Q_PROPERTY(bool hasTrack READ hasTrack NOTIFY trackChanged FINAL)
-    // "Autoplay off" while related songs will not top the queue up, else empty.
-    Q_PROPERTY(QString autoplayStatus READ autoplayStatus NOTIFY autoplayStatusChanged FINAL)
+    // The listener's own songs come first in the list, then autoplay's.
+    Q_PROPERTY(int ownCount READ ownCount NOTIFY partsChanged FINAL)
+    // Which of the two headings show. Autoplay's shows before it has songs.
+    Q_PROPERTY(bool showsUpNext READ showsUpNext NOTIFY partsChanged FINAL)
+    Q_PROPERTY(bool showsAutoplay READ showsAutoplay NOTIFY partsChanged FINAL)
+    // Whether similar songs can follow what plays: not after an episode or a
+    // station, nor in the queue of another device.
+    Q_PROPERTY(bool autoplayOffered READ autoplayOffered NOTIFY partsChanged FINAL)
+    Q_PROPERTY(bool autoplayOn READ autoplayOn NOTIFY partsChanged FINAL)
+    // Repeat goes before autoplay, which adds nothing meanwhile.
+    Q_PROPERTY(bool autoplayPaused READ autoplayPaused NOTIFY partsChanged FINAL)
 
 public:
     // Every service must outlive the view model.
@@ -58,7 +67,12 @@ public:
     // the queue's own actions.
     void setTrackMenu(TrackMenuController* trackMenu) { m_trackMenu = trackMenu; }
     [[nodiscard]] bool hasTrack() const;
-    [[nodiscard]] QString autoplayStatus() const;
+    [[nodiscard]] int ownCount() const;
+    [[nodiscard]] bool showsUpNext() const;
+    [[nodiscard]] bool showsAutoplay() const;
+    [[nodiscard]] bool autoplayOffered() const;
+    [[nodiscard]] bool autoplayOn() const;
+    [[nodiscard]] bool autoplayPaused() const;
 
     Q_INVOKABLE void playRow(int row, const QString& rowKey);
     Q_INVOKABLE void moveRow(int from, int to, const QString& rowKey);
@@ -71,12 +85,14 @@ public:
     // Runs a menu item on the row the menu was prepared for, wherever that
     // song stands now.
     Q_INVOKABLE void triggerMenu(const QString& itemId);
-    // Empties the list; the playing song goes on. The view asks first.
+    // Takes the listener's own songs off the list; the playing song goes on.
     Q_INVOKABLE void clearUpcoming();
+    // Off also takes autoplay's songs off the list.
+    Q_INVOKABLE void toggleAutoplay();
 
 signals:
     void trackChanged();
-    void autoplayStatusChanged();
+    void partsChanged();
 
 private:
     [[nodiscard]] bool remote() const;
@@ -93,7 +109,6 @@ private:
     // it when listed twice), or -1 once it has left.
     [[nodiscard]] qsizetype livePosition(qsizetype position, const QString& identity) const;
     void removeWithUndo(qsizetype position);
-    void moveToFront(qsizetype position);
     void undo(const QString& actionId);
     void refreshQueue();
 

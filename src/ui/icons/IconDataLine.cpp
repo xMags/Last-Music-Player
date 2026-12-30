@@ -78,6 +78,11 @@ const std::vector<IconEntry>& lineIcons()
             {"M17.2 2.6L20.6 6L17.2 9.4 M3 11.4V10A4 4 0 0 1 7 6H20 M6.8 21.4L3.4 18L6.8 14.6 M21 12.6V14A4 4 0 0 1 17 18H4",
              IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        {"infinity-strong",
+         {
+            {"M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8",
+             IconPaint::None, {}, IconPaint::Current, {}, 2.2, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         // Back and ahead by some seconds: SkipSecondsText writes how many.
         {"seconds-back",
          {

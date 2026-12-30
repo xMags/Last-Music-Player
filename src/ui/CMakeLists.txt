@@ -247,6 +247,8 @@ set(LMP_UI_QML_FILES
     qml/player/FullscreenTextButton.qml
     qml/player/LiveLine.qml
     qml/player/LiveRail.qml
+    qml/player/AutoplayButton.qml
+    qml/player/AutoplayHeading.qml
     qml/player/PlayerBar.qml
     qml/player/PlayerTrackBlock.qml
     qml/player/QualityBadge.qml

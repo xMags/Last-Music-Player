@@ -56,7 +56,8 @@ private slots:
     void removeOffersNoUndoWhenTheSongIsStillQueued();
     void removeRowRemovesThatSongUnlessTheRowChanged();
     void clearEmptiesTheList();
-    void autoplayStatusSaysWhenItIsOff();
+    void autoplaysSongsStandUnderTheirOwnHeading();
+    void theHeadingsFollowRepeat();
 
 private:
     void makeViewModel();
@@ -285,17 +286,49 @@ void QueueRailViewModelTest::clearEmptiesTheList()
     QCOMPARE(m_player->currentTrack()->title, QStringLiteral("a"));
 }
 
-void QueueRailViewModelTest::autoplayStatusSaysWhenItIsOff()
+void QueueRailViewModelTest::autoplaysSongsStandUnderTheirOwnHeading()
 {
     makeViewModel();
-    QSignalSpy status(m_rail.get(), &QueueRailViewModel::autoplayStatusChanged);
-    QVERIFY(m_rail->autoplayStatus().isEmpty());
+    QVERIFY(!m_rail->autoplayOffered());
+    playSongs({"a", "b"});
+    m_player->appendAutoplayTracks(m_fixture->songs({"x", "y"}), false);
+    QCOMPARE(m_rail->queue()->count(), 3);
+    QCOMPARE(m_rail->ownCount(), 1);
+    QVERIFY(m_rail->showsUpNext());
+    QVERIFY(m_rail->showsAutoplay());
+
+    m_rail->clearUpcoming();
+    QCOMPARE(visibleTitles(*m_player), QStringList({"x", "y"}));
+    QVERIFY(!m_rail->showsUpNext());
+
+    QSignalSpy parts(m_rail.get(), &QueueRailViewModel::partsChanged);
+    m_rail->toggleAutoplay();
+    QVERIFY(parts.count() > 0);
+    QCOMPARE(m_rail->queue()->count(), 0);
+    QCOMPARE(m_player->currentTrack()->title, QStringLiteral("a"));
+    QVERIFY(m_rail->showsUpNext());
+    QVERIFY(!m_rail->showsAutoplay());
+
+    // Songs of a mix asked for while it is off are the listener's own.
+    m_player->appendAutoplayTracks(m_fixture->songs({"m"}), false);
+    QCOMPARE(m_rail->ownCount(), 1);
+}
+
+void QueueRailViewModelTest::theHeadingsFollowRepeat()
+{
+    makeViewModel();
+    playSongs({"a", "b"});
+    m_player->appendAutoplayTracks(m_fixture->songs({"x"}), false);
+    m_player->setRepeatMode(RepeatMode::One);
+    QVERIFY(m_rail->autoplayPaused());
+    QVERIFY(m_rail->showsAutoplay());
+    // Going round, the queue is one list.
     m_player->setRepeatMode(RepeatMode::All);
-    QCOMPARE(m_rail->autoplayStatus(), QStringLiteral("Autoplay off"));
+    QVERIFY(!m_rail->showsAutoplay());
+    QCOMPARE(m_rail->ownCount(), 2);
     m_player->setRepeatMode(RepeatMode::Off);
-    m_player->setAutoplay(false);
-    QCOMPARE(m_rail->autoplayStatus(), QStringLiteral("Autoplay off"));
-    QCOMPARE(status.count(), 3);
+    QVERIFY(!m_rail->autoplayPaused());
+    QCOMPARE(m_rail->ownCount(), 1);
 }
 
 QTEST_GUILESS_MAIN(QueueRailViewModelTest)

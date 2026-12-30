@@ -6,6 +6,8 @@
 
 #include <QHash>
 
+#include <algorithm>
+
 #include "core/playback/QueueTrackIdentity.h"
 #include "core/text/StoredTexts.h"
 #include "ui/player/CoverSource.h"
@@ -129,6 +131,7 @@ void QueueListModel::setEntries(const QList<core::QueueEntry>& entries)
     const QList<Row> next = rowsOf(entries);
     const QStringList nextKeys = keysOf(entries);
     const int countBefore = count();
+    m_ownCount = static_cast<int>(std::ranges::count(entries, false, &core::QueueEntry::autoplay));
     const QueueListDiff diff = QueueListDiff::between(keys(), nextKeys);
     switch (diff.kind) {
     case QueueListDiff::Kind::None:

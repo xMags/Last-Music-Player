@@ -59,6 +59,8 @@ public:
     // The key of `row`, or an empty string outside the list.
     [[nodiscard]] QString keyAt(int row) const;
     [[nodiscard]] QStringList keys() const;
+    // How many rows come before the songs autoplay added.
+    [[nodiscard]] int ownCount() const { return m_ownCount; }
 
     void setEntries(const QList<core::QueueEntry>& entries);
 
@@ -87,6 +89,7 @@ private:
     void refreshChangedRows(const QList<Row>& next);
 
     QList<Row> m_rows;
+    int m_ownCount = 0;
 };
 
 } // namespace lmp::ui
