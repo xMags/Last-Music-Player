@@ -137,6 +137,7 @@
 #include "ui/player/AmbientAccentSampler.h"
 #include "ui/player/FullscreenPlayerViewModel.h"
 #include "ui/player/PlaybackNoticeToasts.h"
+#include "ui/player/PlayHistoryViewModel.h"
 #include "ui/player/PlayerBarViewModel.h"
 #include "ui/player/PodcastSpeedViewModel.h"
 #include "ui/player/QueueRailViewModel.h"
@@ -157,6 +158,7 @@
 #include "ui/downloads/OfflineArtistPhotos.h"
 #include "ui/downloads/OfflineViewModel.h"
 #include "ui/settings/AudioOutputViewModel.h"
+#include "ui/player/LyricsNotesViewModel.h"
 #include "ui/player/LyricsViewModel.h"
 #include "ui/share/ShareController.h"
 #include "ui/catalog/CatalogItemMenu.h"
@@ -238,7 +240,8 @@ public:
     // "artist" (a catalogue artist page), "connect" (the Connect panel)
     // or "signin" (the sign-in gate), "library-" and a tab's name,
     // "settings-" and a topic's name, "queue"
-    // (Up Next), "player" (the full-screen player), "new-playlist" (a dialog),
+    // (Up Next), "history", "lyrics", "song-queue" and "song-lyrics" (the same while the
+    // library's first songs play, muted), "player" (the full-screen player), "new-playlist" (a dialog),
     // "station" (one plays, muted) or "saved-stations", also with "-player"
     // (others are ignored).
     void showViewForReview(const QString& view);
@@ -271,6 +274,7 @@ private:
     [[nodiscard]] QString broadcastCountry() const;
     // Leaves the full-screen player for the search page.
     void searchFor(const QString& words);
+    void playSongForReview(ui::ShellLayoutViewModel::Panel panel);
     void playStationForReview(bool isSaved, bool isFullscreen);
     // Library lists the downloads while it is kept on this PC. Offline stays
     // then only where songs can still be downloaded.
@@ -463,6 +467,7 @@ private:
     ui::ProfileViewModel m_profile;
     ui::LibrarySettingsViewModel m_librarySettings;
     ui::TrackMenuController m_trackMenu;
+    ui::PlayHistoryViewModel m_playHistory;
     ui::LibraryViewModel m_libraryPage;
     ui::CollectionViewModel m_collectionPage;
     ui::LocalArtistViewModel m_artistPage;
@@ -496,6 +501,7 @@ private:
     // Albums found through Melometa, saved in the library on this PC.
     core::SavedAlbums m_savedAlbums;
     ui::LyricsViewModel m_lyrics;
+    ui::LyricsNotesViewModel m_lyricsNotes;
     // The Offline page and the download controls.
     // The Offline page's artist photos, remembered on this PC.
     ui::OfflineArtistPhotos m_offlineArtistPhotos;

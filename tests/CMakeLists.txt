@@ -113,6 +113,10 @@ lmp_add_test(tst_queue_rail_view_model
     SOURCES ui/tst_queue_rail_view_model.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h
     LIBS lmp_ui)
 
+lmp_add_test(tst_play_history_view_model
+    SOURCES ui/tst_play_history_view_model.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h
+    LIBS lmp_ui)
+
 lmp_add_test(tst_playback_notice_toasts
     SOURCES ui/tst_playback_notice_toasts.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h
     LIBS lmp_ui)
@@ -436,6 +440,10 @@ lmp_add_test(tst_songwriters
 lmp_add_test(tst_pronunciation
     SOURCES core/tst_pronunciation.cpp
     LIBS lmp_core)
+
+lmp_add_test(tst_lyrics_notes_view_model
+    SOURCES ui/tst_lyrics_notes_view_model.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_ui)
 
 lmp_add_test(tst_melometa_lyrics
     SOURCES core/tst_melometa_lyrics.cpp core/FakeHttpTransport.h

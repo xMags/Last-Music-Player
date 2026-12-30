@@ -111,11 +111,6 @@ QColor ThemeConstants::brandLogoFrontHill()
     return QColor(0xA9, 0xED, 0xF9);
 }
 
-QColor ThemeConstants::railShadow()
-{
-    return rgba(0, 0, 0, 0.18f);
-}
-
 QColor ThemeConstants::swatchRing()
 {
     return rgba(0, 0, 0, 0.12f);

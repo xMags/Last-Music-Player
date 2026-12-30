@@ -70,8 +70,6 @@ class ThemeConstants : public ThemeFullscreen {
     Q_PROPERTY(QColor brandLogoSky READ brandLogoSky CONSTANT FINAL)
     Q_PROPERTY(QColor brandLogoHill READ brandLogoHill CONSTANT FINAL)
     Q_PROPERTY(QColor brandLogoFrontHill READ brandLogoFrontHill CONSTANT FINAL)
-    // The shadow of the queue rail when it opens over the content.
-    Q_PROPERTY(QColor railShadow READ railShadow CONSTANT FINAL)
     // The thin ring inside an accent colour swatch.
     Q_PROPERTY(QColor swatchRing READ swatchRing CONSTANT FINAL)
     // The status dot of a music source that is ready (the current app's
@@ -121,7 +119,6 @@ public:
     [[nodiscard]] static QColor artSheenBottom();
     [[nodiscard]] static QColor swatchRing();
     [[nodiscard]] static QColor sourceReady();
-    [[nodiscard]] static QColor railShadow();
     [[nodiscard]] static QColor brandLogoSky();
     [[nodiscard]] static QColor brandLogoHill();
     [[nodiscard]] static QColor brandLogoFrontHill();

@@ -16,7 +16,6 @@ RetainedPage {
         case "artists": return artists
         case "albums": return albums
         case "songs": return songs
-        case "history": return history
         case "playlists": return playlists
         default: return recentlyAdded
         }
@@ -61,12 +60,6 @@ RetainedPage {
         id: songs
 
         SongsPage {}
-    }
-
-    Component {
-        id: history
-
-        HistoryPage {}
     }
 
     Component {

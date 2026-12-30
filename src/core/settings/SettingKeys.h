@@ -117,13 +117,13 @@ inline constexpr QLatin1StringView TrackView{"TrackView"};
 // bool, default false. The window was maximised; the frame above is then
 // the size it restores to. Added by this version.
 inline constexpr QLatin1StringView WindowMaximized{"WindowMaximized"};
-// bool, default false. The user closed the docked queue rail. Added by this
-// version.
-inline constexpr QLatin1StringView QueueRailClosed{"QueueRailClosed"};
-// string "queue" or "lyrics", default "queue". The queue rail's tab. Added by
-// this version.
+// string "queue", "lyrics" or empty, default empty. What the side panel had
+// open. Added by this version.
+inline constexpr QLatin1StringView SidePanel{"SidePanel"};
+// string "queue" or "history", default "queue". The tab of the side panel's
+// queue. Added by this version.
 inline constexpr QLatin1StringView QueueRailTab{"QueueRailTab"};
-// string, default "recent": "recent", "artists", "albums", "songs", "history"
+// string, default "recent": "recent", "artists", "albums", "songs"
 // or "playlists". The Library page last opened. Added by this version.
 inline constexpr QLatin1StringView LibraryTab{"LibraryTab"};
 // string "DateAdded", "Title" or "Artist", default "DateAdded". Library's
@@ -132,9 +132,6 @@ inline constexpr QLatin1StringView LibraryAlbumsSort{"LibraryAlbumsSort"};
 // string "Title" or "SongCount", default "Title". Library's Artists sort.
 // Added by this version.
 inline constexpr QLatin1StringView LibraryArtistsSort{"LibraryArtistsSort"};
-// string "Relevance", "Title", "Artist" or "Duration", default "Relevance".
-// Library's History sort. Added by this version.
-inline constexpr QLatin1StringView LibraryHistorySort{"LibraryHistorySort"};
 // string "DateAdded", "Title", "Artist", "Album", "Genre", "Duration",
 // "MostPlayed" or "Liked", default "DateAdded". Library's Songs sort. Added by
 // this version.
@@ -149,6 +146,9 @@ inline constexpr QLatin1StringView LibrarySongsCovers{"LibrarySongsCovers"};
 // Added by this version.
 inline constexpr QLatin1StringView SidebarLibraryOpen{"SidebarLibraryOpen"};
 inline constexpr QLatin1StringView SidebarPlaylistsOpen{"SidebarPlaylistsOpen"};
+// bool, default false. Shows below each line of lyrics how it is said. Added by
+// this version.
+inline constexpr QLatin1StringView LyricsPronunciation{"LyricsPronunciation"};
 // string, default "songs": "songs", "albums", "artists" or "playlists". The
 // Downloads list last chosen. Added by this version.
 inline constexpr QLatin1StringView OfflineTab{"OfflineTab"};

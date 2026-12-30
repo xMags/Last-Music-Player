@@ -11,8 +11,6 @@
 #include "core/db/GroupQueries.h"
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
-#include "core/db/LibraryQueries.h"
-#include "core/model/CatalogSourceKey.h"
 #include "core/playback/QueueTypes.h"
 #include "ui/menus/MenuItemListModel.h"
 #include "ui/player/QueueListModel.h"
@@ -40,8 +38,7 @@ QStringList menuIds(const MenuItemListModel& menu)
 
 } // namespace
 
-// The Up Next view model against a real player controller (fake audio) and
-// a temporary library for the recent plays.
+// The Up Next view model against a real player controller (fake audio).
 class QueueRailViewModelTest : public QObject {
     Q_OBJECT
 
@@ -60,17 +57,13 @@ private slots:
     void removeRowRemovesThatSongUnlessTheRowChanged();
     void clearEmptiesTheList();
     void autoplayStatusSaysWhenItIsOff();
-    void idlePanelListsSixRecentPlaysAndPlaysThem();
-    void aRecentOnlineSongAsksForASource();
 
 private:
     void makeViewModel();
     void playSongs(const QStringList& names);
-    void recordPlays(const QStringList& names);
     [[nodiscard]] QString keyAt(int row) const;
 
     std::unique_ptr<PlayerFixture> m_fixture;
-    std::unique_ptr<lmp::core::db::LibraryQueries> m_library;
     std::unique_ptr<ToastQueue> m_toasts;
     std::unique_ptr<PlayerController> m_player;
     std::unique_ptr<QueueRailViewModel> m_rail;
@@ -80,7 +73,6 @@ void QueueRailViewModelTest::init()
 {
     m_fixture = std::make_unique<PlayerFixture>();
     QVERIFY(m_fixture->ok());
-    m_library = std::make_unique<lmp::core::db::LibraryQueries>(m_fixture->library.database());
     m_toasts = std::make_unique<ToastQueue>();
     m_player = m_fixture->makeController();
 }
@@ -90,13 +82,12 @@ void QueueRailViewModelTest::cleanup()
     m_rail.reset();
     m_player.reset();
     m_toasts.reset();
-    m_library.reset();
     m_fixture.reset();
 }
 
 void QueueRailViewModelTest::makeViewModel()
 {
-    m_rail = std::make_unique<QueueRailViewModel>(*m_player, *m_library, *m_toasts);
+    m_rail = std::make_unique<QueueRailViewModel>(*m_player, *m_toasts);
 }
 
 void QueueRailViewModelTest::playSongs(const QStringList& names)
@@ -104,18 +95,6 @@ void QueueRailViewModelTest::playSongs(const QStringList& names)
     m_player->playInContext(m_fixture->song(names.first()), m_fixture->songs(names));
     settle();
     m_fixture->audio.start();
-}
-
-void QueueRailViewModelTest::recordPlays(const QStringList& names)
-{
-    // The first name is the latest play.
-    quint64 order = static_cast<quint64>(names.size());
-    for (const QString& name : names) {
-        const Track track = m_fixture->song(name);
-        const QString key = lmp::core::catalogSourceKey(track);
-        QVERIFY(m_fixture->tracks.upsertLocalTrack(track, key).isOk());
-        QVERIFY(m_fixture->tracks.recordPlayback(key, order--).isOk());
-    }
 }
 
 QString QueueRailViewModelTest::keyAt(int row) const
@@ -317,58 +296,6 @@ void QueueRailViewModelTest::autoplayStatusSaysWhenItIsOff()
     m_player->setAutoplay(false);
     QCOMPARE(m_rail->autoplayStatus(), QStringLiteral("Autoplay off"));
     QCOMPARE(status.count(), 3);
-}
-
-void QueueRailViewModelTest::idlePanelListsSixRecentPlaysAndPlaysThem()
-{
-    recordPlays({"c", "h", "g", "f", "e", "d", "b", "a"});
-    makeViewModel();
-    lmp::ui::QueueListModel* recent = m_rail->recent();
-    QCOMPARE(recent->count(), QueueRailViewModel::RecentLimit);
-    QStringList titles;
-    for (int row = 0; row < recent->count(); ++row) {
-        titles.append(recent->index(row).data(lmp::ui::QueueListModel::TitleRole).toString());
-    }
-    QCOMPARE(titles, QStringList({"c", "h", "g", "f", "e", "d"}));
-
-    // The whole history follows, past the rows shown.
-    m_rail->playRecent(1);
-    settle();
-    QCOMPARE(m_player->currentTrack()->title, QStringLiteral("h"));
-    QCOMPARE(visibleTitles(*m_player), QStringList({"g", "f", "e", "d", "b", "a"}));
-    m_rail->playRecent(9);
-    settle();
-    QCOMPARE(m_player->currentTrack()->title, QStringLiteral("h"));
-}
-
-void QueueRailViewModelTest::aRecentOnlineSongAsksForASource()
-{
-    Track online;
-    online.title = QStringLiteral("Online");
-    online.sourceKind = QStringLiteral("remote");
-    online.origin = QStringLiteral("melometa");
-    online.sourceTag = online.origin;
-    online.sourceUrl = QStringLiteral("https://music.example.test/1");
-    QVERIFY(m_fixture->library.connection().exec("UPDATE ActiveAccountContext SET RemoteMode='Addons';").isOk());
-    const QString key = lmp::core::catalogSourceKey(online);
-    QVERIFY(m_fixture->tracks.upsertRemoteTrack(online, key).isOk());
-    QVERIFY(m_fixture->tracks.recordPlayback(key, 1).isOk());
-    lmp::test::ModeServiceFixture modes;
-    modes.modes.start();
-    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
-    lmp::core::db::CollectionRepository collections(m_fixture->library.database());
-    lmp::core::db::GroupQueries groups(m_fixture->library.database());
-    lmp::core::UserDataOperationGate gate;
-    lmp::core::TrackActions actions({*m_player, m_fixture->tracks, collections, groups, modes.modes, gate});
-    QSignalSpy needed(&actions, &lmp::core::TrackActions::playbackSourceNeeded);
-    makeViewModel();
-    m_rail->setTrackActions(&actions);
-    QCOMPARE(m_rail->recent()->count(), 1);
-
-    m_rail->playRecent(0);
-    settle();
-    QCOMPARE(needed.count(), 1);
-    QVERIFY(!m_player->currentTrack());
 }
 
 QTEST_GUILESS_MAIN(QueueRailViewModelTest)

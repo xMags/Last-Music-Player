@@ -208,7 +208,6 @@ set(LMP_UI_QML_FILES
     qml/library/ArtistsPage.qml
     qml/library/FindField.qml
     qml/library/FollowPill.qml
-    qml/library/HistoryPage.qml
     qml/library/LibraryArtistPane.qml
     qml/library/LibraryBar.qml
     qml/library/LibraryCardMenu.qml
@@ -254,10 +253,16 @@ set(LMP_UI_QML_FILES
     qml/player/QualityPopover.qml
     qml/player/PlayerTransport.qml
     qml/player/QueueArtGlow.qml
-    qml/player/QueueIdlePanel.qml
+    qml/player/HistoryPanel.qml
+    qml/player/HistoryRow.qml
+    qml/player/PanelHeading.qml
+    qml/player/QueueNowPlaying.qml
+    qml/player/SidePanelNote.qml
+    qml/player/SpokenLyrics.qml
     qml/player/QueueList.qml
     qml/player/QueueNowPlayingHeader.qml
     qml/player/QueueRail.qml
+    qml/player/LyricsNotes.qml
     qml/player/LyricsPanel.qml
     qml/player/LyricsRail.qml
     qml/player/LyricsRailLine.qml
@@ -357,7 +362,7 @@ set(LMP_UI_QML_FILES
     qml/shell/PlaybackSourceDialog.qml
     qml/shell/PlaceholderPage.qml
     qml/shell/ProfileButton.qml
-    qml/shell/RightRail.qml
+    qml/shell/SidePanel.qml
     qml/shell/ScrollMemory.qml
     qml/shell/Shell.qml
     qml/welcome/WelcomeFlow.qml
@@ -574,6 +579,8 @@ qt_add_qml_module(lmp_ui
         settings/HistoryImportViewModel.h
         settings/AudioOutputViewModel.h
         downloads/OfflineViewModel.h
+        player/LyricsNotesViewModel.cpp
+        player/LyricsNotesViewModel.h
         player/LyricsViewModel.cpp
         share/ShareController.cpp
         share/ShareController.h
@@ -582,6 +589,8 @@ qt_add_qml_module(lmp_ui
         player/LyricSweep.h
         player/SmoothPosition.cpp
         player/SmoothPosition.h
+        player/PlayHistoryViewModel.cpp
+        player/PlayHistoryViewModel.h
         player/QueueRailViewModel.cpp
         player/QueueRailViewModel.h
         player/QueueRowDrag.cpp

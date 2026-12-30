@@ -12,8 +12,8 @@ Item {
 
     // The free strip over the page, which only the bar reaches into.
     property int titleStrip: 0
-    // What the window's own buttons take of that strip's end.
-    property real windowButtonsWidth: 0
+    // What the window's own buttons, or the side panel, cover of the bars' end.
+    property real coveredEnd: 0
     // Where the bars' buttons are in the window.
     property var pageBarControls: []
     property var libraryBarControls: []
@@ -147,7 +147,7 @@ Item {
         y: -host.titleStrip
         width: parent.width
         backdrop: scroller
-        reservedEnd: host.windowButtonsWidth
+        reservedEnd: host.coveredEnd
         onControlsMoved: places => host.keepClickable(places, host.libraryBarControls)
     }
 
@@ -157,7 +157,7 @@ Item {
         y: -host.titleStrip
         width: parent.width
         backdrop: scroller
-        reservedEnd: host.windowButtonsWidth
+        reservedEnd: host.coveredEnd
         onControlsMoved: places => host.keepClickable(host.pageBarControls, places)
     }
 

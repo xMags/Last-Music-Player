@@ -428,6 +428,12 @@ void HomeViewModelTest::cardsPlayAndOpen()
     QCOMPARE(m_navigator->current().kind(), Route::Kind::Library);
     // openAutoMixes: the playlists tab on Auto mixes.
     QCOMPARE(m_navigator->current().param(QStringLiteral("filter")), QStringLiteral("auto"));
+
+    // The songs played are in the side panel, so the page stays.
+    QSignalSpy history(m_home.get(), &HomeViewModel::historyRequested);
+    m_home->seeAll(QStringLiteral("listenAgain"));
+    QCOMPARE(history.count(), 1);
+    QCOMPARE(m_navigator->current().kind(), Route::Kind::Library);
 }
 
 void HomeViewModelTest::catalogRetriesBackOffToFiveMinutes()

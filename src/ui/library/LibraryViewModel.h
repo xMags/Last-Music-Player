@@ -37,7 +37,7 @@ class ShareController;
 class TrackMenuController;
 
 // The Library (`App.library`): its pages Recently added, Artists, Albums,
-// Songs, History and Playlists, which the sidebar lists one below the other
+// Songs and Playlists, which the sidebar lists one below the other
 // (Downloads is OfflineViewModel's). Each shows the local library, read from the
 // legacy queries. A card opens its collection page; a song plays in its list.
 //
@@ -50,7 +50,7 @@ class LibraryViewModel : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.library")
 
-    // "recent", "artists", "albums", "songs", "history" or "playlists".
+    // "recent", "artists", "albums", "songs" or "playlists".
     Q_PROPERTY(QString tab READ tab WRITE setTab NOTIFY tabChanged FINAL)
     Q_PROPERTY(QString title READ title NOTIFY tabChanged FINAL)
     // The Playlists page shows only the generated mixes (Home's "See all").
@@ -65,12 +65,10 @@ class LibraryViewModel : public QObject {
     Q_PROPERTY(lmp::ui::CollectionCardModel* mixes READ mixes CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* albums READ albums CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* artists READ artists CONSTANT FINAL)
-    Q_PROPERTY(lmp::ui::TrackListModel* history READ history CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* songs READ songs CONSTANT FINAL)
     // The order each page is in, by the names SettingKeys.h gives them.
     Q_PROPERTY(QString albumsSort READ albumsSort NOTIFY sortChanged FINAL)
     Q_PROPERTY(QString artistsSort READ artistsSort NOTIFY sortChanged FINAL)
-    Q_PROPERTY(QString historySort READ historySort NOTIFY sortChanged FINAL)
     Q_PROPERTY(QString songsSort READ songsSort NOTIFY sortChanged FINAL)
     // The songs run the other way round than their sort does by itself.
     Q_PROPERTY(bool songsReversed READ songsReversed NOTIFY sortChanged FINAL)
@@ -122,11 +120,9 @@ public:
     [[nodiscard]] CollectionCardModel* mixes() { return &m_mixCards; }
     [[nodiscard]] CollectionCardModel* albums() { return &m_albums; }
     [[nodiscard]] CollectionCardModel* artists() { return &m_artists; }
-    [[nodiscard]] TrackListModel* history() { return &m_history; }
     [[nodiscard]] TrackListModel* songs() { return &m_songs; }
     [[nodiscard]] QString albumsSort() const { return m_albumsSort; }
     [[nodiscard]] QString artistsSort() const { return m_artistsSort; }
-    [[nodiscard]] QString historySort() const { return m_historySort; }
     [[nodiscard]] QString songsSort() const { return m_songsSort; }
     [[nodiscard]] bool songsReversed() const { return m_songsReversed; }
     [[nodiscard]] bool songsAsCovers() const { return m_songsAsCovers; }
@@ -155,7 +151,7 @@ public:
     // "details"). False for no name.
     Q_INVOKABLE bool prepareArtistMenu(const QString& name, bool followed);
     Q_INVOKABLE void triggerCardMenu(const QString& itemId);
-    // A song of History or Songs was chosen: it plays in its list.
+    // A song of Songs was chosen: it plays in its list.
     Q_INVOKABLE void playSong(const QString& list, int row);
     Q_INVOKABLE void likeSong(const QString& list, int row);
     // Fills App.trackMenu for the song; the page opens the menu.
@@ -178,7 +174,6 @@ private:
     void readPlaylists();
     void readAlbums();
     void readArtists();
-    void readHistory();
     void readSongs();
     void updateEmpty();
     void showTab(const QString& tab);
@@ -211,7 +206,6 @@ private:
     CollectionCardModel m_artists;
     // Recently added, newest group first (AddedWhen).
     std::array<CollectionCardModel, 4> m_recent;
-    TrackListModel m_history;
     TrackListModel m_songs;
     MenuItemListModel m_cardMenu;
     MenuItemListModel m_sortMenu;
@@ -224,7 +218,6 @@ private:
     core::SettingsStore* m_settings = nullptr;
     QString m_albumsSort;
     QString m_artistsSort;
-    QString m_historySort;
     QString m_songsSort;
     bool m_songsReversed = false;
     bool m_songsAsCovers = false;

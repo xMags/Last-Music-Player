@@ -104,12 +104,12 @@ QStringList SidebarViewModelTest::pages() const
 
 void SidebarViewModelTest::libraryPagesFollowWhatTheSourceHas()
 {
-    QCOMPARE(pages(), QStringLiteral("recent artists albums songs downloads history").split(QLatin1Char(' ')));
+    QCOMPARE(pages(), QStringLiteral("recent artists albums songs downloads").split(QLatin1Char(' ')));
     m_sidebar->setShownViews({.songs = false, .offline = false});
-    QCOMPARE(pages(), QStringLiteral("recent artists albums history").split(QLatin1Char(' ')));
+    QCOMPARE(pages(), QStringLiteral("recent artists albums").split(QLatin1Char(' ')));
     // The sidebar without labels lists the same pages in a menu.
-    QCOMPARE(m_sidebar->libraryMenu()->count(), 4);
-    QCOMPARE(m_sidebar->libraryMenu()->idAt(3), QStringLiteral("history"));
+    QCOMPARE(m_sidebar->libraryMenu()->count(), 3);
+    QCOMPARE(m_sidebar->libraryMenu()->idAt(2), QStringLiteral("albums"));
 }
 
 void SidebarViewModelTest::theOpenPageIsLit()

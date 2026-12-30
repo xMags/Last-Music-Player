@@ -9,19 +9,18 @@ class SettingsStore;
 
 namespace lmp::ui {
 
-// The shell's width steps (`App.layout`): sidebar and rail widths for the
-// window width, and whether the queue rail is docked and open. Pure logic;
-// the shell reports its width.
+// The shell's width steps and its side panel (`App.layout`). Pure logic; the
+// shell reports its width.
 //
-//   width >= 1500: sidebar 300, rail 380
-//   width >= 1180: the rail is a column of the layout (docked)
-//   width <  1180: the rail opens over the content, min(380, 88% of width)
+//   width >= 1500: sidebar 300
 //   width <=  899: the sidebar collapses to a 64px icon rail
 //
-// The rail starts open, or closed when the user last closed the docked
-// rail; it is closed at start-up in a narrow window, and crossing 1180 opens
-// it when widening and closes it when narrowing. Its tab (Up Next or
-// Lyrics) is kept between runs too.
+//   width >= 1180: the page makes room for the side panel; in a narrower
+//                  window the panel covers the page's end
+//
+// The side panel shows one thing at a time: the queue with the history beside
+// it, the lyrics, or the devices. What was open is kept between runs, but a
+// narrow window starts with the panel closed.
 class ShellLayoutViewModel : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -30,21 +29,24 @@ class ShellLayoutViewModel : public QObject {
     Q_PROPERTY(qreal windowWidth READ windowWidth WRITE setWindowWidth NOTIFY changed FINAL)
     Q_PROPERTY(int sidebarWidth READ sidebarWidth NOTIFY changed FINAL)
     Q_PROPERTY(bool sidebarCollapsed READ sidebarCollapsed NOTIFY changed FINAL)
-    Q_PROPERTY(int railWidth READ railWidth NOTIFY changed FINAL)
-    Q_PROPERTY(qreal railOverlayWidth READ railOverlayWidth NOTIFY changed FINAL)
-    Q_PROPERTY(bool railDocked READ railDocked NOTIFY changed FINAL)
-    Q_PROPERTY(bool railOpen READ railOpen WRITE setRailOpen NOTIFY changed FINAL)
-    // The Connect panel (connect-ui.ts) holds the rail in place of its tabs.
-    Q_PROPERTY(bool connectOpen READ connectOpen NOTIFY changed FINAL)
-    // The rail's tab, shared by its docked and overlay forms: 0 Up Next, 1 Lyrics.
-    Q_PROPERTY(int railTab READ railTab WRITE setRailTab NOTIFY railTabChanged FINAL)
+    Q_PROPERTY(qreal panelWidth READ panelWidth NOTIFY changed FINAL)
+    Q_PROPERTY(bool panelBesidePage READ panelBesidePage NOTIFY changed FINAL)
+    Q_PROPERTY(lmp::ui::ShellLayoutViewModel::Panel panel READ panel NOTIFY panelChanged FINAL)
+    Q_PROPERTY(lmp::ui::ShellLayoutViewModel::QueueTab queueTab READ queueTab WRITE setQueueTab NOTIFY queueTabChanged FINAL)
 
 public:
+    // What the side panel shows.
+    enum class Panel { Closed, Queue, Lyrics, Connect };
+    Q_ENUM(Panel)
+
+    enum class QueueTab { UpNext, History };
+    Q_ENUM(QueueTab)
+
     static constexpr int kWideMinWidth = 1500;
-    static constexpr int kDockedRailMinWidth = 1180;
+    static constexpr int kPanelBesidePageMinWidth = 1180;
     static constexpr int kCollapsedMaxWidth = 899;
 
-    // `settings`, when given, keeps the rail's state between runs and
+    // `settings`, when given, keeps the panel's state between runs and
     // outlives this object.
     explicit ShellLayoutViewModel(core::SettingsStore* settings = nullptr, QObject* parent = nullptr);
 
@@ -53,39 +55,37 @@ public:
 
     [[nodiscard]] int sidebarWidth() const;
     [[nodiscard]] bool sidebarCollapsed() const { return m_width <= kCollapsedMaxWidth; }
-    [[nodiscard]] int railWidth() const { return m_width >= kWideMinWidth ? 380 : 300; }
-    [[nodiscard]] qreal railOverlayWidth() const;
-    [[nodiscard]] bool railDocked() const { return m_width >= kDockedRailMinWidth; }
-    [[nodiscard]] bool railOpen() const { return m_railOpen; }
-    void setRailOpen(bool open);
+    [[nodiscard]] qreal panelWidth() const;
+    [[nodiscard]] bool panelBesidePage() const { return m_width >= kPanelBesidePageMinWidth; }
 
-    Q_INVOKABLE void toggleRail();
+    [[nodiscard]] Panel panel() const { return m_panel; }
+    Q_INVOKABLE void openPanel(lmp::ui::ShellLayoutViewModel::Panel panel);
+    Q_INVOKABLE void closePanel();
+    // Opens the queue's panel at the songs played.
+    Q_INVOKABLE void openHistory();
 
-    [[nodiscard]] bool connectOpen() const { return m_connectOpen; }
-    // The Devices button: opens the panel in the rail (opening the rail
-    // too), or closes it. Closing gives the rail back, or closes it again
-    // when the panel opened it.
+    // The Devices button. Closing the devices gives back what they covered.
     Q_INVOKABLE void toggleConnect();
     Q_INVOKABLE void closeConnect();
 
-    [[nodiscard]] int railTab() const { return m_railTab; }
-    void setRailTab(int tab);
+    [[nodiscard]] QueueTab queueTab() const { return m_queueTab; }
+    void setQueueTab(QueueTab tab);
 
 signals:
     void changed();
-    void railTabChanged();
+    void panelChanged();
+    void queueTabChanged();
 
 private:
-    qreal m_width = 0;
-    bool m_widthKnown = false;
-    bool m_railOpen = true;
-    bool m_connectOpen = false;
-    // The rail was closed when Connect opened in it.
-    bool m_railOpenedForConnect = false;
+    void show(Panel panel);
+    void savePanel();
+
     core::SettingsStore* m_settings = nullptr;
-    // The user closed the docked rail (QueueRailClosed).
-    bool m_railClosedByUser = false;
-    int m_railTab = 0;
+    qreal m_width = 0;
+    bool m_isWidthKnown = false;
+    Panel m_panel = Panel::Closed;
+    Panel m_beforeConnect = Panel::Closed;
+    QueueTab m_queueTab = QueueTab::UpNext;
 };
 
 } // namespace lmp::ui

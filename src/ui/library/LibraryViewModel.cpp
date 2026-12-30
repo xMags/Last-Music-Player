@@ -45,16 +45,13 @@ constexpr QLatin1StringView kRecent{"recent"};
 constexpr QLatin1StringView kArtists{"artists"};
 constexpr QLatin1StringView kAlbums{"albums"};
 constexpr QLatin1StringView kSongs{"songs"};
-constexpr QLatin1StringView kHistory{"history"};
 constexpr QLatin1StringView kPlaylists{"playlists"};
 
-const QStringList kTabs{kRecent, kArtists, kAlbums, kSongs, kHistory, kPlaylists};
+const QStringList kTabs{kRecent, kArtists, kAlbums, kSongs, kPlaylists};
 
 // The orders of each page as they are saved, the usual one first.
 const QStringList kAlbumSorts{QStringLiteral("DateAdded"), QStringLiteral("Title"), QStringLiteral("Artist")};
 const QStringList kArtistSorts{QStringLiteral("Title"), QStringLiteral("SongCount")};
-const QStringList kHistorySorts{QStringLiteral("Relevance"), QStringLiteral("Title"), QStringLiteral("Artist"),
-                                QStringLiteral("Duration")};
 const QStringList kSongSorts{QStringLiteral("DateAdded"), QStringLiteral("Title"),    QStringLiteral("Artist"),
                              QStringLiteral("Album"),     QStringLiteral("Genre"),    QStringLiteral("Duration"),
                              QStringLiteral("Liked"),     QStringLiteral("MostPlayed")};
@@ -66,9 +63,6 @@ constexpr QLatin1StringView kAsCovers{"covers"};
 {
     if (sort == QLatin1StringView("DateAdded")) {
         return LibraryViewModel::tr("Recently added");
-    }
-    if (sort == QLatin1StringView("Relevance")) {
-        return LibraryViewModel::tr("Last played");
     }
     if (sort == QLatin1StringView("Title")) {
         return page == kArtists ? LibraryViewModel::tr("Name") : LibraryViewModel::tr("Title");
@@ -124,7 +118,6 @@ LibraryViewModel::LibraryViewModel(Parts parts, QObject* parent)
     m_tab = savedTab();
     m_albumsSort = savedSort(m_settings, keys::LibraryAlbumsSort, kAlbumSorts);
     m_artistsSort = savedSort(m_settings, keys::LibraryArtistsSort, kArtistSorts);
-    m_historySort = savedSort(m_settings, keys::LibraryHistorySort, kHistorySorts);
     m_songsSort = savedSort(m_settings, keys::LibrarySongsSort, kSongSorts);
     if (m_settings != nullptr) {
         m_songsReversed = m_settings->boolean(keys::LibrarySongsReversed, false);
@@ -232,9 +225,6 @@ QString LibraryViewModel::title() const
     if (m_tab == kSongs) {
         return tr("Songs");
     }
-    if (m_tab == kHistory) {
-        return tr("History");
-    }
     if (m_tab == kPlaylists) {
         return m_onlyMixes ? tr("Made for you") : tr("Playlists");
     }
@@ -286,9 +276,6 @@ void LibraryViewModel::sortBy(const QString& sort)
     } else if (m_tab == kArtists && kArtistSorts.contains(sort)) {
         m_artistsSort = sort;
         saveChoice(keys::LibraryArtistsSort, sort);
-    } else if (m_tab == kHistory && kHistorySorts.contains(sort)) {
-        m_historySort = sort;
-        saveChoice(keys::LibraryHistorySort, sort);
     } else if (m_tab == kSongs && kSongSorts.contains(sort)) {
         m_songsReversed = sort == m_songsSort && !m_songsReversed;
         m_songsSort = sort;
@@ -312,12 +299,10 @@ bool LibraryViewModel::prepareSortMenu()
 {
     const QStringList sorts = m_tab == kAlbums ? kAlbumSorts
         : m_tab == kArtists                    ? kArtistSorts
-        : m_tab == kHistory                    ? kHistorySorts
         : m_tab == kSongs                      ? kSongSorts
                                                : QStringList();
     const QString chosen = m_tab == kAlbums ? m_albumsSort
         : m_tab == kArtists                 ? m_artistsSort
-        : m_tab == kHistory                 ? m_historySort
                                             : m_songsSort;
     const auto tick = [](bool on) { return on ? QStringLiteral("check") : QString(); };
 
@@ -364,7 +349,6 @@ void LibraryViewModel::refresh()
     readPlaylists();
     readAlbums();
     readArtists();
-    readHistory();
     readSongs();
     updateEmpty();
     emit contentChanged();
@@ -395,8 +379,6 @@ void LibraryViewModel::readPage(const QString& page)
         readArtists();
     } else if (page == kSongs) {
         readSongs();
-    } else if (page == kHistory) {
-        readHistory();
     } else if (page == kPlaylists) {
         m_mixes.refresh();
         readPlaylists();
@@ -481,17 +463,6 @@ int LibraryViewModel::recentCount() const
                            [](int count, const CollectionCardModel& group) { return count + group.count(); });
 }
 
-void LibraryViewModel::readHistory()
-{
-    core::db::TrackQuery query;
-    query.filter = QStringLiteral("History");
-    query.sort = m_historySort;
-    query.searchText = searchFor(kHistory);
-    query.withPlays = true;
-    m_history.setTracks(m_library.loadTracksForQuery(query));
-    followPlayer();
-}
-
 void LibraryViewModel::readSongs()
 {
     core::db::TrackQuery query;
@@ -509,13 +480,7 @@ void LibraryViewModel::readSongs()
 
 TrackListModel* LibraryViewModel::listNamed(const QString& list)
 {
-    if (list == QLatin1StringView("history")) {
-        return &m_history;
-    }
-    if (list == QLatin1StringView("songs")) {
-        return &m_songs;
-    }
-    return nullptr;
+    return list == QLatin1StringView("songs") ? &m_songs : nullptr;
 }
 
 void LibraryViewModel::openCard(const QString& list, int row)
@@ -685,14 +650,11 @@ void LibraryViewModel::prepareSongMenu(const QString& list, int row)
 void LibraryViewModel::followPlayer()
 {
     const std::optional<core::Track>& current = m_player.currentTrack();
-    const QString key = current ? core::catalogSourceKey(*current) : QString();
-    m_history.setPlayingKey(key);
-    m_songs.setPlayingKey(key);
+    m_songs.setPlayingKey(current ? core::catalogSourceKey(*current) : QString());
 }
 
 void LibraryViewModel::onLiked(const QString& sourceKey, bool liked)
 {
-    m_history.setLiked(sourceKey, liked);
     m_songs.setLiked(sourceKey, liked);
     readPlaylists();
 }

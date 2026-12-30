@@ -1,5 +1,8 @@
 #include "ui/shell/ShellLayoutViewModel.h"
 
+#include <QLatin1StringView>
+#include <QString>
+
 #include <algorithm>
 
 #include "core/settings/SettingKeys.h"
@@ -9,36 +12,48 @@ namespace lmp::ui {
 
 namespace keys = core::settings::keys;
 
+namespace {
+
+constexpr QLatin1StringView kQueue{"queue"};
+constexpr QLatin1StringView kLyrics{"lyrics"};
+constexpr QLatin1StringView kHistory{"history"};
+
+constexpr qreal kWidestPanel = 380;
+constexpr qreal kPanelShareOfWindow = 0.88;
+
+[[nodiscard]] ShellLayoutViewModel::Panel savedPanel(const core::SettingsStore& settings)
+{
+    const QString name = settings.string(keys::SidePanel);
+    if (name == kQueue) {
+        return ShellLayoutViewModel::Panel::Queue;
+    }
+    return name == kLyrics ? ShellLayoutViewModel::Panel::Lyrics : ShellLayoutViewModel::Panel::Closed;
+}
+
+} // namespace
+
 ShellLayoutViewModel::ShellLayoutViewModel(core::SettingsStore* settings, QObject* parent)
     : QObject(parent)
     , m_settings(settings)
 {
-    if (m_settings == nullptr) {
-        return;
+    if (m_settings != nullptr && m_settings->string(keys::QueueRailTab) == kHistory) {
+        m_queueTab = QueueTab::History;
     }
-    m_railClosedByUser = m_settings->boolean(keys::QueueRailClosed, false);
-    m_railTab = m_settings->string(keys::QueueRailTab) == QLatin1StringView("lyrics") ? 1 : 0;
 }
 
 void ShellLayoutViewModel::setWindowWidth(qreal width)
 {
-    if (m_widthKnown && width == m_width) {
+    if (m_isWidthKnown && width == m_width) {
         return;
     }
-    const bool wasDocked = railDocked();
-    const bool first = !m_widthKnown;
+    const bool isFirst = !m_isWidthKnown;
     m_width = width;
-    m_widthKnown = true;
-    if (first) {
-        // A window that opens narrow starts with the rail closed; a wide
-        // one as the user last left the docked rail.
-        m_railOpen = railDocked() && !m_railClosedByUser;
-    } else if (railDocked() != wasDocked) {
-        // Crossing the docking width opens the rail when widening and
-        // closes it when narrowing.
-        m_railOpen = railDocked();
-    }
+    m_isWidthKnown = true;
     emit changed();
+
+    if (isFirst && m_settings != nullptr && panelBesidePage()) {
+        show(savedPanel(*m_settings));
+    }
 }
 
 int ShellLayoutViewModel::sidebarWidth() const
@@ -49,82 +64,75 @@ int ShellLayoutViewModel::sidebarWidth() const
     return m_width >= kWideMinWidth ? 300 : 240;
 }
 
-qreal ShellLayoutViewModel::railOverlayWidth() const
+qreal ShellLayoutViewModel::panelWidth() const
 {
-    return std::min<qreal>(380, m_width * 0.88);
+    return std::min(kWidestPanel, m_width * kPanelShareOfWindow);
 }
 
-void ShellLayoutViewModel::setRailOpen(bool open)
+void ShellLayoutViewModel::openPanel(Panel panel)
 {
-    if (open == m_railOpen) {
-        return;
-    }
-    m_railOpen = open;
-    // A closed rail takes the panel with it.
-    if (!open) {
-        m_connectOpen = false;
-        m_railOpenedForConnect = false;
-    }
-    // Opening or closing the docked rail is the user's choice for the next
-    // run; the overlay in a narrow window always starts closed.
-    if (railDocked() && m_railClosedByUser != !open) {
-        m_railClosedByUser = !open;
-        if (m_settings != nullptr) {
-            m_settings->setBoolean(keys::QueueRailClosed, m_railClosedByUser);
-        }
-    }
-    emit changed();
+    show(panel);
+    savePanel();
 }
 
-void ShellLayoutViewModel::setRailTab(int tab)
+void ShellLayoutViewModel::closePanel()
 {
-    const int chosen = tab == 1 ? 1 : 0;
-    if (chosen == m_railTab) {
-        return;
-    }
-    m_railTab = chosen;
-    if (m_settings != nullptr) {
-        m_settings->setString(keys::QueueRailTab, chosen == 1 ? QStringLiteral("lyrics") : QStringLiteral("queue"));
-    }
-    emit railTabChanged();
+    openPanel(Panel::Closed);
 }
 
-void ShellLayoutViewModel::toggleRail()
+void ShellLayoutViewModel::openHistory()
 {
-    // With Connect in the rail, the Queue button gives the queue back.
-    if (m_connectOpen) {
-        m_connectOpen = false;
-        m_railOpenedForConnect = false;
-        m_railOpen = true;
-        emit changed();
-        return;
-    }
-    setRailOpen(!m_railOpen);
+    setQueueTab(QueueTab::History);
+    openPanel(Panel::Queue);
 }
 
 void ShellLayoutViewModel::toggleConnect()
 {
-    if (m_connectOpen) {
+    if (m_panel == Panel::Connect) {
         closeConnect();
         return;
     }
-    m_connectOpen = true;
-    m_railOpenedForConnect = !m_railOpen;
-    m_railOpen = true;
-    emit changed();
+    m_beforeConnect = m_panel;
+    show(Panel::Connect);
 }
 
 void ShellLayoutViewModel::closeConnect()
 {
-    if (!m_connectOpen) {
+    if (m_panel == Panel::Connect) {
+        show(m_beforeConnect);
+    }
+}
+
+void ShellLayoutViewModel::setQueueTab(QueueTab tab)
+{
+    if (tab == m_queueTab) {
         return;
     }
-    m_connectOpen = false;
-    if (m_railOpenedForConnect) {
-        m_railOpen = false;
+    m_queueTab = tab;
+    if (m_settings != nullptr) {
+        m_settings->setString(keys::QueueRailTab, tab == QueueTab::History ? kHistory : kQueue);
     }
-    m_railOpenedForConnect = false;
-    emit changed();
+    emit queueTabChanged();
+}
+
+void ShellLayoutViewModel::show(Panel panel)
+{
+    if (panel == m_panel) {
+        return;
+    }
+    m_panel = panel;
+    emit panelChanged();
+}
+
+void ShellLayoutViewModel::savePanel()
+{
+    if (m_settings == nullptr) {
+        return;
+    }
+    const QLatin1StringView name = m_panel == Panel::Queue ? kQueue
+        : m_panel == Panel::Lyrics                         ? kLyrics
+                                                           : QLatin1StringView();
+    m_settings->setString(keys::SidePanel, name);
 }
 
 } // namespace lmp::ui

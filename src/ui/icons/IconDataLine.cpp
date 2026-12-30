@@ -119,6 +119,16 @@ const std::vector<IconEntry>& lineIcons()
             {"M15.5 9.5L20.5 14.5 M20.5 9.5L15.5 14.5",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        {"lyrics-language",
+         {
+            {"M4 3.5h8.5a1.5 1.5 0 0 1 1.5 1.5V7 M8 14.5l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 13V5A1.5 1.5 0 0 1 4 3.5 M5 11.5L7.3 6l2 4.5 M5.8 9.7H9 M11.5 9H20a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19h-.5v2.8L16 19h-4.5A1.5 1.5 0 0 1 10 17.5v-7A1.5 1.5 0 0 1 11.5 9z M12.7 12h6 M15.7 10.8V12 M17.5 12c-.5 2-2.3 3.8-4.6 4.6 M14 12.2c.8 1.9 2.4 3.5 4.5 4.3",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.4, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"song-words",
+         {
+            {"M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8 9h8 M8 12.5h5",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"queue",
          {
             {"M8 6L21 6 M8 12L21 12 M8 18L21 18",

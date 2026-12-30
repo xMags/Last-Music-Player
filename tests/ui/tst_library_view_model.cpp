@@ -22,6 +22,7 @@
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
 #include "core/model/CatalogSourceKey.h"
+#include "core/settings/SettingKeys.h"
 #include "ui/library/LibraryCards.h"
 #include "ui/library/LibraryViewModel.h"
 #include "ui/navigation/Navigator.h"
@@ -56,7 +57,6 @@ private slots:
     void recentlyAddedGroupsTheNewestAlbums();
     void seeAllMixesShowsOnlyMixes();
     void likingUpdatesFavourites();
-    void historyFollowsPlaysAndSorts();
     void songMenuGoesToAlbum();
     void aFoundCoverReachesTheLibraryAndThePlayer();
 
@@ -293,8 +293,6 @@ void LibraryViewModelTest::choicesAreKeptBetweenRuns()
     first->sortBy(QStringLiteral("Artist"));
     first->sortBy(QStringLiteral("Artist"));
     first->chooseSort(QStringLiteral("covers"));
-    first->setTab(QStringLiteral("history"));
-    first->sortBy(QStringLiteral("Duration"));
     first->setTab(QStringLiteral("albums"));
     first->sortBy(QStringLiteral("Title"));
     first.reset();
@@ -308,10 +306,15 @@ void LibraryViewModelTest::choicesAreKeptBetweenRuns()
     QCOMPARE(next->songsSort(), QStringLiteral("Artist"));
     QVERIFY(next->songsReversed());
     QVERIFY(next->songsAsCovers());
-    QCOMPARE(next->historySort(), QStringLiteral("Duration"));
     // A route that names its tab still opens that tab.
-    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("history")}}));
-    QCOMPARE(next->tab(), QStringLiteral("history"));
+    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("artists")}}));
+    QCOMPARE(next->tab(), QStringLiteral("artists"));
+
+    // A page the Library no longer has gives way to the usual one.
+    m_player->settings.setString(lmp::core::settings::keys::LibraryTab, QStringLiteral("history"));
+    m_navigator->push(Route(Route::Kind::Settings));
+    m_navigator->push(Route(Route::Kind::Library));
+    QCOMPARE(next->tab(), QStringLiteral("recent"));
 }
 
 void LibraryViewModelTest::cardsOpenCollectionPages()
@@ -434,27 +437,6 @@ void LibraryViewModelTest::likingUpdatesFavourites()
     QVERIFY(m_model->songs()->trackAt(0).liked);
 }
 
-void LibraryViewModelTest::historyFollowsPlaysAndSorts()
-{
-    addSong(QStringLiteral("Bravo"), QStringLiteral("A"), QStringLiteral("X"), QString());
-    addSong(QStringLiteral("Alpha"), QStringLiteral("B"), QStringLiteral("X"), QString());
-    QVERIFY(m_player->tracks.recordPlayback(lmp::core::catalogSourceKey(storedSong(QStringLiteral("Alpha"))), 1).isOk());
-    QVERIFY(m_player->tracks.recordPlayback(lmp::core::catalogSourceKey(storedSong(QStringLiteral("Bravo"))), 2).isOk());
-    m_model->refresh();
-    QCOMPARE(m_model->history()->count(), 2);
-    // Most recent first, then by title.
-    QCOMPARE(m_model->history()->trackAt(0).title, QStringLiteral("Bravo"));
-    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("history")}}));
-    m_model->sortBy(QStringLiteral("Title"));
-    QCOMPARE(m_model->history()->trackAt(0).title, QStringLiteral("Alpha"));
-    // Played songs make Most Played appear.
-    QVERIFY(titles(*m_model->playlists()).contains(QStringLiteral("Most Played")));
-
-    m_model->playSong(QStringLiteral("history"), 1);
-    settle();
-    QCOMPARE(lastOpenedTitle(m_player->audio), QStringLiteral("Bravo"));
-}
-
 void LibraryViewModelTest::songMenuGoesToAlbum()
 {
     addSong(QStringLiteral("One"), QStringLiteral("Night Owls"), QStringLiteral("Late Hours"), QStringLiteral("Rock"));
@@ -475,7 +457,7 @@ void LibraryViewModelTest::aFoundCoverReachesTheLibraryAndThePlayer()
     }
     lmp::ui::PlayerBarViewModel bar(*m_controller);
     lmp::ui::ToastQueue toasts;
-    lmp::ui::QueueRailViewModel rail(*m_controller, *m_queries, toasts);
+    lmp::ui::QueueRailViewModel rail(*m_controller, toasts);
     m_controller->playInContext(storedSong(QStringLiteral("One")),
                                 {storedSong(QStringLiteral("One")), storedSong(QStringLiteral("Two"))});
     settle();

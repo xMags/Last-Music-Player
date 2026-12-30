@@ -940,7 +940,7 @@ void HomeViewModel::seeAll(const QString& shelf)
         m_navigator.push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("playlists")},
                                                       {QStringLiteral("filter"), QStringLiteral("auto")}}));
     } else if (shelf == QLatin1StringView("listenAgain")) {
-        m_navigator.push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("history")}}));
+        emit historyRequested();
     } else if (shelf == QLatin1StringView("liked")) {
         openCollection(QStringLiteral("system"), QStringLiteral("smart-liked"), {});
     } else if (shelf == QLatin1StringView("mostPlayed")) {

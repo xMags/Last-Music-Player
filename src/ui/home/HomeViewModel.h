@@ -249,6 +249,8 @@ public:
 signals:
     void contentChanged();
     void catalogChanged();
+    // "See all" of the songs played: they are in the side panel.
+    void historyRequested();
 
 private:
     using Section = HomeSectionListModel::Section;

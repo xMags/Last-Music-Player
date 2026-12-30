@@ -2,14 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The top of the Up Next tab, and of the rail beside a radio station (views/queue.ts 155-161; styles.css 1247-1269):
+// The top of the side panel beside a radio station:
 // the "Now playing" label, the cover as wide as the rail with its breathing
 // glow behind it (16px radius, card shadow), then the title and, in the
 // accent colour, the artist.
 ColumnLayout {
     id: header
 
-    property string label: qsTr("NOW PLAYING")
+    required property string label
 
     spacing: 0
 

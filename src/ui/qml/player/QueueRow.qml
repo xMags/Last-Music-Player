@@ -17,8 +17,7 @@ import LastMusicPlayer
 // slides back, and a removed row (`dismissing`) slides the rest of the way
 // out while the list takes it away.
 //
-// The row only reports input; the list decides what it means. Rows without
-// `showMore` (the idle panel's) take left clicks only and have no menu.
+// The row only reports input; the list decides what it means.
 Item {
     id: row
 
@@ -31,7 +30,6 @@ Item {
     required property string durationText
     required property string remoteUrl
 
-    property bool showMore: true
     property bool lifted: false
     // -1: the lifted row lands before this one, 1: after it, 0: neither.
     property int dropEdge: 0
@@ -55,7 +53,6 @@ Item {
     signal movedTo(point at)
     signal released()
     signal canceled()
-    signal clicked()
     // Right click, the "..." button or the keyboard (Menu key, Shift+F10).
     signal menuRequested(point at, bool fromKeyboard)
     // Enter or Space.
@@ -97,7 +94,7 @@ Item {
 
     Shortcut {
         sequence: "Shift+F10"
-        enabled: row.activeFocus && row.showMore
+        enabled: row.activeFocus
         onActivated: row.menuRequested(Qt.point(Direction.place(12, 0, row.width), row.height - 8), true)
     }
 
@@ -152,17 +149,13 @@ Item {
 
     MouseArea {
         anchors.fill: parent
-        acceptedButtons: row.showMore ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         preventStealing: true
         cursorShape: row.lifted ? Qt.ClosedHandCursor : Qt.ArrowCursor
         onPressed: event => event.button === Qt.RightButton ? row.menuRequested(Qt.point(event.x, event.y), false) : row.pressedAt(Qt.point(event.x, event.y))
         onPositionChanged: event => row.movedTo(Qt.point(event.x, event.y))
         onReleased: row.released()
         onCanceled: row.canceled()
-        onClicked: event => {
-            if (event.button === Qt.LeftButton)
-                row.clicked()
-        }
     }
 
     RowLayout {
@@ -234,7 +227,6 @@ Item {
             Layout.preferredHeight: 28
             Layout.leftMargin: -6
             Layout.rightMargin: -4
-            visible: row.showMore
             padding: 0
             hoverEnabled: true
             focusPolicy: Qt.StrongFocus

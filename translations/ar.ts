@@ -2869,7 +2869,7 @@
     </message>
 </context>
 <context>
-    <name>HistoryPage</name>
+    <name>HistoryPanel</name>
     <message>
         <source>The songs you play show here.</source>
         <translation>تظهر هنا الأغاني التي تشغّلها.</translation>
@@ -3315,6 +3315,18 @@
     </message>
 </context>
 <context>
+    <name>LyricsNotes</name>
+    <message>
+        <source>&lt;b&gt;Written by&lt;/b&gt; %1</source>
+        <extracomment>The words between &lt;b&gt; and &lt;/b&gt; stand out; %1 is one name or more.</extracomment>
+        <translation>&lt;b&gt;كتابة&lt;/b&gt; %1</translation>
+    </message>
+    <message>
+        <source>Pronunciation</source>
+        <translation>النطق</translation>
+    </message>
+</context>
+<context>
     <name>LyricsPanel</name>
     <message>
         <source>Lyrics didn&apos;t load</source>
@@ -3355,6 +3367,13 @@
     <message>
         <source>Lyrics</source>
         <translation>كلمات الأغنية</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsRail</name>
+    <message>
+        <source>Play a song to see its lyrics</source>
+        <translation>شغّل أغنية لرؤية كلماتها</translation>
     </message>
 </context>
 <context>
@@ -3911,6 +3930,10 @@
 <context>
     <name>PlayerBar</name>
     <message>
+        <source>Lyrics</source>
+        <translation>كلمات الأغنية</translation>
+    </message>
+    <message>
         <source>Queue</source>
         <translation>قائمة الانتظار</translation>
     </message>
@@ -4207,25 +4230,6 @@
     </message>
 </context>
 <context>
-    <name>QueueIdlePanel</name>
-    <message>
-        <source>RECENTLY PLAYED</source>
-        <translation>شُغّلت مؤخرًا</translation>
-    </message>
-    <message>
-        <source>NOW PLAYING</source>
-        <translation>قيد التشغيل الآن</translation>
-    </message>
-    <message>
-        <source>Nothing playing yet.</source>
-        <translation>لا يوجد شيء قيد التشغيل بعد.</translation>
-    </message>
-    <message>
-        <source>Play %1</source>
-        <translation>تشغيل %1</translation>
-    </message>
-</context>
-<context>
     <name>QueueList</name>
     <message>
         <source>Your queue is clear.</source>
@@ -4233,9 +4237,9 @@
     </message>
 </context>
 <context>
-    <name>QueueNowPlayingHeader</name>
+    <name>QueueNowPlaying</name>
     <message>
-        <source>NOW PLAYING</source>
+        <source>Now playing</source>
         <translation>قيد التشغيل الآن</translation>
     </message>
 </context>
@@ -4248,6 +4252,10 @@
 </context>
 <context>
     <name>QueueSectionHeader</name>
+    <message>
+        <source>Up next</source>
+        <translation>التالي</translation>
+    </message>
     <message>
         <source>NEXT IN QUEUE</source>
         <translation>التالي</translation>
@@ -4329,17 +4337,6 @@
     <message>
         <source>Albums you add show here, the newest first.</source>
         <translation>تظهر هنا الألبومات التي تضيفها، الأحدث أولًا.</translation>
-    </message>
-</context>
-<context>
-    <name>RightRail</name>
-    <message>
-        <source>Up Next</source>
-        <translation>التالي</translation>
-    </message>
-    <message>
-        <source>Lyrics</source>
-        <translation>كلمات الأغنية</translation>
     </message>
 </context>
 <context>
@@ -4774,6 +4771,21 @@
     <message>
         <source>You&apos;re offline. Downloaded songs still play.</source>
         <translation>أنت غير متصل بالإنترنت. ما زال بإمكانك تشغيل الأغاني التي نزّلتها.</translation>
+    </message>
+</context>
+<context>
+    <name>SidePanel</name>
+    <message>
+        <source>Up Next</source>
+        <translation>التالي</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>السجل</translation>
+    </message>
+    <message>
+        <source>No songs up next</source>
+        <translation>لا توجد أغانٍ تالية</translation>
     </message>
 </context>
 <context>
@@ -7381,16 +7393,8 @@
         <translation>قوائم التشغيل</translation>
     </message>
     <message>
-        <source>History</source>
-        <translation>السجل</translation>
-    </message>
-    <message>
         <source>Recently added</source>
         <translation>المضافة حديثًا</translation>
-    </message>
-    <message>
-        <source>Last played</source>
-        <translation>آخر تشغيل</translation>
     </message>
     <message>
         <source>Name</source>
@@ -7575,6 +7579,13 @@
             <numerusform>%n ألبومًا</numerusform>
             <numerusform>%n ألبوم</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::LyricsNotesViewModel</name>
+    <message>
+        <source>Pronunciation</source>
+        <translation>النطق</translation>
     </message>
 </context>
 <context>
@@ -8249,10 +8260,6 @@
         <translation>التنزيلات</translation>
     </message>
     <message>
-        <source>History</source>
-        <translation>السجل</translation>
-    </message>
-    <message>
         <source>Liked Songs</source>
         <translation>الأغاني المفضلة</translation>
     </message>
@@ -8422,10 +8429,6 @@
     <message>
         <source>Yesterday</source>
         <translation>أمس</translation>
-    </message>
-    <message>
-        <source>Earlier this week</source>
-        <translation>في وقت سابق من هذا الأسبوع</translation>
     </message>
     <message>
         <source>Earlier</source>

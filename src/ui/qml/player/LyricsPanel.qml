@@ -5,14 +5,14 @@ import LastMusicPlayer
 
 // The lyrics of the playing song (App.lyrics; views/queue.ts 834-975 and
 // the .lyrics-* rules of styles.css 1994-2015, 2288-2310). Synced lines
-// follow playback: the playing line lights up and stays in the middle (above it
-// in full screen, where the light also moves word by word), from the moment
-// the panel shows. A reader who scrolls away is left alone for a
+// follow playback: the playing line lights up (in full screen word by word) and
+// rests a little above the middle, from the moment the panel shows, while the
+// others fade towards the top and bottom. A reader who scrolls away is left alone for a
 // few seconds, then taken back to the playing line; clicking a line seeks
 // there and follows at once. While paused the reader is never moved. Plain
 // lyrics read as text; a song without lyrics, an instrumental and a failed
 // request show a centred notice, the failure with "Try again". `fullscreen`
-// gives the full-screen player's large lines, which fade towards the top and bottom.
+// gives the full-screen player's larger lines and its colours.
 Item {
     id: panel
 
@@ -24,30 +24,34 @@ Item {
     property bool follow: true
 
     readonly property string state: App.lyrics.state
+    // How each line is said; only the side panel shows it.
+    readonly property list<string> spokenLines: fullscreen ? [] : App.lyricsNotes.spokenLines
+    readonly property bool showsSpoken: spokenLines.length > 0
     readonly property color activeColor: fullscreen ? "#ffffff" : Theme.fg
     readonly property color plainColor: fullscreen ? Qt.rgba(1, 1, 1, 0.82) : Theme.fgSecondary
     readonly property color headingColor: fullscreen ? Theme.fullscreenText : Theme.fg
     readonly property color detailColor: fullscreen ? Theme.fullscreenSecondaryText : Theme.fgSecondary
 
     // The synced lines; their placeholders stand in the same places.
-    readonly property int lineTextSize: fullscreen ? fullscreenTextSize : 14
-    readonly property real lineSpacing: fullscreen ? 1.2 : 1.7
-    readonly property int linePadding: fullscreen ? Math.round(fullscreenTextSize * 0.72) : 10
+    readonly property int lineTextSize: fullscreen ? fullscreenTextSize : 23
+    readonly property real lineSpacing: fullscreen ? 1.2 : 1
+    readonly property int linePadding: fullscreen ? Math.round(fullscreenTextSize * 0.72) : 22
     readonly property int lineInset: fullscreen ? 10 : 8
-    // In full screen the sung line rests at this share of the height, the first one too.
+    // The sung line rests at this share of the height, the first one too.
     readonly property real restingShare: 0.38
-    readonly property real firstLineTop: fullscreen ? height * restingShare - lineTextSize : 4
+    readonly property real firstLineTop: height * restingShare - lineTextSize
 
     // The share of the height that a line fades over.
-    readonly property real fadeShare: 0.24
+    readonly property real fadeShare: fullscreen ? 0.24 : 0.12
 
     // How strongly a line shows with its middle `middle` below the top.
     function strengthAt(middle: real): real {
-        if (!panel.fullscreen)
-            return 1
         const fromEdge = Math.min(middle, panel.height - middle)
         return Math.max(0, Math.min(1, fromEdge / (panel.height * panel.fadeShare)))
     }
+
+    // The lines grow or shrink with it.
+    onShowsSpokenChanged: Qt.callLater(panel.centreActive, false)
 
     // Glides to the playing line, or goes straight to it: when the panel has
     // just opened or changed size there is nothing to glide from.
@@ -57,13 +61,7 @@ Item {
         }
         scroll.stop()
         const from = lines.contentY
-        if (panel.fullscreen) {
-            panel.placeFullscreenLine()
-        } else if (App.lyrics.activeLine < 0) {
-            lines.positionViewAtBeginning()
-        } else {
-            panel.showInMiddle(App.lyrics.activeLine)
-        }
+        panel.placeSungLine()
         // The list has worked out where the line belongs; start from where it was.
         const to = lines.contentY
         if (!glide || Motion.reduced || from === to) {
@@ -83,13 +81,15 @@ Item {
     }
 
     // The sung line, or the dots of the wait before one, comes to rest above the middle.
-    function placeFullscreenLine(): void {
-        const waiting = App.lyrics.waitingLine
+    function placeSungLine(): void {
+        // Only the full screen shows the dots.
+        const waiting = panel.fullscreen ? App.lyrics.waitingLine : -1
         const index = Math.max(0, waiting >= 0 ? waiting : App.lyrics.activeLine)
         panel.showInMiddle(index)
-        const line = lines.itemAtIndex(index) as FullscreenLyricsLine
-        if (line)
-            lines.contentY = line.y + line.focusMiddle - panel.height * panel.restingShare
+        const line = lines.itemAtIndex(index)
+        const middle = (line as FullscreenLyricsLine)?.focusMiddle ?? (line as LyricsRailLine)?.focusMiddle
+        if (line && middle !== undefined)
+            lines.contentY = line.y + middle - panel.height * panel.restingShare
     }
 
     function choose(index: int): void {
@@ -197,7 +197,8 @@ Item {
         property real minimum: 0
 
         implicitHeight: Math.max(body.minimum,
-                                 panel.state === "plain" ? plainText.implicitHeight + 28
+                                 panel.state === "plain" ? 28 + (panel.showsSpoken ? spokenText.implicitHeight
+                                                                                   : plainText.implicitHeight)
                                  : panel.state === "loading" ? 0
                                  : notice.implicitHeight)
 
@@ -211,15 +212,27 @@ Item {
         AppText {
             id: plainText
 
-            y: panel.fullscreen ? 8 : 4
-            width: parent.width
-            visible: panel.state === "plain"
+            x: panel.lineInset
+            y: 8
+            width: parent.width - 2 * x
+            visible: panel.state === "plain" && !panel.showsSpoken
             text: App.lyrics.plain
             wrapMode: Text.Wrap
             font.family: Theme.body.family
-            font.pixelSize: panel.fullscreen ? 20 : 14
-            lineHeight: panel.fullscreen ? 1.6 : 1.7
+            font.pixelSize: panel.fullscreen ? 20 : 17
+            lineHeight: 1.6
             color: panel.plainColor
+        }
+
+        SpokenLyrics {
+            id: spokenText
+
+            x: panel.lineInset
+            y: 8
+            width: parent.width - 2 * x
+            visible: panel.state === "plain" && panel.showsSpoken
+            textSize: plainText.font.pixelSize
+            ink: panel.plainColor
         }
 
         // A centred notice (.lyrics-state).
@@ -302,7 +315,7 @@ Item {
         // Room above the first line and below the last, so either can be
         // the sung one's place.
         topMargin: panel.firstLineTop
-        bottomMargin: panel.fullscreen ? height * (1 - panel.restingShare) : 24
+        bottomMargin: height * (1 - panel.restingShare)
 
         onMovementStarted: panel.leaveToReader()
         onMovementEnded: panel.leaveToReader()
@@ -340,10 +353,11 @@ Item {
 
         LyricsRailLine {
             width: ListView.view.width
+            opacity: panel.strengthAt(y + height / 2 - ListView.view.contentY)
             textSize: panel.lineTextSize
-            lineSpacing: panel.lineSpacing
             padding: panel.linePadding
             inset: panel.lineInset
+            spoken: panel.spokenLines[index] ?? ""
             onChosen: panel.choose(index)
         }
     }

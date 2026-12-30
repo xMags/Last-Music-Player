@@ -80,6 +80,8 @@ public:
         // "Today", "Yesterday", "Earlier this week" or "Earlier": when it was
         // last played, for a history's headings.
         PlayedDayRole,
+        // The time of day it was last played at.
+        PlayedTimeRole,
     };
     Q_ENUM(Role)
 

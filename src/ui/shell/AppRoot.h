@@ -17,6 +17,7 @@
 #include "ui/shell/ShellLayoutViewModel.h"
 #include "ui/shell/SidebarViewModel.h"
 #include "ui/player/FullscreenPlayerViewModel.h"
+#include "ui/player/PlayHistoryViewModel.h"
 #include "ui/player/PlayerBarViewModel.h"
 #include "ui/player/PodcastSpeedViewModel.h"
 #include "ui/player/QueueRailViewModel.h"
@@ -42,6 +43,7 @@
 #include "ui/motion/PageCascade.h"
 #include "ui/settings/EqualizerViewModel.h"
 #include "ui/settings/HistoryImportViewModel.h"
+#include "ui/player/LyricsNotesViewModel.h"
 #include "ui/player/LyricsViewModel.h"
 #include "ui/share/ShareController.h"
 #include "ui/catalog/CatalogItemMenu.h"
@@ -91,6 +93,8 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::FullscreenPlayerViewModel* fullscreen READ fullscreen CONSTANT FINAL)
     // The Up Next list, in the queue rail and the full-screen player.
     Q_PROPERTY(lmp::ui::QueueRailViewModel* queueRail READ queueRail CONSTANT FINAL)
+    // The songs played, in the side panel.
+    Q_PROPERTY(lmp::ui::PlayHistoryViewModel* history READ history CONSTANT FINAL)
     // The short messages above the player bar.
     Q_PROPERTY(lmp::ui::ToastQueue* toasts READ toasts CONSTANT FINAL)
     // The preference rows and the About card of Settings.
@@ -141,6 +145,7 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::CatalogPageViewModel* catalogPage READ catalogPage CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CatalogArtistViewModel* catalogArtist READ catalogArtist CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::LyricsViewModel* lyrics READ lyrics CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::LyricsNotesViewModel* lyricsNotes READ lyricsNotes CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CatalogItemMenu* catalogItemMenu READ catalogItemMenu CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::OfflineViewModel* offline READ offline CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::AudioOutputViewModel* audioOutput READ audioOutput CONSTANT FINAL)
@@ -171,6 +176,7 @@ public:
         PlayerBarViewModel* playerBar = nullptr;
         FullscreenPlayerViewModel* fullscreen = nullptr;
         QueueRailViewModel* queueRail = nullptr;
+        PlayHistoryViewModel* history = nullptr;
         ToastQueue* toasts = nullptr;
         SettingsViewModel* settings = nullptr;
         AppLanguageViewModel* language = nullptr;
@@ -204,6 +210,7 @@ public:
         CatalogPageViewModel* catalogPage = nullptr;
         CatalogArtistViewModel* catalogArtist = nullptr;
         LyricsViewModel* lyrics = nullptr;
+        LyricsNotesViewModel* lyricsNotes = nullptr;
         CatalogItemMenu* catalogItemMenu = nullptr;
         OfflineViewModel* offline = nullptr;
         AudioOutputViewModel* audioOutput = nullptr;
@@ -234,6 +241,7 @@ public:
     [[nodiscard]] PlayerBarViewModel* playerBar() const { return m_parts.playerBar; }
     [[nodiscard]] FullscreenPlayerViewModel* fullscreen() const { return m_parts.fullscreen; }
     [[nodiscard]] QueueRailViewModel* queueRail() const { return m_parts.queueRail; }
+    [[nodiscard]] PlayHistoryViewModel* history() const { return m_parts.history; }
     [[nodiscard]] ToastQueue* toasts() const { return m_parts.toasts; }
     [[nodiscard]] SettingsViewModel* settings() const { return m_parts.settings; }
     [[nodiscard]] AddonsViewModel* addons() const { return m_parts.addons; }
@@ -267,6 +275,7 @@ public:
     [[nodiscard]] CatalogPageViewModel* catalogPage() const { return m_parts.catalogPage; }
     [[nodiscard]] CatalogArtistViewModel* catalogArtist() const { return m_parts.catalogArtist; }
     [[nodiscard]] LyricsViewModel* lyrics() const { return m_parts.lyrics; }
+    [[nodiscard]] LyricsNotesViewModel* lyricsNotes() const { return m_parts.lyricsNotes; }
     [[nodiscard]] CatalogItemMenu* catalogItemMenu() const { return m_parts.catalogItemMenu; }
     [[nodiscard]] OfflineViewModel* offline() const { return m_parts.offline; }
     [[nodiscard]] AudioOutputViewModel* audioOutput() const { return m_parts.audioOutput; }

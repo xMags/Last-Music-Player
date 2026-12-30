@@ -5,9 +5,9 @@ import LastMusicPlayer
 
 // The player bar (index.html 109-142; styles.css 1344-1448): the current song
 // on the left, the transport and seek bar in the middle (at most 500px wide),
-// the timer, queue, full screen and volume on the right. Three columns of 300px,
-// flexible and 300px, 20px apart, 24px from the edges; at 899px and below the
-// columns become (180px or more, 1 part), (240px or more, 1.5 parts), 230px.
+// the timer, lyrics, queue, full screen and volume on the right. Three columns of
+// 300px, flexible and 300px, 20px apart, 24px from the edges; at 899px and below the
+// columns become (180px or more, 1 part), (the rest, 1.5 parts), 264px.
 // With no song loaded the seek row and the like and share buttons hide and
 // skipping is greyed out.
 GlassSurface {
@@ -16,8 +16,8 @@ GlassSurface {
     readonly property bool idle: !App.playerBar.hasTrack
     readonly property bool narrow: App.layout.sidebarCollapsed
     readonly property real inner: width - 2 * 24 - 2 * 20
-    readonly property real sideWidth: narrow ? 230 : 300
-    readonly property real leftWidth: narrow ? Math.max(180, (inner - 230) / 2.5) : 300
+    readonly property real sideWidth: narrow ? 264 : 300
+    readonly property real leftWidth: narrow ? Math.max(180, (inner - sideWidth) / 2.5) : 300
     // Where the middle column starts, from the edge the song stands at.
     readonly property real centreStart: 24 + leftWidth + 20
 
@@ -77,21 +77,39 @@ GlassSurface {
             compact: bar.narrow
         }
 
-        // With a station playing the queue button opens saved stations, then the rail.
+        // Neither a station nor an episode has lyrics.
+        IconButton {
+            readonly property bool isShown: App.layout.panel === ShellLayoutViewModel.Lyrics
+
+            visible: !App.playerBar.live && !App.playerBar.episode
+            iconName: "song-words"
+            opened: isShown
+            Accessible.name: qsTr("Lyrics")
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Lyrics")
+            ToolTip.delay: 500
+            onClicked: App.layout.openPanel(isShown ? ShellLayoutViewModel.Closed : ShellLayoutViewModel.Lyrics)
+        }
+
+        // With a station playing the queue button opens saved stations, then the panel.
         IconButton {
             id: queueButton
 
             readonly property bool opensStations: App.playerBar.live && App.capabilities.playStations
+            // The panel falls back to the queue, or the station, where there are no lyrics.
+            readonly property bool isShown: App.layout.panel === ShellLayoutViewModel.Queue
+                || (App.layout.panel === ShellLayoutViewModel.Lyrics && (App.playerBar.live || App.playerBar.episode))
 
             Accessible.name: App.playerBar.live ? App.liveRadio.title : qsTr("Queue")
             iconName: App.playerBar.live ? "radio" : "queue"
-            active: opensStations ? App.navigator.currentKind === Route.Stations : App.layout.railOpen
+            active: opensStations && App.navigator.currentKind === Route.Stations
+            opened: isShown
             ToolTip.visible: hovered
             ToolTip.text: Accessible.name
             ToolTip.delay: 500
             onClicked: {
                 if (!opensStations || !App.stations.openSaved())
-                    App.layout.toggleRail()
+                    App.layout.openPanel(isShown ? ShellLayoutViewModel.Closed : ShellLayoutViewModel.Queue)
             }
             // Where a song sent to the queue lands while the side panel is shut.
             Component.onCompleted: App.effects.addQueueTarget(queueButton, 0.5, 0)
@@ -121,24 +139,13 @@ GlassSurface {
             visible: offered
             iconName: "solid-devices"
             iconSize: 18
-            active: App.cast.active || App.playerBar.remote || App.layout.connectOpen
+            active: App.cast.active || App.playerBar.remote
+            opened: App.layout.panel === ShellLayoutViewModel.Connect
             Accessible.name: label
             ToolTip.visible: hovered
             ToolTip.text: label
             ToolTip.delay: 500
             onClicked: App.layout.toggleConnect()
-
-            // The open panel is marked with a 4px accent dot under the button.
-            Rectangle {
-                visible: App.layout.connectOpen
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 1
-                width: 4
-                height: 4
-                radius: 2
-                color: Theme.accentColor
-            }
         }
 
         IconButton {

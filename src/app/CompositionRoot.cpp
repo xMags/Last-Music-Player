@@ -47,6 +47,7 @@
 #include "core/settings/SettingKeys.h"
 #include "core/playback/QueueEngine.h"
 #include "platform/windows/WindowsAppIdentity.h"
+#include "platform/windows/WindowsChineseReading.h"
 #include "ui/images/ArtworkImageProvider.h"
 #include "ui/player/CoverSource.h"
 #include "ui/player/EmbeddedCoverImageProvider.h"
@@ -437,7 +438,7 @@ CompositionRoot::CompositionRoot()
     , m_playbackNotices(m_player, m_mode, m_toasts)
     , m_savedStationToasts(m_savedStations, m_toasts)
     , m_fullscreen(m_player, m_settings, m_layout, m_toasts)
-    , m_queueRail(m_player, m_library, m_toasts, &m_connectSync)
+    , m_queueRail(m_player, m_toasts, &m_connectSync)
     , m_ambient(m_player)
     , m_themeBinding(m_settings)
     , m_settingsViewModel(m_settings, m_player, m_mode)
@@ -466,6 +467,7 @@ CompositionRoot::CompositionRoot()
                          .picker = m_folderPicker,
                          .links = m_externalLinks})
     , m_trackMenu(m_trackActions, &m_toasts)
+    , m_playHistory({.library = m_library, .player = m_player, .actions = m_trackActions, .trackMenu = m_trackMenu})
     , m_libraryPage({.library = m_library,
                      .groups = m_groups,
                      .actions = m_trackActions,
@@ -621,6 +623,19 @@ CompositionRoot::CompositionRoot()
                    });
                },
                [this]() { return !core::mode::keepsLibraryOnThisPc(m_mode.mode()); })
+    , m_lyricsNotes({.player = m_player,
+                     .lyrics = m_lyrics,
+                     .settings = m_settings,
+                     .pronunciation = core::lyrics::Pronunciation(platform::windows::chineseReading()),
+                     .findWriters =
+                         [this](const core::Track& track) {
+                             // An account service does not name them, so Melometa fills in there too.
+                             if (m_mode.onlyThisPc() || !m_mode.melometaEnabled()) {
+                                 return QtFuture::makeReadyValueFuture(
+                                     core::melometa::Songwriters::Outcome(QStringList()));
+                             }
+                             return m_melometa.songwriters().find(track.title, track.artist);
+                         }})
     , m_offlineArtistPhotos(m_catalog, m_paths.pictureCacheFolder() + QStringLiteral("/artist-photos.json"))
     , m_offline({.downloads = m_downloads,
                  .actions = m_trackActions,
@@ -921,6 +936,7 @@ CompositionRoot::CompositionRoot()
           .playerBar = &m_playerBar,
           .fullscreen = &m_fullscreen,
           .queueRail = &m_queueRail,
+          .history = &m_playHistory,
           .toasts = &m_toasts,
           .settings = &m_settingsViewModel,
           .language = &m_appLanguage,
@@ -954,6 +970,7 @@ CompositionRoot::CompositionRoot()
           .catalogPage = &m_catalogPage,
           .catalogArtist = &m_catalogArtist,
           .lyrics = &m_lyrics,
+          .lyricsNotes = &m_lyricsNotes,
           .catalogItemMenu = &m_catalogItemMenu,
           .offline = &m_offline,
           .audioOutput = &m_audioOutput,
@@ -1130,9 +1147,10 @@ CompositionRoot::CompositionRoot()
     QObject::connect(&m_connectSync, &core::connect::ConnectSync::notice, &m_toasts,
                      [this](const QString& text) { m_toasts.show(text, true); });
     updateConnect();
+    QObject::connect(&m_home, &ui::HomeViewModel::historyRequested, &m_layout,
+                     &ui::ShellLayoutViewModel::openHistory);
     // A queue row's menu also offers the song menu's items.
     m_queueRail.setTrackMenu(&m_trackMenu);
-    m_queueRail.setTrackActions(&m_trackActions);
     // Discord presence follows its setting and the player.
     m_presence.setEnabled(m_settings.boolean(core::settings::keys::DiscordPresence, false));
     m_presenceVisibilityTimer.setSingleShot(true);
@@ -1566,7 +1584,21 @@ void CompositionRoot::showViewForReview(const QString& view)
         return;
     }
     if (view == QLatin1StringView("queue")) {
-        m_layout.setRailOpen(true);
+        m_layout.openPanel(ui::ShellLayoutViewModel::Panel::Queue);
+        return;
+    }
+    if (view == QLatin1StringView("history")) {
+        m_layout.openHistory();
+        return;
+    }
+    if (view == QLatin1StringView("lyrics")) {
+        m_layout.openPanel(ui::ShellLayoutViewModel::Panel::Lyrics);
+        return;
+    }
+    // The lyrics, or the queue, of a song from this PC's library.
+    if (view == QLatin1StringView("song-lyrics") || view == QLatin1StringView("song-queue")) {
+        playSongForReview(view == QLatin1StringView("song-lyrics") ? ui::ShellLayoutViewModel::Panel::Lyrics
+                                                                   : ui::ShellLayoutViewModel::Panel::Queue);
         return;
     }
     if (view == QLatin1StringView("player")) {
@@ -1709,6 +1741,18 @@ void CompositionRoot::showSearchForReview(const QString& query)
     searchFor(query);
 }
 
+void CompositionRoot::playSongForReview(ui::ShellLayoutViewModel::Panel panel)
+{
+    const QList<core::Track> songs = m_library.loadTracks();
+    if (songs.isEmpty()) {
+        return;
+    }
+    // Beside the player in use: seen, not heard.
+    m_player.setMuted(true);
+    m_player.playInContext(songs.constFirst(), songs);
+    m_layout.openPanel(panel);
+}
+
 void CompositionRoot::playStationForReview(bool isSaved, bool isFullscreen)
 {
     m_navigator.openView(static_cast<int>(ui::Route::Kind::Stations));
@@ -1721,7 +1765,7 @@ void CompositionRoot::playStationForReview(bool isSaved, bool isFullscreen)
         }
         // Beside the player in use: seen, not heard.
         m_player.setMuted(true);
-        m_layout.setRailOpen(true);
+        m_layout.openPanel(ui::ShellLayoutViewModel::Panel::Queue);
         m_stations.play(m_stations.found(), 0);
         if (isFullscreen) {
             m_fullscreen.openPlayer();
@@ -1821,6 +1865,7 @@ void CompositionRoot::refreshLibraryViews()
     m_homeMixes.refresh(true);
     m_sidebar.refreshPlaylists();
     m_libraryPage.refresh();
+    m_playHistory.refresh();
     m_home.refresh();
 }
 

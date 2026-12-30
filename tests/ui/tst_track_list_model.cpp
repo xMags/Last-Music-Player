@@ -1,6 +1,9 @@
+#include <QDateTime>
 #include <QList>
+#include <QLocale>
 #include <QObject>
 #include <QSignalSpy>
+#include <QScopeGuard>
 #include <QString>
 #include <QTest>
 
@@ -64,6 +67,7 @@ class TrackListModelTest : public QObject {
 private slots:
     void shortListShowsDisplayText();
     void unknownLengthShowsNothing();
+    void aPlayIsNamedByItsDayAndTime();
     void longListLoadsInPages();
     void fetchAllLoadsEverything();
     void shrunkenSourceStopsAsking();
@@ -98,6 +102,37 @@ void TrackListModelTest::unknownLengthShowsNothing()
     model.setTracks({unknown, song(2)});
     QCOMPARE(model.data(model.index(0), TrackListModel::DurationTextRole).toString(), QString());
     QCOMPARE(model.data(model.index(1), TrackListModel::DurationTextRole).toString(), QStringLiteral("3:00"));
+}
+
+void TrackListModelTest::aPlayIsNamedByItsDayAndTime()
+{
+    const QLocale before;
+    const auto restore = qScopeGuard([before] { QLocale::setDefault(before); });
+    QLocale::setDefault(QLocale(QLocale::English));
+
+    const QDate today = QDate::currentDate();
+    const QTime afternoon(17, 42);
+    const auto playedOn = [&](QDate day) {
+        Track track = song(1);
+        track.lastPlayedAt = QDateTime(day, afternoon).toUTC().toString(Qt::ISODate);
+        TrackListModel model;
+        model.setTracks({track});
+        return model.index(0).data(TrackListModel::PlayedDayRole).toString();
+    };
+    QCOMPARE(playedOn(today), QStringLiteral("Today"));
+    QCOMPARE(playedOn(today.addDays(-1)), QStringLiteral("Yesterday"));
+    QCOMPARE(playedOn(today.addDays(-6)), QLocale().standaloneDayName(today.addDays(-6).dayOfWeek()));
+    // A week ago the weekday would be today's.
+    QVERIFY(playedOn(today.addDays(-7)).startsWith(QString::number(today.addDays(-7).day()) + QLatin1Char(' ')));
+    QCOMPARE(playedOn(QDate(2019, 3, 5)), QStringLiteral("5 March 2019"));
+
+    Track track = song(1);
+    track.lastPlayedAt = QDateTime(today, afternoon).toUTC().toString(Qt::ISODate);
+    TrackListModel model;
+    model.setTracks({track, song(2)});
+    QCOMPARE(model.index(0).data(TrackListModel::PlayedTimeRole).toString(),
+             QLocale::system().toString(afternoon, QLocale::ShortFormat));
+    QCOMPARE(model.index(1).data(TrackListModel::PlayedTimeRole).toString(), QString());
 }
 
 void TrackListModelTest::longListLoadsInPages()

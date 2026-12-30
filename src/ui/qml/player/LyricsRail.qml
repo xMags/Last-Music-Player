@@ -1,19 +1,30 @@
 import QtQuick
 import LastMusicPlayer
 
-// The Lyrics tab of the queue rail: the lyrics alone, since the player bar
-// already names the song. While nothing plays, the idle panel shows instead.
+// The lyrics in the side panel, alone: the player bar already names the song.
 Item {
-    id: rail
+    Component.onCompleted: App.lyricsNotes.shown = true
+    Component.onDestruction: App.lyricsNotes.shown = false
 
     LyricsPanel {
         anchors.fill: parent
+        anchors.leftMargin: 20
+        anchors.rightMargin: 20
+        anchors.bottomMargin: notes.height
         visible: App.queueRail.hasTrack
     }
 
-    QueueIdlePanel {
-        anchors.fill: parent
-        anchors.bottomMargin: 16
+    LyricsNotes {
+        id: notes
+
+        x: 28
+        anchors.bottom: parent.bottom
+        width: parent.width - 2 * x
+        height: implicitHeight
+    }
+
+    SidePanelNote {
         visible: !App.queueRail.hasTrack
+        text: qsTr("Play a song to see its lyrics")
     }
 }

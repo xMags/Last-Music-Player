@@ -2849,7 +2849,7 @@
     </message>
 </context>
 <context>
-    <name>HistoryPage</name>
+    <name>HistoryPanel</name>
     <message>
         <source>The songs you play show here.</source>
         <translation>As músicas que você toca aparecem aqui.</translation>
@@ -3283,6 +3283,18 @@
     </message>
 </context>
 <context>
+    <name>LyricsNotes</name>
+    <message>
+        <source>&lt;b&gt;Written by&lt;/b&gt; %1</source>
+        <extracomment>The words between &lt;b&gt; and &lt;/b&gt; stand out; %1 is one name or more.</extracomment>
+        <translation>&lt;b&gt;Escrita por&lt;/b&gt; %1</translation>
+    </message>
+    <message>
+        <source>Pronunciation</source>
+        <translation>Pronúncia</translation>
+    </message>
+</context>
+<context>
     <name>LyricsPanel</name>
     <message>
         <source>Lyrics didn&apos;t load</source>
@@ -3323,6 +3335,13 @@
     <message>
         <source>Lyrics</source>
         <translation>Letra</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsRail</name>
+    <message>
+        <source>Play a song to see its lyrics</source>
+        <translation>Toque uma música para ver a letra</translation>
     </message>
 </context>
 <context>
@@ -3855,6 +3874,10 @@
 <context>
     <name>PlayerBar</name>
     <message>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
         <source>Queue</source>
         <translation>Fila</translation>
     </message>
@@ -4139,25 +4162,6 @@
     </message>
 </context>
 <context>
-    <name>QueueIdlePanel</name>
-    <message>
-        <source>RECENTLY PLAYED</source>
-        <translation>TOCADAS RECENTEMENTE</translation>
-    </message>
-    <message>
-        <source>NOW PLAYING</source>
-        <translation>TOCANDO AGORA</translation>
-    </message>
-    <message>
-        <source>Nothing playing yet.</source>
-        <translation>Nada tocando ainda.</translation>
-    </message>
-    <message>
-        <source>Play %1</source>
-        <translation>Tocar %1</translation>
-    </message>
-</context>
-<context>
     <name>QueueList</name>
     <message>
         <source>Your queue is clear.</source>
@@ -4165,10 +4169,10 @@
     </message>
 </context>
 <context>
-    <name>QueueNowPlayingHeader</name>
+    <name>QueueNowPlaying</name>
     <message>
-        <source>NOW PLAYING</source>
-        <translation>TOCANDO AGORA</translation>
+        <source>Now playing</source>
+        <translation>Tocando agora</translation>
     </message>
 </context>
 <context>
@@ -4180,6 +4184,10 @@
 </context>
 <context>
     <name>QueueSectionHeader</name>
+    <message>
+        <source>Up next</source>
+        <translation>A seguir</translation>
+    </message>
     <message>
         <source>NEXT IN QUEUE</source>
         <translation>NA FILA</translation>
@@ -4261,17 +4269,6 @@
     <message>
         <source>Albums you add show here, the newest first.</source>
         <translation>Os álbuns que você adiciona aparecem aqui, os mais novos primeiro.</translation>
-    </message>
-</context>
-<context>
-    <name>RightRail</name>
-    <message>
-        <source>Up Next</source>
-        <translation>A seguir</translation>
-    </message>
-    <message>
-        <source>Lyrics</source>
-        <translation>Letra</translation>
     </message>
 </context>
 <context>
@@ -4694,6 +4691,21 @@
     <message>
         <source>You&apos;re offline. Downloaded songs still play.</source>
         <translation>Você está offline. As músicas baixadas continuam tocando.</translation>
+    </message>
+</context>
+<context>
+    <name>SidePanel</name>
+    <message>
+        <source>Up Next</source>
+        <translation>A seguir</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Histórico</translation>
+    </message>
+    <message>
+        <source>No songs up next</source>
+        <translation>Nenhuma música a seguir</translation>
     </message>
 </context>
 <context>
@@ -7225,16 +7237,8 @@
         <translation>Playlists</translation>
     </message>
     <message>
-        <source>History</source>
-        <translation>Histórico</translation>
-    </message>
-    <message>
         <source>Recently added</source>
         <translation>Adicionadas recentemente</translation>
-    </message>
-    <message>
-        <source>Last played</source>
-        <translation>Última reprodução</translation>
     </message>
     <message>
         <source>Name</source>
@@ -7411,6 +7415,13 @@
             <numerusform>%n álbum</numerusform>
             <numerusform>%n álbuns</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::LyricsNotesViewModel</name>
+    <message>
+        <source>Pronunciation</source>
+        <translation>Pronúncia</translation>
     </message>
 </context>
 <context>
@@ -8065,10 +8076,6 @@
         <translation>Downloads</translation>
     </message>
     <message>
-        <source>History</source>
-        <translation>Histórico</translation>
-    </message>
-    <message>
         <source>Liked Songs</source>
         <translation>Músicas curtidas</translation>
     </message>
@@ -8238,10 +8245,6 @@
     <message>
         <source>Yesterday</source>
         <translation>Ontem</translation>
-    </message>
-    <message>
-        <source>Earlier this week</source>
-        <translation>No início desta semana</translation>
     </message>
     <message>
         <source>Earlier</source>

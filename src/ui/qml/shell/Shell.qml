@@ -6,9 +6,9 @@ import LastMusicPlayer
 
 // The application frame (index.html 47-142; styles.css 241-248, 1175-1191,
 // 1785-1819): the left sidebar running the full height above the player bar,
-// the title strip beside it, the content panel, the queue rail, and the
-// player bar along the bottom. App.layout decides the widths; below 1180px the
-// rail opens over the content instead of taking a column.
+// the title strip beside it, the content panel, and the player bar along the
+// bottom. The side panel opens at the end; the content makes room for it, or in a
+// narrower window goes on behind it, cut off. App.layout decides the widths.
 //
 // The full-screen player covers all of it; the page behind is hidden then,
 // so neither the pointer nor Tab reaches it, while the title strip stays on
@@ -24,7 +24,6 @@ Item {
 
     readonly property int titleHeight: App.windowChrome.custom ? Theme.titleBarHeight : 0
     readonly property int bodyHeight: height - Theme.playerBarHeight
-    readonly property bool railInColumn: App.layout.railDocked && App.layout.railOpen
     readonly property bool typing: Window.activeFocusItem instanceof TextInput || Window.activeFocusItem instanceof TextEdit
     // The welcome flow covers the shell: its keys and the Back button do not
     // reach the pages and the player underneath.
@@ -142,9 +141,11 @@ Item {
             id: contentSlot
 
             x: Direction.place(sidebarSlot.width, width, shell.width)
-            width: shell.width - sidebarSlot.width - (shell.railInColumn ? App.layout.railWidth : 0)
+            // Ends where the side panel begins: the system backdrop shows only
+            // where nothing is drawn.
+            width: shell.width - sidebarSlot.width - sidePanel.width * sidePanel.reach
             height: shell.bodyHeight
-            besideRail: shell.railInColumn
+            clip: true
 
             // Only the ground and a scrolled page's bar reach under the title strip;
             // Live radio's stage goes up to the window's top.
@@ -152,14 +153,21 @@ Item {
                 id: pagePlace
 
                 readonly property int titleStrip: App.navigator.currentKind === Route.Stations ? 0 : shell.titleHeight
+                readonly property bool makesRoom: App.layout.panelBesidePage && sidePanel.open
 
-                anchors.fill: parent
-                anchors.topMargin: titleStrip
+                // Takes its new width at once, so that it is laid out once and not
+                // on every step of the panel's slide.
+                x: Direction.place(0, width, contentSlot.width)
+                y: titleStrip
+                width: shell.width - sidebarSlot.width - (makesRoom ? sidePanel.width : 0)
+                height: contentSlot.height - y
 
                 PageHost {
                     anchors.fill: parent
                     titleStrip: pagePlace.titleStrip
-                    windowButtonsWidth: windowStrip.visible && !shell.railInColumn ? windowStrip.buttonsWidth : 0
+                    coveredEnd: pagePlace.makesRoom ? 0
+                        : Math.max(windowStrip.visible ? windowStrip.buttonsWidth : 0,
+                                   App.layout.panelBesidePage ? 0 : sidePanel.width * sidePanel.reach)
                 }
 
                 // A card's cover flying into the page it opened.
@@ -170,57 +178,14 @@ Item {
             }
         }
 
-        // The one rail: a column of the layout, or over the content in
-        // narrower windows (moved into overlayRail). A single instance, as
-        // only one of the two places ever shows it.
-        RightRail {
-            id: rail
+        // Up to the window's top; its own content starts below the window's buttons.
+        SidePanel {
+            id: sidePanel
 
-            readonly property bool overlaid: !App.layout.railDocked
-
-            // Over the content it keeps its own face.
-            solid: overlaid
-            parent: overlaid ? overlayRail : page
-            x: overlaid ? 0 : Direction.place(shell.width - width, width, shell.width)
-            y: overlaid ? 0 : shell.titleHeight
-            width: overlaid ? overlayRail.width : App.layout.railWidth
-            height: overlaid ? overlayRail.height : shell.bodyHeight - y
-            // Over the content, overlayRail shows and hides it.
-            visible: overlaid || shell.railInColumn
-            tab: App.layout.railTab
-
-            // border-left: 1px solid divider, over the content only.
-            Rectangle {
-                anchors.left: parent.left
-                visible: rail.overlaid
-                width: 1
-                height: parent.height
-                color: Theme.divider
-            }
-        }
-
-        // The rail over the content in narrower windows: from the top of the
-        // window down to the player bar, with a soft shadow to its left.
-        // Fixed over everything, the title strip and its caption buttons
-        // included (.sidebar-right: position fixed, top 0, z-index 80 over
-        // the titlebar's 2), so its tabs are never cut.
-        Item {
-            id: overlayRail
-
-            parent: shell
-            x: Direction.place(shell.width - width, width, shell.width)
-            y: 0
-            width: App.layout.railOverlayWidth
+            x: Direction.place(shell.width - width * reach, width, shell.width)
+            width: App.layout.panelWidth
             height: shell.bodyHeight
-            visible: !App.layout.railDocked && App.layout.railOpen && !App.fullscreen.open
-            z: 96
-
-            AppRectangularShadow {
-                anchors.fill: parent
-                offset.x: Direction.mirrored ? 12 : -12
-                blur: 36
-                color: Theme.railShadow
-            }
+            titleStrip: shell.titleHeight
         }
 
         PlayerBar {

@@ -4,14 +4,13 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // The Up Next header (.queue-header, styles.css 1270-1276 and 1896-1914):
-// "Next in queue" (with its hairline in the rail, plain in the full-screen
-// panel), "Autoplay off" in the accent colour while related songs will not
-// top the queue up, and, while songs are queued, the red "Clear", which asks
-// first.
+// "Up next" in the side panel, small capitals in the full-screen panel,
+// "Autoplay off" in the accent colour while related songs will not top the
+// queue up, and, while songs are queued, the red "Clear".
 RowLayout {
     id: header
 
-    property bool rule: true
+    property bool isFullscreen: false
     property color labelColor: Theme.fgTertiary
     property color statusColor: Theme.accentColor
     property color clearColor: Theme.queueClear
@@ -19,14 +18,19 @@ RowLayout {
 
     spacing: 8
 
-    // It takes the free width with or without its hairline, so the status
-    // and Clear always sit at the right end.
+    // Each takes the free width, so the status and Clear sit at the end.
+    PanelHeading {
+        Layout.fillWidth: true
+        visible: !header.isFullscreen
+        text: qsTr("Up next")
+    }
+
     RailSectionLabel {
         Layout.fillWidth: true
         Layout.maximumWidth: Number.POSITIVE_INFINITY
-        Layout.rightMargin: header.rule ? 12 : 0
+        visible: header.isFullscreen
         text: qsTr("NEXT IN QUEUE")
-        rule: header.rule
+        rule: false
         textColor: header.labelColor
     }
 
@@ -54,7 +58,7 @@ RowLayout {
             id: clearLabel
 
             text: qsTr("Clear")
-            font: Theme.queueAction
+            font: header.isFullscreen ? Theme.queueAction : Theme.trackArtist
             color: clear.hovered ? header.clearHoverColor : header.clearColor
 
             // :hover underlines it, 3px below the text.

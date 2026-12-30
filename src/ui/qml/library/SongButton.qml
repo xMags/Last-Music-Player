@@ -21,6 +21,7 @@ T.AbstractButton {
     required property bool hasFile
 
     property color restColor: "transparent"
+    property real cornerRadius: 0
     // A song of the web that is not on this PC, with no network.
     readonly property bool offlineUnplayable: App.connectivity.offline && remoteUrl !== "" && !hasFile
         && App.offline.markRevision >= 0 && App.offline.markOf(remoteUrl).state !== "done"
@@ -58,10 +59,12 @@ T.AbstractButton {
     }
 
     background: Rectangle {
+        radius: song.cornerRadius
         color: song.playing ? Theme.accentSel : song.hovered && !song.unavailable ? Theme.rowHover : song.restColor
 
         FocusRing {
             shown: song.visualFocus
+            controlRadius: song.cornerRadius
             offset: -2 - Theme.focusRingWidth
         }
     }

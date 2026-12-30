@@ -23,7 +23,7 @@ Item {
     readonly property bool accountArtists: artists && App.accountArtists.active
     readonly property bool playlists: !downloads && App.library.tab === "playlists"
     readonly property bool sorts: downloads ? App.offline.hasDownloads
-        : ["artists", "albums", "songs", "history"].includes(App.library.tab)
+        : ["artists", "albums", "songs"].includes(App.library.tab)
     readonly property string pageName: downloads ? qsTr("Downloads") : App.library.title
     readonly property string query: downloads ? App.offline.findText
         : accountArtists ? App.accountArtists.query : App.library.findText

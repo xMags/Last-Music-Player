@@ -1,14 +1,10 @@
 #include "ui/player/QueueRailViewModel.h"
 
-#include <QSet>
-
 #include <algorithm>
 #include <cstdlib>
 #include <utility>
 
 #include "core/connect/ConnectSync.h"
-#include "core/db/LibraryQueries.h"
-#include "core/library/TrackActions.h"
 #include "core/playback/PlayerController.h"
 #include "core/playback/QueueTrackIdentity.h"
 #include "ui/toasts/ToastQueue.h"
@@ -35,29 +31,17 @@ constexpr QLatin1StringView kSongPrefix{"song:"};
 
 } // namespace
 
-QueueRailViewModel::QueueRailViewModel(core::PlayerController& player, core::db::LibraryQueries& library,
-                                       ToastQueue& toasts, core::connect::ConnectSync* link, QObject* parent)
+QueueRailViewModel::QueueRailViewModel(core::PlayerController& player, ToastQueue& toasts,
+                                       core::connect::ConnectSync* link, QObject* parent)
     : QObject(parent)
     , m_player(player)
     , m_connect(link)
-    , m_library(library)
     , m_toasts(toasts)
     , m_queue(this)
-    , m_recent(this)
     , m_menu(this)
 {
     connect(&m_player, &core::PlayerController::queueChanged, this, &QueueRailViewModel::refreshQueue);
-    connect(&m_player, &core::PlayerController::currentTrackChanged, this, [this]() {
-        if (!m_player.currentTrack()) {
-            refreshRecent();
-        }
-        emit trackChanged();
-    });
-    connect(&m_player, &core::PlayerController::trackDetailsChanged, this, [this]() {
-        if (!m_player.currentTrack()) {
-            refreshRecent();
-        }
-    });
+    connect(&m_player, &core::PlayerController::currentTrackChanged, this, &QueueRailViewModel::trackChanged);
     connect(&m_player, &core::PlayerController::autoplayChanged, this,
             &QueueRailViewModel::autoplayStatusChanged);
     connect(&m_player, &core::PlayerController::repeatModeChanged, this,
@@ -71,9 +55,6 @@ QueueRailViewModel::QueueRailViewModel(core::PlayerController& player, core::db:
         });
     }
     refreshQueue();
-    if (!m_player.currentTrack()) {
-        refreshRecent();
-    }
 }
 
 bool QueueRailViewModel::remote() const
@@ -216,20 +197,6 @@ void QueueRailViewModel::clearUpcoming()
     m_player.clearUpcoming();
 }
 
-void QueueRailViewModel::playRecent(int row)
-{
-    // The rows are the first songs of the context, in its order.
-    if (!inRange(row, m_recent.count()) || !inRange(row, m_recentContext.size())) {
-        return;
-    }
-    const QList<core::Track> context = m_recentContext;
-    if (m_actions != nullptr && m_actions->asksForPlaybackSource()) {
-        (void)m_actions->play(context.at(row), context);
-        return;
-    }
-    m_player.playInContext(context.at(row), context);
-}
-
 bool QueueRailViewModel::rowStillMatches(int row, const QString& rowKey) const
 {
     return !rowKey.isEmpty() && m_queue.keyAt(row) == rowKey && inRange(row, visibleCount());
@@ -318,27 +285,6 @@ void QueueRailViewModel::refreshQueue()
         return;
     }
     m_queue.setEntries(m_player.visibleQueue());
-}
-
-void QueueRailViewModel::refreshRecent()
-{
-    // The latest plays, newest first, each song once; songs that cannot
-    // play are left out.
-    m_recentContext.clear();
-    QSet<QString> seen;
-    for (const core::Track& track : m_library.loadHistoryTracks()) {
-        const QString identity = core::queueTrackIdentity(track);
-        if (track.unavailable || identity.isEmpty() || seen.contains(identity)) {
-            continue;
-        }
-        seen.insert(identity);
-        m_recentContext.append(track);
-    }
-    QList<core::QueueEntry> shown;
-    for (const core::Track& track : m_recentContext.first(std::min<qsizetype>(RecentLimit, m_recentContext.size()))) {
-        shown.append(core::QueueEntry{.track = track, .kind = core::QueueEntryKind::Context, .sourceIndex = 0});
-    }
-    m_recent.setEntries(shown);
 }
 
 } // namespace lmp::ui

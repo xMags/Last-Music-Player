@@ -7,7 +7,8 @@ import LastMusicPlayer
 //   Square  - row actions (.tr-like, views.css 241-251): 28px, small radius.
 //   Overlay - the menu button over artwork (.card-menu-button,
 //             styles.css 848-868): 30px circle, white on a dark glass disc.
-// `active` shows the on state (liked, repeat on) in the accent colour.
+// `active` shows the on state (liked, repeat on) in the accent colour, and
+// `opened` that what the button opens is on show, on a soft accent ground.
 T.Button {
     id: control
 
@@ -16,6 +17,7 @@ T.Button {
     required property string iconName
     property int shape: IconButton.Round
     property bool active: false
+    property bool opened: false
     property real iconSize: 16
     // The icon's colour at rest.
     property color ink: Theme.fgSecondary
@@ -82,8 +84,13 @@ T.Button {
         },
         State {
             name: "activeHover"
-            when: control.active && control.lit
+            when: (control.active || control.opened) && control.lit
             PropertyChanges { surface.color: Theme.hover; glyph.color: Theme.accentColor }
+        },
+        State {
+            name: "opened"
+            when: control.opened
+            PropertyChanges { surface.color: Theme.accentSel; glyph.color: Theme.accentColor }
         },
         State {
             name: "active"

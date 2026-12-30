@@ -56,7 +56,7 @@ Item {
         QueueSectionHeader {
             Layout.fillWidth: true
             Layout.bottomMargin: 10
-            rule: false
+            isFullscreen: true
             labelColor: Theme.fullscreenSecondaryText
             statusColor: Theme.fullscreenSecondaryText
             clearColor: Theme.fullscreenButtonGlyph

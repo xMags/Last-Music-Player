@@ -26,18 +26,32 @@ namespace {
         && std::equal(shown.cbegin(), shown.cend(), tracks.cbegin());
 }
 
-[[nodiscard]] QString playedDayText(const QString& playedAt)
+[[nodiscard]] QDateTime playedAt(const core::Track& track)
+{
+    return QDateTime::fromString(track.lastPlayedAt, Qt::ISODate).toLocalTime();
+}
+
+// "Today", "Yesterday", the weekday within a week, then the date.
+[[nodiscard]] QString playedDayText(QDate day)
 {
     constexpr int DaysOfAWeek = 7;
-    const QDate day = QDateTime::fromString(playedAt, Qt::ISODate).toLocalTime().date();
-    const qint64 daysAgo = day.isValid() ? day.daysTo(QDate::currentDate()) : DaysOfAWeek;
+    if (!day.isValid()) {
+        return TrackListModel::tr("Earlier");
+    }
+    const QDate today = QDate::currentDate();
+    const qint64 daysAgo = day.daysTo(today);
     if (daysAgo <= 0) {
         return TrackListModel::tr("Today");
     }
     if (daysAgo == 1) {
         return TrackListModel::tr("Yesterday");
     }
-    return daysAgo < DaysOfAWeek ? TrackListModel::tr("Earlier this week") : TrackListModel::tr("Earlier");
+
+    const QLocale language;
+    if (daysAgo < DaysOfAWeek) {
+        return language.standaloneDayName(day.dayOfWeek());
+    }
+    return language.toString(day, day.year() == today.year() ? QStringLiteral("d MMMM") : QStringLiteral("d MMMM yyyy"));
 }
 
 } // namespace
@@ -98,7 +112,9 @@ QVariant TrackListModel::data(const QModelIndex& index, int role) const
     case PlayCountRole:
         return track.playCount > 0 ? QLocale().toString(track.playCount) : QString();
     case PlayedDayRole:
-        return playedDayText(track.lastPlayedAt);
+        return playedDayText(playedAt(track).date());
+    case PlayedTimeRole:
+        return QLocale::system().toString(playedAt(track).time(), QLocale::ShortFormat);
     case SelectedRole:
         return m_selected.contains(index.row());
     default:
@@ -129,6 +145,7 @@ QHash<int, QByteArray> TrackListModel::roleNames() const
         {GenreRole, "genre"},
         {PlayCountRole, "playCount"},
         {PlayedDayRole, "playedDay"},
+        {PlayedTimeRole, "playedTime"},
     };
 }
 

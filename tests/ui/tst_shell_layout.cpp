@@ -7,20 +7,21 @@
 #include "ui/shell/ShellLayoutViewModel.h"
 
 using lmp::ui::ShellLayoutViewModel;
+using Panel = ShellLayoutViewModel::Panel;
+using QueueTab = ShellLayoutViewModel::QueueTab;
 
 // Each threshold is checked one pixel on either side.
 class ShellLayoutTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void connectTakesTheRailAndGivesItBack();
     void sidebarWidthSteps();
-    void railWidthAndDocking();
-    void overlayWidthIsCappedAt88Percent();
-    void railStartsClosedInANarrowWindow();
-    void crossingTheDockingWidthOpensOrClosesTheRail();
-    void toggleIsRemembered();
-    void railIsKeptBetweenRuns();
+    void panelWidthIsCappedAt88Percent();
+    void onePanelTakesTheOthersPlace();
+    void connectGivesBackWhatItCovered();
+    void historyOpensInTheQueuesPanel();
+    void panelIsKeptBetweenRuns();
+    void aNarrowWindowStartsWithoutThePanel();
 };
 
 void ShellLayoutTest::sidebarWidthSteps()
@@ -38,95 +39,61 @@ void ShellLayoutTest::sidebarWidthSteps()
     QVERIFY(layout.sidebarCollapsed());
 }
 
-void ShellLayoutTest::railWidthAndDocking()
-{
-    ShellLayoutViewModel layout;
-    layout.setWindowWidth(1500);
-    QCOMPARE(layout.railWidth(), 380);
-    layout.setWindowWidth(1499);
-    QCOMPARE(layout.railWidth(), 300);
-    layout.setWindowWidth(1180);
-    QVERIFY(layout.railDocked());
-    layout.setWindowWidth(1179);
-    QVERIFY(!layout.railDocked());
-}
-
-void ShellLayoutTest::overlayWidthIsCappedAt88Percent()
+void ShellLayoutTest::panelWidthIsCappedAt88Percent()
 {
     ShellLayoutViewModel layout;
     layout.setWindowWidth(1000);
-    QCOMPARE(layout.railOverlayWidth(), 380.0);
+    QCOMPARE(layout.panelWidth(), 380.0);
     layout.setWindowWidth(400);
-    QCOMPARE(layout.railOverlayWidth(), 352.0);
+    QCOMPARE(layout.panelWidth(), 352.0);
 }
 
-void ShellLayoutTest::railStartsClosedInANarrowWindow()
-{
-    ShellLayoutViewModel narrow;
-    narrow.setWindowWidth(1179);
-    QVERIFY(!narrow.railOpen());
-    ShellLayoutViewModel wide;
-    wide.setWindowWidth(1180);
-    QVERIFY(wide.railOpen());
-}
-
-void ShellLayoutTest::crossingTheDockingWidthOpensOrClosesTheRail()
+void ShellLayoutTest::onePanelTakesTheOthersPlace()
 {
     ShellLayoutViewModel layout;
-    layout.setWindowWidth(1600);
-    layout.setRailOpen(false);
-    layout.setWindowWidth(1200); // still docked: the user's choice stays
-    QVERIFY(!layout.railOpen());
-    layout.setWindowWidth(1100); // narrowing past 1180 closes it
-    QVERIFY(!layout.railOpen());
-    layout.toggleRail();
-    QVERIFY(layout.railOpen());
+    QSignalSpy changed(&layout, &ShellLayoutViewModel::panelChanged);
+    layout.setWindowWidth(1300);
+    QCOMPARE(layout.panel(), Panel::Closed);
+    layout.openPanel(Panel::Queue);
+    layout.openPanel(Panel::Lyrics);
+    QCOMPARE(layout.panel(), Panel::Lyrics);
+    // The window's width is no reason to open or close it.
     layout.setWindowWidth(1000);
-    QVERIFY(layout.railOpen());
-    layout.setWindowWidth(1180); // widening past it opens it
-    QVERIFY(layout.railOpen());
-    layout.setWindowWidth(1179);
-    QVERIFY(!layout.railOpen());
-}
-
-void ShellLayoutTest::toggleIsRemembered()
-{
-    ShellLayoutViewModel layout;
-    QSignalSpy changed(&layout, &ShellLayoutViewModel::changed);
-    layout.setWindowWidth(1400);
-    layout.toggleRail();
-    QVERIFY(!layout.railOpen());
-    layout.setWindowWidth(1450);
-    QVERIFY(!layout.railOpen());
+    QCOMPARE(layout.panel(), Panel::Lyrics);
+    layout.closePanel();
+    QCOMPARE(layout.panel(), Panel::Closed);
     QCOMPARE(changed.count(), 3);
 }
 
-void ShellLayoutTest::connectTakesTheRailAndGivesItBack()
+void ShellLayoutTest::connectGivesBackWhatItCovered()
 {
-    lmp::ui::ShellLayoutViewModel layout;
+    ShellLayoutViewModel layout;
     layout.setWindowWidth(1300);
-    QVERIFY(layout.railOpen());
     layout.toggleConnect();
-    QVERIFY(layout.connectOpen());
-    // Queue gives the column back to the queue.
-    layout.toggleRail();
-    QVERIFY(!layout.connectOpen());
-    QVERIFY(layout.railOpen());
+    QCOMPARE(layout.panel(), Panel::Connect);
+    layout.toggleConnect();
+    QCOMPARE(layout.panel(), Panel::Closed);
 
-    // Opened with the rail closed, closing Connect closes the rail again.
-    layout.setRailOpen(false);
+    layout.openPanel(Panel::Lyrics);
     layout.toggleConnect();
-    QVERIFY(layout.railOpen());
-    layout.toggleConnect();
-    QVERIFY(!layout.connectOpen());
-    QVERIFY(!layout.railOpen());
-    // Closing the rail closes the panel.
-    layout.toggleConnect();
-    layout.setRailOpen(false);
-    QVERIFY(!layout.connectOpen());
+    layout.closeConnect();
+    QCOMPARE(layout.panel(), Panel::Lyrics);
+    // With no devices on show there is nothing to close.
+    layout.closeConnect();
+    QCOMPARE(layout.panel(), Panel::Lyrics);
 }
 
-void ShellLayoutTest::railIsKeptBetweenRuns()
+void ShellLayoutTest::historyOpensInTheQueuesPanel()
+{
+    ShellLayoutViewModel layout;
+    layout.setWindowWidth(1300);
+    layout.openPanel(Panel::Lyrics);
+    layout.openHistory();
+    QCOMPARE(layout.panel(), Panel::Queue);
+    QCOMPARE(layout.queueTab(), QueueTab::History);
+}
+
+void ShellLayoutTest::panelIsKeptBetweenRuns()
 {
     QTemporaryDir folder;
     QVERIFY(folder.isValid());
@@ -134,37 +101,45 @@ void ShellLayoutTest::railIsKeptBetweenRuns()
     {
         ShellLayoutViewModel layout(&settings);
         layout.setWindowWidth(1400);
-        QVERIFY(layout.railOpen());
-        QCOMPARE(layout.railTab(), 0);
-        layout.toggleRail();
-        layout.setRailTab(1);
+        QCOMPARE(layout.panel(), Panel::Closed);
+        QCOMPARE(layout.queueTab(), QueueTab::UpNext);
+        layout.openHistory();
+        // The devices are looked at in passing: not a choice to keep.
+        layout.toggleConnect();
     }
     {
-        // The next run opens as the user left it.
         ShellLayoutViewModel layout(&settings);
         layout.setWindowWidth(1400);
-        QVERIFY(!layout.railOpen());
-        QCOMPARE(layout.railTab(), 1);
-        // Widening past the docking width still opens it (not a choice to keep).
-        layout.setWindowWidth(1100);
-        layout.setWindowWidth(1400);
-        QVERIFY(layout.railOpen());
+        QCOMPARE(layout.panel(), Panel::Queue);
+        QCOMPARE(layout.queueTab(), QueueTab::History);
+        layout.openPanel(Panel::Lyrics);
     }
     {
-        // Opened again by the user while docked, it starts open again.
         ShellLayoutViewModel layout(&settings);
         layout.setWindowWidth(1400);
-        QVERIFY(!layout.railOpen());
-        layout.toggleRail();
-        QVERIFY(layout.railOpen());
-        // Closing the overlay in a narrow window is not a choice for the next run.
-        layout.setWindowWidth(1000);
-        layout.setRailOpen(true);
-        layout.setRailOpen(false);
+        QCOMPARE(layout.panel(), Panel::Lyrics);
+        layout.closePanel();
     }
     ShellLayoutViewModel layout(&settings);
     layout.setWindowWidth(1400);
-    QVERIFY(layout.railOpen());
+    QCOMPARE(layout.panel(), Panel::Closed);
+}
+
+void ShellLayoutTest::aNarrowWindowStartsWithoutThePanel()
+{
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    lmp::core::SettingsStore settings(folder.filePath(QStringLiteral("Settings.json")));
+    ShellLayoutViewModel(&settings).openPanel(Panel::Queue);
+
+    ShellLayoutViewModel narrow(&settings);
+    narrow.setWindowWidth(1179);
+    QVERIFY(!narrow.panelBesidePage());
+    QCOMPARE(narrow.panel(), Panel::Closed);
+    ShellLayoutViewModel wide(&settings);
+    wide.setWindowWidth(1180);
+    QVERIFY(wide.panelBesidePage());
+    QCOMPARE(wide.panel(), Panel::Queue);
 }
 
 QTEST_GUILESS_MAIN(ShellLayoutTest)

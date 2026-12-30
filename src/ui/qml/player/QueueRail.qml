@@ -2,9 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The Up Next tab of the queue rail (views/queue.ts 141-197): the playing
-// song, the Up Next header and the rows scroll together as one column
-// (.right-scroll: no scroll bar, 16px of space at the end).
+// The Up Next half of the side panel: the playing song, the heading of the queue and its
+// rows scroll together as one column, without a scroll bar.
 Item {
     QueueList {
         anchors.fill: parent
@@ -14,13 +13,14 @@ Item {
         listHeader: ColumnLayout {
             spacing: 0
 
-            QueueNowPlayingHeader {
+            QueueNowPlaying {
                 Layout.fillWidth: true
             }
 
             QueueSectionHeader {
                 Layout.fillWidth: true
-                Layout.bottomMargin: 10
+                Layout.topMargin: 22
+                Layout.bottomMargin: 8
             }
         }
     }

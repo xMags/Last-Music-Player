@@ -50,7 +50,6 @@ QList<SidebarNavListModel::Item> libraryPages(const SidebarViewModel::ShownViews
         pages.append({static_cast<int>(Route::Kind::Offline), SidebarViewModel::tr("Downloads"),
                       QStringLiteral("download"), SidebarViewModel::DownloadsPage});
     }
-    pages.append({library, SidebarViewModel::tr("History"), QStringLiteral("history"), QStringLiteral("history")});
     return pages;
 }
 

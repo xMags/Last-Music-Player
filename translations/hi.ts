@@ -2849,10 +2849,10 @@
     </message>
 </context>
 <context>
-    <name>HistoryPage</name>
+    <name>HistoryPanel</name>
     <message>
         <source>The songs you play show here.</source>
-        <translation>आपके चलाए गाने यहाँ दिखते हैं।</translation>
+        <translation>आप जो गाने चलाते हैं, वे यहाँ दिखते हैं।</translation>
     </message>
 </context>
 <context>
@@ -3283,6 +3283,18 @@
     </message>
 </context>
 <context>
+    <name>LyricsNotes</name>
+    <message>
+        <source>&lt;b&gt;Written by&lt;/b&gt; %1</source>
+        <extracomment>The words between &lt;b&gt; and &lt;/b&gt; stand out; %1 is one name or more.</extracomment>
+        <translation>&lt;b&gt;लेखक:&lt;/b&gt; %1</translation>
+    </message>
+    <message>
+        <source>Pronunciation</source>
+        <translation>उच्चारण</translation>
+    </message>
+</context>
+<context>
     <name>LyricsPanel</name>
     <message>
         <source>Lyrics didn&apos;t load</source>
@@ -3323,6 +3335,13 @@
     <message>
         <source>Lyrics</source>
         <translation>लिरिक्स</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsRail</name>
+    <message>
+        <source>Play a song to see its lyrics</source>
+        <translation>बोल देखने के लिए कोई गाना चलाएँ</translation>
     </message>
 </context>
 <context>
@@ -3855,6 +3874,10 @@
 <context>
     <name>PlayerBar</name>
     <message>
+        <source>Lyrics</source>
+        <translation>लिरिक्स</translation>
+    </message>
+    <message>
         <source>Queue</source>
         <translation>क्यू</translation>
     </message>
@@ -4139,25 +4162,6 @@
     </message>
 </context>
 <context>
-    <name>QueueIdlePanel</name>
-    <message>
-        <source>RECENTLY PLAYED</source>
-        <translation>हाल ही में चलाए गए</translation>
-    </message>
-    <message>
-        <source>NOW PLAYING</source>
-        <translation>अभी चल रहा है</translation>
-    </message>
-    <message>
-        <source>Nothing playing yet.</source>
-        <translation>अभी कुछ नहीं चल रहा है।</translation>
-    </message>
-    <message>
-        <source>Play %1</source>
-        <translation>%1 चलाएं</translation>
-    </message>
-</context>
-<context>
     <name>QueueList</name>
     <message>
         <source>Your queue is clear.</source>
@@ -4165,9 +4169,9 @@
     </message>
 </context>
 <context>
-    <name>QueueNowPlayingHeader</name>
+    <name>QueueNowPlaying</name>
     <message>
-        <source>NOW PLAYING</source>
+        <source>Now playing</source>
         <translation>अभी चल रहा है</translation>
     </message>
 </context>
@@ -4180,6 +4184,10 @@
 </context>
 <context>
     <name>QueueSectionHeader</name>
+    <message>
+        <source>Up next</source>
+        <translation>अगले गाने</translation>
+    </message>
     <message>
         <source>NEXT IN QUEUE</source>
         <translation>क्यू में आगे</translation>
@@ -4261,17 +4269,6 @@
     <message>
         <source>Albums you add show here, the newest first.</source>
         <translation>आपके जोड़े एल्बम यहाँ दिखते हैं, सबसे नए पहले।</translation>
-    </message>
-</context>
-<context>
-    <name>RightRail</name>
-    <message>
-        <source>Up Next</source>
-        <translation>अगले गाने</translation>
-    </message>
-    <message>
-        <source>Lyrics</source>
-        <translation>लिरिक्स</translation>
     </message>
 </context>
 <context>
@@ -4694,6 +4691,21 @@
     <message>
         <source>You&apos;re offline. Downloaded songs still play.</source>
         <translation>आप ऑफ़लाइन हैं। डाउनलोड किए गाने फिर भी चलेंगे।</translation>
+    </message>
+</context>
+<context>
+    <name>SidePanel</name>
+    <message>
+        <source>Up Next</source>
+        <translation>अगले गाने</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>हिस्ट्री</translation>
+    </message>
+    <message>
+        <source>No songs up next</source>
+        <translation>आगे कोई गाना नहीं है</translation>
     </message>
 </context>
 <context>
@@ -7225,16 +7237,8 @@
         <translation>प्लेलिस्ट</translation>
     </message>
     <message>
-        <source>History</source>
-        <translation>हिस्ट्री</translation>
-    </message>
-    <message>
         <source>Recently added</source>
         <translation>हाल ही में जोड़े गए</translation>
-    </message>
-    <message>
-        <source>Last played</source>
-        <translation>पिछली बार चलाया गया</translation>
     </message>
     <message>
         <source>Name</source>
@@ -7411,6 +7415,13 @@
             <numerusform>%n एल्बम</numerusform>
             <numerusform>%n एल्बम</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::LyricsNotesViewModel</name>
+    <message>
+        <source>Pronunciation</source>
+        <translation>उच्चारण</translation>
     </message>
 </context>
 <context>
@@ -8065,10 +8076,6 @@
         <translation>डाउनलोड</translation>
     </message>
     <message>
-        <source>History</source>
-        <translation>हिस्ट्री</translation>
-    </message>
-    <message>
         <source>Liked Songs</source>
         <translation>लाइक किए गाने</translation>
     </message>
@@ -8238,10 +8245,6 @@
     <message>
         <source>Yesterday</source>
         <translation>कल</translation>
-    </message>
-    <message>
-        <source>Earlier this week</source>
-        <translation>इस सप्ताह पहले</translation>
     </message>
     <message>
         <source>Earlier</source>
