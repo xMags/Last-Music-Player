@@ -14,6 +14,7 @@
 
 #include "core/db/LibraryQueries.h"
 #include "core/db/TrackRepository.h"
+#include "core/decoding/OwnFormats.h"
 #include "core/library/ArtworkCache.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/model/SongLength.h"
@@ -123,8 +124,11 @@ bool LibraryScanner::start(const QString& folder)
     m_running = true;
     m_state = std::make_shared<ScanState>();
 
-    const QStringList extensions =
+    QStringList extensions =
         scanExtensions(m_settings.string(settings::keys::ScanFormats, settings::keys::DefaultScanFormats));
+    if (m_settings.boolean(settings::keys::ScanOtherFormats, true)) {
+        extensions += decoding::ownExtensions();
+    }
     const std::shared_ptr<ScanState> state = m_state;
     platform::ITagReader& tags = m_tags;
     const ArtworkCache& artwork = m_artwork;

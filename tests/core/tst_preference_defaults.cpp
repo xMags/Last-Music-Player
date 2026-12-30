@@ -48,6 +48,7 @@ void PreferenceDefaultsTest::writesTheEarlierDefaults()
     settings.setBoolean(keys::DiscordPresence, true);
     settings.setInteger(keys::CloseBehavior, 1);
     settings.setString(keys::ScanFormats, QStringLiteral(".wav"));
+    settings.setBoolean(keys::ScanOtherFormats, false);
     settings.setString(keys::Theme, QStringLiteral("Dark"));
     settings.setString(keys::AccentColor, QStringLiteral("#FF6B8EFE"));
     settings.setString(keys::WindowBackdrop, QStringLiteral("Acrylic"));
@@ -65,6 +66,7 @@ void PreferenceDefaultsTest::writesTheEarlierDefaults()
     QCOMPARE(json.value(keys::DiscordPresence), QJsonValue(false));
     QCOMPARE(json.value(keys::CloseBehavior), QJsonValue(0));
     QCOMPARE(json.value(keys::ScanFormats), QJsonValue(QStringLiteral(".mp3,.flac,.wav,.m4a,.aac,.ogg,.opus,.wma")));
+    QCOMPARE(json.value(keys::ScanOtherFormats), QJsonValue(true));
     QCOMPARE(json.value(keys::Theme), QJsonValue(QStringLiteral("System")));
     QCOMPARE(json.value(keys::AccentColor), QJsonValue(QStringLiteral("#FF0097B2")));
     QCOMPARE(json.value(keys::WindowBackdrop), QJsonValue(QStringLiteral("Solid")));

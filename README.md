@@ -53,6 +53,7 @@
 
 - Songs, albums, artists, genres, history and most played, from the folder you choose
 - MP3, FLAC, WAV, M4A (AAC and ALAC), AAC, OGG, Opus and WMA
+- APE, WavPack, DSD, AIFF, TTA, TAK, Musepack, Shorten, AC-3, DTS and more, decoded with FFmpeg
 - Playlists, liked songs, and mixes made from what you play
 
 **Listening**

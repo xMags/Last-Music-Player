@@ -44,6 +44,8 @@
 #include "core/library/ArtistFollowService.h"
 #include "core/library/CollectionActions.h"
 #include "core/library/HomeMixService.h"
+#include "core/decoding/SoundFileLoudnessReader.h"
+#include "core/decoding/SoundFileTagReader.h"
 #include "core/downloads/DownloadArtworkKeeper.h"
 #include "core/downloads/DownloadExtrasService.h"
 #include "core/downloads/DownloadLibraryIndex.h"
@@ -327,7 +329,8 @@ private:
     core::db::GroupQueries m_groups;
     core::UserDataOperationGate m_userDataGate;
     // The music folder scan: tags and system thumbnails, the cover cache, the scanner.
-    platform::windows::WindowsTagReader m_tagReader;
+    platform::windows::WindowsTagReader m_systemTagReader;
+    core::decoding::SoundFileTagReader m_tagReader;
     core::ArtworkCache m_artworkCache;
     core::LibraryScanner m_scanner;
     // The music source: the account session (restored at launch) and the mode
@@ -422,7 +425,8 @@ private:
     core::addon::AddonRadio m_addonRadio;
     core::addon::PersonalRows m_personalRows;
     core::addon::SongSkipper m_songSkipper;
-    platform::windows::WindowsLoudnessReader m_loudnessReader;
+    platform::windows::WindowsLoudnessReader m_systemLoudnessReader;
+    core::decoding::SoundFileLoudnessReader m_loudnessReader{m_systemLoudnessReader};
     core::SongLoudnessFinder m_loudnessFinder;
     core::EvenVolume m_evenVolume;
     core::PodcastSpeed m_podcastSpeed;

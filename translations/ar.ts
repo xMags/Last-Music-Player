@@ -3737,14 +3737,6 @@
         <translation>رجوع</translation>
     </message>
     <message>
-        <source>Play</source>
-        <translation>تشغيل</translation>
-    </message>
-    <message>
-        <source>Pause</source>
-        <translation>إيقاف مؤقت</translation>
-    </message>
-    <message>
         <source>Back to top</source>
         <translation>العودة إلى الأعلى</translation>
     </message>
@@ -7378,6 +7370,10 @@
     <message>
         <source>Updating library database...</source>
         <translation>جارٍ تحديث قاعدة بيانات المكتبة...</translation>
+    </message>
+    <message>
+        <source>Other formats</source>
+        <translation>تنسيقات أخرى</translation>
     </message>
     <message>
         <source>Cancelling scan...</source>

@@ -42,7 +42,8 @@ class LibrarySettingsViewModel : public QObject {
     // Look up covers and album names for files that lack them.
     Q_PROPERTY(bool findsMissingDetails READ findsMissingDetails WRITE setFindsMissingDetails NOTIFY
                    findsMissingDetailsChanged FINAL)
-    // One map per chip, in the earlier order: label, extension, checked.
+    // One map per chip, in the earlier order: label, extension, checked. The
+    // last stands for all the formats the app decodes itself.
     Q_PROPERTY(QVariantList formats READ formats NOTIFY formatsChanged FINAL)
 
 public:
@@ -75,7 +76,7 @@ public:
     // Scans the saved folder again.
     Q_INVOKABLE void scan();
     Q_INVOKABLE void cancelScan();
-    // Turns a format chip on or off and saves ScanFormats.
+    // Turns a format chip on or off and saves ScanFormats or ScanOtherFormats.
     Q_INVOKABLE void toggleFormat(const QString& extension);
 
     // The chips' extensions, in the earlier order.

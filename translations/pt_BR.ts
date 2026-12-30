@@ -3689,14 +3689,6 @@
         <translation>Voltar</translation>
     </message>
     <message>
-        <source>Play</source>
-        <translation>Tocar</translation>
-    </message>
-    <message>
-        <source>Pause</source>
-        <translation>Pausar</translation>
-    </message>
-    <message>
         <source>Back to top</source>
         <translation>Voltar ao topo</translation>
     </message>
@@ -7230,6 +7222,10 @@
     <message>
         <source>Updating library database...</source>
         <translation>Atualizando o banco de dados da biblioteca...</translation>
+    </message>
+    <message>
+        <source>Other formats</source>
+        <translation>Outros formatos</translation>
     </message>
     <message>
         <source>Cancelling scan...</source>

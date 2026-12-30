@@ -29,10 +29,11 @@ class ArtworkCache;
 class SettingsStore;
 
 // Scans the music folder into the library, the way earlier versions did:
-// every file under the folder whose extension is in ScanFormats, its tags
-// (with "Unknown Artist", "Unknown Album" and "Unknown Genre" and the file
-// name standing in for missing ones), its date added (the later of created
-// and changed), its cover in the artwork cache, then one upsert per song
+// every file under the folder whose extension is in ScanFormats, or one the
+// app decodes itself while ScanOtherFormats is on, its tags (with "Unknown
+// Artist", "Unknown Album" and "Unknown Genre" and the file name standing in
+// for missing ones), its date added (the later of created and changed), its
+// cover in the artwork cache, then one upsert per song
 // under the source key "local|<lower-case path>". The scan ends by marking
 // every local song it did not see inactive. Rows are never deleted, so
 // likes, plays and playlists survive a file that comes back.

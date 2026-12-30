@@ -138,6 +138,7 @@ CompositionRoot::CompositionRoot()
     , m_library(m_database, &m_accounts)
     , m_collections(m_database)
     , m_groups(m_database)
+    , m_tagReader(m_systemTagReader, m_systemTagReader)
     , m_artworkCache(m_paths.thumbsFolder(), &m_tagReader)
     , m_scanner({.tags = m_tagReader,
                  .artwork = m_artworkCache,

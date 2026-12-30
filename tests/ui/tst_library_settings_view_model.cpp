@@ -72,6 +72,7 @@ private slots:
     void init();
     void cleanup();
     void chipsFollowScanFormats();
+    void theLastChipStandsForTheOtherFormats();
     void togglingWritesTheFormatsInChipOrder();
     void choosingAFolderSavesAndScansIt();
     void cancellingAPickerChangesNothing();
@@ -145,13 +146,31 @@ void LibrarySettingsViewModelTest::touch(const QString& name)
 void LibrarySettingsViewModelTest::chipsFollowScanFormats()
 {
     const QVariantList chips = m_model->formats();
-    QCOMPARE(chips.size(), 8);
+    QCOMPARE(chips.size(), 9);
     QCOMPARE(chips.at(0).toMap().value(QStringLiteral("label")).toString(), QStringLiteral("MP3"));
     // A new user's music is found whatever its format.
     for (const QVariant& chip : chips) {
         QVERIFY(chip.toMap().value(QStringLiteral("checked")).toBool());
     }
     QCOMPARE(chips.at(7).toMap().value(QStringLiteral("label")).toString(), QStringLiteral("WMA"));
+}
+
+void LibrarySettingsViewModelTest::theLastChipStandsForTheOtherFormats()
+{
+    const auto isOn = [this]() {
+        return m_model->formats().last().toMap().value(QStringLiteral("checked")).toBool();
+    };
+    const QString others = m_model->formats().last().toMap().value(QStringLiteral("extension")).toString();
+    const QString formats = m_settings->string(keys::ScanFormats);
+    QSignalSpy changed(m_model.get(), &LibrarySettingsViewModel::formatsChanged);
+
+    m_model->toggleFormat(others);
+    QVERIFY(!isOn());
+    QVERIFY(!m_settings->boolean(keys::ScanOtherFormats, true));
+    QCOMPARE(changed.count(), 1);
+    m_model->toggleFormat(others);
+    QVERIFY(isOn());
+    QCOMPARE(m_settings->string(keys::ScanFormats), formats);
 }
 
 void LibrarySettingsViewModelTest::togglingWritesTheFormatsInChipOrder()

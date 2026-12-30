@@ -16,6 +16,13 @@ namespace lmp::ui {
 
 namespace keys = core::settings::keys;
 
+namespace {
+
+// The chip for every format the app decodes itself (core/decoding/OwnFormats).
+const QString OtherFormats = QStringLiteral("other");
+
+} // namespace
+
 LibrarySettingsViewModel::LibrarySettingsViewModel(Parts parts, QObject* parent)
     : QObject(parent)
     , m_settings(parts.settings)
@@ -35,7 +42,7 @@ LibrarySettingsViewModel::LibrarySettingsViewModel(Parts parts, QObject* parent)
         if (key.isEmpty() || key == keys::MusicLibraryPath) {
             emit folderChanged();
         }
-        if (key.isEmpty() || key == keys::ScanFormats) {
+        if (key.isEmpty() || key == keys::ScanFormats || key == keys::ScanOtherFormats) {
             emit formatsChanged();
         }
         if (key.isEmpty() || key == keys::FindMissingDetails) {
@@ -66,6 +73,11 @@ QVariantList LibrarySettingsViewModel::formats() const
             {QStringLiteral("checked"), chosen.contains(extension)},
         });
     }
+    chips.append(QVariantMap{
+        {QStringLiteral("label"), tr("Other formats")},
+        {QStringLiteral("extension"), OtherFormats},
+        {QStringLiteral("checked"), m_settings.boolean(keys::ScanOtherFormats, true)},
+    });
     return chips;
 }
 
@@ -128,6 +140,10 @@ void LibrarySettingsViewModel::cancelScan()
 
 void LibrarySettingsViewModel::toggleFormat(const QString& extension)
 {
+    if (extension == OtherFormats) {
+        m_settings.setBoolean(keys::ScanOtherFormats, !m_settings.boolean(keys::ScanOtherFormats, true));
+        return;
+    }
     QStringList chosen =
         core::LibraryScanner::scanExtensions(m_settings.string(keys::ScanFormats, keys::DefaultScanFormats));
     if (chosen.contains(extension)) {

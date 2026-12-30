@@ -43,6 +43,7 @@ private slots:
     void extensionsReadLikeEarlierVersions();
     void tagsFallBackLikeEarlierVersions();
     void scanWritesEverySongWithItsSourceKey();
+    void otherFormatsAreFoundUnlessTurnedOff();
     void rescanDeactivatesMissingSongsWithoutDeleting();
     void cancelLeavesTheDatabaseAlone();
     void oneScanAtATime();
@@ -181,6 +182,23 @@ void LibraryScannerTest::scanWritesEverySongWithItsSourceKey()
 
     // Only the formats in ScanFormats.
     m_settings->setString(keys::ScanFormats, QStringLiteral(".wav"));
+    QCOMPARE(runScan(&count), LibraryScanner::Outcome::Completed);
+    QCOMPARE(count, 1);
+}
+
+void LibraryScannerTest::otherFormatsAreFoundUnlessTurnedOff()
+{
+    m_settings->setString(keys::ScanFormats, QStringLiteral(".mp3"));
+    touch(QStringLiteral("A - One.mp3"));
+    touch(QStringLiteral("A - Two.APE"));
+    touch(QStringLiteral("Discs/B - Three.dsf"));
+    touch(QStringLiteral("C - Four.wav"));
+
+    int count = 0;
+    QCOMPARE(runScan(&count), LibraryScanner::Outcome::Completed);
+    QCOMPARE(count, 3);
+
+    m_settings->setBoolean(keys::ScanOtherFormats, false);
     QCOMPARE(runScan(&count), LibraryScanner::Outcome::Completed);
     QCOMPARE(count, 1);
 }

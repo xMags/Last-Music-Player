@@ -3689,14 +3689,6 @@
         <translation>वापस</translation>
     </message>
     <message>
-        <source>Play</source>
-        <translation>चलाएं</translation>
-    </message>
-    <message>
-        <source>Pause</source>
-        <translation>पॉज़ करें</translation>
-    </message>
-    <message>
         <source>Back to top</source>
         <translation>ऊपर वापस जाएँ</translation>
     </message>
@@ -7230,6 +7222,10 @@
     <message>
         <source>Updating library database...</source>
         <translation>लाइब्रेरी डेटाबेस अपडेट हो रहा है...</translation>
+    </message>
+    <message>
+        <source>Other formats</source>
+        <translation>अन्य फ़ॉर्मैट</translation>
     </message>
     <message>
         <source>Cancelling scan...</source>

@@ -66,6 +66,9 @@ inline constexpr int EqBandCount = 10;
 inline constexpr QLatin1StringView ScanFormats{"ScanFormats"};
 // Every format Settings offers, in the order it shows them.
 inline constexpr QLatin1StringView DefaultScanFormats{".mp3,.flac,.wav,.m4a,.aac,.ogg,.opus,.wma"};
+// boolean, default true. Whether a scan also finds the formats the app
+// decodes itself (core/decoding/OwnFormats).
+inline constexpr QLatin1StringView ScanOtherFormats{"ScanOtherFormats"};
 // string, default "". The music folder.
 inline constexpr QLatin1StringView MusicLibraryPath{"MusicLibraryPath"};
 // string, default "". The name typed in Settings.
