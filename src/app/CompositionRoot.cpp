@@ -747,7 +747,6 @@ CompositionRoot::CompositionRoot()
               .mixes = m_homeMixes,
               .trackMenu = m_trackMenu,
               .navigator = m_navigator,
-              .now = [] { return QDateTime::currentDateTime(); },
               .catalog = &m_catalog,
               .mode = &m_mode,
               .sync = &m_sync,

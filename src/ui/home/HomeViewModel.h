@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QDateTime>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -73,12 +72,11 @@ class Navigator;
 class ShareController;
 class TrackMenuController;
 
-// Home (`App.home`): the greeting for the time of day, the "Jump back in"
-// card for the last song played with shortcuts to the user's own playlists,
-// then four tiers: For you (the generated mixes, Listen Again), New and
-// trending, Explore (moods to charts) and From your library (Most Played from
-// three songs, Liked Songs, Recently Added). The two in the middle need music
-// from elsewhere. Sections with nothing to show are left out. An empty library
+// Home (`App.home`): the "Jump back in" card for the last song played in one row
+// with the generated mixes, shortcuts to the user's own playlists, then four
+// tiers: For you (Listen Again), New and trending, Explore (moods to charts) and
+// From your library (Most Played from three songs, Liked Songs, Recently
+// Added). The two in the middle need music from elsewhere. Sections with nothing to show are left out. An empty library
 // shows an empty state that offers to choose a music folder.
 //
 // GUI thread only.
@@ -87,9 +85,11 @@ class HomeViewModel : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.home")
 
-    Q_PROPERTY(QString salutation READ salutation NOTIFY greetingChanged FINAL)
     Q_PROPERTY(bool hasHero READ hasHero NOTIFY contentChanged FINAL)
     Q_PROPERTY(QString heroTitle READ heroTitle NOTIFY contentChanged FINAL)
+    // The title in two: its name, and what stands in brackets at its end.
+    Q_PROPERTY(QString heroName READ heroName NOTIFY contentChanged FINAL)
+    Q_PROPERTY(QString heroVersion READ heroVersion NOTIFY contentChanged FINAL)
     Q_PROPERTY(QString heroArtist READ heroArtist NOTIFY contentChanged FINAL)
     Q_PROPERTY(QUrl heroArtworkUrl READ heroArtworkUrl NOTIFY contentChanged FINAL)
     Q_PROPERTY(QString heroArtworkId READ heroArtworkId NOTIFY contentChanged FINAL)
@@ -123,8 +123,6 @@ class HomeViewModel : public QObject {
     Q_PROPERTY(QString regionName READ regionName NOTIFY catalogChanged FINAL)
 
 public:
-    using Clock = std::function<QDateTime()>;
-
     struct Parts {
         core::db::LibraryQueries& library;
         core::TrackActions& actions;
@@ -134,7 +132,6 @@ public:
         core::HomeMixService& mixes;
         TrackMenuController& trackMenu;
         Navigator& navigator;
-        Clock now;
         // Account mode's catalogue tiers and the service's Home layout; all
         // or none (then Home has its local sections only).
         core::catalog::CatalogService* catalog = nullptr;
@@ -169,9 +166,10 @@ public:
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit HomeViewModel(Parts parts, QObject* parent = nullptr);
 
-    [[nodiscard]] QString salutation() const;
     [[nodiscard]] bool hasHero() const { return m_hero.has_value(); }
     [[nodiscard]] QString heroTitle() const;
+    [[nodiscard]] QString heroName() const;
+    [[nodiscard]] QString heroVersion() const;
     [[nodiscard]] QString heroArtist() const;
     [[nodiscard]] QUrl heroArtworkUrl() const;
     [[nodiscard]] QString heroArtworkId() const;
@@ -207,8 +205,6 @@ public:
     [[nodiscard]] std::optional<core::melometa::DailyLists> servedLists() const;
     // The download of the first lists started or ended.
     void followListsDownload();
-    // The part of the day, from the clock (the page checks it now and then).
-    Q_INVOKABLE void refreshGreeting();
 
     Q_INVOKABLE void playHero();
     // The hero's Radio: a mix started from its song.
@@ -250,11 +246,7 @@ public:
     // Home is no longer shown: a pending catalogue retry waits.
     Q_INVOKABLE void leave();
 
-    // The part of the day for an hour (home.ts greetingTime).
-    [[nodiscard]] static QString greetingTimeFor(int hour);
-
 signals:
-    void greetingChanged();
     void contentChanged();
     void catalogChanged();
 
@@ -269,7 +261,7 @@ private:
     void readMixes();
     void readQuickTiles();
     void readSections();
-    [[nodiscard]] QList<Section> heroSections() const;
+    [[nodiscard]] QList<Section> heroSections(bool withMixes) const;
     // One of the shelves of the user's own songs; nothing while it is empty.
     [[nodiscard]] std::optional<Section> localSection(const QString& key) const;
     [[nodiscard]] QList<Section> localSections(const QString& tier) const;
@@ -312,8 +304,6 @@ private:
     core::HomeMixService& m_mixService;
     TrackMenuController& m_trackMenu;
     Navigator& m_navigator;
-    Clock m_now;
-    QTimer m_greetingTimer;
     // Runs refresh() once at the next turn of the event loop. Signals that
     // change what Home shows start it, so a burst of them (a confirmed
     // session announces the mode, then the account) reads Home once.
@@ -335,8 +325,6 @@ private:
     // The song of a single that was clicked; made with the feed.
     SingleSongLookup* m_singleSongs = nullptr;
 
-    // "sunrise", "sun", "sunset" or "moon".
-    QString m_greetingTime;
     std::optional<core::Track> m_hero;
     QList<core::Track> m_history;
     CollectionCardModel m_quickTiles;

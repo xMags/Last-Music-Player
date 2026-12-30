@@ -57,9 +57,8 @@ void FontsTest::textStylesMatchReference()
     // .sidebar-section-label: 11px / 16px, 700, 0.16em, uppercase.
     QCOMPARE(theme.sidebarSectionLabel().pixelSize(), 11);
     QCOMPARE(theme.sidebarSectionLabel().capitalization(), QFont::AllUppercase);
-    // The name on Home: weight 750, line height 1.15 of 54px.
-    QCOMPARE(static_cast<int>(theme.homeGreeting().weight()), 750);
-    QCOMPARE(theme.lineHeightHomeGreeting(), 54 * 1.15);
+    QCOMPARE(theme.homeHeading().pixelSize(), 40);
+    QCOMPARE(theme.lineHeightHomeHeading(), 46.0);
 }
 
 void FontsTest::fractionalSizeKeepsExactPixels()

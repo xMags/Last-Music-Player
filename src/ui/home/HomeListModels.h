@@ -27,16 +27,16 @@ public:
     Q_ENUM(Role)
 
     struct Section {
-        // "hero", "mixes", "listenAgain", "mostPlayed", "liked", "recentlyAdded".
+        // "hero", "listenAgain", "mostPlayed", "liked", "recentlyAdded".
         QString key;
         QString title;
         // "local": the songs on this PC, which every mode has; "catalogue":
         // the account service's catalogue; "addons": the user's playback addons.
         QString capability;
-        // How the section is drawn: "hero", "mixes", "songs" (a song shelf),
-        // "catalog" (a shelf of catalogue cards), "charts" (chart cards),
-        // "countries", "moods", "genres" and "decades" (tiles) or "status" (the
-        // catalogue's loading, error or cached notice).
+        // How the section is drawn: "hero", "lead" (the hero in a row with the
+        // mixes), "songs" (a song shelf), "catalog" (a shelf of catalogue cards),
+        // "charts" (chart cards), "countries", "moods", "genres" and "decades"
+        // (tiles) or "status" (the catalogue's loading, error or cached notice).
         QString kind;
         // The section offers "See all".
         bool link = false;

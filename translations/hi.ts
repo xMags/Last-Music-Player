@@ -2455,7 +2455,7 @@
     </message>
 </context>
 <context>
-    <name>HomeHero</name>
+    <name>HomeHeroCard</name>
     <message>
         <source>Jump back in</source>
         <translation>वहीं से शुरू करें</translation>
@@ -2490,10 +2490,21 @@
     </message>
 </context>
 <context>
+    <name>HomeLeadRow</name>
+    <message>
+        <source>Play %1</source>
+        <translation>%1 चलाएं</translation>
+    </message>
+    <message>
+        <source>See all mixes</source>
+        <translation>सभी मिक्स देखें</translation>
+    </message>
+</context>
+<context>
     <name>HomePage</name>
     <message>
-        <source>%1, %2</source>
-        <translation>%1, %2</translation>
+        <source>Home</source>
+        <translation>होम</translation>
     </message>
     <message>
         <source>Your library is empty</source>
@@ -2506,13 +2517,6 @@
     <message>
         <source>Choose music folder</source>
         <translation>म्यूज़िक फ़ोल्डर चुनें</translation>
-    </message>
-</context>
-<context>
-    <name>HomeSection</name>
-    <message>
-        <source>Play %1</source>
-        <translation>%1 चलाएं</translation>
     </message>
 </context>
 <context>
@@ -6875,26 +6879,6 @@
 </context>
 <context>
     <name>lmp::ui::HomeViewModel</name>
-    <message>
-        <source>Good morning</source>
-        <translation>सुप्रभात</translation>
-    </message>
-    <message>
-        <source>Good afternoon</source>
-        <translation>नमस्ते</translation>
-    </message>
-    <message>
-        <source>Good evening</source>
-        <translation>शुभ संध्या</translation>
-    </message>
-    <message>
-        <source>Good night</source>
-        <translation>शुभ रात्रि</translation>
-    </message>
-    <message>
-        <source>Your mixes</source>
-        <translation>आपके मिक्स</translation>
-    </message>
     <message>
         <source>Listen Again</source>
         <translation>फिर से सुनें</translation>

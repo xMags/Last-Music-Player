@@ -6,6 +6,8 @@
 
 using lmp::core::displayAlbumTitle;
 using lmp::core::displayTitle;
+using lmp::core::TitleParts;
+using lmp::core::titleParts;
 
 // The reference client's display-title.test.ts, case for case.
 class DisplayTitleTest : public QObject {
@@ -14,6 +16,8 @@ class DisplayTitleTest : public QObject {
 private slots:
     void titles_data();
     void titles();
+    void partsOfATitle_data();
+    void partsOfATitle();
     void albums_data();
     void albums();
 };
@@ -90,6 +94,33 @@ void DisplayTitleTest::titles()
     QFETCH(QString, input);
     QFETCH(QString, expected);
     QCOMPARE(displayTitle(input), expected);
+}
+
+void DisplayTitleTest::partsOfATitle_data()
+{
+    QTest::addColumn<QString>("title");
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QString>("version");
+    const auto row = [](const char* title, const char* name, const char* version) {
+        QTest::newRow(title) << QString::fromUtf8(title) << QString::fromUtf8(name) << QString::fromUtf8(version);
+    };
+    row("Night Drive (Slowed)", "Night Drive", "Slowed");
+    row("Night Drive Mix(Remix By Sample)", "Night Drive Mix", "Remix By Sample");
+    row("Night Drive [Live] (Remix)", "Night Drive [Live]", "Remix");
+    row("Night Drive", "Night Drive", "");
+    // Brackets that open the title, or stand within it, belong to its name.
+    row("(Night) Drive", "(Night) Drive", "");
+    row("(Night Drive)", "(Night Drive)", "");
+    row("Night Drive ()", "Night Drive ()", "");
+    row("", "", "");
+}
+
+void DisplayTitleTest::partsOfATitle()
+{
+    QFETCH(QString, title);
+    const TitleParts parts = titleParts(title);
+    QTEST(parts.name, "name");
+    QTEST(parts.version, "version");
 }
 
 void DisplayTitleTest::albums_data()

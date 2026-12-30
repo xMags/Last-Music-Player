@@ -1,170 +1,54 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import LastMusicPlayer
 
-// Home's hero (home.ts homeHeroMarkup; styles.css 2342-2600): the "Jump back
-// in" card for the last song played, on silk in its cover's colours, with
-// the 184px cover, the eyebrow, title (two lines), artist, Play and
-// the menu; then the shortcuts to the user's own collections, three across.
+// The top of Home: "Jump back in" and the mixes in one row, or that card alone across the
+// page when Home has no mixes; then the shortcuts to the user's own collections, three
+// across.
 Column {
     id: hero
 
-    // Where a song's or a tile's menu opens (the page's coordinates).
+    required property bool withMixes
+
+    // Where a song's, a mix's or a tile's menu opens (the coordinates of `item`).
     signal menuRequested(Item item, point at)
+    signal mixMenuRequested(int index, Item item, point at)
     signal tileMenuRequested(int row, Item item, point at)
 
     spacing: 12
 
-    Item {
-        id: card
+    InViewWatch {
+        id: leadInView
+
+        target: lead
+    }
+
+    Loader {
+        id: lead
 
         width: parent.width
-        height: Math.max(232, content.implicitHeight + 2 * 24)
-        visible: App.home.hasHero
+        visible: hero.withMixes || App.home.hasHero
+        sourceComponent: hero.withMixes ? leadRow : wideCard
+    }
 
-        // A different hero: the cover and words fade in as the silk takes on its colours, 450 ms.
-        readonly property string heroKey: App.home.heroTitle + "\n" + App.home.heroArtworkUrl
-        property string shownKey: ""
+    Component {
+        id: leadRow
 
-        onHeroKeyChanged: {
-            const first = card.shownKey === ""
-            card.shownKey = card.heroKey
-            if (!first && !Motion.reduced && card.visible)
-                swap.restart()
+        HomeLeadRow {
+            moving: leadInView.inView
+            onSongMenuRequested: (item, at) => hero.menuRequested(item, at)
+            onMixMenuRequested: (index, item, at) => hero.mixMenuRequested(index, item, at)
         }
+    }
 
-        NumberAnimation {
-            id: swap
+    Component {
+        id: wideCard
 
-            target: content
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: 450
-            easing: Motion.ease
-        }
-
-        CoverShades {
-            id: heroCover
-
-            source: App.home.heroArtworkUrl
-            standIn: Theme.placeholderArt(App.home.heroArtworkId, false)
-        }
-
-        InViewWatch {
-            id: cardInView
-
-            target: card
-        }
-
-        SilkPicture {
-            anchors.fill: parent
-            look: heroCover.silk
-            moving: cardInView.inView
-            radius: 16
-            foot: 0
-            // The card is much wider than it is high.
-            folds: 2
-        }
-
-        RowLayout {
-            id: content
-
-            x: 24
-            width: parent.width - 48
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 24
-            spacing: 24
-
-            Item {
-                Layout.preferredWidth: 184
-                Layout.preferredHeight: 184
-                Layout.alignment: Qt.AlignBottom
-
-                ArtTile {
-                    anchors.fill: parent
-                    radius: 10
-                    shadow: true
-                    shadowLayers: Theme.shadowHeroArt
-                    source: App.home.heroArtworkUrl
-                    artworkId: App.home.heroArtworkId
-                    successive: true
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.minimumWidth: 0
-                Layout.alignment: Qt.AlignBottom
-                Layout.bottomMargin: 4
-                spacing: 0
-
-                AppText {
-                    text: qsTr("Jump back in")
-                    font: Theme.heroEyebrow
-                    color: Theme.fullscreenSecondaryText
-                }
-
-                AppText {
-                    Layout.fillWidth: true
-                    Layout.topMargin: 8
-                    text: App.home.heroTitle
-                    font: Theme.heroTitle
-                    lineHeight: Theme.lineHeightHeroTitle
-                    lineHeightMode: Text.FixedHeight
-                    color: Theme.fullscreenText
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
-                }
-
-                AppText {
-                    Layout.fillWidth: true
-                    Layout.topMargin: 6
-                    text: App.home.heroArtist
-                    font: Theme.heroSub
-                    color: Theme.fullscreenSecondaryText
-                    elide: Text.ElideRight
-                }
-
-                Row {
-                    Layout.topMargin: 20
-                    spacing: 10
-
-                    HeroButton {
-                        kind: HeroButton.Play
-                        iconName: "play"
-                        text: qsTr("Play")
-                        Accessible.name: qsTr("Play %1 by %2").arg(App.home.heroTitle).arg(App.home.heroArtist)
-                        onClicked: App.home.playHero()
-                    }
-
-                    HeroButton {
-                        visible: App.home.heroHasRadio
-                        kind: HeroButton.Radio
-                        iconName: "radio"
-                        text: qsTr("Radio")
-                        toolTip: qsTr("Start a radio from this song")
-                        Accessible.name: qsTr("Start a radio from %1").arg(App.home.heroTitle)
-                        onClicked: App.home.startHeroRadio()
-                    }
-
-                    HeroButton {
-                        id: more
-
-                        kind: HeroButton.More
-                        iconName: "more"
-                        toolTip: qsTr("More")
-                        Accessible.name: qsTr("More options for %1").arg(App.home.heroTitle)
-                        onClicked: {
-                            App.home.prepareHeroMenu()
-                            hero.menuRequested(more, Qt.point(Direction.place(0, 0, more.width), more.height + 4))
-                        }
-                    }
-                }
-            }
+        HomeHeroCard {
+            implicitHeight: 244
+            moving: leadInView.inView
+            onMenuRequested: (item, at) => hero.menuRequested(item, at)
         }
     }
 

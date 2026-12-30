@@ -36,7 +36,7 @@ Column {
     property bool skeletonCentred: skeletonRound
     // The cards share the row's width, as many as fit at this width or more.
     property int minimumCardWidth: 165
-    readonly property int cardsInView:
+    property int cardsInView:
         Math.max(2, Math.floor((width + cardSpacing) / (minimumCardWidth + cardSpacing)))
     readonly property real cardWidth: Math.max(0, (width - cardSpacing * (cardsInView - 1)) / cardsInView)
     // The next card starts just past the clip, so no edge of it shows at rest.
@@ -45,6 +45,11 @@ Column {
     property int coverHeight: Math.ceil(cardWidth)
     // A card's height: the cover, 12px, then two lines of text.
     property int cardHeight: coverHeight + 12 + 22 + 18
+    // A card of its own before the others, as wide as `leadCards` of them, and one after
+    // them. The row never rests with the first half in view.
+    property int leadCards: 0
+    property Component leadCard: null
+    property Component lastCard: null
     // How far the row reaches past each side, into the page's gutter.
     readonly property int bleed: 24
     // Between an arrow and the cover beside it.
@@ -112,6 +117,8 @@ Column {
                 spacing: shelf.cardSpacing
                 boundsBehavior: Flickable.StopAtBounds
                 reuseItems: true
+                header: shelf.leadCards > 0 ? leadPlace : null
+                footer: shelf.lastCard !== null ? endPlace : null
 
                 Behavior on contentX {
                     id: glide
@@ -126,6 +133,7 @@ Column {
 
                 onModelChanged: cardsPassed = 0
                 onCardStepChanged: Qt.callLater(keepPlace)
+                onHeaderItemChanged: Qt.callLater(keepPlace)
                 // Let go between two cards, by the touchpad or the wheel.
                 onMovementEnded: showFrom(cardsBefore(), true)
 
@@ -144,7 +152,9 @@ Column {
 
                 // Counted in whole cards, so the row stops with none of them cut.
                 function showFrom(card: int, glides: bool): void {
-                    const place = Direction.mirrored ? lastPlace() - card * cardStep : firstPlace() + card * cardStep
+                    const cutsLead = card > 0 && card < shelf.leadCards
+                    const first = !cutsLead ? card : 2 * card < shelf.leadCards ? 0 : shelf.leadCards
+                    const place = Direction.mirrored ? lastPlace() - first * cardStep : firstPlace() + first * cardStep
                     const target = Math.max(firstPlace(), Math.min(place, lastPlace()))
                     const start = Direction.mirrored ? lastPlace() : firstPlace()
                     cardsPassed = Math.round(Math.abs(target - start) / cardStep)
@@ -162,6 +172,38 @@ Column {
                         return
                     forceLayout()
                     showFrom(cardsPassed, false)
+                }
+            }
+        }
+
+        Component {
+            id: leadPlace
+
+            Item {
+                width: shelf.leadCards * row.cardStep
+                height: shelf.cardHeight
+
+                Loader {
+                    x: Direction.place(0, width, parent.width)
+                    width: parent.width - shelf.cardSpacing
+                    height: parent.height
+                    sourceComponent: shelf.leadCard
+                }
+            }
+        }
+
+        Component {
+            id: endPlace
+
+            Item {
+                width: row.cardStep
+                height: shelf.cardHeight
+
+                Loader {
+                    x: Direction.place(shelf.cardSpacing, width, parent.width)
+                    width: shelf.cardWidth
+                    height: parent.height
+                    sourceComponent: shelf.lastCard
                 }
             }
         }

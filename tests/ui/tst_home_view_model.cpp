@@ -55,7 +55,7 @@ using lmp::ui::HomeViewModel;
 using lmp::ui::Navigator;
 using lmp::ui::Route;
 
-// Home in its offline form: greeting, hero, shortcuts, sections and their
+// Home in its offline form: hero, shortcuts, sections and their
 // actions, and today's mixes (made again only when the day changes).
 class HomeViewModelTest : public QObject {
     Q_OBJECT
@@ -63,7 +63,6 @@ class HomeViewModelTest : public QObject {
 private slots:
     void init();
     void cleanup();
-    void greetingFollowsTheHour();
     void catalogRetriesBackOffToFiveMinutes();
     void emptyLibraryHasNoSections();
     void sectionsFollowTheLibrary();
@@ -115,14 +114,12 @@ private:
     std::unique_ptr<HomeViewModel> m_home;
     QDate m_today{2026, 11, 23};
     double m_added = 0;
-    QDateTime m_now{QDate(2026, 11, 23), QTime(9, 0)};
 };
 
 void HomeViewModelTest::init()
 {
     m_added = 0;
     m_today = QDate(2026, 11, 23);
-    m_now = QDateTime(QDate(2026, 11, 23), QTime(9, 0));
     m_player = std::make_unique<PlayerFixture>();
     QVERIFY(m_player->ok());
     m_modes = std::make_unique<lmp::test::ModeServiceFixture>();
@@ -153,8 +150,7 @@ void HomeViewModelTest::init()
                                                                   .scanner = *m_scanner,
                                                                   .mixes = *m_mixes,
                                                                   .trackMenu = *m_menu,
-                                                                  .navigator = *m_navigator,
-                                                                  .now = [this] { return m_now; }});
+                                                                  .navigator = *m_navigator});
 }
 
 void HomeViewModelTest::cleanup()
@@ -212,23 +208,6 @@ Track HomeViewModelTest::stored(const QString& title)
     return found.isEmpty() ? Track{} : found.constFirst();
 }
 
-void HomeViewModelTest::greetingFollowsTheHour()
-{
-    QCOMPARE(HomeViewModel::greetingTimeFor(3), QStringLiteral("moon"));
-    QCOMPARE(HomeViewModel::greetingTimeFor(4), QStringLiteral("sunrise"));
-    QCOMPARE(HomeViewModel::greetingTimeFor(12), QStringLiteral("sun"));
-    QCOMPARE(HomeViewModel::greetingTimeFor(17), QStringLiteral("sunset"));
-    QCOMPARE(HomeViewModel::greetingTimeFor(22), QStringLiteral("moon"));
-    QCOMPARE(m_home->salutation(), QStringLiteral("Good morning"));
-    QSignalSpy changed(m_home.get(), &HomeViewModel::greetingChanged);
-    m_now.setTime(QTime(18, 30));
-    m_home->refreshGreeting();
-    QCOMPARE(changed.count(), 1);
-    QCOMPARE(m_home->salutation(), QStringLiteral("Good evening"));
-    m_home->refreshGreeting();
-    QCOMPARE(changed.count(), 1);
-}
-
 void HomeViewModelTest::emptyLibraryHasNoSections()
 {
     m_home->refresh();
@@ -243,11 +222,11 @@ void HomeViewModelTest::sectionsFollowTheLibrary()
     addSong(QStringLiteral("Two"), QStringLiteral("Canyon"), QStringLiteral("Ambient"));
     m_home->refresh();
     QVERIFY(!m_home->empty());
-    // Nothing played or liked yet: the mixes and Recently Added. Recently
-    // Added's system playlist is the one shortcut, so the hero shows.
-    QCOMPARE(sectionKeys(), (QStringList{QStringLiteral("hero"), QStringLiteral("mixes"), QStringLiteral("recentlyAdded")}));
+    // Nothing played or liked yet: the mixes lead the page, then Recently Added.
+    QCOMPARE(sectionKeys(), (QStringList{QStringLiteral("hero"), QStringLiteral("recentlyAdded")}));
     lmp::ui::HomeSectionListModel* sections = m_home->sections();
     QCOMPARE(sections->index(1).data(lmp::ui::HomeSectionListModel::CapabilityRole).toString(), QStringLiteral("local"));
+    QCOMPARE(sections->index(0).data(lmp::ui::HomeSectionListModel::KindRole).toString(), QStringLiteral("lead"));
     lmp::ui::HomeMixListModel* mixes = m_home->mixes();
     QCOMPARE(mixes->count(), 9);
     // A mix goes by the genre that drives it, if any.
@@ -282,7 +261,7 @@ void HomeViewModelTest::sectionsFollowTheLibrary()
     play(QStringLiteral("Three"), 3);
     QVERIFY(m_actions->toggleLike(stored(QStringLiteral("One"))).value_or(false));
     m_home->refresh();
-    QCOMPARE(sectionKeys(), (QStringList{QStringLiteral("hero"), QStringLiteral("mixes"), QStringLiteral("listenAgain"),
+    QCOMPARE(sectionKeys(), (QStringList{QStringLiteral("hero"), QStringLiteral("listenAgain"),
                                          QStringLiteral("mostPlayed"), QStringLiteral("liked"),
                                          QStringLiteral("recentlyAdded")}));
 }
@@ -487,7 +466,6 @@ void HomeViewModelTest::aSingleOnHomePlaysItsSong()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .catalog = &catalog,
                         .mode = &m_modes->modes,
                         .sync = &sync,
@@ -662,7 +640,6 @@ void HomeViewModelTest::melometaShowsTheWorldsMusic()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .mode = &m_modes->modes,
                         .dailyLists = &lists,
                         .homeCountry = &country,
@@ -745,7 +722,6 @@ void HomeViewModelTest::playbackAddonsBringTheirRows()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .mode = &m_modes->modes,
                         .addonRows = &rows});
     QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Addons));
@@ -839,7 +815,6 @@ void HomeViewModelTest::musicChosenForTheListenerComesFirst()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .mode = &m_modes->modes,
                         .personalRows = &personal});
     home.refresh();
@@ -942,7 +917,6 @@ void HomeViewModelTest::whatIsToComeHasItsPlace()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .mode = &m_modes->modes,
                         .dailyLists = &parts.lists,
                         .homeCountry = &parts.country,
@@ -1001,7 +975,6 @@ void HomeViewModelTest::nothingIsToComeForGood()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .mode = &m_modes->modes,
                         .dailyLists = &parts.lists,
                         .homeCountry = &parts.country,
@@ -1033,7 +1006,6 @@ void HomeViewModelTest::whatComesLateFollowsWhatIsThere()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .mode = &m_modes->modes,
                         .dailyLists = &parts.lists,
                         .homeCountry = &parts.country,
@@ -1173,7 +1145,6 @@ void HomeViewModelTest::aServersHomeKeepsTheAppsDesign()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .catalog = &parts.catalog,
                         .mode = &m_modes->modes,
                         .sync = &parts.sync,
@@ -1286,7 +1257,6 @@ void HomeViewModelTest::aServerWithoutCategoriesKeepsItsHome()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .catalog = &parts.catalog,
                         .mode = &m_modes->modes,
                         .sync = &parts.sync,
@@ -1326,7 +1296,6 @@ void HomeViewModelTest::anAccountsHomeHasTheExploreTiles()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .catalog = &parts.catalog,
                         .mode = &m_modes->modes,
                         .sync = &parts.sync,
@@ -1412,7 +1381,6 @@ void HomeViewModelTest::homeEndsWithTheLibrary()
                         .mixes = *m_mixes,
                         .trackMenu = *m_menu,
                         .navigator = *m_navigator,
-                        .now = [this] { return m_now; },
                         .mode = &m_modes->modes,
                         .dailyLists = &parts.lists,
                         .homeCountry = &parts.country,
@@ -1424,8 +1392,7 @@ void HomeViewModelTest::homeEndsWithTheLibrary()
     parts.lists.answer(lists);
     QTRY_VERIFY(!home.worldLoading());
     const QList<std::pair<QString, QString>> expected{
-        {QString(), QStringLiteral("hero")},
-        {QStringLiteral("Your mixes"), QStringLiteral("mixes")},
+        {QString(), QStringLiteral("lead")},
         {QStringLiteral("New Albums"), QStringLiteral("catalog")},
         {QStringLiteral("Top charts"), QStringLiteral("charts")},
         {QStringLiteral("Recently Added"), QStringLiteral("songs")},

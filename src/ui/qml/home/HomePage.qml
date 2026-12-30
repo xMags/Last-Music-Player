@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// Home (views/home.ts renderFeed): the greeting (the part of the day over the
-// name), the hero, then each section App.home lists. In Account mode they follow
+// Home (views/home.ts renderFeed): its title, then each section App.home
+// lists, "Jump back in" with the mixes first. In Account mode they follow
 // the service's layout and hold the catalogue's shelves and chart rows. An empty
 // library shows an empty state with "Choose music folder". The page scrolls
 // in the content panel.
@@ -24,10 +24,7 @@ RetainedPage {
         Qt.callLater(() => App.search.requestFocus())
     }
 
-    onVisitStarted: {
-        App.home.refreshGreeting()
-        App.home.open()
-    }
+    onVisitStarted: App.home.open()
     onVisitEnded: App.home.leave()
     Component.onDestruction: {
         if (current)
@@ -41,30 +38,24 @@ RetainedPage {
         width: page.width - (page.gutter + page.rightGutter)
         spacing: 0
 
-        Item { width: 1; height: 8 }
-
-        // The greeting: the salute, then the name.
         Column {
             width: parent.width
-            bottomPadding: 26
-
-            AppText {
-                anchors.left: parent.left
-                text: App.home.salutation
-                font: Theme.homeSalute
-                color: Theme.fgSecondary
-                Accessible.name: qsTr("%1, %2").arg(App.home.salutation).arg(App.profile.name)
-            }
+            topPadding: 14
+            bottomPadding: 20
 
             AppText {
                 width: parent.width
-                topPadding: 2
-                text: App.profile.name
-                font: Theme.homeGreeting
-                lineHeight: Theme.lineHeightHomeGreeting
+                text: heading.title
+                font: Theme.homeHeading
+                lineHeight: Theme.lineHeightHomeHeading
                 lineHeightMode: Text.FixedHeight
                 color: Theme.fg
-                elide: Text.ElideRight
+            }
+
+            PageHeading {
+                id: heading
+
+                title: qsTr("Home")
             }
         }
 

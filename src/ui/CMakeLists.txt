@@ -45,6 +45,7 @@ set(LMP_UI_QML_FILES
     qml/cards/ErrorState.qml
     qml/cards/LinkButton.qml
     qml/cards/MixCard.qml
+    qml/cards/SeeAllCard.qml
     qml/cards/PictureCard.qml
     qml/cards/SilkClock.qml
     qml/cards/SilkPicture.qml
@@ -166,6 +167,8 @@ set(LMP_UI_QML_FILES
     qml/dev/GalleryTokens.qml
     qml/home/HeroField.qml
     qml/home/HomeHero.qml
+    qml/home/HomeHeroCard.qml
+    qml/home/HomeLeadRow.qml
     qml/home/HeroButton.qml
     qml/catalog/CatalogPage.qml
     qml/catalog/ChartCard.qml

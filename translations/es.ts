@@ -2455,7 +2455,7 @@
     </message>
 </context>
 <context>
-    <name>HomeHero</name>
+    <name>HomeHeroCard</name>
     <message>
         <source>Jump back in</source>
         <translation>Sigue escuchando</translation>
@@ -2490,10 +2490,21 @@
     </message>
 </context>
 <context>
+    <name>HomeLeadRow</name>
+    <message>
+        <source>Play %1</source>
+        <translation>Reproducir %1</translation>
+    </message>
+    <message>
+        <source>See all mixes</source>
+        <translation>Ver todos los mixes</translation>
+    </message>
+</context>
+<context>
     <name>HomePage</name>
     <message>
-        <source>%1, %2</source>
-        <translation>%1, %2</translation>
+        <source>Home</source>
+        <translation>Inicio</translation>
     </message>
     <message>
         <source>Your library is empty</source>
@@ -2506,13 +2517,6 @@
     <message>
         <source>Choose music folder</source>
         <translation>Elegir carpeta de música</translation>
-    </message>
-</context>
-<context>
-    <name>HomeSection</name>
-    <message>
-        <source>Play %1</source>
-        <translation>Reproducir %1</translation>
     </message>
 </context>
 <context>
@@ -6875,26 +6879,6 @@
 </context>
 <context>
     <name>lmp::ui::HomeViewModel</name>
-    <message>
-        <source>Good morning</source>
-        <translation>Buenos días</translation>
-    </message>
-    <message>
-        <source>Good afternoon</source>
-        <translation>Buenas tardes</translation>
-    </message>
-    <message>
-        <source>Good evening</source>
-        <translation>Buenas noches</translation>
-    </message>
-    <message>
-        <source>Good night</source>
-        <translation>Buenas noches</translation>
-    </message>
-    <message>
-        <source>Your mixes</source>
-        <translation>Tus mixes</translation>
-    </message>
     <message>
         <source>Listen Again</source>
         <translation>Volver a escuchar</translation>

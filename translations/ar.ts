@@ -2475,7 +2475,7 @@
     </message>
 </context>
 <context>
-    <name>HomeHero</name>
+    <name>HomeHeroCard</name>
     <message>
         <source>Jump back in</source>
         <translation>تابع الاستماع</translation>
@@ -2510,10 +2510,21 @@
     </message>
 </context>
 <context>
+    <name>HomeLeadRow</name>
+    <message>
+        <source>Play %1</source>
+        <translation>تشغيل %1</translation>
+    </message>
+    <message>
+        <source>See all mixes</source>
+        <translation>عرض كل الميكسات</translation>
+    </message>
+</context>
+<context>
     <name>HomePage</name>
     <message>
-        <source>%1, %2</source>
-        <translation>%1، %2</translation>
+        <source>Home</source>
+        <translation>الرئيسية</translation>
     </message>
     <message>
         <source>Your library is empty</source>
@@ -2526,13 +2537,6 @@
     <message>
         <source>Choose music folder</source>
         <translation>اختيار مجلد الموسيقى</translation>
-    </message>
-</context>
-<context>
-    <name>HomeSection</name>
-    <message>
-        <source>Play %1</source>
-        <translation>تشغيل %1</translation>
     </message>
 </context>
 <context>
@@ -7011,26 +7015,6 @@
 </context>
 <context>
     <name>lmp::ui::HomeViewModel</name>
-    <message>
-        <source>Good morning</source>
-        <translation>صباح الخير</translation>
-    </message>
-    <message>
-        <source>Good afternoon</source>
-        <translation>مساء الخير</translation>
-    </message>
-    <message>
-        <source>Good evening</source>
-        <translation>مساء الخير</translation>
-    </message>
-    <message>
-        <source>Good night</source>
-        <translation>ليلة سعيدة</translation>
-    </message>
-    <message>
-        <source>Your mixes</source>
-        <translation>ميكساتك</translation>
-    </message>
     <message>
         <source>Listen Again</source>
         <translation>استمع مجددًا</translation>

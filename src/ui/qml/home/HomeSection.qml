@@ -52,7 +52,7 @@ Column {
         && sectionInView.overlaps(-coverBuffer, height + 2 * coverBuffer)
 
     // Built once, then kept. A section counts as near view only once the
-    // page has placed it (y > 0: the greeting comes first),
+    // page has placed it (y > 0: the title comes first),
     // since every new section starts at the top before layout.
     Binding on cardsBuilt {
         when: (section.y > 0 && sectionInView.inView)
@@ -76,8 +76,7 @@ Column {
 
     Loader {
         width: parent.width
-        sourceComponent: section.kind === "hero" ? heroSection
-            : section.kind === "mixes" ? mixesSection
+        sourceComponent: section.kind === "hero" || section.kind === "lead" ? heroSection
             : section.kind === "catalog" ? catalogSection
             : section.kind === "charts" ? chartsSection
             : section.kind === "countries" ? worldCountriesSection
@@ -95,7 +94,13 @@ Column {
         HomeHero {
             width: parent ? parent.width : 0
             bottomPadding: section.gap
+            withMixes: section.kind === "lead"
             onMenuRequested: (item, at) => section.menus.open(item, at.x, at.y, false)
+            onMixMenuRequested: (index, item, at) => {
+                App.home.prepareMixMenu(index)
+                const place = item.mapToItem(section.page, at.x, at.y)
+                section.cardMenu.openAt(place.x, place.y)
+            }
             onTileMenuRequested: (row, item, at) => {
                 App.home.prepareQuickTileMenu(row)
                 const place = item.mapToItem(section.page, at.x, at.y)
@@ -122,50 +127,6 @@ Column {
 
         HomeStatusSection {
             gap: section.gap
-        }
-    }
-
-    Component {
-        id: mixesSection
-
-        Column {
-            Shelf {
-                id: mixes
-
-                width: section.width
-                title: section.title
-                opensAll: true
-                model: App.home.mixes
-                cardsBuilt: section.cardsBuilt
-                minimumCardWidth: 229
-                coverHeight: Math.round(cardWidth * 4 / 3)
-                cardHeight: coverHeight
-                onAllRequested: App.home.seeAll("mixes")
-
-                delegate: MixCard {
-                    id: mix
-
-                    required property int index
-                    required property bool empty
-                    required label
-                    required title
-                    required subtitle
-
-                    width: mixes.cardWidth
-                    moving: sectionInView.inView
-                    enabled: !mix.empty
-                    opacity: mix.empty ? 0.72 : 1
-                    Accessible.name: qsTr("Play %1").arg(mix.label === "" ? mix.title : mix.title + ", " + mix.label)
-                    onClicked: App.home.playMix(mix.index)
-                    onMenuRequested: at => {
-                        App.home.prepareMixMenu(mix.index)
-                        const place = mix.mapToItem(section.page, at.x, at.y)
-                        section.cardMenu.openAt(place.x, place.y)
-                    }
-                }
-            }
-
-            Item { width: 1; height: section.gap }
         }
     }
 

@@ -29,6 +29,27 @@ Shelf {
 }
 )";
 
+// As above, between a first card as wide as two and a last one.
+constexpr char LeadShelfQml[] = R"(
+import QtQuick
+import LastMusicPlayer
+Shelf {
+    id: shelf
+
+    LayoutMirroring.enabled: Direction.mirrored
+    LayoutMirroring.childrenInherit: true
+
+    model: 6
+    leadCards: 2
+    leadCard: Rectangle { objectName: "lead" }
+    lastCard: Rectangle { objectName: "last" }
+    delegate: Rectangle {
+        width: shelf.cardWidth
+        height: shelf.cardWidth
+    }
+}
+)";
+
 [[nodiscard]] QList<QQuickItem*> itemsNamed(QQuickItem* root, QByteArrayView className)
 {
     QList<QQuickItem*> found;
@@ -149,11 +170,63 @@ private slots:
         QTRY_VERIFY(qAbs(cardsPassed() - 3.0) < 0.01);
     }
 
+    void theLeadCardIsNeverCut_data()
+    {
+        anArrowMovesByWholeCards_data();
+    }
+
+    void theLeadCardIsNeverCut()
+    {
+        QFETCH(Qt::LayoutDirection, direction);
+        QGuiApplication::setLayoutDirection(direction);
+        const auto restored = qScopeGuard([] { QGuiApplication::setLayoutDirection(Qt::LeftToRight); });
+        // Four cards in view: the lead takes two of them.
+        const std::unique_ptr<QQuickItem> shelf = makeShelf(747, LeadShelfQml);
+        QVERIFY(shelf);
+        QQuickItem* row = itemsNamed(shelf.get(), "QQuickListView").constFirst();
+        const QList<QQuickItem*> arrows = itemsNamed(shelf.get(), "ShelfArrow");
+        QVERIFY(QMetaObject::invokeMethod(row, "forceLayout"));
+        const auto* lead = shelf->findChild<QQuickItem*>(QStringLiteral("lead"));
+        const auto* last = shelf->findChild<QQuickItem*>(QStringLiteral("last"));
+        QVERIFY(lead != nullptr && last != nullptr);
+        const qreal cardWidth = shelf->property("cardWidth").toReal();
+        const qreal step = cardWidth + shelf->property("cardSpacing").toReal();
+        const qreal sign = direction == Qt::RightToLeft ? -1 : 1;
+        // How far a card stands from the row's start, in whole cards.
+        const auto placeOf = [&](const QQuickItem* card) {
+            const qreal left = card->mapToItem(shelf.get(), QPointF()).x();
+            return (sign > 0 ? left : shelf->width() - left - card->width()) / step;
+        };
+        const auto isAt = [&](const QQuickItem* card, qreal place) { return qAbs(placeOf(card) - place) < 0.01; };
+
+        QCOMPARE(lead->width(), cardWidth + step);
+        QCOMPARE(last->width(), cardWidth);
+        QTRY_VERIFY(isAt(lead, 0));
+
+        // Let go with the lead cut in half: it leaves as a whole.
+        row->setProperty("contentX", row->property("contentX").toReal() + 1.1 * sign * step);
+        QVERIFY(QMetaObject::invokeMethod(row, "movementEnded"));
+        QTRY_VERIFY(isAt(lead, -2));
+
+        // The last card closes the row.
+        QVERIFY(QMetaObject::invokeMethod(arrows.at(1), "clicked"));
+        QTRY_VERIFY(isAt(last, 3));
+
+        QVERIFY(QMetaObject::invokeMethod(arrows.at(0), "clicked"));
+        QTest::qWait(500);
+        QVERIFY(QMetaObject::invokeMethod(arrows.at(0), "clicked"));
+        QTRY_VERIFY(isAt(lead, 0));
+
+        // At another width it still leads.
+        shelf->setWidth(1000);
+        QTRY_VERIFY(isAt(lead, 0));
+    }
+
 private:
-    std::unique_ptr<QQuickItem> makeShelf(int width)
+    std::unique_ptr<QQuickItem> makeShelf(int width, const char* qml = ShelfQml)
     {
         QQmlComponent component(&m_engine);
-        component.setData(ShelfQml, QUrl());
+        component.setData(qml, QUrl());
         std::unique_ptr<QObject> object(component.createWithInitialProperties({{QStringLiteral("width"), width}}));
         if (object == nullptr) {
             qWarning("%s", qPrintable(component.errorString()));

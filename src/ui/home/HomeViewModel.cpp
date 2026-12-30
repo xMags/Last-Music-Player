@@ -4,7 +4,6 @@
 #include "ui/share/ShareController.h"
 
 #include <algorithm>
-#include <chrono>
 
 #include "core/account/AccountSessionService.h"
 #include "core/account/MusicSyncService.h"
@@ -42,7 +41,17 @@ namespace lmp::ui {
 
 namespace {
 
-constexpr auto kGreetingCheck = std::chrono::minutes(1);
+const QString kMixes = QStringLiteral("mixes");
+
+// The account's layout may hide the mixes.
+[[nodiscard]] bool showsMixes(const core::home::HomeLayout& layout)
+{
+    return std::ranges::any_of(layout.tiers, [](const core::home::HomeLayoutTier& tier) {
+        return std::ranges::any_of(tier.shelves, [](const core::home::HomeLayoutShelf& shelf) {
+            return shelf.key == kMixes && shelf.enabled;
+        });
+    });
+}
 
 [[nodiscard]] QString keyOf(const HomeSectionListModel::Section& section)
 {
@@ -112,7 +121,6 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
     , m_mixService(parts.mixes)
     , m_trackMenu(parts.trackMenu)
     , m_navigator(parts.navigator)
-    , m_now(std::move(parts.now))
     , m_mode(parts.mode)
     , m_sync(parts.sync)
     , m_session(parts.session)
@@ -197,46 +205,21 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
     connect(&m_player, &core::PlayerController::currentTrackChanged, this, &HomeViewModel::followPlayer);
     // Written to the library before it is announced.
     connect(&m_player, &core::PlayerController::playRecorded, this, &HomeViewModel::followHistory);
-    m_greetingTimer.setInterval(kGreetingCheck);
-    connect(&m_greetingTimer, &QTimer::timeout, this, &HomeViewModel::refreshGreeting);
-    m_greetingTimer.start();
-    refreshGreeting();
-}
-
-QString HomeViewModel::greetingTimeFor(int hour)
-{
-    if (hour < 4 || hour >= 22) {
-        return QStringLiteral("moon");
-    }
-    if (hour < 12) {
-        return QStringLiteral("sunrise");
-    }
-    return hour < 17 ? QStringLiteral("sun") : QStringLiteral("sunset");
-}
-
-void HomeViewModel::refreshGreeting()
-{
-    const QString time = greetingTimeFor(m_now().time().hour());
-    if (time != m_greetingTime) {
-        m_greetingTime = time;
-        emit greetingChanged();
-    }
-}
-
-QString HomeViewModel::salutation() const
-{
-    if (m_greetingTime == QLatin1StringView("sunrise")) {
-        return tr("Good morning");
-    }
-    if (m_greetingTime == QLatin1StringView("sun")) {
-        return tr("Good afternoon");
-    }
-    return m_greetingTime == QLatin1StringView("sunset") ? tr("Good evening") : tr("Good night");
 }
 
 QString HomeViewModel::heroTitle() const
 {
     return m_hero ? core::displayTitle(m_hero->title) : QString();
+}
+
+QString HomeViewModel::heroName() const
+{
+    return core::titleParts(heroTitle()).name;
+}
+
+QString HomeViewModel::heroVersion() const
+{
+    return core::titleParts(heroTitle()).version;
 }
 
 QString HomeViewModel::heroArtist() const
@@ -672,7 +655,7 @@ void HomeViewModel::readSections()
     QList<Section> sections;
     QList<Section> library;
     if (!m_empty) {
-        sections = heroSections();
+        sections = heroSections(m_mixCards.count() > 0);
         const QList<Section> personal = m_personalHome != nullptr ? m_personalHome->sections() : QList<Section>();
         forYou = localSections(kForYou) + personal + forYou;
         library = localSections(kLibrary);
@@ -684,13 +667,13 @@ void HomeViewModel::readSections()
     m_sections.setSections(std::move(sections));
 }
 
-QList<HomeViewModel::Section> HomeViewModel::heroSections() const
+QList<HomeViewModel::Section> HomeViewModel::heroSections(bool withMixes) const
 {
-    if (!m_hero && m_quickTiles.count() == 0) {
+    if (!withMixes && !m_hero && m_quickTiles.count() == 0) {
         return {};
     }
     return {{.key = QStringLiteral("hero"), .title = {}, .capability = QStringLiteral("local"),
-             .kind = QStringLiteral("hero")}};
+             .kind = withMixes ? QStringLiteral("lead") : QStringLiteral("hero")}};
 }
 
 std::optional<HomeViewModel::Section> HomeViewModel::localSection(const QString& key) const
@@ -700,9 +683,6 @@ std::optional<HomeViewModel::Section> HomeViewModel::localSection(const QString&
                        .link = true};
     };
     const QString songs = QStringLiteral("songs");
-    if (key == QLatin1StringView("mixes") && m_mixCards.count() > 0) {
-        return shown(tr("Your mixes"), QStringLiteral("mixes"));
-    }
     if (key == QLatin1StringView("listenAgain") && m_listenAgain.count() > 0) {
         return shown(tr("Listen Again"), songs);
     }
@@ -736,7 +716,7 @@ QList<HomeViewModel::Section> HomeViewModel::accountSections() const
     const core::home::HomeLayout layout =
         core::home::normalizeHomeLayout(m_sync->homeLayout(context ? context->ownerId : QString()));
 
-    QList<Section> sections = heroSections();
+    QList<Section> sections = heroSections(m_mixCards.count() > 0 && showsMixes(layout));
     for (const core::home::HomeLayoutTier& tier : layout.tiers) {
         sections.append(accountTier(tier));
     }
@@ -753,7 +733,7 @@ QList<HomeViewModel::Section> HomeViewModel::accountTier(const core::home::HomeL
                          .kind = QStringLiteral("welcome")});
     } else {
         for (const core::home::HomeLayoutShelf& shelf : tier.shelves) {
-            std::optional<Section> section = shelf.enabled ? accountSection(shelf.key) : std::nullopt;
+            std::optional<Section> section = shelf.enabled && shelf.key != kMixes ? accountSection(shelf.key) : std::nullopt;
             if (section) {
                 section->title = shelf.title.value_or(section->title);
                 sections.append(*std::move(section));
@@ -956,7 +936,7 @@ QString HomeViewModel::chartsTitle(const QString& key) const
 void HomeViewModel::seeAll(const QString& shelf)
 {
     // home.ts bindHome's "See all": the matching playlist page, or Library.
-    if (shelf == QLatin1StringView("mixes")) {
+    if (shelf == kMixes) {
         m_navigator.push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("playlists")},
                                                       {QStringLiteral("filter"), QStringLiteral("auto")}}));
     } else if (shelf == QLatin1StringView("listenAgain")) {

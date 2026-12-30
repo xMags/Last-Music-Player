@@ -15,6 +15,15 @@ namespace lmp::core {
 // shown as it was.
 [[nodiscard]] QString displayTitle(const QString& title);
 
+struct TitleParts {
+    QString name;
+    // Without its brackets; empty for a title without any at its end.
+    QString version;
+};
+
+// "Song (Slowed)" as "Song" and "Slowed", for places that show them on two lines.
+[[nodiscard]] TitleParts titleParts(const QString& displayedTitle);
+
 // An album name as shown: film credits, featured artists and soundtrack
 // labels in brackets dropped, and a trailing " - Single". Everything else
 // that names the release, such as "(Deluxe Edition)" or " - EP", stays.

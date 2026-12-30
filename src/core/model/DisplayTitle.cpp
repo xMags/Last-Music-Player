@@ -195,4 +195,14 @@ QString displayAlbumTitle(const QString& album)
     return text.isEmpty() ? original : text;
 }
 
+TitleParts titleParts(const QString& displayedTitle)
+{
+    static const QRegularExpression pattern(QStringLiteral(R"(^(.*\S)\s*[([【]([^()[\]【】]*\S[^()[\]【】]*)[)\]】]$)"), kOptions);
+    const QRegularExpressionMatch match = pattern.match(displayedTitle);
+    if (!match.hasMatch()) {
+        return {.name = displayedTitle, .version = {}};
+    }
+    return {.name = match.captured(1), .version = match.captured(2).trimmed()};
+}
+
 } // namespace lmp::core

@@ -149,7 +149,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont collectionInfoStrong READ collectionInfoStrong CONSTANT FINAL)
     Q_PROPERTY(QFont collectionDescription READ collectionDescription CONSTANT FINAL)
     Q_PROPERTY(QFont collectionPlay READ collectionPlay CONSTANT FINAL)
-    Q_PROPERTY(QFont homeSalute READ homeSalute CONSTANT FINAL)
     Q_PROPERTY(QFont heroEyebrow READ heroEyebrow CONSTANT FINAL)
     Q_PROPERTY(QFont heroTitle READ heroTitle CONSTANT FINAL)
     Q_PROPERTY(QFont heroSub READ heroSub CONSTANT FINAL)
@@ -165,7 +164,7 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(qreal lineHeightCollectionDescription READ lineHeightCollectionDescription CONSTANT FINAL)
     Q_PROPERTY(QFont nowPlayingTitle READ nowPlayingTitle CONSTANT FINAL)
     Q_PROPERTY(QFont fullScreenTitle READ fullScreenTitle CONSTANT FINAL)
-    Q_PROPERTY(QFont homeGreeting READ homeGreeting CONSTANT FINAL)
+    Q_PROPERTY(QFont homeHeading READ homeHeading CONSTANT FINAL)
     Q_PROPERTY(QFont buttonLabel READ buttonLabel CONSTANT FINAL)
     Q_PROPERTY(QFont settingsButtonLabel READ settingsButtonLabel CONSTANT FINAL)
     Q_PROPERTY(QFont settingsButtonSmallLabel READ settingsButtonSmallLabel CONSTANT FINAL)
@@ -226,7 +225,7 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(qreal lineHeightStateText READ lineHeightStateText CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightNowPlayingTitle READ lineHeightNowPlayingTitle CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightFullScreenTitle READ lineHeightFullScreenTitle CONSTANT FINAL)
-    Q_PROPERTY(qreal lineHeightHomeGreeting READ lineHeightHomeGreeting CONSTANT FINAL)
+    Q_PROPERTY(qreal lineHeightHomeHeading READ lineHeightHomeHeading CONSTANT FINAL)
 
 public:
     explicit ThemeTypography(QObject* parent = nullptr);
@@ -366,7 +365,6 @@ public:
     [[nodiscard]] QFont collectionInfoStrong() const { return m_text.collectionInfoStrong.font; }
     [[nodiscard]] QFont collectionDescription() const { return m_text.collectionDescription.font; }
     [[nodiscard]] QFont collectionPlay() const { return m_text.collectionPlay.font; }
-    [[nodiscard]] QFont homeSalute() const { return m_text.homeSalute.font; }
     [[nodiscard]] QFont heroEyebrow() const { return m_text.heroEyebrow.font; }
     [[nodiscard]] QFont heroTitle() const { return m_text.heroTitle.font; }
     [[nodiscard]] QFont heroSub() const { return m_text.heroSub.font; }
@@ -382,7 +380,7 @@ public:
     [[nodiscard]] qreal lineHeightCollectionDescription() const { return m_text.collectionDescription.lineHeight; }
     [[nodiscard]] QFont nowPlayingTitle() const { return m_text.nowPlayingTitle.font; }
     [[nodiscard]] QFont fullScreenTitle() const { return m_text.fullScreenTitle.font; }
-    [[nodiscard]] QFont homeGreeting() const { return m_text.homeGreeting.font; }
+    [[nodiscard]] QFont homeHeading() const { return m_text.homeHeading.font; }
     [[nodiscard]] QFont buttonLabel() const { return m_text.buttonLabel.font; }
     [[nodiscard]] QFont settingsButtonLabel() const { return m_text.settingsButtonLabel.font; }
     [[nodiscard]] QFont settingsButtonSmallLabel() const { return m_text.settingsButtonSmallLabel.font; }
@@ -443,7 +441,7 @@ public:
     [[nodiscard]] qreal lineHeightStateText() const { return m_text.stateText.lineHeight; }
     [[nodiscard]] qreal lineHeightNowPlayingTitle() const { return m_text.nowPlayingTitle.lineHeight; }
     [[nodiscard]] qreal lineHeightFullScreenTitle() const { return m_text.fullScreenTitle.lineHeight; }
-    [[nodiscard]] qreal lineHeightHomeGreeting() const { return m_text.homeGreeting.lineHeight; }
+    [[nodiscard]] qreal lineHeightHomeHeading() const { return m_text.homeHeading.lineHeight; }
 
 private:
     FontFamilies m_families;
