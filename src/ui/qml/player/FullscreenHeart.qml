@@ -5,8 +5,7 @@ import LastMusicPlayer
 FullscreenButton {
     id: heart
 
-    iconName: App.playerBar.liked ? "heart-fill" : "heart"
-    iconSize: 22
+    iconName: App.playerBar.liked ? "player-heart-fill" : "player-heart"
     Accessible.name: App.playerBar.likeText
     onClicked: {
         if (!App.playerBar.liked)

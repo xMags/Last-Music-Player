@@ -130,7 +130,7 @@ Item {
             FullscreenButton {
                 Accessible.name: qsTr("Share this song")
                 visible: App.share.available && App.playerBar.shareable
-                iconName: "share"
+                iconName: "player-share"
                 onClicked: App.playerBar.share()
             }
         }
@@ -224,7 +224,7 @@ Item {
                     visible: App.playerBar.episode
                     anchors.verticalCenter: parent.verticalCenter
                     implicitWidth: 46
-                    ink: Theme.fullscreenButtonGlyph
+                    ink: Theme.fullscreenText
                     litInk: Theme.fullscreenText
                     litGround: Theme.fullscreenButtonHover
                 }
