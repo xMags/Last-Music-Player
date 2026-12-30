@@ -64,12 +64,8 @@ GlassSurface {
         onSettingsRequested: App.navigator.openSettings("playback")
     }
 
-    // Use the space beside the centred transport before shortening the slider.
     RowLayout {
-        readonly property real space: bar.width - 24 - transport.startX - transport.width - 12
-
         x: Direction.place(bar.width - 24 - width, width, bar.width)
-        width: Math.min(implicitWidth, Math.max(bar.sideWidth, space))
         anchors.verticalCenter: parent.verticalCenter
         spacing: bar.narrow ? 4 : 8
 
@@ -78,21 +74,18 @@ GlassSurface {
         }
 
         // Neither a station nor an episode has lyrics.
-        IconButton {
+        PlayerBarButton {
             readonly property bool isShown: App.layout.panel === ShellLayoutViewModel.Lyrics
 
             visible: !App.playerBar.live && !App.playerBar.episode
-            iconName: "song-words"
+            iconName: "player-lyrics"
             opened: isShown
-            Accessible.name: qsTr("Lyrics")
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Lyrics")
-            ToolTip.delay: 500
+            label: qsTr("Lyrics")
             onClicked: App.layout.openPanel(isShown ? ShellLayoutViewModel.Closed : ShellLayoutViewModel.Lyrics)
         }
 
         // With a station playing the queue button opens saved stations, then the panel.
-        IconButton {
+        PlayerBarButton {
             id: queueButton
 
             readonly property bool opensStations: App.playerBar.live && App.capabilities.playStations
@@ -100,25 +93,40 @@ GlassSurface {
             readonly property bool isShown: App.layout.panel === ShellLayoutViewModel.Queue
                 || (App.layout.panel === ShellLayoutViewModel.Lyrics && (App.playerBar.live || App.playerBar.episode))
 
-            Accessible.name: App.playerBar.live ? App.liveRadio.title : qsTr("Queue")
-            iconName: App.playerBar.live ? "radio" : "queue"
+            label: App.playerBar.live ? App.liveRadio.title : qsTr("Queue")
+            iconName: App.playerBar.live ? "player-radio" : "player-queue"
             active: opensStations && App.navigator.currentKind === Route.Stations
             opened: isShown
-            ToolTip.visible: hovered
-            ToolTip.text: Accessible.name
-            ToolTip.delay: 500
             onClicked: {
                 if (!opensStations || !App.stations.openSaved())
                     App.layout.openPanel(isShown ? ShellLayoutViewModel.Closed : ShellLayoutViewModel.Queue)
             }
             // Where a song sent to the queue lands while the side panel is shut.
             Component.onCompleted: App.effects.addQueueTarget(queueButton, 0.5, 0)
+
+            // Similar songs will follow the queue.
+            Rectangle {
+                x: Direction.place(parent.width - width + 2, width, parent.width)
+                y: -1
+                width: 16
+                height: 16
+                radius: width / 2
+                visible: App.queueRail.autoplayOffered && App.queueRail.autoplayOn && !App.queueRail.autoplayPaused
+                color: Theme.accentColor
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: "infinity-strong"
+                    size: 13
+                    color: Theme.accentInk
+                }
+            }
         }
 
-        IconButton {
+        PlayerBarButton {
             id: castButton
 
-            readonly property string label: App.playerBar.remote ? qsTr("Playing on %1").arg(App.playerBar.playingOn)
+            label: App.playerBar.remote ? qsTr("Playing on %1").arg(App.playerBar.playingOn)
                 : App.cast.active ? qsTr("Casting to %1").arg(App.cast.deviceName)
                 : qsTr("Connect to a device")
 
@@ -134,52 +142,19 @@ GlassSurface {
                     App.layout.closeConnect()
             }
 
-            // Always the 18px filled devices glyph (a laptop and a phone, the
-            // web player bar's materialIcon("devices")).
             visible: offered
-            iconName: "solid-devices"
-            iconSize: 18
+            iconName: "player-devices"
             active: App.cast.active || App.playerBar.remote
             opened: App.layout.panel === ShellLayoutViewModel.Connect
-            Accessible.name: label
-            ToolTip.visible: hovered
-            ToolTip.text: label
-            ToolTip.delay: 500
             onClicked: App.layout.toggleConnect()
         }
 
-        IconButton {
-            Accessible.name: qsTr("Full screen")
-            iconName: "fullscreen"
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Full screen")
-            ToolTip.delay: 500
+        PlayerBarButton {
+            label: qsTr("Full screen")
+            iconName: "player-fullscreen"
             onClicked: App.fullscreen.openPlayer()
         }
 
-        IconButton {
-            Accessible.name: App.playerBar.muted ? qsTr("Unmute") : qsTr("Mute")
-            ToolTip.visible: hovered
-            ToolTip.text: App.playerBar.muted ? qsTr("Unmute") : qsTr("Mute")
-            ToolTip.delay: 500
-            Layout.leftMargin: 4
-            iconName: App.playerBar.muted ? "volume-mute" : "volume"
-            onClicked: App.playerBar.toggleMute()
-        }
-
-        AppSlider {
-            id: volume
-
-            Layout.fillWidth: true
-            Layout.minimumWidth: 44
-            Layout.preferredWidth: 110
-            playerStyle: true
-            Accessible.name: qsTr("Volume")
-            valueText: App.playerBar.volumeLabelAt(volume.value)
-            sourceValue: App.playerBar.volumeRatio
-            bubbleText: App.playerBar.volumeLabelAt(volume.hoverRatio)
-            onMoved: App.playerBar.setVolumeRatio(volume.value)
-        }
+        VolumeButton {}
     }
-
 }

@@ -78,6 +78,83 @@ const std::vector<IconEntry>& lineIcons()
             {"M17.2 2.6L20.6 6L17.2 9.4 M3 11.4V10A4 4 0 0 1 7 6H20 M6.8 21.4L3.4 18L6.8 14.6 M21 12.6V14A4 4 0 0 1 17 18H4",
              IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        // The player bar beside the song and at its end: outlines drawn for 22px.
+        {"player-heart",
+         {
+            {"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-heart-fill",
+         {
+            {"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z",
+             IconPaint::Current, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-share",
+         {
+            {"M12 15V3.5 M7.8 7.5L12 3.3l4.2 4.2 M5 12v6.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V12",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-download",
+         {
+            {"M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12Z M12 7.5v8 M8.5 12.5L12 16L15.5 12.5",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-sleep",
+         {
+            {"M4.1 13.1A7.9 7.9 0 1 0 19.9 13.1A7.9 7.9 0 1 0 4.1 13.1Z M2.9 6.1L6 3.5 M21.1 6.1L18 3.5 M9.7 10.3h4.6l-4.6 5.6h4.6",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-lyrics",
+         {
+            {"M6.5 3.8h11A3.5 3.5 0 0 1 21 7.3v6.4a3.5 3.5 0 0 1-3.5 3.5h-5.2l-3.7 3.3a0.6 0.6 0 0 1-1-0.45V17.2H6.5A3.5 3.5 0 0 1 3 13.7V7.3a3.5 3.5 0 0 1 3.5-3.5z",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M9.2 11.9a1.55 1.55 0 1 1 1.62-1.55c0 1.9-0.9 3.15-2.15 3.8-0.4 0.2-0.75-0.25-0.45-0.6 0.45-0.5 0.8-1 0.98-1.65z M14.5 11.9a1.55 1.55 0 1 1 1.62-1.55c0 1.9-0.9 3.15-2.15 3.8-0.4 0.2-0.75-0.25-0.45-0.6 0.45-0.5 0.8-1 0.98-1.65z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-queue",
+         {
+            {"M8.5 5.8H21 M8.5 12H21 M8.5 18.2H21",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M2.55 5.8A1.45 1.45 0 1 0 5.45 5.8A1.45 1.45 0 1 0 2.55 5.8Z M2.55 12A1.45 1.45 0 1 0 5.45 12A1.45 1.45 0 1 0 2.55 12Z M2.55 18.2A1.45 1.45 0 1 0 5.45 18.2A1.45 1.45 0 1 0 2.55 18.2Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-radio",
+         {
+            {"M10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M8.5 8.5a5 5 0 0 0 0 7 M15.5 8.5a5 5 0 0 1 0 7 M5.6 5.6a9 9 0 0 0 0 12.8 M18.4 5.6a9 9 0 0 1 0 12.8",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-devices",
+         {
+            {"M20.5 5.2H5A1.8 1.8 0 0 0 3.2 7v10 M1.5 18.8h11 M17.2 9h3.8a1.4 1.4 0 0 1 1.4 1.4v7.2A1.4 1.4 0 0 1 21 19h-3.8a1.4 1.4 0 0 1-1.4-1.4v-7.2A1.4 1.4 0 0 1 17.2 9z",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-fullscreen",
+         {
+            {"M8 3H5a2 2 0 0 0-2 2v3 M16 3h3a2 2 0 0 1 2 2v3 M8 21H5a2 2 0 0 1-2-2v-3 M16 21h3a2 2 0 0 0 2-2v-3",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-volume",
+         {
+            {"M11 5.7v12.6a0.8 0.8 0 0 1-1.32 0.61L6.3 15.9H4a1.5 1.5 0 0 1-1.5-1.5V9.6A1.5 1.5 0 0 1 4 8.1h2.3l3.38-3.01A0.8 0.8 0 0 1 11 5.7z M14.2 9.7a4 4 0 0 1 0 4.6 M16.9 7.4a7.7 7.7 0 0 1 0 9.2 M19.6 5.2a11.3 11.3 0 0 1 0 13.6",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-volume-half",
+         {
+            {"M11 5.7v12.6a0.8 0.8 0 0 1-1.32 0.61L6.3 15.9H4a1.5 1.5 0 0 1-1.5-1.5V9.6A1.5 1.5 0 0 1 4 8.1h2.3l3.38-3.01A0.8 0.8 0 0 1 11 5.7z M14.2 9.7a4 4 0 0 1 0 4.6 M16.9 7.4a7.7 7.7 0 0 1 0 9.2",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-volume-low",
+         {
+            {"M11 5.7v12.6a0.8 0.8 0 0 1-1.32 0.61L6.3 15.9H4a1.5 1.5 0 0 1-1.5-1.5V9.6A1.5 1.5 0 0 1 4 8.1h2.3l3.38-3.01A0.8 0.8 0 0 1 11 5.7z M14.2 9.7a4 4 0 0 1 0 4.6",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-volume-mute",
+         {
+            {"M11 5.7v12.6a0.8 0.8 0 0 1-1.32 0.61L6.3 15.9H4a1.5 1.5 0 0 1-1.5-1.5V9.6A1.5 1.5 0 0 1 4 8.1h2.3l3.38-3.01A0.8 0.8 0 0 1 11 5.7z M15 9.5l5 5 M20 9.5l-5 5",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"infinity-strong",
          {
             {"M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8",
@@ -117,22 +194,10 @@ const std::vector<IconEntry>& lineIcons()
             {"M15.5 8.5a5 5 0 0 1 0 7 M18 6a8 8 0 0 1 0 12",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
-        {"volume-mute",
-         {
-            {"M11 5 L6 9 L2 9 L2 15 L6 15 L11 19 L11 5Z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
-            {"M15.5 9.5L20.5 14.5 M20.5 9.5L15.5 14.5",
-             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
-         }},
         {"lyrics-language",
          {
             {"M4 3.5h8.5a1.5 1.5 0 0 1 1.5 1.5V7 M8 14.5l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 13V5A1.5 1.5 0 0 1 4 3.5 M5 11.5L7.3 6l2 4.5 M5.8 9.7H9 M11.5 9H20a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19h-.5v2.8L16 19h-4.5A1.5 1.5 0 0 1 10 17.5v-7A1.5 1.5 0 0 1 11.5 9z M12.7 12h6 M15.7 10.8V12 M17.5 12c-.5 2-2.3 3.8-4.6 4.6 M14 12.2c.8 1.9 2.4 3.5 4.5 4.3",
              IconPaint::None, {}, IconPaint::Current, {}, 1.4, false, Qt::RoundCap, Qt::RoundJoin},
-         }},
-        {"song-words",
-         {
-            {"M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8 9h8 M8 12.5h5",
-             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"queue",
          {
@@ -230,11 +295,6 @@ const std::vector<IconEntry>& lineIcons()
         {"logout",
          {
             {"M10 17l5-5-5-5 M15 12H3 M21 3v18",
-             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
-         }},
-        {"fullscreen",
-         {
-            {"M8 3H5a2 2 0 0 0-2 2v3 M16 3h3a2 2 0 0 1 2 2v3 M8 21H5a2 2 0 0 1-2-2v-3 M16 21h3a2 2 0 0 0 2-2v-3",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         // The top bar of the full-screen player: heavier lines than the other icons.

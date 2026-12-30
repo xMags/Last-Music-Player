@@ -250,6 +250,7 @@ set(LMP_UI_QML_FILES
     qml/player/AutoplayButton.qml
     qml/player/AutoplayHeading.qml
     qml/player/PlayerBar.qml
+    qml/player/PlayerBarButton.qml
     qml/player/PlayerTrackBlock.qml
     qml/player/QualityBadge.qml
     qml/player/QualityPopover.qml
@@ -278,6 +279,7 @@ set(LMP_UI_QML_FILES
     qml/player/SpeedButton.qml
     qml/player/StationList.qml
     qml/player/StationRow.qml
+    qml/player/VolumeButton.qml
     qml/account/SignInDialog.qml
     qml/search/BrowsePage.qml
     qml/search/CategoryTile.qml

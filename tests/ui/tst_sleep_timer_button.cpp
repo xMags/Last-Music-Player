@@ -41,8 +41,8 @@ Window {
         spacing: 8
         SleepTimerButton { objectName: "bar" }
         IconButton { iconName: "radio" }
-        IconButton { iconName: "solid-devices"; iconSize: 18 }
-        IconButton { iconName: "fullscreen" }
+        IconButton { iconName: "player-devices" }
+        IconButton { iconName: "player-fullscreen" }
         IconButton { iconName: "volume" }
     }
 }
@@ -82,7 +82,7 @@ void SleepTimerButtonTest::bothButtonsControlTheSameTimer()
     auto* full = window->findChild<QQuickItem*>(QStringLiteral("full"));
     QVERIFY(bottom);
     QVERIFY(full);
-    QCOMPARE(bottom->width(), 32);
+    QCOMPARE(bottom->width(), 36);
     QCOMPARE(full->width(), 46);
 
     click(*window, *bottom);
@@ -91,7 +91,7 @@ void SleepTimerButtonTest::bothButtonsControlTheSameTimer()
     QTest::keyClick(window.get(), Qt::Key_Down);
     QTest::keyClick(window.get(), Qt::Key_Return);
     QTRY_COMPARE(bar.sleepTimer()->remaining(), QStringLiteral("30:00"));
-    QTRY_VERIFY(bottom->width() > 32);
+    QTRY_VERIFY(bottom->width() > 36);
     QTRY_VERIFY(full->width() > 46);
     fixture.clock.advance(1000);
     QCOMPARE(bar.sleepTimer()->remaining(), QStringLiteral("29:59"));
@@ -101,7 +101,7 @@ void SleepTimerButtonTest::bothButtonsControlTheSameTimer()
     QTest::keyClick(window.get(), Qt::Key_Escape);
     QVERIFY(bar.sleepTimer()->active());
     bottom->setProperty("compact", true);
-    QTRY_COMPARE(bottom->width(), 32);
+    QTRY_COMPARE(bottom->width(), 36);
     QVERIFY(full->width() > 46);
     click(*window, *full);
     QTRY_COMPARE(bar.sleepTimer()->menu()->count(), 6);

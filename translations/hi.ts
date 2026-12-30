@@ -463,6 +463,32 @@
     </message>
 </context>
 <context>
+    <name>AutoplayButton</name>
+    <message>
+        <source>Paused while repeat is on</source>
+        <translation>दोहराना चालू रहने तक रुका हुआ</translation>
+    </message>
+    <message>
+        <source>Autoplay</source>
+        <translation>ऑटोप्ले</translation>
+    </message>
+</context>
+<context>
+    <name>AutoplayHeading</name>
+    <message>
+        <source>Autoplay</source>
+        <translation>ऑटोप्ले</translation>
+    </message>
+    <message>
+        <source>Paused while repeat is on</source>
+        <translation>दोहराना चालू रहने तक रुका हुआ</translation>
+    </message>
+    <message>
+        <source>Similar music will keep playing</source>
+        <translation>मिलता-जुलता संगीत चलता रहेगा</translation>
+    </message>
+</context>
+<context>
     <name>BackLink</name>
     <message>
         <source>Back</source>
@@ -3897,18 +3923,6 @@
         <source>Full screen</source>
         <translation>फ़ुल स्क्रीन</translation>
     </message>
-    <message>
-        <source>Unmute</source>
-        <translation>अनम्यूट करें</translation>
-    </message>
-    <message>
-        <source>Mute</source>
-        <translation>म्यूट करें</translation>
-    </message>
-    <message>
-        <source>Volume</source>
-        <translation>वॉल्यूम</translation>
-    </message>
 </context>
 <context>
     <name>PlayerTrackBlock</name>
@@ -5492,6 +5506,25 @@
     <message>
         <source>Grid</source>
         <translation>ग्रिड</translation>
+    </message>
+</context>
+<context>
+    <name>VolumeButton</name>
+    <message>
+        <source>Volume</source>
+        <translation>वॉल्यूम</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>अनम्यूट करें</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>म्यूट करें</translation>
+    </message>
+    <message>
+        <source>Full volume</source>
+        <translation>पूरी आवाज़</translation>
     </message>
 </context>
 <context>
@@ -7864,10 +7897,6 @@
 </context>
 <context>
     <name>lmp::ui::QueueRailViewModel</name>
-    <message>
-        <source>Autoplay off</source>
-        <translation>ऑटोप्ले बंद</translation>
-    </message>
     <message>
         <source>Play now</source>
         <translation>अभी चलाएं</translation>

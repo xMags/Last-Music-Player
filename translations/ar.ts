@@ -463,6 +463,32 @@
     </message>
 </context>
 <context>
+    <name>AutoplayButton</name>
+    <message>
+        <source>Paused while repeat is on</source>
+        <translation>متوقف مؤقتًا أثناء تشغيل التكرار</translation>
+    </message>
+    <message>
+        <source>Autoplay</source>
+        <translation>التشغيل التلقائي</translation>
+    </message>
+</context>
+<context>
+    <name>AutoplayHeading</name>
+    <message>
+        <source>Autoplay</source>
+        <translation>التشغيل التلقائي</translation>
+    </message>
+    <message>
+        <source>Paused while repeat is on</source>
+        <translation>متوقف مؤقتًا أثناء تشغيل التكرار</translation>
+    </message>
+    <message>
+        <source>Similar music will keep playing</source>
+        <translation>ستستمر موسيقى مشابهة في التشغيل</translation>
+    </message>
+</context>
+<context>
     <name>BackLink</name>
     <message>
         <source>Back</source>
@@ -3953,18 +3979,6 @@
         <source>Full screen</source>
         <translation>ملء الشاشة</translation>
     </message>
-    <message>
-        <source>Unmute</source>
-        <translation>إلغاء الكتم</translation>
-    </message>
-    <message>
-        <source>Mute</source>
-        <translation>كتم الصوت</translation>
-    </message>
-    <message>
-        <source>Volume</source>
-        <translation>مستوى الصوت</translation>
-    </message>
 </context>
 <context>
     <name>PlayerTrackBlock</name>
@@ -5576,6 +5590,25 @@
     <message>
         <source>Grid</source>
         <translation>شبكة</translation>
+    </message>
+</context>
+<context>
+    <name>VolumeButton</name>
+    <message>
+        <source>Volume</source>
+        <translation>مستوى الصوت</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>إلغاء الكتم</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>كتم الصوت</translation>
+    </message>
+    <message>
+        <source>Full volume</source>
+        <translation>أعلى مستوى صوت</translation>
     </message>
 </context>
 <context>
@@ -8040,10 +8073,6 @@
 </context>
 <context>
     <name>lmp::ui::QueueRailViewModel</name>
-    <message>
-        <source>Autoplay off</source>
-        <translation>التشغيل التلقائي متوقف</translation>
-    </message>
     <message>
         <source>Play now</source>
         <translation>تشغيل الآن</translation>

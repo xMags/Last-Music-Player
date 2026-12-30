@@ -137,11 +137,6 @@ const std::vector<IconEntry>& solidIcons()
             {"M4.5 4.5h6v6h-6ZM13.5 4.5h6v6h-6ZM4.5 13.5h6v6h-6ZM13.5 13.5h6v6h-6Z",
              IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
          }},
-        {"solid-devices",
-         {
-            {"M4 7c0 -0.55 0.45 -1 1 -1h16c0.55 0 1 -0.45 1 -1s-0.45 -1 -1 -1L4 4c-1.1 0 -2 0.9 -2 2v11h-0.5c-0.83 0 -1.5 0.67 -1.5 1.5S0.67 20 1.5 20L14 20v-3L4 17L4 7ZM23 8h-6c-0.55 0 -1 0.45 -1 1v10c0 0.55 0.45 1 1 1h6c0.55 0 1 -0.45 1 -1L24 9c0 -0.55 -0.45 -1 -1 -1ZM22 17h-4v-7h4v7Z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
-         }},
         {"solid-arrow-back",
          {
             {"M19 11H7.83l4.88 -4.88c0.39 -0.39 0.39 -1.03 0 -1.42c-0.39 -0.39 -1.02 -0.39 -1.41 0l-6.59 6.59c-0.39 0.39 -0.39 1.02 0 1.41l6.59 6.59c0.39 0.39 1.02 0.39 1.41 0c0.39 -0.39 0.39 -1.02 0 -1.41L7.83 13H19c0.55 0 1 -0.45 1 -1s-0.45 -1 -1 -1Z",

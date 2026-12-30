@@ -463,6 +463,32 @@
     </message>
 </context>
 <context>
+    <name>AutoplayButton</name>
+    <message>
+        <source>Paused while repeat is on</source>
+        <translation>En pausa mientras la repetición está activada</translation>
+    </message>
+    <message>
+        <source>Autoplay</source>
+        <translation>Reproducción automática</translation>
+    </message>
+</context>
+<context>
+    <name>AutoplayHeading</name>
+    <message>
+        <source>Autoplay</source>
+        <translation>Reproducción automática</translation>
+    </message>
+    <message>
+        <source>Paused while repeat is on</source>
+        <translation>En pausa mientras la repetición está activada</translation>
+    </message>
+    <message>
+        <source>Similar music will keep playing</source>
+        <translation>Seguirá sonando música similar</translation>
+    </message>
+</context>
+<context>
     <name>BackLink</name>
     <message>
         <source>Back</source>
@@ -3897,18 +3923,6 @@
         <source>Full screen</source>
         <translation>Pantalla completa</translation>
     </message>
-    <message>
-        <source>Unmute</source>
-        <translation>Activar sonido</translation>
-    </message>
-    <message>
-        <source>Mute</source>
-        <translation>Silenciar</translation>
-    </message>
-    <message>
-        <source>Volume</source>
-        <translation>Volumen</translation>
-    </message>
 </context>
 <context>
     <name>PlayerTrackBlock</name>
@@ -5492,6 +5506,25 @@
     <message>
         <source>Grid</source>
         <translation>Cuadrícula</translation>
+    </message>
+</context>
+<context>
+    <name>VolumeButton</name>
+    <message>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>Activar sonido</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Silenciar</translation>
+    </message>
+    <message>
+        <source>Full volume</source>
+        <translation>Volumen máximo</translation>
     </message>
 </context>
 <context>
@@ -7864,10 +7897,6 @@
 </context>
 <context>
     <name>lmp::ui::QueueRailViewModel</name>
-    <message>
-        <source>Autoplay off</source>
-        <translation>Sin reproducción automática</translation>
-    </message>
     <message>
         <source>Play now</source>
         <translation>Reproducir ahora</translation>

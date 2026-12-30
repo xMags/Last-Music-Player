@@ -9,9 +9,9 @@ T.Button {
     property bool fullScreen: false
     property bool compact: false
     readonly property SleepTimerViewModel timer: App.playerBar.sleepTimer
-    readonly property int diameter: fullScreen ? 46 : 32
+    readonly property int diameter: fullScreen ? 46 : 36
     readonly property color ink: timer.active ? (fullScreen ? Theme.fullscreenText : Theme.accentColor)
-        : fullScreen ? Theme.fullscreenButtonGlyph : hovered ? Theme.fg : Theme.fgSecondary
+        : fullScreen ? Theme.fullscreenButtonGlyph : Theme.fg
     readonly property bool live: App.playerBar.live
     readonly property bool episode: App.playerBar.episode
 
@@ -66,8 +66,8 @@ T.Button {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                name: "snooze"
-                size: 20
+                name: control.fullScreen ? "snooze" : "player-sleep"
+                size: control.fullScreen ? 20 : 22
                 color: control.ink
             }
 

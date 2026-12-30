@@ -14,6 +14,8 @@ RowLayout {
     id: block
 
     required property bool idle
+    // The buttons stand closer to each other than to the title.
+    readonly property int buttonOverlap: -10
     // 0 to 1 over the cover's settle; 1 at rest.
     property real coverProgress: 1
 
@@ -140,19 +142,18 @@ RowLayout {
     }
 
     // Kept in place but hidden while idle, so nothing moves when a song loads.
-    IconButton {
-        Accessible.name: App.playerBar.likeText
+    PlayerBarButton {
         id: likeButton
+
+        label: App.playerBar.likeText
+        Layout.rightMargin: block.buttonOverlap
 
         // Likes are the account's, so another device's song is liked here too.
         visible: App.playerBar.likeable
         opacity: block.idle ? 0 : 1
         enabled: !block.idle
-        iconName: App.playerBar.liked ? "heart-fill" : "heart"
+        iconName: App.playerBar.liked ? "player-heart-fill" : "player-heart"
         active: App.playerBar.liked
-        ToolTip.visible: hovered
-        ToolTip.text: App.playerBar.likeText
-        ToolTip.delay: 500
         onClicked: {
             if (!App.playerBar.liked)
                 App.effects.heartLiked(likeButton)
@@ -160,22 +161,20 @@ RowLayout {
         }
     }
 
-    IconButton {
+    PlayerBarButton {
         visible: App.share.available && App.playerBar.shareable
         opacity: block.idle ? 0 : 1
         enabled: !block.idle && !App.playerBar.remote
-        iconName: "share"
-        Accessible.name: qsTr("Share")
-        ToolTip.visible: hovered
-        ToolTip.text: qsTr("Share")
-        ToolTip.delay: 500
+        iconName: "player-share"
+        label: qsTr("Share")
+        Layout.rightMargin: block.buttonOverlap
         onClicked: App.playerBar.share()
     }
 
     // Download, or where the song's download stands: the same mark the
     // lists show (downloaded, on its way, failed). A song already listed is
     // not asked for again; a failed one is tried again.
-    IconButton {
+    PlayerBarButton {
         id: downloadButton
 
         // By the song's download key, as the service matches it.
@@ -188,11 +187,8 @@ RowLayout {
         opacity: block.idle ? 0 : 1
         // Another device's song can be downloaded to this PC as well.
         enabled: !block.idle
-        iconName: markState === "" ? "download" : ""
-        Accessible.name: markState === "" ? qsTr("Download this song") : mark.label
-        ToolTip.visible: hovered
-        ToolTip.text: Accessible.name
-        ToolTip.delay: 500
+        iconName: markState === "" ? "player-download" : ""
+        label: markState === "" ? qsTr("Download this song") : mark.label
         onClicked: {
             if (!downloadButton.listed)
                 App.offline.downloadPlaying()
@@ -201,6 +197,7 @@ RowLayout {
         DownloadMark {
             anchors.centerIn: parent
             given: downloadButton.mark
+            scale: 20 / 16
             showsLabel: false
         }
     }
