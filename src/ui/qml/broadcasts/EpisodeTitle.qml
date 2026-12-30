@@ -13,6 +13,8 @@ RowLayout {
     property bool played: false
     // Shows a long title in full, on more lines.
     property bool whole: false
+    property color ink: Theme.fg
+    property color quietInk: Theme.fgSecondary
 
     spacing: 6
 
@@ -26,7 +28,7 @@ RowLayout {
         font: Theme.episodeTitle
         lineHeight: Theme.lineHeightEpisodeTitle
         lineHeightMode: Text.FixedHeight
-        color: Theme.fg
+        color: title.ink
         wrapMode: title.whole ? Text.Wrap : Text.NoWrap
         elide: title.whole ? Text.ElideNone : Text.ElideRight
     }
@@ -46,7 +48,7 @@ RowLayout {
         State {
             name: "played"
             when: title.played
-            PropertyChanges { words.color: Theme.fgSecondary }
+            PropertyChanges { words.color: title.quietInk }
         }
     ]
 }

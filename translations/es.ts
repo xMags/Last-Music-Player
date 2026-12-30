@@ -813,21 +813,6 @@
     </message>
 </context>
 <context>
-    <name>CollectionHeader</name>
-    <message>
-        <source>Show less</source>
-        <translation>Mostrar menos</translation>
-    </message>
-    <message>
-        <source>Read more</source>
-        <translation>Leer más</translation>
-    </message>
-    <message>
-        <source>More options</source>
-        <translation>Más opciones</translation>
-    </message>
-</context>
-<context>
     <name>CollectionPage</name>
     <message>
         <source>Rename playlist</source>
@@ -3588,6 +3573,14 @@
         <source>Play</source>
         <translation>Reproducir</translation>
     </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausar</translation>
+    </message>
 </context>
 <context>
     <name>PendingRow</name>
@@ -3691,6 +3684,10 @@
     <message>
         <source>Play</source>
         <translation>Reproducir</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausar</translation>
     </message>
     <message>
         <source>Back to top</source>
@@ -4030,22 +4027,7 @@
     </message>
 </context>
 <context>
-    <name>PodcastFollowButton</name>
-    <message>
-        <source>Following</source>
-        <translation>Siguiendo</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>Seguir</translation>
-    </message>
-</context>
-<context>
     <name>PodcastPage</name>
-    <message>
-        <source>Shuffle</source>
-        <translation>Aleatorio</translation>
-    </message>
     <message>
         <source>Play next</source>
         <translation>Reproducir a continuación</translation>
@@ -4059,12 +4041,16 @@
         <translation>Descargar</translation>
     </message>
     <message>
-        <source>Back</source>
-        <translation>Atrás</translation>
-    </message>
-    <message>
         <source>PODCAST</source>
         <translation>PÓDCAST</translation>
+    </message>
+    <message>
+        <source>Unfollow this podcast</source>
+        <translation>Dejar de seguir este podcast</translation>
+    </message>
+    <message>
+        <source>Follow this podcast</source>
+        <translation>Seguir este podcast</translation>
     </message>
     <message>
         <source>Oldest first</source>

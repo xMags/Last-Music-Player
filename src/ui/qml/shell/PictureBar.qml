@@ -83,15 +83,17 @@ Item {
     BarAction {
         id: play
 
+        readonly property bool isPlaying: bar.heading?.playing ?? false
+
         x: Direction.place(22 + back.width + 12, width, bar.width)
         anchors.verticalCenter: parent.verticalCenter
         width: 34
         height: 34
         visible: opacity > 0
         opacity: (bar.heading?.canPlay ?? false) ? bar.detailsOpacity : 0
-        iconName: "player-play"
+        iconName: isPlaying ? "player-pause" : "player-play"
         iconSize: 16
-        label: qsTr("Play")
+        label: isPlaying ? qsTr("Pause") : qsTr("Play")
         onClicked: bar.heading.playClicked()
     }
 

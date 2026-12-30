@@ -193,7 +193,6 @@ set(LMP_UI_QML_FILES
     qml/library/CollectionCard.qml
     qml/library/CollectionCover.qml
     qml/library/CollectionDialogs.qml
-    qml/library/CollectionHeader.qml
     qml/library/CollectionPage.qml
     qml/collection/CollectionSongRow.qml
     qml/collection/LatestRelease.qml
@@ -240,7 +239,6 @@ set(LMP_UI_QML_FILES
     qml/library/SongsPage.qml
     qml/library/LibraryPage.qml
     qml/library/PlayPill.qml
-    qml/library/PodcastFollowButton.qml
     qml/library/RoundAction.qml
     qml/library/ViewSwitch.qml
     qml/player/ConnectPanel.qml

@@ -161,11 +161,9 @@ struct TextStyles {
     TextStyle eyebrow;
     TextStyle pill;
     TextStyle collectionBack;
-    TextStyle collectionEyebrow;
     TextStyle collectionTitle;
     TextStyle collectionInfo;
     TextStyle collectionInfoStrong;
-    TextStyle collectionDescription;
     TextStyle collectionPlay;
     TextStyle heroEyebrow;
     TextStyle heroTitle;

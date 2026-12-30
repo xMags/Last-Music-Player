@@ -291,12 +291,10 @@ TextStyles TextStyles::build(const FontFamilies& families)
         // title (26 to 44px with the card's width; pages scale this 44px
         // face down), info line, description and the Play pill.
         .collectionBack = makeTextStyle({.family = text, .pixelSize = 12.5, .weight = kBubble}),
-        .collectionEyebrow = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.12}),
         .collectionTitle = makeTextStyle(
             {.family = display, .pixelSize = 44, .weight = kExtraBold, .lineHeight = 44 * 1.08, .letterSpacingEm = -0.02}),
         .collectionInfo = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
         .collectionInfoStrong = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
-        .collectionDescription = makeTextStyle({.family = text, .pixelSize = 13.5, .weight = kRegular, .lineHeight = 13.5 * 1.5}),
         .collectionPlay = makeTextStyle({.family = text, .pixelSize = 14, .weight = kBold}),
         // Home (styles.css 522-552, 818-842, 2432-2460, 2575-2600): the "Jump back
         // in" card's small line, title and artist, and a shortcut's name.

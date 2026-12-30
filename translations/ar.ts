@@ -813,21 +813,6 @@
     </message>
 </context>
 <context>
-    <name>CollectionHeader</name>
-    <message>
-        <source>Show less</source>
-        <translation>عرض أقل</translation>
-    </message>
-    <message>
-        <source>Read more</source>
-        <translation>قراءة المزيد</translation>
-    </message>
-    <message>
-        <source>More options</source>
-        <translation>خيارات أخرى</translation>
-    </message>
-</context>
-<context>
     <name>CollectionPage</name>
     <message>
         <source>Rename playlist</source>
@@ -3636,6 +3621,14 @@
         <source>Play</source>
         <translation>تشغيل</translation>
     </message>
+    <message>
+        <source>Continue</source>
+        <translation>استمرار</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>إيقاف مؤقت</translation>
+    </message>
 </context>
 <context>
     <name>PendingRow</name>
@@ -3739,6 +3732,10 @@
     <message>
         <source>Play</source>
         <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>إيقاف مؤقت</translation>
     </message>
     <message>
         <source>Back to top</source>
@@ -4098,22 +4095,7 @@
     </message>
 </context>
 <context>
-    <name>PodcastFollowButton</name>
-    <message>
-        <source>Following</source>
-        <translation>تتابعه</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>متابعة</translation>
-    </message>
-</context>
-<context>
     <name>PodcastPage</name>
-    <message>
-        <source>Shuffle</source>
-        <translation>تشغيل عشوائي</translation>
-    </message>
     <message>
         <source>Play next</source>
         <translation>تشغيل تاليًا</translation>
@@ -4127,12 +4109,16 @@
         <translation>تنزيل</translation>
     </message>
     <message>
-        <source>Back</source>
-        <translation>رجوع</translation>
-    </message>
-    <message>
         <source>PODCAST</source>
         <translation>بودكاست</translation>
+    </message>
+    <message>
+        <source>Unfollow this podcast</source>
+        <translation>إلغاء متابعة هذا البودكاست</translation>
+    </message>
+    <message>
+        <source>Follow this podcast</source>
+        <translation>متابعة هذا البودكاست</translation>
     </message>
     <message>
         <source>Oldest first</source>

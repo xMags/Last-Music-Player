@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// One podcast (App.podcast): what it is about, a way to follow it, and its episodes
-// in one box. More of them load as the end comes near.
+// One podcast (App.podcast): its cover and what it is about, a way to follow it, and its
+// episodes. More of them load as the end comes near.
 Item {
     id: page
 
@@ -23,21 +23,20 @@ Item {
                                    : [...page.openEpisodes, episode]
     }
 
-    function openPodcastMenu(at: point) {
+    // Below `button`, ending where it ends.
+    function openPodcastMenu(button: Item) {
         podcastItems.clear()
-        podcastItems.addItem("shuffle", qsTr("Shuffle"), "shuffle")
         podcastItems.addItem("next", qsTr("Play next"), "play-next")
         podcastItems.addItem("queue", qsTr("Add to queue"), "queue-add")
         if (App.capabilities.downloadSongs)
             podcastItems.addItem("download", qsTr("Download"), "download", false, true)
-        podcastMenu.openAt(at.x + (Direction.mirrored ? 20 : -20), at.y + 4)
+        const start = Direction.place(button.width - podcastMenu.width, 0, button.width)
+        const place = button.mapToItem(podcastMenu.parent, start, button.height + 6)
+        podcastMenu.openAt(place.x, place.y)
     }
 
     function runPodcastAction(action: string) {
         switch (action) {
-        case "shuffle":
-            page.model.shuffle()
-            break
         case "next":
             page.model.playNext()
             break
@@ -86,12 +85,21 @@ Item {
             place.start(0)
     }
 
+    PictureGround {
+        id: picture
+
+        anchors.fill: parent
+        viewHeight: page.height
+        scrolled: Math.max(0, list.scrolled)
+        album: true
+        artworkUrl: page.model.artworkUrl
+        artworkId: page.model.artworkId
+        pending: page.pending
+    }
+
     ListView {
         id: list
 
-        readonly property real headerHeight: headerItem?.height ?? 0
-        readonly property real footerHeight: footerItem?.height ?? 0
-        readonly property real rowsHeight: contentHeight - headerHeight - footerHeight
         readonly property real scrolled: contentY - originY
         readonly property bool nearEnd: count > 0 && contentHeight - scrolled < height + page.loadAhead
 
@@ -109,12 +117,10 @@ Item {
         width: page.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         height: page.height
         boundsBehavior: Flickable.StopAtBounds
-        // Rows go on a little above the view, where the page's bar still blurs them.
-        displayMarginBeginning: Theme.titleBarHeight
         bottomMargin: 32
         keyNavigationEnabled: true
         currentIndex: -1
-        preferredHighlightBegin: Theme.pageBarHeight
+        preferredHighlightBegin: picture.barHeight
         preferredHighlightEnd: height
         highlightRangeMode: ListView.ApplyRange
         model: page.model.episodes
@@ -131,7 +137,7 @@ Item {
             parent: page
             x: Direction.place(page.width - width, width, page.width)
             height: page.height
-            laneTopMargin: Theme.pageBarHeight
+            laneTopMargin: picture.barHeight
             onPressedChanged: {
                 if (pressed)
                     place.release()
@@ -143,60 +149,36 @@ Item {
             onScrolled: place.release()
         }
 
-        // One box behind all the rows.
-        Item {
-            parent: list.contentItem
-            z: -1
-            y: list.originY + list.headerHeight
-            width: list.width
-            height: list.rowsHeight
-            visible: list.count > 0
-
-            BoxShadow {
-                anchors.fill: parent
-                layers: Theme.shadow
-                radius: 12
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: 12
-                color: Theme.surface
-                border.width: 1
-                border.color: Theme.stroke
-            }
-        }
-
         header: Column {
             width: list.width
-            topPadding: 2
 
-            CollectionHeader {
+            PictureHeader {
                 width: parent.width
-                backLabel: qsTr("Back")
-                eyebrow: qsTr("PODCAST")
+                ground: picture
+                kind: qsTr("PODCAST")
                 title: page.model.title
                 description: page.model.description
                 byline: page.model.host
                 info: page.model.info
-                artworkUrl: page.model.artworkUrl
-                artworkId: page.model.artworkId
                 pending: page.pending
                 canPlay: page.model.episodes.count > 0
                 playing: page.model.playing
                 started: page.model.goesOn
-                showPodcastFollow: !page.pending && page.model.error === ""
+                showFollow: !page.pending && page.model.error === ""
                 followed: page.model.followed
+                followLabel: followed ? qsTr("Unfollow this podcast") : qsTr("Follow this podcast")
+                showMenu: canPlay
                 onBackClicked: App.navigator.back()
                 onPlayClicked: page.model.toggle()
+                onShuffleClicked: page.model.shuffle()
                 onFollowClicked: page.model.toggleFollowed()
-                onMenuClicked: at => page.openPodcastMenu(mapToItem(page, at.x, at.y))
+                onMenuClicked: button => page.openPodcastMenu(button)
             }
 
             Column {
                 width: parent.width
-                topPadding: 4
-                bottomPadding: 14
+                topPadding: 30
+                bottomPadding: 8
                 visible: page.pending || page.model.episodes.count > 0
 
                 SectionHeader {
@@ -255,8 +237,7 @@ Item {
 
             width: list.width
             open: page.openEpisodes.includes(remoteUrl)
-            roundTop: index === 0
-            roundBottom: index === list.count - 1
+            look: picture.look
             onActiveFocusChanged: {
                 if (activeFocus)
                     list.currentIndex = index

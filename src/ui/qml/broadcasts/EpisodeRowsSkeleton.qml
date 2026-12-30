@@ -13,18 +13,8 @@ Item {
 
     implicitHeight: rowCount * rowHeight
 
-    Rectangle {
-        anchors.fill: parent
-        radius: 12
-        color: Theme.surface
-        border.width: 1
-        border.color: Theme.stroke
-    }
-
     SkeletonGroup {
         anchors.fill: parent
-        anchors.margins: 1
-        bandColor: Theme.surface
 
         Repeater {
             model: root.rowCount
@@ -33,15 +23,15 @@ Item {
                 id: row
 
                 required property int index
-                readonly property real textX: 20 + 44 + 16
-                readonly property real textWidth: width - textX - 20
+                readonly property real textX: 44 + 16
+                readonly property real textWidth: width - textX
 
                 y: index * root.rowHeight
                 width: parent.width
                 height: root.rowHeight
 
                 Skeleton {
-                    x: Direction.place(20, width, row.width)
+                    x: Direction.place(0, width, row.width)
                     y: 10
                     width: 44
                     height: 44
@@ -66,19 +56,6 @@ Item {
                     radius: 5
                 }
             }
-        }
-    }
-
-    Repeater {
-        model: root.rowCount - 1
-
-        Rectangle {
-            required property int index
-
-            y: (index + 1) * root.rowHeight - 1
-            width: root.width
-            height: 1
-            color: Theme.stroke
         }
     }
 }

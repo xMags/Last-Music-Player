@@ -18,6 +18,7 @@ Item {
     property bool pending: false
     // The drawing for a missing picture is a portrait.
     property bool person: false
+    // An album's or a podcast's page.
     property bool album: false
 
     // How far the page is scrolled, and the height it is seen in.

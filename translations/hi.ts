@@ -813,21 +813,6 @@
     </message>
 </context>
 <context>
-    <name>CollectionHeader</name>
-    <message>
-        <source>Show less</source>
-        <translation>कम दिखाएं</translation>
-    </message>
-    <message>
-        <source>Read more</source>
-        <translation>और पढ़ें</translation>
-    </message>
-    <message>
-        <source>More options</source>
-        <translation>और विकल्प</translation>
-    </message>
-</context>
-<context>
     <name>CollectionPage</name>
     <message>
         <source>Rename playlist</source>
@@ -3588,6 +3573,14 @@
         <source>Play</source>
         <translation>चलाएं</translation>
     </message>
+    <message>
+        <source>Continue</source>
+        <translation>जारी रखें</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>पॉज़ करें</translation>
+    </message>
 </context>
 <context>
     <name>PendingRow</name>
@@ -3691,6 +3684,10 @@
     <message>
         <source>Play</source>
         <translation>चलाएं</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>पॉज़ करें</translation>
     </message>
     <message>
         <source>Back to top</source>
@@ -4030,22 +4027,7 @@
     </message>
 </context>
 <context>
-    <name>PodcastFollowButton</name>
-    <message>
-        <source>Following</source>
-        <translation>फ़ॉलो कर रहे हैं</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>फ़ॉलो करें</translation>
-    </message>
-</context>
-<context>
     <name>PodcastPage</name>
-    <message>
-        <source>Shuffle</source>
-        <translation>शफ़ल करें</translation>
-    </message>
     <message>
         <source>Play next</source>
         <translation>इसके बाद चलाएं</translation>
@@ -4059,12 +4041,16 @@
         <translation>डाउनलोड करें</translation>
     </message>
     <message>
-        <source>Back</source>
-        <translation>वापस</translation>
-    </message>
-    <message>
         <source>PODCAST</source>
         <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
+        <source>Unfollow this podcast</source>
+        <translation>इस पॉडकास्ट को अनफ़ॉलो करें</translation>
+    </message>
+    <message>
+        <source>Follow this podcast</source>
+        <translation>इस पॉडकास्ट को फ़ॉलो करें</translation>
     </message>
     <message>
         <source>Oldest first</source>

@@ -8,6 +8,7 @@ Rectangle {
 
     required property EpisodeButton episode
     property real focusRadius: radius
+    property color hoverColor: Theme.rowHover
 
     color: "transparent"
 
@@ -26,7 +27,7 @@ Rectangle {
         State {
             name: "hovered"
             when: background.episode.hovered
-            PropertyChanges { background.color: Theme.rowHover }
+            PropertyChanges { background.color: background.hoverColor }
         }
     ]
 }

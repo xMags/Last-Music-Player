@@ -3,52 +3,56 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // An episode on its podcast's page: its cover, its title with a line of what it is
-// about, its date, and how much is left of it. Open, it has the whole description.
+// about, its date, and how much is left of it, over a hairline that starts where the words
+// do. Open, it has the whole description.
 EpisodeButton {
     id: row
 
     required property string notes
     required property string notesLine
     required property string dateText
+    required property pageLook look
 
     property bool open: false
-    // The first and the last row of the box round its corners; the last has no line
-    // under it.
-    property bool roundTop: false
-    property bool roundBottom: false
 
     readonly property int coverSize: 44
+    readonly property int gap: 16
+    // How far the row's tint reaches past its content.
+    readonly property int tintReach: 8
     readonly property int factWidth: 84
     readonly property int descriptionWidth: 680
     // The date gives its room to the title in a narrow window.
     readonly property bool dateShown: width >= 560
 
-    leftPadding: 20
-    rightPadding: 20
     topPadding: 12
     bottomPadding: 12 + 1
     implicitHeight: Math.max(coverSize, words.implicitHeight) + topPadding + bottomPadding
     Accessible.description: [timeText, dateText, open ? notes : notesLine].filter(part => part !== "").join(", ")
 
-    background: EpisodeRowBackground {
-        episode: row
-        focusRadius: 12
-        topLeftRadius: row.roundTop ? 12 : 0
-        topRightRadius: row.roundTop ? 12 : 0
-        bottomLeftRadius: row.roundBottom ? 12 : 0
-        bottomRightRadius: row.roundBottom ? 12 : 0
+    background: Item {
+        EpisodeRowBackground {
+            anchors.fill: parent
+            anchors.leftMargin: -row.tintReach
+            anchors.rightMargin: -row.tintReach
+            episode: row
+            radius: 8
+            hoverColor: row.look.rowHover
+        }
 
         Rectangle {
+            readonly property real start: row.coverSize + row.gap
+
+            x: Direction.place(start, width, parent.width)
             anchors.bottom: parent.bottom
-            width: parent.width
-            height: 1
-            visible: !row.roundBottom
-            color: Theme.stroke
+            width: parent.width - start
+            // One pixel of the screen, as under CollectionSongRow.
+            height: 1 / Math.max(1, Screen.devicePixelRatio)
+            color: row.look.line
         }
     }
 
     contentItem: RowLayout {
-        spacing: 16
+        spacing: row.gap
 
         EpisodeCover {
             Layout.preferredWidth: row.coverSize
@@ -75,6 +79,8 @@ EpisodeButton {
                 current: row.current
                 played: row.played
                 whole: row.open
+                ink: row.look.text
+                quietInk: row.look.quiet
             }
 
             AppText {
@@ -86,7 +92,7 @@ EpisodeButton {
                 font: Theme.episodeText
                 lineHeight: Theme.lineHeightEpisodeText
                 lineHeightMode: Text.FixedHeight
-                color: Theme.fgSecondary
+                color: row.look.quiet
                 wrapMode: row.open ? Text.Wrap : Text.NoWrap
                 elide: row.open ? Text.ElideNone : Text.ElideRight
             }
@@ -98,7 +104,7 @@ EpisodeButton {
             horizontalAlignment: Text.AlignRight
             text: row.dateText
             font: Theme.episodeFact
-            color: Theme.fgSecondary
+            color: row.look.quiet
         }
 
         ColumnLayout {
@@ -112,7 +118,7 @@ EpisodeButton {
                 font: Theme.episodeFact
                 lineHeight: Theme.lineHeightEpisodeFact
                 lineHeightMode: Text.FixedHeight
-                color: Theme.fgSecondary
+                color: row.look.quiet
             }
 
             EpisodeProgress {

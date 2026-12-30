@@ -4,10 +4,10 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The top of an artist's, a playlist's or an album's page, over its PictureGround: the name
+// The top of an artist's, a playlist's, an album's or a podcast's page, over its PictureGround: the name
 // and what is known about it at the start, clear of the picture, and one row of buttons:
-// Shuffle, Play and saving or following at the start, the rest at the far end. An album has
-// its cover before the words.
+// Shuffle, Play and saving or following at the start, the rest at the far end. An album and
+// a podcast have their cover before the words.
 Item {
     id: header
 
@@ -26,12 +26,16 @@ Item {
     property bool textPending: pending
 
     property bool canPlay: true
+    // For Play, as PagePlay takes them.
+    property bool playing: false
+    property bool started: false
     property bool showSave: false
     property bool saved: false
     property bool saveBusy: false
     property bool showFollow: false
     property bool followed: false
     property bool followBusy: false
+    property string followLabel: followed ? qsTr("Unfollow this artist") : qsTr("Follow this artist")
     property bool showFind: false
     property string findText: ""
     property string findPlaceholder: ""
@@ -238,6 +242,8 @@ Item {
         PagePlay {
             visible: header.canPlay
             look: header.look
+            playing: header.playing
+            started: header.started
             onClicked: header.playClicked()
         }
 
@@ -258,7 +264,7 @@ Item {
             enabled: !header.followBusy
             look: header.look
             iconName: header.followed ? "star-fill" : "star"
-            label: header.followed ? qsTr("Unfollow this artist") : qsTr("Follow this artist")
+            label: header.followLabel
             Accessible.checked: header.followed
             onClicked: header.followClicked()
         }
@@ -343,6 +349,8 @@ Item {
         title: header.title
         info: header.info
         canPlay: header.canPlay
+        playing: header.playing
+        started: header.started
         onBackClicked: header.backClicked()
         onPlayClicked: header.playClicked()
     }
