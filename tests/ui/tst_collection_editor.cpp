@@ -46,7 +46,7 @@ private slots:
     void deleteLeavesThePage();
     void albumsAreMadeAndDeleted();
     void closedGateRefusesAndKeepsThePrompt();
-    void sidebarListsAtMostFifty();
+    void sidebarListsOnlyAFewPlaylists();
     void songMenuMovesWithinThePlaylist();
     void anOutOfDateSidebarReadIsDropped();
 
@@ -276,9 +276,9 @@ void CollectionEditorTest::closedGateRefusesAndKeepsThePrompt()
     QCOMPARE(sidebarNames(), QStringList{QStringLiteral("Blocked")});
 }
 
-void CollectionEditorTest::sidebarListsAtMostFifty()
+void CollectionEditorTest::sidebarListsOnlyAFewPlaylists()
 {
-    for (int index = 0; index < 55; ++index) {
+    for (int index = 0; index < lmp::ui::SidebarViewModel::PlaylistLimit + 2; ++index) {
         QVERIFY(m_collectionActions->createPlaylist(QStringLiteral("P%1").arg(index)));
     }
     QTRY_COMPARE(m_sidebar->playlists()->count(), lmp::ui::SidebarViewModel::PlaylistLimit);

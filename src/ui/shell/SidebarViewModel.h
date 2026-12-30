@@ -82,7 +82,7 @@ public:
     // Library's page of the downloads, which has a route of its own.
     static constexpr QLatin1StringView DownloadsPage{"downloads"};
     // More playlists than this never reach the sidebar; Library lists them all.
-    static constexpr int PlaylistLimit = 50;
+    static constexpr int PlaylistLimit = 5;
     // How many of a playlist's first songs its sidebar cover is looked for in.
     static constexpr int CoverSongLimit = 40;
 
