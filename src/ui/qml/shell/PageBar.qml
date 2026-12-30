@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // The bar over a scrolled page: Back once the page's own Back has left, then also the page's
-// cover, title and Play once its header has. At its end, the way back to the top. The page's
+// title and Play once its header has. At its end, the way back to the top. The page's
 // PageHeading says what and when.
 Item {
     id: bar
@@ -17,7 +17,6 @@ Item {
     property real reservedEnd: 0
 
     readonly property PageHeading heading: PageHeadings.current as PageHeading
-    readonly property int coverSide: 40
     // Narrower than this, the title needs the room of the info line.
     readonly property int infoMinimumWidth: 560
 
@@ -129,14 +128,6 @@ Item {
             visible: opacity > 0
             opacity: 0
 
-            Loader {
-                Layout.preferredWidth: bar.coverSide
-                Layout.preferredHeight: bar.coverSide
-                visible: active
-                active: bar.heading?.hasCover ?? false
-                sourceComponent: cover
-            }
-
             AppText {
                 Layout.fillWidth: true
                 text: bar.heading?.title ?? ""
@@ -180,22 +171,6 @@ Item {
             toolTip: qsTr("Back to top")
             Accessible.name: qsTr("Back to top")
             onClicked: bar.heading.scrollToTop()
-        }
-    }
-
-    Component {
-        id: cover
-
-        CollectionCover {
-            Binding on silk {
-                when: bar.heading !== null
-                value: bar.heading?.silk
-            }
-            coverStyle: bar.heading?.coverStyle ?? "image"
-            source: bar.heading?.artworkUrl ?? ""
-            artworkId: bar.heading?.artworkId ?? ""
-            collage: bar.heading?.collage ?? []
-            radius: bar.heading?.roundCover ? bar.coverSide / 2 : Theme.radiusMd
         }
     }
 }

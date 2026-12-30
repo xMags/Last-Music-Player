@@ -15,15 +15,6 @@ Item {
     property bool playing: false
     property bool started: false
 
-    // The cover before the title, as CollectionCover takes it.
-    property bool hasCover: false
-    property bool roundCover: false
-    property string coverStyle: "image"
-    property url artworkUrl
-    property silkLook silk
-    property string artworkId: ""
-    property var collage: []
-
     readonly property bool barNeeded: heading.backLink !== null ? heading.topOf(heading.backLink) < 0 : heading.passed
     readonly property bool passed: heading.topOf(heading) < (heading.backLink !== null ? Theme.pageBarHeight : 0)
 
