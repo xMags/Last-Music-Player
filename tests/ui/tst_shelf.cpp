@@ -54,8 +54,8 @@ private slots:
         QTest::addColumn<int>("width");
         QTest::addColumn<int>("cardsInView");
         QTest::newRow("narrow") << 300 << 2;
-        QTest::newRow("just too narrow for four") << 746 << 3;
-        QTest::newRow("four at the least width") << 747 << 4;
+        QTest::newRow("just too narrow for four") << 734 << 3;
+        QTest::newRow("four at the least width") << 735 << 4;
         QTest::newRow("wide") << 1262 << 6;
     }
 

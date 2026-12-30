@@ -137,7 +137,7 @@ Column {
                 opensAll: true
                 model: App.home.mixes
                 cardsBuilt: section.cardsBuilt
-                minimumCardWidth: 232
+                minimumCardWidth: 229
                 coverHeight: Math.round(cardWidth * 4 / 3)
                 cardHeight: coverHeight
                 onAllRequested: App.home.seeAll("mixes")

@@ -87,7 +87,7 @@ public:
     explicit ThemeConstants(QObject* parent = nullptr);
 
     [[nodiscard]] int radiusSm() const { return 6; }
-    [[nodiscard]] int contentGutter() const { return 24; }
+    [[nodiscard]] int contentGutter() const { return 30; }
     [[nodiscard]] int contentScrollLane() const { return 10; }
     [[nodiscard]] int radiusMd() const { return 8; }
     [[nodiscard]] int radiusLg() const { return 12; }

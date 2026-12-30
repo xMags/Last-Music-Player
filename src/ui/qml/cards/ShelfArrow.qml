@@ -14,8 +14,8 @@ T.AbstractButton {
     property bool pointsBack: false
     property bool shown: false
 
-    implicitWidth: 18
-    implicitHeight: 40
+    implicitWidth: 23
+    implicitHeight: 41
     opacity: shown || visualFocus ? 1 : 0
     enabled: opacity > 0
     hoverEnabled: true
@@ -55,7 +55,7 @@ T.AbstractButton {
         Icon {
             anchors.centerIn: parent
             name: "chevron"
-            size: 36
+            size: 37
             color: arrow.hovered ? Theme.fg : Theme.fgSecondary
             rotation: arrow.pointsBack ? 180 : 0
             scale: arrow.down ? 0.86 : 1

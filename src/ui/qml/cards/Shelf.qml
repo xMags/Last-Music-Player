@@ -9,8 +9,8 @@ import LastMusicPlayer
 // hovered and only where there is more to scroll to. The wheel and the
 // arrows scroll it; a page of cards per arrow. However it is scrolled or
 // resized, it comes to rest on whole cards. The row runs edge to edge:
-// it reaches through the page's side gutter (`bleed`), so cards clip at the
-// panel's edge rather than in the middle of the gutter, and a matching
+// it reaches into the page's side gutter (`bleed`), so cards clip near the
+// panel's edge rather than at the heading's, and a matching
 // margin keeps the first card under the heading at rest. The clip
 // leaves room above the cards (`overhang`) for a focus ring and below them
 // (`underhang`) for the deeper shadow of a hovered card without text under it.
@@ -35,20 +35,20 @@ Column {
     // Their text is centred, as Card.centred.
     property bool skeletonCentred: skeletonRound
     // The cards share the row's width, as many as fit at this width or more.
-    property int minimumCardWidth: 168
+    property int minimumCardWidth: 165
     readonly property int cardsInView:
         Math.max(2, Math.floor((width + cardSpacing) / (minimumCardWidth + cardSpacing)))
     readonly property real cardWidth: Math.max(0, (width - cardSpacing * (cardsInView - 1)) / cardsInView)
-    // The next card starts just past the page's gutter, so no edge of it shows.
-    readonly property int cardSpacing: Theme.contentGutter + 1
+    // The next card starts just past the clip, so no edge of it shows at rest.
+    readonly property int cardSpacing: bleed + 1
     // Covers are square unless this says otherwise.
     property int coverHeight: Math.ceil(cardWidth)
     // A card's height: the cover, 12px, then two lines of text.
     property int cardHeight: coverHeight + 12 + 22 + 18
-    // How far the row reaches past each side: the page's gutter.
-    property real bleed: Theme.contentGutter
+    // How far the row reaches past each side, into the page's gutter.
+    readonly property int bleed: 24
     // Between an arrow and the cover beside it.
-    readonly property int arrowGap: 5
+    readonly property int arrowGap: 6
     // Room above the cards inside the clip, into the 16px under the heading.
     readonly property int overhang: 8
     // Room below the row, into the gap before the next one: with the row's
@@ -170,8 +170,8 @@ Column {
         Item {
             id: reach
 
-            x: -shelf.bleed
-            width: viewport.width + 2 * shelf.bleed
+            x: -Theme.contentGutter
+            width: viewport.width + 2 * Theme.contentGutter
             height: viewport.height
 
             HoverHandler {
@@ -179,7 +179,7 @@ Column {
             }
 
             ShelfArrow {
-                x: Direction.place(shelf.bleed - shelf.arrowGap - width, width, reach.width)
+                x: Direction.place(Theme.contentGutter - shelf.arrowGap - width, width, reach.width)
                 y: (shelf.coverHeight - height) / 2
                 hint: Direction.mirrored ? qsTr("Scroll right") : qsTr("Scroll left")
                 pointsBack: true
@@ -188,7 +188,7 @@ Column {
             }
 
             ShelfArrow {
-                x: Direction.place(reach.width - shelf.bleed + shelf.arrowGap, width, reach.width)
+                x: Direction.place(reach.width - Theme.contentGutter + shelf.arrowGap, width, reach.width)
                 y: (shelf.coverHeight - height) / 2
                 hint: Direction.mirrored ? qsTr("Scroll left") : qsTr("Scroll right")
                 shown: hover.hovered && !(Direction.mirrored ? row.atXBeginning : row.atXEnd)
