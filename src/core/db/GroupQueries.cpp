@@ -27,7 +27,8 @@ constexpr QLatin1StringView kAccount{"account"};
 
 constexpr char kAlbumCollectionsSql[] =
     "SELECT Id, AlbumKey, Title, Artist, ArtworkUrl, SourceKind, SourceUrl, SourceLabel, "
-    "(SELECT COUNT(*) FROM AlbumTracks WHERE AlbumId=Albums.Id) "
+    "(SELECT COUNT(*) FROM AlbumTracks WHERE AlbumId=Albums.Id), "
+    "COALESCE(NULLIF(CreatedAt,0),UpdatedAt,0) "
     "FROM Albums ORDER BY UpdatedAt DESC, Title COLLATE NOCASE ASC;";
 
 constexpr char kPlaylistsSql[] =
@@ -161,6 +162,7 @@ QList<Track> GroupQueries::loadAlbums()
             const QString sourceLabel = statement.columnText(7);
             group.sourceLabel = sourceLabel.isEmpty() ? QStringLiteral("Album") : sourceLabel;
             group.trackCount = columnInt(statement, 8);
+            group.dateAddedSortKey = statement.columnDouble(9);
             groups.append(std::move(group));
         }
     }
@@ -169,7 +171,8 @@ QList<Track> GroupQueries::loadAlbums()
         + "SELECT GroupTitle,"
           "MIN(CASE WHEN COALESCE(TRIM(Artist),'')='' THEN 'Unknown Artist' ELSE TRIM(Artist) END),"
           "MAX(COALESCE(ArtworkUrl,'')),"
-          "COUNT(*), SUM(CASE WHEN SourceKind='remote' THEN 1 ELSE 0 END) "
+          "COUNT(*), SUM(CASE WHEN SourceKind='remote' THEN 1 ELSE 0 END), "
+          "MAX(COALESCE(DateAddedSortKey,0)) "
           "FROM EligibleLibraryTracks WHERE GroupTitle<>'' AND Id NOT IN ("
           "SELECT at.TrackId FROM AlbumTracks at JOIN Albums a ON a.Id=at.AlbumId "
           "WHERE a.SourceKind<>'manual') "
@@ -188,6 +191,7 @@ QList<Track> GroupQueries::loadAlbums()
         group.artist = statement.columnText(1);
         group.artworkUrl = statement.columnText(2);
         group.trackCount = count;
+        group.dateAddedSortKey = statement.columnDouble(5);
         group.sourceKind = QStringLiteral("album");
         group.sourceUrl = group.title;
         group.sourceLabel = track_rows::mixLabelFor(remoteCount, count);

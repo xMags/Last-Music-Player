@@ -13,10 +13,12 @@ namespace lmp::core::db {
 struct TrackQuery {
     // "All", "History", "Most", "Fav" or "Liked" (compared without regard to case).
     QString filter = QStringLiteral("All");
-    // "DateAdded", "Title", "Artist", "Duration" or "MostPlayed" (compared
-    // without regard to case). For a playlist or album collection an
-    // unrecognised sort keeps the stored order.
+    // "DateAdded", "Title", "Artist", "Duration", "MostPlayed", "Album", "Genre"
+    // or "Liked" (compared without regard to case). A playlist or album
+    // collection knows the first four; another sort keeps its stored order.
     QString sort = QStringLiteral("DateAdded");
+    // The sort the other way round. Not for playlists and album collections.
+    bool reversed = false;
     // "All", "Account" or "OnThisPc" (compared exactly).
     QString scope = QStringLiteral("All");
     // Empty, "album", "artist", "genre", "album-collection" or "playlist".
@@ -26,6 +28,10 @@ struct TrackQuery {
     // album. LIKE wildcards are escaped here, so callers pass the listener's
     // text unchanged rather than building SQL patterns.
     QString searchText;
+    // searchText may also match the genre. Not for playlists and album collections.
+    bool searchGenre = false;
+    // Fills playCount and lastPlayedAt too. Not for playlists and album collections.
+    bool withPlays = false;
     // The signed-in account, needed for an account playlist.
     QString accountOwnerId;
     bool includeRemote = true;

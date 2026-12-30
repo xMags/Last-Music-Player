@@ -81,14 +81,15 @@ Totals readTotals(SqliteConnection& connection, const std::string& sql, const Bi
 }
 
 template <typename Binder>
-QList<Track> readPage(SqliteConnection& connection, const std::string& sql, const Binder& binder, int firstIndex)
+QList<Track> readPage(SqliteConnection& connection, const std::string& sql, const Binder& binder, int firstIndex,
+                      QList<Track> (*readRows)(SqliteStatement&, int) = &track_rows::readTracks)
 {
     auto statement = connection.prepare(sql.c_str());
     if (!statement) {
         return {};
     }
     binder(statement.value());
-    return track_rows::readTracks(statement.value(), firstIndex);
+    return readRows(statement.value(), firstIndex);
 }
 
 void bindLimitOffset(SqliteStatement& statement, int firstIndex, int limit, int offset)
@@ -281,12 +282,17 @@ TrackPage LibraryQueries::loadFlatPage(const TrackQuery& query)
         const std::string parameter = std::string("?") + std::to_string(searchParameter);
         where += " AND (COALESCE(Title,'') LIKE " + parameter + " ESCAPE '!'";
         where += " OR COALESCE(Artist,'') LIKE " + parameter + " ESCAPE '!'";
-        where += " OR COALESCE(Album,'') LIKE " + parameter + " ESCAPE '!')";
+        where += " OR COALESCE(Album,'') LIKE " + parameter + " ESCAPE '!'";
+        if (query.searchGenre) {
+            where += " OR COALESCE(Genre,'') LIKE " + parameter + " ESCAPE '!'";
+        }
+        where += ")";
     }
 
     const std::string countSql = std::string("SELECT COUNT(*), COALESCE(SUM(DurationSeconds),0) ") + where;
-    std::string pageSql = std::string("SELECT ") + track_rows::kTrackColumns + " " + where + " "
-        + track_rows::trackOrderClause(query.filter, query.sort);
+    std::string pageSql = std::string("SELECT ") + track_rows::kTrackColumns
+        + (query.withPlays ? track_rows::kPlayColumns : "") + " " + where + " "
+        + track_rows::trackOrderClause(query.filter, query.sort, query.reversed);
     const int limitIndex = nextParameter;
     if (limit > 0) {
         pageSql += " LIMIT ?";
@@ -315,7 +321,8 @@ TrackPage LibraryQueries::loadFlatPage(const TrackQuery& query)
         binder(statement);
         bindLimitOffset(statement, limitIndex, limit, offset);
     };
-    page.tracks = readPage(m_connection, pageSql, bindPage, offset + 1);
+    page.tracks = readPage(m_connection, pageSql, bindPage, offset + 1,
+                           query.withPlays ? &track_rows::readTracksWithPlays : &track_rows::readTracks);
     return page;
 }
 

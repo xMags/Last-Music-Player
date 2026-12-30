@@ -20,6 +20,65 @@ int columnInt(const SqliteStatement& statement, int column)
     return static_cast<int>(statement.columnInt64(column));
 }
 
+// What a list is sorted by, which way it runs unreversed, and what settles ties.
+struct TrackOrder {
+    const char* column;
+    bool descending;
+    const char* then;
+};
+
+constexpr char kThenByTitle[] = ", Title COLLATE NOCASE ASC";
+constexpr TrackOrder kByTitle{"Title COLLATE NOCASE", false, ""};
+constexpr TrackOrder kByArtist{"Artist COLLATE NOCASE", false, kThenByTitle};
+constexpr TrackOrder kByPlays{"PlayCount", true, ", LastPlayedOrder DESC, Title COLLATE NOCASE ASC"};
+
+// The history and most-played views share a sort control offering title, artist
+// and duration, and each has its own natural default under the fourth option:
+// most recent, and most played.
+TrackOrder playedOrderFor(const QString& filter, const QString& sort)
+{
+    if (sort == QLatin1StringView("title")) {
+        return kByTitle;
+    }
+    if (sort == QLatin1StringView("artist")) {
+        return kByArtist;
+    }
+    if (sort == QLatin1StringView("duration")) {
+        return {"DurationSeconds", false, kThenByTitle};
+    }
+    return filter == QLatin1StringView("most") ? kByPlays : TrackOrder{"LastPlayedOrder", true, kThenByTitle};
+}
+
+TrackOrder trackOrderFor(const QString& filter, const QString& sort)
+{
+    // An explicitly requested play-count order wins over any filter.
+    if (sort == QLatin1StringView("mostplayed")) {
+        return kByPlays;
+    }
+    if (filter == QLatin1StringView("history") || filter == QLatin1StringView("most")) {
+        return playedOrderFor(filter, sort);
+    }
+    if (sort == QLatin1StringView("title")) {
+        return kByTitle;
+    }
+    if (sort == QLatin1StringView("artist")) {
+        return kByArtist;
+    }
+    if (sort == QLatin1StringView("duration")) {
+        return {"DurationSeconds", true, kThenByTitle};
+    }
+    if (sort == QLatin1StringView("album")) {
+        return {"Album COLLATE NOCASE", false, kThenByTitle};
+    }
+    if (sort == QLatin1StringView("genre")) {
+        return {"Genre COLLATE NOCASE", false, kThenByTitle};
+    }
+    if (sort == QLatin1StringView("liked")) {
+        return {"IsLiked", true, kThenByTitle};
+    }
+    return {"DateAddedSortKey", true, kThenByTitle};
+}
+
 } // namespace
 
 Track trackFromStatement(const SqliteStatement& statement)
@@ -68,6 +127,20 @@ QList<Track> readTracks(SqliteStatement& statement, int firstIndex)
     return tracks;
 }
 
+QList<Track> readTracksWithPlays(SqliteStatement& statement, int firstIndex)
+{
+    QList<Track> tracks;
+    int index = firstIndex;
+    while (statement.step().valueOr(false)) {
+        Track track = trackFromStatement(statement);
+        track.index = index++;
+        track.playCount = columnInt(statement, kTrackColumnCount);
+        track.lastPlayedAt = statement.columnText(kTrackColumnCount + 1);
+        tracks.append(std::move(track));
+    }
+    return tracks;
+}
+
 QString storedFilePathFor(const Track& track, const QString& sourceKind)
 {
     if (sourceKind == kRemote) {
@@ -94,43 +167,11 @@ QString songCountText(int count)
     return QCoreApplication::translate("LibraryGroups", "%n song(s)", nullptr, count);
 }
 
-std::string trackOrderClause(const QString& filter, const QString& sort)
+std::string trackOrderClause(const QString& filter, const QString& sort, bool reversed)
 {
-    const QString normalizedFilter = filter.toLower();
-    const QString normalizedSort = sort.toLower();
-
-    // An explicitly requested play-count order wins over any filter.
-    if (normalizedSort == QLatin1StringView("mostplayed")) {
-        return "ORDER BY PlayCount DESC, LastPlayedOrder DESC, Title COLLATE NOCASE ASC";
-    }
-
-    // The history and most-played views share a sort control offering
-    // title, artist and duration, and each has its own natural default
-    // under the fourth option: most recent, and most played.
-    if (normalizedFilter == QLatin1StringView("history") || normalizedFilter == QLatin1StringView("most")) {
-        if (normalizedSort == QLatin1StringView("title")) {
-            return "ORDER BY Title COLLATE NOCASE ASC";
-        }
-        if (normalizedSort == QLatin1StringView("artist")) {
-            return "ORDER BY Artist COLLATE NOCASE ASC, Title COLLATE NOCASE ASC";
-        }
-        if (normalizedSort == QLatin1StringView("duration")) {
-            return "ORDER BY DurationSeconds ASC, Title COLLATE NOCASE ASC";
-        }
-        return normalizedFilter == QLatin1StringView("most")
-            ? "ORDER BY PlayCount DESC, LastPlayedOrder DESC, Title COLLATE NOCASE ASC"
-            : "ORDER BY LastPlayedOrder DESC, Title COLLATE NOCASE ASC";
-    }
-    if (normalizedSort == QLatin1StringView("title")) {
-        return "ORDER BY Title COLLATE NOCASE ASC";
-    }
-    if (normalizedSort == QLatin1StringView("artist")) {
-        return "ORDER BY Artist COLLATE NOCASE ASC, Title COLLATE NOCASE ASC";
-    }
-    if (normalizedSort == QLatin1StringView("duration")) {
-        return "ORDER BY DurationSeconds DESC, Title COLLATE NOCASE ASC";
-    }
-    return "ORDER BY DateAddedSortKey DESC, Title COLLATE NOCASE ASC";
+    const TrackOrder order = trackOrderFor(filter.toLower(), sort.toLower());
+    const bool descending = order.descending != reversed;
+    return std::string("ORDER BY ") + order.column + (descending ? " DESC" : " ASC") + order.then;
 }
 
 std::string trackFilterClause(const QString& filter)

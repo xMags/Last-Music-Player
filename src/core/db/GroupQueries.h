@@ -27,7 +27,8 @@ public:
 
     // Album collections first (most recently changed first), then the albums
     // derived from song tags, largest first. Songs of imported collections
-    // are left out of the derived albums.
+    // are left out of the derived albums. dateAddedSortKey is when a collection
+    // was made, or when the newest song of a derived album was added.
     [[nodiscard]] QList<Track> loadAlbums();
     // Playlists on this PC, then the active account's synced playlists.
     [[nodiscard]] QList<Track> loadPlaylists();

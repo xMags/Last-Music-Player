@@ -25,12 +25,18 @@ inline constexpr char kJoinedTrackColumns[] =
 // How many columns kTrackColumns selects; extra columns follow from here.
 inline constexpr int kTrackColumnCount = 21;
 
+// The extra columns of a list with plays. Songs of this PC store the time of
+// their last play without a time zone, those of an account with one.
+inline constexpr char kPlayColumns[] = ", PlayCount, strftime('%Y-%m-%dT%H:%M:%SZ', LastPlayed)";
+
 // The current row, selected with kTrackColumns or kJoinedTrackColumns first.
 [[nodiscard]] Track trackFromStatement(const SqliteStatement& statement);
 
 // Steps through every row, numbering the tracks from `firstIndex`. Stops at
 // the first error, keeping the rows read so far, as earlier versions did.
 [[nodiscard]] QList<Track> readTracks(SqliteStatement& statement, int firstIndex = 1);
+// The same for rows selected with kPlayColumns after kTrackColumns.
+[[nodiscard]] QList<Track> readTracksWithPlays(SqliteStatement& statement, int firstIndex = 1);
 
 // The file path a row stores: none for a remote song, and a local path with
 // any obsolete server credential removed.
@@ -48,7 +54,7 @@ inline constexpr int kTrackColumnCount = 21;
 // and is no song of the library or the history. The links are those of addonSongSourceUrl() for stations.
 inline constexpr char kIsStation[] = "(COALESCE(SourceUrl,'') LIKE 'https://%.addon.invalid/stations/%')";
 
-[[nodiscard]] std::string trackOrderClause(const QString& filter, const QString& sort);
+[[nodiscard]] std::string trackOrderClause(const QString& filter, const QString& sort, bool reversed = false);
 // Radio stations are in none of the lists.
 [[nodiscard]] std::string trackFilterClause(const QString& filter);
 // Binds the group key as ?3.

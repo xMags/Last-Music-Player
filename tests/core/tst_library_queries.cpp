@@ -1,3 +1,5 @@
+#include <QDateTime>
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -98,6 +100,10 @@ private slots:
     void groupCardsEndToEnd();
     void groupDetailMatchesTheCard();
     void flatPageFiltersSortsAndPages();
+    void everyColumnSortsBothWays();
+    void searchCanMatchTheGenre();
+    void playsComeOnlyWhenAsked();
+    void albumsSayWhenTheyWereAdded();
     void searchEscapesWildcards();
     void statsAndTopGenres();
     void playedStationsAreNoSongs();
@@ -188,6 +194,87 @@ void LibraryQueriesTest::flatPageFiltersSortsAndPages()
     TrackQuery account;
     account.scope = QStringLiteral("Account");
     QCOMPARE(queries.loadTrackPage(account).totalCount, 0);
+}
+
+void LibraryQueriesTest::everyColumnSortsBothWays()
+{
+    TempLibrary library;
+    QVERIFY(library.ok());
+    QVERIFY(addLibrary(library));
+    TrackRepository tracks(library.database());
+    QVERIFY(tracks.setLiked(QStringLiteral("local|Gamma"), true).isOk());
+    QVERIFY(tracks.recordPlayback(QStringLiteral("local|Beta"), 1).isOk());
+    LibraryQueries queries(library.database());
+
+    const auto firstBy = [&queries](const QString& sort, bool reversed) {
+        TrackQuery query;
+        query.sort = sort;
+        query.reversed = reversed;
+        return titles(queries.loadTracksForQuery(query)).front();
+    };
+    QCOMPARE(firstBy(QStringLiteral("Title"), false), QStringLiteral("Alpha"));
+    QCOMPARE(firstBy(QStringLiteral("Title"), true), QStringLiteral("Untagged"));
+    QCOMPARE(firstBy(QStringLiteral("DateAdded"), false), QStringLiteral("Alpha"));
+    QCOMPARE(firstBy(QStringLiteral("DateAdded"), true), QStringLiteral("Untagged"));
+    QCOMPARE(firstBy(QStringLiteral("Duration"), false), QStringLiteral("Untagged"));
+    QCOMPARE(firstBy(QStringLiteral("Duration"), true), QStringLiteral("Alpha"));
+    QCOMPARE(firstBy(QStringLiteral("Artist"), true), QStringLiteral("Delta 50%"));
+    QCOMPARE(firstBy(QStringLiteral("Album"), true), QStringLiteral("Delta 50%"));
+    QCOMPARE(firstBy(QStringLiteral("Genre"), true), QStringLiteral("Alpha"));
+    QCOMPARE(firstBy(QStringLiteral("Liked"), false), QStringLiteral("Gamma"));
+    QCOMPARE(firstBy(QStringLiteral("MostPlayed"), false), QStringLiteral("Beta"));
+}
+
+void LibraryQueriesTest::searchCanMatchTheGenre()
+{
+    TempLibrary library;
+    QVERIFY(library.ok());
+    QVERIFY(addLibrary(library));
+    LibraryQueries queries(library.database());
+
+    TrackQuery query;
+    query.searchText = QStringLiteral("jazz");
+    QVERIFY(queries.loadTracksForQuery(query).isEmpty());
+    query.searchGenre = true;
+    QCOMPARE(queries.loadTrackPage(query).totalCount, 2);
+}
+
+void LibraryQueriesTest::playsComeOnlyWhenAsked()
+{
+    TempLibrary library;
+    QVERIFY(library.ok());
+    QVERIFY(addLibrary(library));
+    TrackRepository tracks(library.database());
+    QVERIFY(tracks.recordPlayback(QStringLiteral("local|Beta"), 1).isOk());
+    LibraryQueries queries(library.database());
+
+    TrackQuery query;
+    query.filter = QStringLiteral("History");
+    QCOMPARE(queries.loadTracksForQuery(query).at(0).playCount, 0);
+
+    query.withPlays = true;
+    const QList<Track> played = queries.loadTracksForQuery(query);
+    QCOMPARE(titles(played), (QStringList{QStringLiteral("Beta")}));
+    QCOMPARE(played.at(0).playCount, 1);
+    const QDateTime when = QDateTime::fromString(played.at(0).lastPlayedAt, Qt::ISODate);
+    QCOMPARE(when.timeSpec(), Qt::UTC);
+    QVERIFY(qAbs(when.secsTo(QDateTime::currentDateTimeUtc())) < 60);
+}
+
+void LibraryQueriesTest::albumsSayWhenTheyWereAdded()
+{
+    TempLibrary library;
+    QVERIFY(library.ok());
+    QVERIFY(addLibrary(library));
+    GroupQueries groups(library.database());
+
+    QHash<QString, double> added;
+    for (const Track& album : groups.loadAlbums()) {
+        added.insert(album.title.toLower(), album.dateAddedSortKey);
+    }
+    // The newest of its songs, in any spelling of the name.
+    QCOMPARE(added.value(QStringLiteral("north")), 5.0);
+    QCOMPARE(added.value(QStringLiteral("south")), 3.0);
 }
 
 void LibraryQueriesTest::searchEscapesWildcards()
