@@ -998,6 +998,10 @@ lmp_add_test(tst_shelf
     SOURCES ui/tst_shelf.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_tool_tip_look
+    SOURCES ui/tst_tool_tip_look.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_search_field
     SOURCES ui/tst_search_field.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)

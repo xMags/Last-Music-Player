@@ -21,6 +21,8 @@ ApplicationWindow {
     // See-through only once the system backdrop is confirmed on.
     color: App.windowChrome.backdropActive ? "transparent" : Theme.frame
 
+    ToolTipLook {}
+
     Loader {
         anchors.fill: parent
         active: !App.showGallery
