@@ -75,8 +75,8 @@ T.Popup {
     focus: true
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
     transformOrigin: Direction.mirrored ? T.Popup.TopRight : T.Popup.TopLeft
-    // width: max-content, between 212px and 300px.
-    implicitWidth: Math.min(300, Math.max(212, column.implicitWidth + leftPadding + rightPadding))
+    // As wide as its longest label, within reason.
+    implicitWidth: Math.min(320, Math.max(232, column.implicitWidth + leftPadding + rightPadding))
     implicitHeight: column.implicitHeight + topPadding + bottomPadding
 
     onOpened: currentIndex = items.firstEnabled()
@@ -99,26 +99,8 @@ T.Popup {
     background: Item {
         transform: Translate { id: shift }
 
-        BoxShadow {
+        MenuSurface {
             anchors.fill: parent
-            layers: Theme.shadowMenu
-            radius: Theme.radiusMd
-        }
-
-        // backdrop-filter: blur(48px) saturate(1.5) (styles.css 918-922).
-        BackdropBlur {
-            source: App.effects.windowBackdrop
-            blurPx: 48
-            saturate: 1.5
-            cornerRadius: Theme.radiusMd
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radiusMd
-            color: Theme.mixSrgb(Theme.surface, "transparent", 0.97)
-            border.width: 1
-            border.color: Theme.mixSrgb(Theme.fg, "transparent", 0.10)
         }
     }
 

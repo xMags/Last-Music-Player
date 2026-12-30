@@ -338,7 +338,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         // .kbd-chip: 11.5px, weight 500, letter-spacing 0.02em.
         .shortcutLabel = makeTextStyle(
             {.family = text, .pixelSize = 11.5, .weight = kMedium, .letterSpacingEm = 0.02}),
-        .menuLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
+        .menuLabel = makeTextStyle({.family = text, .pixelSize = 14, .weight = kMedium}),
         .modalDescription = makeTextStyle(
             {.family = text, .pixelSize = 14, .weight = kRegular, .lineHeight = 20}),
         // .modal-field span: 10.5px, 700, letter-spacing 0.08em, uppercase.

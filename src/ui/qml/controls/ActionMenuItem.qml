@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// One row of an ActionMenu (.action-menu button, styles.css 931-967): a 16px
-// icon column, the label, an optional divider above it that spans the menu.
+// One row of an ActionMenu: an icon column, the label, and an optional divider above
+// it that spans the menu.
 Column {
     id: row
 
@@ -15,6 +15,10 @@ Column {
     required property bool separatorBefore
     property bool focusShown: false
     property bool trailingCheck: false
+
+    readonly property int iconSize: 18
+    readonly property int iconGap: 12
+    readonly property int sidePadding: 10
 
     signal picked()
 
@@ -37,11 +41,10 @@ Column {
         id: button
 
         width: row.width
-        // min-height 34px; padding 0 12px 0 10px; gap 12px.
-        implicitWidth: 10 + 16 + 12 + label.implicitWidth + 12
+        implicitWidth: row.iconSize + row.iconGap + Math.ceil(label.implicitWidth) + 2 * row.sidePadding
         implicitHeight: 34
-        leftPadding: Direction.mirrored ? 12 : 10
-        rightPadding: Direction.mirrored ? 10 : 12
+        leftPadding: row.sidePadding
+        rightPadding: row.sidePadding
         enabled: row.itemEnabled
         hoverEnabled: true
         focusPolicy: Qt.NoFocus
@@ -54,14 +57,14 @@ Column {
 
         contentItem: Row {
             layoutDirection: row.trailingCheck ? Qt.RightToLeft : Qt.LeftToRight
-            spacing: 12
+            spacing: row.iconGap
 
             Icon {
                 id: glyph
 
                 anchors.verticalCenter: parent.verticalCenter
                 name: row.iconName
-                size: 16
+                size: row.iconSize
                 color: row.trailingCheck ? Theme.accentColor : Theme.fgSecondary
             }
 
@@ -69,7 +72,7 @@ Column {
                 id: label
 
                 anchors.verticalCenter: parent.verticalCenter
-                width: button.availableWidth - 16 - 12
+                width: button.availableWidth - row.iconSize - row.iconGap
                 text: row.label
                 font: Theme.menuLabel
                 color: Theme.fg
@@ -80,11 +83,11 @@ Column {
         background: Rectangle {
             id: surface
 
-            radius: 5
+            radius: 6
             color: "transparent"
 
             PressRipple {
-                radius: 5
+                radius: 6
             }
 
             Behavior on color {

@@ -63,7 +63,7 @@ QVariantList ThemeConstants::shadowBubble()
 
 QVariantList ThemeConstants::shadowMenu()
 {
-    return shadowLayers({{0, 8, 24, 0, rgba(0, 0, 0, 0.18f)}, {0, 2, 6, 0, rgba(0, 0, 0, 0.10f)}});
+    return shadowLayers({{0, 12, 32, 0, rgba(0, 0, 0, 0.24f)}, {0, 2, 6, 0, rgba(0, 0, 0, 0.10f)}});
 }
 
 QVariantList ThemeConstants::shadowDialog()

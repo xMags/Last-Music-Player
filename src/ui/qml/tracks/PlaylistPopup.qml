@@ -50,29 +50,7 @@ T.Popup {
         NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: Motion.menuDuration; easing: Motion.menu }
     }
 
-    // The menu surface (styles.css 911-922).
-    background: Item {
-        BoxShadow {
-            anchors.fill: parent
-            layers: Theme.shadowMenu
-            radius: Theme.radiusMd
-        }
-
-        BackdropBlur {
-            source: App.effects.windowBackdrop
-            blurPx: 48
-            saturate: 1.5
-            cornerRadius: Theme.radiusMd
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radiusMd
-            color: Theme.mixSrgb(Theme.surface, "transparent", 0.97)
-            border.width: 1
-            border.color: Theme.mixSrgb(Theme.fg, "transparent", 0.10)
-        }
-    }
+    background: MenuSurface {}
 
     contentItem: Column {
         id: column

@@ -106,6 +106,7 @@ set(LMP_UI_QML_FILES
     qml/controls/AccentSwatch.qml
     qml/controls/ActionMenu.qml
     qml/controls/ActionMenuItem.qml
+    qml/controls/MenuSurface.qml
     qml/controls/AppButton.qml
     qml/controls/AppRectangularShadow.qml
     qml/controls/AppScrollBar.qml
