@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// The heading of a shelf or a section: its large title, with an arrow beside it
+// The heading of a shelf or a section: its title, with an arrow beside it
 // when it leads to a page with all of it. A small link (an order, "Show all") and
 // extra controls, given as children, stand at the far right.
 RowLayout {
@@ -71,9 +71,9 @@ RowLayout {
 
         Layout.alignment: Qt.AlignVCenter
         // Closer to the title than the other parts are.
-        Layout.leftMargin: -8
+        Layout.leftMargin: -12
         // The letters stand a little below the middle of their line.
-        Layout.topMargin: 3
+        Layout.topMargin: 4
         visible: header.opensAll
         implicitWidth: 22
         implicitHeight: 22
@@ -86,7 +86,7 @@ RowLayout {
 
         contentItem: Icon {
             name: "chevron"
-            size: 22
+            size: 18
             color: arrow.pointedAt ? Theme.fgSecondary : Theme.fgTertiary
             transform: Translate {
                 x: Direction.mirrored ? -arrow.nudge : arrow.nudge

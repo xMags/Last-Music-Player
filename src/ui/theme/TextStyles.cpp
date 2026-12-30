@@ -118,7 +118,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
     return TextStyles{
         .body = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular}),
         .sectionTitle = makeTextStyle(
-            {.family = display, .pixelSize = 30, .weight = kBold, .lineHeight = 36, .letterSpacingEm = -0.025}),
+            {.family = text, .pixelSize = 17, .weight = kBold, .lineHeight = 24}),
         .sidebarSectionLabel = makeTextStyle({.family = text,
                                           .pixelSize = 11,
                                           .weight = kBold,
@@ -320,7 +320,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .fullScreenTitle = makeTextStyle(
             {.family = display, .pixelSize = 30, .weight = kBold, .lineHeight = 36}),
         .homeHeading = makeTextStyle(
-            {.family = display, .pixelSize = 40, .weight = kBold, .lineHeight = 46, .letterSpacingEm = -0.03}),
+            {.family = display, .pixelSize = 34, .weight = kBold, .lineHeight = 40, .letterSpacingEm = -0.02}),
         .buttonLabel = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
         .settingsButtonLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
         // .settings-button.small: 12px.

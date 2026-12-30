@@ -40,10 +40,10 @@ void FontsTest::bundledFontLoads()
 void FontsTest::textStylesMatchReference()
 {
     const lmp::ui::Theme theme;
-    // A row's title: 30px / 36px, weight 700.
-    QCOMPARE(theme.sectionTitle().pixelSize(), 30);
+    // A row's title: 17px / 24px, weight 700.
+    QCOMPARE(theme.sectionTitle().pixelSize(), 17);
     QCOMPARE(theme.sectionTitle().weight(), QFont::Bold);
-    QCOMPARE(theme.lineHeightSectionTitle(), 36.0);
+    QCOMPARE(theme.lineHeightSectionTitle(), 24.0);
     // .pb-title: 14px / 18px, weight 600.
     QCOMPARE(theme.playerBarTitle().pixelSize(), 14);
     QCOMPARE(theme.playerBarTitle().weight(), QFont::DemiBold);
@@ -57,8 +57,8 @@ void FontsTest::textStylesMatchReference()
     // .sidebar-section-label: 11px / 16px, 700, 0.16em, uppercase.
     QCOMPARE(theme.sidebarSectionLabel().pixelSize(), 11);
     QCOMPARE(theme.sidebarSectionLabel().capitalization(), QFont::AllUppercase);
-    QCOMPARE(theme.homeHeading().pixelSize(), 40);
-    QCOMPARE(theme.lineHeightHomeHeading(), 46.0);
+    QCOMPARE(theme.homeHeading().pixelSize(), 34);
+    QCOMPARE(theme.lineHeightHomeHeading(), 40.0);
 }
 
 void FontsTest::fractionalSizeKeepsExactPixels()
@@ -84,7 +84,8 @@ void FontsTest::familiesFollowTheStacks()
     if (families.contains(QStringLiteral("Segoe UI"))) {
         QCOMPARE(theme.fontDisplay(), QStringLiteral("Segoe UI"));
     }
-    QCOMPARE(theme.sectionTitle().family(), theme.fontDisplay());
+    QCOMPARE(theme.homeHeading().family(), theme.fontDisplay());
+    QCOMPARE(theme.sectionTitle().family(), theme.fontText());
     QCOMPARE(theme.trackTitle().family(), theme.fontText());
 }
 
