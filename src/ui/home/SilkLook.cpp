@@ -37,6 +37,20 @@ constexpr CoverSilk kSilks[] = {
     {QLatin1StringView("twist"), 0xff06281c, 0xff0f7a5a, 0xffe8b84a, 0xfffff3cc},
 };
 
+// The mixes' silk is worn a little dimmer than it is dyed, its bright folds most, so a row
+// of them stays calm beside the covers.
+constexpr double kDimmedSaturation = 0.92;
+constexpr double kDimmedBody = 0.88;
+constexpr double kDimmedWarm = 0.78;
+constexpr double kDimmedLight = 0.74;
+
+[[nodiscard]] QColor dimmed(QRgb dye, double brightness)
+{
+    const QColor color = QColor::fromRgb(dye);
+    return QColor::fromHsvF(color.hsvHueF(), color.hsvSaturationF() * kDimmedSaturation, color.valueF() * brightness)
+        .toRgb();
+}
+
 // Silk in a cover's colour: how bright each shade is, the contrast that leaves white words,
 // and how far its hue leans away from the cover's, so the folds are not all of one colour.
 struct Dye {
@@ -80,9 +94,9 @@ SilkLook SilkLook::forCover(const QString& cover)
 
     SilkLook look;
     look.deep = QColor::fromRgb(found->deep);
-    look.body = QColor::fromRgb(found->body);
-    look.warm = QColor::fromRgb(found->warm);
-    look.light = QColor::fromRgb(found->light);
+    look.body = dimmed(found->body, kDimmedBody);
+    look.warm = dimmed(found->warm, kDimmedWarm);
+    look.light = dimmed(found->light, kDimmedLight);
     look.seed = kFirstSeed + kSeedStep * static_cast<double>(std::distance(std::begin(kSilks), found));
     return look;
 }
