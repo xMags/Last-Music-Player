@@ -601,10 +601,7 @@ void CollectionViewModel::removeSelection()
     if (!userPlaylist() || m_selection.isEmpty()) {
         return;
     }
-    const int count = selectedCount();
-    if (m_actions.removeAllFromPlaylist(selectedTracks(), m_key)) {
-        emit notice(tr("Removed %n song(s)", nullptr, count));
-    } else {
+    if (!m_actions.removeAllFromPlaylist(selectedTracks(), m_key)) {
         emit notice(tr("The songs could not be removed."));
     }
 }
@@ -614,20 +611,15 @@ void CollectionViewModel::moveSelection(const QString& playlistKey)
     if (!userPlaylist() || m_selection.isEmpty()) {
         return;
     }
-    QString target;
-    for (const QVariant& item : moveTargets()) {
-        const QVariantMap map = item.toMap();
-        if (map.value(QStringLiteral("id")).toString() == playlistKey) {
-            target = map.value(QStringLiteral("label")).toString();
-        }
-    }
-    if (target.isEmpty()) {
+    // Only a playlist that was offered.
+    const QVariantList targets = moveTargets();
+    const bool isOffered = std::any_of(targets.cbegin(), targets.cend(), [&playlistKey](const QVariant& target) {
+        return target.toMap().value(QStringLiteral("id")).toString() == playlistKey;
+    });
+    if (!isOffered) {
         return;
     }
-    const int count = selectedCount();
-    if (m_actions.moveToPlaylist(selectedTracks(), m_key, playlistKey)) {
-        emit notice(tr("Moved %n song(s) to %1", nullptr, count).arg(target));
-    } else {
+    if (!m_actions.moveToPlaylist(selectedTracks(), m_key, playlistKey)) {
         emit notice(tr("The songs could not be moved."));
     }
 }

@@ -145,16 +145,11 @@ void AccountArtistsViewModel::toggleFollow(int row)
     artist.identity = m_identities.value(row);
     artist.artworkUrl = card.artworkUrl.toString();
     const bool follow = !card.followed;
-    m_follows.setFollowed(artist, follow).then(this, [this, follow](const core::Result<bool>& done) {
-        if (m_toasts == nullptr) {
-            return;
-        }
-        if (!done) {
+    m_follows.setFollowed(artist, follow).then(this, [this](const core::Result<bool>& done) {
+        if (!done && m_toasts != nullptr) {
             (void)m_toasts->show(core::net::userMessageOr(done.failure(), tr("Could not update this artist. Try again.")),
                                  true);
-            return;
         }
-        (void)m_toasts->show(follow ? tr("Artist followed") : tr("Artist unfollowed"));
     });
 }
 

@@ -152,7 +152,6 @@
 #include "ui/broadcasts/PodcastViewModel.h"
 #include "ui/broadcasts/PodcastsViewModel.h"
 #include "ui/broadcasts/LiveRadioViewModel.h"
-#include "ui/broadcasts/SavedStationToasts.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/catalog/CatalogArtistViewModel.h"
 #include "ui/downloads/OfflineArtistPhotos.h"
@@ -456,7 +455,6 @@ private:
     ui::PlayerBarViewModel m_playerBar;
     // Tells the user when a remote song cannot play.
     ui::PlaybackNoticeToasts m_playbackNotices;
-    ui::SavedStationToasts m_savedStationToasts;
     ui::FullscreenPlayerViewModel m_fullscreen;
     ui::QueueRailViewModel m_queueRail;
     ui::AmbientAccentSampler m_ambient;

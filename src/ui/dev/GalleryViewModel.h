@@ -40,7 +40,7 @@ public:
     [[nodiscard]] ChartCardModel* sampleCharts() { return &m_sampleCharts; }
     [[nodiscard]] CollectionCardModel* sampleTiles() { return &m_sampleTiles; }
 
-    // Shows the next of three sample toasts: plain, with an action, an error.
+    // Shows the next of two sample toasts: plain, an error.
     Q_INVOKABLE void showSampleToast();
     // Records what a sample control did, for the gallery to show.
     Q_INVOKABLE void report(const QString& action);

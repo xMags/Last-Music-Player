@@ -6144,14 +6144,6 @@
         <translation>Não foi possível atualizar este artista. Tente de novo.</translation>
     </message>
     <message>
-        <source>Artist followed</source>
-        <translation>Seguindo o artista</translation>
-    </message>
-    <message>
-        <source>Artist unfollowed</source>
-        <translation>Você deixou de seguir o artista</translation>
-    </message>
-    <message>
         <source>Artists are temporarily unavailable.</source>
         <translation>Os artistas estão temporariamente indisponíveis.</translation>
     </message>
@@ -6782,10 +6774,6 @@
         <translation>Playlist sem título</translation>
     </message>
     <message>
-        <source>Created &quot;%1&quot;</source>
-        <translation>Você criou “%1”</translation>
-    </message>
-    <message>
         <source>Could not create the playlist.</source>
         <translation>Não foi possível criar a playlist.</translation>
     </message>
@@ -6817,16 +6805,8 @@
         <translation>Não foi possível criar o álbum.</translation>
     </message>
     <message>
-        <source>Untitled Album</source>
-        <translation>Álbum sem título</translation>
-    </message>
-    <message>
         <source>Could not rename the playlist.</source>
         <translation>Não foi possível renomear a playlist.</translation>
-    </message>
-    <message>
-        <source>Renamed to &quot;%1&quot;</source>
-        <translation>Novo nome: “%1”</translation>
     </message>
     <message>
         <source>Could not delete the album.</source>
@@ -6835,10 +6815,6 @@
     <message>
         <source>Could not delete the playlist.</source>
         <translation>Não foi possível excluir a playlist.</translation>
-    </message>
-    <message>
-        <source>Deleted &quot;%1&quot;</source>
-        <translation>Você excluiu “%1”</translation>
     </message>
 </context>
 <context>
@@ -6958,23 +6934,9 @@
         <source>Could not share this playlist.</source>
         <translation>Não foi possível compartilhar esta playlist.</translation>
     </message>
-    <message numerus="yes">
-        <source>Removed %n song(s)</source>
-        <translation>
-            <numerusform>%n música removida</numerusform>
-            <numerusform>%n músicas removidas</numerusform>
-        </translation>
-    </message>
     <message>
         <source>The songs could not be removed.</source>
         <translation>Não foi possível remover as músicas.</translation>
-    </message>
-    <message numerus="yes">
-        <source>Moved %n song(s) to %1</source>
-        <translation>
-            <numerusform>%n música movida para %1</numerusform>
-            <numerusform>%n músicas movidas para %1</numerusform>
-        </translation>
     </message>
     <message>
         <source>The songs could not be moved.</source>
@@ -7127,16 +7089,8 @@
         <translation>Álbum</translation>
     </message>
     <message>
-        <source>Added to Liked Songs</source>
-        <translation>Adicionada às Músicas curtidas</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>Desfazer</translation>
-    </message>
-    <message>
-        <source>Removed from your stations</source>
-        <translation>Removida das suas estações</translation>
+        <source>Link copied</source>
+        <translation>Link copiado</translation>
     </message>
     <message>
         <source>Playback failed: the file could not be opened</source>
@@ -7261,14 +7215,6 @@
             <numerusform>%n álbum</numerusform>
             <numerusform>%n álbuns</numerusform>
         </translation>
-    </message>
-    <message>
-        <source>Artist followed</source>
-        <translation>Seguindo o artista</translation>
-    </message>
-    <message>
-        <source>Artist unfollowed</source>
-        <translation>Você deixou de seguir o artista</translation>
     </message>
     <message>
         <source>Could not update artist follow state.</source>
@@ -7492,14 +7438,6 @@
         <source>Could not update artist follow state.</source>
         <translation>Não foi possível seguir ou deixar de seguir o artista.</translation>
     </message>
-    <message>
-        <source>Artist followed</source>
-        <translation>Seguindo o artista</translation>
-    </message>
-    <message>
-        <source>Artist unfollowed</source>
-        <translation>Você deixou de seguir o artista</translation>
-    </message>
     <message numerus="yes">
         <source>%n album(s)</source>
         <translation>
@@ -7696,14 +7634,6 @@
         <translation>Não funcionou. Tente de novo.</translation>
     </message>
     <message>
-        <source>Removed from this PC</source>
-        <translation>Removida deste PC</translation>
-    </message>
-    <message>
-        <source>Download cancelled</source>
-        <translation>Download cancelado</translation>
-    </message>
-    <message>
         <source>None of your playlists has a downloaded song yet.</source>
         <translation>Nenhuma das suas playlists tem músicas baixadas ainda.</translation>
     </message>
@@ -7769,10 +7699,6 @@
     <message>
         <source>%1 on this PC · %2</source>
         <translation>%1 neste PC · %2</translation>
-    </message>
-    <message>
-        <source>Removed all downloads from this PC</source>
-        <translation>Todos os downloads foram removidos deste PC</translation>
     </message>
     <message>
         <source>The downloads could not be removed.</source>
@@ -8035,21 +7961,6 @@
     <message>
         <source>%1 of %2 chosen</source>
         <translation>%1 de %2 escolhidos</translation>
-    </message>
-</context>
-<context>
-    <name>lmp::ui::SavedStationToasts</name>
-    <message>
-        <source>Saved to your stations</source>
-        <translation>Salva nas suas estações</translation>
-    </message>
-    <message>
-        <source>Removed from your stations</source>
-        <translation>Removida das suas estações</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>Desfazer</translation>
     </message>
 </context>
 <context>

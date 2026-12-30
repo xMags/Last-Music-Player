@@ -86,16 +86,13 @@ void GalleryViewModel::showSampleToast()
 {
     switch (m_nextSample) {
     case 0:
-        m_toasts.show(tr("Added to Liked Songs"));
-        break;
-    case 1:
-        m_toasts.show(tr("Removed from your stations"), false, tr("Undo"), QStringLiteral("undo"));
+        m_toasts.show(tr("Link copied"));
         break;
     default:
         m_toasts.show(tr("Playback failed: the file could not be opened"), true);
         break;
     }
-    m_nextSample = (m_nextSample + 1) % 3;
+    m_nextSample = (m_nextSample + 1) % 2;
 }
 
 void GalleryViewModel::report(const QString& action)

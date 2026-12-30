@@ -281,20 +281,6 @@
             <numerusform>%n songs</numerusform>
         </translation>
     </message>
-    <message numerus="yes">
-        <source>Removed %n song(s)</source>
-        <translation>
-            <numerusform>Removed %n song</numerusform>
-            <numerusform>Removed %n songs</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>Moved %n song(s) to %1</source>
-        <translation>
-            <numerusform>Moved %n song to %1</numerusform>
-            <numerusform>Moved %n songs to %1</numerusform>
-        </translation>
-    </message>
 </context>
 <context>
     <name>lmp::ui::DataPrivacyViewModel</name>

@@ -65,13 +65,6 @@ std::optional<bool> SavedStations::toggle(const Track& station)
     return save({.key = key, .station = station, .savedAt = m_now()}) ? std::optional(true) : std::nullopt;
 }
 
-void SavedStations::restore(const db::SavedStation& station)
-{
-    if (!find(station.key)) {
-        (void)save(station);
-    }
-}
-
 QString SavedStations::keyOf(const Track& station)
 {
     if (!addon::isStation(station)) {

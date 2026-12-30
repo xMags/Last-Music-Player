@@ -6244,14 +6244,6 @@
         <translation>تعذّر تحديث هذا الفنان. حاول مرة أخرى.</translation>
     </message>
     <message>
-        <source>Artist followed</source>
-        <translation>تمت متابعة الفنان</translation>
-    </message>
-    <message>
-        <source>Artist unfollowed</source>
-        <translation>تم إلغاء متابعة الفنان</translation>
-    </message>
-    <message>
         <source>Artists are temporarily unavailable.</source>
         <translation>الفنانون غير متاحين مؤقتًا.</translation>
     </message>
@@ -6902,10 +6894,6 @@
         <translation>قائمة تشغيل بلا عنوان</translation>
     </message>
     <message>
-        <source>Created &quot;%1&quot;</source>
-        <translation>تم إنشاء «%1»</translation>
-    </message>
-    <message>
         <source>Could not create the playlist.</source>
         <translation>تعذّر إنشاء قائمة التشغيل.</translation>
     </message>
@@ -6941,16 +6929,8 @@
         <translation>تعذّر إنشاء الألبوم.</translation>
     </message>
     <message>
-        <source>Untitled Album</source>
-        <translation>ألبوم بلا عنوان</translation>
-    </message>
-    <message>
         <source>Could not rename the playlist.</source>
         <translation>تعذّرت إعادة تسمية قائمة التشغيل.</translation>
-    </message>
-    <message>
-        <source>Renamed to &quot;%1&quot;</source>
-        <translation>تمت إعادة التسمية إلى «%1»</translation>
     </message>
     <message>
         <source>Could not delete the album.</source>
@@ -6959,10 +6939,6 @@
     <message>
         <source>Could not delete the playlist.</source>
         <translation>تعذّر حذف قائمة التشغيل.</translation>
-    </message>
-    <message>
-        <source>Deleted &quot;%1&quot;</source>
-        <translation>تم حذف «%1»</translation>
     </message>
 </context>
 <context>
@@ -7086,31 +7062,9 @@
         <source>Could not share this playlist.</source>
         <translation>تعذّرت مشاركة قائمة التشغيل هذه.</translation>
     </message>
-    <message numerus="yes">
-        <source>Removed %n song(s)</source>
-        <translation>
-            <numerusform>لم تتم إزالة أي أغنية</numerusform>
-            <numerusform>تمت إزالة أغنية واحدة</numerusform>
-            <numerusform>تمت إزالة أغنيتين</numerusform>
-            <numerusform>تمت إزالة %n أغانٍ</numerusform>
-            <numerusform>تمت إزالة %n أغنية</numerusform>
-            <numerusform>تمت إزالة %n أغنية</numerusform>
-        </translation>
-    </message>
     <message>
         <source>The songs could not be removed.</source>
         <translation>تعذّرت إزالة الأغاني.</translation>
-    </message>
-    <message numerus="yes">
-        <source>Moved %n song(s) to %1</source>
-        <translation>
-            <numerusform>لم يتم نقل أي أغنية إلى %1</numerusform>
-            <numerusform>تم نقل أغنية واحدة إلى %1</numerusform>
-            <numerusform>تم نقل أغنيتين إلى %1</numerusform>
-            <numerusform>تم نقل %n أغانٍ إلى %1</numerusform>
-            <numerusform>تم نقل %n أغنية إلى %1</numerusform>
-            <numerusform>تم نقل %n أغنية إلى %1</numerusform>
-        </translation>
     </message>
     <message>
         <source>The songs could not be moved.</source>
@@ -7267,16 +7221,8 @@
         <translation>الألبوم</translation>
     </message>
     <message>
-        <source>Added to Liked Songs</source>
-        <translation>تمت الإضافة إلى الأغاني المفضلة</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>تراجع</translation>
-    </message>
-    <message>
-        <source>Removed from your stations</source>
-        <translation>أُزيلت من محطاتك</translation>
+        <source>Link copied</source>
+        <translation>تم نسخ الرابط</translation>
     </message>
     <message>
         <source>Playback failed: the file could not be opened</source>
@@ -7417,14 +7363,6 @@
             <numerusform>%n ألبومًا</numerusform>
             <numerusform>%n ألبوم</numerusform>
         </translation>
-    </message>
-    <message>
-        <source>Artist followed</source>
-        <translation>تمت متابعة الفنان</translation>
-    </message>
-    <message>
-        <source>Artist unfollowed</source>
-        <translation>تم إلغاء متابعة الفنان</translation>
     </message>
     <message>
         <source>Could not update artist follow state.</source>
@@ -7656,14 +7594,6 @@
         <source>Could not update artist follow state.</source>
         <translation>تعذّر تحديث حالة متابعة الفنان.</translation>
     </message>
-    <message>
-        <source>Artist followed</source>
-        <translation>تمت متابعة الفنان</translation>
-    </message>
-    <message>
-        <source>Artist unfollowed</source>
-        <translation>تم إلغاء متابعة الفنان</translation>
-    </message>
     <message numerus="yes">
         <source>%n album(s)</source>
         <translation>
@@ -7864,14 +7794,6 @@
         <translation>لم ينجح ذلك. حاول مرة أخرى.</translation>
     </message>
     <message>
-        <source>Removed from this PC</source>
-        <translation>تمت الإزالة من هذا الكمبيوتر</translation>
-    </message>
-    <message>
-        <source>Download cancelled</source>
-        <translation>تم إلغاء التنزيل</translation>
-    </message>
-    <message>
         <source>None of your playlists has a downloaded song yet.</source>
         <translation>لا تحتوي أي من قوائم التشغيل لديك على أغنية منزَّلة بعد.</translation>
     </message>
@@ -7941,10 +7863,6 @@
     <message>
         <source>%1 on this PC · %2</source>
         <translation>على هذا الكمبيوتر (%1) · %2</translation>
-    </message>
-    <message>
-        <source>Removed all downloads from this PC</source>
-        <translation>تمت إزالة كل التنزيلات من هذا الكمبيوتر</translation>
     </message>
     <message>
         <source>The downloads could not be removed.</source>
@@ -8219,21 +8137,6 @@
     <message>
         <source>%1 of %2 chosen</source>
         <translation>تم اختيار %1 من %2</translation>
-    </message>
-</context>
-<context>
-    <name>lmp::ui::SavedStationToasts</name>
-    <message>
-        <source>Saved to your stations</source>
-        <translation>حُفظت في محطاتك</translation>
-    </message>
-    <message>
-        <source>Removed from your stations</source>
-        <translation>أُزيلت من محطاتك</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>تراجع</translation>
     </message>
 </context>
 <context>

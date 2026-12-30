@@ -17,11 +17,9 @@
 #include "core/radiometa/BroadcastsWithRadiometa.h"
 #include "core/stations/SavedStations.h"
 #include "ui/broadcasts/LiveRadioViewModel.h"
-#include "ui/broadcasts/SavedStationToasts.h"
 #include "ui/broadcasts/StationsViewModel.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/player/PlayerBarViewModel.h"
-#include "ui/toasts/ToastQueue.h"
 #include "ui/tracks/TrackMenuBuilder.h"
 #include "ui/tracks/TrackMenuController.h"
 
@@ -88,7 +86,6 @@ private slots:
     void savedStationsComeFirstOnTheDial();
     void theSavedStationsOpenFromElsewhere();
     void aSavedStationIsKnownInEveryList();
-    void aRemovedStationCanBePutBack();
     void aSavedStationWithoutItsAddonSaysSo();
     void aPlayingStationHasOthersBesideIt();
     void anOlderAnswerIsDropped();
@@ -495,28 +492,6 @@ void BroadcastPagesTest::aSavedStationIsKnownInEveryList()
     }
     QCOMPARE(saved, 1);
     QCOMPARE(m_addons->library.number("SELECT COUNT(*) FROM Tracks WHERE IsLiked=1;"), 0);
-}
-
-void BroadcastPagesTest::aRemovedStationCanBePutBack()
-{
-    using lmp::ui::ToastQueue;
-    ToastQueue toasts;
-    const lmp::ui::SavedStationToasts messages(*m_saved, toasts);
-    const Track first = AddonsFixture::addonSong(m_first, QStringLiteral("st-1"), AddonSongKind::Station);
-    Track second = AddonsFixture::addonSong(m_first, QStringLiteral("st-2"), AddonSongKind::Station);
-    second.title = QStringLiteral("Second");
-    m_saved->restore({.key = m_saved->keyOf(first), .station = first, .savedAt = QDateTime::fromMSecsSinceEpoch(2)});
-    m_saved->restore({.key = m_saved->keyOf(second), .station = second, .savedAt = QDateTime::fromMSecsSinceEpoch(1)});
-
-    QCOMPARE(m_saved->toggle(second), std::optional(false));
-    QCOMPARE(m_saved->stations().size(), 1);
-    const QModelIndex newest = toasts.index(0);
-    QCOMPARE(toasts.data(newest, ToastQueue::TextRole).toString(), QStringLiteral("Removed from your stations"));
-    toasts.triggerAction(toasts.data(newest, ToastQueue::ToastIdRole).toInt());
-
-    // In its old place.
-    QCOMPARE(m_saved->stations().size(), 2);
-    QCOMPARE(m_saved->stations().first().title, QStringLiteral("Second"));
 }
 
 void BroadcastPagesTest::aSavedStationWithoutItsAddonSaysSo()

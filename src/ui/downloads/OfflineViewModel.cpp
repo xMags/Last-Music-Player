@@ -379,15 +379,15 @@ QString OfflineViewModel::collectionDownloadState(const TrackListModel* songs) c
 
 void OfflineViewModel::stopCollectionDownload(const TrackListModel* songs)
 {
-    removeSongsAt(QLatin1StringView("pending"), songs, tr("Download cancelled"));
+    removeSongsAt(QLatin1StringView("pending"), songs);
 }
 
 void OfflineViewModel::removeCollectionDownload(const TrackListModel* songs)
 {
-    removeSongsAt(QLatin1StringView("done"), songs, tr("Removed from this PC"));
+    removeSongsAt(QLatin1StringView("done"), songs);
 }
 
-void OfflineViewModel::removeSongsAt(QLatin1StringView state, const TrackListModel* songs, const QString& doneText)
+void OfflineViewModel::removeSongsAt(QLatin1StringView state, const TrackListModel* songs)
 {
     if (songs == nullptr || !m_stableKey) {
         return;
@@ -403,7 +403,9 @@ void OfflineViewModel::removeSongsAt(QLatin1StringView state, const TrackListMod
     for (const QString& key : keys) {
         allGone = m_downloads.removeSong(key) && allGone;
     }
-    (void)m_toasts.show(allGone ? doneText : tr("That didn't work. Try again."), !allGone);
+    if (!allGone) {
+        (void)m_toasts.show(tr("That didn't work. Try again."), true);
+    }
 }
 
 void OfflineViewModel::runSongDownload(const core::Track& track, const QString& action)
@@ -424,12 +426,9 @@ void OfflineViewModel::runSongDownload(const core::Track& track, const QString& 
     if (action != QLatin1StringView("remove-download")) {
         return;
     }
-    const bool wasDone = songDownloadState(track) == QLatin1StringView("done");
     if (!m_downloads.removeSong(key)) {
         (void)m_toasts.show(tr("That didn't work. Try again."), true);
-        return;
     }
-    (void)m_toasts.show(wasDone ? tr("Removed from this PC") : tr("Download cancelled"));
 }
 
 QString OfflineViewModel::emptyTabText() const
@@ -1075,11 +1074,9 @@ bool OfflineViewModel::hasAnyDownloads() const
 
 void OfflineViewModel::removeAll()
 {
-    if (m_downloads.removeAllDownloads()) {
-        (void)m_toasts.show(tr("Removed all downloads from this PC"));
-        return;
+    if (!m_downloads.removeAllDownloads()) {
+        (void)m_toasts.show(tr("The downloads could not be removed."), true);
     }
-    (void)m_toasts.show(tr("The downloads could not be removed."), true);
 }
 
 bool OfflineViewModel::avoidMetered() const

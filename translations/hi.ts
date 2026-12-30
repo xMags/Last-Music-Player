@@ -6144,14 +6144,6 @@
         <translation>यह आर्टिस्ट अपडेट नहीं हो सका। फिर से कोशिश करें।</translation>
     </message>
     <message>
-        <source>Artist followed</source>
-        <translation>आर्टिस्ट को फ़ॉलो किया गया</translation>
-    </message>
-    <message>
-        <source>Artist unfollowed</source>
-        <translation>आर्टिस्ट को अनफ़ॉलो किया गया</translation>
-    </message>
-    <message>
         <source>Artists are temporarily unavailable.</source>
         <translation>आर्टिस्ट कुछ समय के लिए उपलब्ध नहीं हैं।</translation>
     </message>
@@ -6782,10 +6774,6 @@
         <translation>बिना नाम की प्लेलिस्ट</translation>
     </message>
     <message>
-        <source>Created &quot;%1&quot;</source>
-        <translation>“%1” को बनाया गया</translation>
-    </message>
-    <message>
         <source>Could not create the playlist.</source>
         <translation>प्लेलिस्ट नहीं बन सकी।</translation>
     </message>
@@ -6817,16 +6805,8 @@
         <translation>एल्बम नहीं बन सका।</translation>
     </message>
     <message>
-        <source>Untitled Album</source>
-        <translation>बिना नाम का एल्बम</translation>
-    </message>
-    <message>
         <source>Could not rename the playlist.</source>
         <translation>प्लेलिस्ट का नाम नहीं बदला जा सका।</translation>
-    </message>
-    <message>
-        <source>Renamed to &quot;%1&quot;</source>
-        <translation>नाम बदलकर “%1” किया गया</translation>
     </message>
     <message>
         <source>Could not delete the album.</source>
@@ -6835,10 +6815,6 @@
     <message>
         <source>Could not delete the playlist.</source>
         <translation>प्लेलिस्ट नहीं मिटाई जा सकी।</translation>
-    </message>
-    <message>
-        <source>Deleted &quot;%1&quot;</source>
-        <translation>“%1” को मिटाया गया</translation>
     </message>
 </context>
 <context>
@@ -6958,23 +6934,9 @@
         <source>Could not share this playlist.</source>
         <translation>यह प्लेलिस्ट शेयर नहीं हो सकी।</translation>
     </message>
-    <message numerus="yes">
-        <source>Removed %n song(s)</source>
-        <translation>
-            <numerusform>%n गाना हटाया गया</numerusform>
-            <numerusform>%n गाने हटाए गए</numerusform>
-        </translation>
-    </message>
     <message>
         <source>The songs could not be removed.</source>
         <translation>गाने नहीं हटाए जा सके।</translation>
-    </message>
-    <message numerus="yes">
-        <source>Moved %n song(s) to %1</source>
-        <translation>
-            <numerusform>%n गाना %1 में ले जाया गया</numerusform>
-            <numerusform>%n गाने %1 में ले जाए गए</numerusform>
-        </translation>
     </message>
     <message>
         <source>The songs could not be moved.</source>
@@ -7127,16 +7089,8 @@
         <translation>एल्बम</translation>
     </message>
     <message>
-        <source>Added to Liked Songs</source>
-        <translation>लाइक किए गानों में जोड़ा गया</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>वापस लाएं</translation>
-    </message>
-    <message>
-        <source>Removed from your stations</source>
-        <translation>आपके स्टेशन से हट गया</translation>
+        <source>Link copied</source>
+        <translation>लिंक कॉपी हो गया</translation>
     </message>
     <message>
         <source>Playback failed: the file could not be opened</source>
@@ -7261,14 +7215,6 @@
             <numerusform>%n एल्बम</numerusform>
             <numerusform>%n एल्बम</numerusform>
         </translation>
-    </message>
-    <message>
-        <source>Artist followed</source>
-        <translation>आर्टिस्ट को फ़ॉलो किया गया</translation>
-    </message>
-    <message>
-        <source>Artist unfollowed</source>
-        <translation>आर्टिस्ट को अनफ़ॉलो किया गया</translation>
     </message>
     <message>
         <source>Could not update artist follow state.</source>
@@ -7492,14 +7438,6 @@
         <source>Could not update artist follow state.</source>
         <translation>आर्टिस्ट का फ़ॉलो स्टेटस अपडेट नहीं हो सका।</translation>
     </message>
-    <message>
-        <source>Artist followed</source>
-        <translation>आर्टिस्ट को फ़ॉलो किया गया</translation>
-    </message>
-    <message>
-        <source>Artist unfollowed</source>
-        <translation>आर्टिस्ट को अनफ़ॉलो किया गया</translation>
-    </message>
     <message numerus="yes">
         <source>%n album(s)</source>
         <translation>
@@ -7696,14 +7634,6 @@
         <translation>यह नहीं हो पाया। फिर से कोशिश करें।</translation>
     </message>
     <message>
-        <source>Removed from this PC</source>
-        <translation>इस PC से हटाया गया</translation>
-    </message>
-    <message>
-        <source>Download cancelled</source>
-        <translation>डाउनलोड रद्द किया गया</translation>
-    </message>
-    <message>
         <source>None of your playlists has a downloaded song yet.</source>
         <translation>आपकी किसी प्लेलिस्ट में अभी कोई डाउनलोड किया गाना नहीं है।</translation>
     </message>
@@ -7769,10 +7699,6 @@
     <message>
         <source>%1 on this PC · %2</source>
         <translation>इस PC पर %1 · %2</translation>
-    </message>
-    <message>
-        <source>Removed all downloads from this PC</source>
-        <translation>इस PC से सभी डाउनलोड हटाए गए</translation>
     </message>
     <message>
         <source>The downloads could not be removed.</source>
@@ -8035,21 +7961,6 @@
     <message>
         <source>%1 of %2 chosen</source>
         <translation>%2 में से %1 चुनी गईं</translation>
-    </message>
-</context>
-<context>
-    <name>lmp::ui::SavedStationToasts</name>
-    <message>
-        <source>Saved to your stations</source>
-        <translation>आपके स्टेशन में सेव हो गया</translation>
-    </message>
-    <message>
-        <source>Removed from your stations</source>
-        <translation>आपके स्टेशन से हट गया</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>वापस लाएं</translation>
     </message>
 </context>
 <context>

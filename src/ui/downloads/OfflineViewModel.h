@@ -187,7 +187,7 @@ public:
     // "pending" or "failed".
     [[nodiscard]] QString songDownloadState(const core::Track& track) const;
     // Runs the song menu's "download", "remove-download" or
-    // "retry-download"; a toast says how it went.
+    // "retry-download"; a toast says when it starts or fails.
     void runSongDownload(const core::Track& track, const QString& action);
     // The same for all of a page's songs: "" when none of them can be kept here, "done" once
     // all that can be are, "pending" while the last of them are on their way, else "offer".
@@ -230,7 +230,7 @@ public:
     // The strip's close button: the songs still coming, or, with none, the
     // failed ones. Finished songs stay.
     Q_INVOKABLE void cancelAll();
-    // Removes every download from this PC and says how it went in a toast.
+    // Removes every download from this PC; a toast says so when that fails.
     Q_INVOKABLE void removeAll();
     Q_INVOKABLE void chooseFolder();
     // The player bar's Download: the song it shows.
@@ -324,8 +324,8 @@ private:
     QHash<QString, Mark> m_marks;
     // The same marks by download key.
     QHash<QString, Mark> m_marksByKey;
-    // Removes the songs whose download is at `state`; a toast says how it went.
-    void removeSongsAt(QLatin1StringView state, const TrackListModel* songs, const QString& doneText);
+    // Removes the songs whose download is at `state`; a toast says so when that fails.
+    void removeSongsAt(QLatin1StringView state, const TrackListModel* songs);
     // A mark in markOf's form; no mark when `mark` is null.
     [[nodiscard]] static QVariantMap markMap(const Mark* mark);
     int m_pendingFailed = 0;

@@ -320,8 +320,6 @@ void CollectionViewModelTest::selectionMovesAndRemoves()
     QCOMPARE(playlistTitles(first), QStringList{QStringLiteral("Bravo")});
     QCOMPARE(playlistTitles(second),
              (QStringList{QStringLiteral("Delta"), QStringLiteral("Alpha"), QStringLiteral("Charlie")}));
-    QCOMPARE(notices.count(), 1);
-    QCOMPARE(notices.first().at(0).toString(), QStringLiteral("Moved 2 songs to Second"));
     QCOMPARE(titles(), QStringList{QStringLiteral("Bravo")});
     QCOMPARE(m_model->selectedCount(), 0);
 
@@ -329,7 +327,8 @@ void CollectionViewModelTest::selectionMovesAndRemoves()
     m_model->removeSelection();
     QVERIFY(playlistTitles(first).isEmpty());
     QCOMPARE(m_model->songCount(), 0);
-    QCOMPARE(notices.last().at(0).toString(), QStringLiteral("Removed 1 song"));
+    // The list shows it; only a failure is told.
+    QCOMPARE(notices.count(), 0);
 
     // Not on a page that is not a user playlist.
     m_model->open(QStringLiteral("genre"), QStringLiteral("Rock"), QStringLiteral("Rock"));

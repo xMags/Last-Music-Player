@@ -96,12 +96,10 @@ void LibraryArtistViewModel::toggleFollow()
     const bool wanted = !followed();
     m_followBusy = true;
     emit followChanged();
-    m_follows.setFollowed(followable(), wanted).then(this, [this, wanted](const core::Result<bool>& result) {
+    m_follows.setFollowed(followable(), wanted).then(this, [this](const core::Result<bool>& result) {
         m_followBusy = false;
         emit followChanged();
-        if (result) {
-            m_toasts.show(wanted ? tr("Artist followed") : tr("Artist unfollowed"));
-        } else if (result.failure().kind != core::FailureKind::Cancelled) {
+        if (!result && result.failure().kind != core::FailureKind::Cancelled) {
             m_toasts.show(tr("Could not update artist follow state."), true);
         }
     });

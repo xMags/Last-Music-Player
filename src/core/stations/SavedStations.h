@@ -42,8 +42,6 @@ public:
 
     // Saves the station or takes it out. The new state, or nothing when refused.
     std::optional<bool> toggle(const Track& station);
-    // Puts one back that was taken out, in its old place.
-    void restore(const db::SavedStation& station);
 
     // The same for one station whichever addon it was found through; empty for
     // what is no station.

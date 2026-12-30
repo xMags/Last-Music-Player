@@ -444,8 +444,6 @@ qt_add_qml_module(lmp_ui
         broadcasts/PodcastViewModel.h
         broadcasts/PodcastsViewModel.cpp
         broadcasts/PodcastsViewModel.h
-        broadcasts/SavedStationToasts.cpp
-        broadcasts/SavedStationToasts.h
         broadcasts/StationStopModel.cpp
         broadcasts/StationStopModel.h
         broadcasts/StationStops.cpp
