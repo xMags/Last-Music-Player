@@ -3,8 +3,8 @@ import QtQuick.Controls
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// The hero card's buttons, all 40px high, on its silk:
-// - Play: a white pill with dark ink, 97% while pressed.
+// The hero card's buttons, 40px high unless set otherwise, on its silk:
+// - Play: a white pill with dark ink, or a circle when `round`; 97% while pressed.
 // - Radio: a pill of faint white.
 // - More: a circle of the same.
 T.Button {
@@ -17,11 +17,11 @@ T.Button {
     // The reference's title attribute.
     property string toolTip: ""
 
-    readonly property bool round: kind === HeroButton.More
+    property bool round: kind === HeroButton.More
     readonly property bool play: kind === HeroButton.Play
 
     implicitHeight: 40
-    implicitWidth: round ? 40 : implicitContentWidth + leftPadding + rightPadding
+    implicitWidth: round ? implicitHeight : implicitContentWidth + leftPadding + rightPadding
     readonly property real startPadding: round ? 0 : play ? 16 : 14
     readonly property real endPadding: round ? 0 : play ? 20 : 18
     leftPadding: Direction.mirrored ? endPadding : startPadding
@@ -46,7 +46,7 @@ T.Button {
     }
 
     contentItem: Item {
-        implicitWidth: control.round ? 40 : row.implicitWidth
+        implicitWidth: control.round ? control.implicitHeight : row.implicitWidth
         implicitHeight: 40
 
         Row {
@@ -58,7 +58,7 @@ T.Button {
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: control.iconName
-                size: control.play ? 16 : 18
+                size: !control.play ? 18 : control.round ? 20 : 16
                 color: label.color
             }
 

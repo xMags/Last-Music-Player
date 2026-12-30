@@ -2456,26 +2456,22 @@
     </message>
 </context>
 <context>
-    <name>HistoryImportDialog</name>
+    <name>HeroBelowCover</name>
     <message>
-        <source>Import listening history</source>
-        <translation>استيراد سجل الاستماع</translation>
+        <source>Jump back in</source>
+        <translation>تابع الاستماع</translation>
     </message>
     <message>
-        <source>Import compatible listening history from this PC? Only remote listening entries that the account service can resolve will be uploaded. Local files and paths stay private, and historical desktop play counts remain on this PC.</source>
-        <translation>هل تريد استيراد سجل الاستماع المتوافق من هذا الكمبيوتر؟ لن يُرفع إلا ما استمعت إليه عبر الإنترنت وتمكنت خدمة الحساب من التعرف عليه. تبقى الملفات المحلية ومساراتها خاصة، ويبقى عدد مرات التشغيل السابقة على هذا الكمبيوتر.</translation>
+        <source>Play</source>
+        <translation>تشغيل</translation>
     </message>
     <message>
-        <source>Import compatible history</source>
-        <translation>استيراد السجل المتوافق</translation>
-    </message>
-    <message>
-        <source>Don&apos;t import</source>
-        <translation>عدم الاستيراد</translation>
+        <source>Play %1 by %2</source>
+        <translation>تشغيل %1 لـ %2</translation>
     </message>
 </context>
 <context>
-    <name>HomeHeroCard</name>
+    <name>HeroBesideCover</name>
     <message>
         <source>Jump back in</source>
         <translation>تابع الاستماع</translation>
@@ -2500,6 +2496,9 @@
         <source>Start a radio from %1</source>
         <translation>بدء راديو من %1</translation>
     </message>
+</context>
+<context>
+    <name>HeroMoreButton</name>
     <message>
         <source>More</source>
         <translation>المزيد</translation>
@@ -2507,6 +2506,25 @@
     <message>
         <source>More options for %1</source>
         <translation>خيارات أخرى لـ %1</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryImportDialog</name>
+    <message>
+        <source>Import listening history</source>
+        <translation>استيراد سجل الاستماع</translation>
+    </message>
+    <message>
+        <source>Import compatible listening history from this PC? Only remote listening entries that the account service can resolve will be uploaded. Local files and paths stay private, and historical desktop play counts remain on this PC.</source>
+        <translation>هل تريد استيراد سجل الاستماع المتوافق من هذا الكمبيوتر؟ لن يُرفع إلا ما استمعت إليه عبر الإنترنت وتمكنت خدمة الحساب من التعرف عليه. تبقى الملفات المحلية ومساراتها خاصة، ويبقى عدد مرات التشغيل السابقة على هذا الكمبيوتر.</translation>
+    </message>
+    <message>
+        <source>Import compatible history</source>
+        <translation>استيراد السجل المتوافق</translation>
+    </message>
+    <message>
+        <source>Don&apos;t import</source>
+        <translation>عدم الاستيراد</translation>
     </message>
 </context>
 <context>

@@ -167,6 +167,11 @@ set(LMP_UI_QML_FILES
     qml/dev/GalleryTokens.qml
     qml/home/HeroField.qml
     qml/home/HomeHero.qml
+    qml/home/HeroArt.qml
+    qml/home/HeroBelowCover.qml
+    qml/home/HeroBesideCover.qml
+    qml/home/HeroMoreButton.qml
+    qml/home/HeroTitle.qml
     qml/home/HomeHeroCard.qml
     qml/home/HomeLeadRow.qml
     qml/home/HeroButton.qml

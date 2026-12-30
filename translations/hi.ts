@@ -2436,26 +2436,22 @@
     </message>
 </context>
 <context>
-    <name>HistoryImportDialog</name>
+    <name>HeroBelowCover</name>
     <message>
-        <source>Import listening history</source>
-        <translation>सुनने की हिस्ट्री इंपोर्ट करें</translation>
+        <source>Jump back in</source>
+        <translation>वहीं से शुरू करें</translation>
     </message>
     <message>
-        <source>Import compatible listening history from this PC? Only remote listening entries that the account service can resolve will be uploaded. Local files and paths stay private, and historical desktop play counts remain on this PC.</source>
-        <translation>इस PC से सुनने की वह हिस्ट्री इंपोर्ट करें जो आपके अकाउंट के साथ काम करती है? सिर्फ़ वे ऑनलाइन गाने अपलोड होंगे जिन्हें अकाउंट सेवा पहचान सकती है। लोकल फ़ाइलें और उनके पाथ निजी रहेंगे, और डेस्कटॉप पर गाने पहले कितनी बार चले, यह गिनती इसी PC पर रहेगी।</translation>
+        <source>Play</source>
+        <translation>चलाएं</translation>
     </message>
     <message>
-        <source>Import compatible history</source>
-        <translation>हिस्ट्री इंपोर्ट करें</translation>
-    </message>
-    <message>
-        <source>Don&apos;t import</source>
-        <translation>इंपोर्ट न करें</translation>
+        <source>Play %1 by %2</source>
+        <translation>%2 का गाना %1 चलाएं</translation>
     </message>
 </context>
 <context>
-    <name>HomeHeroCard</name>
+    <name>HeroBesideCover</name>
     <message>
         <source>Jump back in</source>
         <translation>वहीं से शुरू करें</translation>
@@ -2480,6 +2476,9 @@
         <source>Start a radio from %1</source>
         <translation>%1 से रेडियो शुरू करें</translation>
     </message>
+</context>
+<context>
+    <name>HeroMoreButton</name>
     <message>
         <source>More</source>
         <translation>और</translation>
@@ -2487,6 +2486,25 @@
     <message>
         <source>More options for %1</source>
         <translation>%1 के लिए और विकल्प</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryImportDialog</name>
+    <message>
+        <source>Import listening history</source>
+        <translation>सुनने की हिस्ट्री इंपोर्ट करें</translation>
+    </message>
+    <message>
+        <source>Import compatible listening history from this PC? Only remote listening entries that the account service can resolve will be uploaded. Local files and paths stay private, and historical desktop play counts remain on this PC.</source>
+        <translation>इस PC से सुनने की वह हिस्ट्री इंपोर्ट करें जो आपके अकाउंट के साथ काम करती है? सिर्फ़ वे ऑनलाइन गाने अपलोड होंगे जिन्हें अकाउंट सेवा पहचान सकती है। लोकल फ़ाइलें और उनके पाथ निजी रहेंगे, और डेस्कटॉप पर गाने पहले कितनी बार चले, यह गिनती इसी PC पर रहेगी।</translation>
+    </message>
+    <message>
+        <source>Import compatible history</source>
+        <translation>हिस्ट्री इंपोर्ट करें</translation>
+    </message>
+    <message>
+        <source>Don&apos;t import</source>
+        <translation>इंपोर्ट न करें</translation>
     </message>
 </context>
 <context>

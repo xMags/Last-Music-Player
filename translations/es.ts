@@ -2436,26 +2436,22 @@
     </message>
 </context>
 <context>
-    <name>HistoryImportDialog</name>
+    <name>HeroBelowCover</name>
     <message>
-        <source>Import listening history</source>
-        <translation>Importar historial de escucha</translation>
+        <source>Jump back in</source>
+        <translation>Sigue escuchando</translation>
     </message>
     <message>
-        <source>Import compatible listening history from this PC? Only remote listening entries that the account service can resolve will be uploaded. Local files and paths stay private, and historical desktop play counts remain on this PC.</source>
-        <translation>¿Importar el historial de escucha compatible de este equipo? Solo se subirán las reproducciones en línea que el servicio de la cuenta pueda identificar. Los archivos locales y sus rutas siguen siendo privados, y los recuentos de reproducciones anteriores se quedan en este equipo.</translation>
+        <source>Play</source>
+        <translation>Reproducir</translation>
     </message>
     <message>
-        <source>Import compatible history</source>
-        <translation>Importar historial compatible</translation>
-    </message>
-    <message>
-        <source>Don&apos;t import</source>
-        <translation>No importar</translation>
+        <source>Play %1 by %2</source>
+        <translation>Reproducir %1 de %2</translation>
     </message>
 </context>
 <context>
-    <name>HomeHeroCard</name>
+    <name>HeroBesideCover</name>
     <message>
         <source>Jump back in</source>
         <translation>Sigue escuchando</translation>
@@ -2480,6 +2476,9 @@
         <source>Start a radio from %1</source>
         <translation>Iniciar una radio con %1</translation>
     </message>
+</context>
+<context>
+    <name>HeroMoreButton</name>
     <message>
         <source>More</source>
         <translation>Más</translation>
@@ -2487,6 +2486,25 @@
     <message>
         <source>More options for %1</source>
         <translation>Más opciones para %1</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryImportDialog</name>
+    <message>
+        <source>Import listening history</source>
+        <translation>Importar historial de escucha</translation>
+    </message>
+    <message>
+        <source>Import compatible listening history from this PC? Only remote listening entries that the account service can resolve will be uploaded. Local files and paths stay private, and historical desktop play counts remain on this PC.</source>
+        <translation>¿Importar el historial de escucha compatible de este equipo? Solo se subirán las reproducciones en línea que el servicio de la cuenta pueda identificar. Los archivos locales y sus rutas siguen siendo privados, y los recuentos de reproducciones anteriores se quedan en este equipo.</translation>
+    </message>
+    <message>
+        <source>Import compatible history</source>
+        <translation>Importar historial compatible</translation>
+    </message>
+    <message>
+        <source>Don&apos;t import</source>
+        <translation>No importar</translation>
     </message>
 </context>
 <context>
