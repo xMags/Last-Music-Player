@@ -311,10 +311,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .quickTitle = makeTextStyle({.family = text, .pixelSize = 14, .weight = kBubble}),
         // Browse (views.css 1855-2040): a category tile's name, the top
         // result's title and the line under it saying what it is.
-        // .search-category-card is a <button> that never sets its font, so the
-        // reference draws the name in the browser's button face, Arial.
-        .searchCategory = makeTextStyle({.family = FontLoader::firstAvailableFamily({QStringLiteral("Arial")}),
-                                         .pixelSize = 16, .weight = kBold, .lineHeight = 16 * 1.25}),
+        .searchCategory = makeTextStyle({.family = text, .pixelSize = 16, .weight = kBold, .lineHeight = 16 * 1.25}),
         .searchTopTitle = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold, .lineHeight = 22}),
         .searchTopKind = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular, .lineHeight = 18}),
         .nowPlayingTitle = makeTextStyle(
