@@ -14,7 +14,7 @@ T.AbstractButton {
     property bool collapsed: false
     // The icon on the left; any item can replace it (playlist swatches).
     property Component leading: null
-    property int gap: 20
+    property int gap: 18
     // .nav-count: a small accent pill at the row's end ("3" songs on their
     // way); hidden at 0 and in the collapsed sidebar.
     property int count: 0

@@ -88,10 +88,8 @@ GlassSurface {
                     count: kind === Route.Offline ? App.offline.waitingCount : 0
                     countLabel: qsTr("%1 downloading").arg(count)
                     leading: Icon {
-                        // Downloads uses the plain download glyph; the others have nav icons.
-                        name: navRow.iconName === "download" ? "download"
-                            : navRow.active ? "nav-" + navRow.iconName + "-active" : "nav-" + navRow.iconName
-                        size: 20
+                        name: "nav-" + navRow.iconName + (navRow.active ? "-active" : "")
+                        size: 22
                         color: navRow.active ? Theme.accentColor : Theme.fg
                     }
                     onClicked: App.sidebar.openView(kind)

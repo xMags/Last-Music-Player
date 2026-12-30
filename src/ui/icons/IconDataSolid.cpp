@@ -3,93 +3,104 @@
 
 namespace lmp::ui::icondata {
 
-namespace {
-
-const std::vector<IconPartData> kPodcasts{
-    {"M12 8.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0 -5.2Z M10.6 20.5l-.5 -4a2 2 0 0 1 3.8 0l-.5 4Z M7.6 14.6a5.6 5.6 0 1 1 8.8 0 M5 17.5a9.5 9.5 0 1 1 14 0",
-     IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
-};
-
-} // namespace
-
-// Filled icons: navigation glyphs with an active variant, and solid glyphs.
+// Navigation icons with a filled variant for the open page, and solid glyphs.
 const std::vector<IconEntry>& solidIcons()
 {
     static const std::vector<IconEntry> entries{
+        // The left panel: fine lines, and solid for the page that is open.
         {"nav-home",
          {
-            {"M12 5.69l5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M10.9 3.95a1.75 1.75 0 0 1 2.2 0l6.1 4.95a1.75 1.75 0 0 1 .65 1.36V18.5a1.75 1.75 0 0 1-1.75 1.75H5.9a1.75 1.75 0 0 1-1.75-1.75v-8.24a1.75 1.75 0 0 1 .65-1.36Z M9.75 20v-5a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1v5",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-home-active",
          {
-            {"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M10.45 3.35a2.5 2.5 0 0 1 3.1 0l6.1 4.95a2.5 2.5 0 0 1 .95 1.95V18.5a2.5 2.5 0 0 1-2.5 2.5H15v-6.5a1.25 1.25 0 0 0-1.25-1.25h-3.5a1.25 1.25 0 0 0-1.25 1.25V21H5.9a2.5 2.5 0 0 1-2.5-2.5v-8.25a2.5 2.5 0 0 1 .95-1.95Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1, true, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-browse",
          {
-            {"M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5L20.49 19l-5-4.99zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z M15.25 15.25l5 5",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-browse-active",
          {
-            {"M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5L20.49 19l-5-4.99zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M4.25 10.5a6.25 6.25 0 1 0 12.5 0a6.25 6.25 0 1 0 -12.5 0Z M15.25 15.25l4.75 4.75",
+             IconPaint::None, {}, IconPaint::Current, {}, 2.5, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-library",
          {
-            {"M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12zm-7.5-1c1.38 0 2.5-1.12 2.5-2.5V7h3V5h-4v5.51c-.42-.32-.93-.51-1.5-.51-1.38 0-2.5 1.12-2.5 2.5s1.12 2.5 2.5 2.5zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M10 3.25h8.5a2.25 2.25 0 0 1 2.25 2.25v8.5a2.25 2.25 0 0 1-2.25 2.25H10a2.25 2.25 0 0 1-2.25-2.25V5.5A2.25 2.25 0 0 1 10 3.25Z M4.5 7.25v9.5a3.5 3.5 0 0 0 3.5 3.5h8.75 M14.5 12V6.5q.6 1.4 2.4 1.6",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M11.1 12a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0 -3.5 0Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1, true, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-library-active",
          {
-            {"M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 5h-3v5.5c0 1.38-1.12 2.5-2.5 2.5S10 13.88 10 12.5s1.12-2.5 2.5-2.5c.57 0 1.08.19 1.5.51V5h4v2zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M10 2.5h8.5a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V5.5a3 3 0 0 1 3-3Z M13.75 5.75V10.15a2 2 0 1 0 1.5 1.85V8.35q.7 .45 1.65.55V7.4q-1.25-.25-1.65-1.65Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1, true, Qt::RoundCap, Qt::RoundJoin},
+            {"M4.5 7.25v9.5a3.5 3.5 0 0 0 3.5 3.5h8.75",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-settings",
          {
-            {"M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M10.38 5.5L10.68 3.2A8.9 8.9 0 0 1 13.32 3.2L13.62 5.5A6.7 6.7 0 0 1 15.45 6.26L17.29 4.85A8.9 8.9 0 0 1 19.15 6.71L17.74 8.55A6.7 6.7 0 0 1 18.5 10.38L20.8 10.68A8.9 8.9 0 0 1 20.8 13.32L18.5 13.62A6.7 6.7 0 0 1 17.74 15.45L19.15 17.29A8.9 8.9 0 0 1 17.29 19.15L15.45 17.74A6.7 6.7 0 0 1 13.62 18.5L13.32 20.8A8.9 8.9 0 0 1 10.68 20.8L10.38 18.5A6.7 6.7 0 0 1 8.55 17.74L6.71 19.15A8.9 8.9 0 0 1 4.85 17.29L6.26 15.45A6.7 6.7 0 0 1 5.5 13.62L3.2 13.32A8.9 8.9 0 0 1 3.2 10.68L5.5 10.38A6.7 6.7 0 0 1 6.26 8.55L4.85 6.71A8.9 8.9 0 0 1 6.71 4.85L8.55 6.26A6.7 6.7 0 0 1 10.38 5.5Z M9.25 12a2.75 2.75 0 1 0 5.5 0a2.75 2.75 0 1 0 -5.5 0Z",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-settings-active",
          {
-            {"M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M10.38 5.5L10.68 3.2A8.9 8.9 0 0 1 13.32 3.2L13.62 5.5A6.7 6.7 0 0 1 15.45 6.26L17.29 4.85A8.9 8.9 0 0 1 19.15 6.71L17.74 8.55A6.7 6.7 0 0 1 18.5 10.38L20.8 10.68A8.9 8.9 0 0 1 20.8 13.32L18.5 13.62A6.7 6.7 0 0 1 17.74 15.45L19.15 17.29A8.9 8.9 0 0 1 17.29 19.15L15.45 17.74A6.7 6.7 0 0 1 13.62 18.5L13.32 20.8A8.9 8.9 0 0 1 10.68 20.8L10.38 18.5A6.7 6.7 0 0 1 8.55 17.74L6.71 19.15A8.9 8.9 0 0 1 4.85 17.29L6.26 15.45A6.7 6.7 0 0 1 5.5 13.62L3.2 13.32A8.9 8.9 0 0 1 3.2 10.68L5.5 10.38A6.7 6.7 0 0 1 6.26 8.55L4.85 6.71A8.9 8.9 0 0 1 6.71 4.85L8.55 6.26A6.7 6.7 0 0 1 10.38 5.5Z M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z",
+             IconPaint::Current, {}, IconPaint::Current, {}, 1.5, true, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-addons",
          {
-            {"M10 21.5V7.500a1 1 0 0 0-1-1H4a1.5 1.5 0 0 0-1.5 1.5V20A1.5 1.5 0 0 0 4 21.5H16A1.5 1.5 0 0 0 17.5 20V15a1 1 0 0 0-1-1H2.5 M15 2.5h5.500a1 1 0 0 1 1 1V9a1 1 0 0 1-1 1H15a1 1 0 0 1-1-1V3.500a1 1 0 0 1 1-1Z",
-             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M5 4h4.25a1.25 1.25 0 0 1 1.25 1.25v4.25a1.25 1.25 0 0 1-1.25 1.25h-4.25a1.25 1.25 0 0 1-1.25-1.25v-4.25a1.25 1.25 0 0 1 1.25-1.25Z M5 13.5h4.25a1.25 1.25 0 0 1 1.25 1.25v4.25a1.25 1.25 0 0 1-1.25 1.25h-4.25a1.25 1.25 0 0 1-1.25-1.25v-4.25a1.25 1.25 0 0 1 1.25-1.25Z M14.5 13.5h4.25a1.25 1.25 0 0 1 1.25 1.25v4.25a1.25 1.25 0 0 1-1.25 1.25h-4.25a1.25 1.25 0 0 1-1.25-1.25v-4.25a1.25 1.25 0 0 1 1.25-1.25Z M15.75 3.3a1.25 1.25 0 0 1 1.77 0l3.05 3.05a1.25 1.25 0 0 1 0 1.77l-3.05 3.05a1.25 1.25 0 0 1-1.77 0l-3.05-3.05a1.25 1.25 0 0 1 0-1.77Z",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-addons-active",
          {
-            {"M4 6h5a1.5 1.5 0 0 1 1.5 1.5V13H2V8a2 2 0 0 1 2-2Z M2 14.5H9A1.5 1.5 0 0 1 10.5 16V22H4a2 2 0 0 1-2-2Z M12 13.500h4.500A1.5 1.5 0 0 1 18 15v5a2 2 0 0 1-2 2H12Z M15 2h5.500A1.5 1.5 0 0 1 22 3.500V9a1.500 1.500 0 0 1-1.500 1.500H15A1.500 1.500 0 0 1 13.500 9V3.500A1.500 1.500 0 0 1 15 2Z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M5 4h4.25a1.25 1.25 0 0 1 1.25 1.25v4.25a1.25 1.25 0 0 1-1.25 1.25h-4.25a1.25 1.25 0 0 1-1.25-1.25v-4.25a1.25 1.25 0 0 1 1.25-1.25Z M5 13.5h4.25a1.25 1.25 0 0 1 1.25 1.25v4.25a1.25 1.25 0 0 1-1.25 1.25h-4.25a1.25 1.25 0 0 1-1.25-1.25v-4.25a1.25 1.25 0 0 1 1.25-1.25Z M14.5 13.5h4.25a1.25 1.25 0 0 1 1.25 1.25v4.25a1.25 1.25 0 0 1-1.25 1.25h-4.25a1.25 1.25 0 0 1-1.25-1.25v-4.25a1.25 1.25 0 0 1 1.25-1.25Z M15.75 3.3a1.25 1.25 0 0 1 1.77 0l3.05 3.05a1.25 1.25 0 0 1 0 1.77l-3.05 3.05a1.25 1.25 0 0 1-1.77 0l-3.05-3.05a1.25 1.25 0 0 1 0-1.77Z",
+             IconPaint::Current, {}, IconPaint::Current, {}, 1.5, true, Qt::RoundCap, Qt::RoundJoin},
          }},
-        {"nav-podcasts", kPodcasts},
-        // Chosen, it only takes the accent colour.
-        {"nav-podcasts-active", kPodcasts},
+        {"nav-podcasts",
+         {
+            {"M8.6 15.5a5.25 5.25 0 1 1 6.8 0 M6.3 18.25a8.8 8.8 0 1 1 11.4 0",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M10.1 11.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1, true, Qt::RoundCap, Qt::RoundJoin},
+            {"M12 16.25v4",
+             IconPaint::None, {}, IconPaint::Current, {}, 2.25, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"nav-podcasts-active",
+         {
+            {"M8.6 15.5a5.25 5.25 0 1 1 6.8 0 M6.3 18.25a8.8 8.8 0 1 1 11.4 0",
+             IconPaint::None, {}, IconPaint::Current, {}, 2.25, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M9.6 11.5a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1, true, Qt::RoundCap, Qt::RoundJoin},
+            {"M12 16.5v3.5",
+             IconPaint::None, {}, IconPaint::Current, {}, 3.25, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"nav-stations",
          {
-            {"M4.500 8.500H19.500A2 2 0 0 1 21.500 10.500V18.500A2 2 0 0 1 19.500 20.500H4.500A2 2 0 0 1 2.500 18.500V10.500A2 2 0 0 1 4.500 8.500Z M6.500 8.500L16.500 3.500 M6 14.500A2 2 0 1 0 10 14.500A2 2 0 1 0 6 14.500Z M14 12.500h3.500 M14 16.500h3.500",
-             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M5.25 8.5h13.5a2.25 2.25 0 0 1 2.25 2.25v7.25a2.25 2.25 0 0 1-2.25 2.25H5.25a2.25 2.25 0 0 1-2.25-2.25v-7.25a2.25 2.25 0 0 1 2.25-2.25Z M7 8.5l9.5-4.5 M6 14.4a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0 -4.5 0Z M14 12.75h3.5 M14 16h3.5",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"nav-stations-active",
          {
-            {"M4.500 7.500H19.500A3 3 0 0 1 22.500 10.500V18.500A3 3 0 0 1 19.500 21.500H4.500A3 3 0 0 1 1.500 18.500V10.500A3 3 0 0 1 4.500 7.500Z M5.250 14.500A2.750 2.750 0 1 0 10.750 14.500A2.750 2.750 0 1 0 5.250 14.500Z M13.500 11.500V13.500H18V11.500Z M13.500 15.500V17.500H18V15.500Z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
-            {"M6.500 7.500L16.500 3",
+            {"M5.25 8.5h13.5a2.25 2.25 0 0 1 2.25 2.25v7.25a2.25 2.25 0 0 1-2.25 2.25H5.25a2.25 2.25 0 0 1-2.25-2.25v-7.25a2.25 2.25 0 0 1 2.25-2.25Z M5.25 14.4a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z M13.25 11.5h5v2.5h-5Z M13.25 14.8h5v2.5h-5Z",
+             IconPaint::Current, {}, IconPaint::Current, {}, 1.5, true, Qt::RoundCap, Qt::RoundJoin},
+            {"M7 8.5l9.5-4.5",
              IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
          }},
-        {"nav-offline",
+        {"nav-download",
          {
-            {"M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3zm-5.55-8h-2.9v3H8l4 4 4-4h-2.55z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M3.25 12a8.75 8.75 0 1 0 17.5 0a8.75 8.75 0 1 0 -17.5 0Z M12 7.75v8.25 M8.75 12.9l3.25 3.25l3.25-3.25",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.5, false, Qt::RoundCap, Qt::RoundJoin},
          }},
-        {"nav-offline-active",
+        {"nav-download-active",
          {
-            {"M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1, false, Qt::FlatCap, Qt::MiterJoin},
+            {"M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0Z M11.1 8a.9.9 0 0 1 1.8 0v5.75l1.7-1.7a.9.9 0 0 1 1.27 1.27l-3.23 3.23a.9.9 0 0 1-1.28 0l-3.23-3.23a.9.9 0 0 1 1.27-1.27l1.7 1.7Z",
+             IconPaint::Current, {}, IconPaint::None, {}, 1, true, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"solid-devices",
          {
