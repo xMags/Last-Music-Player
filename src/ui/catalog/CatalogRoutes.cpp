@@ -109,6 +109,35 @@ core::account::LibraryArtistIdentity identityFromRoute(const Route& route)
                                                  route.param(QStringLiteral("provider"))};
 }
 
+core::account::LibraryArtistIdentity artistIdentityOf(const core::Track& song, const catalog::SourceTags& tags)
+{
+    if (const std::optional<core::account::LibraryArtistIdentity> artist = core::addon::addonArtistOf(song)) {
+        return *artist;
+    }
+    const QString primaryName = song.primaryArtistName.trimmed();
+    const QString primaryId = song.primaryArtistCatalogId.trimmed();
+    QString provider = song.sourceTag.trimmed();
+    if (provider.isEmpty() && !tags.stream.isEmpty()) {
+        provider = tags.stream.first();
+    }
+    return {.catalogId = primaryId.isEmpty() ? song.artistCatalogId.trimmed() : primaryId,
+            .sourceUrl = {},
+            .name = primaryName.isEmpty() ? song.artist.trimmed() : primaryName,
+            .provider = provider};
+}
+
+Route routeForArtistSection(const catalog::ArtistPageTarget& artist, const ArtistSectionLook& look)
+{
+    QMap<QString, QString> params = identityParams(artist.identity);
+    params.insert(QStringLiteral("section"), look.section);
+    params.insert(QStringLiteral("title"), look.title);
+    params.insert(QStringLiteral("artistName"), look.artistName);
+    if (!artist.catalogArtistId.isEmpty()) {
+        params.insert(QStringLiteral("catalogArtistId"), artist.catalogArtistId);
+    }
+    return Route(Route::Kind::ArtistSection, params);
+}
+
 Route routeFindingAlbum(const core::Track& track)
 {
     return Route(Route::Kind::SourceAlbum,

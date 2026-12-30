@@ -660,6 +660,12 @@ CompositionRoot::CompositionRoot()
                   return m_mode.capabilities().createShareLinks && m_session.captureOperation().has_value();
               },
               m_toasts)
+    , m_moreByArtist({.catalog = m_catalog,
+                      .navigator = m_navigator,
+                      .opensArtists = [this]() { return m_mode.capabilities().openOnlineArtistPages; },
+                      .usesCatalogue = [this]() { return m_mode.capabilities().browseCatalogue; },
+                      .melometa = &m_melometa.pages(),
+                      .addonPages = &m_addonPages})
     , m_collectionPage({.library = m_library,
                         .actions = m_trackActions,
                         .collections = m_collectionActions,
@@ -673,7 +679,8 @@ CompositionRoot::CompositionRoot()
                             [this](const QString& title, const QString& subtitle, const QString& artwork,
                                    const QList<core::Track>& tracks) {
                                 return m_offline.downloadTracks(title, subtitle, artwork, tracks);
-                            }})
+                            },
+                        .moreByArtist = &m_moreByArtist})
     , m_artistPage({.library = m_library,
                     .actions = m_trackActions,
                     .player = m_player,
@@ -736,7 +743,8 @@ CompositionRoot::CompositionRoot()
                      .servedWorld = &m_servedWorld,
                      .addonRows = &m_addonHomeRows,
                      .personalRows = &m_personalRows,
-                     .addonPages = &m_addonPages})
+                     .addonPages = &m_addonPages,
+                     .moreByArtist = &m_moreByArtist})
     , m_albumLinks({.navigator = m_navigator,
                     .page = m_catalogPage,
                     .catalogueReady = [this]() { return m_mode.capabilities().browseCatalogue; },

@@ -765,6 +765,10 @@ lmp_add_test(tst_home_model
     SOURCES core/tst_home_model.cpp core/CatalogFixtures.h
     LIBS lmp_core)
 
+lmp_add_test(tst_more_by_artist
+    SOURCES ui/tst_more_by_artist.cpp core/AddonsFixture.h core/CatalogFixtures.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_ui)
+
 lmp_add_test(tst_catalog_routes
     SOURCES ui/tst_catalog_routes.cpp
     LIBS lmp_ui)

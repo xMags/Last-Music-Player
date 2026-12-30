@@ -197,6 +197,7 @@ set(LMP_UI_QML_FILES
     qml/library/CollectionPage.qml
     qml/collection/CollectionSongRow.qml
     qml/collection/LatestRelease.qml
+    qml/collection/MoreByArtistRow.qml
     qml/collection/PageAction.qml
     qml/collection/PageDownload.qml
     qml/collection/PageNotes.qml
@@ -460,6 +461,8 @@ qt_add_qml_module(lmp_ui
         catalog/CatalogPageViewModel.h
         catalog/CatalogRoutes.cpp
         catalog/CatalogRoutes.h
+        catalog/MoreByArtist.cpp
+        catalog/MoreByArtist.h
         catalog/CatalogCardModel.h
         home/AddonHome.cpp
         home/AddonHome.h

@@ -85,6 +85,7 @@ CollectionViewModel::CollectionViewModel(Parts parts, QObject* parent)
     , m_trackMenu(parts.trackMenu)
     , m_navigator(parts.navigator)
     , m_share(parts.share)
+    , m_moreByArtist(parts.moreByArtist)
     , m_download(std::move(parts.download))
     , m_mixService(parts.mixes)
 {
@@ -175,6 +176,18 @@ void CollectionViewModel::open(const QString& kind, const QString& key, const QS
     emit toolbarChanged();
     emit selectionChanged();
     reload();
+    if (m_moreByArtist == nullptr) {
+        return;
+    }
+    m_moreByArtist->clear();
+    if (isAlbum()) {
+        m_moreByArtist->showBeside({.title = m_title, .artist = m_byline, .songs = m_tracks.tracks()});
+    }
+}
+
+bool CollectionViewModel::isAlbum() const
+{
+    return m_kind == QLatin1StringView("album") || m_kind == QLatin1StringView("album-collection");
 }
 
 QList<core::DetailSort> CollectionViewModel::sortsFor(const QString& kind)
@@ -230,7 +243,7 @@ void CollectionViewModel::reload()
     m_totalSeconds = wholePage.totalSeconds;
     m_tracks.setSource(std::make_shared<QueryTrackSource>(m_library, listQuery));
     m_byline.clear();
-    if (m_kind == QLatin1StringView("album") || m_kind == QLatin1StringView("album-collection")) {
+    if (isAlbum()) {
         // The album's artist when every loaded song shares one.
         QSet<QString> artists;
         for (const core::Track& track : m_tracks.tracks()) {
@@ -302,7 +315,7 @@ QString CollectionViewModel::eyebrow() const
     if (m_kind == QLatin1StringView("genre")) {
         return tr("GENRE");
     }
-    if (m_kind == QLatin1StringView("album") || m_kind == QLatin1StringView("album-collection")) {
+    if (isAlbum()) {
         return tr("ALBUM");
     }
     return tr("PLAYLIST");
@@ -316,7 +329,7 @@ QString CollectionViewModel::backLabel() const
     if (m_kind == QLatin1StringView("genre")) {
         return tr("All genres");
     }
-    if (m_kind == QLatin1StringView("album") || m_kind == QLatin1StringView("album-collection")) {
+    if (isAlbum()) {
         return tr("All albums");
     }
     return tr("All playlists");

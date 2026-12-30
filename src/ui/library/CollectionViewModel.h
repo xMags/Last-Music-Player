@@ -14,6 +14,7 @@
 #include "core/library/DetailSortPolicy.h"
 #include "core/text/StoredTexts.h"
 #include "ui/home/SilkLook.h"
+#include "ui/catalog/MoreByArtist.h"
 #include "ui/tracks/TrackListModel.h"
 
 namespace lmp::core {
@@ -74,6 +75,8 @@ class CollectionViewModel : public QObject {
     Q_PROPERTY(QList<QUrl> collage READ collage NOTIFY contentChanged FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* tracks READ tracks CONSTANT FINAL)
     Q_PROPERTY(int songCount READ songCount NOTIFY contentChanged FINAL)
+    // An album's row of its artist's other albums; none in tests.
+    Q_PROPERTY(lmp::ui::MoreByArtist* moreByArtist READ moreByArtist CONSTANT FINAL)
     // What the list says when it has no rows.
     Q_PROPERTY(QString emptyText READ emptyText NOTIFY contentChanged FINAL)
 
@@ -104,6 +107,7 @@ public:
         // either may be missing (nothing happens then).
         ShareController* share = nullptr;
         std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> download = {};
+        MoreByArtist* moreByArtist = nullptr;
     };
 
     // Everything in `parts` is owned by the composition root and outlives this.
@@ -127,6 +131,7 @@ public:
     [[nodiscard]] QList<QUrl> collage() const { return m_collage; }
     [[nodiscard]] TrackListModel* tracks() { return &m_tracks; }
     [[nodiscard]] int songCount() const { return m_tracks.totalCount(); }
+    [[nodiscard]] MoreByArtist* moreByArtist() const { return m_moreByArtist; }
     [[nodiscard]] QString emptyText() const;
 
     [[nodiscard]] QString findText() const { return m_findText; }
@@ -182,6 +187,7 @@ private:
     // A mix's songs, found and sorted in memory (DetailSortPolicy).
     void reloadMix();
     void readCover();
+    [[nodiscard]] bool isAlbum() const;
     void followPlayer();
     void setSelection(QList<int> rows);
     [[nodiscard]] QList<core::Track> selectedTracks() const;
@@ -195,6 +201,7 @@ private:
     TrackMenuController& m_trackMenu;
     Navigator& m_navigator;
     ShareController* m_share = nullptr;
+    MoreByArtist* m_moreByArtist = nullptr;
     std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> m_download;
     core::HomeMixService& m_mixService;
 

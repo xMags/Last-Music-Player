@@ -34,6 +34,16 @@ namespace lmp::ui::catalog_routes {
 [[nodiscard]] std::optional<core::catalog::ChartRef> chartFromRoute(const Route& route);
 [[nodiscard]] Route routeForAlbumIdentity(const core::account::LibraryArtistIdentity& identity, const QString& artist);
 [[nodiscard]] core::account::LibraryArtistIdentity identityFromRoute(const Route& route);
+// A song's first artist, as the song names it.
+[[nodiscard]] core::account::LibraryArtistIdentity artistIdentityOf(const core::Track& song,
+                                                                    const core::catalog::SourceTags& tags);
+// One of an artist's sections in full: its id (artistSectionId) and what its page is headed.
+struct ArtistSectionLook {
+    QString section;
+    QString title;
+    QString artistName;
+};
+[[nodiscard]] Route routeForArtistSection(const core::catalog::ArtistPageTarget& artist, const ArtistSectionLook& look);
 // The page that finds a song's album first.
 [[nodiscard]] Route routeFindingAlbum(const core::Track& track);
 // What is known of a shelf before its list has come: its page draws itself

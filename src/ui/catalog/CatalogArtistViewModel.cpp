@@ -311,21 +311,8 @@ void CatalogArtistViewModel::seeAllSection(const QString& key)
             title = section.title;
         }
     }
-    QMap<QString, QString> params{{QStringLiteral("section"), key},
-                                  {QStringLiteral("title"), title},
-                                  {QStringLiteral("artistName"), name()},
-                                  {QStringLiteral("provider"), m_target.identity.provider},
-                                  {QStringLiteral("name"), m_target.identity.name}};
-    if (!m_target.identity.catalogId.isEmpty()) {
-        params.insert(QStringLiteral("catalogId"), m_target.identity.catalogId);
-    }
-    if (!m_target.identity.sourceUrl.isEmpty()) {
-        params.insert(QStringLiteral("sourceUrl"), m_target.identity.sourceUrl);
-    }
-    if (!m_target.catalogArtistId.isEmpty()) {
-        params.insert(QStringLiteral("catalogArtistId"), m_target.catalogArtistId);
-    }
-    m_navigator.push(Route(Route::Kind::ArtistSection, params));
+    m_navigator.push(
+        routes::routeForArtistSection(m_target, {.section = key, .title = title, .artistName = name()}));
 }
 
 void CatalogArtistViewModel::play()
@@ -497,31 +484,13 @@ void CatalogArtistViewModel::share()
 
 void CatalogArtistViewModel::openArtistOf(const core::Track& track)
 {
-    if (const std::optional<core::account::LibraryArtistIdentity> artist = core::addon::addonArtistOf(track)) {
-        core::catalog::CatalogItem item;
-        item.type = core::catalog::ResourceType::Artist;
-        item.title = artist->name;
-        item.artistTarget = core::catalog::ArtistPageTarget{.identity = *artist, .catalogArtistId = {}};
-        m_navigator.push(*routes::routeForItem(item));
-        return;
-    }
-    // The song's own artist identity (artistPageTargetForTrack); the loader
-    // resolves a name to the catalogue's artist when it can.
-    const QString name = !track.primaryArtistName.trimmed().isEmpty() ? track.primaryArtistName.trimmed()
-                                                                      : track.artist.trimmed();
-    QString provider = track.sourceTag.trimmed();
-    if (provider.isEmpty() && !m_catalog.tags().stream.isEmpty()) {
-        provider = m_catalog.tags().stream.first();
-    }
-    const QString catalogId = !track.primaryArtistCatalogId.trimmed().isEmpty() ? track.primaryArtistCatalogId.trimmed()
-                                                                                : track.artistCatalogId.trimmed();
-    QMap<QString, QString> params{{QStringLiteral("provider"), provider},
-                                  {QStringLiteral("name"), name},
-                                  {QStringLiteral("title"), name}};
-    if (!catalogId.isEmpty()) {
-        params.insert(QStringLiteral("catalogId"), catalogId);
-    }
-    m_navigator.push(Route(Route::Kind::SourceArtist, params));
+    // The loader resolves a name to the catalogue's artist when it can.
+    catalog::CatalogItem artist;
+    artist.type = catalog::ResourceType::Artist;
+    artist.artistTarget = catalog::ArtistPageTarget{.identity = routes::artistIdentityOf(track, m_catalog.tags()),
+                                                    .catalogArtistId = {}};
+    artist.title = artist.artistTarget->identity.name;
+    m_navigator.push(*routes::routeForItem(artist));
 }
 
 } // namespace lmp::ui

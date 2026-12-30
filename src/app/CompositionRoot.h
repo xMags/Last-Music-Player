@@ -168,6 +168,7 @@
 #include "ui/shell/ConnectivityViewModel.h"
 #include "ui/welcome/WelcomeViewModel.h"
 #include "ui/library/CollectionEditor.h"
+#include "ui/catalog/MoreByArtist.h"
 #include "ui/library/CollectionViewModel.h"
 #include "ui/library/LibraryViewModel.h"
 #include "ui/library/LibraryArtistViewModel.h"
@@ -469,6 +470,8 @@ private:
     ui::TrackMenuController m_trackMenu;
     ui::PlayHistoryViewModel m_playHistory;
     ui::LibraryViewModel m_libraryPage;
+    // Shared by the pages of saved and of online albums.
+    ui::MoreByArtist m_moreByArtist;
     ui::CollectionViewModel m_collectionPage;
     ui::LocalArtistViewModel m_artistPage;
     ui::LibraryArtistViewModel m_libraryArtist;

@@ -167,6 +167,7 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
     , m_addonRows(parts.addonRows)
     , m_personalRows(parts.personalRows)
     , m_addonPages(parts.addonPages)
+    , m_moreByArtist(parts.moreByArtist)
     , m_download(std::move(parts.download))
     , m_singleSongs({.catalog = parts.catalog,
                      .providerAlbum =
@@ -289,6 +290,9 @@ void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expe
     m_uploads.reset();
     setSongs({});
     m_cards.setItems({});
+    if (m_moreByArtist != nullptr) {
+        m_moreByArtist->clear();
+    }
 }
 
 void CatalogPageViewModel::fail(const QString& message)
@@ -842,6 +846,9 @@ void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QStri
     m_sourceUrl = shown.item.sourceUrl;
     m_showsCards = false;
     setSongs(savesHere() ? m_actions.withLikes(shown.tracks) : shown.tracks);
+    if (m_moreByArtist != nullptr && kind == QLatin1StringView("album")) {
+        m_moreByArtist->showBeside({.title = m_title, .artist = m_byline, .songs = m_songs});
+    }
     emit changed();
 }
 

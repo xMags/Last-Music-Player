@@ -350,6 +350,15 @@ Item {
         }
     }
 
+    Component {
+        id: others
+
+        MoreByArtistRow {
+            width: parent ? parent.width : 0
+            others: page.model.moreByArtist
+        }
+    }
+
     TrackListView {
         id: songs
 
@@ -365,6 +374,7 @@ Item {
         sidePadding: page.gutter
         rightSidePadding: page.rightGutter
         header: top
+        footer: page.model.kind === "album" ? others : null
         onActivated: row => page.model.playRow(row)
         onMenuRequested: (row, at, fromKeyboard) => {
             page.model.prepareSongMenu(row)

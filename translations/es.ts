@@ -7509,6 +7509,17 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::MoreByArtist</name>
+    <message>
+        <source>More by %1</source>
+        <translation>Más de %1</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>Álbumes</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::Navigator</name>
     <message>
         <source>Home</source>

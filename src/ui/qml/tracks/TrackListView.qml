@@ -55,6 +55,8 @@ Item {
         Qt.callLater(root.placeViewAtStart)
     }
     property Component header: null
+    // The page below the list, which scrolls with it too.
+    property Component footer: null
     // Space below the last row, inside the scrolling area.
     property real bottomMargin: 32
     // Space at each side of the rows; the scroll bar sits in the right one.
@@ -234,6 +236,11 @@ Item {
             Keys.onPressed: event => {
                 root.release()
                 event.accepted = false
+            }
+
+            footer: Loader {
+                width: list.rowWidth
+                sourceComponent: root.footer
             }
 
             header: Column {
@@ -454,6 +461,11 @@ Item {
             Keys.onPressed: event => {
                 root.release()
                 event.accepted = false
+            }
+
+            footer: Loader {
+                width: cards.width
+                sourceComponent: root.footer
             }
 
             header: Loader {

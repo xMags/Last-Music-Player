@@ -81,6 +81,15 @@ Item {
         }
     }
 
+    Component {
+        id: others
+
+        MoreByArtistRow {
+            width: parent ? parent.width : 0
+            others: page.model.moreByArtist
+        }
+    }
+
     TrackListView {
         id: songs
 
@@ -95,6 +104,7 @@ Item {
         rightSidePadding: page.rightGutter
         bottomMargin: page.model.selectedCount > 0 ? 96 : 32
         header: top
+        footer: picture.album ? others : null
         selectable: true
         compact: page.model.compact
         reorderable: page.model.canReorder
