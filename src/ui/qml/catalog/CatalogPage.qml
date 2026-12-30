@@ -484,7 +484,8 @@ Item {
         anchors.leftMargin: page.gutter
         anchors.rightMargin: page.rightGutter - 20
         visible: page.model.showsCards && !page.releaseRows
-        clip: true
+        // Cards go on a little above the view, where the page's bar still blurs them.
+        displayMarginBeginning: Theme.titleBarHeight
         // The header keeps the page's width, not the grid's wider one.
         header: Loader {
             width: cardsView.innerWidth

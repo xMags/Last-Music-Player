@@ -44,7 +44,6 @@ Item {
         minimumCardWidth: 148
         columnGap: 16
         rowGap: 22
-        overflows: true
         pending: App.podcasts.loading
         model: App.podcasts.found
 

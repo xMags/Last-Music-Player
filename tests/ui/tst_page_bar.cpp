@@ -100,6 +100,7 @@ private slots:
     void itsButtonsAreThePagesOwn();
     void hasPlayOnlyForAPageWithSongs();
     void keepsClicksButLetsTheWheelScroll();
+    void reachesOverTheTitleStrip();
     void leadsBackToTheTop();
     void theUsersScrollingStopsTheWayUp();
     void aPageWithoutBackHasTheBarOnceItsTitleHasLeft();
@@ -226,6 +227,23 @@ void PageBarTest::keepsClicksButLetsTheWheelScroll()
                       Qt::NoScrollPhase, false);
     QGuiApplication::sendEvent(m_window.get(), &wheel);
     QTRY_VERIFY(scroller->property("contentY").toReal() > ScrolledPast);
+}
+
+void PageBarTest::reachesOverTheTitleStrip()
+{
+    constexpr int StripHeight = 32;
+    scrollTo(ScrolledPast);
+    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+    const QQuickItem* back = inBar("toolTip", QStringLiteral("Back"));
+    QVERIFY(back != nullptr);
+    const qreal height = item("bar")->height();
+    const qreal place = back->mapToItem(item("bar"), QPointF()).y();
+
+    item("bar")->setProperty("topReach", StripHeight);
+
+    // Taller by the strip, with its buttons below it.
+    QCOMPARE(item("bar")->height(), height + StripHeight);
+    QTRY_COMPARE(back->mapToItem(item("bar"), QPointF()).y(), place + StripHeight);
 }
 
 void PageBarTest::leadsBackToTheTop()

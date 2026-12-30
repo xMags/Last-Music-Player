@@ -27,6 +27,8 @@ Item {
     // How much of the list's top a bar may cover (PageBar): the scroll bar starts below it,
     // and the arrow keys and a dragged row keep clear of it.
     property real topInset: 0
+    // Rows go on a little above the view, where such a bar still blurs them.
+    readonly property int marginUnderBar: topInset > 0 ? Theme.titleBarHeight : 0
 
     // Switching between List and Grid: the new form's rows or cards fade in
     // one after another (the plan's fade in place of the cover glide), and
@@ -184,7 +186,8 @@ Item {
 
             model: root.model
             boundsBehavior: Flickable.StopAtBounds
-            clip: true
+            clip: root.topInset === 0
+            displayMarginBeginning: root.marginUnderBar
             reuseItems: true
             bottomMargin: root.bottomMargin
             keyNavigationEnabled: true
@@ -402,6 +405,8 @@ Item {
             bottomMargin: root.bottomMargin
             scrollBarHost: root
             scrollLaneTopMargin: root.topInset
+            clip: root.topInset === 0
+            displayMarginBeginning: root.marginUnderBar
             keyNavigationEnabled: true
             currentIndex: -1
             preferredHighlightBegin: root.topInset

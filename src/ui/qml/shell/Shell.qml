@@ -137,14 +137,19 @@ Item {
             height: shell.bodyHeight
             besideRail: shell.railInColumn
 
-            // Only the ground reaches under the title strip, so its buttons stay clear;
+            // Only the ground and a scrolled page's bar reach under the title strip;
             // Live radio's stage goes up to the window's top.
             Item {
+                id: pagePlace
+
+                readonly property int titleStrip: App.navigator.currentKind === Route.Stations ? 0 : shell.titleHeight
+
                 anchors.fill: parent
-                anchors.topMargin: App.navigator.currentKind === Route.Stations ? 0 : shell.titleHeight
+                anchors.topMargin: titleStrip
 
                 PageHost {
                     anchors.fill: parent
+                    titleStrip: pagePlace.titleStrip
                 }
 
                 // A card's cover flying into the page it opened.

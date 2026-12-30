@@ -10,6 +10,9 @@ import LastMusicPlayer
 Item {
     id: host
 
+    // The free strip over the page, which only the bar reaches into.
+    property int titleStrip: 0
+
     // Only the selected loader participates in layout and focus restoration.
     readonly property Loader content: {
         switch (App.navigator.currentKind) {
@@ -110,8 +113,6 @@ Item {
         }
     }
 
-    clip: true
-
     Connections {
         target: App.navigator
 
@@ -131,144 +132,152 @@ Item {
     // Before the page, so Tab reaches it first, and drawn over it.
     PageBar {
         z: 1
+        y: -host.titleStrip
+        topReach: host.titleStrip
         width: parent.width
         backdrop: scroller
     }
 
-    Flickable {
-        id: scroller
-
-        // Found by name for review grabs (main.cpp --scroll).
-        objectName: "pageScroller"
-
+    // Clipped here and not by the scroller or its lists: the bar blurs what has left them too.
+    Item {
         anchors.fill: parent
-        readonly property bool pageScrollsItself: host.scrollsItself(App.navigator.currentKind)
-        // The page's height. A taller page counts at once, a shorter one only
-        // when it stays so: while rows take the place of their placeholders
-        // the page is short for a moment, and the scroller would lose its place.
-        property real settledHeight: 0
+        clip: true
 
-        contentWidth: width
-        contentHeight: page.height
-        interactive: !pageScrollsItself
-        boundsBehavior: Flickable.StopAtBounds
+        Flickable {
+            id: scroller
 
-        AppScrollBar.vertical: AppScrollBar {
-            visible: !scroller.pageScrollsItself && size < 1
-            laneTopMargin: PageHeadings.current !== null ? Theme.pageBarHeight : 0
-        }
+            // Found by name for review grabs (main.cpp --scroll).
+            objectName: "pageScroller"
 
-        WheelScroll { flickable: scroller }
+            anchors.fill: parent
+            readonly property bool pageScrollsItself: host.scrollsItself(App.navigator.currentKind)
+            // The page's height. A taller page counts at once, a shorter one only
+            // when it stays so: while rows take the place of their placeholders
+            // the page is short for a moment, and the scroller would lose its place.
+            property real settledHeight: 0
 
-        readonly property real pageHeight: host.content.implicitHeight
-        onPageHeightChanged: {
-            if (pageHeight > settledHeight) {
-                shrink.stop()
-                settledHeight = pageHeight
-            } else {
-                shrink.restart()
-            }
-        }
+            contentWidth: width
+            contentHeight: page.height
+            interactive: !pageScrollsItself
+            boundsBehavior: Flickable.StopAtBounds
 
-        Timer {
-            id: shrink
-
-            interval: 50
-            onTriggered: scroller.settledHeight = scroller.pageHeight
-        }
-
-        Item {
-            id: page
-
-            width: scroller.width
-            height: scroller.pageScrollsItself ? scroller.height : Math.max(scroller.height, scroller.settledHeight)
-            transform: Translate { id: rise }
-
-            PageSlot {
-                id: home
-
-                width: parent.width
-                height: implicitHeight
-                selected: host.content === home
-                source: "../home/HomePage.qml"
+            AppScrollBar.vertical: AppScrollBar {
+                visible: !scroller.pageScrollsItself && size < 1
+                laneTopMargin: PageHeadings.current !== null ? Theme.pageBarHeight : 0
             }
 
-            PageSlot {
-                id: browse
+            WheelScroll { flickable: scroller }
 
-                width: parent.width
-                height: implicitHeight
-                selected: host.content === browse
-                source: "../search/BrowsePage.qml"
-            }
-
-            PageSlot {
-                id: settings
-
-                width: parent.width
-                height: implicitHeight
-                selected: host.content === settings
-                source: "../settings/SettingsPage.qml"
-            }
-
-            PageSlot {
-                id: offline
-
-                width: parent.width
-                height: parent.height
-                selected: host.content === offline
-                source: "../downloads/OfflinePage.qml"
-            }
-
-            PageSlot {
-                id: library
-
-                width: parent.width
-                height: parent.height
-                selected: host.content === library
-                source: "../library/LibraryPage.qml"
-            }
-
-            // Unparameterized pages only need their file when visited.
-            Loader {
-                id: secondary
-
-                width: parent.width
-                height: scroller.pageScrollsItself ? parent.height : implicitHeight
-                source: {
-                    switch (App.navigator.currentKind) {
-                    case Route.Addons: return "../addons/AddonsPage.qml"
-                    case Route.Podcasts: return "../broadcasts/PodcastsPage.qml"
-                    case Route.NewEpisodes: return "../broadcasts/NewEpisodesPage.qml"
-                    case Route.FollowedPodcasts: return "../broadcasts/FollowedPodcastsPage.qml"
-                    case Route.PodcastTopic: return "../broadcasts/PodcastTopicPage.qml"
-                    case Route.Podcast: return "../broadcasts/PodcastPage.qml"
-                    case Route.Stations: return "../broadcasts/StationsPage.qml"
-                    case Route.Charts: return "../catalog/ChartsPage.qml"
-                    case Route.AroundTheWorld: return "../world/AroundTheWorldPage.qml"
-                    case Route.Country: return "../world/CountryPage.qml"
-                    case Route.Collection: return host.showsArtist() ? "" : "../library/CollectionPage.qml"
-                    default: return host.showsCatalog() ? "../catalog/CatalogPage.qml" : ""
-                    }
+            readonly property real pageHeight: host.content.implicitHeight
+            onPageHeightChanged: {
+                if (pageHeight > settledHeight) {
+                    shrink.stop()
+                    settledHeight = pageHeight
+                } else {
+                    shrink.restart()
                 }
             }
 
-            Loader {
-                id: detail
+            Timer {
+                id: shrink
 
-                width: parent.width
-                height: scroller.pageScrollsItself ? parent.height : implicitHeight
-                sourceComponent: {
-                    if (host.content !== detail)
-                        return null
-                    switch (App.navigator.currentKind) {
-                    case Route.Moods: return moodsPage
-                    case Route.Genres: return genresPage
-                    case Route.Decades: return decadesPage
-                    case Route.PodcastTopics: return podcastTopicsPage
-                    case Route.Collection: return artistPage
+                interval: 50
+                onTriggered: scroller.settledHeight = scroller.pageHeight
+            }
+
+            Item {
+                id: page
+
+                width: scroller.width
+                height: scroller.pageScrollsItself ? scroller.height : Math.max(scroller.height, scroller.settledHeight)
+                transform: Translate { id: rise }
+
+                PageSlot {
+                    id: home
+
+                    width: parent.width
+                    height: implicitHeight
+                    selected: host.content === home
+                    source: "../home/HomePage.qml"
+                }
+
+                PageSlot {
+                    id: browse
+
+                    width: parent.width
+                    height: implicitHeight
+                    selected: host.content === browse
+                    source: "../search/BrowsePage.qml"
+                }
+
+                PageSlot {
+                    id: settings
+
+                    width: parent.width
+                    height: implicitHeight
+                    selected: host.content === settings
+                    source: "../settings/SettingsPage.qml"
+                }
+
+                PageSlot {
+                    id: offline
+
+                    width: parent.width
+                    height: parent.height
+                    selected: host.content === offline
+                    source: "../downloads/OfflinePage.qml"
+                }
+
+                PageSlot {
+                    id: library
+
+                    width: parent.width
+                    height: parent.height
+                    selected: host.content === library
+                    source: "../library/LibraryPage.qml"
+                }
+
+                // Unparameterized pages only need their file when visited.
+                Loader {
+                    id: secondary
+
+                    width: parent.width
+                    height: scroller.pageScrollsItself ? parent.height : implicitHeight
+                    source: {
+                        switch (App.navigator.currentKind) {
+                        case Route.Addons: return "../addons/AddonsPage.qml"
+                        case Route.Podcasts: return "../broadcasts/PodcastsPage.qml"
+                        case Route.NewEpisodes: return "../broadcasts/NewEpisodesPage.qml"
+                        case Route.FollowedPodcasts: return "../broadcasts/FollowedPodcastsPage.qml"
+                        case Route.PodcastTopic: return "../broadcasts/PodcastTopicPage.qml"
+                        case Route.Podcast: return "../broadcasts/PodcastPage.qml"
+                        case Route.Stations: return "../broadcasts/StationsPage.qml"
+                        case Route.Charts: return "../catalog/ChartsPage.qml"
+                        case Route.AroundTheWorld: return "../world/AroundTheWorldPage.qml"
+                        case Route.Country: return "../world/CountryPage.qml"
+                        case Route.Collection: return host.showsArtist() ? "" : "../library/CollectionPage.qml"
+                        default: return host.showsCatalog() ? "../catalog/CatalogPage.qml" : ""
+                        }
                     }
-                    return host.showsCatalogArtist() ? catalogArtistPage : placeholderPage
+                }
+
+                Loader {
+                    id: detail
+
+                    width: parent.width
+                    height: scroller.pageScrollsItself ? parent.height : implicitHeight
+                    sourceComponent: {
+                        if (host.content !== detail)
+                            return null
+                        switch (App.navigator.currentKind) {
+                        case Route.Moods: return moodsPage
+                        case Route.Genres: return genresPage
+                        case Route.Decades: return decadesPage
+                        case Route.PodcastTopics: return podcastTopicsPage
+                        case Route.Collection: return artistPage
+                        }
+                        return host.showsCatalogArtist() ? catalogArtistPage : placeholderPage
+                    }
                 }
             }
         }

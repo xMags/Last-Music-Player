@@ -109,7 +109,8 @@ Item {
         width: page.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         height: page.height
         boundsBehavior: Flickable.StopAtBounds
-        clip: true
+        // Rows go on a little above the view, where the page's bar still blurs them.
+        displayMarginBeginning: Theme.titleBarHeight
         bottomMargin: 32
         keyNavigationEnabled: true
         currentIndex: -1

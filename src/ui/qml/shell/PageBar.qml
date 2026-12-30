@@ -13,12 +13,15 @@ Item {
     // What scrolls behind the bar.
     required property Item backdrop
 
+    // How far the bar goes on above its buttons, over the window's title strip.
+    property int topReach: 0
+
     readonly property PageHeading heading: PageHeadings.current as PageHeading
     readonly property int coverSide: 40
     // Narrower than this, the title needs the room of the info line.
     readonly property int infoMinimumWidth: 560
 
-    implicitHeight: Theme.pageBarHeight
+    implicitHeight: topReach + Theme.pageBarHeight
     clip: true
     visible: opacity > 0
     opacity: 0
@@ -110,6 +113,7 @@ Item {
 
     RowLayout {
         anchors.fill: parent
+        anchors.topMargin: bar.topReach
         anchors.leftMargin: Theme.contentGutter
         anchors.rightMargin: Theme.contentGutter + Theme.contentScrollLane
         spacing: 14

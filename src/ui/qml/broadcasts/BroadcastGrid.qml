@@ -13,8 +13,6 @@ Item {
     property bool pending: false
     // How far the view is scrolled among the placeholders.
     property real pendingOffset: 0
-    // The header or the cards reach past the grid's own width, into the gutters.
-    property bool overflows: false
     property alias minimumCardWidth: grid.minimumCardWidth
     property alias columnGap: grid.columnGap
     property alias rowGap: grid.rowGap
@@ -76,7 +74,10 @@ Item {
         x: Direction.place(Theme.contentGutter, width, root.width)
         width: root.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         height: root.height
-        clip: !root.overflows
+        // The header and the cards may reach into the gutters, and cards go on a little above
+        // the view, where the page's bar still blurs them.
+        clip: false
+        displayMarginBeginning: Theme.titleBarHeight
         bottomMargin: 32
         scrollBarHost: root
         // Later, as neither is a moment to add cards in. The height tells when those that

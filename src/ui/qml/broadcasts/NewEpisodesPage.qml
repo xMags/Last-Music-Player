@@ -18,7 +18,6 @@ Item {
         columnGap: 32
         rowGap: 0
         cardHeight: 77
-        overflows: true
         pending: App.podcasts.latestLoading
         model: page.episodes
 
