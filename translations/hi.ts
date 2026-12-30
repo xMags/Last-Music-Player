@@ -7131,12 +7131,12 @@
         <translation>लाइक किए गानों में जोड़ा गया</translation>
     </message>
     <message>
-        <source>Removed from the queue</source>
-        <translation>क्यू से हटाया गया</translation>
-    </message>
-    <message>
         <source>Undo</source>
         <translation>वापस लाएं</translation>
+    </message>
+    <message>
+        <source>Removed from your stations</source>
+        <translation>आपके स्टेशन से हट गया</translation>
     </message>
     <message>
         <source>Playback failed: the file could not be opened</source>
@@ -8001,14 +8001,6 @@
     <message>
         <source>Remove from queue</source>
         <translation>क्यू से हटाएं</translation>
-    </message>
-    <message>
-        <source>Removed from queue</source>
-        <translation>क्यू से हटाया गया</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>वापस लाएं</translation>
     </message>
 </context>
 <context>

@@ -7271,12 +7271,12 @@
         <translation>تمت الإضافة إلى الأغاني المفضلة</translation>
     </message>
     <message>
-        <source>Removed from the queue</source>
-        <translation>تمت الإزالة من قائمة الانتظار</translation>
-    </message>
-    <message>
         <source>Undo</source>
         <translation>تراجع</translation>
+    </message>
+    <message>
+        <source>Removed from your stations</source>
+        <translation>أُزيلت من محطاتك</translation>
     </message>
     <message>
         <source>Playback failed: the file could not be opened</source>
@@ -8181,14 +8181,6 @@
     <message>
         <source>Remove from queue</source>
         <translation>إزالة من قائمة الانتظار</translation>
-    </message>
-    <message>
-        <source>Removed from queue</source>
-        <translation>تمت الإزالة من قائمة الانتظار</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>تراجع</translation>
     </message>
 </context>
 <context>

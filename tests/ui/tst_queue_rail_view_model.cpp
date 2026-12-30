@@ -15,7 +15,6 @@
 #include "ui/menus/MenuItemListModel.h"
 #include "ui/player/QueueListModel.h"
 #include "ui/player/QueueRailViewModel.h"
-#include "ui/toasts/ToastQueue.h"
 #include "ui/tracks/TrackMenuController.h"
 
 using lmp::core::PlayerController;
@@ -23,7 +22,6 @@ using lmp::core::RepeatMode;
 using lmp::core::Track;
 using lmp::ui::MenuItemListModel;
 using lmp::ui::QueueRailViewModel;
-using lmp::ui::ToastQueue;
 
 namespace {
 
@@ -52,8 +50,7 @@ private slots:
     void menuItemsFollowTheRowsPlace();
     void rowMenuOffersTheSongItems();
     void menuActionsFollowTheSongWhenTheQueueMoves();
-    void removeOffersUndoThatPutsTheSongBack();
-    void removeOffersNoUndoWhenTheSongIsStillQueued();
+    void theMenuRemovesOnlyThatCopyOfASong();
     void removeRowRemovesThatSongUnlessTheRowChanged();
     void clearEmptiesTheList();
     void autoplaysSongsStandUnderTheirOwnHeading();
@@ -65,7 +62,6 @@ private:
     [[nodiscard]] QString keyAt(int row) const;
 
     std::unique_ptr<PlayerFixture> m_fixture;
-    std::unique_ptr<ToastQueue> m_toasts;
     std::unique_ptr<PlayerController> m_player;
     std::unique_ptr<QueueRailViewModel> m_rail;
 };
@@ -74,7 +70,6 @@ void QueueRailViewModelTest::init()
 {
     m_fixture = std::make_unique<PlayerFixture>();
     QVERIFY(m_fixture->ok());
-    m_toasts = std::make_unique<ToastQueue>();
     m_player = m_fixture->makeController();
 }
 
@@ -82,13 +77,12 @@ void QueueRailViewModelTest::cleanup()
 {
     m_rail.reset();
     m_player.reset();
-    m_toasts.reset();
     m_fixture.reset();
 }
 
 void QueueRailViewModelTest::makeViewModel()
 {
-    m_rail = std::make_unique<QueueRailViewModel>(*m_player, *m_toasts);
+    m_rail = std::make_unique<QueueRailViewModel>(*m_player);
 }
 
 void QueueRailViewModelTest::playSongs(const QStringList& names)
@@ -230,24 +224,7 @@ void QueueRailViewModelTest::menuActionsFollowTheSongWhenTheQueueMoves()
     QCOMPARE(m_player->currentTrack()->title, QStringLiteral("c"));
 }
 
-void QueueRailViewModelTest::removeOffersUndoThatPutsTheSongBack()
-{
-    makeViewModel();
-    playSongs({"a", "b", "c", "d"});
-    QVERIFY(m_rail->prepareMenu(1, keyAt(1))); // "c"
-    m_rail->triggerMenu(QStringLiteral("remove"));
-    QCOMPARE(visibleTitles(*m_player), QStringList({"b", "d"}));
-    QCOMPARE(m_toasts->count(), 1);
-    const QModelIndex toast = m_toasts->index(0);
-    QCOMPARE(toast.data(ToastQueue::TextRole).toString(), QStringLiteral("Removed from queue"));
-    QCOMPARE(toast.data(ToastQueue::ActionLabelRole).toString(), QStringLiteral("Undo"));
-
-    m_toasts->triggerAction(toast.data(ToastQueue::ToastIdRole).toInt());
-    QCOMPARE(visibleTitles(*m_player), QStringList({"b", "c", "d"}));
-    QCOMPARE(m_toasts->count(), 0);
-}
-
-void QueueRailViewModelTest::removeOffersNoUndoWhenTheSongIsStillQueued()
+void QueueRailViewModelTest::theMenuRemovesOnlyThatCopyOfASong()
 {
     makeViewModel();
     playSongs({"a", "b", "c"});
@@ -257,8 +234,6 @@ void QueueRailViewModelTest::removeOffersNoUndoWhenTheSongIsStillQueued()
     QVERIFY(m_rail->prepareMenu(0, keyAt(0)));
     m_rail->triggerMenu(QStringLiteral("remove"));
     QCOMPARE(visibleTitles(*m_player), QStringList({"b", "c"}));
-    QCOMPARE(m_toasts->count(), 1);
-    QVERIFY(m_toasts->index(0).data(ToastQueue::ActionLabelRole).toString().isEmpty());
 }
 
 void QueueRailViewModelTest::removeRowRemovesThatSongUnlessTheRowChanged()
@@ -268,8 +243,6 @@ void QueueRailViewModelTest::removeRowRemovesThatSongUnlessTheRowChanged()
     const QString staleKey = keyAt(0); // "b"
     m_rail->removeRow(1, keyAt(1));    // "c"
     QCOMPARE(visibleTitles(*m_player), QStringList({"b", "d"}));
-    QCOMPARE(m_toasts->count(), 1);
-    QCOMPARE(m_toasts->index(0).data(ToastQueue::ActionLabelRole).toString(), QStringLiteral("Undo"));
 
     // A row that now holds another song is left alone.
     m_rail->removeRow(1, staleKey);

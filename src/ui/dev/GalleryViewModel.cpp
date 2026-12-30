@@ -89,7 +89,7 @@ void GalleryViewModel::showSampleToast()
         m_toasts.show(tr("Added to Liked Songs"));
         break;
     case 1:
-        m_toasts.show(tr("Removed from the queue"), false, tr("Undo"), QStringLiteral("undo"));
+        m_toasts.show(tr("Removed from your stations"), false, tr("Undo"), QStringLiteral("undo"));
         break;
     default:
         m_toasts.show(tr("Playback failed: the file could not be opened"), true);

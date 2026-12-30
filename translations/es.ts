@@ -7131,12 +7131,12 @@
         <translation>Se agregó a favoritas</translation>
     </message>
     <message>
-        <source>Removed from the queue</source>
-        <translation>Se quitó de la cola</translation>
-    </message>
-    <message>
         <source>Undo</source>
         <translation>Deshacer</translation>
+    </message>
+    <message>
+        <source>Removed from your stations</source>
+        <translation>Quitada de tus emisoras</translation>
     </message>
     <message>
         <source>Playback failed: the file could not be opened</source>
@@ -8001,14 +8001,6 @@
     <message>
         <source>Remove from queue</source>
         <translation>Quitar de la cola</translation>
-    </message>
-    <message>
-        <source>Removed from queue</source>
-        <translation>Se quitó de la cola</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>Deshacer</translation>
     </message>
 </context>
 <context>

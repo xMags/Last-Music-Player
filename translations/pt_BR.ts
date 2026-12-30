@@ -7131,12 +7131,12 @@
         <translation>Adicionada às Músicas curtidas</translation>
     </message>
     <message>
-        <source>Removed from the queue</source>
-        <translation>Removida da fila</translation>
-    </message>
-    <message>
         <source>Undo</source>
         <translation>Desfazer</translation>
+    </message>
+    <message>
+        <source>Removed from your stations</source>
+        <translation>Removida das suas estações</translation>
     </message>
     <message>
         <source>Playback failed: the file could not be opened</source>
@@ -8001,14 +8001,6 @@
     <message>
         <source>Remove from queue</source>
         <translation>Remover da fila</translation>
-    </message>
-    <message>
-        <source>Removed from queue</source>
-        <translation>Removida da fila</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>Desfazer</translation>
     </message>
 </context>
 <context>

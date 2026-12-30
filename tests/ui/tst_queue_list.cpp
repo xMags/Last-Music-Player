@@ -14,7 +14,6 @@
 #include "ui/player/QueueListModel.h"
 #include "ui/player/QueueRailViewModel.h"
 #include "ui/shell/AppRoot.h"
-#include "ui/toasts/ToastQueue.h"
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
 
@@ -62,9 +61,8 @@ void QueueListTest::noRowTakesFocusWhenTheQueueChanges()
 {
     PlayerFixture fixture;
     QVERIFY(fixture.ok());
-    lmp::ui::ToastQueue toasts;
     const std::unique_ptr<lmp::core::PlayerController> player = fixture.makeController();
-    lmp::ui::QueueRailViewModel rail(*player, toasts);
+    lmp::ui::QueueRailViewModel rail(*player);
     lmp::ui::MotionEffects effects;
     lmp::ui::AppRoot app(lmp::ui::AppRoot::Parts{.queueRail = &rail, .effects = &effects});
     lmp::ui::AppRoot::registerInstance(&app);

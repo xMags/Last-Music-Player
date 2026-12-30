@@ -29,7 +29,6 @@
 #include "ui/navigation/Route.h"
 #include "ui/player/PlayerBarViewModel.h"
 #include "ui/player/QueueRailViewModel.h"
-#include "ui/toasts/ToastQueue.h"
 #include "ui/tracks/TrackMenuController.h"
 
 using lmp::core::Track;
@@ -456,8 +455,7 @@ void LibraryViewModelTest::aFoundCoverReachesTheLibraryAndThePlayer()
         addSong(title, QStringLiteral("Mira Sol"), QStringLiteral("Daylight"), QStringLiteral("Pop"));
     }
     lmp::ui::PlayerBarViewModel bar(*m_controller);
-    lmp::ui::ToastQueue toasts;
-    lmp::ui::QueueRailViewModel rail(*m_controller, toasts);
+    lmp::ui::QueueRailViewModel rail(*m_controller);
     m_controller->playInContext(storedSong(QStringLiteral("One")),
                                 {storedSong(QStringLiteral("One")), storedSong(QStringLiteral("Two"))});
     settle();

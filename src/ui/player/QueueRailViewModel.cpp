@@ -1,6 +1,5 @@
 #include "ui/player/QueueRailViewModel.h"
 
-#include <algorithm>
 #include <cstdlib>
 #include <utility>
 
@@ -8,7 +7,6 @@
 #include "core/connect/ConnectSync.h"
 #include "core/playback/PlayerController.h"
 #include "core/playback/QueueTrackIdentity.h"
-#include "ui/toasts/ToastQueue.h"
 #include "ui/tracks/TrackMenuBuilder.h"
 #include "ui/tracks/TrackMenuController.h"
 
@@ -21,7 +19,6 @@ constexpr QLatin1StringView kNext{"next"};
 constexpr QLatin1StringView kUp{"up"};
 constexpr QLatin1StringView kDown{"down"};
 constexpr QLatin1StringView kRemove{"remove"};
-constexpr QLatin1StringView kUndoPrefix{"queue-undo-"};
 // The song menu's items in a row's menu carry this before their own id.
 constexpr QLatin1StringView kSongPrefix{"song:"};
 
@@ -32,12 +29,11 @@ constexpr QLatin1StringView kSongPrefix{"song:"};
 
 } // namespace
 
-QueueRailViewModel::QueueRailViewModel(core::PlayerController& player, ToastQueue& toasts,
-                                       core::connect::ConnectSync* link, QObject* parent)
+QueueRailViewModel::QueueRailViewModel(core::PlayerController& player, core::connect::ConnectSync* link,
+                                       QObject* parent)
     : QObject(parent)
     , m_player(player)
     , m_connect(link)
-    , m_toasts(toasts)
     , m_queue(this)
     , m_menu(this)
 {
@@ -48,7 +44,6 @@ QueueRailViewModel::QueueRailViewModel(core::PlayerController& player, ToastQueu
     });
     connect(&m_player, &core::PlayerController::autoplayChanged, this, &QueueRailViewModel::partsChanged);
     connect(&m_player, &core::PlayerController::repeatModeChanged, this, &QueueRailViewModel::partsChanged);
-    connect(&m_toasts, &ToastQueue::actionTriggered, this, &QueueRailViewModel::undo);
     if (m_connect != nullptr) {
         connect(m_connect, &core::connect::ConnectSync::remoteChanged, this, [this]() {
             refreshQueue();
@@ -133,7 +128,7 @@ void QueueRailViewModel::removeRow(int row, const QString& rowKey)
     if (remote() || !rowStillMatches(row, rowKey)) {
         return;
     }
-    removeWithUndo(row);
+    m_player.removeVisibleEntry(row);
 }
 
 bool QueueRailViewModel::prepareMenu(int row, const QString& rowKey)
@@ -202,7 +197,7 @@ void QueueRailViewModel::triggerMenu(const QString& itemId)
     } else if (itemId == kDown) {
         m_player.moveVisibleEntry(now, core::QueueDirection::Next);
     } else if (itemId == kRemove) {
-        removeWithUndo(now);
+        m_player.removeVisibleEntry(now);
     }
 }
 
@@ -241,43 +236,6 @@ qsizetype QueueRailViewModel::livePosition(qsizetype position, const QString& id
         }
     }
     return best;
-}
-
-void QueueRailViewModel::removeWithUndo(qsizetype position)
-{
-    const QList<core::QueueEntry> entries = m_player.visibleQueue();
-    if (!inRange(position, entries.size())) {
-        return;
-    }
-    const core::QueueEntry entry = entries.at(position);
-    m_player.removeVisibleEntry(position);
-    // A song still in the queue (listed twice, or the one playing) cannot be
-    // put back without a duplicate, so Undo is offered only when it works.
-    const core::QueueEngine& remaining = m_player.queue();
-    if (remaining.restoreVisibleEntry(position, entry) == remaining) {
-        m_toasts.show(tr("Removed from queue"));
-        return;
-    }
-    const QString actionId = kUndoPrefix + QString::number(m_nextUndo++);
-    m_undos.append(PendingUndo{actionId, position, entry});
-    // No more can still be on screen than the toasts that show at once.
-    while (m_undos.size() > ToastQueue::kMaxVisible) {
-        m_undos.removeFirst();
-    }
-    m_toasts.show(tr("Removed from queue"), false, tr("Undo"), actionId);
-}
-
-void QueueRailViewModel::undo(const QString& actionId)
-{
-    const auto pending = std::find_if(m_undos.cbegin(), m_undos.cend(), [&actionId](const PendingUndo& undo) {
-        return undo.actionId == actionId;
-    });
-    if (pending == m_undos.cend()) {
-        return;
-    }
-    const PendingUndo restore = *pending;
-    m_undos.erase(pending);
-    m_player.restoreVisibleEntry(restore.position, restore.entry);
 }
 
 void QueueRailViewModel::refreshQueue()
