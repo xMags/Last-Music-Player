@@ -3,13 +3,19 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// The row Home starts with: "Jump back in" as wide as two cards, the generated mixes, and
-// a card that leads to all of them.
+// The row Home starts with: "Jump back in", the generated mixes, and a card that
+// leads to all of them, each as large as the next.
 Shelf {
     id: row
 
     // The silk rests while the row is out of view.
     property bool moving: true
+
+    readonly property bool narrowCards: cardWidth < 200
+    readonly property int cardTitleSize: narrowCards ? 22 : 26
+    // A song's name can be much longer than a mix's: smaller, two lines hold more of it.
+    readonly property int songTitleSize: App.home.heroName.length > 18 ? 19 : cardTitleSize
+    readonly property int cardInset: narrowCards ? 16 : 18
 
     // Where a menu opens, in the coordinates of `item`.
     signal songMenuRequested(Item item, point at)
@@ -20,10 +26,12 @@ Shelf {
     cardHeight: coverHeight
     model: App.home.mixes
 
-    leadCards: App.home.hasHero ? 2 : 0
-    leadCard: HomeHeroCard {
+    leadCards: App.home.hasHero ? 1 : 0
+    leadCard: JumpBackInCard {
+        titleSize: row.songTitleSize
+        inset: row.cardInset
         moving: row.moving
-        onMenuRequested: (item, at) => row.songMenuRequested(item, at)
+        onSongMenuRequested: (item, at) => row.songMenuRequested(item, at)
     }
 
     delegate: MixCard {
@@ -37,8 +45,8 @@ Shelf {
 
         width: row.cardWidth
         height: row.cardHeight
-        titleSize: width < 200 ? 22 : 26
-        inset: width < 200 ? 16 : 18
+        titleSize: row.cardTitleSize
+        inset: row.cardInset
         moving: row.moving
         enabled: !mix.empty
         opacity: mix.empty ? 0.72 : 1

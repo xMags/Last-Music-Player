@@ -2576,6 +2576,17 @@
     </message>
 </context>
 <context>
+    <name>JumpBackInCard</name>
+    <message>
+        <source>Jump back in</source>
+        <translation>Continue ouvindo</translation>
+    </message>
+    <message>
+        <source>Play %1 by %2</source>
+        <translation>Tocar %1, de %2</translation>
+    </message>
+</context>
+<context>
     <name>LeadEpisodeCard</name>
     <message>
         <source>Continue</source>

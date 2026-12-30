@@ -177,6 +177,7 @@ set(LMP_UI_QML_FILES
     qml/home/HeroMoreButton.qml
     qml/home/HeroTitle.qml
     qml/home/HomeHeroCard.qml
+    qml/home/JumpBackInCard.qml
     qml/home/HomeLeadRow.qml
     qml/home/HeroButton.qml
     qml/catalog/CatalogPage.qml

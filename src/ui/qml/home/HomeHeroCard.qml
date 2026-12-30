@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// The "Jump back in" card for the last song played, on silk in its cover's colours. Across
-// the page its words stand beside the cover, in a row of cards below it.
+// The "Jump back in" card for the last song played, on silk in its cover's colours,
+// for a Home without mixes. Its words stand beside the cover, on a narrow page below it.
 Item {
     id: card
 

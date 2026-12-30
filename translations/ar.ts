@@ -2596,6 +2596,17 @@
     </message>
 </context>
 <context>
+    <name>JumpBackInCard</name>
+    <message>
+        <source>Jump back in</source>
+        <translation>تابع الاستماع</translation>
+    </message>
+    <message>
+        <source>Play %1 by %2</source>
+        <translation>تشغيل %1 لـ %2</translation>
+    </message>
+</context>
+<context>
     <name>LeadEpisodeCard</name>
     <message>
         <source>Continue</source>

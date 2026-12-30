@@ -1,8 +1,7 @@
 import QtQuick
 import LastMusicPlayer
 
-// "Jump back in" as a card among others: the cover above, the words along the foot as on
-// the mixes beside it, Play and the menu in the corners across. Radio is in the menu.
+// "Jump back in" on a narrow page: the cover above, the words along the foot, Play and the menu in the corners across. Radio is in the menu.
 Item {
     id: content
 

@@ -2576,6 +2576,17 @@
     </message>
 </context>
 <context>
+    <name>JumpBackInCard</name>
+    <message>
+        <source>Jump back in</source>
+        <translation>वहीं से शुरू करें</translation>
+    </message>
+    <message>
+        <source>Play %1 by %2</source>
+        <translation>%2 का गाना %1 चलाएं</translation>
+    </message>
+</context>
+<context>
     <name>LeadEpisodeCard</name>
     <message>
         <source>Continue</source>
