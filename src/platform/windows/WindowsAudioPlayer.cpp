@@ -3,6 +3,7 @@
 
 #include "platform/windows/WindowsAudioPlayer.h"
 
+#include "core/decoding/OwnFormats.h"
 #include "platform/windows/WindowsAudioPlayerNative.h"
 
 #include <QMetaObject>
@@ -11,6 +12,7 @@
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include <utility>
 
 namespace lmp::platform::windows {
 
@@ -28,6 +30,14 @@ using media::toTimeSpan;
 quint64 WindowsAudioPlayer::open(const QUrl& source, bool autoplay, double startAtSeconds)
 {
     const quint64 loadId = beginLoad(autoplay, startAtSeconds);
+    const bool isOwnFormat = source.isLocalFile() && core::decoding::isOwnFormat(source.toLocalFile());
+    if (isOwnFormat && m_native->player) {
+        openOwnFile(loadId, source, {ErrorKind::SourceNotSupported, QStringLiteral("the file could not be decoded")});
+        return loadId;
+    }
+    if (source.isLocalFile()) {
+        m_fileToRetry = source;
+    }
     // A start position is applied before playing, so play waits for it.
     openSource(loadId, source, autoplay && m_startAtSeconds <= 0.0);
     return loadId;
@@ -40,6 +50,9 @@ quint64 WindowsAudioPlayer::beginLoad(bool autoplay, double startAtSeconds)
     m_positionTimer.stop();
     m_state = State::Loading;
     m_opened = false;
+    m_isReadingFile = false;
+    m_fileToRetry.clear();
+    m_native->ownFileFormat.reset();
     m_wantsPlay = autoplay;
     m_startAtSeconds = std::isfinite(startAtSeconds) ? std::max(0.0, startAtSeconds) : 0.0;
     m_durationSeconds = 0.0;
@@ -105,7 +118,7 @@ void WindowsAudioPlayer::play()
     if (!m_opened && m_startAtSeconds > 0.0) {
         return; // finishOpen() starts playback after the start position
     }
-    if (isReadingBroadcast()) {
+    if (isReadingBroadcast() || m_isReadingFile) {
         return; // it starts once enough has arrived
     }
     const quint64 loadId = m_loadId;
@@ -329,9 +342,15 @@ void WindowsAudioPlayer::handleEnded(quint64 loadId, double durationSeconds)
 
 void WindowsAudioPlayer::handleFailed(quint64 loadId, ErrorKind kind, const QString& detail)
 {
-    if (loadId == m_loadId && hasActiveLoad()) {
-        fail(kind, detail);
+    if (loadId != m_loadId || !hasActiveLoad()) {
+        return;
     }
+    const bool canRetry = !m_opened && kind != ErrorKind::OutputDevice && !m_fileToRetry.isEmpty();
+    if (canRetry) {
+        openOwnFile(loadId, std::exchange(m_fileToRetry, QUrl()), {kind, detail});
+        return;
+    }
+    fail(kind, detail);
 }
 
 void WindowsAudioPlayer::finishOpen(double durationSeconds)
@@ -344,7 +363,9 @@ void WindowsAudioPlayer::finishOpen(double durationSeconds)
     if (loadId != m_loadId) {
         return;
     }
-    if (const std::optional<AudioFormat> format = media::formatOf(m_native->player, loadId)) {
+    const std::optional<AudioFormat> format =
+        m_native->ownFileFormat ? m_native->ownFileFormat : media::formatOf(m_native->player, loadId);
+    if (format) {
         emit formatChanged(loadId, *format);
         if (loadId != m_loadId) {
             return;

@@ -50,6 +50,8 @@ struct WindowsAudioPlayer::Native {
 
     // The live broadcast being read, when the source is one.
     std::unique_ptr<WindowsBroadcastFeed> broadcast;
+    // How the sound is stored in a file decoded here; the system sees only what comes out.
+    std::optional<AudioFormat> ownFileFormat;
     // Null when the system could not create a player.
     winrt::Windows::Media::Playback::MediaPlayer player{nullptr};
     winrt::Windows::Media::Playback::MediaPlaybackSession session{nullptr};

@@ -12,6 +12,7 @@ qt_add_library(lmp_platform_windows STATIC
     WindowsAudioPlayerBroadcast.cpp
     WindowsAudioPlayerDevice.cpp
     WindowsAudioPlayerEvents.cpp
+    WindowsAudioPlayerFile.cpp
     WindowsAudioPlayerNative.h
     WindowsBroadcastFeed.cpp
     WindowsBroadcastFeed.h
@@ -39,6 +40,8 @@ qt_add_library(lmp_platform_windows STATIC
     WindowsActivationRequests.h
     WindowsSingleInstance.cpp
     WindowsSingleInstance.h
+    WindowsSoundFileSource.cpp
+    WindowsSoundFileSource.h
     WindowsTagReader.cpp
     WindowsTray.cpp
     WindowsTray.h

@@ -12,6 +12,7 @@
 #include <QTest>
 #include <QUrl>
 
+#include <cmath>
 #include <optional>
 #include <utility>
 
@@ -208,6 +209,12 @@ private:
     QTcpSocket* m_listener = nullptr;
 };
 
+// Made by tests/data/sound/make_samples.py.
+[[nodiscard]] QUrl soundSample(const char* name)
+{
+    return QUrl::fromLocalFile(QFINDTESTDATA(QStringLiteral("../data/sound/") + QLatin1StringView(name)));
+}
+
 constexpr auto SoundAnswer = "HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n";
 
 } // namespace
@@ -228,6 +235,13 @@ private slots:
     void reportsTheFormatBeforeReady();
     void losslessFilesAreNamed_data();
     void losslessFilesAreNamed();
+    void filesTheSystemCanNotPlayDoPlay_data();
+    void filesTheSystemCanNotPlayDoPlay();
+    void aJumpInSuchAFileIsKept();
+    void suchAFileStartsWhereAsked();
+    void aFileTheSystemRefusesIsTriedAgain();
+    void aFileNobodyCanPlayFails();
+    void aLaterLoadWinsOverAFileBeingOpened();
     void aBroadcastPlaysUntilItStops();
     void aBroadcastOfAnotherKindOpensToo();
     void aBroadcastThatIsRefusedFails();
@@ -493,6 +507,139 @@ void WindowsAudioPlayerTest::losslessFilesAreNamed()
     QCOMPARE(formats.first().codec, codec);
     QCOMPARE(formats.first().bitsPerSample, 16);
     QCOMPARE(formats.first().sampleRateHz, 44100);
+}
+
+void WindowsAudioPlayerTest::filesTheSystemCanNotPlayDoPlay_data()
+{
+    using lmp::platform::AudioCodec;
+    QTest::addColumn<AudioCodec>("codec");
+    QTest::addColumn<int>("rate");
+    QTest::addColumn<double>("seconds");
+    QTest::newRow("fast.ape") << AudioCodec::Ape << 8000 << 2.5;
+    QTest::newRow("tagged.wv") << AudioCodec::WavPack << 8000 << 2.5;
+    QTest::newRow("tagged.aiff") << AudioCodec::Pcm << 8000 << 2.5;
+    QTest::newRow("tone.dts") << AudioCodec::Dts << 48000 << 1.5;
+    QTest::newRow("tone.dsf") << AudioCodec::Dsd << 2822400 << 0.244;
+}
+
+void WindowsAudioPlayerTest::filesTheSystemCanNotPlayDoPlay()
+{
+    QFETCH(const lmp::platform::AudioCodec, codec);
+    QFETCH(const int, rate);
+    QFETCH(const double, seconds);
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    QList<lmp::platform::AudioFormat> formats;
+    connect(&player, &IAudioPlayer::formatChanged, this,
+            [&formats](quint64, const lmp::platform::AudioFormat& format) { formats.append(format); });
+
+    const quint64 id = player.open(soundSample(QTest::currentDataTag()), true, 0.0);
+    QVERIFY2(log.events.isEmpty(), "nothing is reported from inside open()");
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QVERIFY(!log.error(id));
+    QCOMPARE(log.states(id), (QList<State>{State::Loading, State::Paused, State::Playing, State::Ended}));
+    QVERIFY(std::abs(log.lastDuration(id) - seconds) < 0.05);
+    // What the file holds, not what comes out of the decoder.
+    QCOMPARE(formats.size(), 1);
+    QCOMPARE(formats.first().codec, codec);
+    QCOMPARE(formats.first().sampleRateHz, rate);
+}
+
+void WindowsAudioPlayerTest::aJumpInSuchAFileIsKept()
+{
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    const quint64 id = player.open(soundSample("normal.ape"), false, 0.0);
+    // Asked while the file is still being opened.
+    player.play();
+    player.pause();
+    QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Paused) || log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QTest::qWait(300);
+    QCOMPARE(player.state(), State::Paused);
+
+    player.seek(1.5);
+    QElapsedTimer clock;
+    clock.start();
+    player.play();
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+    QVERIFY(!log.error(id));
+    const std::optional<double> resumedAt = log.positionAtPlaying(id);
+    QVERIFY(resumedAt && *resumedAt >= 1.4);
+    // One second was left of two and a half.
+    QVERIFY2(clock.elapsed() > 700 && clock.elapsed() < 2300, qPrintable(QString::number(clock.elapsed())));
+}
+
+void WindowsAudioPlayerTest::suchAFileStartsWhereAsked()
+{
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    const quint64 id = player.open(soundSample("tagged.wv"), true, 1.5);
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QVERIFY(!log.error(id));
+    const std::optional<double> startedAt = log.positionAtPlaying(id);
+    QVERIFY(startedAt && *startedAt >= 1.4);
+}
+
+// The way an OGG file goes on a PC without the add-on for it.
+void WindowsAudioPlayerTest::aFileTheSystemRefusesIsTriedAgain()
+{
+    const QString disguised = m_folder.filePath(QStringLiteral("really wavpack.ogg"));
+    QVERIFY(QFile::copy(soundSample("tagged.wv").toLocalFile(), disguised));
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    const quint64 id = player.open(QUrl::fromLocalFile(disguised), true, 0.0);
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QVERIFY2(!log.error(id), "the refusal is not reported");
+    QCOMPARE(log.states(id), (QList<State>{State::Loading, State::Paused, State::Playing, State::Ended}));
+}
+
+void WindowsAudioPlayerTest::aFileNobodyCanPlayFails()
+{
+    for (const QString& name : {QStringLiteral("text.ape"), QStringLiteral("text.mp3")}) {
+        QFile file(m_folder.filePath(name));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("not really audio");
+        file.close();
+        WindowsAudioPlayer player;
+        EventLog log(player);
+        const quint64 id = player.open(QUrl::fromLocalFile(file.fileName()), true, 0.0);
+        QTRY_VERIFY_WITH_TIMEOUT(log.finished(id), EventTimeoutMs);
+        QTest::qWait(100);
+        QCOMPARE(log.states(id).count(State::Error), 1);
+        QVERIFY(!log.reached(id, State::Playing));
+    }
+}
+
+void WindowsAudioPlayerTest::aLaterLoadWinsOverAFileBeingOpened()
+{
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    const quint64 first = player.open(soundSample("fast.ape"), true, 0.0);
+    const quint64 second = player.open(m_silence, true, 0.0);
+    QTRY_VERIFY_WITH_TIMEOUT(log.finished(second), EventTimeoutMs);
+    if (log.error(second) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QVERIFY(!log.error(second));
+    QVERIFY(!log.reached(first, State::Playing));
+    QVERIFY(!log.reached(first, State::Error));
 }
 
 void WindowsAudioPlayerTest::aBroadcastPlaysUntilItStops()

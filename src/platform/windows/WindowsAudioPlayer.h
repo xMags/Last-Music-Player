@@ -10,6 +10,10 @@
 
 #include "platform/IAudioPlayer.h"
 
+namespace lmp::core::decoding {
+class SoundFile;
+} // namespace lmp::core::decoding
+
 namespace lmp::platform::windows {
 
 // The Windows media player behind IAudioPlayer.
@@ -56,10 +60,18 @@ private:
     // The player session's own state, as reported by its events.
     enum class SessionState { None, Opening, Buffering, Playing, Paused };
 
+    struct LoadFailure {
+        ErrorKind kind = ErrorKind::Unknown;
+        QString detail;
+    };
+
     void connectPlayerEvents();
     // Leaves the earlier load behind and returns the new one's id.
     [[nodiscard]] quint64 beginLoad(bool autoplay, double startAtSeconds);
     void openSource(quint64 loadId, const QUrl& source, bool playNow);
+    // Decodes the file here instead of leaving it to the system.
+    void openOwnFile(quint64 loadId, const QUrl& source, const LoadFailure& ifUnreadable);
+    void playOwnFile(quint64 loadId, std::unique_ptr<core::decoding::SoundFile> file);
 
     // Each of these runs on this object's thread with the load id the player
     // event belonged to, and does nothing for a load that is not current.
@@ -100,6 +112,10 @@ private:
     bool m_wantsPlay = false;
     // Playing, but waiting for more of the source.
     bool m_isStalled = false;
+    // The file is being opened by openOwnFile().
+    bool m_isReadingFile = false;
+    // A file the system is opening, to decode here if it can't.
+    QUrl m_fileToRetry;
     // Applied when the source opens; 0 means from the start.
     double m_startAtSeconds = 0.0;
     double m_durationSeconds = 0.0;
