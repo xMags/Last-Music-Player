@@ -140,6 +140,9 @@ Item {
         MouseArea { anchors.fill: parent }
 
         Row {
+            // As wide as a song's row, so that a mirrored one starts at the same edge.
+            width: parent.width
+
             HeadCell {
                 width: sizes.title
                 edge: sizes.edgePadding
