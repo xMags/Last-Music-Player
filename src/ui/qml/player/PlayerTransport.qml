@@ -13,6 +13,10 @@ ColumnLayout {
 
     required property bool idle
 
+    // Play and the skips while nothing is loaded. One solid grey: a faded icon
+    // shows its outline through its filling.
+    readonly property color idleInk: Qt.tint(Theme.surface, Qt.alpha(Theme.fg, 0.43))
+
     spacing: 4
     // Playback runs from left to right in every language: the buttons, the
     // seek bar and its times stay as they are.
@@ -40,7 +44,6 @@ ColumnLayout {
             onClicked: App.playerBar.toggleShuffle()
         }
 
-        // Skipping is greyed out while nothing is loaded.
         IconButton {
             id: back
 
@@ -68,14 +71,17 @@ ColumnLayout {
             ToolTip.delay: 500
             iconName: "skip-back"
             iconSize: 24
-            ink: Theme.fg
+            ink: transport.idle ? transport.idleInk : Theme.fg
             enabled: !transport.idle
-            opacity: transport.idle ? 0.35 : 1
+            opacity: 1
             onClicked: App.playerBar.previous()
         }
 
         PlayButton {
             playing: App.playerBar.playing
+            ink: transport.idle ? transport.idleInk : Theme.fg
+            enabled: !transport.idle
+            opacity: 1
             Accessible.name: App.playerBar.playing ? qsTr("Pause") : qsTr("Play")
             ToolTip.visible: hovered
             ToolTip.text: App.playerBar.playing ? qsTr("Pause") : qsTr("Play")
@@ -109,9 +115,9 @@ ColumnLayout {
             ToolTip.delay: 500
             iconName: "skip-fwd"
             iconSize: App.playerBar.episode ? 18 : 24
-            ink: Theme.fg
+            ink: transport.idle ? transport.idleInk : Theme.fg
             enabled: !transport.idle
-            opacity: transport.idle ? 0.35 : 1
+            opacity: 1
             onClicked: App.playerBar.next()
         }
 

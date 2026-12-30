@@ -8,6 +8,7 @@ T.Button {
     id: control
 
     property bool playing: false
+    property color ink: Theme.fg
 
     implicitWidth: 40
     implicitHeight: 40
@@ -31,7 +32,7 @@ T.Button {
             anchors.centerIn: parent
             name: control.playing ? "player-pause" : "player-play"
             size: 28
-            color: Theme.fg
+            color: control.ink
         }
     }
 
