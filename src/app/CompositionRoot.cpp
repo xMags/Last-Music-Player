@@ -1718,6 +1718,19 @@ void CompositionRoot::showViewForReview(const QString& view)
         m_search.openCard(QStringLiteral("albums"), 0);
         return;
     }
+    if (view == QLatin1StringView("found-artist")) {
+        m_search.openCard(QStringLiteral("artists"), 0);
+        return;
+    }
+    // One of this PC's albums or artists: "own-album-Name", "own-artist-Name".
+    for (const QString& kind : {QStringLiteral("album"), QStringLiteral("artist")}) {
+        const QString prefix = QStringLiteral("own-%1-").arg(kind);
+        if (view.startsWith(prefix)) {
+            const QString name = view.sliced(prefix.size());
+            m_libraryPage.openCollection(kind, name, name);
+            return;
+        }
+    }
     const std::optional<ui::Route::Kind> kind = view == QLatin1StringView("library") ? std::optional(ui::Route::Kind::Library)
         : view == QLatin1StringView("settings")                                     ? std::optional(ui::Route::Kind::Settings)
         : view == QLatin1StringView("offline")                                      ? std::optional(ui::Route::Kind::Offline)
