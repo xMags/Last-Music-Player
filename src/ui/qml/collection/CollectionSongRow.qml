@@ -69,10 +69,10 @@ SongButton {
         clip: true
         color: row.selected ? Theme.accentSoft2
              : row.playing ? Theme.accentSel
-             : row.hovered && !row.unavailable ? row.look.rowHover : "transparent"
+             : row.hovered && !row.cannotPlay ? row.look.rowHover : "transparent"
 
         PressRipple {
-            enabled: !row.unavailable
+            enabled: !row.cannotPlay
             radius: 8
         }
 
@@ -120,7 +120,7 @@ SongButton {
                 number: row.number
                 hovered: row.hovered
                 playing: row.playing
-                unavailable: row.unavailable
+                unavailable: row.cannotPlay
             }
 
             ArtTile {
@@ -166,11 +166,11 @@ SongButton {
                 AppText {
                     width: parent.width
                     visible: text !== ""
-                    text: row.unavailable ? row.unavailableReason : row.secondLine
+                    text: row.cannotPlay ? row.cannotPlayReason : row.secondLine
                     font: Theme.trackArtist
                     lineHeight: Theme.lineHeightTrackArtist
                     lineHeightMode: Text.FixedHeight
-                    color: row.unavailable ? Theme.danger : row.look.quiet
+                    color: row.cannotPlay ? Theme.danger : row.look.quiet
                     elide: Text.ElideRight
                 }
             }
@@ -202,7 +202,7 @@ SongButton {
             AppText {
                 Layout.preferredWidth: 46
                 horizontalAlignment: Text.AlignRight
-                text: row.unavailable ? "-" : row.durationText
+                text: row.cannotPlay ? "-" : row.durationText
                 font: Theme.trackNumber
                 color: row.look.quiet
             }

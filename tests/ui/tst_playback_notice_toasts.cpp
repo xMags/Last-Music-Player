@@ -28,6 +28,7 @@ private slots:
     void anAddonsFaultIsNamed();
     void otherModesKeepTheirWords();
     void aStationAsksForRadiometa();
+    void aFileThatIsGoneIsNamed();
 
 private:
     // The toast after an online song failed to play for `reason`.
@@ -72,6 +73,21 @@ QString PlaybackNoticeToastsTest::toastAfter(FailureKind reason, const QString& 
     m_player->playTrack(online);
     settle();
     return m_toasts->count() > 0 ? m_toasts->index(0).data(ToastQueue::TextRole).toString() : QString();
+}
+
+void PlaybackNoticeToastsTest::aFileThatIsGoneIsNamed()
+{
+    // Also with addons on: a file of this PC has nothing to do with them.
+    QVERIFY(m_modes->modes.setMode(SourceMode::Addons));
+    Track local = m_fixture->song(QStringLiteral("Blue Sky"));
+    m_fixture->resolver.broken.insert(local.sourceUrl);
+    m_fixture->resolver.broken.insert(local.filePath);
+    m_fixture->resolver.brokenKind = FailureKind::NotFound;
+    m_player->playTrack(local);
+    settle();
+    QCOMPARE(m_toasts->count(), 1);
+    QCOMPARE(m_toasts->index(0).data(ToastQueue::TextRole).toString(),
+             QStringLiteral("\"Blue Sky\" isn't on this PC any more."));
 }
 
 void PlaybackNoticeToastsTest::withoutAnAddonTheSongAsksForASource()

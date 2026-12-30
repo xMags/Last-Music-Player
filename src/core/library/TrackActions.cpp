@@ -14,6 +14,7 @@
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
 #include "core/db/TrackRepository.h"
+#include "core/library/MissingFiles.h"
 #include "core/library/UserDataOperationGate.h"
 #include "core/melometa/MelometaIds.h"
 #include "core/melometa/MelometaItems.h"
@@ -49,6 +50,7 @@ TrackActions::TrackActions(const Dependencies& dependencies, QObject* parent)
     , m_gate(dependencies.gate)
     , m_account(dependencies.account)
     , m_savedStations(dependencies.savedStations)
+    , m_missingFiles(dependencies.missingFiles)
 {
     if (m_account != nullptr) {
         // Account edits finish later; the views follow their results.
@@ -96,7 +98,41 @@ void TrackActions::reportUnplayable(const QList<Track>& tracks)
     const auto needsSource = [this](const Track& track) { return needsPlaybackSource(track); };
     if (std::any_of(tracks.cbegin(), tracks.cend(), needsSource)) {
         emit playbackSourceNeeded();
+        return;
     }
+    const auto gone = std::find_if(tracks.cbegin(), tracks.cend(), [this](const Track& track) {
+        return m_missingFiles != nullptr && m_missingFiles->contains(track);
+    });
+    if (gone != tracks.cend()) {
+        emit fileMissing(*gone);
+    }
+}
+
+bool TrackActions::isFileGone(const Track& track) const
+{
+    return m_missingFiles != nullptr && m_missingFiles->check(track);
+}
+
+bool TrackActions::refuses(const Track& track)
+{
+    if (!canPlay(track)) {
+        reportUnplayable({track});
+        return true;
+    }
+    if (isFileGone(track)) {
+        emit fileMissing(track);
+        return true;
+    }
+    return false;
+}
+
+QList<Track> TrackActions::withoutMissing(const QList<Track>& tracks) const
+{
+    QList<Track> list = tracks;
+    if (m_missingFiles != nullptr) {
+        list.removeIf([this](const Track& track) { return m_missingFiles->contains(track); });
+    }
+    return list;
 }
 
 bool TrackActions::canStartMix(const Track& track) const
@@ -208,23 +244,21 @@ bool TrackActions::canKeep(const Track& track) const
 
 bool TrackActions::play(const Track& track, const QList<Track>& context)
 {
-    if (!canPlay(track)) {
-        reportUnplayable({track});
+    if (refuses(track)) {
         return false;
     }
     if (context.isEmpty()) {
         m_player.playTrack(track);
     } else {
         // Songs that wait for a source would interrupt the list.
-        m_player.playInContext(track, asksForPlaybackSource() ? playable(context) : context);
+        m_player.playInContext(track, asksForPlaybackSource() ? playable(context) : withoutMissing(context));
     }
     return true;
 }
 
 bool TrackActions::playNext(const Track& track)
 {
-    if (!canPlay(track)) {
-        reportUnplayable({track});
+    if (refuses(track)) {
         return false;
     }
     m_player.playNext({track});
@@ -234,8 +268,7 @@ bool TrackActions::playNext(const Track& track)
 
 bool TrackActions::addToQueue(const Track& track)
 {
-    if (!canPlay(track)) {
-        reportUnplayable({track});
+    if (refuses(track)) {
         return false;
     }
     m_player.addToQueue({track});
@@ -245,19 +278,15 @@ bool TrackActions::addToQueue(const Track& track)
 
 QList<Track> TrackActions::playable(const QList<Track>& tracks) const
 {
-    QList<Track> list;
-    list.reserve(tracks.size());
-    for (const Track& track : tracks) {
-        if (canPlay(track)) {
-            list.append(track);
-        }
-    }
+    QList<Track> list = withoutMissing(tracks);
+    list.removeIf([this](const Track& track) { return !canPlay(track); });
     return list;
 }
 
 bool TrackActions::playList(const QList<Track>& tracks)
 {
-    const auto first = std::find_if(tracks.cbegin(), tracks.cend(), [this](const Track& track) { return canPlay(track); });
+    const auto plays = [this](const Track& track) { return canPlay(track) && !isFileGone(track); };
+    const auto first = std::find_if(tracks.cbegin(), tracks.cend(), plays);
     if (first == tracks.cend()) {
         reportUnplayable(tracks);
         return false;

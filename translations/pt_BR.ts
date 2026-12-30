@@ -7454,6 +7454,13 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::MissingFilesViewModel</name>
+    <message>
+        <source>File is missing</source>
+        <translation>Arquivo não encontrado</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::MoreByArtist</name>
     <message>
         <source>More by %1</source>
@@ -7769,6 +7776,14 @@
     <message>
         <source>%1 stopped sending. Press Play to try again.</source>
         <translation>%1 parou de transmitir. Pressione Reproduzir para tentar de novo.</translation>
+    </message>
+    <message>
+        <source>This song isn&apos;t on this PC any more.</source>
+        <translation>Esta música não está mais neste PC.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; isn&apos;t on this PC any more.</source>
+        <translation>&quot;%1&quot; não está mais neste PC.</translation>
     </message>
 </context>
 <context>

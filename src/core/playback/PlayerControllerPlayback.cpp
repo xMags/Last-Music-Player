@@ -103,6 +103,8 @@ void PlayerController::handleResolved(RequestScope::Token token, const Result<Tr
                             << source.failure().httpStatus << source.failure().detail;
         if (PlaybackSourceRouter::isRemote(*m_current)) {
             noticeResolveFailure(source.failure());
+        } else if (source.failure().kind == FailureKind::NotFound) {
+            emit playbackNotice(PlaybackNotice::FileMissing, *m_current, FailureKind::NotFound);
         }
         if (waitsForSource(source.failure())) {
             pauseOnFailedStream();
@@ -210,7 +212,7 @@ void PlayerController::handleTrackFailure(FailureKind reason)
     }
     if (!m_brokenTracks.skipAfterFailure()) {
         setStoppedAfterBrokenTracks(true);
-        if (PlaybackSourceRouter::isRemote(*m_current)) {
+        if (PlaybackSourceRouter::isRemote(*m_current) || reason == FailureKind::NotFound) {
             emit playbackNotice(PlaybackNotice::RemoteFailuresStopped, *m_current, reason);
         }
         return;

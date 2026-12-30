@@ -52,6 +52,7 @@
 #include "core/library/LibraryScanner.h"
 #include "core/library/LinkImportService.h"
 #include "core/library/MissingDetailsFinder.h"
+#include "core/library/MissingFiles.h"
 #include "core/library/SavedAlbums.h"
 #include "core/lyrics/LyricsService.h"
 #include "core/library/TrackActions.h"
@@ -173,6 +174,7 @@
 #include "ui/library/LibraryViewModel.h"
 #include "ui/library/LibraryArtistViewModel.h"
 #include "ui/library/LocalArtistViewModel.h"
+#include "ui/library/MissingFilesViewModel.h"
 #include "ui/settings/DataPrivacyViewModel.h"
 #include "ui/settings/DataSettingsViewModel.h"
 #include "ui/settings/LibrarySettingsViewModel.h"
@@ -436,6 +438,8 @@ private:
     // The radio stations the listener keeps.
     core::db::SavedStationRepository m_savedStationRows;
     core::stations::SavedStations m_savedStations;
+    // Songs whose files went away while the player is open.
+    core::MissingFiles m_missingFiles;
     // What a song's menu and buttons do.
     core::TrackActions m_trackActions;
     // Making, renaming and deleting the user's playlists and albums.
@@ -455,6 +459,7 @@ private:
     ui::PlayerBarViewModel m_playerBar;
     // Tells the user when a remote song cannot play.
     ui::PlaybackNoticeToasts m_playbackNotices;
+    ui::MissingFilesViewModel m_missingFilesView;
     ui::FullscreenPlayerViewModel m_fullscreen;
     ui::QueueRailViewModel m_queueRail;
     ui::AmbientAccentSampler m_ambient;

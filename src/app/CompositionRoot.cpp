@@ -396,6 +396,7 @@ CompositionRoot::CompositionRoot()
     , m_servedWorld(m_catalog)
     , m_savedStationRows(m_database)
     , m_savedStations(m_savedStationRows, m_userDataGate)
+    , m_missingFiles([this]() { return m_library.loadTracks(false, true); })
     , m_trackActions({.player = m_player,
                       .tracks = m_tracks,
                       .collections = m_collections,
@@ -403,7 +404,8 @@ CompositionRoot::CompositionRoot()
                       .mode = m_mode,
                       .gate = m_userDataGate,
                       .account = &m_accountEditor,
-                      .savedStations = &m_savedStations})
+                      .savedStations = &m_savedStations,
+                      .missingFiles = &m_missingFiles})
     , m_collectionActions(m_collections, m_userDataGate)
     , m_homeMixes(m_library, m_groups, [] { return QDate::currentDate(); })
     , m_connectClient({.requestTicket =
@@ -436,6 +438,7 @@ CompositionRoot::CompositionRoot()
                  .settings = &m_settings})
     , m_playerBar(m_player, &m_connectSync, &m_trackActions)
     , m_playbackNotices(m_player, m_mode, m_toasts)
+    , m_missingFilesView(m_missingFiles)
     , m_fullscreen(m_player, m_settings, m_layout, m_toasts)
     , m_queueRail(m_player, &m_connectSync)
     , m_ambient(m_player)
@@ -986,6 +989,7 @@ CompositionRoot::CompositionRoot()
           .lyricsNotes = &m_lyricsNotes,
           .catalogItemMenu = &m_catalogItemMenu,
           .offline = &m_offline,
+          .missingFiles = &m_missingFilesView,
           .audioOutput = &m_audioOutput,
           .presenceAvailable = m_presence.available(),
           .cast = &m_castViewModel,
@@ -1048,6 +1052,16 @@ CompositionRoot::CompositionRoot()
                      &ui::SourceModeViewModel::playbackSourceNeeded);
     QObject::connect(&m_playbackNotices, &ui::PlaybackNoticeToasts::playbackSourceNeeded, &m_source,
                      &ui::SourceModeViewModel::playbackSourceNeeded);
+    // A file that is gone: found out by a click, or by the player as the queue reaches it.
+    QObject::connect(&m_trackActions, &core::TrackActions::fileMissing, &m_playbackNotices,
+                     &ui::PlaybackNoticeToasts::showFileMissing);
+    QObject::connect(&m_player, &core::PlayerController::playbackNotice, &m_missingFiles,
+                     [this](core::PlayerController::PlaybackNotice notice, const core::Track& track) {
+                         if (notice == core::PlayerController::PlaybackNotice::FileMissing) {
+                             (void)m_missingFiles.check(track);
+                         }
+                     });
+    QObject::connect(&m_scanner, &core::LibraryScanner::finished, &m_missingFiles, &core::MissingFiles::recheck);
     m_player.setPlaybackSourceOffered([this]() { return m_mode.capabilities().offerPlaybackSource; });
     m_collectionEditor.setLinkImporter(&m_linkImport);
     QObject::connect(&m_linkImport, &core::LinkImportService::imported, &m_collectionActions,
@@ -2062,6 +2076,12 @@ bool CompositionRoot::showMainWindow(QQmlApplicationEngine& engine)
     // The size and place it had when it last closed, in physical pixels;
     // the place only while the window can still be reached there.
     m_placementKeeper.restore(*window);
+    // Files may have been put back meanwhile.
+    QObject::connect(window, &QWindow::activeChanged, &m_missingFiles, [this, window]() {
+        if (window->isActive()) {
+            m_missingFiles.recheck();
+        }
+    });
     // Coming back to the window may be a reason to check the account library.
     QObject::connect(window, &QWindow::activeChanged, &m_syncScheduler, [this, window]() {
         if (window->isActive()) {

@@ -7614,6 +7614,13 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::MissingFilesViewModel</name>
+    <message>
+        <source>File is missing</source>
+        <translation>الملف مفقود</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::MoreByArtist</name>
     <message>
         <source>More by %1</source>
@@ -7937,6 +7944,14 @@
     <message>
         <source>%1 stopped sending. Press Play to try again.</source>
         <translation>توقفت %1 عن البث. اضغط على تشغيل للمحاولة مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>This song isn&apos;t on this PC any more.</source>
+        <translation>لم تعد هذه الأغنية على هذا الكمبيوتر.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; isn&apos;t on this PC any more.</source>
+        <translation>لم تعد &quot;%1&quot; على هذا الكمبيوتر.</translation>
     </message>
 </context>
 <context>

@@ -7454,6 +7454,13 @@
     </message>
 </context>
 <context>
+    <name>lmp::ui::MissingFilesViewModel</name>
+    <message>
+        <source>File is missing</source>
+        <translation>फ़ाइल नहीं मिली</translation>
+    </message>
+</context>
+<context>
     <name>lmp::ui::MoreByArtist</name>
     <message>
         <source>More by %1</source>
@@ -7769,6 +7776,14 @@
     <message>
         <source>%1 stopped sending. Press Play to try again.</source>
         <translation>%1 का प्रसारण रुक गया। दोबारा कोशिश करने के लिए प्ले दबाएं।</translation>
+    </message>
+    <message>
+        <source>This song isn&apos;t on this PC any more.</source>
+        <translation>यह गाना अब इस PC पर नहीं है।</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; isn&apos;t on this PC any more.</source>
+        <translation>&quot;%1&quot; अब इस PC पर नहीं है।</translation>
     </message>
 </context>
 <context>

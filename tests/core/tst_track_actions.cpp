@@ -1,5 +1,7 @@
 #include <QObject>
+#include <QFile>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QString>
 #include <QTest>
 
@@ -11,6 +13,7 @@
 #include "core/catalog/ServiceBroadcasts.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/GroupQueries.h"
+#include "core/library/MissingFiles.h"
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
 #include "core/mode/SourceMode.h"
@@ -43,9 +46,14 @@ private slots:
     void anAddonsOwnSongOpensItsPages();
     void radiometaPlaysItsStationsByItself();
     void anAddonMayPlayOnlyItsOwnSongs();
+    void aSongWithoutItsFileLeavesTheMusicAlone();
+    void listsSkipSongsWithoutTheirFile();
 
 private:
     [[nodiscard]] Track remoteSong() const;
+    // Actions that look for the songs' files.
+    void watchFiles();
+    [[nodiscard]] Track songOnDisk(const QString& title) const;
 
     std::unique_ptr<PlayerFixture> m_player;
     std::unique_ptr<lmp::test::ModeServiceFixture> m_modes;
@@ -53,6 +61,8 @@ private:
     std::unique_ptr<lmp::core::db::CollectionRepository> m_collections;
     std::unique_ptr<lmp::core::db::GroupQueries> m_groups;
     std::unique_ptr<lmp::core::UserDataOperationGate> m_gate;
+    std::unique_ptr<lmp::core::MissingFiles> m_missing;
+    QTemporaryDir m_folder;
     std::unique_ptr<TrackActions> m_actions;
 };
 
@@ -73,6 +83,7 @@ void TrackActionsTest::init()
 void TrackActionsTest::cleanup()
 {
     m_actions.reset();
+    m_missing.reset();
     m_gate.reset();
     m_groups.reset();
     m_collections.reset();
@@ -91,6 +102,67 @@ Track TrackActionsTest::remoteSong() const
     track.remoteId = QStringLiteral("r1");
     track.sourceUrl = QStringLiteral("https://example.invalid/r1");
     return track;
+}
+
+void TrackActionsTest::watchFiles()
+{
+    m_missing = std::make_unique<lmp::core::MissingFiles>([]() { return QList<Track>(); });
+    m_actions = std::make_unique<TrackActions>(TrackActions::Dependencies{.player = *m_controller,
+                                                                          .tracks = m_player->tracks,
+                                                                          .collections = *m_collections,
+                                                                          .groups = *m_groups,
+                                                                          .mode = m_modes->modes,
+                                                                          .gate = *m_gate,
+                                                                          .missingFiles = m_missing.get()});
+}
+
+Track TrackActionsTest::songOnDisk(const QString& title) const
+{
+    Track track;
+    track.title = title;
+    track.artist = QStringLiteral("Artist");
+    track.sourceKind = QStringLiteral("local");
+    track.filePath = m_folder.filePath(title + QStringLiteral(".mp3"));
+    QFile file(track.filePath);
+    if (!file.open(QIODevice::WriteOnly)) {
+        qWarning() << "The test's song could not be written.";
+    }
+    return track;
+}
+
+void TrackActionsTest::aSongWithoutItsFileLeavesTheMusicAlone()
+{
+    watchFiles();
+    const Track kept = songOnDisk(QStringLiteral("Kept"));
+    const Track lost = songOnDisk(QStringLiteral("Lost"));
+    QVERIFY(QFile::remove(lost.filePath));
+    QSignalSpy missing(m_actions.get(), &TrackActions::fileMissing);
+
+    QVERIFY(m_actions->play(kept));
+    QVERIFY(!m_actions->play(lost, {kept, lost}));
+    QVERIFY(!m_actions->playNext(lost));
+    QVERIFY(!m_actions->addToQueue(lost));
+
+    QCOMPARE(missing.count(), 3);
+    QCOMPARE(m_controller->currentTrack()->title, QStringLiteral("Kept"));
+}
+
+void TrackActionsTest::listsSkipSongsWithoutTheirFile()
+{
+    watchFiles();
+    const Track lost = songOnDisk(QStringLiteral("Lost"));
+    const Track kept = songOnDisk(QStringLiteral("Kept"));
+    QVERIFY(QFile::remove(lost.filePath));
+    QSignalSpy missing(m_actions.get(), &TrackActions::fileMissing);
+
+    QVERIFY(m_actions->playList({lost, kept}));
+    QCOMPARE(m_controller->currentTrack()->title, QStringLiteral("Kept"));
+    QCOMPARE(m_controller->queue().visibleQueue().size(), 0);
+    QCOMPARE(missing.count(), 0);
+
+    // Nothing left to play says why.
+    QVERIFY(!m_actions->playList({lost}));
+    QCOMPARE(missing.count(), 1);
 }
 
 void TrackActionsTest::localSongsPlayRemoteOnesNeedStreaming()

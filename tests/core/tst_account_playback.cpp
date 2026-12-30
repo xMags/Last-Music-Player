@@ -529,11 +529,12 @@ void AccountPlaybackTest::resolveFailuresAreAnnounced()
     QCOMPARE(notices.last().at(0).value<Notice>(), Notice::NoPlayableSource);
     QCOMPARE(notices.last().at(1).value<Track>().title, QStringLiteral("Remote"));
 
-    // A song on this PC that cannot be found is not announced.
+    // A song on this PC says that its file is gone.
     fixture.resolver.broken.insert(fixture.song(QStringLiteral("a")).filePath);
     player->playTrack(fixture.song(QStringLiteral("a")));
     settle();
-    QCOMPARE(notices.count(), 2);
+    QCOMPARE(notices.count(), 3);
+    QCOMPARE(notices.last().at(0).value<Notice>(), Notice::FileMissing);
 }
 
 void AccountPlaybackTest::aSongWaitsWhileASourceIsOffered()

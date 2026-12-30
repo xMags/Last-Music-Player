@@ -19,6 +19,11 @@ PlaybackNoticeToasts::PlaybackNoticeToasts(core::PlayerController& player, const
             });
 }
 
+void PlaybackNoticeToasts::showFileMissing(const core::Track& track)
+{
+    show(core::PlayerController::PlaybackNotice::FileMissing, track, core::FailureKind::NotFound);
+}
+
 void PlaybackNoticeToasts::show(core::PlayerController::PlaybackNotice notice, const core::Track& track,
                                 core::FailureKind reason)
 {
@@ -31,7 +36,8 @@ void PlaybackNoticeToasts::show(core::PlayerController::PlaybackNotice notice, c
         emit playbackSourceNeeded();
         return;
     }
-    const bool isAboutAddon = notice != Notice::RemoteFailuresStopped && notice != Notice::StationStopped;
+    const bool isAboutAddon = notice != Notice::RemoteFailuresStopped && notice != Notice::StationStopped
+        && notice != Notice::FileMissing;
     const bool fromAddon = m_mode.mode() == core::mode::SourceMode::Addons && isAboutAddon;
     const QString title = core::displayTitle(track.title);
     m_toasts.show(fromAddon ? addonText(reason, title) : text(notice, title), true);
@@ -67,6 +73,9 @@ QString PlaybackNoticeToasts::text(core::PlayerController::PlaybackNotice notice
         return tr("Could not play the next few tracks. Playback stopped.");
     case Notice::StationStopped:
         return tr("%1 stopped sending. Press Play to try again.").arg(title);
+    case Notice::FileMissing:
+        return title.isEmpty() ? tr("This song isn't on this PC any more.")
+                               : tr("\"%1\" isn't on this PC any more.").arg(title);
     }
     return {};
 }

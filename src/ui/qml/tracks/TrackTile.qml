@@ -13,9 +13,15 @@ Card {
     required property bool playing
     required property bool unavailable
     required property string unavailableReason
+    required property string sourceKey
     required remoteUrl
 
-    subtitle: unavailable ? unavailableReason : artist
+    // The song's file on this PC is gone.
+    readonly property bool fileMissing: (App.missingFiles?.revision ?? 0) > 0 && App.missingFiles.contains(sourceKey)
+    readonly property bool cannotPlay: unavailable || fileMissing
+    readonly property string cannotPlayReason: fileMissing ? App.missingFiles.reason : unavailableReason
+
+    subtitle: cannotPlay ? cannotPlayReason : artist
     titleColor: playing ? Theme.accentColor : Theme.fg
-    opacity: unavailable ? 0.55 : 1
+    opacity: cannotPlay ? 0.55 : 1
 }

@@ -29,6 +29,7 @@
 #include "ui/library/LibraryViewModel.h"
 #include "ui/library/LibraryArtistViewModel.h"
 #include "ui/library/LocalArtistViewModel.h"
+#include "ui/library/MissingFilesViewModel.h"
 #include "ui/library/AccountArtistsViewModel.h"
 #include "ui/settings/DataPrivacyViewModel.h"
 #include "ui/settings/DataSettingsViewModel.h"
@@ -148,6 +149,7 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::LyricsNotesViewModel* lyricsNotes READ lyricsNotes CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CatalogItemMenu* catalogItemMenu READ catalogItemMenu CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::OfflineViewModel* offline READ offline CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::MissingFilesViewModel* missingFiles READ missingFiles CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::AudioOutputViewModel* audioOutput READ audioOutput CONSTANT FINAL)
     // The build has a Discord client id, so presence can be offered.
     Q_PROPERTY(bool presenceAvailable READ presenceAvailable CONSTANT FINAL)
@@ -213,6 +215,7 @@ public:
         LyricsNotesViewModel* lyricsNotes = nullptr;
         CatalogItemMenu* catalogItemMenu = nullptr;
         OfflineViewModel* offline = nullptr;
+        MissingFilesViewModel* missingFiles = nullptr;
         AudioOutputViewModel* audioOutput = nullptr;
         bool presenceAvailable = false;
         CastViewModel* cast = nullptr;
@@ -278,6 +281,7 @@ public:
     [[nodiscard]] LyricsNotesViewModel* lyricsNotes() const { return m_parts.lyricsNotes; }
     [[nodiscard]] CatalogItemMenu* catalogItemMenu() const { return m_parts.catalogItemMenu; }
     [[nodiscard]] OfflineViewModel* offline() const { return m_parts.offline; }
+    [[nodiscard]] MissingFilesViewModel* missingFiles() const { return m_parts.missingFiles; }
     [[nodiscard]] AudioOutputViewModel* audioOutput() const { return m_parts.audioOutput; }
     [[nodiscard]] bool presenceAvailable() const { return m_parts.presenceAvailable; }
     [[nodiscard]] CastViewModel* cast() const { return m_parts.cast; }

@@ -43,7 +43,7 @@ public:
     enum class State { Idle, Loading, Paused, Playing, Error };
     Q_ENUM(State)
 
-    // Something about a remote song the user should be told.
+    // Why a song did not play, for the user to be told.
     enum class PlaybackNotice {
         // A remote song was asked for while only songs on this PC can play.
         NeedsMusicSource,
@@ -53,6 +53,8 @@ public:
         RemoteFailuresStopped,
         // A radio station stopped sending and did not come back.
         StationStopped,
+        // The song is a file of this PC, and the file is gone.
+        FileMissing,
     };
     Q_ENUM(PlaybackNotice)
 

@@ -371,6 +371,8 @@ qt_add_library(lmp_core STATIC
     library/LikedIndex.h
     library/MissingDetailsFinder.cpp
     library/MissingDetailsFinder.h
+    library/MissingFiles.cpp
+    library/MissingFiles.h
     library/SameSong.cpp
     library/SameSong.h
     library/ShortSongName.cpp

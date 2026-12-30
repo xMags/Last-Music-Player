@@ -37,7 +37,7 @@ SongButton {
             number: row.number
             hovered: row.hovered
             playing: row.playing
-            unavailable: row.unavailable
+            unavailable: row.cannotPlay
         }
 
         Item {
@@ -68,13 +68,13 @@ SongButton {
         Cell {
             width: row.columns.time
             horizontalAlignment: Text.AlignRight
-            text: row.unavailable ? "-" : row.durationText
+            text: row.cannotPlay ? "-" : row.durationText
         }
 
         Cell {
             width: row.columns.artist
-            text: row.unavailable ? row.unavailableReason : row.artist
-            color: row.unavailable ? Theme.danger : Theme.fgSecondary
+            text: row.cannotPlay ? row.cannotPlayReason : row.artist
+            color: row.cannotPlay ? Theme.danger : Theme.fgSecondary
         }
 
         Cell {

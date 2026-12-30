@@ -30,10 +30,15 @@ T.AbstractButton {
     required property bool playing
     required property bool unavailable
     required property string unavailableReason
+    required property string sourceKey
     required property string remoteUrl
     required property bool hasFile
     required property bool likeable
 
+    // The song's file on this PC is gone.
+    readonly property bool fileMissing: (App.missingFiles?.revision ?? 0) > 0 && App.missingFiles.contains(sourceKey)
+    readonly property bool cannotPlay: unavailable || fileMissing
+    readonly property string cannotPlayReason: fileMissing ? App.missingFiles.reason : unavailableReason
     // .is-offline .track-row:not(.is-downloaded): opacity .45. A song with
     // its own file here plays anyway, whatever address it came from.
     readonly property bool offlineUnplayable: App.connectivity.offline && remoteUrl !== "" && !hasFile
@@ -93,7 +98,7 @@ T.AbstractButton {
     }
 
     HoverHandler {
-        cursorShape: row.unavailable ? Qt.ForbiddenCursor : Qt.PointingHandCursor
+        cursorShape: row.cannotPlay ? Qt.ForbiddenCursor : Qt.PointingHandCursor
     }
 
     // A song starting on screen: one band of light sweeps across its row
@@ -123,10 +128,10 @@ T.AbstractButton {
         clip: true
         color: row.selected ? Theme.accentSoft2
              : row.playing ? Theme.accentSel
-             : (row.hovered && !row.unavailable ? Theme.rowHover : "transparent")
+             : (row.hovered && !row.cannotPlay ? Theme.rowHover : "transparent")
 
         PressRipple {
-            enabled: !row.unavailable
+            enabled: !row.cannotPlay
         }
 
         Loader {
@@ -159,7 +164,7 @@ T.AbstractButton {
         active: row.contentActive || row.activeFocus
 
         sourceComponent: RowLayout {
-            opacity: row.unavailable ? 0.55 : row.offlineUnplayable ? 0.45 : 1
+            opacity: row.cannotPlay ? 0.55 : row.offlineUnplayable ? 0.45 : 1
             spacing: 16
 
             // padding: 8px 20px
@@ -171,7 +176,7 @@ T.AbstractButton {
                 number: row.number
                 hovered: row.hovered
                 playing: row.playing
-                unavailable: row.unavailable
+                unavailable: row.cannotPlay
             }
 
             RowLayout {
@@ -218,11 +223,11 @@ T.AbstractButton {
 
                     AppText {
                         Layout.fillWidth: true
-                        text: row.unavailable ? row.unavailableReason : row.artist
+                        text: row.cannotPlay ? row.cannotPlayReason : row.artist
                         font: Theme.trackArtist
                         lineHeight: Theme.lineHeightTrackArtist
                         lineHeightMode: Text.FixedHeight
-                        color: row.unavailable ? Theme.danger : Theme.fgTertiary
+                        color: row.cannotPlay ? Theme.danger : Theme.fgTertiary
                         elide: Text.ElideRight
                     }
                 }
@@ -241,7 +246,7 @@ T.AbstractButton {
                 // The 60px time column (grid-template-columns: 40px 1fr 200px 60px 40px).
                 Layout.preferredWidth: 60
                 horizontalAlignment: Text.AlignRight
-                text: row.unavailable ? "-" : row.durationText
+                text: row.cannotPlay ? "-" : row.durationText
                 font: Theme.trackNumber
                 color: Theme.fgTertiary
             }

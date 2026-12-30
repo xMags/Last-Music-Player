@@ -509,6 +509,8 @@ qt_add_qml_module(lmp_ui
         library/LibraryCards.h
         library/LocalArtistViewModel.cpp
         library/LocalArtistViewModel.h
+        library/MissingFilesViewModel.cpp
+        library/MissingFilesViewModel.h
         library/SystemPlaylists.cpp
         library/SystemPlaylists.h
         menus/MenuItemListModel.cpp

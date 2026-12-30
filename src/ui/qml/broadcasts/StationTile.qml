@@ -13,8 +13,9 @@ TrackTile {
 
     signal saveToggled
 
-    // Nothing to download.
+    // Nothing to download, and no file to lose.
     remoteUrl: ""
+    sourceKey: ""
 
     Rectangle {
         width: tile.width

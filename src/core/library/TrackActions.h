@@ -33,6 +33,8 @@ class SavedStations;
 
 namespace lmp::core {
 
+class MissingFiles;
+
 // What a song's menu, row buttons and keys can do with it: play it (in its
 // list, next, at the end of the queue), like it, add it to or remove it from
 // a playlist, and open its album or artist. Each action first asks the
@@ -64,6 +66,8 @@ public:
         account::AccountLibraryEditor* account = nullptr;
         // Without it radio stations have no heart.
         stations::SavedStations* savedStations = nullptr;
+        // Without it a song whose file is gone is found out by the player.
+        MissingFiles* missingFiles = nullptr;
     };
 
     // Every dependency must outlive this object.
@@ -97,7 +101,8 @@ public:
     [[nodiscard]] bool canOpenAlbum(const Track& track) const;
 
     // Plays the song with `context` as the list around it (the song alone
-    // when the context is empty).
+    // when the context is empty). A song whose file is gone leaves what plays
+    // alone and emits fileMissing.
     bool play(const Track& track, const QList<Track>& context = {});
     bool playNext(const Track& track);
     bool addToQueue(const Track& track);
@@ -158,6 +163,8 @@ signals:
     // A song was asked to play, and nothing here can play it yet
     // (Capabilities::offerPlaybackSource).
     void playbackSourceNeeded();
+    // A song was asked to play or queue, and its file is gone.
+    void fileMissing(const lmp::core::Track& track);
     void likedChanged(const QString& sourceKey, bool liked);
     void savedStationsChanged();
     // A song went to the queue by playNext or addToQueue.
@@ -185,6 +192,12 @@ private:
     [[nodiscard]] QList<Track> playable(const QList<Track>& tracks) const;
     // Reports playbackSourceNeeded when that is why none of them plays.
     void reportUnplayable(const QList<Track>& tracks);
+    // Looks for the song's file now.
+    [[nodiscard]] bool isFileGone(const Track& track) const;
+    // Reports why the song does not play, when it does not.
+    [[nodiscard]] bool refuses(const Track& track);
+    // Without the songs already known to have lost their file.
+    [[nodiscard]] QList<Track> withoutMissing(const QList<Track>& tracks) const;
 
     PlayerController& m_player;
     db::TrackRepository& m_tracks;
@@ -194,6 +207,7 @@ private:
     UserDataOperationGate& m_gate;
     account::AccountLibraryEditor* m_account = nullptr;
     stations::SavedStations* m_savedStations = nullptr;
+    MissingFiles* m_missingFiles = nullptr;
 };
 
 } // namespace lmp::core

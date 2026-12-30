@@ -488,6 +488,7 @@ Item {
                 required property bool playing
                 required property bool unavailable
                 required property string unavailableReason
+                required property string sourceKey
                 required property string remoteUrl
 
                 width: cards.cellWidth
@@ -504,6 +505,7 @@ Item {
                     unavailable: cell.unavailable
                     remoteUrl: cell.remoteUrl
                     unavailableReason: cell.unavailableReason
+                    sourceKey: cell.sourceKey
                     onClicked: root.activated(cell.index)
                     onMenuRequested: (at, fromKeyboard) => root.menuRequested(cell.index, mapToItem(root, at), fromKeyboard)
                     Keys.onReturnPressed: root.activated(cell.index)

@@ -46,11 +46,11 @@ SongButton {
 
             AppText {
                 width: parent.width
-                text: row.unavailable ? row.unavailableReason : row.artist
+                text: row.cannotPlay ? row.cannotPlayReason : row.artist
                 font: Theme.trackArtist
                 lineHeight: Theme.lineHeightTrackArtist
                 lineHeightMode: Text.FixedHeight
-                color: row.unavailable ? Theme.danger : Theme.fgTertiary
+                color: row.cannotPlay ? Theme.danger : Theme.fgTertiary
                 elide: Text.ElideRight
             }
         }

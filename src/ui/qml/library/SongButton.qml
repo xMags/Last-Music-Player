@@ -17,15 +17,20 @@ T.AbstractButton {
     required property bool playing
     required property bool unavailable
     required property string unavailableReason
+    required property string sourceKey
     required property string remoteUrl
     required property bool hasFile
 
     property color restColor: "transparent"
     property real cornerRadius: 0
+    // The song's file on this PC is gone.
+    readonly property bool fileMissing: (App.missingFiles?.revision ?? 0) > 0 && App.missingFiles.contains(sourceKey)
+    readonly property bool cannotPlay: unavailable || fileMissing
+    readonly property string cannotPlayReason: fileMissing ? App.missingFiles.reason : unavailableReason
     // A song of the web that is not on this PC, with no network.
     readonly property bool offlineUnplayable: App.connectivity.offline && remoteUrl !== "" && !hasFile
         && App.offline.markRevision >= 0 && App.offline.markOf(remoteUrl).state !== "done"
-    readonly property real contentOpacity: unavailable ? 0.55 : offlineUnplayable ? 0.45 : 1
+    readonly property real contentOpacity: cannotPlay ? 0.55 : offlineUnplayable ? 0.45 : 1
     readonly property color titleInk: playing ? Theme.accentColor : Theme.fg
 
     signal likeRequested()
@@ -55,12 +60,12 @@ T.AbstractButton {
     }
 
     HoverHandler {
-        cursorShape: song.unavailable ? Qt.ForbiddenCursor : Qt.PointingHandCursor
+        cursorShape: song.cannotPlay ? Qt.ForbiddenCursor : Qt.PointingHandCursor
     }
 
     background: Rectangle {
         radius: song.cornerRadius
-        color: song.playing ? Theme.accentSel : song.hovered && !song.unavailable ? Theme.rowHover : song.restColor
+        color: song.playing ? Theme.accentSel : song.hovered && !song.cannotPlay ? Theme.rowHover : song.restColor
 
         FocusRing {
             shown: song.visualFocus

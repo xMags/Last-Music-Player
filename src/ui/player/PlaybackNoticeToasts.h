@@ -32,6 +32,9 @@ public:
     // The toast text for a song a playback addon did not play, by why.
     [[nodiscard]] static QString addonText(core::FailureKind reason, const QString& title);
 
+    // Tells that the song's file is gone.
+    void showFileMissing(const core::Track& track);
+
 signals:
     // A song was asked for that plays once the user adds a playback source.
     void playbackSourceNeeded();

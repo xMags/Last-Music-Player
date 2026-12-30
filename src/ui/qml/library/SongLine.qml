@@ -31,7 +31,7 @@ SongButton {
             number: line.number
             hovered: line.hovered
             playing: line.playing
-            unavailable: line.unavailable
+            unavailable: line.cannotPlay
         }
 
         ArtTile {
@@ -78,10 +78,10 @@ SongButton {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.preferredWidth: 100
-            visible: !line.numbered || line.unavailable
-            text: line.unavailable ? line.unavailableReason : line.artist
+            visible: !line.numbered || line.cannotPlay
+            text: line.cannotPlay ? line.cannotPlayReason : line.artist
             font: Theme.collectionInfo
-            color: line.unavailable ? Theme.danger : Theme.fgSecondary
+            color: line.cannotPlay ? Theme.danger : Theme.fgSecondary
             elide: Text.ElideRight
         }
 
@@ -90,7 +90,7 @@ SongButton {
         AppText {
             Layout.preferredWidth: 48
             horizontalAlignment: Text.AlignRight
-            text: line.unavailable ? "-" : line.durationText
+            text: line.cannotPlay ? "-" : line.durationText
             font: Theme.trackNumber
             color: Theme.fgTertiary
         }
