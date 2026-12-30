@@ -10,6 +10,7 @@ Item {
 
     // Over the full-screen player its buttons are light.
     property bool overPlayer: false
+    readonly property real buttonsWidth: buttons.width
 
     implicitHeight: Theme.titleBarHeight
 
@@ -27,6 +28,8 @@ Item {
     }
 
     Row {
+        id: buttons
+
         anchors.right: parent.right
         height: parent.height
         // Read from right to left, the row puts them in place only later.

@@ -13,18 +13,30 @@ Item {
     // What scrolls behind the bar.
     required property Item backdrop
 
-    // How far the bar goes on above its buttons, over the window's title strip.
-    property int topReach: 0
+    // Kept free at the bar's end, where the window's own buttons may stand.
+    property real reservedEnd: 0
 
     readonly property PageHeading heading: PageHeadings.current as PageHeading
     readonly property int coverSide: 40
     // Narrower than this, the title needs the room of the info line.
     readonly property int infoMinimumWidth: 560
 
-    implicitHeight: topReach + Theme.pageBarHeight
+    // Where its buttons are in the window: the bar lies on the title strip, which drags
+    // the window everywhere else.
+    signal controlsMoved(var places)
+
+    implicitHeight: Theme.titleBarHeight + Theme.pageBarHeight
     clip: true
     visible: opacity > 0
     opacity: 0
+
+    function reportControls() {
+        const shown = bar.visible ? [back, play, up].filter(button => button.visible) : []
+        bar.controlsMoved(shown.map(button => button.mapToItem(null, 0, 0, button.width, button.height)))
+    }
+
+    onVisibleChanged: Qt.callLater(bar.reportControls)
+    onWidthChanged: Qt.callLater(bar.reportControls)
 
     // With another page the bar is there or gone at once: it never fades under a title that
     // is not the one it came with.
@@ -113,12 +125,13 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.topMargin: bar.topReach
         anchors.leftMargin: Theme.contentGutter
-        anchors.rightMargin: Theme.contentGutter + Theme.contentScrollLane
+        anchors.rightMargin: Math.max(Theme.contentGutter + Theme.contentScrollLane, bar.reservedEnd + spacing)
         spacing: 14
 
         RoundAction {
+            id: back
+
             visible: bar.heading !== null && bar.heading.backLink !== null
             iconName: "chevron"
             iconRotation: 180
@@ -160,6 +173,11 @@ Item {
             }
 
             PlayPill {
+                id: play
+
+                onXChanged: Qt.callLater(bar.reportControls)
+                onWidthChanged: Qt.callLater(bar.reportControls)
+                onVisibleChanged: Qt.callLater(bar.reportControls)
                 visible: bar.heading?.canPlay ?? false
                 playing: bar.heading?.playing ?? false
                 started: bar.heading?.started ?? false
@@ -174,6 +192,9 @@ Item {
         }
 
         RoundAction {
+            id: up
+
+            onXChanged: Qt.callLater(bar.reportControls)
             iconName: "arrow-up"
             toolTip: qsTr("Back to top")
             Accessible.name: qsTr("Back to top")

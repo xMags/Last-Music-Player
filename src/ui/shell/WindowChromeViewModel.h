@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QList>
 #include <QObject>
 #include <QRectF>
 #include <QtQml/qqmlregistration.h>
@@ -60,6 +61,8 @@ public:
     // Rectangles in window coordinates, as mapToItem(null, ...) gives them.
     Q_INVOKABLE void setCaptionButtons(const QRectF& minimize, const QRectF& maximize,
                                        const QRectF& close);
+    // The other controls in the strip, the same way. A new list replaces the last.
+    Q_INVOKABLE void setStripControls(const QList<QRectF>& controls);
     Q_INVOKABLE void minimize();
     Q_INVOKABLE void toggleMaximize();
     Q_INVOKABLE void close();

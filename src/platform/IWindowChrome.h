@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QList>
 #include <QRectF>
 #include <QtGlobal>
 
@@ -39,6 +40,8 @@ public:
     virtual void setDragStripHeight(qreal height) = 0;
     virtual void setCaptionButtons(const QRectF& minimize, const QRectF& maximize,
                                    const QRectF& close) = 0;
+    // The other controls inside the strip: they take clicks, the rest drags.
+    virtual void setStripControls(const QList<QRectF>& controls) = 0;
 
     virtual void minimize() = 0;
     virtual void toggleMaximize() = 0;

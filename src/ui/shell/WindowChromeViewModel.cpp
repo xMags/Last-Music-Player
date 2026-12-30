@@ -105,6 +105,13 @@ void WindowChromeViewModel::setCaptionButtons(const QRectF& minimize, const QRec
     }
 }
 
+void WindowChromeViewModel::setStripControls(const QList<QRectF>& controls)
+{
+    if (m_chrome != nullptr) {
+        m_chrome->setStripControls(controls);
+    }
+}
+
 void WindowChromeViewModel::minimize()
 {
     if (m_attached) {

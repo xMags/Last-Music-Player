@@ -12,6 +12,8 @@ Item {
 
     // The free strip over the page, which only the bar reaches into.
     property int titleStrip: 0
+    // What the window's own buttons take of that strip's end.
+    property real windowButtonsWidth: 0
 
     // Only the selected loader participates in layout and focus restoration.
     readonly property Loader content: {
@@ -133,9 +135,10 @@ Item {
     PageBar {
         z: 1
         y: -host.titleStrip
-        topReach: host.titleStrip
         width: parent.width
         backdrop: scroller
+        reservedEnd: host.windowButtonsWidth
+        onControlsMoved: places => App.windowChrome.setStripControls(places)
     }
 
     // Clipped here and not by the scroller or its lists: the bar blurs what has left them too.

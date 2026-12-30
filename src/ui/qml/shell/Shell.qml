@@ -150,6 +150,7 @@ Item {
                 PageHost {
                     anchors.fill: parent
                     titleStrip: pagePlace.titleStrip
+                    windowButtonsWidth: windowStrip.visible && !shell.railInColumn ? windowStrip.buttonsWidth : 0
                 }
 
                 // A card's cover flying into the page it opened.
@@ -229,6 +230,8 @@ Item {
     }
 
     TitleStrip {
+        id: windowStrip
+
         x: App.fullscreen.open || Direction.mirrored ? 0 : sidebarSlot.width
         width: shell.width - (App.fullscreen.open ? 0 : sidebarSlot.width)
         visible: App.windowChrome.custom

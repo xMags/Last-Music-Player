@@ -22,6 +22,7 @@ public:
         maximizeButton = maximize;
         closeButton = close;
     }
+    void setStripControls(const QList<QRectF>&) override {}
     void minimize() override {}
     void toggleMaximize() override {}
     void close() override {}

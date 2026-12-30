@@ -2,6 +2,7 @@
 
 #include <QAbstractNativeEventFilter>
 #include <QByteArray>
+#include <QList>
 #include <QRectF>
 
 #include "platform/IWindowChrome.h"
@@ -29,6 +30,7 @@ public:
     void setDragStripHeight(qreal height) override;
     void setCaptionButtons(const QRectF& minimize, const QRectF& maximize,
                            const QRectF& close) override;
+    void setStripControls(const QList<QRectF>& controls) override;
     void minimize() override;
     void toggleMaximize() override;
     void close() override;
@@ -70,6 +72,7 @@ private:
     QRectF m_minimizeButton;
     QRectF m_maximizeButton;
     QRectF m_closeButton;
+    QList<QRectF> m_stripControls;
     bool m_active = true;
     WindowBackdrop m_backdrop = WindowBackdrop::None;
     bool m_maximizeHovered = false;

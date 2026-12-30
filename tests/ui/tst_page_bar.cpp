@@ -8,6 +8,7 @@
 #include <QWheelEvent>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include <algorithm>
 #include <memory>
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
@@ -28,6 +29,7 @@ Item {
     property int backs: 0
     property int plays: 0
     property int clicksBehind: 0
+    property var controls: []
 
     width: 800
     height: 400
@@ -37,6 +39,7 @@ Item {
         z: 1
         width: parent.width
         backdrop: scroller
+        onControlsMoved: places => host.controls = places
     }
 
     Flickable {
@@ -100,7 +103,7 @@ private slots:
     void itsButtonsAreThePagesOwn();
     void hasPlayOnlyForAPageWithSongs();
     void keepsClicksButLetsTheWheelScroll();
-    void reachesOverTheTitleStrip();
+    void saysWhereItsButtonsAre();
     void leadsBackToTheTop();
     void theUsersScrollingStopsTheWayUp();
     void aPageWithoutBackHasTheBarOnceItsTitleHasLeft();
@@ -229,21 +232,36 @@ void PageBarTest::keepsClicksButLetsTheWheelScroll()
     QTRY_VERIFY(scroller->property("contentY").toReal() > ScrolledPast);
 }
 
-void PageBarTest::reachesOverTheTitleStrip()
+void PageBarTest::saysWhereItsButtonsAre()
 {
-    constexpr int StripHeight = 32;
+    const auto places = [this] { return m_host->property("controls").toList(); };
+    const auto holds = [&places](const QQuickItem* button) {
+        const QRectF there = button->mapRectToScene(QRectF(0, 0, button->width(), button->height()));
+        return std::ranges::any_of(places(), [&there](const QVariant& place) { return place.toRectF() == there; });
+    };
+
+    // A layout places its items again only in a window that draws.
+    m_window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(m_window.get()));
+
+    // Back alone at first, and the way up.
+    scrollTo(ScrolledALittle);
+    QTRY_COMPARE(places().size(), 2);
     scrollTo(ScrolledPast);
-    QTRY_COMPARE(item("bar")->opacity(), 1.0);
-    const QQuickItem* back = inBar("toolTip", QStringLiteral("Back"));
-    QVERIFY(back != nullptr);
-    const qreal height = item("bar")->height();
-    const qreal place = back->mapToItem(item("bar"), QPointF()).y();
+    QTRY_COMPARE(places().size(), 3);
+    QTRY_VERIFY(holds(inBar("toolTip", QStringLiteral("Back"))));
+    QTRY_VERIFY(holds(inBar("text", QStringLiteral("Play"))));
+    QTRY_VERIFY(holds(inBar("toolTip", QStringLiteral("Back to top"))));
 
-    item("bar")->setProperty("topReach", StripHeight);
+    // They make room for the window's own buttons.
+    constexpr int WindowButtons = 138;
+    item("bar")->setProperty("reservedEnd", WindowButtons);
+    const QQuickItem* up = inBar("toolTip", QStringLiteral("Back to top"));
+    QTRY_VERIFY(up->mapToScene(QPointF(up->width(), 0)).x() < item("bar")->width() - WindowButtons);
+    QTRY_VERIFY(holds(up));
 
-    // Taller by the strip, with its buttons below it.
-    QCOMPARE(item("bar")->height(), height + StripHeight);
-    QTRY_COMPARE(back->mapToItem(item("bar"), QPointF()).y(), place + StripHeight);
+    scrollTo(0);
+    QTRY_VERIFY(places().isEmpty());
 }
 
 void PageBarTest::leadsBackToTheTop()

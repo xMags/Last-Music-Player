@@ -190,6 +190,11 @@ void WindowsWindowChrome::setCaptionButtons(const QRectF& minimize, const QRectF
     m_closeButton = close;
 }
 
+void WindowsWindowChrome::setStripControls(const QList<QRectF>& controls)
+{
+    m_stripControls = controls;
+}
+
 void WindowsWindowChrome::minimize()
 {
     if (m_window != nullptr) {
@@ -321,7 +326,10 @@ bool WindowsWindowChrome::onHitTest(qintptr lparam, qintptr* result)
         *result = HTCLIENT;
         return true;
     }
-    *result = logical.y() < m_dragStripHeight ? HTCAPTION : HTCLIENT;
+    const bool onControl = std::ranges::any_of(m_stripControls, [&logical](const QRectF& control) {
+        return control.contains(logical);
+    });
+    *result = logical.y() < m_dragStripHeight && !onControl ? HTCAPTION : HTCLIENT;
     return true;
 }
 

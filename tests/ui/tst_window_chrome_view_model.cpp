@@ -29,6 +29,7 @@ public:
     bool backdropActive() const override { return asked != WindowBackdrop::None; }
     void setDragStripHeight(qreal) override {}
     void setCaptionButtons(const QRectF&, const QRectF&, const QRectF&) override {}
+    void setStripControls(const QList<QRectF>&) override {}
     void minimize() override {}
     void toggleMaximize() override {}
     void close() override {}

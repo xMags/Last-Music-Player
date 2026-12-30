@@ -28,7 +28,7 @@ class ThemeConstants : public ThemeFullscreen {
     Q_PROPERTY(int radiusXl READ radiusXl CONSTANT FINAL)
     Q_PROPERTY(int radius2xl READ radius2xl CONSTANT FINAL)
 
-    // The bar that comes over a scrolled page (PageBar).
+    // How much of a scrolled page its bar covers, below the title strip (PageBar).
     Q_PROPERTY(int pageBarHeight READ pageBarHeight CONSTANT FINAL)
 
     // Layout sizes. The wide values apply from wideWindowMinWidth upwards.
@@ -93,7 +93,7 @@ public:
     [[nodiscard]] int radiusXl() const { return 14; }
     [[nodiscard]] int radius2xl() const { return 16; }
 
-    [[nodiscard]] int pageBarHeight() const { return 64; }
+    [[nodiscard]] int pageBarHeight() const { return 24; }
     [[nodiscard]] int playerBarHeight() const { return 90; }
     [[nodiscard]] int sidebarLeftWidth() const { return 240; }
     [[nodiscard]] int sidebarRightWidth() const { return 300; }
