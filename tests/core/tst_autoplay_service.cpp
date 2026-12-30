@@ -168,8 +168,8 @@ void AutoplayServiceTest::leavesAFullQueueAlone()
     core::AutoplayService autoplay(queue, fake.source());
     queue.current = song(QStringLiteral("seed"));
     // Enough of its own songs to go, or many of the listener's.
-    queue.upcoming = 8;
-    queue.upcomingFromAutoplay = 3;
+    queue.upcoming = 20;
+    queue.upcomingFromAutoplay = core::AutoplayService::TopUpThreshold + 1;
     autoplay.extensionWanted(false);
     queue.upcomingFromAutoplay = 0;
     queue.upcoming = core::AutoplayService::OwnSongsAhead + 1;
@@ -193,11 +193,23 @@ void AutoplayServiceTest::songsFollowAnAlbumWhileItPlays()
     queue.upcoming = 11;
     autoplay.extensionWanted(false);
     QCOMPARE(fake.relatedCalls, 1);
-    FakeSource::answer(fake.relatedPending, songs({QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")}));
-    QTRY_COMPARE(queue.appends, 1);
+    QList<core::Track> candidates;
+    for (int index = 0; index < 40; ++index) {
+        candidates.append(song(QStringLiteral("n%1").arg(index)));
+    }
+    FakeSource::answer(fake.relatedPending, candidates);
+    QTRY_COMPARE(queue.appended.size(), 20);
     // They are there now: the next song of the album asks for no more.
     autoplay.extensionWanted(false);
     QCOMPARE(fake.relatedCalls, 1);
+
+    // Half of them are gone: it is filled up to 20 again, not beyond.
+    queue.upcoming = 10;
+    queue.upcomingFromAutoplay = 10;
+    autoplay.extensionWanted(false);
+    QCOMPARE(fake.relatedCalls, 2);
+    FakeSource::answer(fake.relatedPending, candidates);
+    QTRY_COMPARE(queue.upcomingFromAutoplay, 20);
 }
 
 void AutoplayServiceTest::switchedOffAndOnTheSameSongsMayCome()

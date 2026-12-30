@@ -53,6 +53,7 @@ private slots:
     void removeTracksResetsWhenTheCurrentSongGoes();
     void visibleQueueEditsChangeTheQueueOnly();
     void endOfSongAdvancesAndStopsAtTheEnd();
+    void aRestoredSongAsksForMoreOnceItPlays();
     void sleepFadesTheOutputAndPausesOnlyOnce();
     void changingOrCancellingSleepRestoresTheUsersVolume();
     void sleepCancelsAPendingStart();
@@ -589,6 +590,28 @@ void PlayerControllerTest::endOfSongAdvancesAndStopsAtTheEnd()
     QCOMPARE(player->positionSeconds(), 200.0);
     QCOMPARE(extensionSpy.count(), 1);
     QCOMPARE(extensionSpy.first().first().toBool(), true);
+}
+
+void PlayerControllerTest::aRestoredSongAsksForMoreOnceItPlays()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    QSignalSpy extension(player.get(), &PlayerController::autoplayExtensionWanted);
+    const QList<Track> songs = fixture.songs({"a", "b"});
+    player->restore(lmp::core::QueueEngine::create(songs, 0), songs.constFirst(), 0.0);
+    settle();
+    QCOMPARE(extension.count(), 0);
+
+    player->togglePlay();
+    settle();
+    fixture.audio.start();
+    QCOMPARE(player->state(), PlayerController::State::Playing);
+    QCOMPARE(extension.count(), 1);
+
+    // Fewer songs to go: there may be room for more.
+    player->removeVisibleEntry(0);
+    QCOMPARE(extension.count(), 2);
 }
 
 void PlayerControllerTest::repeatOneReplaysOnAutomaticAdvanceOnly()

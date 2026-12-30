@@ -5,6 +5,8 @@
 #include "core/playback/QueueTrackIdentity.h"
 #include "core/playback/QueueTrackLists.h"
 
+#include <algorithm>
+
 namespace lmp::core {
 
 AutoplayService::AutoplayService(AutoplayQueue& queue, AutoplaySource source, QObject* parent)
@@ -134,7 +136,9 @@ void AutoplayService::extensionWanted(bool queueEnded)
     emit loadingChanged();
     gather(
         *seed, [this, epoch]() { return owns(epoch); },
-        [this, epoch](const QList<Track>& tracks) {
+        [this, epoch](const QList<Track>& found) {
+            const qsizetype room = std::max<qsizetype>(0, MaximumTracks - m_queue.upcomingAutoplayCount());
+            const QList<Track> tracks = found.first(std::min(found.size(), room));
             for (const Track& track : tracks) {
                 m_seen.insert(queueTrackIdentity(track));
             }

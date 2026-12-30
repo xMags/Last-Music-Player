@@ -54,11 +54,12 @@ struct AutoplaySource {
     std::function<bool(const Track& seed)> knowsRelated = {};
 };
 
-// Autoplay: while it is on and repeat is off, two of its songs or fewer to go
-// are topped up with up to 20 related songs (a search for the artist, or the
-// title, when there are none), so what follows an album shows while it plays.
-// Behind a long queue it waits until the listener's own songs come to an end. Songs already queued, played
-// lately, or added earlier in this run are left out. When the queue had run
+// Autoplay: while it is on and repeat is off, a playing song keeps up to 20
+// related songs behind it (a search for the artist, or the title, when there
+// are none), topped up once half of them are gone. So what follows an album
+// shows while it plays. Behind a long queue it waits until the listener's own
+// songs come to an end. Songs already queued, played lately, or added
+// earlier in this run are left out. When the queue had run
 // out, playback goes on with the first new song. A podcast's episode and a
 // radio station are not followed by songs. A request started for an
 // older queue, or before autoplay or repeat changed, is dropped (an epoch).
@@ -71,7 +72,7 @@ class AutoplayService : public QObject {
     Q_OBJECT
 
 public:
-    static constexpr qsizetype TopUpThreshold = 2;
+    static constexpr qsizetype TopUpThreshold = 10;
     // With more of the listener's own songs to go, autoplay has no hurry.
     static constexpr qsizetype OwnSongsAhead = 30;
     static constexpr qsizetype MaximumTracks = 20;

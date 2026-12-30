@@ -1191,7 +1191,13 @@ CompositionRoot::CompositionRoot()
                      [this]() { m_autoplay.autoplaySwitched(); });
     QObject::connect(&m_player, &core::PlayerController::repeatModeChanged, &m_autoplay,
                      [this]() { m_autoplay.invalidate(); });
-    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_autoplay, [this]() { m_autoplay.invalidate(); });
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_autoplay, [this]() {
+        m_autoplay.invalidate();
+        // The song that plays may have asked where it could not be answered.
+        if (m_player.state() == core::PlayerController::State::Playing) {
+            m_autoplay.extensionWanted(false);
+        }
+    });
     QObject::connect(&m_trackActions, &core::TrackActions::mixRequested, &m_autoplay,
                      [this](const core::Track& track) { m_autoplay.startMix(track); });
     QObject::connect(&m_autoplay, &core::AutoplayService::mixFoundNothing, &m_toasts,

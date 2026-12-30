@@ -309,6 +309,7 @@ void PlayerController::clearUpcoming()
 void PlayerController::removeVisibleEntry(qsizetype visibleIndex)
 {
     applyQueue(m_queue.removeVisibleEntry(visibleIndex));
+    emit autoplayExtensionWanted(false);
 }
 
 void PlayerController::restoreVisibleEntry(qsizetype visibleIndex, const QueueEntry& entry)
@@ -418,6 +419,7 @@ PlayerController::Removal PlayerController::removeTracks(const std::function<boo
     }
     m_backHistory.forget(drop);
     applyQueue(m_queue.withoutTracks(drop));
+    emit autoplayExtensionWanted(false);
     return removal;
 }
 
@@ -559,6 +561,10 @@ void PlayerController::setState(State state)
     m_state = state;
     m_isStalled = false;
     emit stateChanged();
+    // Also a song from the last run, which was shown without being played.
+    if (state == State::Playing) {
+        emit autoplayExtensionWanted(false);
+    }
 }
 
 void PlayerController::setPosition(double seconds)
