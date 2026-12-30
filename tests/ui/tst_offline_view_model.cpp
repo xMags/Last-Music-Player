@@ -24,6 +24,7 @@
 #include "platform/IFolderPicker.h"
 #include "ui/downloads/OfflineViewModel.h"
 #include "ui/toasts/ToastQueue.h"
+#include "ui/tracks/TrackListModel.h"
 #include "ui/tracks/TrackMenuController.h"
 
 using lmp::core::DownloadManager;
@@ -93,6 +94,7 @@ private slots:
     void aReloadWithTheSameMarksDoesNotNotifyThem();
     void anOutOfDateLibraryReadIsDropped();
     void thePlayingSongsMarkFollowsItsDownloadKey();
+    void aListOfSongsIsOfferedStoppedAndRemoved();
     void downloadingThePlayingSongAgainStartsNoJob();
 
 private:
@@ -280,6 +282,53 @@ lmp::core::Track songAFromElsewhere()
 }
 
 } // namespace
+
+// A page's download button: offered, on its way, taken back, all here, removed.
+void OfflineViewModelTest::aListOfSongsIsOfferedStoppedAndRemoved()
+{
+    lmp::ui::TrackListModel songs;
+    QCOMPARE(m_model->collectionDownloadState(&songs), QString());
+
+    const auto trackOf = [](const lmp::core::DownloadTrackRequest& request) {
+        lmp::core::Track track;
+        track.title = request.title;
+        track.artist = request.artist;
+        track.sourceKind = QStringLiteral("remote");
+        track.sourceUrl = request.sourceUrl;
+        return track;
+    };
+    const lmp::core::DownloadTrackRequest first = song(QStringLiteral("A"));
+    const lmp::core::DownloadTrackRequest second = song(QStringLiteral("B"));
+    const QList<lmp::core::Track> both{trackOf(first), trackOf(second)};
+    songs.setTracks(both);
+    QCOMPARE(m_model->collectionDownloadState(&songs), QStringLiteral("offer"));
+
+    QVERIFY(m_downloads->enqueue(QStringLiteral("Job"), {}, {}, {first, second}));
+    QTRY_COMPARE(m_model->collectionDownloadState(&songs), QStringLiteral("pending"));
+    m_model->stopCollectionDownload(&songs);
+    QTRY_COMPARE(m_model->collectionDownloadState(&songs), QStringLiteral("offer"));
+
+    // The transfers taken back give their places up once they have answered.
+    for (const auto& transfer : m_fetcher->kept) {
+        transfer->addResult(Result<IDownloadFetcher::Outcome>(
+            IDownloadFetcher::Outcome{.stopped = true, .appended = false, .mediaType = {}}));
+        transfer->finish();
+    }
+    const std::size_t asked = m_fetcher->progressOf.size();
+    QVERIFY(m_downloads->enqueue(QStringLiteral("Job"), {}, {}, {first}));
+    QTRY_COMPARE(m_fetcher->progressOf.size(), asked + 1);
+    m_fetcher->complete(asked);
+    songs.setTracks({both.first()});
+    QTRY_COMPARE(m_model->collectionDownloadState(&songs), QStringLiteral("done"));
+
+    // One more song that is not here yet is offered again.
+    songs.setTracks(both);
+    QCOMPARE(m_model->collectionDownloadState(&songs), QStringLiteral("offer"));
+
+    m_model->removeCollectionDownload(&songs);
+    songs.setTracks({both.first()});
+    QTRY_COMPARE(m_model->collectionDownloadState(&songs), QStringLiteral("offer"));
+}
 
 // The player bar's mark is found by the song's download key, as the service
 // refuses a song again by it, not only by the address it came from.

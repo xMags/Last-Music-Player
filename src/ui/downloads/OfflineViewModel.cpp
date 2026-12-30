@@ -347,6 +347,62 @@ QString OfflineViewModel::songDownloadState(const core::Track& track) const
     return found->state == QLatin1StringView("failed") ? QStringLiteral("failed") : QStringLiteral("pending");
 }
 
+QString OfflineViewModel::collectionDownloadState(const TrackListModel* songs) const
+{
+    if (songs == nullptr) {
+        return {};
+    }
+    int kept = 0;
+    int pending = 0;
+    int known = 0;
+    for (const core::Track& song : songs->tracks()) {
+        const QString state = songDownloadState(song);
+        if (state == QLatin1StringView("offer") || state == QLatin1StringView("failed")) {
+            return QStringLiteral("offer");
+        }
+        known += state.isEmpty() ? 0 : 1;
+        kept += state == QLatin1StringView("done") ? 1 : 0;
+        pending += state == QLatin1StringView("pending") ? 1 : 0;
+    }
+    if (known == 0) {
+        return {};
+    }
+    if (pending > 0) {
+        return QStringLiteral("pending");
+    }
+    // A long list still has songs to show, which may not be here.
+    return songs->count() < songs->totalCount() ? QStringLiteral("offer") : QStringLiteral("done");
+}
+
+void OfflineViewModel::stopCollectionDownload(const TrackListModel* songs)
+{
+    removeSongsAt(QLatin1StringView("pending"), songs, tr("Download cancelled"));
+}
+
+void OfflineViewModel::removeCollectionDownload(const TrackListModel* songs)
+{
+    removeSongsAt(QLatin1StringView("done"), songs, tr("Removed from this PC"));
+}
+
+void OfflineViewModel::removeSongsAt(QLatin1StringView state, const TrackListModel* songs, const QString& doneText)
+{
+    if (songs == nullptr || !m_stableKey) {
+        return;
+    }
+    QStringList keys;
+    for (const core::Track& song : songs->tracks()) {
+        if (songDownloadState(song) == state) {
+            keys.append(m_stableKey(song));
+        }
+    }
+
+    bool allGone = true;
+    for (const QString& key : keys) {
+        allGone = m_downloads.removeSong(key) && allGone;
+    }
+    (void)m_toasts.show(allGone ? doneText : tr("That didn't work. Try again."), !allGone);
+}
+
 void OfflineViewModel::runSongDownload(const core::Track& track, const QString& action)
 {
     if (action == QLatin1StringView("download")) {

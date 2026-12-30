@@ -186,6 +186,13 @@ public:
     // Runs the song menu's "download", "remove-download" or
     // "retry-download"; a toast says how it went.
     void runSongDownload(const core::Track& track, const QString& action);
+    // The same for all of a page's songs: "" when none of them can be kept here, "done" once
+    // all that can be are, "pending" while the last of them are on their way, else "offer".
+    // Bindings read markRevision with it.
+    Q_INVOKABLE QString collectionDownloadState(const lmp::ui::TrackListModel* songs) const;
+    // Takes back the downloads that are on their way; the finished songs stay.
+    Q_INVOKABLE void stopCollectionDownload(const lmp::ui::TrackListModel* songs);
+    Q_INVOKABLE void removeCollectionDownload(const lmp::ui::TrackListModel* songs);
     [[nodiscard]] QVariantList pending() const { return m_pending; }
     [[nodiscard]] bool avoidMetered() const;
     void setAvoidMetered(bool value);
@@ -306,6 +313,8 @@ private:
     QHash<QString, Mark> m_marks;
     // The same marks by download key.
     QHash<QString, Mark> m_marksByKey;
+    // Removes the songs whose download is at `state`; a toast says how it went.
+    void removeSongsAt(QLatin1StringView state, const TrackListModel* songs, const QString& doneText);
     // A mark in markOf's form; no mark when `mark` is null.
     [[nodiscard]] static QVariantMap markMap(const Mark* mark);
     int m_pendingFailed = 0;
