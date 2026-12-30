@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// Play, on a page with a picture (PictureHeader): a wide quiet pill. A podcast's says whether
+// Play, on a page with a picture (PictureHeader) and in the bars over scrolled pages: a wide
+// quiet pill. A podcast's says whether
 // it plays, or goes on in the middle of an episode.
 T.AbstractButton {
     id: control
@@ -10,9 +11,10 @@ T.AbstractButton {
     required property pageLook look
     property bool playing: false
     property bool started: false
+    property real minimumWidth: 160
     readonly property string startText: started ? qsTr("Continue") : qsTr("Play")
 
-    implicitWidth: Math.max(160, row.implicitWidth + 20 + 24)
+    implicitWidth: Math.max(minimumWidth, row.implicitWidth + 20 + 24)
     implicitHeight: 44
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus

@@ -4,8 +4,8 @@ import QtQuick
 import LastMusicPlayer
 
 // The top of a page with a picture (PictureGround): Back on a round of glass, always there,
-// and as the page's own buttons leave, a bar in the page's colour with Play, its name and
-// the way back to the top.
+// and as the page's own buttons leave, a bar in the page's colour with its name, Play and the
+// way back to the top.
 Item {
     id: bar
 
@@ -80,26 +80,9 @@ Item {
         onClicked: bar.heading.backClicked()
     }
 
-    BarAction {
-        id: play
-
-        readonly property bool isPlaying: bar.heading?.playing ?? false
-
-        x: Direction.place(22 + back.width + 12, width, bar.width)
-        anchors.verticalCenter: parent.verticalCenter
-        width: 34
-        height: 34
-        visible: opacity > 0
-        opacity: (bar.heading?.canPlay ?? false) ? bar.detailsOpacity : 0
-        iconName: isPlaying ? "player-pause" : "player-play"
-        iconSize: 16
-        label: isPlaying ? qsTr("Pause") : qsTr("Play")
-        onClicked: bar.heading.playClicked()
-    }
-
     AppText {
-        readonly property real start: 22 + back.width + 12 + (play.visible ? play.width + 12 : 0)
-        readonly property real end: bar.width - bar.endSpace - up.width - 12
+        readonly property real start: 22 + back.width + 12
+        readonly property real end: bar.width - bar.endSpace - up.width - 12 - (play.visible ? play.width + 12 : 0)
 
         x: Direction.place(start, width, bar.width)
         width: Math.max(0, end - start)
@@ -115,6 +98,23 @@ Item {
     }
 
     readonly property real endSpace: Math.max(Theme.contentGutter, reservedEnd + 14)
+
+    PagePlay {
+        id: play
+
+        x: Direction.place(bar.width - bar.endSpace - up.width - 12 - width, width, bar.width)
+        anchors.verticalCenter: parent.verticalCenter
+        implicitHeight: 36
+        minimumWidth: 140
+        visible: opacity > 0
+        opacity: (bar.heading?.canPlay ?? false) ? bar.detailsOpacity : 0
+        look: bar.ground?.look ?? Theme.pageLook("transparent", Theme.page, Theme.dark)
+        playing: bar.heading?.playing ?? false
+        started: bar.heading?.started ?? false
+        onVisibleChanged: Qt.callLater(bar.reportControls)
+        onXChanged: Qt.callLater(bar.reportControls)
+        onClicked: bar.heading.playClicked()
+    }
 
     BarAction {
         id: up

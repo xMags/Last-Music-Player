@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // The bar over a scrolled page: Back once the page's own Back has left, then also the page's
-// title and Play once its header has. At its end, the way back to the top. The page's
+// title once its header has. At its end, Play and the way back to the top. The page's
 // PageHeading says what and when.
 Item {
     id: bar
@@ -144,8 +144,12 @@ Item {
                 color: Theme.fgSecondary
             }
 
-            PlayPill {
+            PagePlay {
                 id: play
+
+                implicitHeight: 36
+                minimumWidth: 140
+                look: Theme.pageLook("transparent", Theme.page, Theme.dark)
 
                 onXChanged: Qt.callLater(bar.reportControls)
                 onWidthChanged: Qt.callLater(bar.reportControls)
