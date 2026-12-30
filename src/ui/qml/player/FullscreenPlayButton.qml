@@ -2,9 +2,8 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// The play button of the full-screen player (.fs-play, styles.css 2195-2207):
-// a 68px white disc with a dark 28px glyph and a soft shadow, growing to
-// 105% under the pointer (0.1s ease).
+// The play button of the full-screen player: a large solid white shape, on a faint disc
+// only under the pointer, where it grows a little.
 T.Button {
     id: control
 
@@ -29,23 +28,19 @@ T.Button {
     contentItem: Item {
         Icon {
             anchors.centerIn: parent
-            name: control.playing ? "pause" : "play"
-            size: 28
-            color: Theme.fullscreenPlayGlyph
+            name: control.playing ? "player-pause" : "player-play"
+            size: 48
+            color: Theme.fullscreenText
         }
     }
 
-    background: Item {
-        BoxShadow {
-            anchors.fill: parent
-            layers: Theme.shadowFullscreenPlay
-            radius: width / 2
-        }
+    background: Rectangle {
+        radius: width / 2
+        color: control.hovered ? Theme.fullscreenButtonHover : "transparent"
 
-        Rectangle {
-            anchors.fill: parent
-            radius: width / 2
-            color: Theme.fullscreenPlayFill
+        Behavior on color {
+            enabled: !Motion.reduced
+            ColorAnimation { duration: Motion.controlFade; easing: Motion.ease }
         }
 
         FocusRing {

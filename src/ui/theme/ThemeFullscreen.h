@@ -30,7 +30,6 @@ class ThemeFullscreen : public ThemeTypography {
     Q_PROPERTY(QColor fullscreenButtonHover READ fullscreenButtonHover CONSTANT FINAL)
     // A pointed-at Up Next row in the side panel.
     Q_PROPERTY(QColor fullscreenRowHover READ fullscreenRowHover CONSTANT FINAL)
-    Q_PROPERTY(QColor fullscreenPlayFill READ fullscreenPlayFill CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenPlayGlyph READ fullscreenPlayGlyph CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenSeekFill READ fullscreenSeekFill CONSTANT FINAL)
     Q_PROPERTY(QColor fullscreenSeekTrack READ fullscreenSeekTrack CONSTANT FINAL)
@@ -49,7 +48,6 @@ class ThemeFullscreen : public ThemeTypography {
     Q_PROPERTY(int fullscreenArtRadius READ fullscreenArtRadius CONSTANT FINAL)
     Q_PROPERTY(int fullscreenPanelRadius READ fullscreenPanelRadius CONSTANT FINAL)
     Q_PROPERTY(QVariantList shadowFullscreenArt READ shadowFullscreenArt CONSTANT FINAL)
-    Q_PROPERTY(QVariantList shadowFullscreenPlay READ shadowFullscreenPlay CONSTANT FINAL)
 
     Q_PROPERTY(QFont fullscreenArtist READ fullscreenArtist CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightFullscreenArtist READ lineHeightFullscreenArtist CONSTANT FINAL)
@@ -74,7 +72,6 @@ public:
     [[nodiscard]] static QColor fullscreenButtonGlyph();
     [[nodiscard]] static QColor fullscreenButtonHover();
     [[nodiscard]] static QColor fullscreenRowHover();
-    [[nodiscard]] static QColor fullscreenPlayFill();
     [[nodiscard]] static QColor fullscreenPlayGlyph();
     [[nodiscard]] static QColor fullscreenSeekFill();
     [[nodiscard]] static QColor fullscreenSeekTrack();
@@ -89,7 +86,6 @@ public:
     [[nodiscard]] int fullscreenArtRadius() const { return 20; }
     [[nodiscard]] int fullscreenPanelRadius() const { return 20; }
     [[nodiscard]] static QVariantList shadowFullscreenArt();
-    [[nodiscard]] static QVariantList shadowFullscreenPlay();
 
     [[nodiscard]] QFont fullscreenArtist() const { return m_artist.font; }
     [[nodiscard]] qreal lineHeightFullscreenArtist() const { return m_artist.lineHeight; }

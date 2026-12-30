@@ -103,11 +103,6 @@ QColor ThemeFullscreen::fullscreenRowHover()
     return white(0.08f);
 }
 
-QColor ThemeFullscreen::fullscreenPlayFill()
-{
-    return QColor(Qt::white);
-}
-
 QColor ThemeFullscreen::fullscreenPlayGlyph()
 {
     return QColor(0x10, 0x12, 0x16);
@@ -161,11 +156,6 @@ QColor ThemeFullscreen::fullscreenCaptionGlyph()
 QVariantList ThemeFullscreen::shadowFullscreenArt()
 {
     return shadowLayers({{0, 30, 80, 0, rgba(0, 0, 0, 0.55f)}});
-}
-
-QVariantList ThemeFullscreen::shadowFullscreenPlay()
-{
-    return shadowLayers({{0, 10, 28, 0, rgba(0, 0, 0, 0.35f)}});
 }
 
 } // namespace lmp::ui

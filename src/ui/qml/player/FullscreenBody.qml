@@ -233,7 +233,8 @@ Item {
                     visible: !App.playerBar.live && !App.playerBar.episode
                     Accessible.name: qsTr("Shuffle")
                     anchors.verticalCenter: parent.verticalCenter
-                    iconName: "shuffle"
+                    iconName: "player-shuffle"
+                    iconSize: 22
                     active: App.playerBar.shuffle
                     onClicked: App.playerBar.toggleShuffle()
                 }
@@ -262,7 +263,7 @@ Item {
                     Accessible.name: qsTr("Previous")
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "skip-back"
-                    iconSize: 26
+                    iconSize: 34
                     skip: true
                     onClicked: App.playerBar.previous()
                 }
@@ -299,7 +300,7 @@ Item {
                     Accessible.name: App.playerBar.episode ? qsTr("Next episode") : qsTr("Next")
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "skip-fwd"
-                    iconSize: App.playerBar.episode ? 20 : 26
+                    iconSize: App.playerBar.episode ? 24 : 34
                     skip: !App.playerBar.episode
                     onClicked: App.playerBar.next()
                 }
@@ -309,7 +310,8 @@ Item {
                     Accessible.name: App.playerBar.repeatMode === 2 ? qsTr("Repeat one")
                         : App.playerBar.repeatMode === 1 ? qsTr("Repeat all") : qsTr("Repeat off")
                     anchors.verticalCenter: parent.verticalCenter
-                    iconName: "repeat"
+                    iconName: "player-repeat"
+                    iconSize: 22
                     active: App.playerBar.repeatMode !== 0
                     badge: App.playerBar.repeatMode === 2 ? "1" : ""
                     onClicked: App.playerBar.cycleRepeat()

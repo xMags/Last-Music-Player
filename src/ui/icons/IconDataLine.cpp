@@ -47,18 +47,35 @@ const std::vector<IconEntry>& lineIcons()
             {"M7 4H9A1 1 0 0 1 10 5V19A1 1 0 0 1 9 20H7A1 1 0 0 1 6 19V5A1 1 0 0 1 7 4Z M15 4H17A1 1 0 0 1 18 5V19A1 1 0 0 1 17 20H15A1 1 0 0 1 14 19V5A1 1 0 0 1 15 4Z",
              IconPaint::Current, {}, IconPaint::None, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        // The player's own buttons: solid shapes with softened corners.
+        {"player-play",
+         {
+            {"M7 5 L19 12 L7 19Z",
+             IconPaint::Current, {}, IconPaint::Current, {}, 2.4, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-pause",
+         {
+            {"M7.6 5.4V18.6 M16.4 5.4V18.6",
+             IconPaint::None, {}, IconPaint::Current, {}, 4.4, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"skip-back",
          {
-            {"M19 20 L9 12 L19 4 L19 20Z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
-            {"M5 19L5 5",
-             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+            {"M10.8 7.4 L2.4 12 L10.8 16.6Z M21.6 7.4 L13.2 12 L21.6 16.6Z",
+             IconPaint::Current, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         {"skip-fwd",
          {
-            {"M5 4 L15 12 L5 20 L5 4Z",
-             IconPaint::Current, {}, IconPaint::None, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
-            {"M19 5L19 19",
+            {"M2.4 7.4 L10.8 12 L2.4 16.6Z M13.2 7.4 L21.6 12 L13.2 16.6Z",
+             IconPaint::Current, {}, IconPaint::Current, {}, 1.9, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-shuffle",
+         {
+            {"M2.5 7H5.4C7 7 8.4 7.8 9.3 9.1L13.1 14.9C14 16.2 15.4 17 17 17H21 M2.5 17H5.4C7 17 8.4 16.2 9.3 14.9 M13.1 9.1C14 7.8 15.4 7 17 7H21 M18.3 3.9L21.4 7L18.3 10.1 M18.3 13.9L21.4 17L18.3 20.1",
+             IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"player-repeat",
+         {
+            {"M17.2 2.6L20.6 6L17.2 9.4 M3 11.4V10A4 4 0 0 1 7 6H20 M6.8 21.4L3.4 18L6.8 14.6 M21 12.6V14A4 4 0 0 1 17 18H4",
              IconPaint::None, {}, IconPaint::Current, {}, 2, false, Qt::RoundCap, Qt::RoundJoin},
          }},
         // Back and ahead by some seconds: SkipSecondsText writes how many.

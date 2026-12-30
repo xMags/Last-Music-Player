@@ -53,7 +53,6 @@ class ThemeConstants : public ThemeFullscreen {
     Q_PROPERTY(QColor overlayButton READ overlayButton CONSTANT FINAL)
     Q_PROPERTY(QColor overlayButtonHover READ overlayButtonHover CONSTANT FINAL)
     Q_PROPERTY(QColor onOverlay READ onOverlay CONSTANT FINAL)
-    Q_PROPERTY(QVariantList shadowPlayButton READ shadowPlayButton CONSTANT FINAL)
     // The value bubble over the player's sliders.
     Q_PROPERTY(QVariantList shadowBubble READ shadowBubble CONSTANT FINAL)
     Q_PROPERTY(QVariantList shadowMenu READ shadowMenu CONSTANT FINAL)
@@ -118,7 +117,6 @@ public:
     [[nodiscard]] static QColor overlayButton();
     [[nodiscard]] static QColor overlayButtonHover();
     [[nodiscard]] static QColor onOverlay();
-    [[nodiscard]] static QVariantList shadowPlayButton();
     [[nodiscard]] static QColor artSheenTop();
     [[nodiscard]] static QColor artSheenBottom();
     [[nodiscard]] static QColor swatchRing();

@@ -17,6 +17,8 @@ T.Button {
     property int shape: IconButton.Round
     property bool active: false
     property real iconSize: 16
+    // The icon's colour at rest.
+    property color ink: Theme.fgSecondary
 
     readonly property bool lit: enabled && (hovered || down)
     readonly property bool square: shape === IconButton.Square
@@ -40,7 +42,7 @@ T.Button {
             anchors.centerIn: parent
             name: control.iconName
             size: control.iconSize
-            color: Theme.fgSecondary
+            color: control.ink
         }
     }
 

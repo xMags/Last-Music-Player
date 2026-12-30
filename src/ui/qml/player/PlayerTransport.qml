@@ -33,7 +33,9 @@ ColumnLayout {
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Shuffle")
             ToolTip.delay: 500
-            iconName: "shuffle"
+            iconName: "player-shuffle"
+            iconSize: 18
+            ink: Theme.fg
             active: App.playerBar.shuffle
             onClicked: App.playerBar.toggleShuffle()
         }
@@ -65,7 +67,8 @@ ColumnLayout {
             ToolTip.text: qsTr("Previous")
             ToolTip.delay: 500
             iconName: "skip-back"
-            iconSize: 20
+            iconSize: 24
+            ink: Theme.fg
             enabled: !transport.idle
             opacity: transport.idle ? 0.35 : 1
             onClicked: App.playerBar.previous()
@@ -105,7 +108,8 @@ ColumnLayout {
             ToolTip.text: Accessible.name
             ToolTip.delay: 500
             iconName: "skip-fwd"
-            iconSize: App.playerBar.episode ? 16 : 20
+            iconSize: App.playerBar.episode ? 18 : 24
+            ink: Theme.fg
             enabled: !transport.idle
             opacity: transport.idle ? 0.35 : 1
             onClicked: App.playerBar.next()
@@ -121,7 +125,9 @@ ColumnLayout {
             ToolTip.visible: hovered
             ToolTip.text: label
             ToolTip.delay: 500
-            iconName: "repeat"
+            iconName: "player-repeat"
+            iconSize: 18
+            ink: Theme.fg
             active: App.playerBar.repeatMode !== 0
             onClicked: App.playerBar.cycleRepeat()
 
