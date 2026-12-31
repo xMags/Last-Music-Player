@@ -61,7 +61,7 @@ int ShellLayoutViewModel::sidebarWidth() const
     if (sidebarCollapsed()) {
         return 64;
     }
-    return m_width >= kWideMinWidth ? 300 : 240;
+    return m_width >= kWideMinWidth ? 290 : 240;
 }
 
 qreal ShellLayoutViewModel::panelWidth() const

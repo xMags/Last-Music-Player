@@ -96,7 +96,7 @@ public:
     [[nodiscard]] int playerBarHeight() const { return 90; }
     [[nodiscard]] int sidebarLeftWidth() const { return 240; }
     [[nodiscard]] int sidebarRightWidth() const { return 300; }
-    [[nodiscard]] int sidebarLeftWidthWide() const { return 300; }
+    [[nodiscard]] int sidebarLeftWidthWide() const { return 290; }
     [[nodiscard]] int sidebarRightWidthWide() const { return 380; }
     [[nodiscard]] int wideWindowMinWidth() const { return 1500; }
     [[nodiscard]] int titleBarHeight() const { return 32; }

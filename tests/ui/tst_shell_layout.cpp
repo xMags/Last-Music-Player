@@ -27,9 +27,9 @@ private slots:
 void ShellLayoutTest::sidebarWidthSteps()
 {
     ShellLayoutViewModel layout;
-    layout.setWindowWidth(1500);
-    QCOMPARE(layout.sidebarWidth(), 300);
-    layout.setWindowWidth(1499);
+    layout.setWindowWidth(1180);
+    QCOMPARE(layout.sidebarWidth(), 290);
+    layout.setWindowWidth(1179);
     QCOMPARE(layout.sidebarWidth(), 240);
     layout.setWindowWidth(900);
     QCOMPARE(layout.sidebarWidth(), 240);

@@ -201,7 +201,7 @@ void MotionTest::layoutTokensMatchReference()
     QCOMPARE(theme.playerBarHeight(), 90);
     QCOMPARE(theme.sidebarLeftWidth(), 240);
     QCOMPARE(theme.sidebarRightWidth(), 300);
-    QCOMPARE(theme.sidebarLeftWidthWide(), 300);
+    QCOMPARE(theme.sidebarLeftWidthWide(), 290);
     QCOMPARE(theme.sidebarRightWidthWide(), 380);
     QCOMPARE(theme.wideWindowMinWidth(), 1500);
     QCOMPARE(theme.titleBarHeight(), 32);

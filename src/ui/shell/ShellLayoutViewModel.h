@@ -12,7 +12,7 @@ namespace lmp::ui {
 // The shell's width steps and its side panel (`App.layout`). Pure logic; the
 // shell reports its width.
 //
-//   width >= 1500: sidebar 300
+//   width >= 1180: sidebar 290
 //   width <=  899: the sidebar collapses to a 64px icon rail
 //
 //   width >= 1180: the page makes room for the side panel; in a narrower
@@ -42,7 +42,7 @@ public:
     enum class QueueTab { UpNext, History };
     Q_ENUM(QueueTab)
 
-    static constexpr int kWideMinWidth = 1500;
+    static constexpr int kWideMinWidth = 1180;
     static constexpr int kPanelBesidePageMinWidth = 1180;
     static constexpr int kCollapsedMaxWidth = 899;
 
