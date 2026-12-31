@@ -35,6 +35,8 @@ Item {
     readonly property color hoverColor: onDark ? Theme.fullscreenRowHover : Theme.hover
 
     readonly property real rowHeight: 44 + 2 * 6
+    // How far outside the view the list keeps its rows.
+    readonly property real keptRows: 320
     readonly property real headingRoom: App.queueRail.showsAutoplay ? autoplayHeading.implicitHeight : 0
 
     ListView {
@@ -48,6 +50,8 @@ Item {
         currentIndex: -1
         // Rows drawn further down are still in sight when their own place has left it.
         displayMarginBeginning: root.headingRoom
+        // A carried row holds the pointer: the list must not let go of it while it scrolls.
+        cacheBuffer: root.keptRows + Math.abs(drag.liftOffset)
 
         T.ScrollBar.vertical: AppScrollBar {
             // Just outside the rows, in the panel's padding.

@@ -22,6 +22,10 @@ namespace {
 // The focus moves only once a row that left has faded out.
 constexpr int RowsLeaveMs = 600;
 
+// Songs up next, and a place well past the rows a list keeps outside its view.
+constexpr int LongQueue = 80;
+constexpr qreal FarDown = 1600;
+
 constexpr char ListQml[] = R"(
 import QtQuick
 import LastMusicPlayer
@@ -55,6 +59,7 @@ class QueueListTest : public QObject {
 
 private slots:
     void noRowTakesFocusWhenTheQueueChanges();
+    void aRowCanBeCarriedFarDownTheQueue();
 };
 
 void QueueListTest::noRowTakesFocusWhenTheQueueChanges()
@@ -100,6 +105,52 @@ void QueueListTest::noRowTakesFocusWhenTheQueueChanges()
     QTRY_COMPARE(list->property("count").toInt(), 1);
     QTest::qWait(RowsLeaveMs);
     QCOMPARE(quickWindow->activeFocusItem(), list);
+}
+
+void QueueListTest::aRowCanBeCarriedFarDownTheQueue()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    const std::unique_ptr<lmp::core::PlayerController> player = fixture.makeController();
+    lmp::ui::QueueRailViewModel rail(*player);
+    lmp::ui::MotionEffects effects;
+    lmp::ui::AppRoot app(lmp::ui::AppRoot::Parts{.queueRail = &rail, .effects = &effects});
+    lmp::ui::AppRoot::registerInstance(&app);
+
+    QStringList names;
+    for (int number = 0; number <= LongQueue; ++number) {
+        names.append(QStringLiteral("song%1").arg(number));
+    }
+    player->playInContext(fixture.song(names.first()), fixture.songs(names));
+    settle();
+    fixture.audio.start();
+
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(ListQml, QUrl(QStringLiteral("qrc:/test/Window.qml")));
+    const std::unique_ptr<QObject> window(component.create());
+    QVERIFY2(window, qPrintable(component.errorString()));
+    auto* quickWindow = qobject_cast<QQuickWindow*>(window.get());
+    QVERIFY(QTest::qWaitForWindowExposed(quickWindow));
+    auto* list = findOfClass(quickWindow->contentItem(), "QQuickListView");
+    QVERIFY(list != nullptr);
+    QTRY_COMPARE(list->property("count").toInt(), LongQueue);
+    QTest::qWait(RowsLeaveMs);
+
+    const QString carriedKey = rail.queue()->keyAt(0);
+    const QPoint grip(150, 28);
+    const QPoint nearBottom(150, quickWindow->height() - 10);
+    QTest::mousePress(quickWindow, Qt::LeftButton, Qt::NoModifier, grip);
+    QTest::mouseMove(quickWindow, QPoint(150, 300));
+    QTest::mouseMove(quickWindow, nearBottom);
+    QTRY_VERIFY_WITH_TIMEOUT(list->property("contentY").toReal() > FarDown, 15000);
+    QTest::mouseRelease(quickWindow, Qt::LeftButton, Qt::NoModifier, nearBottom);
+
+    // It landed where it was let go, and the list came to rest.
+    QTRY_VERIFY(rail.queue()->keyAt(0) != carriedKey);
+    const qreal restingPlace = list->property("contentY").toReal();
+    QTest::qWait(300);
+    QVERIFY(qAbs(list->property("contentY").toReal() - restingPlace) < 60);
 }
 
 QTEST_MAIN(QueueListTest)

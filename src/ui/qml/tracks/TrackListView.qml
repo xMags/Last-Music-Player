@@ -82,6 +82,8 @@ Item {
     // `at` is in this item's coordinates.
     signal menuRequested(int row, point at, bool fromKeyboard)
 
+    // How far outside the view the list keeps its rows.
+    readonly property real keptRows: 320
     // As the rows size themselves (CollectionSongRow).
     readonly property int rowHeight: compact ? 42 : numbered ? 48 : 58
     // What covers the top of the list, headings and all.
@@ -193,6 +195,8 @@ Item {
             clip: root.topInset === 0
             displayMarginBeginning: root.marginUnderBar
             reuseItems: true
+            // A dragged row holds the pointer: the list must not let go of it while it scrolls.
+            cacheBuffer: root.keptRows + Math.abs(root.dragOffset)
             bottomMargin: root.bottomMargin
             keyNavigationEnabled: true
             currentIndex: -1
