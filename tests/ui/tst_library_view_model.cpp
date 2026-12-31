@@ -165,7 +165,7 @@ void LibraryViewModelTest::emptyLibraryShowsOnlyFavourites()
 {
     m_model->refresh();
     QVERIFY(m_model->empty());
-    // Most Played and Recently Added are left out while they have nothing.
+    // Most Played and New Songs are left out while they have nothing.
     QCOMPARE(titles(*m_model->playlists()), QStringList{QStringLiteral("Liked Songs")});
     QCOMPARE(m_model->albums()->count(), 0);
     QCOMPARE(m_model->songs()->totalCount(), 0);
@@ -204,7 +204,7 @@ void LibraryViewModelTest::tabsReadTheLibrary()
 
     // "Your playlists": the system playlists with songs (and the user's own).
     const QStringList playlists = titles(*m_model->playlists());
-    QCOMPARE(playlists, (QStringList{QStringLiteral("Liked Songs"), QStringLiteral("Recently Added")}));
+    QCOMPARE(playlists, (QStringList{QStringLiteral("Liked Songs"), QStringLiteral("New Songs")}));
     QCOMPARE(m_model->playlists()->cardAt(1).subtitle, QStringLiteral("3 songs"));
     QCOMPARE(m_model->playlists()->cardAt(0).kind, QStringLiteral("system"));
     QCOMPARE(m_model->playlists()->cardAt(0).key, QStringLiteral("smart-liked"));
@@ -222,7 +222,7 @@ void LibraryViewModelTest::tabsReadTheLibrary()
 
     // Every collection card has the collection menu; its items play the
     // card's songs (Download and Share join where they exist).
-    m_model->prepareCollectionMenu(QStringLiteral("system"), QStringLiteral("smart-recent"), QStringLiteral("Recently Added"));
+    m_model->prepareCollectionMenu(QStringLiteral("system"), QStringLiteral("smart-recent"), QStringLiteral("New Songs"));
     QCOMPARE(m_model->cardMenu()->count(), 4);
     QCOMPARE(m_model->cardMenu()->idAt(0), QStringLiteral("play"));
     QCOMPARE(m_model->cardMenu()->idAt(3), QStringLiteral("shuffle"));

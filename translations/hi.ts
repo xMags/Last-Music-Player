@@ -5381,8 +5381,8 @@
         <translation>आपके सबसे ज़्यादा चलाए गए गाने</translation>
     </message>
     <message>
-        <source>Recently Added</source>
-        <translation>हाल ही में जोड़े गए</translation>
+        <source>New Songs</source>
+        <translation>नए गाने</translation>
     </message>
     <message>
         <source>Your newest library additions</source>
@@ -7269,8 +7269,8 @@
         <translation>आपके लाइक किए गाने</translation>
     </message>
     <message>
-        <source>Recently Added</source>
-        <translation>हाल ही में जोड़े गए</translation>
+        <source>New in Your Library</source>
+        <translation>आपकी लाइब्रेरी में नया</translation>
     </message>
     <message>
         <source>Play now</source>

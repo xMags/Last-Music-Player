@@ -5381,8 +5381,8 @@
         <translation>Tus canciones más escuchadas</translation>
     </message>
     <message>
-        <source>Recently Added</source>
-        <translation>Agregado recientemente</translation>
+        <source>New Songs</source>
+        <translation>Canciones nuevas</translation>
     </message>
     <message>
         <source>Your newest library additions</source>
@@ -7269,8 +7269,8 @@
         <translation>Tus canciones favoritas</translation>
     </message>
     <message>
-        <source>Recently Added</source>
-        <translation>Agregado recientemente</translation>
+        <source>New in Your Library</source>
+        <translation>Nuevo en tu biblioteca</translation>
     </message>
     <message>
         <source>Play now</source>

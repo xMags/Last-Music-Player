@@ -276,6 +276,11 @@ TrackPage LibraryQueries::loadFlatPage(const TrackQuery& query)
         where += " AND COALESCE(Provider,'')<>'download'";
     }
     where += groupFilter;
+    if (query.newest > 0) {
+        where += " AND Id IN (SELECT Id " + where + " "
+            + track_rows::trackOrderClause(query.filter, QStringLiteral("DateAdded")) + " LIMIT "
+            + std::to_string(query.newest) + ")";
+    }
 
     int nextParameter = groupFilter.empty() ? 3 : 4;
     int searchParameter = 0;

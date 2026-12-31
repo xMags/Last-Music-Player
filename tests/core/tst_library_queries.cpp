@@ -101,6 +101,7 @@ private slots:
     void groupDetailMatchesTheCard();
     void flatPageFiltersSortsAndPages();
     void everyColumnSortsBothWays();
+    void theNewestStayTheSameSongs();
     void searchCanMatchTheGenre();
     void playsComeOnlyWhenAsked();
     void albumsSayWhenTheyWereAdded();
@@ -223,6 +224,30 @@ void LibraryQueriesTest::everyColumnSortsBothWays()
     QCOMPARE(firstBy(QStringLiteral("Genre"), true), QStringLiteral("Alpha"));
     QCOMPARE(firstBy(QStringLiteral("Liked"), false), QStringLiteral("Gamma"));
     QCOMPARE(firstBy(QStringLiteral("MostPlayed"), false), QStringLiteral("Beta"));
+}
+
+// Another order or a search works on the newest songs, and brings in no older ones.
+void LibraryQueriesTest::theNewestStayTheSameSongs()
+{
+    TempLibrary library;
+    QVERIFY(library.ok());
+    QVERIFY(addLibrary(library));
+    LibraryQueries queries(library.database());
+
+    TrackQuery query;
+    query.newest = 3;
+    query.limit = 2;
+    const TrackPage page = queries.loadTrackPage(query);
+    QCOMPARE(titles(page.tracks), (QStringList{QStringLiteral("Alpha"), QStringLiteral("Beta")}));
+    QCOMPARE(page.totalCount, 3);
+    QCOMPARE(page.totalSeconds, 600.0);
+
+    query.sort = QStringLiteral("Duration");
+    QCOMPARE(titles(queries.loadTracksForQuery(query)),
+             (QStringList{QStringLiteral("Gamma"), QStringLiteral("Beta"), QStringLiteral("Alpha")}));
+
+    query.searchText = QStringLiteral("South");
+    QCOMPARE(titles(queries.loadTracksForQuery(query)), QStringList{QStringLiteral("Gamma")});
 }
 
 void LibraryQueriesTest::searchCanMatchTheGenre()

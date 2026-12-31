@@ -38,7 +38,7 @@ class TrackMenuController;
 
 // The page of one local collection (`App.collection`): an album (from song
 // tags, or one the user made), a genre, a user playlist or a system playlist
-// (Favourites, Most Played, Recently Added). It follows the navigator: a
+// (Favourites, Most Played, New Songs). It follows the navigator: a
 // Collection route of one of those kinds opens it.
 //
 // The header (collection-header.ts): the cover, a collage of up to four

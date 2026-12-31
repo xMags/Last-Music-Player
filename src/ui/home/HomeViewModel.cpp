@@ -715,7 +715,8 @@ std::optional<HomeViewModel::Section> HomeViewModel::localSection(const QString&
         return shown(tr("Your Liked Songs"), songs);
     }
     if (key == QLatin1StringView("recentlyAdded") && m_recentlyAdded.count() > 0) {
-        return shown(tr("Recently Added"), songs);
+        // Not "New Songs", as its page: a row of new releases has that name.
+        return shown(tr("New in Your Library"), songs);
     }
     return std::nullopt;
 }

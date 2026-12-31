@@ -37,6 +37,9 @@ struct TrackQuery {
     QString accountOwnerId;
     bool includeRemote = true;
     bool activeOnly = true;
+    // Only the songs added last, this many, whatever the search and the sort; 0 means
+    // all. Not for playlists and album collections.
+    int newest = 0;
     int offset = 0;
     // 0 means every row.
     int limit = 0;

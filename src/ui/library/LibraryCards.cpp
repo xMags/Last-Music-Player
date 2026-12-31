@@ -100,7 +100,7 @@ QList<CollectionCardModel::Card> libraryPlaylists(core::db::LibraryQueries& libr
         core::db::TrackQuery probe = system.query;
         probe.limit = 1;
         const int count = library.loadTrackPage(probe).totalCount;
-        // Most Played and Recently Added fill themselves, so an empty one is
+        // Most Played and New Songs fill themselves, so an empty one is
         // only a dead card; Liked Songs stays, since its page says how to fill it.
         if (count == 0 && system.key != kLikedSongs) {
             continue;

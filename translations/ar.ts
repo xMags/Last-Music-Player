@@ -5469,8 +5469,8 @@
         <translation>أكثر أغانيك تشغيلًا</translation>
     </message>
     <message>
-        <source>Recently Added</source>
-        <translation>المضافة حديثًا</translation>
+        <source>New Songs</source>
+        <translation>أغانٍ جديدة</translation>
     </message>
     <message>
         <source>Your newest library additions</source>
@@ -7409,8 +7409,8 @@
         <translation>أغانيك المفضلة</translation>
     </message>
     <message>
-        <source>Recently Added</source>
-        <translation>المضافة حديثًا</translation>
+        <source>New in Your Library</source>
+        <translation>الجديد في مكتبتك</translation>
     </message>
     <message>
         <source>Play now</source>

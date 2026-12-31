@@ -180,7 +180,7 @@ void HomeViewModelTest::addSong(const QString& title, const QString& artist, con
     Track track = m_player->song(title);
     track.artist = artist;
     track.genre = genre;
-    // Recently Added lists only songs with an added time.
+    // New in Your Library lists only songs with an added time.
     track.dateAddedSortKey = ++m_added;
     QVERIFY(m_player->tracks.upsertLocalTrack(track, lmp::core::catalogSourceKey(track)).isOk());
 }
@@ -222,7 +222,7 @@ void HomeViewModelTest::sectionsFollowTheLibrary()
     addSong(QStringLiteral("Two"), QStringLiteral("Canyon"), QStringLiteral("Ambient"));
     m_home->refresh();
     QVERIFY(!m_home->empty());
-    // Nothing played or liked yet: the mixes lead the page, then Recently Added.
+    // Nothing played or liked yet: the mixes lead the page, then New in Your Library.
     QCOMPARE(sectionKeys(), (QStringList{QStringLiteral("hero"), QStringLiteral("recentlyAdded")}));
     lmp::ui::HomeSectionListModel* sections = m_home->sections();
     QCOMPARE(sections->index(1).data(lmp::ui::HomeSectionListModel::CapabilityRole).toString(), QStringLiteral("local"));
@@ -310,7 +310,7 @@ void HomeViewModelTest::shortcutsAreWholeRows()
     for (const QString& title : {QStringLiteral("One"), QStringLiteral("Two")}) {
         addSong(title, QStringLiteral("A"), {});
     }
-    // Recently Added plus four playlists with songs, one without: five, cut to three.
+    // New Songs plus four playlists with songs, one without: five, cut to three.
     for (int index = 0; index < 4; ++index) {
         QVERIFY(m_actions->addToNewPlaylist(stored(QStringLiteral("One")), QStringLiteral("P%1").arg(index)));
     }
@@ -1401,7 +1401,7 @@ void HomeViewModelTest::homeEndsWithTheLibrary()
         {QString(), QStringLiteral("lead")},
         {QStringLiteral("New Albums"), QStringLiteral("catalog")},
         {QStringLiteral("Top charts"), QStringLiteral("charts")},
-        {QStringLiteral("Recently Added"), QStringLiteral("songs")},
+        {QStringLiteral("New in Your Library"), QStringLiteral("songs")},
     };
     QCOMPARE(titlesAndKinds(home), expected);
 }
