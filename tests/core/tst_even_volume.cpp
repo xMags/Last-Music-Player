@@ -99,6 +99,7 @@ private slots:
     void streamsAreFetchedAndThrownAway();
     void nothingIsFetchedWhenDataCosts();
     void stationsAndEpisodesAreNotMeasured();
+    void closingWhileASongIsMeasuredIsSafe();
 
 private:
     void play(const Track& track, const QList<Track>& context = {});
@@ -264,6 +265,22 @@ void EvenVolumeTest::stationsAndEpisodesAreNotMeasured()
     QVERIFY(isNear(heard(), 0.5 * gainFor(-10.0)));
     play(episode);
     QVERIFY(isNear(heard(), 0.5 * gainFor(-16.0)));
+}
+
+// The lookup then answers "cancelled" while the finder is taken apart.
+void EvenVolumeTest::closingWhileASongIsMeasuredIsSafe()
+{
+    m_reader.set(QStringLiteral("Quiet.mp3"), -20.0);
+    const Track measured = m_fixture->song(QStringLiteral("Quiet"));
+    m_finder->findFirstOf({measured});
+    QTRY_VERIFY(m_finder->loudnessOf(measured).has_value());
+
+    m_fixture->resolver.deferred = true;
+    m_finder->findFirstOf({m_fixture->song(QStringLiteral("Loud"))});
+    QCOMPARE(m_fixture->resolver.calls, 2);
+    m_evenVolume.reset();
+    m_finder.reset();
+    m_fixture->resolver.finish(0);
 }
 
 QTEST_GUILESS_MAIN(EvenVolumeTest)

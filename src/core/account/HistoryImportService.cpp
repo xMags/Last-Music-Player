@@ -28,6 +28,12 @@ HistoryImportService::HistoryImportService(Dependencies dependencies, QObject* p
 {
 }
 
+HistoryImportService::~HistoryImportService()
+{
+    // A song still asked about answers "cancelled" while this is taken apart.
+    ++m_run;
+}
+
 bool HistoryImportService::stillCurrent() const
 {
     return !m_owner.isEmpty() && m_deps.accountId() == m_owner && m_deps.gate.isCurrent(m_gateGeneration);

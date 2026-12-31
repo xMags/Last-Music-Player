@@ -103,7 +103,11 @@ void PlayerController::setSink(IPlaybackSink* sink, SinkHandover handover)
     reopenCurrent(handover == SinkHandover::KeepPlaying && wasPlaying);
 }
 
-PlayerController::~PlayerController() = default;
+PlayerController::~PlayerController()
+{
+    // A lookup still under way answers "cancelled" while this is taken apart.
+    m_loads.invalidate();
+}
 
 Shuffle PlayerController::shuffle() const noexcept
 {

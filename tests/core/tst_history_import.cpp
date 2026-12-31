@@ -4,10 +4,12 @@
 
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPromise>
 #include <QSignalSpy>
 #include <QTest>
 
 #include <map>
+#include <memory>
 
 namespace account = lmp::core::account;
 namespace db = lmp::core::db;
@@ -66,6 +68,9 @@ struct Fixture {
             .candidates = [this]() { return candidates; },
             .resolve = [this](const QString& url) {
                 resolvedUrls.append(url);
+                if (unanswered) {
+                    return unanswered->future();
+                }
                 const auto found = answers.find(url);
                 const Result<QByteArray> answer = found == answers.end()
                     ? Result<QByteArray>(Failure::of(FailureKind::NotFound, QStringLiteral("unknown"), 404))
@@ -95,6 +100,8 @@ struct Fixture {
     QList<db::PlaybackEventRecord> events;
     int historySends = 0;
     bool failSave = false;
+    // Set for questions that get no answer.
+    std::unique_ptr<QPromise<Result<QByteArray>>> unanswered;
     std::unique_ptr<account::HistoryImportService> service;
 };
 
@@ -168,6 +175,21 @@ private slots:
         QVERIFY(!fixture.service->offering());
         QCOMPARE(offer.count(), 2);
         QVERIFY(fixture.events.isEmpty());
+    }
+
+    // The question then answers "cancelled" while the service is taken apart.
+    void closingWhileASongIsAskedAboutIsSafe()
+    {
+        Fixture fixture;
+        fixture.unanswered = std::make_unique<QPromise<Result<QByteArray>>>();
+        fixture.unanswered->start();
+        fixture.candidates = {candidate(remoteSong(QStringLiteral("a"), QStringLiteral("https://example.invalid/a")),
+                                        QStringLiteral("k-a"), QStringLiteral("2024-01-01 10:00:00"))};
+        fixture.service->offerIfDue();
+        fixture.service->accept();
+        QVERIFY(fixture.service->importing());
+        fixture.service.reset();
+        QCOMPARE(fixture.resolvedUrls.size(), 1);
     }
 
     void acceptImportsResolvableSongsAndSkipsTheRest()

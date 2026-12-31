@@ -42,6 +42,7 @@ private slots:
     void shuffleAndPlayShufflesAndSavesShuffleOn();
     void togglePlayPausesAndResumes();
     void aSongPausedWhileItLoadsStaysPaused();
+    void closingWhileASongIsLookedUpIsSafe();
     void anotherSongStartsAfterAPauseWhileLoading();
     void autoplayLeavesASongTheListenerChoseAlone();
     void autoplayLeavesAPausedSongAlone();
@@ -210,6 +211,18 @@ void PlayerControllerTest::aSongPausedWhileItLoadsStaysPaused()
     QVERIFY(!fixture.audio.opens.last().autoplay);
     fixture.audio.ready();
     QCOMPARE(player->state(), PlayerController::State::Paused);
+}
+
+// The lookup then answers "cancelled" while the player is taken apart.
+void PlayerControllerTest::closingWhileASongIsLookedUpIsSafe()
+{
+    PlayerFixture fixture;
+    fixture.resolver.deferred = true;
+    std::unique_ptr<PlayerController> player = fixture.makeController();
+    const QList<Track> songs = fixture.songs({"One", "Two", "Three"});
+    player->playInContext(songs.first(), songs);
+    player.reset();
+    QCOMPARE(fixture.resolver.calls, 1);
 }
 
 void PlayerControllerTest::anotherSongStartsAfterAPauseWhileLoading()

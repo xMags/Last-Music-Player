@@ -53,6 +53,7 @@ public:
 
     // Every dependency must outlive this object.
     explicit HistoryImportService(Dependencies dependencies, QObject* parent = nullptr);
+    ~HistoryImportService() override;
 
     [[nodiscard]] bool offering() const noexcept { return m_offering; }
     [[nodiscard]] bool importing() const noexcept { return m_importing; }

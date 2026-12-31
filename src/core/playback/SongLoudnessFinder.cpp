@@ -38,6 +38,8 @@ SongLoudnessFinder::SongLoudnessFinder(Dependencies dependencies, QObject* paren
 
 SongLoudnessFinder::~SongLoudnessFinder()
 {
+    // A song still under way answers "cancelled" while this is taken apart.
+    m_measurements.invalidate();
     m_stop.request_stop();
     m_worker.waitForDone();
 }
@@ -54,6 +56,7 @@ void SongLoudnessFinder::findFirstOf(const QList<Track>& songs)
         return;
     }
     m_isBusy = true;
+    const RequestScope::Token token = m_measurements.next();
     m_deps.sources.resolve(*song)
         .then(this, [this](const Result<TrackSource>& source) {
             return source ? fileOf(source.value()) : failed<QString>(source.failure());
@@ -63,9 +66,11 @@ void SongLoudnessFinder::findFirstOf(const QList<Track>& songs)
             return file ? measureFile(file.value()) : failed<double>(file.failure());
         })
         .unwrap()
-        .then(this, [this, key = catalogSourceKey(*song)](const Result<double>& loudness) { finish(key, loudness); })
-        .onCanceled(this, [this, key = catalogSourceKey(*song)]() {
-            finish(key, Failure::of(FailureKind::Cancelled));
+        .then(this, [this, token, key = catalogSourceKey(*song)](const Result<double>& loudness) {
+            finish(token, key, loudness);
+        })
+        .onCanceled(this, [this, token, key = catalogSourceKey(*song)]() {
+            finish(token, key, Failure::of(FailureKind::Cancelled));
         });
 }
 
@@ -112,8 +117,11 @@ QFuture<Result<double>> SongLoudnessFinder::measureFile(const QString& filePath)
     });
 }
 
-void SongLoudnessFinder::finish(const QString& key, const Result<double>& loudness)
+void SongLoudnessFinder::finish(RequestScope::Token token, const QString& key, const Result<double>& loudness)
 {
+    if (!m_measurements.isCurrent(token)) {
+        return;
+    }
     if (m_tried.size() >= kMaxTried) {
         m_tried.clear();
     }

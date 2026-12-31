@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/async/RequestScope.h"
 #include "core/async/Result.h"
 #include "core/model/Track.h"
 
@@ -61,12 +62,13 @@ private:
     [[nodiscard]] bool isWanted(const Track& track) const;
     [[nodiscard]] QFuture<Result<QString>> fileOf(const TrackSource& source);
     [[nodiscard]] QFuture<Result<double>> measureFile(const QString& filePath);
-    void finish(const QString& key, const Result<double>& loudness);
+    void finish(RequestScope::Token token, const QString& key, const Result<double>& loudness);
 
     Dependencies m_deps;
     QTemporaryDir m_folder;
     // By source key; nothing for one that could not be measured.
     QHash<QString, std::optional<double>> m_tried;
+    RequestScope m_measurements;
     bool m_isBusy = false;
     std::stop_source m_stop;
     QThreadPool m_worker;
