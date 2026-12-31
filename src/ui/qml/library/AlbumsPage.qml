@@ -23,8 +23,6 @@ LibraryPart {
         preferredHighlightEnd: height
         highlightRangeMode: GridView.ApplyRange
         bottomMargin: 60 - rowGap
-        minimumCardWidth: 165
-        columnGap: 22
         rowGap: 26
         cardHeight: cardWidth + 9 + textHeight
         model: App.library.albums

@@ -75,9 +75,10 @@ private slots:
         QTest::addColumn<int>("width");
         QTest::addColumn<int>("cardsInView");
         QTest::newRow("narrow") << 300 << 2;
-        QTest::newRow("just too narrow for four") << 734 << 3;
-        QTest::newRow("four at the least width") << 735 << 4;
-        QTest::newRow("wide") << 1262 << 6;
+        QTest::newRow("a small window") << 747 << 4;
+        QTest::newRow("a medium window") << 990 << 5;
+        QTest::newRow("a large window") << 1130 << 5;
+        QTest::newRow("a whole screen") << 1678 << 6;
     }
 
     void wholeCardsShareTheWidth()
@@ -105,7 +106,7 @@ private slots:
         QFETCH(Qt::LayoutDirection, direction);
         QGuiApplication::setLayoutDirection(direction);
         const auto restored = qScopeGuard([] { QGuiApplication::setLayoutDirection(Qt::LeftToRight); });
-        const std::unique_ptr<QQuickItem> shelf = makeShelf(747);
+        const std::unique_ptr<QQuickItem> shelf = makeShelf(748);
         QVERIFY(shelf);
         const QList<QQuickItem*> rows = itemsNamed(shelf.get(), "QQuickListView");
         const QList<QQuickItem*> arrows = itemsNamed(shelf.get(), "ShelfArrow");

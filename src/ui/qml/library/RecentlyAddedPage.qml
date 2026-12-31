@@ -33,8 +33,6 @@ LibraryScroller {
                 id: covers
 
                 width: parent.width
-                minimumCardWidth: 165
-                spacing: 22
                 rowSpacing: 26
                 model: group.cards
 

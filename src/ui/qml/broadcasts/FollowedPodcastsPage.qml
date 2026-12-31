@@ -9,8 +9,6 @@ Item {
         id: shows
 
         anchors.fill: parent
-        minimumCardWidth: 148
-        columnGap: 16
         rowGap: 22
         model: App.podcasts.allFollowed
 

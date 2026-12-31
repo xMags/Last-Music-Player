@@ -10,7 +10,7 @@ Grid {
 
     property alias model: cards.model
     property alias delegate: cards.delegate
-    property int minimumCardWidth: 160
+    property int minimumCardWidth: CardSizes.leastWidth(width)
 
     readonly property real cardWidth: (width - spacing * (columns - 1)) / columns
 

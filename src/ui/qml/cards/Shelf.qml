@@ -35,7 +35,7 @@ Column {
     // Their text is centred, as Card.centred.
     property bool skeletonCentred: skeletonRound
     // The cards share the row's width, as many as fit at this width or more.
-    property int minimumCardWidth: 165
+    property int minimumCardWidth: CardSizes.leastWidth(width)
     property int cardsInView:
         Math.max(2, Math.floor((width + cardSpacing) / (minimumCardWidth + cardSpacing)))
     readonly property real cardWidth: Math.max(0, (width - cardSpacing * (cardsInView - 1)) / cardsInView)
@@ -51,7 +51,7 @@ Column {
     property Component leadCard: null
     property Component lastCard: null
     // How far the row reaches past each side, into the page's gutter.
-    readonly property int bleed: 24
+    readonly property int bleed: 19
     // Between an arrow and the cover beside it.
     readonly property int arrowGap: 6
     // Room above the cards inside the clip, into the 16px under the heading.

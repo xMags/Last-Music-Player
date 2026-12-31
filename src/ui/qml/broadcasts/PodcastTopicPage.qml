@@ -26,8 +26,6 @@ Item {
         id: shows
 
         anchors.fill: parent
-        minimumCardWidth: 148
-        columnGap: 16
         rowGap: 22
         pending: page.model.loading
         model: page.model.podcasts

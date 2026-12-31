@@ -22,6 +22,7 @@ set_source_files_properties("${CMAKE_SOURCE_DIR}/assets/SignInServiceMark.png"
 set_source_files_properties(qml/settings/SettingsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # The Addons page's own colours.
 set_source_files_properties(qml/addons/AddonsStyle.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/cards/CardSizes.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/cards/SilkClock.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/controls/LoadingArt.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
@@ -35,6 +36,7 @@ set(LMP_UI_QML_FILES
     qml/cards/Card.qml
     qml/cards/CardFrame.qml
     qml/cards/CardSheen.qml
+    qml/cards/CardSizes.qml
     qml/motion/CascadeIn.qml
     qml/motion/MotionLayer.qml
     qml/motion/SharedCover.qml

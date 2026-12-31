@@ -4,6 +4,7 @@
 #include <QMetaObject>
 #include <QQmlComponent>
 #include <QQmlEngine>
+#include <QQmlProperty>
 #include <QQuickItem>
 #include <QTest>
 #include <QUrl>
@@ -68,6 +69,7 @@ private slots:
         QQmlEngine engine;
         const std::unique_ptr<QQuickItem> rows = createRows(engine);
         QVERIFY(rows);
+        QVERIFY(QQmlProperty::write(rows.get(), QStringLiteral("minimumCardWidth"), 160));
 
         layOut(*rows, width);
         QTEST(static_cast<int>(firstRowOf(*rows).size()), "columns");

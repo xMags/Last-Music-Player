@@ -25,8 +25,6 @@ LibraryScroller {
             id: playlists
 
             width: parent.width
-            minimumCardWidth: 165
-            spacing: 22
             rowSpacing: 26
             model: App.library.playlists
 

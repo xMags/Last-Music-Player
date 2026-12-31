@@ -341,12 +341,9 @@ Item {
         id: pendingCards
 
         SkeletonGrid {
-            readonly property bool songs: page.model.expected === "song"
-
             rowCount: 3
             round: page.model.expected === "artist"
-            minimumCardWidth: songs ? 160 : cardsView.minimumCardWidth
-            rowGap: songs ? 24 : cardsView.rowGap
+            rowGap: page.model.expected === "song" ? 24 : cardsView.rowGap
         }
     }
 
@@ -527,10 +524,9 @@ Item {
             width: cardsView.innerWidth
             sourceComponent: top
         }
-        // .catalog-grid: repeat(auto-fill, minmax(150px, 1fr)), gap 28px 20px.
         // Each cell holds a card and the gaps after it, so the grid is 20px
         // wider than the page to take the last column's.
-        readonly property int minimumCardWidth: 150
+        readonly property int minimumCardWidth: CardSizes.leastWidth(innerWidth)
         readonly property int rowGap: 28
         readonly property real innerWidth: cardsView.width - 20
         readonly property int columns: Math.max(1, Math.floor(cardsView.width / (minimumCardWidth + 20)))

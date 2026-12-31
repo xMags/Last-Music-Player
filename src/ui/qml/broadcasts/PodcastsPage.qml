@@ -41,8 +41,6 @@ Item {
         id: shows
 
         anchors.fill: parent
-        minimumCardWidth: 148
-        columnGap: 16
         rowGap: 22
         pending: App.podcasts.loading
         model: App.podcasts.found

@@ -13,7 +13,7 @@ Item {
     property bool round: false
     // False for covers alone (charts).
     property bool hasText: true
-    property int minimumCardWidth: 160
+    property int minimumCardWidth: CardSizes.leastWidth(width)
     property int columnGap: 20
     property int rowGap: 24
 
