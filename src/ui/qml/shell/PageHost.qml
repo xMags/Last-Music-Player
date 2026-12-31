@@ -25,16 +25,7 @@ Item {
     }
 
     // Only the selected loader participates in layout and focus restoration.
-    readonly property Loader content: {
-        switch (App.navigator.currentKind) {
-        case Route.Home: return home
-        case Route.Browse: return browse
-        case Route.Settings: return settings
-        case Route.Offline: return offline
-        case Route.Library: return library
-        default: return secondary.source.toString() !== "" ? secondary : detail
-        }
-    }
+    readonly property Loader content: loaderOfRoute()
 
     Connections {
         target: App
@@ -54,6 +45,36 @@ Item {
         return kind === Route.Library || kind === Route.Offline || kind === Route.Stations || host.showsPodcasts()
             || (kind === Route.Collection && !host.showsArtist())
             || host.showsCatalog()
+    }
+
+    // Asked of the route itself, never of another binding: one that has not caught up with a
+    // new route yet would have the wrong page built, only to be thrown away.
+    function loaderOfRoute(): Loader {
+        switch (App.navigator.currentKind) {
+        case Route.Home: return home
+        case Route.Browse: return browse
+        case Route.Settings: return settings
+        case Route.Offline: return offline
+        case Route.Library: return library
+        default: return host.secondaryPage() !== "" ? secondary : detail
+        }
+    }
+
+    // The file of a page that has one of its own, empty for the others.
+    function secondaryPage(): string {
+        switch (App.navigator.currentKind) {
+        case Route.Podcasts: return "../broadcasts/PodcastsPage.qml"
+        case Route.NewEpisodes: return "../broadcasts/NewEpisodesPage.qml"
+        case Route.FollowedPodcasts: return "../broadcasts/FollowedPodcastsPage.qml"
+        case Route.PodcastTopic: return "../broadcasts/PodcastTopicPage.qml"
+        case Route.Podcast: return "../broadcasts/PodcastPage.qml"
+        case Route.Stations: return "../broadcasts/StationsPage.qml"
+        case Route.Charts: return "../catalog/ChartsPage.qml"
+        case Route.AroundTheWorld: return "../world/AroundTheWorldPage.qml"
+        case Route.Country: return "../world/CountryPage.qml"
+        case Route.Collection: return host.showsArtist() ? "" : "../library/CollectionPage.qml"
+        default: return host.showsCatalog() ? "../catalog/CatalogPage.qml" : ""
+        }
     }
 
     function showsPodcasts(): bool {
@@ -286,21 +307,7 @@ Item {
 
                     width: parent.width
                     height: scroller.pageScrollsItself ? parent.height : implicitHeight
-                    source: {
-                        switch (App.navigator.currentKind) {
-                        case Route.Podcasts: return "../broadcasts/PodcastsPage.qml"
-                        case Route.NewEpisodes: return "../broadcasts/NewEpisodesPage.qml"
-                        case Route.FollowedPodcasts: return "../broadcasts/FollowedPodcastsPage.qml"
-                        case Route.PodcastTopic: return "../broadcasts/PodcastTopicPage.qml"
-                        case Route.Podcast: return "../broadcasts/PodcastPage.qml"
-                        case Route.Stations: return "../broadcasts/StationsPage.qml"
-                        case Route.Charts: return "../catalog/ChartsPage.qml"
-                        case Route.AroundTheWorld: return "../world/AroundTheWorldPage.qml"
-                        case Route.Country: return "../world/CountryPage.qml"
-                        case Route.Collection: return host.showsArtist() ? "" : "../library/CollectionPage.qml"
-                        default: return host.showsCatalog() ? "../catalog/CatalogPage.qml" : ""
-                        }
-                    }
+                    source: host.secondaryPage()
                 }
 
                 Loader {
@@ -309,7 +316,7 @@ Item {
                     width: parent.width
                     height: scroller.pageScrollsItself ? parent.height : implicitHeight
                     sourceComponent: {
-                        if (host.content !== detail)
+                        if (host.loaderOfRoute() !== detail)
                             return null
                         switch (App.navigator.currentKind) {
                         case Route.Moods: return moodsPage
