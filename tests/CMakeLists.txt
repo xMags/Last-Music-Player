@@ -1072,3 +1072,11 @@ set_target_properties(userdata_probe PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
     FOLDER "tests")
 lmp_enable_strict_warnings(userdata_probe)
+
+# Another one: decodes a folder of sound files, see tests/manual/sound_files.cpp.
+qt_add_executable(sound_files manual/sound_files.cpp)
+target_link_libraries(sound_files PRIVATE lmp_core)
+set_target_properties(sound_files PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
+    FOLDER "tests")
+lmp_enable_strict_warnings(sound_files)
