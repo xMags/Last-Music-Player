@@ -190,7 +190,8 @@ signals:
     void positionChanged();
     void volumeChanged();
     void qualityChanged();
-    void shareRequested();
+    // The song the bar shows, which may be playing on another device.
+    void shareRequested(const lmp::core::Track& song);
     // Another song replaced the one shown (not the launch restore, which
     // shows a song without opening it); previousTitle and previousArtist
     // hold what was shown before, for the song-change motion.

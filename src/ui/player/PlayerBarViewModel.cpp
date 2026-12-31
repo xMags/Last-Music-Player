@@ -401,8 +401,8 @@ void PlayerBarViewModel::toggleMute()
 
 void PlayerBarViewModel::share()
 {
-    if (hasTrack()) {
-        emit shareRequested();
+    if (const core::Track* track = shownTrack()) {
+        emit shareRequested(*track);
     }
 }
 

@@ -1279,11 +1279,8 @@ CompositionRoot::CompositionRoot()
     refreshHeartsOf(m_offline);
     QObject::connect(&m_trackActions, &core::TrackActions::shareRefused, &m_toasts,
                      [this](const QString& reason) { m_toasts.show(reason); });
-    QObject::connect(&m_playerBar, &ui::PlayerBarViewModel::shareRequested, &m_share, [this]() {
-        if (const std::optional<core::Track>& track = m_player.currentTrack()) {
-            m_trackActions.share(*track);
-        }
-    });
+    QObject::connect(&m_playerBar, &ui::PlayerBarViewModel::shareRequested, &m_trackActions,
+                     &core::TrackActions::share);
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_share, [this]() { m_share.refresh(); });
     QObject::connect(&m_session, &core::account::AccountSessionService::stateChanged, &m_share,
                      [this]() { m_share.refresh(); });

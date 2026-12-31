@@ -477,6 +477,12 @@ void PlayerBarViewModelTest::anotherDevicesSongIsShownAndControlled()
     QCOMPARE(bar.elapsedSeconds(), 30.0);
     QCOMPARE(bar.totalText(), QStringLiteral("2:00"));
 
+    // The link is to the song shown, not to the one paused here.
+    QSignalSpy shared(&bar, &PlayerBarViewModel::shareRequested);
+    bar.share();
+    QCOMPARE(shared.count(), 1);
+    QCOMPARE(shared.first().first().value<Track>().title, QStringLiteral("On The Phone"));
+
     // The controls go to the phone; nothing changes here.
     const int pauses = m_fixture->audio.pauseCalls;
     const double localVolume = m_player->volume();
