@@ -58,6 +58,7 @@ private slots:
     void listPathsAreBuiltSafely();
     void followGoesToTheService();
     void tabListsPagesAndLoadsMore();
+    void aFollowKeepsTheLoadedPages();
     void viewsAreAskedForAndCounted();
     void followAnswerNamesTheArtist();
     void searchWaitsForTypingToStop();
@@ -197,6 +198,39 @@ void AccountArtistsTest::tabListsPagesAndLoadsMore()
     QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::LocalOnly));
     QVERIFY(!tab.active());
     QCOMPARE(tab.artists()->count(), 0);
+}
+
+void AccountArtistsTest::aFollowKeepsTheLoadedPages()
+{
+    lmp::test::ModeServiceFixture modes;
+    modes.modes.start();
+    lmp::core::db::FollowedArtistRepository followed(modes.library.database());
+    lmp::core::UserDataOperationGate gate;
+    lmp::core::ArtistFollowService follows(
+        {modes.session.client, modes.session.service, modes.modes, followed, gate});
+    lmp::ui::Navigator navigator;
+    lmp::ui::AccountArtistsViewModel tab({modes.session.client, modes.session.service, modes.modes, follows, navigator});
+    QVERIFY(modes.validate(QStringLiteral("owner-a")));
+    QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+
+    const auto firstPage = FakeHttpTransport::ok(
+        pageJson({artistJson(QStringLiteral("a1"), QStringLiteral("Mira Sol"))}, QStringLiteral("next-1")));
+    modes.session.transport.script(kArtistsPath, firstPage);
+    tab.reload();
+    QTRY_COMPARE(tab.artists()->count(), 1);
+    modes.session.transport.script(
+        kArtistsPath,
+        FakeHttpTransport::ok(pageJson({artistJson(QStringLiteral("a2"), QStringLiteral("Night Owls"))}, QString())));
+    tab.loadMore();
+    QTRY_COMPARE(tab.artists()->count(), 2);
+
+    modes.session.transport.script(kArtistsPath, firstPage);
+    modes.session.transport.script(kArtistsPath + QStringLiteral("/a2/follow"), FakeHttpTransport::ok("{}"));
+    tab.toggleFollow(1);
+    QTRY_VERIFY(follows.isFollowed({QStringLiteral("a2"), {}, {}}));
+    settle();
+    QCOMPARE(tab.artists()->count(), 2);
+    QVERIFY(tab.artists()->cardAt(1).followed);
 }
 
 void AccountArtistsTest::searchWaitsForTypingToStop()

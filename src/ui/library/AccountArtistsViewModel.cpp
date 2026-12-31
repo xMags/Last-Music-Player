@@ -43,12 +43,7 @@ AccountArtistsViewModel::AccountArtistsViewModel(Parts parts, QObject* parent)
     connect(&m_searchDelay, &QTimer::timeout, this, &AccountArtistsViewModel::reload);
     connect(&m_mode, &core::mode::ModeService::changed, this, &AccountArtistsViewModel::onModeChanged);
     connect(&m_session, &core::account::AccountSessionService::ownerChanged, this, &AccountArtistsViewModel::reload);
-    connect(&m_follows, &core::ArtistFollowService::followChanged, this, [this](const QString& key, bool) {
-        // A follow changes the artist's place in the default view.
-        if (m_ids.contains(key)) {
-            reload();
-        }
-    });
+    connect(&m_follows, &core::ArtistFollowService::followChanged, this, &AccountArtistsViewModel::followOne);
     onModeChanged();
 }
 
@@ -71,6 +66,27 @@ void AccountArtistsViewModel::onModeChanged()
         m_loading = false;
         emit stateChanged();
     }
+}
+
+void AccountArtistsViewModel::followOne(const QString& publicId, bool followed)
+{
+    const qsizetype row = m_ids.indexOf(publicId);
+    if (row < 0) {
+        return;
+    }
+    // A follow changes the artist's place in the default view. Reading the
+    // first page again would drop the others and lose the user's place, so
+    // a longer list keeps its order until the page opens again.
+    if (!m_hasMorePages) {
+        reload();
+        return;
+    }
+    QList<CollectionCardModel::Card> cards;
+    for (int each = 0; each < m_cards.count(); ++each) {
+        cards.append(m_cards.cardAt(each));
+    }
+    cards[row].followed = followed;
+    m_cards.setCards(cards);
 }
 
 void AccountArtistsViewModel::setQuery(const QString& query)
@@ -226,6 +242,7 @@ void AccountArtistsViewModel::apply(const core::account::LibraryArtistPage& page
                            .name = artist.name,
                            .provider = artist.provider});
     }
+    m_hasMorePages = append;
     m_cards.setCards(std::move(cards));
     m_ids = std::move(ids);
     m_identities = std::move(identities);

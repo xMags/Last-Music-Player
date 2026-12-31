@@ -107,6 +107,7 @@ private:
     void onModeChanged();
     void request(bool append);
     void apply(const core::account::LibraryArtistPage& page, bool append);
+    void followOne(const QString& publicId, bool followed);
     [[nodiscard]] static QString captionFor(const core::account::LibraryArtist& artist);
 
     core::account::AccountClient& m_client;
@@ -130,6 +131,8 @@ private:
     QString m_nextCursor;
     QString m_status;
     bool m_loading = false;
+    // Load more has added to the first page.
+    bool m_hasMorePages = false;
     bool m_active = false;
 };
 
