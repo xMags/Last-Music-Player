@@ -20,9 +20,11 @@ def playstation(seconds):
     return struct.pack(">4sIIII12x16s16x", b"VAGp", 0x20, 0, len(data), RATE, b"tone") + data
 
 
-def amiga(seconds):
-    """An 8SVX file: each sample as one of sixteen steps from the last."""
+def amiga(seconds, doubling=False):
+    """An 8SVX file: each sample as one of sixteen steps from the last, of which there are two sets."""
     steps = [-34, -21, -13, -8, -5, -3, -2, -1, 0, 1, 2, 3, 5, 8, 13, 21]
+    if doubling:
+        steps = [-128, -64, -32, -16, -8, -4, -2, -1, 0, 1, 2, 4, 8, 16, 32, 64]
     last = 0
     codes = []
     for sample in _tone(RATE, int(RATE * seconds) // 2 * 2, 64):
@@ -30,7 +32,7 @@ def amiga(seconds):
         last += steps[code]
         codes.append(code)
     body = b"\0\0" + bytes(high << 4 | low for high, low in zip(codes[::2], codes[1::2]))
-    header = struct.pack(">IIIHBBI", len(codes), 0, 0, RATE, 1, 1, 0x10000)
+    header = struct.pack(">IIIHBBI", len(codes), 0, 0, RATE, 1, 2 if doubling else 1, 0x10000)
     chunks = b"8SVX" + b"VHDR" + struct.pack(">I", len(header)) + header + b"BODY" + struct.pack(">I", len(body)) + body
     return b"FORM" + struct.pack(">I", len(chunks)) + chunks
 

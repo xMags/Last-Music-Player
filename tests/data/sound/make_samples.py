@@ -181,7 +181,8 @@ def make_forgotten():
     folder = FOLDER / "rare"
     folder.mkdir(exist_ok=True)
     encoders = {
-        "acorn.rpl": rare_encoders.acorn, "agm.wav": rare_encoders.agm, "archiver.wa": rare_encoders.archiver,
+        "acorn.rpl": rare_encoders.acorn, "agm.wav": rare_encoders.agm, "arcade.genh": rare_encoders.arcade,
+        "archiver.wa": rare_encoders.archiver,
         "bonk.bonk": rare_encoders.bonk, "criware.hca": rare_encoders.criware, "cuberoot.aifc": rare_encoders.cuberoot,
         "derf.adp": rare_encoders.derf, "eurocom.musx": rare_encoders.eurocom,
         "fastaudio.moflex": rare_encoders.fast_audio,
@@ -196,6 +197,7 @@ def make_forgotten():
     }
     for name, encode in encoders.items():
         (folder / name).write_bytes(encode(0.5))
+    (folder / "doubling.8svx").write_bytes(simple_encoders.amiga(0.5, doubling=True))
     for bits in (16, 24):
         (folder / f"float{bits}.wav").write_bytes(rare_encoders.odd_floats(0.5, bits))
 

@@ -727,6 +727,22 @@ def ahx(layer2):
     return header.ljust(0x20 - 2, b"\0") + b"(c)CRI" + b"".join(frames)
 
 
+def arcade(seconds):
+    """A GENH file with the sound of a Yamaha AICA chip."""
+    growth = [230, 230, 230, 230, 307, 409, 512, 614]
+
+    def decode(state, code):
+        sample, step = state
+        change = step * (2 * (code & 7) + 1) // 8
+        return clip(sample - change if code & 8 else sample + change), clip(step * growth[code & 7] >> 8, 127, 24576)
+
+    start = 0x800
+    samples = tone(RATE, int(RATE * seconds) // 1024 * 1024)
+    codes, _ = follow(samples, (0, 127), range(16), decode)
+    header = b"GENH" + struct.pack("<8I", 1, 512, RATE, 0xFFFFFFFF, len(samples), 10, start, start)
+    return header.ljust(start, b"\0") + low_first(codes)
+
+
 # Bare packets: ffmpeg decodes these, but reads no file that holds them
 
 

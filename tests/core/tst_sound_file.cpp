@@ -313,6 +313,7 @@ void SoundFileTest::compressedFilesSoundRight_data()
     // Written by hand: tests/data/sound/rare_encoders.py.
     QTest::newRow("rare/acorn.rpl") << AudioCodec::Other << 16000 << 1 << 0.5;
     QTest::newRow("rare/agm.wav") << AudioCodec::Other << 16000 << 1 << 0.445;
+    QTest::newRow("rare/arcade.genh") << AudioCodec::Other << 16000 << 1 << 0.448;
     QTest::newRow("rare/archiver.wa") << AudioCodec::Other << 16000 << 1 << 0.496;
     QTest::newRow("rare/bonk.bonk") << AudioCodec::Other << 16000 << 1 << 0.448;
     QTest::newRow("rare/court.wav") << AudioCodec::Other << 16000 << 1 << 1.6;
@@ -320,6 +321,7 @@ void SoundFileTest::compressedFilesSoundRight_data()
     QTest::newRow("rare/criware.hca") << AudioCodec::Other << 16000 << 1 << 0.448;
     QTest::newRow("rare/cuberoot.aifc") << AudioCodec::Other << 16000 << 1 << 0.5;
     QTest::newRow("rare/derf.adp") << AudioCodec::Other << 22050 << 1 << 0.5;
+    QTest::newRow("rare/doubling.8svx") << AudioCodec::Other << 16000 << 1 << 0.5;
     QTest::newRow("rare/eurocom.musx") << AudioCodec::Other << 16000 << 1 << 0.497;
     QTest::newRow("rare/fastaudio.moflex") << AudioCodec::Other << 16000 << 1 << 0.496;
     QTest::newRow("rare/float16.wav") << AudioCodec::Pcm << 16000 << 1 << 0.5;
