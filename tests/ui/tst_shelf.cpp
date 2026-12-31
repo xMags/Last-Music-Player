@@ -6,6 +6,7 @@
 #include <QTest>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include <algorithm>
 #include <memory>
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
@@ -23,6 +24,26 @@ Shelf {
 
     model: 12
     delegate: Rectangle {
+        width: shelf.cardWidth
+        height: shelf.cardWidth
+    }
+}
+)";
+
+// Too few cards to fill the row.
+constexpr char ShortShelfQml[] = R"(
+import QtQuick
+import LastMusicPlayer
+Shelf {
+    id: shelf
+
+    LayoutMirroring.enabled: Direction.mirrored
+    LayoutMirroring.childrenInherit: true
+
+    model: 2
+    delegate: Rectangle {
+        required property int index
+        objectName: "card" + index
         width: shelf.cardWidth
         height: shelf.cardWidth
     }
@@ -169,6 +190,38 @@ private slots:
         shelf->setWidth(1000);
         QCOMPARE(shelf->property("cardsInView").toInt(), 5);
         QTRY_VERIFY(qAbs(cardsPassed() - 3.0) < 0.01);
+    }
+
+    void aShortRowStartsAtTheReadingSide_data()
+    {
+        anArrowMovesByWholeCards_data();
+    }
+
+    void aShortRowStartsAtTheReadingSide()
+    {
+        QFETCH(Qt::LayoutDirection, direction);
+        QGuiApplication::setLayoutDirection(direction);
+        const auto restored = qScopeGuard([] { QGuiApplication::setLayoutDirection(Qt::LeftToRight); });
+        const std::unique_ptr<QQuickItem> shelf = makeShelf(747, ShortShelfQml);
+        QVERIFY(shelf);
+        QQuickItem* row = itemsNamed(shelf.get(), "QQuickListView").constFirst();
+        QVERIFY(QMetaObject::invokeMethod(row, "forceLayout"));
+        const QList<QQuickItem*> cards = itemsNamed(row, "QQuickRectangle");
+        QCOMPARE(cards.size(), 2);
+        // How far the nearest card stands from the side one reads from.
+        const auto gap = [&] {
+            qreal nearest = shelf->width();
+            for (const QQuickItem* card : cards) {
+                const qreal left = card->mapToItem(shelf.get(), QPointF()).x();
+                const qreal fromStart = direction == Qt::RightToLeft ? shelf->width() - left - card->width() : left;
+                nearest = std::min(nearest, fromStart);
+            }
+            return nearest;
+        };
+        QTRY_VERIFY(qAbs(gap()) < 0.01);
+
+        shelf->setWidth(1000);
+        QTRY_VERIFY(qAbs(gap()) < 0.01);
     }
 
     void theLeadCardIsNeverCut_data()

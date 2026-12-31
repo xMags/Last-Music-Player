@@ -140,11 +140,18 @@ Column {
                 onMovementEnded: showFrom(cardsBefore(), true)
 
                 function firstPlace(): real {
-                    return originX - leftMargin
+                    const left = originX - leftMargin
+                    return Direction.mirrored ? Math.min(left, rightPlace()) : left
                 }
 
                 function lastPlace(): real {
-                    return Math.max(firstPlace(), originX + contentWidth + rightMargin - width)
+                    return Direction.mirrored ? rightPlace() : Math.max(firstPlace(), rightPlace())
+                }
+
+                // With the last pixel of the cards at the row's right edge. A mirrored row
+                // starts there, also when its cards do not fill it.
+                function rightPlace(): real {
+                    return originX + contentWidth + rightMargin - width
                 }
 
                 function cardsBefore(): int {
