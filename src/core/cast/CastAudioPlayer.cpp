@@ -32,6 +32,7 @@ void CastAudioPlayer::setSession(CastSession* session)
     m_previousMediaSessionId = 0;
     if (session != nullptr) {
         connect(session, &CastSession::mediaStatus, this, &CastAudioPlayer::applyStatus);
+        connect(session, &CastSession::loadRefused, this, &CastAudioPlayer::failSong);
     } else {
         m_poll.stop();
         m_tick.stop();
@@ -189,10 +190,7 @@ void CastAudioPlayer::applyStatus(const CastMediaStatus& status)
             emit positionChanged(id, m_duration);
             report(State::Ended);
         } else if (status.idleReason == QLatin1StringView("ERROR")) {
-            m_poll.stop();
-            m_tick.stop();
-            emit errorOccurred(id, ErrorKind::Network, QStringLiteral("The cast device could not play the song."));
-            report(State::Error);
+            failSong();
         }
         // CANCELLED and INTERRUPTED come from a stop or a newer load.
         return;
@@ -227,6 +225,17 @@ void CastAudioPlayer::applyStatus(const CastMediaStatus& status)
     if (id == m_loadId) {
         setStalled(status.playerState == QLatin1StringView("BUFFERING"));
     }
+}
+
+void CastAudioPlayer::failSong()
+{
+    if (m_loadId == 0 || m_state == State::Idle || m_state == State::Error) {
+        return;
+    }
+    m_poll.stop();
+    m_tick.stop();
+    emit errorOccurred(m_loadId, ErrorKind::Network, QStringLiteral("The cast device could not play the song."));
+    report(State::Error);
 }
 
 bool CastAudioPlayer::pausesOnceOpen(const QString& playerState)

@@ -72,12 +72,15 @@ signals:
     // The connection ended after `ready` (the device or the network).
     void closed(const QString& reason);
     void mediaStatus(const lmp::core::cast::CastMediaStatus& status);
+    // The device refused the newest load.
+    void loadRefused();
 
 private:
     void onOpened();
     void onReceived(const QByteArray& bytes);
     void onTransportClosed(const QString& reason);
     void handle(const CastMessage& message);
+    [[nodiscard]] bool refusesNewestLoad(const QString& type, const QJsonObject& json) const;
     void send(const char* nameSpace, const QString& destination, const QByteArray& json);
     void sendMediaCommand(const char* type, std::optional<double> currentTime = std::nullopt);
     void finish(const QString& reason);
@@ -94,6 +97,7 @@ private:
     qint64 m_mediaSessionId = 0;
     std::optional<QByteArray> m_pendingLoad;
     int m_requestId = 0;
+    int m_loadRequestId = 0;
 };
 
 } // namespace lmp::core::cast

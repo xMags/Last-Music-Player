@@ -174,6 +174,10 @@ void CastSession::handle(const CastMessage& message)
         return;
     }
     if (message.nameSpace == QLatin1StringView(MediaNamespace)) {
+        if (refusesNewestLoad(type, json)) {
+            emit loadRefused();
+            return;
+        }
         if (type != QLatin1StringView("MEDIA_STATUS")) {
             return;
         }
@@ -198,6 +202,13 @@ void CastSession::handle(const CastMessage& message)
     }
 }
 
+bool CastSession::refusesNewestLoad(const QString& type, const QJsonObject& json) const
+{
+    const bool isRefusal = type == QLatin1StringView("LOAD_FAILED") || type == QLatin1StringView("INVALID_REQUEST");
+    return isRefusal && m_loadRequestId != 0
+        && json.value(QStringLiteral("requestId")).toInteger() == m_loadRequestId;
+}
+
 void CastSession::send(const char* nameSpace, const QString& destination, const QByteArray& json)
 {
     if (!m_open || m_finished) {
@@ -214,9 +225,10 @@ void CastSession::load(const CastLoadRequest& request)
     if (!request.artworkUrl.isEmpty()) {
         metadata.insert(QStringLiteral("images"), QJsonArray{QJsonObject{{QStringLiteral("url"), request.artworkUrl}}});
     }
+    m_loadRequestId = nextRequestId();
     QJsonObject load{{QStringLiteral("type"), QStringLiteral("LOAD")},
                      {QStringLiteral("autoplay"), request.autoplay},
-                     {QStringLiteral("requestId"), nextRequestId()},
+                     {QStringLiteral("requestId"), m_loadRequestId},
                      {QStringLiteral("media"),
                       QJsonObject{{QStringLiteral("contentId"), request.url},
                                   {QStringLiteral("contentType"), QStringLiteral("audio/mpeg")},

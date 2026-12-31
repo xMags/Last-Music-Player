@@ -547,6 +547,37 @@ private slots:
         QCOMPARE(errors.count(), 1);
         QCOMPARE(player.state(), IAudioPlayer::State::Error);
     }
+
+    void castPlayerReportsASongTheDeviceRefused()
+    {
+        SessionFixture fixture;
+        fixture.makeReady();
+        cast::CastAudioPlayer player;
+        player.setSession(fixture.session.get());
+        QSignalSpy errors(&player, &IAudioPlayer::errorOccurred);
+        const auto refuse = [&fixture](qint64 requestId) {
+            fixture.transport->deliver(cast::MediaNamespace,
+                                       QJsonObject{{QStringLiteral("type"), QStringLiteral("LOAD_FAILED")},
+                                                   {QStringLiteral("requestId"), requestId}});
+        };
+        const auto lastRequestId = [&fixture]() {
+            return payloadOf(fixture.transport->messages().last()).value(QStringLiteral("requestId")).toInteger();
+        };
+
+        (void)player.open(QUrl(QStringLiteral("https://media.invalid/a.mp3")), true, 0.0);
+        const qint64 first = lastRequestId();
+        const quint64 second = player.open(QUrl(QStringLiteral("https://media.invalid/b.mp3")), true, 0.0);
+        const qint64 current = lastRequestId();
+
+        // The answer for a song that was skipped says nothing about this one.
+        refuse(first);
+        QCOMPARE(errors.count(), 0);
+
+        refuse(current);
+        QCOMPARE(errors.count(), 1);
+        QCOMPARE(errors.first().first().toULongLong(), second);
+        QCOMPARE(player.state(), IAudioPlayer::State::Error);
+    }
 };
 
 QTEST_GUILESS_MAIN(CastTest)

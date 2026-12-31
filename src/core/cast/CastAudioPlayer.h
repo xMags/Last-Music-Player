@@ -45,6 +45,8 @@ public:
 
     // Called by the session's mediaStatus signal; public for tests.
     void applyStatus(const CastMediaStatus& status);
+    // The device could not play the song it was given.
+    void failSong();
 
     static constexpr int StatusPollMs = 1000;
     static constexpr int PositionTickMs = 500;
