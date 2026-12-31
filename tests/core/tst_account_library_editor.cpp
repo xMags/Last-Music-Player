@@ -342,6 +342,14 @@ void AccountLibraryEditorTest::refusedEditIsReported()
              FailureKind::NotFound);
     QCOMPARE(failed.count(), 1);
     QVERIFY(!failed.first().first().toString().isEmpty());
+
+    // The page already shows the new order: told to read the stored one again.
+    QSignalSpy changed(&fixture.editor, &AccountLibraryEditor::playlistChanged);
+    const QString key = QStringLiteral("account-playlist|p1");
+    fixture.http().script(QStringLiteral("/v1/music/playlists/p1"), FakeHttpTransport::failed(FailureKind::Server, 503));
+    QVERIFY(!outcome(fixture.editor.replacePlaylist(key, {accountSong(QStringLiteral("s2"))}))->isOk());
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(changed.first().first().toString(), key);
 }
 
 void AccountLibraryEditorTest::accountPlaylistPagesReadTheActiveAccount()

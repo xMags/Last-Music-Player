@@ -231,6 +231,10 @@ QFuture<Result<void>> AccountLibraryEditor::afterEdit(QFuture<Result<void>> call
                 m_deps.session.handleUnauthorized(context);
             }
             emit failed(failureMessage);
+            if (!playlistKey.isEmpty()) {
+                // A page that already shows the change goes back to what is stored.
+                emit playlistChanged(playlistKey);
+            }
             return result;
         }
         // The service holds the change; the stored copy follows.
