@@ -53,6 +53,7 @@ private slots:
     void cardsOpenCollectionPages();
     void songsSortAndFilter();
     void downloadsAreToldFromOwnFiles();
+    void anAccountsSongsAreListedToo();
     void albumsSortAndAreFound();
     void recentlyAddedGroupsTheNewestAlbums();
     void seeAllMixesShowsOnlyMixes();
@@ -406,6 +407,50 @@ void LibraryViewModelTest::downloadsAreToldFromOwnFiles()
     m_model->chooseSort(QStringLiteral("all"));
     QCOMPARE(m_model->songs()->totalCount(), 2);
     QCOMPARE(m_model->title(), QStringLiteral("Songs"));
+}
+
+void LibraryViewModelTest::anAccountsSongsAreListedToo()
+{
+    lmp::core::db::Database& database = m_modes->library.database();
+    lmp::core::db::LibraryQueries queries(database);
+    lmp::core::db::GroupQueries groups(database);
+    lmp::core::db::TrackRepository tracks(database);
+    Track file;
+    file.title = QStringLiteral("Own");
+    QVERIFY(tracks.upsertLocalTrack(file, QStringLiteral("local|Own")).isOk());
+
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    QVERIFY(m_modes->modes.setMode(lmp::core::mode::SourceMode::Account));
+    Track online;
+    online.title = QStringLiteral("Online");
+    online.sourceKind = QStringLiteral("remote");
+    online.origin = QStringLiteral("account");
+    online.remoteId = QStringLiteral("song-1");
+    online.sourceUrl = QStringLiteral("https://music.example.test/song-1");
+    QVERIFY(m_modes->accounts.ensureAccountTrack(QStringLiteral("owner-a"), online).isOk());
+
+    // Downloads were chosen while there was no account; an account has a page for them.
+    m_player->settings.setString(lmp::core::settings::keys::LibrarySongsShown, QStringLiteral("downloads"));
+    LibraryViewModel model(LibraryViewModel::Parts{.library = queries,
+                                                   .groups = groups,
+                                                   .actions = *m_actions,
+                                                   .collections = *m_collectionActions,
+                                                   .mixes = *m_mixes,
+                                                   .player = *m_controller,
+                                                   .scanner = *m_scanner,
+                                                   .trackMenu = *m_menu,
+                                                   .navigator = *m_navigator,
+                                                   .mode = &m_modes->modes,
+                                                   .settings = &m_player->settings});
+    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("songs")}}));
+    QCOMPARE(model.tab(), QStringLiteral("songs"));
+    QCOMPARE(model.title(), QStringLiteral("Songs"));
+    QCOMPARE(model.songs()->totalCount(), 2);
+
+    QVERIFY(model.prepareSortMenu());
+    model.chooseSort(QStringLiteral("files"));
+    QCOMPARE(model.songs()->totalCount(), 1);
+    QCOMPARE(model.songs()->trackAt(0).title, QStringLiteral("Own"));
 }
 
 void LibraryViewModelTest::albumsSortAndAreFound()

@@ -1528,7 +1528,6 @@ void CompositionRoot::followShownViews()
 {
     const core::mode::Capabilities capabilities = m_mode.capabilities();
     const ui::SidebarViewModel::ShownViews shown{
-        .songs = !capabilities.browseCatalogue,
         .offline = !core::mode::keepsLibraryOnThisPc(m_mode.mode()) || capabilities.downloadSongs,
         .podcasts = capabilities.playPodcasts,
         .stations = capabilities.playStations,
@@ -1537,10 +1536,7 @@ void CompositionRoot::followShownViews()
 
     // A page that is gone from the sidebar closes.
     const int open = m_navigator.currentKind();
-    const bool isDownloads = !shown.offline && open == static_cast<int>(ui::Route::Kind::Offline);
-    const bool isSongs = !shown.songs && open == static_cast<int>(ui::Route::Kind::Library)
-        && m_libraryPage.tab() == QLatin1StringView("songs");
-    if (isDownloads || isSongs) {
+    if (!shown.offline && open == static_cast<int>(ui::Route::Kind::Offline)) {
         m_sidebar.openLibraryPage(QStringLiteral("recent"));
     }
     const bool isPodcasts = !shown.podcasts && ui::PodcastsViewModel::isPodcastPage(m_navigator.current().kind());

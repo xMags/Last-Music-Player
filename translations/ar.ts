@@ -5135,6 +5135,10 @@
         <translation>تظهر هنا الأغاني التي تنزّلها.</translation>
     </message>
     <message>
+        <source>The songs in your library show here.</source>
+        <translation>تظهر هنا الأغاني الموجودة في مكتبتك.</translation>
+    </message>
+    <message>
         <source>The songs in your music folder show here.</source>
         <translation>تظهر هنا الأغاني الموجودة في مجلد الموسيقى.</translation>
     </message>

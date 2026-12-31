@@ -133,7 +133,8 @@ LibraryViewModel::LibraryViewModel(Parts parts, QObject* parent)
     m_albumsSort = savedChoice(m_settings, keys::LibraryAlbumsSort, kAlbumSorts);
     m_artistsSort = savedChoice(m_settings, keys::LibraryArtistsSort, kArtistSorts);
     m_songsSort = savedChoice(m_settings, keys::LibrarySongsSort, kSongSorts);
-    m_songsShown = savedChoice(m_settings, keys::LibrarySongsShown, kSongsShown);
+    m_songsChoice = savedChoice(m_settings, keys::LibrarySongsShown, kSongsShown);
+    m_songsShown = m_songsChoice;
     if (m_settings != nullptr) {
         m_songsReversed = m_settings->boolean(keys::LibrarySongsReversed, false);
         m_songsAsCovers = m_settings->boolean(keys::LibrarySongsCovers, false);
@@ -181,10 +182,7 @@ void LibraryViewModel::followNavigator()
     // Each history entry keeps its own page; Library opened without one shows
     // the page last opened, and its entry says which from then on.
     const QString named = route.param(QStringLiteral("tab"));
-    const bool hasSongs = m_mode == nullptr || !m_mode->capabilities().browseCatalogue;
-    const QString wanted = kTabs.contains(named) ? named : savedTab();
-    // An account's songs stand on its other pages.
-    const QString tab = wanted == kSongs && !hasSongs ? QString(kRecent) : wanted;
+    const QString tab = kTabs.contains(named) ? named : savedTab();
     m_navigator.setCurrentParam(QStringLiteral("tab"), tab);
     const bool onlyMixes = tab == kPlaylists && route.param(QStringLiteral("filter")) == QLatin1StringView("auto");
     if (onlyMixes != m_onlyMixes) {
@@ -332,8 +330,10 @@ bool LibraryViewModel::prepareSortMenu()
             items.append({.id = kAllSongs, .label = tr("All songs"), .iconName = tick(m_songsShown == kAllSongs),
                           .separatorBefore = true});
             items.append({.id = kOwnFiles, .label = tr("Your own files"), .iconName = tick(m_songsShown == kOwnFiles)});
-            items.append({.id = kDownloads, .label = tr("Downloaded songs"),
-                          .iconName = tick(m_songsShown == kDownloads)});
+            if (!listsAccountSongs()) {
+                items.append({.id = kDownloads, .label = tr("Downloaded songs"),
+                              .iconName = tick(m_songsShown == kDownloads)});
+            }
         }
         items.append({.id = kAsList, .label = tr("List"), .iconName = tick(!m_songsAsCovers), .separatorBefore = true});
         items.append({.id = kAsCovers, .label = tr("Covers"), .iconName = tick(m_songsAsCovers)});
@@ -375,11 +375,16 @@ bool LibraryViewModel::canNarrowSongs()
     if (m_songsShown != kAllSongs) {
         return true;
     }
-    core::db::TrackQuery downloads;
-    downloads.includeRemote = false;
-    downloads.scope = scopeOf(kDownloads);
-    downloads.limit = 1;
-    return m_library.loadTrackPage(downloads).totalCount > 0;
+    core::db::TrackQuery part;
+    part.includeRemote = false;
+    part.scope = scopeOf(listsAccountSongs() ? kOwnFiles : kDownloads);
+    part.limit = 1;
+    return m_library.loadTrackPage(part).totalCount > 0;
+}
+
+bool LibraryViewModel::listsAccountSongs() const
+{
+    return m_mode != nullptr && m_mode->accountSelected();
 }
 
 void LibraryViewModel::showSongs(const QString& which)
@@ -387,10 +392,8 @@ void LibraryViewModel::showSongs(const QString& which)
     if (which == m_songsShown) {
         return;
     }
-    m_songsShown = which;
+    m_songsChoice = which;
     saveChoice(keys::LibrarySongsShown, which);
-    // The page is named after what it shows.
-    emit tabChanged();
     readSongs();
     emit contentChanged();
 }
@@ -518,6 +521,13 @@ int LibraryViewModel::recentCount() const
 
 void LibraryViewModel::readSongs()
 {
+    // An account's downloads have a page of their own.
+    const QString shown = listsAccountSongs() && m_songsChoice == kDownloads ? QString(kAllSongs) : m_songsChoice;
+    if (std::exchange(m_songsShown, shown) != shown) {
+        // The page is named after what it shows.
+        emit tabChanged();
+    }
+
     core::db::TrackQuery query;
     query.sort = m_songsSort;
     query.reversed = m_songsReversed;
@@ -525,9 +535,9 @@ void LibraryViewModel::readSongs()
     query.searchGenre = true;
     query.withPlays = true;
     query.scope = scopeOf(m_songsShown);
-    // Local files only, as the current app's Songs tab: it answers "what is
-    // on this disk"; streamed songs reach the library through the other pages.
-    query.includeRemote = false;
+    // Without an account these are the files on this PC: songs only played
+    // online reach the library through the other pages.
+    query.includeRemote = listsAccountSongs() && m_songsShown == kAllSongs;
     m_songs.setSource(std::make_shared<QueryTrackSource>(m_library, query));
     followPlayer();
 }

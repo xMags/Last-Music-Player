@@ -182,8 +182,10 @@ private:
     void showTab(const QString& tab);
     void setSongsAsCovers(bool covers);
     void showSongs(const QString& which);
-    // The songs page can be narrowed: there are downloads, or it already is.
+    // The songs page can be narrowed: it lists songs of two kinds, or it already is.
     [[nodiscard]] bool canNarrowSongs();
+    // The songs page holds the account's songs beside the ones on this PC.
+    [[nodiscard]] bool listsAccountSongs() const;
     void saveChoice(QLatin1StringView key, const QString& value);
     // Whether `card` is among what the page is searched for.
     [[nodiscard]] bool isFound(const CollectionCardModel::Card& card) const;
@@ -227,6 +229,8 @@ private:
     QString m_songsSort;
     bool m_songsReversed = false;
     bool m_songsAsCovers = false;
+    // What the listener chose to see, and what the page shows of it now.
+    QString m_songsChoice;
     QString m_songsShown;
     bool m_empty = false;
 };

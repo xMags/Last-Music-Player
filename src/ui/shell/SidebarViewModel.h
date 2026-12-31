@@ -70,8 +70,6 @@ public:
 
     // The main views that come and go with where the music comes from.
     struct ShownViews {
-        // The songs on this PC.
-        bool songs = true;
         // The downloads. Without an account Library lists them, and the page
         // shows only where addons bring downloads.
         bool offline = true;

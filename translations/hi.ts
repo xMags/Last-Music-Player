@@ -5051,6 +5051,10 @@
         <translation>आपके डाउनलोड किए गाने यहाँ दिखते हैं।</translation>
     </message>
     <message>
+        <source>The songs in your library show here.</source>
+        <translation>आपकी लाइब्रेरी के गाने यहाँ दिखते हैं।</translation>
+    </message>
+    <message>
         <source>The songs in your music folder show here.</source>
         <translation>आपके संगीत फ़ोल्डर के गाने यहाँ दिखते हैं।</translation>
     </message>

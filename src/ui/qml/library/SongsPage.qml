@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// Every song on this PC, as a table or as covers.
+// Every song of the library, as a table or as covers.
 LibraryPart {
     id: page
 
@@ -62,8 +62,13 @@ LibraryPart {
         y: page.topInset + 30 + (App.library.songsAsCovers ? 0 : 42)
         width: page.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         visible: App.library.songs.totalCount === 0
-        whenEmpty: App.library.songsShown === "downloads" ? qsTr("The songs you download show here.")
-                                                          : qsTr("The songs in your music folder show here.")
+        whenEmpty: {
+            if (App.library.songsShown === "downloads")
+                return qsTr("The songs you download show here.")
+            if (App.library.songsShown === "all" && App.sourceMode === "Account")
+                return qsTr("The songs in your library show here.")
+            return qsTr("The songs in your music folder show here.")
+        }
     }
 
     TrackMenus {

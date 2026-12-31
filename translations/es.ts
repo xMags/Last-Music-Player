@@ -5051,6 +5051,10 @@
         <translation>Las canciones que descargues aparecen aquí.</translation>
     </message>
     <message>
+        <source>The songs in your library show here.</source>
+        <translation>Aquí aparecen las canciones de tu biblioteca.</translation>
+    </message>
+    <message>
         <source>The songs in your music folder show here.</source>
         <translation>Aquí aparecen las canciones de tu carpeta de música.</translation>
     </message>

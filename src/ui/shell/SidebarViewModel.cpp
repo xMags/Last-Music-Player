@@ -47,10 +47,8 @@ QList<SidebarNavListModel::Item> libraryPages(const SidebarViewModel::ShownViews
         {library, SidebarViewModel::tr("Recently added"), QStringLiteral("clock"), QStringLiteral("recent")},
         {library, SidebarViewModel::tr("Artists"), QStringLiteral("microphone"), QStringLiteral("artists")},
         {library, SidebarViewModel::tr("Albums"), QStringLiteral("album"), QStringLiteral("albums")},
+        {library, SidebarViewModel::tr("Songs"), QStringLiteral("songs"), QStringLiteral("songs")},
     };
-    if (shown.songs) {
-        pages.append({library, SidebarViewModel::tr("Songs"), QStringLiteral("songs"), QStringLiteral("songs")});
-    }
     if (shown.offline) {
         pages.append({static_cast<int>(Route::Kind::Offline), SidebarViewModel::tr("Downloads"),
                       QStringLiteral("download"), SidebarViewModel::DownloadsPage});
