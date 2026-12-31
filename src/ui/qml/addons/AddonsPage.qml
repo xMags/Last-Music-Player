@@ -129,7 +129,7 @@ Item {
         id: addDialog
     }
 
-    SettingsConfirmDialog {
+    ConfirmDialog {
         id: removeDialog
 
         property string addonId: ""
@@ -144,6 +144,7 @@ Item {
         title: qsTr("Remove %1?").arg(addonName)
         description: qsTr("Songs stop playing through it, and its key is deleted from this PC. You can add it again.")
         confirmLabel: qsTr("Remove")
+        danger: true
         onConfirmed: App.addons.removePlaybackAddon(addonId)
     }
 }

@@ -126,7 +126,7 @@ void AccessibleControlsTest::fieldsAreNamedAfterTheirLabels()
     QVERIFY(host != nullptr);
     QTRY_COMPARE(fieldNames(m_window.contentItem()), QStringList{QStringLiteral("Name")});
 
-    QQuickItem* key = create("AddonField { label: 'Key'; hint: 'Where to find it'; secret: true }");
+    QQuickItem* key = create("DialogField { label: 'Key'; hint: 'Where to find it'; secret: true }");
     QVERIFY(key != nullptr);
     QCOMPARE(fieldNames(key), QStringList{QStringLiteral("Key. Where to find it")});
     key->setProperty("error", QStringLiteral("Not this one"));

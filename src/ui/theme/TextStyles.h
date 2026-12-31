@@ -126,7 +126,6 @@ struct TextStyles {
     TextStyle settingsHeroName;
     TextStyle settingsAvatarLetter;
     TextStyle settingsTier;
-    TextStyle settingsDialogText;
     TextStyle settingsComboLabel;
     TextStyle settingsDialogState;
     TextStyle settingsFeedback;
@@ -176,7 +175,6 @@ struct TextStyles {
     TextStyle shortcutLabel;
     TextStyle menuLabel;
     TextStyle modalDescription;
-    TextStyle fieldLabel;
     TextStyle fieldInput;
     TextStyle errorText;
     TextStyle toastLabel;

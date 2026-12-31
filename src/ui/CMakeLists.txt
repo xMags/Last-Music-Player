@@ -135,6 +135,10 @@ set(LMP_UI_QML_FILES
     qml/controls/DownloadRing.qml
     qml/controls/ColorFade.qml
     qml/controls/ConfirmDialog.qml
+    qml/controls/DialogButton.qml
+    qml/controls/DialogField.qml
+    qml/controls/DialogFrame.qml
+    qml/controls/DialogHeading.qml
     qml/controls/HoverShadow.qml
     qml/controls/HoverTint.qml
     qml/controls/PopupExit.qml
@@ -148,7 +152,6 @@ set(LMP_UI_QML_FILES
     qml/controls/LoadingPicture.qml
     qml/controls/PlayButton.qml
     qml/controls/PressRipple.qml
-    qml/controls/PromptTextField.qml
     qml/controls/Ripple.qml
     qml/controls/RoundedClip.qml
     qml/controls/SearchField.qml
@@ -324,11 +327,9 @@ set(LMP_UI_QML_FILES
     qml/search/UploadCard.qml
     qml/search/UploadsRow.qml
     qml/addons/AddAddonDialog.qml
-    qml/addons/AddonButton.qml
     qml/addons/AddonCard.qml
     qml/addons/AddonCardButton.qml
     qml/addons/AddonConnection.qml
-    qml/addons/AddonField.qml
     qml/addons/AddonLogo.qml
     qml/addons/AddonShelf.qml
     qml/addons/AddonsPage.qml
@@ -372,7 +373,6 @@ set(LMP_UI_QML_FILES
     qml/settings/SettingsSelectRow.qml
     qml/settings/SettingsButton.qml
     qml/settings/SettingsSpinner.qml
-    qml/settings/SettingsConfirmDialog.qml
     qml/settings/SettingsRegionPicker.qml
     qml/settings/SettingsGroup.qml
     qml/settings/SettingsBlock.qml

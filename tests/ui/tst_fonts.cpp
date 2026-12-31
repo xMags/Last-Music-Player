@@ -100,7 +100,9 @@ void FontsTest::variableFontsGetTheExactWeight()
         QSKIP("Segoe UI is not installed here");
     }
     // Semibold is a face of its own in the classic Segoe UI (the display face).
-    QCOMPARE(QFontInfo(theme.modalTitle()).weight(), 600);
+    QFont semibold = theme.modalTitle();
+    semibold.setWeight(QFont::DemiBold);
+    QCOMPARE(QFontInfo(semibold).weight(), 600);
 }
 
 QTEST_MAIN(FontsTest)

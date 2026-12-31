@@ -1,3 +1,4 @@
+#include <QColor>
 #include <QObject>
 #include <QQmlComponent>
 #include <QQmlEngine>
@@ -12,6 +13,7 @@
 
 #include "ui/motion/MotionEffects.h"
 #include "ui/shell/AppRoot.h"
+#include "ui/theme/Theme.h"
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
 
@@ -30,6 +32,12 @@ Window {
         title: "Add a playback source"
         description: "Melometa finds music but doesn't play it. Choose where your songs should play from."
         choices: ["Add a playback addon", "Sign in", "Use an API key"]
+    }
+    property ConfirmDialog removal: ConfirmDialog {
+        parent: window.contentItem
+        title: "Delete playlist?"
+        confirmLabel: "Delete"
+        danger: true
     }
     property TextPromptDialog prompt: TextPromptDialog {
         parent: window.contentItem
@@ -100,6 +108,42 @@ private slots:
         QTRY_VERIFY(!question->property("visible").toBool());
     }
 
+    void aRemovalAsksWithADangerButton()
+    {
+        QObject* removal = m_window->property("removal").value<QObject*>();
+        QSignalSpy confirmed(removal, SIGNAL(confirmed()));
+        QVERIFY(QMetaObject::invokeMethod(removal, "open"));
+        QTRY_VERIFY(removal->property("opened").toBool());
+
+        QQuickItem* cancel = findText(m_window->contentItem(), QStringLiteral("Cancel"));
+        QVERIFY(cancel);
+        QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, centreOf(cancel));
+        QTRY_VERIFY(!removal->property("visible").toBool());
+        QCOMPARE(confirmed.count(), 0);
+
+        QVERIFY(QMetaObject::invokeMethod(removal, "open"));
+        QTRY_VERIFY(removal->property("opened").toBool());
+        QQuickItem* remove = findText(m_window->contentItem(), QStringLiteral("Delete"));
+        QVERIFY(remove);
+        QCOMPARE(remove->property("fill").value<QColor>(), m_theme.danger());
+        QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, centreOf(remove));
+        QCOMPARE(confirmed.count(), 1);
+    }
+
+    void aBusyPromptStaysOpen()
+    {
+        QObject* prompt = m_window->property("prompt").value<QObject*>();
+        QVERIFY(QMetaObject::invokeMethod(prompt, "open"));
+        QTRY_VERIFY(prompt->property("opened").toBool());
+        QVERIFY(prompt->setProperty("busy", true));
+
+        QTest::keyClick(m_window.get(), Qt::Key_Escape);
+        QVERIFY(prompt->property("opened").toBool());
+        QVERIFY(prompt->setProperty("busy", false));
+        QTest::keyClick(m_window.get(), Qt::Key_Escape);
+        QTRY_VERIFY(!prompt->property("visible").toBool());
+    }
+
     void aPromptSubmitsWithEnter()
     {
         QObject* prompt = m_window->property("prompt").value<QObject*>();
@@ -114,6 +158,7 @@ private slots:
     }
 
 private:
+    const lmp::ui::Theme m_theme;
     lmp::ui::MotionEffects m_effects;
     std::unique_ptr<lmp::ui::AppRoot> m_app;
     std::unique_ptr<QQmlEngine> m_engine;

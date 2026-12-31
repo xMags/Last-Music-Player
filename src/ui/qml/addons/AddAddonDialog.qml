@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Templates as T
 import LastMusicPlayer
 
 // Adds an addon in three steps (App.addons.adding): its address, then the
@@ -11,7 +10,7 @@ import LastMusicPlayer
 // openForKey it gives
 // an addon already in the list another key instead. A step fades into the
 // next while the dialog grows or shrinks to it.
-T.Popup {
+DialogFrame {
     id: dialog
 
     readonly property AddAddonViewModel adding: App.addons.adding
@@ -52,18 +51,6 @@ T.Popup {
         else
             doneButton.forceActiveFocus(Qt.TabFocusReason)
     }
-
-    parent: T.Overlay.overlay
-    anchors.centerIn: parent
-    width: Math.min(440, (parent ? parent.width : 440) - 48)
-    implicitHeight: implicitContentHeight + topPadding + bottomPadding
-    topPadding: 30
-    leftPadding: 28
-    rightPadding: 28
-    bottomPadding: 24
-    modal: true
-    focus: true
-    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
 
     onAboutToShow: {
         addressField.text = ""
@@ -110,38 +97,6 @@ T.Popup {
         NumberAnimation { target: steps; property: "opacity"; to: 1; duration: dialog.fadeIn }
     }
 
-    component Heading: ColumnLayout {
-        property alias title: titleText.text
-        property alias text: descriptionText.text
-
-        spacing: 4
-
-        AppText {
-            id: titleText
-
-            Layout.fillWidth: true
-            font.family: Theme.fontDisplay
-            font.pixelSize: 22
-            font.weight: Font.Bold
-            lineHeight: 30
-            lineHeightMode: Text.FixedHeight
-            color: Theme.fg
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            Accessible.role: Accessible.Heading
-        }
-
-        AppText {
-            id: descriptionText
-
-            Layout.fillWidth: true
-            font: Theme.body
-            color: Theme.fgSecondary
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-        }
-    }
-
     component Ability: RowLayout {
         property alias text: abilityText.text
 
@@ -164,49 +119,9 @@ T.Popup {
         }
     }
 
-    T.Overlay.modal: Rectangle {
-        color: Theme.scrim
-
-        BackdropBlur {
-            z: -1
-            source: App.effects.windowBackdrop
-            blurPx: 3
-        }
-
-        Behavior on opacity {
-            enabled: !Motion.reduced
-            NumberAnimation { duration: Motion.modal; easing: Motion.easeOut }
-        }
-    }
-
-    exit: PopupExit {}
-    enter: Transition {
-        enabled: !Motion.reduced
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.modal; easing: Motion.standard }
-        NumberAnimation { target: rise; property: "y"; from: 6; to: 0; duration: Motion.modal; easing: Motion.standard }
-    }
-
-    background: Item {
-        transform: Translate { id: rise }
-
-        BoxShadow {
-            anchors.fill: parent
-            layers: Theme.shadowDialog
-            radius: 22
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: 22
-            color: Theme.surface
-            border.width: 1
-            border.color: Theme.stroke
-        }
-    }
-
     contentItem: Item {
         implicitHeight: connection.implicitHeight + 24 + steps.height
-        transform: Translate { y: rise.y }
+        transform: Translate { y: dialog.rise }
         Accessible.role: Accessible.Dialog
         Accessible.name: dialog.adding.changesKey ? qsTr("Change key") : qsTr("Add a playback addon")
 
@@ -246,13 +161,14 @@ T.Popup {
                 visible: steps.shown === this
                 spacing: 0
 
-                Heading {
+                DialogHeading {
                     Layout.fillWidth: true
+                    centred: true
                     title: qsTr("Add a playback addon")
                     text: qsTr("For songs, live radio, podcasts or lyrics.")
                 }
 
-                AddonField {
+                DialogField {
                     id: addressField
 
                     Layout.fillWidth: true
@@ -272,14 +188,15 @@ T.Popup {
                     Layout.topMargin: 26
                     spacing: 8
 
-                    AddonButton {
+                    DialogButton {
                         text: qsTr("Cancel")
                         onClicked: dialog.close()
                     }
 
-                    AddonButton {
-                        primary: true
+                    DialogButton {
+                        kind: DialogButton.Primary
                         busy: addressStep.visible && dialog.adding.busy
+                        busyText: qsTr("Checking…")
                         text: qsTr("Continue")
                         onClicked: dialog.adding.lookUp(addressField.text)
                     }
@@ -294,8 +211,9 @@ T.Popup {
                 visible: steps.shown === this
                 spacing: 0
 
-                Heading {
+                DialogHeading {
                     Layout.fillWidth: true
+                    centred: true
                     title: dialog.adding.addonName
                     text: dialog.adding.addonAddress
                 }
@@ -330,7 +248,7 @@ T.Popup {
                     }
                 }
 
-                AddonField {
+                DialogField {
                     id: keyField
 
                     Layout.fillWidth: true
@@ -363,7 +281,7 @@ T.Popup {
                     Layout.topMargin: 26
                     spacing: 8
 
-                    AddonButton {
+                    DialogButton {
                         text: dialog.adding.changesKey ? qsTr("Cancel") : qsTr("Back")
                         onClicked: {
                             // A key typed for this addon must not reach another.
@@ -375,11 +293,12 @@ T.Popup {
                         }
                     }
 
-                    AddonButton {
+                    DialogButton {
                         id: addButton
 
-                        primary: true
+                        kind: DialogButton.Primary
                         busy: keyStep.visible && dialog.adding.busy
+                        busyText: qsTr("Checking…")
                         text: dialog.adding.changesKey ? qsTr("Save key") : qsTr("Add addon")
                         onClicked: dialog.adding.submitKey(keyField.text)
                     }
@@ -394,18 +313,19 @@ T.Popup {
                 visible: steps.shown === this
                 spacing: 0
 
-                Heading {
+                DialogHeading {
                     Layout.fillWidth: true
+                    centred: true
                     title: qsTr("%1 is ready").arg(dialog.adding.addonName)
                     text: dialog.adding.readyText
                 }
 
-                AddonButton {
+                DialogButton {
                     id: doneButton
 
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 26
-                    primary: true
+                    kind: DialogButton.Primary
                     text: qsTr("Done")
                     onClicked: dialog.close()
                 }

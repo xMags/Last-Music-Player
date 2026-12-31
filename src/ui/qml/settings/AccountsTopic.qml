@@ -126,13 +126,14 @@ SettingsGroup {
         }
     }
 
-    SettingsConfirmDialog {
+    ConfirmDialog {
         id: signOutDialog
 
         title: topic.atOwnServer ? qsTr("Disconnect from %1?").arg(App.source.serverAddress)
                                  : qsTr("Sign out of %1?").arg(AppInfo.displayName)
         description: qsTr("Your synced library will require signing in again on this device.")
         confirmLabel: topic.atOwnServer ? qsTr("Disconnect") : qsTr("Sign out")
+        danger: true
         onConfirmed: App.source.signOut()
     }
 }

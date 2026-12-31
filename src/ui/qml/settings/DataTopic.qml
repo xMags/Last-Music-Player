@@ -107,39 +107,43 @@ SettingsGroup {
         }
     }
 
-    SettingsConfirmDialog {
+    ConfirmDialog {
         id: historyDialog
 
         title: qsTr("Clear listening history?")
         description: qsTr("This permanently removes your synced play history and resets Listen Again and Most Played. Liked songs and playlists stay intact.")
         confirmLabel: qsTr("Clear history")
+        danger: true
         onConfirmed: App.dataPrivacy.clearHistory()
     }
 
-    SettingsConfirmDialog {
+    ConfirmDialog {
         id: removeDownloadsDialog
 
         title: qsTr("Remove all downloads?")
         description: qsTr("This deletes every downloaded song from this PC. Songs stay in your library and can be downloaded again.")
         confirmLabel: qsTr("Remove all")
+        danger: true
         onConfirmed: App.offline.removeAll()
     }
 
-    SettingsConfirmDialog {
+    ConfirmDialog {
         id: resetSettingsDialog
 
         title: qsTr("Reset settings?")
         description: qsTr("Restore all preferences to their defaults? Your music library and data are not affected.")
         confirmLabel: qsTr("Reset")
+        danger: true
         onConfirmed: App.settings.resetDefaults()
     }
 
-    SettingsConfirmDialog {
+    ConfirmDialog {
         id: resetDialog
 
         title: qsTr("Reset %1?").arg(AppInfo.displayName)
         description: qsTr("This signs you out and erases %1 settings, queue, and cached audio on this device. Your synced likes, playlists, and history stay online.").arg(AppInfo.displayName)
         confirmLabel: qsTr("Reset app")
+        danger: true
         onConfirmed: App.dataPrivacy.resetAppData()
     }
 
@@ -151,6 +155,7 @@ SettingsGroup {
         fieldLabel: qsTr("Type CLEAN UP to confirm")
         placeholderText: "CLEAN UP"
         submitLabel: qsTr("Delete all data")
+        danger: true
         onSubmitted: value => {
             if (App.dataSettings.deleteAll(value))
                 cleanupDialog.finish()

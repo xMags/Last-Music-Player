@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A field of the dialog that adds an addon: its label, the box, and a hint
-// that gives way to what is wrong with the text.
+// The text field of a dialog: its label, the box, and a hint that gives way
+// to what is wrong with the text.
 ColumnLayout {
     id: field
 
@@ -14,6 +14,7 @@ ColumnLayout {
     property alias text: input.text
     property alias placeholderText: input.placeholderText
     property alias readOnly: input.readOnly
+    property alias maximumLength: input.maximumLength
     property alias inputMethodHints: input.inputMethodHints
     property bool secret: false
     // For screen readers, which get no name for a password field.
@@ -51,7 +52,7 @@ ColumnLayout {
         echoMode: field.secret ? TextInput.Password : TextInput.Normal
         font: Theme.fieldInput
         color: Theme.fg
-        placeholderTextColor: AddonsStyle.quietText
+        placeholderTextColor: Theme.mixSrgb(Theme.fgSecondary, Theme.fgTertiary, 0.6)
         selectionColor: Theme.accentSoft2
         selectedTextColor: Theme.fg
         selectByMouse: true
@@ -80,7 +81,7 @@ ColumnLayout {
             radius: 10
             color: Theme.surfaceAlt
             border.width: input.activeFocus ? 2 : 1
-            border.color: field.error !== "" ? AddonsStyle.danger
+            border.color: field.error !== "" ? Theme.danger
                 : input.activeFocus ? Theme.accentColor : Theme.strokeStrong
         }
     }
@@ -92,7 +93,7 @@ ColumnLayout {
         visible: text !== ""
         text: field.error !== "" ? field.error : field.hint
         font: Theme.errorText
-        color: field.error !== "" ? AddonsStyle.danger : Theme.fgSecondary
+        color: field.error !== "" ? Theme.danger : Theme.fgSecondary
         horizontalAlignment: Text.AlignLeft
         wrapMode: Text.Wrap
     }

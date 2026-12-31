@@ -102,8 +102,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont settingsTier READ settingsTier CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSettingsHeroName READ lineHeightSettingsHeroName CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSettingsTier READ lineHeightSettingsTier CONSTANT FINAL)
-    Q_PROPERTY(QFont settingsDialogText READ settingsDialogText CONSTANT FINAL)
-    Q_PROPERTY(qreal lineHeightSettingsDialogText READ lineHeightSettingsDialogText CONSTANT FINAL)
     Q_PROPERTY(QFont settingsComboLabel READ settingsComboLabel CONSTANT FINAL)
     Q_PROPERTY(QFont settingsDialogState READ settingsDialogState CONSTANT FINAL)
     Q_PROPERTY(QFont settingsFeedback READ settingsFeedback CONSTANT FINAL)
@@ -160,7 +158,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont shortcutLabel READ shortcutLabel CONSTANT FINAL)
     Q_PROPERTY(QFont menuLabel READ menuLabel CONSTANT FINAL)
     Q_PROPERTY(QFont modalDescription READ modalDescription CONSTANT FINAL)
-    Q_PROPERTY(QFont fieldLabel READ fieldLabel CONSTANT FINAL)
     Q_PROPERTY(QFont fieldInput READ fieldInput CONSTANT FINAL)
     Q_PROPERTY(QFont errorText READ errorText CONSTANT FINAL)
     Q_PROPERTY(QFont toastLabel READ toastLabel CONSTANT FINAL)
@@ -294,8 +291,6 @@ public:
     [[nodiscard]] QFont settingsTier() const { return m_text.settingsTier.font; }
     [[nodiscard]] qreal lineHeightSettingsHeroName() const { return m_text.settingsHeroName.lineHeight; }
     [[nodiscard]] qreal lineHeightSettingsTier() const { return m_text.settingsTier.lineHeight; }
-    [[nodiscard]] QFont settingsDialogText() const { return m_text.settingsDialogText.font; }
-    [[nodiscard]] qreal lineHeightSettingsDialogText() const { return m_text.settingsDialogText.lineHeight; }
     [[nodiscard]] QFont settingsComboLabel() const { return m_text.settingsComboLabel.font; }
     [[nodiscard]] QFont settingsDialogState() const { return m_text.settingsDialogState.font; }
     [[nodiscard]] QFont settingsFeedback() const { return m_text.settingsFeedback.font; }
@@ -352,7 +347,6 @@ public:
     [[nodiscard]] QFont shortcutLabel() const { return m_text.shortcutLabel.font; }
     [[nodiscard]] QFont menuLabel() const { return m_text.menuLabel.font; }
     [[nodiscard]] QFont modalDescription() const { return m_text.modalDescription.font; }
-    [[nodiscard]] QFont fieldLabel() const { return m_text.fieldLabel.font; }
     [[nodiscard]] QFont fieldInput() const { return m_text.fieldInput.font; }
     [[nodiscard]] QFont errorText() const { return m_text.errorText.font; }
     [[nodiscard]] QFont toastLabel() const { return m_text.toastLabel.font; }

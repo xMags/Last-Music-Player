@@ -45,6 +45,7 @@ PageAction {
         title: qsTr("Remove these songs from this PC?")
         description: qsTr("They will no longer play without internet. You can download them again later.")
         confirmLabel: qsTr("Remove")
+        danger: true
         onConfirmed: App.offline.removeCollectionDownload(control.songs)
     }
 }

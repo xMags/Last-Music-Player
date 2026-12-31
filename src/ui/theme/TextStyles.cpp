@@ -129,7 +129,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .trackArtist = makeTextStyle(
             {.family = text, .pixelSize = 12.5, .weight = kRegular, .lineHeight = 18}),
         .modalTitle = makeTextStyle(
-            {.family = display, .pixelSize = 20, .weight = kSemiBold, .lineHeight = 26}),
+            {.family = display, .pixelSize = 22, .weight = kBold, .lineHeight = 30}),
         .paneTitle = makeTextStyle({.family = display, .pixelSize = 24, .weight = kBold, .letterSpacingEm = -0.01}),
         .settingsHeading = makeTextStyle({.family = display,
                                       .pixelSize = 32,
@@ -227,7 +227,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .settingsTier = makeTextStyle(
             {.family = text, .pixelSize = 11, .weight = kBold, .lineHeight = 16, .letterSpacingEm = 0.12}),
         // .settings-dialog p: 14px at line-height 1.5.
-        .settingsDialogText = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular, .lineHeight = 21}),
         // .settings-combo (13px, 400) and .settings-dialog-state (12.5px).
         .settingsComboLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
         .settingsDialogState = makeTextStyle({.family = text, .pixelSize = 12.5, .weight = kRegular}),
@@ -320,12 +319,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .menuLabel = makeTextStyle({.family = text, .pixelSize = 14, .weight = kMedium}),
         .modalDescription = makeTextStyle(
             {.family = text, .pixelSize = 14, .weight = kRegular, .lineHeight = 20}),
-        // .modal-field span: 10.5px, 700, letter-spacing 0.08em, uppercase.
-        .fieldLabel = makeTextStyle({.family = text,
-                                 .pixelSize = 10.5,
-                                 .weight = kBold,
-                                 .letterSpacingEm = 0.08,
-                                 .uppercase = true}),
         .fieldInput = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular}),
         .errorText = makeTextStyle({.family = text, .pixelSize = 12.5, .weight = kRegular}),
         .toastLabel = makeTextStyle({.family = text, .pixelSize = 12.5, .weight = kRegular}),

@@ -63,6 +63,7 @@ Item {
         title: App.collections.confirmTitle
         description: App.collections.confirmText
         confirmLabel: App.collections.confirmLabel
+        danger: true
         onConfirmed: App.collections.confirm()
     }
 }
