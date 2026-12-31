@@ -79,6 +79,12 @@ enum class OutboxRows {
     All,
 };
 
+// A preference value as it was sent; a newer value has a higher revision.
+struct PreferenceRevision {
+    QString key;
+    qint64 revision = 0;
+};
+
 // How a failed send is recorded.
 struct OutboxFailureMark {
     QString category;

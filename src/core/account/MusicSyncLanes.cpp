@@ -296,7 +296,7 @@ QFuture<MusicSyncService::Outcome> MusicSyncService::sendLikes(QList<db::Pending
                               const bool transient = isTransient(failure);
                               const std::chrono::seconds delay = accountRetryDelay(attempts + 1, retryAfter(failure));
                               (void)m_deps.outbox.markPendingLikeFailed(
-                                  owner, remoteTrackId,
+                                  owner, remoteTrackId, desired,
                                   {.category = failureCategory(failure),
                                    .retryDelaySeconds = transient ? static_cast<int>(delay.count()) : 0,
                                    .blocked = !transient});
@@ -309,7 +309,7 @@ QFuture<MusicSyncService::Outcome> MusicSyncService::sendLikes(QList<db::Pending
                       })
                 .unwrap();
         }
-        (void)m_deps.outbox.markPendingLikeFailed(owner, like.remoteTrackId,
+        (void)m_deps.outbox.markPendingLikeFailed(owner, like.remoteTrackId, like.desiredState,
                                                   {.category = QStringLiteral("invalid-payload"), .blocked = true});
         *failed = true;
         ++index;
@@ -329,24 +329,24 @@ QFuture<MusicSyncService::Outcome> MusicSyncService::pushPreferences()
         return ready(Outcome::Succeeded);
     }
     PortablePreferenceValues values;
-    QList<std::pair<QString, qint64>> submitted;
-    QStringList invalidKeys;
+    QList<db::PreferenceRevision> submitted;
+    QList<db::PreferenceRevision> invalid;
     int maxAttempt = 0;
     for (const db::AccountPreferenceRecord& record : records) {
         const std::optional<PortablePreferenceKey> key = parsePortablePreferenceName(record.key);
         const std::optional<QString> value = key ? validatePortablePreferenceValue(*key, record.valueJson) : std::nullopt;
         if (!key || !value) {
-            invalidKeys.append(record.key);
+            invalid.append({record.key, record.revision});
             continue;
         }
         values.insert(*key, *value);
         submitted.append({record.key, record.revision});
         maxAttempt = std::max(maxAttempt, record.attemptCount);
     }
-    const bool invalidFailed = !invalidKeys.isEmpty();
+    const bool invalidFailed = !invalid.isEmpty();
     if (invalidFailed) {
         (void)m_deps.outbox.markAccountPreferencesFailed(
-            owner, invalidKeys, {.category = QStringLiteral("invalid-payload"), .blocked = true});
+            owner, invalid, {.category = QStringLiteral("invalid-payload"), .blocked = true});
     }
     if (values.isEmpty()) {
         setSafeError(tr("One or more preference changes need attention."));
@@ -379,12 +379,8 @@ QFuture<MusicSyncService::Outcome> MusicSyncService::pushPreferences()
             }
             const bool transient = isTransient(failure);
             const std::chrono::seconds delay = accountRetryDelay(maxAttempt + 1, retryAfter(failure));
-            QStringList keys;
-            for (const auto& entry : submitted) {
-                keys.append(entry.first);
-            }
             (void)m_deps.outbox.markAccountPreferencesFailed(
-                owner, keys,
+                owner, submitted,
                 {.category = failureCategory(failure),
                  .retryDelaySeconds = transient ? static_cast<int>(delay.count()) : 0,
                  .blocked = !transient});

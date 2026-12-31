@@ -42,25 +42,24 @@ constexpr char kMarkLikeAttemptedSql[] =
 constexpr char kMarkLikeFailedSql[] =
     "UPDATE PendingLikes SET AttemptCount=AttemptCount+1, LastAttemptAtUtc=datetime('now'), "
     "NextAttemptAtUnix=CASE WHEN ? THEN 0 ELSE unixepoch()+? END, LastFailureCategory=?, IsBlocked=? "
-    "WHERE AccountId=? AND RemoteId=?;";
+    "WHERE AccountId=? AND RemoteId=? AND DesiredState=?;";
 
 constexpr char kAcknowledgeLikeSql[] = "DELETE FROM PendingLikes WHERE AccountId=? AND RemoteId=? AND DesiredState=?;";
-
-// Binds ?1 to ?4 of a "mark failed" statement; the account and id follow.
-void bindFailure(SqliteStatement& statement, const OutboxFailureMark& failure)
-{
-    const qint64 blocked = failure.blocked ? 1 : 0;
-    statement.bindInt64(1, blocked);
-    statement.bindInt64(2, std::max(0, failure.retryDelaySeconds));
-    statement.bindText(3, failure.category);
-    statement.bindInt64(4, blocked);
-}
 
 } // namespace
 
 AccountOutboxRepository::AccountOutboxRepository(Database& database)
     : m_connection(database.connection())
 {
+}
+
+void AccountOutboxRepository::bindFailure(SqliteStatement& statement, const OutboxFailureMark& failure)
+{
+    const qint64 blocked = failure.blocked ? 1 : 0;
+    statement.bindInt64(1, blocked);
+    statement.bindInt64(2, std::max(0, failure.retryDelaySeconds));
+    statement.bindText(3, failure.category);
+    statement.bindInt64(4, blocked);
 }
 
 Result<void> AccountOutboxRepository::updateEach(const char* sql, const QString& accountId, const QStringList& ids)
@@ -289,6 +288,7 @@ Result<void> AccountOutboxRepository::markPendingLikeAttempted(const QString& ac
 
 Result<void> AccountOutboxRepository::markPendingLikeFailed(const QString& accountId,
                                                             const QString& remoteTrackId,
+                                                            bool desiredState,
                                                             const OutboxFailureMark& failure)
 {
     if (accountId.isEmpty() || remoteTrackId.isEmpty()) {
@@ -301,6 +301,7 @@ Result<void> AccountOutboxRepository::markPendingLikeFailed(const QString& accou
     bindFailure(prepared.value(), failure);
     prepared.value().bindText(5, accountId);
     prepared.value().bindText(6, remoteTrackId);
+    prepared.value().bindInt64(7, desiredState ? 1 : 0);
     return prepared.value().run();
 }
 

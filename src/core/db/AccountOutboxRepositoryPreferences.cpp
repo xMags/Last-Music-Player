@@ -34,7 +34,8 @@ constexpr char kAcknowledgePreferenceSql[] =
 constexpr char kMarkPreferencesFailedSql[] =
     "UPDATE AccountPreferences SET AttemptCount=AttemptCount+1, "
     "NextAttemptAtUnix=CASE WHEN ? THEN 0 ELSE unixepoch()+? END, "
-    "LastFailureCategory=?, IsBlocked=? WHERE AccountId=? AND PreferenceKey=? AND Pending=1;";
+    "LastFailureCategory=?, IsBlocked=? WHERE AccountId=? AND PreferenceKey=? AND Revision=? "
+    "AND Pending=1;";
 
 constexpr char kPendingCountsSql[] =
     "SELECT "
@@ -174,10 +175,32 @@ Result<void> AccountOutboxRepository::acknowledgeAccountPreference(const QString
 }
 
 Result<void> AccountOutboxRepository::markAccountPreferencesFailed(const QString& accountId,
-                                                                   const QStringList& keys,
+                                                                   const QList<PreferenceRevision>& sent,
                                                                    const OutboxFailureMark& failure)
 {
-    return markEachFailed(kMarkPreferencesFailedSql, accountId, keys, failure);
+    if (accountId.isEmpty()) {
+        return tx::notFound(QStringLiteral("empty account id"));
+    }
+    if (const Result<void> begun = m_connection.exec("BEGIN IMMEDIATE;"); !begun) {
+        return begun;
+    }
+    auto prepared = m_connection.prepare(kMarkPreferencesFailedSql);
+    if (!prepared) {
+        return tx::rollbackWith(m_connection, prepared.failure());
+    }
+    SqliteStatement& statement = prepared.value();
+    for (const PreferenceRevision& preference : sent) {
+        statement.reset();
+        statement.clearBindings();
+        bindFailure(statement, failure);
+        statement.bindText(5, accountId);
+        statement.bindText(6, preference.key);
+        statement.bindInt64(7, preference.revision);
+        if (const Result<void> ran = statement.run(); !ran) {
+            return tx::rollbackWith(m_connection, ran.failure());
+        }
+    }
+    return account_rows::commitOrRollback(m_connection);
 }
 
 AccountPendingCounts AccountOutboxRepository::loadAccountPendingCounts(const QString& accountId) const

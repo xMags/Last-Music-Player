@@ -59,8 +59,11 @@ public:
                                                             int limit = 100,
                                                             OutboxRows rows = OutboxRows::DueOnly) const;
     [[nodiscard]] Result<void> markPendingLikeAttempted(const QString& accountId, const QString& remoteTrackId);
+    // Only if the request still asks for `desiredState`: the refusal of an
+    // older one must not hold back a newer opposite one.
     [[nodiscard]] Result<void> markPendingLikeFailed(const QString& accountId,
                                                      const QString& remoteTrackId,
+                                                     bool desiredState,
                                                      const OutboxFailureMark& failure);
     // Removes the request only if it still asks for `desiredState`, so a
     // newer opposite request survives the reply to an older one.
@@ -87,9 +90,9 @@ public:
     [[nodiscard]] Result<void> acknowledgeAccountPreference(const QString& accountId,
                                                             const QString& key,
                                                             qint64 revision);
-    // Pending keys only, in one transaction.
+    // Pending keys still at the revision that was sent, in one transaction.
     [[nodiscard]] Result<void> markAccountPreferencesFailed(const QString& accountId,
-                                                            const QStringList& keys,
+                                                            const QList<PreferenceRevision>& sent,
                                                             const OutboxFailureMark& failure);
 
     // All zero for an empty id or when the count fails.
@@ -106,6 +109,8 @@ public:
     [[nodiscard]] std::optional<std::size_t> recoverablePendingChangeCount(const QString& accountId) const;
 
 private:
+    // Binds ?1 to ?4 of a "mark failed" statement; the account and id follow.
+    static void bindFailure(SqliteStatement& statement, const OutboxFailureMark& failure);
     // Runs `sql` with ?1 = accountId and ?2 = each id, in one transaction.
     [[nodiscard]] Result<void> updateEach(const char* sql, const QString& accountId, const QStringList& ids);
     [[nodiscard]] Result<void> markEachFailed(const char* sql,

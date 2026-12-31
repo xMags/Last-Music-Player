@@ -200,7 +200,7 @@ void AccountOutboxRepositoryTest::likesKeepOneRequestPerSong()
 
     QVERIFY(outbox.enqueuePendingLike(pendingLike(QStringLiteral("t1"), true, QStringLiteral("2026-08-01T00:00:00Z"))));
     QVERIFY(outbox.markPendingLikeAttempted(kOwner, QStringLiteral("t1")));
-    QVERIFY(outbox.markPendingLikeFailed(kOwner, QStringLiteral("t1"), blockedMark()));
+    QVERIFY(outbox.markPendingLikeFailed(kOwner, QStringLiteral("t1"), true, blockedMark()));
     QCOMPARE(library.text("SELECT AttemptCount || '|' || IsBlocked FROM PendingLikes;"), QStringLiteral("2|1"));
     QVERIFY(outbox.loadPendingLikes(kOwner).isEmpty());
 
@@ -215,7 +215,7 @@ void AccountOutboxRepositoryTest::likesKeepOneRequestPerSong()
     QCOMPARE(due.at(0).updatedAtUtc, QStringLiteral("2026-08-02T00:00:00Z"));
     QCOMPARE(due.at(0).track->title, QStringLiteral("Song t1"));
 
-    QVERIFY(outbox.markPendingLikeFailed(kOwner, QStringLiteral("t1"), retryIn(900)));
+    QVERIFY(outbox.markPendingLikeFailed(kOwner, QStringLiteral("t1"), false, retryIn(900)));
     QVERIFY(outbox.loadPendingLikes(kOwner).isEmpty());
     QCOMPARE(outbox.loadPendingLikes(kOwner, 10, OutboxRows::All).size(), 1);
     const std::optional<int> wait = outbox.secondsUntilNextAccountRetry(kOwner, AccountRetryQueue::Likes);
@@ -278,7 +278,7 @@ void AccountOutboxRepositoryTest::preferenceFailuresTouchPendingKeysOnly()
     QVERIFY(outbox.savePendingAccountPreference(kOwner, QStringLiteral("b"), QStringLiteral("2")));
     QVERIFY(outbox.mergeRemoteAccountPreference(kOwner, QStringLiteral("c"), QStringLiteral("3"), 0));
 
-    QVERIFY(outbox.markAccountPreferencesFailed(kOwner, {QStringLiteral("a"), QStringLiteral("c")}, retryIn(120)));
+    QVERIFY(outbox.markAccountPreferencesFailed(kOwner, {{QStringLiteral("a"), 1}, {QStringLiteral("c"), 0}}, retryIn(120)));
     QCOMPARE(library.text("SELECT group_concat(Row) FROM (SELECT PreferenceKey || '=' || AttemptCount AS Row "
                           "FROM AccountPreferences ORDER BY PreferenceKey);"),
              QStringLiteral("a=1,b=0,c=0"));
@@ -303,10 +303,10 @@ void AccountOutboxRepositoryTest::pendingCountsSplitBlockedRows()
     QVERIFY(outbox.markPlaybackEventsFailed(kOwner, {QStringLiteral("e2")}, blockedMark()));
     QVERIFY(outbox.enqueuePendingLike(pendingLike(QStringLiteral("t1"), true, QStringLiteral("2026-08-01T00:00:00Z"))));
     QVERIFY(outbox.enqueuePendingLike(pendingLike(QStringLiteral("t2"), true, QStringLiteral("2026-08-01T00:00:00Z"))));
-    QVERIFY(outbox.markPendingLikeFailed(kOwner, QStringLiteral("t2"), blockedMark()));
+    QVERIFY(outbox.markPendingLikeFailed(kOwner, QStringLiteral("t2"), true, blockedMark()));
     QVERIFY(outbox.savePendingAccountPreference(kOwner, QStringLiteral("a"), QStringLiteral("1")));
     QVERIFY(outbox.savePendingAccountPreference(kOwner, QStringLiteral("b"), QStringLiteral("1")));
-    QVERIFY(outbox.markAccountPreferencesFailed(kOwner, {QStringLiteral("b")}, blockedMark()));
+    QVERIFY(outbox.markAccountPreferencesFailed(kOwner, {{QStringLiteral("b"), 1}}, blockedMark()));
     QVERIFY(outbox.mergeRemoteAccountPreference(kOwner, QStringLiteral("c"), QStringLiteral("1"), 0));
 
     const AccountPendingCounts counts = outbox.loadAccountPendingCounts(kOwner);
@@ -333,9 +333,9 @@ void AccountOutboxRepositoryTest::resettingTheScheduleMakesRowsDue()
     QVERIFY(outbox.markPlaybackEventsFailed(kOwner, {QStringLiteral("e1")}, retryIn(3600)));
     QVERIFY(outbox.markPlaybackEventsFailed(kOwner, {QStringLiteral("e2")}, blockedMark()));
     QVERIFY(outbox.enqueuePendingLike(pendingLike(QStringLiteral("t1"), true, QStringLiteral("2026-08-01T00:00:00Z"))));
-    QVERIFY(outbox.markPendingLikeFailed(kOwner, QStringLiteral("t1"), retryIn(3600)));
+    QVERIFY(outbox.markPendingLikeFailed(kOwner, QStringLiteral("t1"), true, retryIn(3600)));
     QVERIFY(outbox.savePendingAccountPreference(kOwner, QStringLiteral("a"), QStringLiteral("1")));
-    QVERIFY(outbox.markAccountPreferencesFailed(kOwner, {QStringLiteral("a")}, blockedMark()));
+    QVERIFY(outbox.markAccountPreferencesFailed(kOwner, {{QStringLiteral("a"), 1}}, blockedMark()));
 
     QVERIFY(outbox.resetRecoverableAccountRetrySchedule(kOwner));
     QCOMPARE(eventIds(outbox.loadPendingPlaybackEvents(kOwner)), QStringList{QStringLiteral("e1")});

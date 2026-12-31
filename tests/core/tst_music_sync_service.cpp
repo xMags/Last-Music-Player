@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <functional>
 #include <memory>
+#include <utility>
 
 #include "FakePlaybackClock.h"
 #include "ModeServiceFixture.h"
@@ -105,7 +106,8 @@ public:
     QFuture<Result<PortablePreferences>> putPreferences(const QString& bearer, const QByteArray& json) override
     {
         calls.append({QStringLiteral("preferences-put"), bearer, json, false, {}});
-        return answer(Result<PortablePreferences>(account::parsePortablePreferences(json)));
+        return preferencesPut ? preferencesPut()
+                              : answer(Result<PortablePreferences>(account::parsePortablePreferences(json)));
     }
 
     [[nodiscard]] int count(const QString& kind) const
@@ -117,6 +119,7 @@ public:
     std::function<QFuture<Result<void>>(const QString&)> like;
     std::function<QFuture<Result<QStringList>>(const QStringList&)> history;
     std::function<QFuture<Result<PortablePreferences>>()> preferencesGet;
+    std::function<QFuture<Result<PortablePreferences>>()> preferencesPut;
     QList<Call> calls;
 };
 
@@ -234,6 +237,8 @@ private slots:
     void playsWithBracedIdsAreSentBare();
     void likesAreSentOneByOne();
     void refusedLikeIsBlocked();
+    void aRefusedLikeDoesNotHoldBackTheNextChange();
+    void aRefusedPreferenceDoesNotHoldBackTheNextValue();
     void pulledPreferencesApplyAndLocalChangesWin();
     void localPreferenceChangesAreSent();
     void unauthorizedEndsTheSyncAndSignsOut();
@@ -551,6 +556,42 @@ void MusicSyncServiceTest::refusedLikeIsBlocked()
     QVERIFY(left.first().blocked);
     QCOMPARE(left.first().lastFailureCategory, QStringLiteral("rejected"));
     QCOMPARE(fixture.transport.count(QStringLiteral("like")), 2);
+}
+
+void MusicSyncServiceTest::aRefusedLikeDoesNotHoldBackTheNextChange()
+{
+    SyncFixture fixture;
+    QVERIFY(fixture.enterAccountMode());
+    QVERIFY(fixture.outbox.enqueuePendingLike(likeRecord(QStringLiteral("s1"), false)));
+    // The song is liked again while the service still works on the unlike.
+    fixture.transport.like = [&fixture, isFirst = true](const QString&) mutable {
+        if (!std::exchange(isFirst, false)) {
+            return answer(Result<void>::success());
+        }
+        (void)fixture.outbox.enqueuePendingLike(likeRecord(QStringLiteral("s1"), true));
+        return answer(Result<void>(httpFailure(404)));
+    };
+    (void)fixture.run(fixture.sync.requestSync(Lane::Likes));
+    QCOMPARE(fixture.transport.count(QStringLiteral("like")), 2);
+    QVERIFY(fixture.transport.calls.last().liked);
+    QVERIFY(fixture.outbox.loadPendingLikes(kOwner, 100, lmp::core::db::OutboxRows::All).isEmpty());
+}
+
+void MusicSyncServiceTest::aRefusedPreferenceDoesNotHoldBackTheNextValue()
+{
+    SyncFixture fixture;
+    QVERIFY(fixture.enterAccountMode());
+    const QString theme = account::portablePreferenceName(account::PortablePreferenceKey::Theme);
+    QVERIFY(fixture.outbox.savePendingAccountPreference(kOwner, theme, QStringLiteral("\"light\"")));
+    // The theme changes again while the service still works on the first one.
+    fixture.transport.preferencesPut = [&fixture, theme] {
+        (void)fixture.outbox.savePendingAccountPreference(kOwner, theme, QStringLiteral("\"dark\""));
+        return answer(Result<PortablePreferences>(httpFailure(422)));
+    };
+    QCOMPARE(fixture.run(fixture.sync.requestSync(Lane::PreferencePush)), std::optional<bool>(false));
+    const auto due = fixture.outbox.loadAccountPreferences(kOwner, lmp::core::db::OutboxRows::DueOnly);
+    QCOMPARE(due.size(), 1);
+    QCOMPARE(due.first().valueJson, QStringLiteral("\"dark\""));
 }
 
 void MusicSyncServiceTest::pulledPreferencesApplyAndLocalChangesWin()
