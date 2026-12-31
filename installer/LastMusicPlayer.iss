@@ -92,6 +92,9 @@ Type: filesandordirs; Name: "{app}\Licenses\ThirdParty"
 ; Remove the legacy Start Menu shortcut older builds created on first launch
 ; (the app no longer self-creates it; the installer owns shortcuts now).
 Type: files; Name: "{autoprograms}\Last Music.lnk"
+; What a copy that ran without being installed added
+; (src\platform\windows\WindowsStartMenuEntry.h); the one in {group} replaces it.
+Type: files; Name: "{userprograms}\{#MyAppName}.lnk"
 ; Upgrading from 1.1.0: its runtime files that 2.0.0 does not ship (the
 ; Windows App SDK and WinUI libraries, resource indexes, compiled markup,
 ; language resource folders), named one by one from a 1.1.0 install folder.

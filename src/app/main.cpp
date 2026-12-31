@@ -16,6 +16,7 @@
 #include <QTimer>
 #include <QWheelEvent>
 #include <QWindow>
+#include <QtConcurrentRun>
 #include <QtEnvironmentVariables>
 #include <QtQml/qqmlextensionplugin.h>
 
@@ -29,6 +30,7 @@
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
 #include "platform/windows/WindowsSingleInstance.h"
+#include "platform/windows/WindowsStartMenuEntry.h"
 #include "ui/theme/TextStyles.h"
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
@@ -268,6 +270,12 @@ int runApp(int argc, char* argv[], LaunchCommand& command)
     // Used by automated checks: prove the window loads, then leave.
     if (QCoreApplication::arguments().contains(QStringLiteral("--smoke-test"))) {
         QTimer::singleShot(1500, &app, &QCoreApplication::quit);
+    } else if (!lmp::core::AppPaths::developerDataRoot()) {
+        // Copies for checks leave the user's Start menu alone.
+        [[maybe_unused]] const QFuture<void> written = QtConcurrent::run([]() {
+            lmp::platform::windows::WindowsStartMenuEntry::ensure(lmp::core::AppIdentity::displayName(),
+                                                                  lmp::core::AppIdentity::appUserModelId());
+        });
     }
 
     return QGuiApplication::exec();

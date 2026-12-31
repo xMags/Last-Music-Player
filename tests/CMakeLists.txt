@@ -65,6 +65,10 @@ lmp_add_test(tst_windows_single_instance
     SOURCES platform/tst_windows_single_instance.cpp
     LIBS lmp_platform_windows)
 
+lmp_add_test(tst_windows_start_menu_entry
+    SOURCES platform/tst_windows_start_menu_entry.cpp
+    LIBS lmp_platform_windows ole32)
+
 lmp_add_test(tst_windows_window_placement
     SOURCES platform/tst_windows_window_placement.cpp
     LIBS lmp_platform_windows)
