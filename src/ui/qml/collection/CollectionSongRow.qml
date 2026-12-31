@@ -4,8 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// A song on a page with a picture (PictureGround), lying on the page itself: its cover, its
-// name over its artist and its album, or its number and its name under an album, over a
+// A song on a page with a picture (PictureGround), lying on the page itself: its number, its
+// cover, its name over its artist and its album, or under an album no cover, over a
 // hairline that starts where the words do. The heart and "..." come while it is pointed at.
 SongButton {
     id: row
@@ -15,7 +15,7 @@ SongButton {
     required property string album
     required property pageLook look
 
-    // Under an album: the number in the cover's place, and the artist only where it is
+    // Under an album: only the number, without a cover, and the artist only where it is
     // not `albumArtist`.
     property bool numbered: false
     property string albumArtist: ""
@@ -106,17 +106,20 @@ SongButton {
         RowLayout {
             id: content
 
-            readonly property int leadWidth: row.numbered ? 30 : row.coverSide
-            readonly property int wordsStart: leadWidth + spacing
+            readonly property int numberWidth: row.numbered ? 30 : 28
+            // The cover stands nearer to the number than the words do.
+            readonly property int coverGap: 10
+            readonly property int wordsStart:
+                numberWidth + spacing + (row.numbered ? 0 : coverGap + row.coverSide)
 
             anchors.fill: parent
             opacity: row.contentOpacity
             spacing: 14
 
             TrackNumberCell {
-                Layout.preferredWidth: content.leadWidth
+                Layout.preferredWidth: content.numberWidth
+                Layout.rightMargin: row.numbered ? 0 : content.coverGap - content.spacing
                 Layout.fillHeight: true
-                visible: row.numbered
                 number: row.number
                 hovered: row.hovered
                 playing: row.playing

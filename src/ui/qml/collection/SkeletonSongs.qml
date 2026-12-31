@@ -12,8 +12,9 @@ SkeletonGroup {
     property bool compact: false
 
     readonly property int rowHeight: compact ? 42 : numbered ? 48 : 58
-    readonly property int leadSide: numbered ? 14 : compact ? 32 : 42
-    readonly property int wordsStart: (numbered ? 30 : leadSide) + 14
+    readonly property int coverSide: compact ? 32 : 42
+    readonly property int coverStart: 38
+    readonly property int wordsStart: (numbered ? 30 : coverStart + coverSide) + 14
 
     implicitHeight: rows * rowHeight
 
@@ -30,10 +31,19 @@ SkeletonGroup {
             height: root.rowHeight
 
             Skeleton {
-                x: Direction.place(root.numbered ? 8 : 0, width, line.width)
+                x: Direction.place(root.numbered ? 8 : 7, width, line.width)
                 anchors.verticalCenter: parent.verticalCenter
-                width: root.leadSide
-                height: root.leadSide
+                width: 14
+                height: 14
+                radius: 5
+            }
+
+            Skeleton {
+                x: Direction.place(root.coverStart, width, line.width)
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !root.numbered
+                width: root.coverSide
+                height: root.coverSide
                 radius: 5
             }
 

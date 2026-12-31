@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// A song as one line: its cover (or its number, under an album), its name, who it is by,
+// A song as one line: its number, its cover (not under an album), its name, who it is by,
 // the heart, its length and "...", over a hairline.
 SongButton {
     id: line
@@ -12,7 +12,7 @@ SongButton {
     required property url artworkUrl
     required property string artworkId
 
-    // The lower line of an album's songs, with the number in the cover's place.
+    // The lower line of an album's songs, without covers.
     property bool numbered: false
     // Says which songs are downloaded; needless in a list of downloads.
     property bool marksDownloads: true
@@ -27,7 +27,6 @@ SongButton {
         TrackNumberCell {
             Layout.preferredWidth: 24
             Layout.fillHeight: true
-            visible: line.numbered
             number: line.number
             hovered: line.hovered
             playing: line.playing
