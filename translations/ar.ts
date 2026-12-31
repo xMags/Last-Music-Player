@@ -362,6 +362,18 @@
         <source>Display artwork next to the now-playing track.</source>
         <translation>عرض صورة الغلاف بجانب الأغنية قيد التشغيل.</translation>
     </message>
+    <message>
+        <source>Large cover in Up Next</source>
+        <translation>غلاف كبير في «التالي»</translation>
+    </message>
+    <message>
+        <source>Show the playing song&apos;s cover as wide as the panel</source>
+        <translation>عرض غلاف الأغنية الحالية بعرض اللوحة</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>قائمة الانتظار</translation>
+    </message>
 </context>
 <context>
     <name>AroundTheWorldPage</name>

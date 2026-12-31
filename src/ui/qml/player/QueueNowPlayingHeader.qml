@@ -2,22 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The top of the side panel beside a radio station:
-// the "Now playing" label, the cover as wide as the rail with its breathing
+// What plays, large, at the top of the side panel: the cover as wide as the rail with its breathing
 // glow behind it (16px radius, card shadow), then the title and, in the
 // accent colour, the artist.
 ColumnLayout {
-    id: header
-
-    required property string label
-
     spacing: 0
-
-    RailSectionLabel {
-        Layout.fillWidth: true
-        Layout.bottomMargin: 16
-        text: header.label
-    }
 
     // .np-art-stage: margin-bottom 18px; the cover is square.
     Item {
@@ -70,7 +59,6 @@ ColumnLayout {
 
     AppText {
         Layout.fillWidth: true
-        Layout.bottomMargin: 22
         text: App.playerBar.artist
         font: Theme.nowPlayingArtist
         lineHeight: Theme.lineHeightNowPlayingArtist

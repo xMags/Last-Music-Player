@@ -321,6 +321,19 @@ void SettingsViewModel::setShowAlbumArt(bool show)
     m_settings.setBoolean(keys::ShowAlbumArt, show);
 }
 
+bool SettingsViewModel::largeQueueCover() const
+{
+    return m_settings.boolean(keys::LargeQueueCover, false);
+}
+
+void SettingsViewModel::setLargeQueueCover(bool large)
+{
+    if (largeQueueCover() == large && m_settings.contains(keys::LargeQueueCover)) {
+        return;
+    }
+    m_settings.setBoolean(keys::LargeQueueCover, large);
+}
+
 bool SettingsViewModel::mediaControls() const
 {
     return m_settings.boolean(keys::WindowsMediaControls, MediaControlsByDefault);

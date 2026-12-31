@@ -10,6 +10,7 @@ void resetPreferencesToDefaults(SettingsStore& store)
 {
     namespace keys = settings::keys;
     store.setBoolean(keys::ShowAlbumArt, true);
+    store.setBoolean(keys::LargeQueueCover, false);
     store.setBoolean(keys::WindowsMediaControls, true);
     store.setBoolean(keys::Gapless, true);
     store.setBoolean(keys::Autoplay, true);

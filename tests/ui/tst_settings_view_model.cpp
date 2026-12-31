@@ -77,6 +77,7 @@ void SettingsViewModelTest::rowsStartAtTheEarlierDefaults()
     QVERIFY(m_model->autoplay());
     QVERIFY(m_model->gapless());
     QVERIFY(m_model->showAlbumArt());
+    QVERIFY(!m_model->largeQueueCover());
     QVERIFY(m_model->mediaControls());
     QCOMPARE(m_model->closeBehavior(), 0);
     QCOMPARE(m_model->displayName(), QString());
@@ -92,6 +93,7 @@ void SettingsViewModelTest::rowsWriteTheirKeysInTheEarlierFormats()
     m_model->setAutoplay(false);
     m_model->setGapless(false);
     m_model->setShowAlbumArt(false);
+    m_model->setLargeQueueCover(true);
     m_model->setMediaControls(false);
     m_model->setCloseBehavior(1);
     QCOMPARE(m_model->saveDisplayName(QStringLiteral("  Sam  ")), QStringLiteral("Sam"));
@@ -102,6 +104,7 @@ void SettingsViewModelTest::rowsWriteTheirKeysInTheEarlierFormats()
     QCOMPARE(json.value(keys::Autoplay), QJsonValue(false));
     QCOMPARE(json.value(keys::Gapless), QJsonValue(false));
     QCOMPARE(json.value(keys::ShowAlbumArt), QJsonValue(false));
+    QCOMPARE(json.value(keys::LargeQueueCover), QJsonValue(true));
     QCOMPARE(json.value(keys::WindowsMediaControls), QJsonValue(false));
     QVERIFY(json.value(keys::CloseBehavior).isDouble());
     QCOMPARE(json.value(keys::CloseBehavior).toInt(), 1);

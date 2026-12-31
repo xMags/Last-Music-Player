@@ -39,6 +39,8 @@ inline constexpr QLatin1StringView ShuffleEnabled{"ShuffleEnabled"};
 inline constexpr QLatin1StringView RepeatMode{"RepeatMode"};
 // bool, default true. Cover art on the player bar.
 inline constexpr QLatin1StringView ShowAlbumArt{"ShowAlbumArt"};
+// bool, default false. The playing song's cover as wide as the queue panel.
+inline constexpr QLatin1StringView LargeQueueCover{"LargeQueueCover"};
 // bool, default true. The system media controls.
 inline constexpr QLatin1StringView WindowsMediaControls{"WindowsMediaControls"};
 // bool, default false. Rich presence in the chat app.

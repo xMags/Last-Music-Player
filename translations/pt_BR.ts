@@ -362,6 +362,18 @@
         <source>Display artwork next to the now-playing track.</source>
         <translation>Mostra a capa ao lado da faixa que está tocando.</translation>
     </message>
+    <message>
+        <source>Large cover in Up Next</source>
+        <translation>Capa grande em “A seguir”</translation>
+    </message>
+    <message>
+        <source>Show the playing song&apos;s cover as wide as the panel</source>
+        <translation>Mostra a capa da música atual na largura do painel</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>Fila</translation>
+    </message>
 </context>
 <context>
     <name>AroundTheWorldPage</name>

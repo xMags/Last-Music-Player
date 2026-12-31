@@ -95,5 +95,14 @@ SettingsGroup {
             checked: App.settings.showAlbumArt
             onChangeRequested: value => App.settings.showAlbumArt = value
         }
+
+        SettingsSwitchRow {
+            title: qsTr("Large cover in Up Next")
+            iconName: "queue"
+            description: qsTr("Show the playing song's cover as wide as the panel")
+            keywords: qsTr("Queue")
+            checked: App.settings.largeQueueCover
+            onChangeRequested: value => App.settings.largeQueueCover = value
+        }
     }
 }

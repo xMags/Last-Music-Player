@@ -362,6 +362,18 @@
         <source>Display artwork next to the now-playing track.</source>
         <translation>Muestra la portada junto a la canción que se está reproduciendo.</translation>
     </message>
+    <message>
+        <source>Large cover in Up Next</source>
+        <translation>Portada grande en «A continuación»</translation>
+    </message>
+    <message>
+        <source>Show the playing song&apos;s cover as wide as the panel</source>
+        <translation>Muestra la portada de la canción actual a todo el ancho del panel</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>Cola</translation>
+    </message>
 </context>
 <context>
     <name>AroundTheWorldPage</name>

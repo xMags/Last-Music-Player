@@ -1,8 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The playing song above the queue in the side panel, as one more row of it.
+// The playing song above the queue in the side panel, as one more row of it or, when the
+// user asks for it in Settings, with a cover as wide as the panel.
 ColumnLayout {
     spacing: 8
 
@@ -17,10 +20,26 @@ ColumnLayout {
         Layout.topMargin: 6
         implicitHeight: song.implicitHeight
 
-        RowLayout {
+        Loader {
             id: song
 
-            anchors.fill: parent
+            width: parent.width
+            sourceComponent: App.settings.largeQueueCover ? large : small
+        }
+
+        PlayingSongMenu {}
+    }
+
+    Component {
+        id: large
+
+        QueueNowPlayingHeader {}
+    }
+
+    Component {
+        id: small
+
+        RowLayout {
             spacing: 12
 
             ArtTile {
@@ -57,7 +76,5 @@ ColumnLayout {
                 }
             }
         }
-
-        PlayingSongMenu {}
     }
 }

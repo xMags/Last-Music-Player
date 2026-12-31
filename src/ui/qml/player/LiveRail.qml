@@ -7,9 +7,15 @@ StationList {
     listHeader: ColumnLayout {
         spacing: 0
 
+        RailSectionLabel {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 16
+            text: qsTr("On air")
+        }
+
         QueueNowPlayingHeader {
             Layout.fillWidth: true
-            label: qsTr("On air")
+            Layout.bottomMargin: 22
         }
 
         RailSectionLabel {

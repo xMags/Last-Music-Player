@@ -362,6 +362,18 @@
         <source>Display artwork next to the now-playing track.</source>
         <translation>अभी चल रहे गाने के साथ कवर दिखाएं।</translation>
     </message>
+    <message>
+        <source>Large cover in Up Next</source>
+        <translation>अगले गाने में बड़ा कवर</translation>
+    </message>
+    <message>
+        <source>Show the playing song&apos;s cover as wide as the panel</source>
+        <translation>चल रहे गाने का कवर पैनल जितना चौड़ा दिखाएँ</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>क्यू</translation>
+    </message>
 </context>
 <context>
     <name>AroundTheWorldPage</name>

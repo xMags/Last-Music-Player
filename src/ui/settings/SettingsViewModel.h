@@ -68,6 +68,7 @@ class SettingsViewModel : public QObject {
     Q_PROPERTY(bool discordSnoozed READ discordSnoozed NOTIFY preferencesChanged FINAL)
     Q_PROPERTY(QString discordSnoozeEnd READ discordSnoozeEnd NOTIFY preferencesChanged FINAL)
     Q_PROPERTY(bool showAlbumArt READ showAlbumArt WRITE setShowAlbumArt NOTIFY preferencesChanged FINAL)
+    Q_PROPERTY(bool largeQueueCover READ largeQueueCover WRITE setLargeQueueCover NOTIFY preferencesChanged FINAL)
     Q_PROPERTY(bool mediaControls READ mediaControls WRITE setMediaControls NOTIFY preferencesChanged FINAL)
     // 0 minimise to the tray, 1 quit, in the order of closeChoices.
     Q_PROPERTY(int closeBehavior READ closeBehavior WRITE setCloseBehavior NOTIFY preferencesChanged FINAL)
@@ -122,6 +123,8 @@ public:
     Q_INVOKABLE void resumeDiscordSharing();
     [[nodiscard]] bool showAlbumArt() const;
     void setShowAlbumArt(bool show);
+    [[nodiscard]] bool largeQueueCover() const;
+    void setLargeQueueCover(bool large);
     [[nodiscard]] bool mediaControls() const;
     void setMediaControls(bool enabled);
     [[nodiscard]] int closeBehavior() const;
