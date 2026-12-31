@@ -31,13 +31,13 @@ EpisodeButton {
             hovered: card.hovered
             rise: card.rise
             pointerAt: pointer.point.position
-            radius: ground.radius
+            radius: 16
+            overflows: true
 
             CoverGround {
                 id: ground
 
                 anchors.fill: parent
-                radius: 16
                 cover: card.artworkUrl
                 glowCentre: Qt.point(width / 2, 0.8 * width)
                 glowRadius: Qt.size(1.1 * width, 0.9 * width)
@@ -55,19 +55,25 @@ EpisodeButton {
                 layer.enabled: true
                 layer.smooth: true
                 layer.effect: ShaderEffect {
-                    // Read by the shader, by name.
-                    readonly property real side: cover.width
-                    readonly property real cornerRadius: ground.radius
-
                     fragmentShader: "qrc:/qt/qml/LastMusicPlayer/shaders/cardcover.frag.qsb"
                 }
             }
         }
 
+        Rectangle {
+            anchors.fill: frame
+            transform: card.rise
+            visible: Theme.highContrast
+            radius: frame.radius
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.stroke
+        }
+
         FocusRing {
             transform: card.rise
             shown: card.visualFocus
-            controlRadius: ground.radius
+            controlRadius: frame.radius
         }
 
         Column {

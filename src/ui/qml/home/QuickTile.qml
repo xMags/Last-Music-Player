@@ -49,15 +49,6 @@ T.AbstractButton {
             source: tile.artworkUrl
         }
 
-        SilkPicture {
-            anchors.fill: parent
-            look: cover.silk
-            seed: cover.silk.seed + tile.index * tile.seedStep
-            moving: tile.moving
-            radius: tile.radius
-            foot: 0
-            folds: 1.8
-        }
 
         FocusRing {
             shown: tile.visualFocus
@@ -78,6 +69,16 @@ T.AbstractButton {
             overflows: true
             // The cover grows in its place beside the title.
             zoomOrigin: Direction.mirrored ? Item.Right : Item.Left
+
+            SilkPicture {
+                anchors.fill: parent
+                look: cover.silk
+                seed: cover.silk.seed + tile.index * tile.seedStep
+                moving: tile.moving
+                radius: 0
+                foot: 0
+                folds: 1.8
+            }
 
             Item {
                 id: art

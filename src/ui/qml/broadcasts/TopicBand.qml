@@ -15,24 +15,27 @@ Item {
 
     implicitHeight: 168
 
-    Rectangle {
+    RoundedClip {
         anchors.fill: parent
         radius: 18
-        color: band.tileColor
-    }
 
-    CoverPicture {
-        id: end
+        Rectangle {
+            anchors.fill: parent
+            color: band.tileColor
+        }
 
-        anchors.right: parent.right
-        // As far as the glow reaches.
-        width: Math.min(parent.width, 580)
-        height: parent.height
-        radius: 18
-        picture: drawing
-        transform: Scale {
-            origin.x: end.width / 2
-            xScale: Direction.mirrored ? -1 : 1
+        CoverPicture {
+            id: end
+
+            anchors.right: parent.right
+            // As far as the glow reaches.
+            width: Math.min(parent.width, 580)
+            height: parent.height
+            picture: drawing
+            transform: Scale {
+                origin.x: end.width / 2
+                xScale: Direction.mirrored ? -1 : 1
+            }
         }
     }
 

@@ -113,48 +113,57 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: Theme.highContrast
         radius: card.cornerRadius
         color: card.fill
-        border.width: Theme.highContrast ? 1 : 0
+        border.width: 1
         border.color: Theme.stroke
     }
 
+    // The colour and the picture on it get their round corners together, or the colour
+    // would show as a rim round the picture's.
     RoundedClip {
-        id: pictureBox
-
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.right: parent.right
-        width: card.pictureWidth
-        visible: !Theme.highContrast && card.width >= width
+        anchors.fill: parent
+        visible: !Theme.highContrast
         radius: card.cornerRadius
 
-        Loader {
+        Rectangle {
             anchors.fill: parent
-            active: pictureBox.visible
+            color: card.fill
+        }
+
+        Loader {
+            id: pictureBox
+
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            width: card.pictureWidth
+            visible: !Theme.highContrast && card.width >= width
+            clip: true
+            active: visible
             sourceComponent: card.picture
             layer.enabled: card.quiet
             layer.effect: MultiEffect {
                 saturation: -1
             }
         }
-    }
 
-    // On a narrower card the words come nearer to the bright picture.
-    Rectangle {
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        width: 560
-        visible: pictureBox.visible && opacity > 0
-        opacity: Math.max(0, Math.min(1, (card.roomyWidth - card.width) / card.shadeInWidth))
-        rotation: Direction.mirrored ? 180 : 0
-        radius: card.cornerRadius
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: card.fill }
-            GradientStop { position: 0.6; color: card.fill }
-            GradientStop { position: 1; color: Qt.alpha(card.fill, 0) }
+        // On a narrower card the words come nearer to the bright picture.
+        Rectangle {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            width: 560
+            visible: pictureBox.visible && opacity > 0
+            opacity: Math.max(0, Math.min(1, (card.roomyWidth - card.width) / card.shadeInWidth))
+            rotation: Direction.mirrored ? 180 : 0
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: card.fill }
+                GradientStop { position: 0.6; color: card.fill }
+                GradientStop { position: 1; color: Qt.alpha(card.fill, 0) }
+            }
         }
     }
 

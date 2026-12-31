@@ -18,6 +18,7 @@ PictureCard {
     title: App.home.heroName
     subtitle: [App.home.heroVersion, App.home.heroArtist].filter(part => part !== "").join(" · ")
     shaded: false
+    layered: true
     hasMenu: true
     Accessible.name: qsTr("Play %1 by %2").arg(App.home.heroTitle).arg(App.home.heroArtist)
     onClicked: App.home.playHero()
@@ -37,13 +38,13 @@ PictureCard {
         id: silk
 
         look: cover.silk
+        radius: 0
         moving: card.moving
 
         SilkCover {
             x: Direction.place(0, width, silk.width)
             // Gone where the words begin. Whole pixels keep it sharp.
             width: Math.round(Math.min(silk.height * 0.72, silk.width))
-            cardRadius: silk.radius
         }
     }
 

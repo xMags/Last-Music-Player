@@ -51,14 +51,20 @@ T.AbstractButton {
     background: Item {
         Rectangle {
             anchors.fill: parent
+            visible: card.pending
             radius: card.cornerRadius
-            color: card.pending ? Theme.surfaceAlt : "#26262b"
+            color: Theme.surfaceAlt
         }
 
         RoundedClip {
             anchors.fill: parent
             visible: !card.pending
             radius: card.cornerRadius
+
+            Rectangle {
+                anchors.fill: parent
+                color: "#26262b"
+            }
 
             CoverWash {
                 anchors.fill: parent

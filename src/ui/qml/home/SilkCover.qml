@@ -8,9 +8,6 @@ import LastMusicPlayer
 ArtTile {
     id: cover
 
-    // The card's own corners.
-    required property real cardRadius
-
     height: width
     radius: 0
     source: App.home.heroArtworkUrl
@@ -21,8 +18,6 @@ ArtTile {
     layer.smooth: true
     layer.effect: ShaderEffect {
         // Read by the shader, by name.
-        readonly property real side: cover.width
-        readonly property real cornerRadius: cover.cardRadius
         readonly property real isMirrored: Direction.mirrored ? 1 : 0
 
         fragmentShader: "qrc:/qt/qml/LastMusicPlayer/shaders/meltcover.frag.qsb"

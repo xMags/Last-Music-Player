@@ -36,10 +36,11 @@ T.AbstractButton {
             pointerAt: pointer.point.position
             radius: 16
             shadowAtRest: false
+            // The colour and the drawing on it are rounded together (PictureCard.layered).
+            overflows: true
 
             Rectangle {
                 anchors.fill: parent
-                radius: 16
                 color: tile.tileColor
             }
 
@@ -50,7 +51,6 @@ T.AbstractButton {
                 // As far as the glow reaches.
                 width: tile.narrow ? 130 : 210
                 height: parent.height
-                radius: 16
                 picture: drawing
                 transform: Scale {
                     origin.x: end.width / 2

@@ -13,8 +13,12 @@ T.AbstractButton {
 
     property url artworkUrl
     property string artworkId: ""
-    // Fills the card instead of the picture at `artworkUrl`, with round corners of its own.
+    // Fills the card instead of the picture at `artworkUrl`, with round corners of its own
+    // unless it is `layered`.
     property Component picture: null
+    // `picture` is several square layers: the card rounds them all at once. Were each round
+    // by itself, the lower ones would show as a rim through the upper ones' soft corners.
+    property bool layered: false
     property string label: ""
     property string title: ""
     property string subtitle: ""
@@ -74,6 +78,7 @@ T.AbstractButton {
             rise: card.rise
             pointerAt: pointer.point.position
             radius: Theme.radius2xl
+            overflows: card.layered
 
             Loader {
                 anchors.fill: parent

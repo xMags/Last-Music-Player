@@ -1,7 +1,7 @@
 #version 440
 
 // The ground of an episode's card: a light in the colour of its cover that fades into
-// that cover's darker shade, in a rounded box.
+// that cover's darker shade.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -14,7 +14,6 @@ layout(std140, binding = 0) uniform buf {
     vec2 itemSize;
     vec2 glowCentre;
     vec2 glowRadius;
-    float cornerRadius;
 };
 
 // Fixed noise of one colour step, which hides the bands of a slow gradient.
@@ -31,10 +30,5 @@ void main()
     vec3 color = mix(middle.rgb, edge.rgb, away);
     color += noise(gl_FragCoord.xy) / 255.0;
 
-    const vec2 corner = abs(point - itemSize * 0.5) - (itemSize * 0.5 - cornerRadius);
-    const float distance = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - cornerRadius;
-    const float soft = max(fwidth(distance), 1e-4);
-    const float coverage = clamp(0.5 - distance / soft, 0.0, 1.0);
-
-    fragColor = vec4(color, 1.0) * (coverage * qt_Opacity);
+    fragColor = vec4(color, 1.0) * qt_Opacity;
 }
