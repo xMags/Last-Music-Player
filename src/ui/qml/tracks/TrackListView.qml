@@ -3,16 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// A song list in the saved layout (common.ts trackCollection): the track
-// table (List) or song cards (Grid). Either way it scrolls itself, so only
+// A song list in the saved layout: rows (List) or song cards (Grid). Either way it scrolls itself, so only
 // the visible rows or cards exist and a long list stays smooth; more pages
 // load as it nears the end. `header` (the page above the list) scrolls with
 // it. Enter and Space play the focused song; the arrow keys move.
 //
-// The table (.track-table, views.css 153-172): a 12px-rounded surface with
-// a border and a shadow, its heading row (#, Title, Album, Time) on the
-// alternate surface. On a page with a picture (`ground`) the rows lie on the
-// page itself instead, without a table round them.
+// The rows lie on the page itself. On a page without a picture (`ground`) they stand under
+// a heading row (#, Title, Album, Time), which stays at the top while they scroll.
 Item {
     id: root
 
@@ -24,19 +21,16 @@ Item {
     // album's own.
     property bool numbered: false
     property string albumArtist: ""
-    readonly property bool plain: ground !== null
-    // A release table (catalog.ts releaseCollection): RELEASED and SONGS
-    // for ALBUM and TIME, and no heart.
+    readonly property bool headed: ground === null && model.count > 0
+    // A list of releases: Released and Songs for Album and Time, and no heart.
     property string albumHeading: ""
     property string timeHeading: ""
     property bool likes: true
-    // Release rows: a "More" button in the heart's place.
-    property bool moreButtons: false
     // How much of the list's top a bar may cover (PageBar): the scroll bar starts below it,
     // and the arrow keys and a dragged row keep clear of it.
     property real topInset: 0
     // Rows go on a little above the view, where such a bar still blurs them.
-    readonly property int marginUnderBar: topInset > 0 && !plain ? Theme.titleBarHeight : 0
+    readonly property int marginUnderBar: topInset > 0 && ground === null ? Theme.titleBarHeight : 0
 
     // Switching between List and Grid: the new form's rows or cards fade in
     // one after another (the plan's fade in place of the cover glide), and
@@ -63,7 +57,7 @@ Item {
     property real sidePadding: 0
     // The right side, when it differs (the scrollbar lane).
     property real rightSidePadding: sidePadding
-    // A collection page's extras (its plain rows only): Ctrl and Shift clicks select
+    // A collection page's extras: Ctrl and Shift clicks select
     // instead of playing, the compact density, and dragging rows into a new
     // order. While a row is dragged the rows it passes make room for it.
     property bool selectable: false
@@ -88,13 +82,10 @@ Item {
     // `at` is in this item's coordinates.
     signal menuRequested(int row, point at, bool fromKeyboard)
 
-    // As the rows size themselves: CollectionSongRow, or a table's TrackRow (.track-row).
-    readonly property int rowHeight: {
-        if (plain)
-            return compact ? 42 : numbered ? 48 : 58
-        return Math.max(36, Theme.lineHeightTrackTitle + Theme.lineHeightTrackArtist) + 2 * 8 + 1
-    }
-    readonly property int headHeight: 41
+    // As the rows size themselves (CollectionSongRow).
+    readonly property int rowHeight: compact ? 42 : numbered ? 48 : 58
+    // What covers the top of the list, headings and all.
+    readonly property int coveredTop: topInset + (headed ? 42 : 0)
     // The list or grid that scrolls, for keeping its position.
     readonly property Flickable view: form.item as Flickable
 
@@ -205,17 +196,19 @@ Item {
             bottomMargin: root.bottomMargin
             keyNavigationEnabled: true
             currentIndex: -1
-            preferredHighlightBegin: root.topInset
+            preferredHighlightBegin: root.coveredTop
             preferredHighlightEnd: height
-            highlightRangeMode: root.topInset > 0 ? ListView.ApplyRange : ListView.NoHighlightRange
+            highlightRangeMode: root.coveredTop > 0 ? ListView.ApplyRange : ListView.NoHighlightRange
 
             readonly property real rowWidth: width
+            // How far down the page the headings stand.
+            property real headingsPlace: 0
 
             AppScrollBar.vertical: AppScrollBar {
                 parent: root
                 x: Direction.place(root.width - width, width, root.width)
                 height: root.height
-                laneTopMargin: root.topInset
+                laneTopMargin: root.coveredTop
                 onPressedChanged: {
                     if (pressed)
                         root.release()
@@ -255,14 +248,13 @@ Item {
                 Loader {
                     width: parent.width
                     sourceComponent: root.header
+                    onHeightChanged: list.headingsPlace = height
                 }
 
-                TrackTableHead {
+                // Where the headings stand until the list scrolls.
+                Item {
                     width: parent.width
-                    height: visible ? root.headHeight : 0
-                    visible: list.count > 0 && !root.plain
-                    albumTitle: root.albumHeading
-                    timeTitle: root.timeHeading
+                    height: headings.visible ? headings.height : 0
                 }
             }
 
@@ -271,145 +263,100 @@ Item {
                 onScrolled: root.release()
             }
 
-            // .track-table box-shadow: var(--shadow), round the heading and
-            // the body together.
-            BoxShadow {
-                parent: list.contentItem
-                z: -2
-                // The rows start at 0; the heading row sits just above them.
-                y: -root.headHeight
-                width: list.rowWidth
-                height: list.count * root.rowHeight + root.headHeight
-                visible: list.count > 0 && !root.plain
-                layers: Theme.shadow
-                radius: 12
+            // Over the rows and not among them, so that they blur behind it as behind the bar.
+            TrackTableHead {
+                id: headings
+
+                readonly property real restingPlace: list.headingsPlace - root.offsetOf(list)
+
+                parent: root
+                y: Math.max(root.topInset, restingPlace)
+                width: root.width
+                visible: root.headed
+                stuck: restingPlace < root.topInset
+                backdrop: list
+                columnsStart: root.sidePadding
+                columnsWidth: list.rowWidth
+                albumTitle: root.albumHeading
+                timeTitle: root.timeHeading
             }
 
-            // The table's body behind the rows, with its bottom corners.
-            Rectangle {
-                parent: list.contentItem
-                z: -1
-                y: 0
-                width: list.rowWidth
-                height: list.count * root.rowHeight
-                visible: list.count > 0 && !root.plain
-                color: Theme.surface
-                border.width: 1
-                border.color: Theme.stroke
-                radius: 12
+            delegate: CollectionSongRow {
+                id: row
 
-                // Square top corners: the heading row above has the rounded ones.
-                Rectangle {
-                    width: parent.width
-                    height: 12
-                    color: Theme.surface
-                    border.width: 0
-
-                    Rectangle { width: 1; height: parent.height; color: Theme.stroke }
-                    Rectangle { x: parent.width - 1; width: 1; height: parent.height; color: Theme.stroke }
-                }
-            }
-
-            delegate: root.plain ? plainRow : tableRow
-
-            Component {
-                id: tableRow
-
-                TrackRow {
-                    id: tableSong
-
-                    required property int index
-
-                    width: list.rowWidth
-                    showLike: root.likes
-                    showMore: root.moreButtons
-                    onClicked: root.activated(tableSong.index)
-                    onLikeRequested: root.likeRequested(tableSong.index)
-                    onMenuRequested: (at, fromKeyboard) => root.menuRequested(tableSong.index, tableSong.mapToItem(root, at), fromKeyboard)
-                    Keys.onReturnPressed: root.activated(tableSong.index)
-                    Keys.onEnterPressed: root.activated(tableSong.index)
-                }
-            }
-
-            Component {
-                id: plainRow
-
-                CollectionSongRow {
-                    id: row
-
-                    required property int index
-                    required selected
-                    // Where this row sits while another is dragged past it.
-                    readonly property real dragShift: {
-                        const from = root.dragFrom
-                        const to = root.dragTarget
-                        if (from < 0 || row.index === from)
-                            return 0
-                        if (from < to && row.index > from && row.index <= to)
-                            return -root.rowHeight
-                        if (to < from && row.index >= to && row.index < from)
-                            return root.rowHeight
+                required property int index
+                required selected
+                // Where this row sits while another is dragged past it.
+                readonly property real dragShift: {
+                    const from = root.dragFrom
+                    const to = root.dragTarget
+                    if (from < 0 || row.index === from)
                         return 0
+                    if (from < to && row.index > from && row.index <= to)
+                        return -root.rowHeight
+                    if (to < from && row.index >= to && row.index < from)
+                        return root.rowHeight
+                    return 0
+                }
+
+                width: list.rowWidth
+                look: root.ground?.look ?? Theme.pageLook("transparent", Theme.page, Theme.dark)
+                numbered: root.numbered
+                showsHeart: root.likes
+                albumArtist: root.albumArtist
+                compact: root.compact
+                z: row.index === root.dragFrom ? 10 : 0
+                transform: Translate {
+                    y: row.index === root.dragFrom ? root.dragOffset : row.dragShift
+
+                    Behavior on y {
+                        enabled: row.index !== root.dragFrom && !Motion.reduced
+                        NumberAnimation { duration: Motion.controlFade; easing.type: Easing.OutCubic }
                     }
+                }
+                onClicked: {
+                    const toggle = (row.pressModifiers & Qt.ControlModifier) !== 0
+                    const extend = (row.pressModifiers & Qt.ShiftModifier) !== 0
+                    if (root.selectable && (toggle || extend))
+                        root.selectRequested(row.index, extend)
+                    else
+                        root.activated(row.index)
+                }
+                onLikeRequested: root.likeRequested(row.index)
+                onMenuRequested: (at, fromKeyboard) => root.menuRequested(row.index, row.mapToItem(root, at), fromKeyboard)
 
-                    width: list.rowWidth
-                    look: root.ground?.look ?? Theme.pageLook("transparent", Theme.page, Theme.dark)
-                    numbered: root.numbered
-                    albumArtist: root.albumArtist
-                    compact: root.compact
-                    z: row.index === root.dragFrom ? 10 : 0
-                    transform: Translate {
-                        y: row.index === root.dragFrom ? root.dragOffset : row.dragShift
+                DragHandler {
+                    id: drag
 
-                        Behavior on y {
-                            enabled: row.index !== root.dragFrom && !Motion.reduced
-                            NumberAnimation { duration: Motion.controlFade; easing.type: Easing.OutCubic }
+                    enabled: root.reorderable
+                    target: null
+                    xAxis.enabled: false
+                    onActiveChanged: {
+                        if (drag.active) {
+                            root.dragStarted()
+                            root.dragPointerShift = 0
+                            root.release()
+                            root.dragStartContentY = list.contentY
+                            root.dragOffset = 0
+                            root.dragFrom = row.index
+                        } else if (root.dragFrom >= 0) {
+                            const from = root.dragFrom
+                            const to = root.dragTarget
+                            root.dragFrom = -1
+                            root.dragOffset = 0
+                            if (to >= 0 && to !== from)
+                                root.moveRequested(from, to)
                         }
                     }
-                    onClicked: {
-                        const toggle = (row.pressModifiers & Qt.ControlModifier) !== 0
-                        const extend = (row.pressModifiers & Qt.ShiftModifier) !== 0
-                        if (root.selectable && (toggle || extend))
-                            root.selectRequested(row.index, extend)
-                        else
-                            root.activated(row.index)
+                    onTranslationChanged: {
+                        if (!drag.active)
+                            return
+                        root.dragPointerShift = drag.translation.y
+                        root.dragOffset = root.dragPointerShift + list.contentY - root.dragStartContentY
                     }
-                    onLikeRequested: root.likeRequested(row.index)
-                    onMenuRequested: (at, fromKeyboard) => root.menuRequested(row.index, row.mapToItem(root, at), fromKeyboard)
-
-                    DragHandler {
-                        id: drag
-
-                        enabled: root.reorderable
-                        target: null
-                        xAxis.enabled: false
-                        onActiveChanged: {
-                            if (drag.active) {
-                                root.dragStarted()
-                                root.dragPointerShift = 0
-                                root.release()
-                                root.dragStartContentY = list.contentY
-                                root.dragOffset = 0
-                                root.dragFrom = row.index
-                            } else if (root.dragFrom >= 0) {
-                                const from = root.dragFrom
-                                const to = root.dragTarget
-                                root.dragFrom = -1
-                                root.dragOffset = 0
-                                if (to >= 0 && to !== from)
-                                    root.moveRequested(from, to)
-                            }
-                        }
-                        onTranslationChanged: {
-                            if (!drag.active)
-                                return
-                            root.dragPointerShift = drag.translation.y
-                            root.dragOffset = root.dragPointerShift + list.contentY - root.dragStartContentY
-                        }
-                        onCentroidChanged: {
-                            if (drag.active)
-                                edgeScroll.pointerY = drag.centroid.scenePosition.y - list.mapToItem(null, 0, 0).y
-                        }
+                    onCentroidChanged: {
+                        if (drag.active)
+                            edgeScroll.pointerY = drag.centroid.scenePosition.y - list.mapToItem(null, 0, 0).y
                     }
                 }
             }
@@ -420,7 +367,7 @@ Item {
 
                 property real pointerY: 0
                 readonly property real edge: 48
-                readonly property real topEdge: root.topInset + edge
+                readonly property real topEdge: root.coveredTop + edge
 
                 interval: 16
                 repeat: true

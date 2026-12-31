@@ -52,7 +52,7 @@ class WorldPagesViewModel final : public QObject {
 
 public:
     static constexpr int CardLimit = 20;
-    static constexpr int TopSongLimit = 5;
+    static constexpr int TopSongLimit = 6;
 
     struct Parts {
         core::melometa::DailyListsSource& lists;

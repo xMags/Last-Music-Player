@@ -555,7 +555,7 @@ void HomeViewModelTest::everyCountryHasAPage()
     QTRY_VERIFY(!world.error().isEmpty());
 
     m_navigator->push(lmp::ui::catalog_routes::routeForCountry(lmp::core::melometa::HomeCountry::Worldwide));
-    QTRY_COMPARE(world.topSongs()->count(), 5);
+    QTRY_COMPARE(world.topSongs()->count(), 6);
     QCOMPARE(world.countryName(), QStringLiteral("Worldwide"));
     QVERIFY(world.error().isEmpty());
 }

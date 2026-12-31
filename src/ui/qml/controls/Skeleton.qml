@@ -6,7 +6,7 @@ import LastMusicPlayer
 // One loading placeholder block: the accent tinted into the surface, no
 // border. Title lines use the stronger tint. A block for a `cover` or an
 // `artist` carries the loading picture. Groups of blocks share one sweep
-// (SkeletonRows, SkeletonGrid, ShelfSkeleton); a block used on its own sets
+// (SkeletonSongs, SkeletonGrid, ShelfSkeleton); a block used on its own sets
 // `sweep`.
 Rectangle {
     id: block

@@ -24,13 +24,22 @@ SongButton {
     // Under the name; empty for a name alone.
     property string secondLine: numbered || compact ? "" : artist
     property bool showsColumn: width >= 560
+    property bool showsHeart: true
     // Which of Ctrl and Shift were held when the click began.
     property int pressModifiers: Qt.NoModifier
 
     readonly property int coverSide: compact ? 32 : 42
     // How far the row's tint reaches past its content.
     readonly property int tintReach: 8
-    readonly property bool pointedAt: hovered || visualFocus || more.activeFocus || heart.activeFocus
+    readonly property bool pointedAt: hovered || visualFocus || (contentItem?.activeFocus ?? false)
+    // False leaves the content of a row that is out of sight unmade. The row keeps its
+    // height and its place in the tab order.
+    property bool contentActive: true
+    readonly property int numberWidth: numbered ? 30 : 28
+    readonly property int partGap: 14
+    // The cover stands nearer to the number than the words do.
+    readonly property int coverGap: 10
+    readonly property int wordsStart: numberWidth + partGap + (numbered ? 0 : coverGap + coverSide)
     readonly property string columnText: {
         if (numbered)
             return artist !== albumArtist ? artist : ""
@@ -85,7 +94,7 @@ SongButton {
         }
 
         Rectangle {
-            readonly property real start: row.tintReach + content.wordsStart
+            readonly property real start: row.tintReach + row.wordsStart
 
             x: Direction.place(start, width, parent.width)
             anchors.bottom: parent.bottom
@@ -102,23 +111,16 @@ SongButton {
         }
     }
 
-    contentItem: Item {
-        RowLayout {
-            id: content
+    contentItem: Loader {
+        active: row.contentActive || row.activeFocus
 
-            readonly property int numberWidth: row.numbered ? 30 : 28
-            // The cover stands nearer to the number than the words do.
-            readonly property int coverGap: 10
-            readonly property int wordsStart:
-                numberWidth + spacing + (row.numbered ? 0 : coverGap + row.coverSide)
-
-            anchors.fill: parent
+        sourceComponent: RowLayout {
             opacity: row.contentOpacity
-            spacing: 14
+            spacing: row.partGap
 
             TrackNumberCell {
-                Layout.preferredWidth: content.numberWidth
-                Layout.rightMargin: row.numbered ? 0 : content.coverGap - content.spacing
+                Layout.preferredWidth: row.numberWidth
+                Layout.rightMargin: row.numbered ? 0 : row.coverGap - row.partGap
                 Layout.fillHeight: true
                 number: row.number
                 hovered: row.hovered
@@ -194,10 +196,9 @@ SongButton {
                 Layout.fillHeight: true
 
                 SongHeart {
-                    id: heart
-
                     anchors.centerIn: parent
                     song: row
+                    visible: row.likeable && row.showsHeart
                     opacity: row.liked || row.pointedAt ? 1 : 0
                 }
             }
@@ -211,8 +212,6 @@ SongButton {
             }
 
             SongMore {
-                id: more
-
                 Layout.preferredWidth: 30
                 song: row
             }

@@ -1,68 +1,105 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Layouts
 import LastMusicPlayer
 
-// The heading row of the track table (#, Title, Album, Time) on the
-// alternate surface, with the table's top corners.
+// The headings over a list of songs (#, Title, Album, Time), in the columns of
+// CollectionSongRow. `stuck` under the page's bar, they lie on glass.
 Item {
     id: head
 
-    // Other headings for a table of releases; empty for Album and Time.
+    // Other headings for a list of releases; empty for Album and Time.
     property string albumTitle: ""
     property string timeTitle: ""
+    property bool stuck: false
+    // What scrolls behind them.
+    property Item backdrop: null
+    // Where the rows stand across this item.
+    property real columnsStart: 0
+    property real columnsWidth: width
 
-    implicitHeight: 41
+    readonly property int lineReach: 8
 
-    // Rounded at the top only: the lower corners fall outside the clip.
-    Item {
+    implicitHeight: 42
+
+    Loader {
         anchors.fill: parent
-        clip: true
+        active: head.stuck
+        sourceComponent: BarGlass { backdrop: head.backdrop }
+    }
 
-        Rectangle {
-            width: parent.width
-            height: parent.height + 12
-            radius: 12
-            color: Theme.surfaceAlt
-            border.width: 1
-            border.color: Theme.stroke
-        }
+    // On the glass the headings take the presses, not the rows behind them.
+    MouseArea {
+        anchors.fill: parent
+        enabled: head.stuck
     }
 
     Rectangle {
+        x: columns.x - head.lineReach
         anchors.bottom: parent.bottom
-        x: 1
-        width: parent.width - 2
+        width: columns.width + 2 * head.lineReach
         height: 1
-        color: Theme.divider
+        visible: !head.stuck
+        color: Theme.stroke
     }
 
-    // padding: 12px 20px; the rows' columns: 40px 1fr 200px 60px 40px, 16px
-    // apart (the last one has no heading).
-    Row {
-        x: Direction.place(20, width, parent.width)
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 16
+    // The same widths as in the rows, so that both share out the room alike.
+    RowLayout {
+        id: columns
 
-        TableHeading { width: 40; text: "#"; horizontalAlignment: Text.AlignHCenter }
+        x: Direction.place(head.columnsStart, width, head.width)
+        width: head.columnsWidth
+        height: parent.height
+        spacing: 14
+
         TableHeading {
-            width: head.width - 2 * 20 - (40 + 16) - (albumHeading.visible ? 200 + 16 : 0)
-                - (60 + 16) - (40 + 16) - (albumHeading.visible ? 0 : timeHeading.width - 60)
-            text: qsTr("Title")
+            Layout.preferredWidth: 28
+            Layout.rightMargin: 10 - columns.spacing
+            horizontalAlignment: Text.AlignHCenter
+            text: "#"
         }
-        // A translation wider than the time column takes the rest from the
-        // heading before it.
-        TableHeading {
-            id: albumHeading
 
-            width: 200 + 60 - timeHeading.width
-            visible: head.width >= 560
+        // Over the covers, and as far on as it needs.
+        Item {
+            Layout.preferredWidth: 42
+            Layout.fillHeight: true
+
+            TableHeading {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Title")
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.preferredWidth: 140
+        }
+
+        TableHeading {
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.preferredWidth: 100
+            visible: head.columnsWidth >= 560
             text: head.albumTitle !== "" ? head.albumTitle : qsTr("Album")
         }
-        TableHeading {
-            id: timeHeading
 
-            width: Math.max(60, Math.ceil(implicitWidth))
-            text: head.timeTitle !== "" ? head.timeTitle : qsTr("Time")
-            horizontalAlignment: Text.AlignRight
+        Item { Layout.preferredWidth: 30 }
+
+        // A longer translation reaches into the empty column before it.
+        Item {
+            Layout.preferredWidth: 46
+            Layout.fillHeight: true
+
+            TableHeading {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: head.timeTitle !== "" ? head.timeTitle : qsTr("Time")
+            }
         }
+
+        Item { Layout.preferredWidth: 30 }
     }
 }

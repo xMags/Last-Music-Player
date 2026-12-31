@@ -3,12 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// The top songs of an artist or a genre in two columns, read down and then across; one where
+// The top songs of an artist, a genre or a country in two columns, read down and then across; one where
 // there is little room.
 Column {
     id: root
 
-    // App.localArtist, App.catalogArtist or the GenreTopSongs of App.catalogPage.
+    // App.localArtist, App.catalogArtist, App.world or the GenreTopSongs of App.catalogPage.
     required property var artist
     required property pageLook look
     property bool pending: false
@@ -35,7 +35,7 @@ Column {
         pill: root.pill
         opensAll: root.opensAll
         linkText: {
-            if (root.opensAll || !root.artist.hasMore)
+            if (root.opensAll || root.pending || !root.artist.hasMore)
                 return ""
             return root.artist.showingAll ? qsTr("Show less") : qsTr("Show all")
         }

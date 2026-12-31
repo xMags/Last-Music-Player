@@ -3,9 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// A short table of found songs, videos or stations: the rounded surface with rows, and
-// placeholders after them for those still to come.
-Rectangle {
+// Found songs, videos or stations as rows on the page, and placeholders after them for
+// those still to come.
+Item {
     id: table
 
     property alias model: rows.model
@@ -16,11 +16,9 @@ Rectangle {
     // The page's song menu.
     required property TrackMenus menu
 
+    readonly property pageLook look: Theme.pageLook("transparent", Theme.page, Theme.dark)
+
     height: column.implicitHeight
-    radius: 12
-    color: Theme.surface
-    border.width: 1
-    border.color: Theme.stroke
 
     InViewWatch {
         id: tableInView
@@ -28,9 +26,6 @@ Rectangle {
         target: table
     }
 
-    // The first and last rows round their own corners (TrackRow); a
-    // clip here would cut to the square box and leave their fills and
-    // the last divider poking past the rounded corners.
     Column {
         id: column
 
@@ -39,16 +34,15 @@ Rectangle {
         Repeater {
             id: rows
 
-            TrackRow {
+            CollectionSongRow {
                 id: songRow
 
                 required property int index
 
                 width: column.width
+                look: table.look
                 contentActive: songRow.visible && (songRow.index === 0 || songRow.y > 0)
                     && tableInView.overlaps(songRow.y, songRow.height)
-                roundTop: songRow.index === 0
-                roundBottom: songRow.index === table.count - 1
                 onClicked: App.search.playSong(table.list, songRow.index)
                 onLikeRequested: App.search.likeSong(table.list, songRow.index)
                 onMenuRequested: (at, fromKeyboard) => {
@@ -58,8 +52,9 @@ Rectangle {
             }
         }
 
-        SkeletonRowList {
+        SkeletonSongs {
             width: column.width
+            bandColor: Theme.page
             visible: table.placeholders > 0
             rows: table.placeholders
         }

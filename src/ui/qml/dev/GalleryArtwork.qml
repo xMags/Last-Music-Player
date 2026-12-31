@@ -196,10 +196,10 @@ Column {
         width: root.width
         title: qsTr("Loading skeletons")
 
-        SkeletonRows {
+        SkeletonSongs {
             width: parent.width
             rows: 3
-            heading: true
+            bandColor: Theme.page
         }
 
         SkeletonGrid {

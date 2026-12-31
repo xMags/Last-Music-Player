@@ -48,21 +48,18 @@ Item {
                 menus.openCard(artists.cards, index, card, at, fromKeyboard)
         }
 
-        WorldTopSongs {
+        TopSongs {
             id: topSongs
 
             width: parent.width
-            visible: topSongs.pending || topSongs.songs.count > 0
+            visible: topSongs.pending || App.world.topSongs.count > 0
             pending: App.world.loading
-            title: qsTr("Top songs")
-            songs: App.world.topSongs
+            artist: App.world
+            look: Theme.pageLook("transparent", Theme.page, Theme.dark)
+            opensAll: !topSongs.pending
+            namesArtists: true
             onAllRequested: App.world.seeAllSongs()
-            onSongClicked: index => App.world.playSong(index)
-            onLikeRequested: index => App.world.likeSong(index)
-            onSongMenuRequested: (index, row, at, fromKeyboard) => {
-                App.world.prepareSongMenu(index)
-                menus.open(row, at.x, at.y, fromKeyboard)
-            }
+            onMenuRequested: (row, at, fromKeyboard) => menus.open(row, at.x, at.y, fromKeyboard)
         }
 
         CatalogShelf {

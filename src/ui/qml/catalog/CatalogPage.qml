@@ -350,13 +350,19 @@ Item {
     Component {
         id: pendingRows
 
-        SkeletonRows {
+        Column {
             readonly property bool releases: page.model.expected === "album"
 
-            rows: 10
-            heading: true
-            albumTitle: releases ? releaseTable.albumHeading : ""
-            timeTitle: releases ? releaseTable.timeHeading : ""
+            TrackTableHead {
+                width: parent.width
+                albumTitle: parent.releases ? releaseTable.albumHeading : ""
+                timeTitle: parent.releases ? releaseTable.timeHeading : ""
+            }
+
+            SkeletonSongs {
+                width: parent.width
+                bandColor: Theme.page
+            }
         }
     }
 
@@ -398,7 +404,8 @@ Item {
         ground: page.pictured ? picture : null
         numbered: picture.album
         albumArtist: page.model.byline
-        compact: App.collection.compact
+        // The headings name the columns of the usual rows.
+        compact: page.pictured && App.collection.compact
         visible: !page.model.showsCards
         model: page.model.tracks
         grid: App.settings.trackView !== "list"
@@ -494,7 +501,6 @@ Item {
         model: page.model.releases
         grid: false
         likes: false
-        moreButtons: true
         albumHeading: qsTr("Released")
         timeHeading: qsTr("Songs")
         sidePadding: page.gutter
