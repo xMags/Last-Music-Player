@@ -29,6 +29,8 @@ T.AbstractButton {
 
     background: Item {
         CardFrame {
+            id: frame
+
             anchors.fill: parent
             hovered: tile.hovered
             pointerAt: pointer.point.position
@@ -69,12 +71,14 @@ T.AbstractButton {
         }
 
         FocusRing {
+            transform: frame.rise
             shown: tile.visualFocus
         }
     }
 
     contentItem: Item {
         AppText {
+            transform: frame.rise
             anchors.left: parent.left
             anchors.leftMargin: tile.nameMargin
             y: tile.narrow ? tile.nameMargin : Math.max(tile.nameMargin, (parent.height - height) / 2)

@@ -39,7 +39,14 @@ T.AbstractButton {
 
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
+    HoverRise {
+        id: rise
+
+        lifted: card.hovered
+    }
+
     contentItem: RowLayout {
+        transform: rise
         spacing: 18
 
         ArtTile {
@@ -88,6 +95,7 @@ T.AbstractButton {
     }
 
     background: ButtonSurface {
+        transform: rise
         radius: 14
         color: card.hovered ? card.look.rowHover : Qt.alpha(card.look.text, 0.06)
         border.width: 1

@@ -5,7 +5,7 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // An album or a playlist of the Library: its cover with the name and a line below. Pointed
-// at, the cover dims under Play and "...".
+// at, the cover rises and dims under Play and "...".
 T.AbstractButton {
     id: cover
 
@@ -42,10 +42,21 @@ T.AbstractButton {
         onTapped: eventPoint => cover.menuRequested(eventPoint.position, false)
     }
 
-    HoverHandler { cursorShape: Qt.PointingHandCursor }
+    HoverHandler {
+        id: pointer
+
+        cursorShape: Qt.PointingHandCursor
+    }
+
+    HoverRise {
+        id: rise
+
+        lifted: pointer.hovered
+    }
 
     component OverButton: IconButton {
         y: picture.height - height - 10
+        transform: rise
         implicitWidth: 34
         shape: IconButton.Overlay
         iconSize: 15
@@ -58,15 +69,17 @@ T.AbstractButton {
     }
 
     contentItem: Item {
-        BoxShadow {
+        HoverShadow {
             anchors.fill: picture
-            layers: Theme.shadowCard
+            transform: rise
+            lifted: pointer.hovered
             radius: cover.radius
         }
 
         ArtTile {
             id: picture
 
+            transform: rise
             width: cover.width
             height: width
             radius: cover.radius

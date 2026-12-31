@@ -29,6 +29,17 @@ namespace {
     return zoom;
 }
 
+// How far the card's picture has risen.
+[[nodiscard]] qreal riseIn(const QQuickItem& item)
+{
+    if (QByteArray(item.metaObject()->className()).startsWith("CardFrame"))
+        return item.y() - item.mapToItem(item.parentItem(), QPointF()).y();
+    qreal rise = 0;
+    for (const QQuickItem* child : item.childItems())
+        rise = std::max(rise, riseIn(*child));
+    return rise;
+}
+
 [[nodiscard]] qreal lightIn(const QQuickItem& item)
 {
     qreal light = QByteArray(item.metaObject()->className()).startsWith("CardSheen") ? item.opacity() : 0;
@@ -40,7 +51,7 @@ namespace {
 } // namespace
 
 // The reaction every card shares (CardFrame): under the pointer the picture
-// zooms and a light shows on it, and both go when the pointer leaves.
+// rises, zooms and a light shows on it, and all go when the pointer leaves.
 class CardHoverTest : public QObject {
     Q_OBJECT
 
@@ -92,10 +103,12 @@ private slots:
         movePointer(QPointF(60, 70));
         QTest::qWait(600);
         QCOMPARE(zoomIn(*scene), zooms ? 1.045 : 1.0);
+        QCOMPARE(riseIn(*scene), zooms ? 4.0 : 0.0);
         QCOMPARE(lightIn(*scene), lights ? 1.0 : 0.0);
 
         movePointer(QPointF(250, 250));
         QTRY_COMPARE(zoomIn(*scene), 1.0);
+        QTRY_COMPARE(riseIn(*scene), 0.0);
         QTRY_COMPARE(lightIn(*scene), 0.0);
     }
 };

@@ -54,6 +54,7 @@ PictureCard {
         y: card.inset
         z: 1
         implicitHeight: 32
+        transform: card.rise
         opacity: card.contentItem.opacity
         onMenuRequested: (item, at) => card.songMenuRequested(item, at)
     }

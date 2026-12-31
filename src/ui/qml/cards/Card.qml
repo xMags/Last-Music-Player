@@ -33,6 +33,8 @@ T.AbstractButton {
     // holding a cover and its effects for every offscreen song.
     property bool coverActive: true
 
+    readonly property HoverRise rise: HoverRise { lifted: pointer.hovered && card.enabled }
+
     signal menuRequested(point at, bool fromKeyboard)
 
     implicitWidth: 160
@@ -80,7 +82,8 @@ T.AbstractButton {
             // with a right-click or the Menu key (.card-menu-button is
             // display: none, views.css 2085).
             sourceComponent: CardFrame {
-                hovered: card.hovered
+                hovered: pointer.hovered
+                rise: card.rise
                 pointerAt: pointer.point.position
                 radius: card.round ? width / 2 : Theme.radiusXl
 
@@ -93,6 +96,7 @@ T.AbstractButton {
             }
 
             FocusRing {
+                transform: card.rise
                 shown: card.visualFocus
                 controlRadius: card.round ? width / 2 : Theme.radiusXl
             }

@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// The picture of a card, and how every card answers the pointer: the shadow
+// The picture of a card, and how every card answers the pointer: it rises, the shadow
 // deepens, the picture zooms a touch inside its frame and a light follows the
 // pointer over it (styles.css 564-624, motion.css 357-374); a press ripples.
 // Put the picture inside. Text belongs beside the frame, not in it: the clip
@@ -25,8 +25,12 @@ Item {
     property bool overflows: false
     property alias zoomOrigin: zoom.transformOrigin
     default property alias picture: art.data
+    // What a card has over its picture rises along, with `transform: frame.rise`.
+    property HoverRise rise: HoverRise { lifted: frame.lifted }
     // A disabled card stays hovered, but does not answer.
     readonly property bool lifted: hovered && enabled
+
+    transform: frame.rise
 
     onLiftedChanged: {
         if (frame.lifted)

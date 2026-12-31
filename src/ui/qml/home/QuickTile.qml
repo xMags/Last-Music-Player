@@ -4,7 +4,7 @@ import LastMusicPlayer
 
 // A shortcut on Home: 64px high, the cover at the left, the name beside it on
 // silk in the cover's colour. It answers the pointer as every card does
-// (CardFrame), without the shadow. A click plays the collection; right click and
+// (CardFrame), as a whole and without the shadow. A click plays the collection; right click and
 // the Menu key open its menu.
 T.AbstractButton {
     id: tile
@@ -41,6 +41,8 @@ T.AbstractButton {
     }
 
     background: Item {
+        transform: frame.rise
+
         CoverShades {
             id: cover
 
@@ -66,6 +68,8 @@ T.AbstractButton {
         // The cover square runs to the tile's left edge: cut to its corners.
         // The title stays outside, as text in a clipping layer blurs.
         CardFrame {
+            id: frame
+
             anchors.fill: parent
             hovered: tile.hovered
             pointerAt: pointer.point.position
@@ -94,6 +98,7 @@ T.AbstractButton {
         AppText {
             anchors.right: parent.right
             anchors.rightMargin: 14
+            transform: frame.rise
             width: parent.width - art.width - 2 * 14
             anchors.verticalCenter: parent.verticalCenter
             text: tile.title

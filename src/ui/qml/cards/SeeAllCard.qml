@@ -12,7 +12,14 @@ T.AbstractButton {
 
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
+    HoverRise {
+        id: rise
+
+        lifted: card.hovered
+    }
+
     background: ButtonSurface {
+        transform: rise
         radius: Theme.radius2xl
         color: card.hovered ? Theme.surface : Theme.hover
         fadeDuration: Motion.controlFade
@@ -20,6 +27,7 @@ T.AbstractButton {
     }
 
     contentItem: Item {
+        transform: rise
         Column {
             anchors.centerIn: parent
             width: parent.width - 24

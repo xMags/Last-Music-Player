@@ -36,6 +36,7 @@ set(LMP_UI_QML_FILES
     qml/cards/Card.qml
     qml/cards/CardFrame.qml
     qml/cards/CardSheen.qml
+    qml/cards/HoverRise.qml
     qml/cards/CardSizes.qml
     qml/motion/CascadeIn.qml
     qml/motion/MotionLayer.qml

@@ -26,6 +26,7 @@ T.AbstractButton {
     property bool hasMenu: false
     // From the card's sides to its words.
     property int inset: 14
+    readonly property HoverRise rise: HoverRise { lifted: pointer.hovered && card.enabled }
 
     signal menuRequested(point at, bool fromKeyboard)
 
@@ -69,7 +70,8 @@ T.AbstractButton {
             id: frame
 
             anchors.fill: parent
-            hovered: card.hovered
+            hovered: pointer.hovered
+            rise: card.rise
             pointerAt: pointer.point.position
             radius: Theme.radius2xl
 
@@ -104,11 +106,13 @@ T.AbstractButton {
 
         FocusRing {
             anchors.fill: parent
+            transform: card.rise
             shown: card.visualFocus
             controlRadius: Theme.radius2xl
         }
 
         Column {
+            transform: card.rise
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom

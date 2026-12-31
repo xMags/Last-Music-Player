@@ -18,6 +18,7 @@ TrackTile {
     sourceKey: ""
 
     Rectangle {
+        transform: tile.rise
         width: tile.width
         height: tile.width
         radius: Theme.radiusXl
@@ -37,6 +38,7 @@ TrackTile {
 
         x: Direction.place(tile.width - width - 8, width, tile.width)
         y: 8
+        transform: tile.rise
         visible: opacity > 0
         opacity: shown ? 1 : 0
         shape: IconButton.Overlay
@@ -61,6 +63,7 @@ TrackTile {
     Loader {
         x: Direction.place(tile.width - width - 8, width, tile.width)
         y: tile.width - height - 8
+        transform: tile.rise
         active: tile.playing
         sourceComponent: Rectangle {
             width: 32

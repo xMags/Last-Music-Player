@@ -37,6 +37,16 @@ Item {
         onTapped: eventPoint => card.menuRequested(eventPoint.position, false)
     }
 
+    HoverHandler {
+        id: pointer
+    }
+
+    HoverRise {
+        id: rise
+
+        lifted: pointer.hovered
+    }
+
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
@@ -46,6 +56,7 @@ Item {
     CoverGround {
         id: ground
 
+        transform: rise
         anchors.fill: parent
         cover: card.artworkUrl
         glowCentre: Qt.point(Direction.place(0.24 * width, 0, width), 0.4 * height)
@@ -55,6 +66,7 @@ Item {
     // The cover's shadow falls on the card only.
     Item {
         anchors.fill: parent
+        transform: rise
         visible: !Theme.highContrast
         clip: true
 
@@ -73,6 +85,7 @@ Item {
     ArtTile {
         id: cover
 
+        transform: rise
         anchors.left: parent.left
         anchors.leftMargin: card.padding
         y: card.padding
@@ -86,6 +99,7 @@ Item {
     Column {
         id: words
 
+        transform: rise
         anchors.left: cover.right
         anchors.leftMargin: card.columnGap
         anchors.right: parent.right
@@ -122,6 +136,7 @@ Item {
     Column {
         id: foot
 
+        transform: rise
         anchors.left: words.left
         anchors.right: words.right
         anchors.bottom: parent.bottom

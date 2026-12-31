@@ -13,9 +13,16 @@ EpisodeButton {
     padding: 14
     implicitHeight: 127
 
+    HoverRise {
+        id: rise
+
+        lifted: card.hovered
+    }
+
     background: CoverGround {
         id: ground
 
+        transform: rise
         cover: card.artworkUrl
         glowCentre: Qt.point(Direction.place(0.2 * width, 0, width), 0.4 * height)
         glowRadius: Qt.size(300, 220)
@@ -28,6 +35,8 @@ EpisodeButton {
 
     contentItem: Item {
         id: content
+
+        transform: rise
 
         EpisodeCover {
             id: cover
