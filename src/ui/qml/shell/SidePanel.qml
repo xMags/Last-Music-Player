@@ -75,7 +75,6 @@ GlassSurface {
     Loader {
         anchors.fill: parent
         anchors.topMargin: panel.titleStrip
-        anchors.bottomMargin: 16
         active: panel.visible && panel.showsConnect
 
         sourceComponent: ConnectPanel {

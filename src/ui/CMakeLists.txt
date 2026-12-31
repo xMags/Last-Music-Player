@@ -252,7 +252,11 @@ set(LMP_UI_QML_FILES
     qml/library/PlayPill.qml
     qml/library/RoundAction.qml
     qml/library/ViewSwitch.qml
+    qml/player/ConnectCurrentRow.qml
+    qml/player/ConnectDeviceRow.qml
+    qml/player/ConnectHelp.qml
     qml/player/ConnectPanel.qml
+    qml/player/ConnectPlace.qml
     qml/player/FullscreenBackdrop.qml
     qml/player/FullscreenBody.qml
     qml/player/FullscreenButton.qml

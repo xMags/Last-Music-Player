@@ -474,6 +474,16 @@ const std::vector<IconEntry>& lineIcons()
             {"M16.5 8H19.5A1.5 1.5 0 0 1 21 9.5V18.5A1.5 1.5 0 0 1 19.5 20H16.5A1.5 1.5 0 0 1 15 18.5V9.5A1.5 1.5 0 0 1 16.5 8Z M17.5 17L18.5 17",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        {"chart",
+         {
+            {"M5 20V12 M12 20V4 M19 20V15",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
+        {"desktop",
+         {
+            {"M5 4H19A2 2 0 0 1 21 6V14A2 2 0 0 1 19 16H5A2 2 0 0 1 3 14V6A2 2 0 0 1 5 4Z M12 16v4 M8 20h8",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"laptop",
          {
             {"M5.5 5H18.5A1.5 1.5 0 0 1 20 6.5V14.5A1.5 1.5 0 0 1 18.5 16H5.5A1.5 1.5 0 0 1 4 14.5V6.5A1.5 1.5 0 0 1 5.5 5Z M2 19h20",

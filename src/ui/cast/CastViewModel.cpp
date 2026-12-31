@@ -1,6 +1,5 @@
 #include "ui/cast/CastViewModel.h"
 
-#include "core/model/DisplayTitle.h"
 
 #include "core/cast/CastController.h"
 #include "core/connect/ConnectClient.h"
@@ -18,11 +17,11 @@ constexpr QLatin1StringView LinkedPrefix{"linked:"};
 {
     switch (kind) {
     case lmp::core::connect::DeviceKind::Windows:
-        return QStringLiteral("logo-desktop");
+        return QStringLiteral("desktop");
     case lmp::core::connect::DeviceKind::Android:
-        return QStringLiteral("logo-phone");
+        return QStringLiteral("phone");
     case lmp::core::connect::DeviceKind::Web:
-        return QStringLiteral("logo-browser");
+        return QStringLiteral("browser");
     }
     return QStringLiteral("devices");
 }
@@ -91,7 +90,7 @@ bool CastViewModel::appendLinkedDevices(QList<MenuItemListModel::Item>& items) c
     const bool remote = m_client->isRemote();
     items.append({.id = LinkedPrefix + self,
                   .label = tr("This PC"),
-                  .iconName = !remote && active == self ? QStringLiteral("check") : QStringLiteral("logo-desktop"),
+                  .iconName = !remote && active == self ? QStringLiteral("check") : QStringLiteral("desktop"),
                   .enabled = remote});
     for (const core::connect::Device& device : m_client->devices()) {
         if (device.deviceId == self) {
@@ -137,13 +136,6 @@ void CastViewModel::rebuildPanel()
     const QString self = m_client != nullptr ? m_client->deviceId() : QString();
     const core::connect::Session session = m_client != nullptr ? m_client->session() : core::connect::Session{};
     const QString activeId = session.activeDeviceId;
-    QString songLine;
-    if (session.state) {
-        const QString title = core::displayTitle(session.state->track.value(QLatin1StringView("title")).toString());
-        if (!title.isEmpty()) {
-            songLine = session.state->playing ? tr("Playing %1").arg(title) : tr("Paused: %1").arg(title);
-        }
-    }
 
     // Where it plays now.
     const core::connect::Device* activeDevice = nullptr;
@@ -157,25 +149,19 @@ void CastViewModel::rebuildPanel()
     if (casting) {
         m_current = {{QStringLiteral("kind"), QStringLiteral("cast")},
                      {QStringLiteral("name"), m_controller.deviceName()},
-                     {QStringLiteral("detail"), tr("Casting from this device")},
+                     {QStringLiteral("detail"), QString()},
                      {QStringLiteral("icon"), QStringLiteral("cast")}};
     } else if (activeDevice != nullptr) {
-        QStringList detail;
-        if (session.state && !session.state->castDevice.isEmpty()) {
-            detail.append(tr("On %1").arg(session.state->castDevice));
-        }
-        if (!songLine.isEmpty()) {
-            detail.append(songLine);
-        }
+        const bool isCasting = session.state && !session.state->castDevice.isEmpty();
         m_current = {{QStringLiteral("kind"), QStringLiteral("device")},
                      {QStringLiteral("name"), activeDevice->name},
-                     {QStringLiteral("detail"), detail.join(QStringLiteral(", "))},
+                     {QStringLiteral("detail"), isCasting ? tr("On %1").arg(session.state->castDevice) : QString()},
                      {QStringLiteral("icon"), iconFor(activeDevice->kind)}};
     } else {
         m_current = {{QStringLiteral("kind"), QStringLiteral("self")},
                      {QStringLiteral("name"), tr("This computer")},
-                     {QStringLiteral("detail"), !self.isEmpty() && activeId == self ? songLine : QString()},
-                     {QStringLiteral("icon"), QStringLiteral("logo-desktop")}};
+                     {QStringLiteral("detail"), QString()},
+                     {QStringLiteral("icon"), QStringLiteral("desktop")}};
     }
 
     // The other places: this computer when it is not the current one, then
@@ -183,8 +169,8 @@ void CastViewModel::rebuildPanel()
     m_deviceRows.clear();
     const bool linked = m_client != nullptr && m_client->status() == core::connect::ConnectClient::Status::Open;
     if (m_current.value(QStringLiteral("kind")).toString() != QLatin1StringView("self")) {
-        m_deviceRows.append(row(casting ? QString(StopItem) : LinkedPrefix + self, QStringLiteral("logo-desktop"),
-                                tr("This computer"), casting ? tr("Stop casting and play here") : QString()));
+        m_deviceRows.append(row(casting ? QString(StopItem) : LinkedPrefix + self, QStringLiteral("desktop"),
+                                tr("This computer"), QString()));
     }
     if (linked) {
         for (const core::connect::Device& device : m_client->devices()) {
@@ -192,7 +178,7 @@ void CastViewModel::rebuildPanel()
                 continue;
             }
             m_deviceRows.append(row(LinkedPrefix + device.deviceId, iconFor(device.kind), device.name,
-                                    device.canPlay ? tr("Last Music") : tr("Click anywhere in Last Music there first")));
+                                    device.canPlay ? QString() : tr("Click anywhere in Last Music there first")));
         }
     }
     m_connectNote.clear();
@@ -217,7 +203,7 @@ void CastViewModel::rebuildPanel()
             const QList<core::cast::CastDevice>& devices = m_controller.devices();
             for (qsizetype index = 0; index < devices.size(); ++index) {
                 m_castRows.append(row(DevicePrefix + QString::number(index), QStringLiteral("cast"),
-                                      devices.at(index).name, tr("Google Cast")));
+                                      devices.at(index).name, QString()));
             }
             if (devices.isEmpty()) {
                 m_castNote = m_controller.scanning() ? tr("Looking for TVs and speakers...")
