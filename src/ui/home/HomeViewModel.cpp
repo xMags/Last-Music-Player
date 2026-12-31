@@ -643,6 +643,8 @@ void HomeViewModel::retryCatalog()
 {
     if (accountHome()) {
         m_feed->load(true);
+    } else {
+        refresh();
     }
 }
 

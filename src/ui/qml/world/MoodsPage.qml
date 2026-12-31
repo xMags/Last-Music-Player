@@ -9,6 +9,9 @@ MusicCategoriesPage {
 
     title: qsTr("Moods")
     categories: App.home.worldMoods
+    notLoadedText: qsTr("The moods didn't load")
+    kindIcon: "sparkle"
+    onRetryRequested: App.home.retryCatalog()
     columns: Math.max(2, Math.floor((inner + spacingBetween) / (narrowestCard + spacingBetween)))
     spacingBetween: 25
     tileHeight: Math.round(tileWidth * 4 / 3)

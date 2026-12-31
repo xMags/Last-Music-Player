@@ -10,7 +10,10 @@ Column {
     required property string title
     required property CollectionCardModel categories
     // The categories are being asked for.
-    property bool pending: App.home.worldLoading
+    property bool pending: App.home.worldLoading || App.home.catalogSkeleton
+    // Said when they did not come.
+    required property string notLoadedText
+    property string kindIcon: "nav-grid"
 
     // The tiles, unless a page has cards of its own.
     property alias delegate: grid.delegate
@@ -23,6 +26,7 @@ Column {
     readonly property real inner: width - leftPadding - rightPadding
 
     signal opened(int index)
+    signal retryRequested()
 
     leftPadding: Direction.mirrored ? rightGutter : Theme.contentGutter
     rightPadding: Direction.mirrored ? Theme.contentGutter : rightGutter
@@ -33,11 +37,12 @@ Column {
         title: page.title
     }
 
-    CompactEmptyState {
+    ListNotLoaded {
         width: page.inner
         visible: page.categories.count === 0 && !page.pending
-        compact: false
-        text: qsTr("This list is not available right now.")
+        iconName: page.kindIcon
+        title: page.notLoadedText
+        onActionClicked: page.retryRequested()
     }
 
     TileSkeletons {

@@ -164,6 +164,7 @@ LibraryPart {
         text: page.fromAccount ? (App.accountArtists.status !== "" ? App.accountArtists.status
                                                                    : qsTr("No artists match this view."))
             : App.library.findText !== "" ? qsTr("Nothing here matches your search.") : whenEmpty
+        kindIcon: "nav-microphone"
         whenEmpty: qsTr("The artists of your songs show here.")
     }
 

@@ -37,6 +37,7 @@ LibraryPart {
                 y: page.topInset + 30
                 width: parent.width
                 visible: grid.count === 0
+                kindIcon: "nav-album"
                 whenEmpty: qsTr("Play or like some music to build your album collection.")
             }
         }

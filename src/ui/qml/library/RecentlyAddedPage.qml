@@ -50,6 +50,7 @@ LibraryScroller {
     LibraryNote {
         width: parent.width
         visible: App.library.recentCount === 0
+        kindIcon: "nav-clock"
         whenEmpty: qsTr("Albums you add show here, the newest first.")
     }
 

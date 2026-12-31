@@ -365,6 +365,9 @@ Item {
         MusicCategoriesPage {
             title: qsTr("Genres")
             categories: App.home.worldGenres
+            notLoadedText: qsTr("The genres didn't load")
+            kindIcon: "nav-songs"
+            onRetryRequested: App.home.retryCatalog()
             onOpened: index => App.home.openGenre(index)
         }
     }
@@ -375,6 +378,9 @@ Item {
         MusicCategoriesPage {
             title: qsTr("Decades")
             categories: App.home.worldDecades
+            notLoadedText: qsTr("The decades didn't load")
+            kindIcon: "nav-clock"
+            onRetryRequested: App.home.retryCatalog()
             onOpened: index => App.home.openDecade(index)
         }
     }
@@ -386,6 +392,9 @@ Item {
             title: qsTr("Topics")
             categories: App.podcasts.topics
             pending: App.podcasts.loading
+            notLoadedText: qsTr("The topics didn't load")
+            kindIcon: "nav-podcasts"
+            onRetryRequested: App.podcasts.refresh()
             onOpened: index => App.podcasts.openTopic(index)
         }
     }

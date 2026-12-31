@@ -8,7 +8,7 @@ import LastMusicPlayer
 ColumnLayout {
     id: state
 
-    property string iconName: "music-note"
+    required property string iconName
     property string title: ""
     property string text: ""
     property string actionText: ""

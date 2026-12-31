@@ -88,7 +88,7 @@ void WorldPagesViewModel::readCountries()
         if (lists) {
             showCountries(lists.value());
         }
-        finishLoading(lists ? QString() : tr("The countries are not available right now."));
+        finishLoading(lists ? QString() : tr("The countries didn't load"));
     });
 }
 
@@ -119,7 +119,7 @@ void WorldPagesViewModel::showServedCountries(const QList<DailyLists::Country>& 
 {
     // Without the whole world: a server has no page of it.
     m_countries.setCards(cardsByName(countries));
-    finishLoading(m_countries.count() > 0 ? QString() : tr("The countries are not available right now."));
+    finishLoading(m_countries.count() > 0 ? QString() : tr("The countries didn't load"));
 }
 
 void WorldPagesViewModel::showCountries(const DailyLists& lists)
@@ -179,7 +179,7 @@ void WorldPagesViewModel::loadCountry(core::melometa::DailyListsSource& lists, c
             showCountry(answer.value());
         }
         if (found || missing == Missing::IsAnError) {
-            finishLoading(found ? QString() : tr("This country's music is not available right now."));
+            finishLoading(found ? QString() : tr("This country's music didn't load"));
         }
     });
 }

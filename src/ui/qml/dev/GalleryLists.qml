@@ -88,6 +88,7 @@ Column {
 
             EmptyState {
                 Layout.fillWidth: true
+                iconName: "folder"
                 title: qsTr("No songs yet")
                 text: qsTr("Choose a music folder to fill your library.")
                 actionText: qsTr("Choose music folder")

@@ -24,11 +24,12 @@ Item {
             title: App.world.countryName
         }
 
-        CompactEmptyState {
+        ListNotLoaded {
             width: parent.width
             visible: App.world.error !== ""
-            compact: false
-            text: App.world.error
+            iconName: "globe"
+            title: App.world.error
+            onActionClicked: App.world.refresh()
         }
 
         CatalogShelf {

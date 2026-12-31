@@ -16,6 +16,16 @@ RetainedPage {
     readonly property real rightGutter: Theme.contentGutter + Theme.contentScrollLane
     readonly property bool groupOpen: App.offline.groupTitle !== ""
     readonly property bool songTab: App.offline.tab === "songs"
+    readonly property string emptyTabIcon: {
+        if (App.offline.findText !== "")
+            return "browse"
+        switch (App.offline.tab) {
+        case "albums": return "nav-album"
+        case "artists": return "nav-microphone"
+        case "playlists": return "nav-playlists"
+        default: return "nav-download"
+        }
+    }
 
     onVisitStarted: App.offline.refresh()
 
@@ -75,10 +85,10 @@ RetainedPage {
         Item { width: 1; height: 14; visible: page.songTab && App.offline.songs.count > 0 }
 
         // A list with nothing to show.
-        CompactEmptyState {
+        EmptyState {
             width: parent.width
             visible: App.offline.emptyTabText !== ""
-            compact: false
+            iconName: page.emptyTabIcon
             text: App.offline.emptyTabText
         }
 

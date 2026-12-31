@@ -46,6 +46,7 @@ set(LMP_UI_QML_FILES
     qml/cards/CardRows.qml
     qml/cards/EmptyState.qml
     qml/cards/ErrorState.qml
+    qml/cards/ListNotLoaded.qml
     qml/cards/LinkButton.qml
     qml/cards/MixCard.qml
     qml/cards/SeeAllCard.qml
@@ -128,7 +129,6 @@ set(LMP_UI_QML_FILES
     qml/controls/BoxShadow.qml
     qml/controls/ButtonSurface.qml
     qml/controls/Chip.qml
-    qml/controls/CompactEmptyState.qml
     qml/controls/DiagonalGradient.qml
     qml/controls/DownloadMark.qml
     qml/controls/DownloadRing.qml

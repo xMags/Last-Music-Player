@@ -67,7 +67,7 @@ RetainedPage {
             EmptyState {
                 y: Theme.pageBarHeight
                 width: parent.width
-                iconName: "music-note"
+                iconName: "folder"
                 title: qsTr("Your library is empty")
                 text: qsTr("Choose the folder your music is in, and it will appear here.")
                 actionText: qsTr("Choose music folder")

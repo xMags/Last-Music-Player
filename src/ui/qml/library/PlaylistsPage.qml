@@ -77,6 +77,7 @@ LibraryScroller {
     LibraryNote {
         width: parent.width
         visible: App.library.mixes.count === 0 && (App.library.onlyMixes || App.library.playlists.count === 0)
+        kindIcon: "nav-playlists"
         whenEmpty: qsTr("Mixes show here once you have played some music.")
     }
 

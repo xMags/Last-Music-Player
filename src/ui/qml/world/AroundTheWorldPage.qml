@@ -32,11 +32,12 @@ Column {
         title: qsTr("Around the world")
     }
 
-    CompactEmptyState {
+    ListNotLoaded {
         width: page.inner
         visible: App.world.countries.count === 0 && App.world.error !== ""
-        compact: false
-        text: App.world.error
+        iconName: "globe"
+        title: App.world.error
+        onActionClicked: App.world.refresh()
     }
 
     CountryCardSkeletons {

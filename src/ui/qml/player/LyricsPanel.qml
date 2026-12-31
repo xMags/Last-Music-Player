@@ -254,7 +254,7 @@ Item {
 
                 Icon {
                     anchors.centerIn: parent
-                    name: panel.state === "failed" ? "wifi-off" : "music-note"
+                    name: panel.state === "failed" ? "wifi-off" : "lyrics"
                     size: 26
                     color: panel.headingColor
                 }

@@ -62,6 +62,7 @@ LibraryPart {
         y: page.topInset + 30 + (App.library.songsAsCovers ? 0 : 42)
         width: page.width - 2 * Theme.contentGutter - Theme.contentScrollLane
         visible: App.library.songs.totalCount === 0
+        kindIcon: App.library.songsShown === "downloads" ? "nav-download" : "nav-songs"
         whenEmpty: {
             if (App.library.songsShown === "downloads")
                 return qsTr("The songs you download show here.")

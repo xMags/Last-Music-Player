@@ -82,8 +82,8 @@ public:
     [[nodiscard]] bool loading() const { return m_loading; }
     [[nodiscard]] QString error() const { return m_error; }
 
-    // The lists were replaced: the open page reads them again.
-    void refresh();
+    // The open page reads its lists again: they were replaced, or did not come.
+    Q_INVOKABLE void refresh();
 
     Q_INVOKABLE void openCountry(int row);
     // An artist or a release of the open country.

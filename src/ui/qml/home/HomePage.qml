@@ -62,7 +62,7 @@ RetainedPage {
         EmptyState {
             width: parent.width
             visible: App.home.empty
-            iconName: "music-note"
+            iconName: "folder"
             title: qsTr("Your library is empty")
             text: qsTr("Choose the folder your music is in, and Home fills with your songs and mixes.")
             actionText: qsTr("Choose music folder")

@@ -80,15 +80,19 @@ Item {
             width: list.width
             height: root.headingRoom + (empty.visible ? empty.implicitHeight : 0)
 
-            CompactEmptyState {
+            AppText {
                 id: empty
 
                 x: 8
                 width: parent.width - 2 * 8
                 visible: list.count === 0 && !App.queueRail.showsAutoplay
-                text: qsTr("Your queue is clear.")
-                boxed: !root.onDark
-                textColor: root.onDark ? Theme.fullscreenEmptyText : Theme.fgTertiary
+                topPadding: 24
+                bottomPadding: 24
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("No songs up next")
+                font: Theme.trackTitle
+                color: root.onDark ? Theme.fullscreenEmptyText : Theme.fgSecondary
+                wrapMode: Text.Wrap
             }
         }
 

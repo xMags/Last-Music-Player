@@ -3,8 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// Every chart of a Home row (catalog.ts renderChartList): the CHARTS
-// eyebrow and the row's title, then the charts as a grid of cards, as many
+// Every chart of a Home row: the row's title, then the charts as a grid of cards, as many
 // columns as fit at 160px or more, 20px apart (.chart-card-grid). The
 // charts come from Home's discovery (App.home).
 Column {
@@ -32,14 +31,6 @@ Column {
         topPadding: 18
         bottomPadding: 22
 
-        AppText {
-            anchors.left: parent.left
-            bottomPadding: 4
-            text: qsTr("CHARTS")
-            font: Theme.eyebrow
-            color: Theme.fgSecondary
-        }
-
         SkeletonLine {
             width: parent.width
             visible: App.home.catalogSkeleton
@@ -54,7 +45,7 @@ Column {
             width: parent.width
             visible: !App.home.catalogSkeleton
             // Read again once the charts are here.
-            text: App.home.catalogSkeleton ? "" : App.home.chartsTitle(page.rowKey)
+            text: App.home.catalogSkeleton ? "" : App.home.chartsTitle(page.rowKey) || qsTr("Top charts")
             font: Theme.viewTitle
             color: Theme.fg
             elide: Text.ElideRight
@@ -68,11 +59,12 @@ Column {
         }
     }
 
-    CompactEmptyState {
+    ListNotLoaded {
         width: page.inner
         visible: page.charts.count === 0 && !App.home.catalogSkeleton
-        compact: false
-        text: qsTr("These charts are unavailable.")
+        iconName: "chart"
+        title: qsTr("The charts didn't load")
+        onActionClicked: App.home.retryCatalog()
     }
 
     // margin-top: 8px.
