@@ -47,6 +47,30 @@ private slots:
         QVERIFY(!broken);
     }
 
+    void textFitsWhatIsAccepted()
+    {
+        const auto activityFor = [](const PresencePayload& payload) {
+            const QByteArray json = presence::activityJson(payload, 1, 1000, QStringLiteral("n"));
+            return QJsonDocument::fromJson(json).object().value("args").toObject().value("activity").toObject();
+        };
+        PresencePayload payload;
+        payload.details = QStringLiteral("7");
+        payload.state = QString(200, QLatin1Char('a'));
+        payload.isPlaying = false;
+        QJsonObject activity = activityFor(payload);
+        QCOMPARE(activity.value("details").toString().size(), 2);
+        QVERIFY(activity.value("details").toString().startsWith(QLatin1Char('7')));
+        QCOMPARE(activity.value("state").toString().size(), 128);
+        QVERIFY(activity.value("state").toString().endsWith(QStringLiteral("… · Paused")));
+
+        payload.details = QString(128, QLatin1Char('b'));
+        payload.state = QStringLiteral("U2");
+        payload.isPlaying = true;
+        activity = activityFor(payload);
+        QCOMPARE(activity.value("details").toString(), payload.details);
+        QCOMPARE(activity.value("state").toString(), payload.state);
+    }
+
     void refusesOversizedAndNegativeLengths()
     {
         for (const qint32 length : {presence::MaxFrameBytes + 1, -1}) {

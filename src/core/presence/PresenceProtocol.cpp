@@ -18,6 +18,29 @@ namespace {
     return std::isfinite(seconds) ? std::llround(std::max(0.0, seconds) * 1000.0) : 0;
 }
 
+// An activity with a shorter or longer text is refused as a whole.
+constexpr qsizetype LeastTextLength = 2;
+constexpr qsizetype MostTextLength = 128;
+// Takes up a place without showing anything; spaces at the end are cut off.
+constexpr QChar BlankLetter{u'\u3164'};
+
+[[nodiscard]] QString shortened(const QString& text, qsizetype most)
+{
+    if (text.size() <= most) {
+        return text;
+    }
+    QString start = text.first(most - 1);
+    if (start.back().isHighSurrogate()) {
+        start.chop(1);
+    }
+    return start.trimmed() + QChar(u'…');
+}
+
+[[nodiscard]] QString acceptedText(const QString& text, const QString& ending = {})
+{
+    return (shortened(text, MostTextLength - ending.size()) + ending).leftJustified(LeastTextLength, BlankLetter);
+}
+
 [[nodiscard]] bool showsArtwork(const QString& url)
 {
     return url.startsWith(QLatin1StringView("https://")) || url.startsWith(QLatin1StringView("mp:external/"))
@@ -84,17 +107,12 @@ QByteArray activityJson(const PresencePayload& payload, qint64 processId, qint64
     const qint64 duration = milliseconds(payload.durationSeconds);
     QJsonObject activity{{QStringLiteral("type"), 2}, {QStringLiteral("name"), QStringLiteral("Last Music")}};
     if (!payload.details.isEmpty()) {
-        activity.insert(QStringLiteral("details"), payload.details);
+        activity.insert(QStringLiteral("details"), acceptedText(payload.details));
     }
-    QString state = payload.state;
-    if (!payload.isPlaying) {
-        if (!state.isEmpty()) {
-            state += QStringLiteral(" · ");
-        }
-        state += QStringLiteral("Paused");
-    }
-    if (!state.isEmpty()) {
-        activity.insert(QStringLiteral("state"), state);
+    const QString pausedEnding = payload.state.isEmpty() ? QStringLiteral("Paused") : QStringLiteral(" · Paused");
+    const QString ending = payload.isPlaying ? QString() : pausedEnding;
+    if (!payload.state.isEmpty() || !ending.isEmpty()) {
+        activity.insert(QStringLiteral("state"), acceptedText(payload.state, ending));
     }
     if (payload.isPlaying && duration > 500) {
         activity.insert(QStringLiteral("timestamps"),
