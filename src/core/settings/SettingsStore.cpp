@@ -12,6 +12,7 @@
 #include <QJsonValue>
 #include <QMutexLocker>
 #include <QSaveFile>
+#include <QThread>
 
 #include <algorithm>
 #include <cerrno>
@@ -66,6 +67,31 @@ bool hasUserKeys(const QJsonObject& object)
     });
 }
 
+// Another program (a backup, a virus scanner) can hold the file for a moment.
+constexpr int LockedFileTries = 10;
+constexpr unsigned long LockedFileWaitMs = 50;
+
+// The bytes of the file, empty when there is none; nothing when it is there but cannot be read.
+std::optional<QByteArray> readIfAllowed(const QString& path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return QFileInfo::exists(path) ? std::nullopt : std::optional<QByteArray>(QByteArray());
+    }
+    const QByteArray bytes = file.readAll();
+    return file.error() == QFileDevice::NoError ? std::optional<QByteArray>(bytes) : std::nullopt;
+}
+
+std::optional<QByteArray> readOnceFree(const QString& path)
+{
+    std::optional<QByteArray> bytes = readIfAllowed(path);
+    for (int tries = 1; !bytes && tries < LockedFileTries; ++tries) {
+        QThread::msleep(LockedFileWaitMs);
+        bytes = readIfAllowed(path);
+    }
+    return bytes;
+}
+
 QJsonObject withSchemaVersion(QJsonObject object)
 {
     if (!object.contains(settings::keys::SchemaVersion)) {
@@ -95,30 +121,48 @@ void SettingsStore::ensureLoaded() const
         return;
     }
 
-    QJsonObject object;
-    bool recovered = false;
-    QByteArray bytes;
-    QFile file(m_filePath);
-    if (file.open(QIODevice::ReadOnly)) {
-        bytes = file.readAll();
-        file.close();
-    }
+    const std::optional<QByteArray> bytes = readOnceFree(m_filePath);
+    m_fileUnread = !bytes.has_value();
+    m_recoveredFromCorruption = false;
+    m_json = withSchemaVersion(settingsIn(bytes.value_or(QByteArray())));
+    m_loaded = true;
+}
+
+QJsonObject SettingsStore::settingsIn(const QByteArray& bytes) const
+{
     // Text that is not valid UTF-8 was read as no text at all, and so is an
     // empty file: both start from empty settings without a quarantine.
-    if (!bytes.isEmpty() && text::decodeUtf8Strict(bytes).has_value()) {
-        QJsonParseError error{};
-        const QJsonDocument document = QJsonDocument::fromJson(bytes, &error);
-        if (error.error == QJsonParseError::NoError && document.isObject()) {
-            object = document.object();
-        } else {
-            recovered = true;
-            quarantineCorruptFile();
+    if (bytes.isEmpty() || !text::decodeUtf8Strict(bytes).has_value()) {
+        return {};
+    }
+    QJsonParseError error{};
+    const QJsonDocument document = QJsonDocument::fromJson(bytes, &error);
+    if (error.error != QJsonParseError::NoError || !document.isObject()) {
+        m_recoveredFromCorruption = true;
+        quarantineCorruptFile();
+        return {};
+    }
+    return document.object();
+}
+
+bool SettingsStore::joinUnreadFile()
+{
+    if (!m_fileUnread) {
+        return true;
+    }
+    const std::optional<QByteArray> bytes = readIfAllowed(m_filePath);
+    if (!bytes) {
+        return false;
+    }
+    QJsonObject joined = settingsIn(*bytes);
+    for (auto setting = m_json.constBegin(); setting != m_json.constEnd(); ++setting) {
+        if (setting.key() != settings::keys::SchemaVersion) {
+            joined.insert(setting.key(), setting.value());
         }
     }
-
-    m_json = withSchemaVersion(object);
-    m_recoveredFromCorruption = recovered;
-    m_loaded = true;
+    m_json = withSchemaVersion(joined);
+    m_fileUnread = false;
+    return true;
 }
 
 void SettingsStore::quarantineCorruptFile() const
@@ -139,6 +183,9 @@ void SettingsStore::quarantineCorruptFile() const
 
 bool SettingsStore::persist()
 {
+    if (!joinUnreadFile()) {
+        return false;
+    }
     if (m_recoveredFromCorruption && !hasUserKeys(m_json)) {
         return false;
     }
@@ -181,7 +228,7 @@ void SettingsStore::writeLatest()
     quint64 version = 0;
     {
         const QMutexLocker locker(&m_mutex);
-        if (m_recoveredFromCorruption && !hasUserKeys(m_json)) {
+        if (!joinUnreadFile() || (m_recoveredFromCorruption && !hasUserKeys(m_json))) {
             return;
         }
         json = m_json;
@@ -347,6 +394,9 @@ bool SettingsStore::remove(QAnyStringView key)
     {
         const QMutexLocker locker(&m_mutex);
         ensureLoaded();
+        if (!joinUnreadFile()) {
+            return false;
+        }
         if (!m_json.contains(name)) {
             return true;
         }
@@ -409,17 +459,20 @@ bool SettingsStore::reset()
         const QJsonObject previousJson = m_json;
         const bool previousLoaded = m_loaded;
         const bool previousRecovered = m_recoveredFromCorruption;
+        const bool previousUnread = m_fileUnread;
         const double previousVolume = m_volume;
 
         m_json = withSchemaVersion(QJsonObject());
         m_loaded = true;
         m_recoveredFromCorruption = false;
+        m_fileUnread = false;
         m_volume = DefaultVolume;
 
         if (!persist()) {
             m_json = previousJson;
             m_loaded = previousLoaded;
             m_recoveredFromCorruption = previousRecovered;
+            m_fileUnread = previousUnread;
             m_volume = previousVolume;
             return false;
         }

@@ -10,6 +10,9 @@
 
 #include <climits>
 #include <memory>
+#include <thread>
+
+#include <qt_windows.h>
 
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
@@ -40,6 +43,31 @@ QJsonObject readObject(const QString& path)
     return QJsonDocument::fromJson(readFile(path)).object();
 }
 
+// Keeps everyone else away from a file, as a backup program or a virus scanner can.
+class FileLock {
+public:
+    explicit FileLock(const QString& path)
+        : m_handle(CreateFileW(reinterpret_cast<const wchar_t*>(path.utf16()), GENERIC_READ, 0, nullptr,
+                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr))
+    {
+    }
+    ~FileLock() { release(); }
+    Q_DISABLE_COPY_MOVE(FileLock)
+
+    [[nodiscard]] bool isHeld() const { return m_handle != INVALID_HANDLE_VALUE; }
+
+    void release()
+    {
+        if (isHeld()) {
+            CloseHandle(m_handle);
+            m_handle = INVALID_HANDLE_VALUE;
+        }
+    }
+
+private:
+    HANDLE m_handle;
+};
+
 } // namespace
 
 class SettingsStoreTest : public QObject {
@@ -60,6 +88,8 @@ private slots:
     void legacyFixtureLoadsEveryKey();
     void backgroundSavesEndWithTheLastValue();
     void aBackgroundSaveIsWrittenBeforeExit();
+    void aFileLockedForAMomentIsStillRead();
+    void aFileLockedAtTheStartIsNotReplaced();
 
 private:
     QString settingsPath() const { return m_dir->filePath(QStringLiteral("Settings.json")); }
@@ -98,6 +128,37 @@ void SettingsStoreTest::aBackgroundSaveIsWrittenBeforeExit()
     QCOMPARE(readObject(settingsPath()).value(keys::Theme).toString(), QStringLiteral("Dark"));
     SettingsStore again(settingsPath());
     QCOMPARE(again.string(keys::Theme), QStringLiteral("Dark"));
+}
+
+void SettingsStoreTest::aFileLockedForAMomentIsStillRead()
+{
+    writeFile(settingsPath(), R"({"Theme":"Dark"})");
+    FileLock lock(settingsPath());
+    QVERIFY(lock.isHeld());
+    std::jthread otherProgram([&lock]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        lock.release();
+    });
+
+    SettingsStore store(settingsPath());
+    QCOMPARE(store.string(keys::Theme), QStringLiteral("Dark"));
+}
+
+void SettingsStoreTest::aFileLockedAtTheStartIsNotReplaced()
+{
+    writeFile(settingsPath(), R"({"Theme":"Dark","Autoplay":true})");
+    FileLock lock(settingsPath());
+    QVERIFY(lock.isHeld());
+    SettingsStore store(settingsPath());
+    QVERIFY(!store.contains(keys::Theme));
+    lock.release();
+
+    // The change joins what the file holds.
+    store.setBoolean(keys::Autoplay, false);
+    const QJsonObject saved = readObject(settingsPath());
+    QCOMPARE(saved.value(keys::Theme).toString(), QStringLiteral("Dark"));
+    QCOMPARE(saved.value(keys::Autoplay).toBool(true), false);
+    QCOMPARE(store.string(keys::Theme), QStringLiteral("Dark"));
 }
 
 void SettingsStoreTest::init()

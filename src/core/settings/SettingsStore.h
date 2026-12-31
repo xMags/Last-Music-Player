@@ -21,6 +21,10 @@ namespace lmp::core {
 // written until a real setting is set, so one bad start cannot replace every
 // saved setting with an empty file.
 //
+// A file another program keeps locked is waited for (half a second at most).
+// Still locked, the store starts empty and saves nothing until it can read the
+// file; what was set meanwhile then joins what the file holds.
+//
 // Thread-safe: every member may be called from any thread. `changed` is
 // emitted on the calling thread after the lock is released.
 //
@@ -82,6 +86,11 @@ signals:
 
 private:
     void ensureLoaded() const;
+    // What the file's bytes hold; an unparseable file is moved aside.
+    [[nodiscard]] QJsonObject settingsIn(const QByteArray& bytes) const;
+    // Reads a file that could not be read before, under what was set since.
+    // False while it still cannot be read: saving would wipe it.
+    [[nodiscard]] bool joinUnreadFile();
     [[nodiscard]] bool persist();
     // Writes `json` as the settings file, unless a newer `version` was
     // written already. True when the file holds it (or something newer).
@@ -100,6 +109,8 @@ private:
     // Set when the last load moved an unparseable file aside; cleared by the
     // first save that carries a real setting.
     mutable bool m_recoveredFromCorruption = false;
+    // Set when the file was there but could not be read.
+    mutable bool m_fileUnread = false;
     double m_volume = DefaultVolume;
     // Each save is numbered (under m_mutex); the file holds number
     // m_writtenVersion (under m_writeMutex, which is only ever taken after
