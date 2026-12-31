@@ -4875,8 +4875,8 @@
         <translation>Magneto फिर से खोलें</translation>
     </message>
     <message>
-        <source>Sign in with Magneto</source>
-        <translation>Magneto से साइन इन करें</translation>
+        <source>Continue with Magneto Account</source>
+        <translation>Magneto खाते से जारी रखें</translation>
     </message>
     <message>
         <source>Signing in…</source>

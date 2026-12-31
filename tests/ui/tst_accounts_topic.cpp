@@ -255,9 +255,9 @@ void AccountsTopicTest::signInOpensWhereItWasAskedFor()
 {
     show(AccountsQml);
     click(QStringLiteral("Sign in"));
-    QTRY_VERIFY(find(QStringLiteral("Sign in with Magneto")));
+    QTRY_VERIFY(find(QStringLiteral("Continue with Magneto Account")));
     QTest::keyClick(m_window.get(), Qt::Key_Escape);
-    QTRY_VERIFY(!find(QStringLiteral("Sign in with Magneto")));
+    QTRY_VERIFY(!find(QStringLiteral("Continue with Magneto Account")));
 
     click(QStringLiteral("Connect"));
     QTRY_VERIFY(find(QStringLiteral("Your server's owner can send you an invite.")));
@@ -300,9 +300,9 @@ void AccountsTopicTest::playbackSetupReleasesEachDialogOnClose()
 void AccountsTopicTest::theSignInScreenGoesOnWithoutAnAccount()
 {
     show(SignInQml);
-    QTRY_VERIFY(find(QStringLiteral("Sign in with Magneto")));
+    QTRY_VERIFY(find(QStringLiteral("Continue with Magneto Account")));
     click(QStringLiteral("Continue without an account"));
-    QTRY_VERIFY(!find(QStringLiteral("Sign in with Magneto")));
+    QTRY_VERIFY(!find(QStringLiteral("Continue with Magneto Account")));
     QVERIFY(!m_source->signedIn());
 }
 

@@ -4959,8 +4959,8 @@
         <translation>فتح Magneto مجددًا</translation>
     </message>
     <message>
-        <source>Sign in with Magneto</source>
-        <translation>تسجيل الدخول باستخدام Magneto</translation>
+        <source>Continue with Magneto Account</source>
+        <translation>المتابعة باستخدام حساب Magneto</translation>
     </message>
     <message>
         <source>Signing in…</source>

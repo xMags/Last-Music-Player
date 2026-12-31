@@ -987,7 +987,7 @@ T.Popup {
                                     // while the browser is open.
                                     text: {
                                         if (!dialog.ownServer)
-                                            return dialog.waiting ? qsTr("Open Magneto again") : qsTr("Sign in with Magneto")
+                                            return dialog.waiting ? qsTr("Open Magneto again") : qsTr("Continue with Magneto Account")
                                         if (dialog.usePassword)
                                             return dialog.busy ? qsTr("Signing in…") : qsTr("Sign in")
                                         if (App.source.checkingServer)
@@ -1027,12 +1027,22 @@ T.Popup {
                                     }
 
                                     contentItem: Item {
+                                        id: buttonFace
+
+                                        readonly property int arrowRoom: 2 * (arrow.width + arrow.anchors.rightMargin + 8)
+
                                         // The service's mark 12px before the words, the pair centred.
                                         Row {
+                                            id: markAndWords
+
+                                            readonly property real markRoom: mark.visible ? mark.width + spacing : 0
+
                                             anchors.centerIn: parent
                                             spacing: 12
 
                                             Image {
+                                                id: mark
+
                                                 visible: !dialog.ownServer
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 width: 24
@@ -1044,17 +1054,28 @@ T.Popup {
                                             }
 
                                             AppText {
+                                                id: words
+
                                                 anchors.verticalCenter: parent.verticalCenter
+                                                width: Math.min(Math.ceil(implicitWidth),
+                                                                buttonFace.width - markAndWords.markRoom - 2 * 10)
                                                 text: submit.text
                                                 font: Theme.signInButton
+                                                // Long words in a narrow window get smaller.
+                                                fontSizeMode: Text.HorizontalFit
+                                                minimumPixelSize: 11
                                                 color: dialog.ground
                                             }
                                         }
 
                                         // .auth-btn-arrow: an arrow up and to the
                                         // right (M7 17 17 7, M8 7h9v9 on 24), 18px.
+                                        // Left out where the words need its room.
                                         Shape {
+                                            id: arrow
+
                                             visible: !(dialog.ownServer && dialog.usePassword)
+                                                     && markAndWords.width + buttonFace.arrowRoom <= buttonFace.width
                                             anchors.right: parent.right
                                             anchors.rightMargin: dialog.compact ? 16 : 18
                                             anchors.verticalCenter: parent.verticalCenter
@@ -1085,10 +1106,14 @@ T.Popup {
                                     }
                                 }
 
-                                // Your own server, the other sign-in on it, or back to Magneto.
-                                Row {
+                                // Your own server, the other sign-in on it, or back to Magneto:
+                                // side by side, or one below the other in a narrow window.
+                                Grid {
                                     Layout.alignment: Qt.AlignHCenter
                                     Layout.topMargin: dialog.compact ? 12 : 14
+                                    columns: dialog.compact ? 1 : 3
+                                    horizontalItemAlignment: Grid.AlignHCenter
+                                    verticalItemAlignment: Grid.AlignVCenter
                                     spacing: 10
 
                                     SleeveLink {
@@ -1111,8 +1136,7 @@ T.Popup {
                                     }
 
                                     AppText {
-                                        visible: dialog.ownServer && dialog.canSwitchMethod
-                                        anchors.verticalCenter: parent.verticalCenter
+                                        visible: dialog.ownServer && dialog.canSwitchMethod && !dialog.compact
                                         text: "·"
                                         font.pixelSize: 14
                                         color: dialog.muted
@@ -1120,7 +1144,7 @@ T.Popup {
 
                                     SleeveLink {
                                         visible: dialog.ownServer
-                                        text: qsTr("Sign in with Magneto")
+                                        text: qsTr("Continue with Magneto Account")
                                         onClicked: dialog.showOwnServer(false)
                                     }
                                 }

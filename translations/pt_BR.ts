@@ -4875,8 +4875,8 @@
         <translation>Abrir o Magneto de novo</translation>
     </message>
     <message>
-        <source>Sign in with Magneto</source>
-        <translation>Entrar com o Magneto</translation>
+        <source>Continue with Magneto Account</source>
+        <translation>Continuar com a Conta Magneto</translation>
     </message>
     <message>
         <source>Signing in…</source>
