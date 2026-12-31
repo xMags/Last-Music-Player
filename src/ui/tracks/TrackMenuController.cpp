@@ -45,9 +45,7 @@ bool TrackMenuController::prepareCard(CatalogCardModel* cards, int row)
     if (item == nullptr || !item->track) {
         return false;
     }
-    core::Track song = *item->track;
-    song.liked = m_actions.likedLookup()(song);
-    prepare(song, cards->tracks());
+    prepare(*item->track, cards->tracks());
     return true;
 }
 
@@ -75,9 +73,12 @@ void TrackMenuController::show(const core::Track& track, const QList<core::Track
                                const TrackMenuBuilder::Abilities& abilities)
 {
     m_track = track;
+    // The caller's copy may be older than the like, and the menu must offer
+    // what a click on it does.
+    m_track.liked = m_actions.likedLookup()(track);
     m_context = context;
     m_playlistKey = playlistKey;
-    m_menu.setItems(TrackMenuBuilder::songMenu(track, abilities, playlistKey));
+    m_menu.setItems(TrackMenuBuilder::songMenu(m_track, abilities, playlistKey));
 }
 
 void TrackMenuController::trigger(const QString& itemId)

@@ -49,6 +49,7 @@ private slots:
     void moveRowCommitsTheDraggedOrder();
     void menuItemsFollowTheRowsPlace();
     void rowMenuOffersTheSongItems();
+    void rowMenuKnowsALikeMadeSinceTheSongWasQueued();
     void menuActionsFollowTheSongWhenTheQueueMoves();
     void theMenuRemovesOnlyThatCopyOfASong();
     void removeRowRemovesThatSongUnlessTheRowChanged();
@@ -172,6 +173,28 @@ void QueueRailViewModelTest::rowMenuOffersTheSongItems()
     QSignalSpy playlistMenu(&trackMenu, &lmp::ui::TrackMenuController::playlistMenuRequested);
     m_rail->triggerMenu(QStringLiteral("song:playlist"));
     QCOMPARE(playlistMenu.count(), 1);
+}
+
+void QueueRailViewModelTest::rowMenuKnowsALikeMadeSinceTheSongWasQueued()
+{
+    lmp::test::ModeServiceFixture modes;
+    lmp::core::db::CollectionRepository collections(m_fixture->library.database());
+    lmp::core::db::GroupQueries groups(m_fixture->library.database());
+    lmp::core::UserDataOperationGate gate;
+    lmp::core::TrackActions actions(lmp::core::TrackActions::Dependencies{
+        *m_player, m_fixture->tracks, collections, groups, modes.modes, gate});
+    lmp::ui::TrackMenuController trackMenu(actions);
+    makeViewModel();
+    m_rail->setTrackMenu(&trackMenu);
+    playSongs({"a", "b", "c"});
+    QVERIFY(actions.toggleLike(m_fixture->song(QStringLiteral("b"))).value_or(false));
+
+    // Offering to add it would take the like away.
+    QVERIFY(m_rail->prepareMenu(0, keyAt(0)));
+    const qsizetype like = menuIds(*m_rail->menu()).indexOf(QStringLiteral("song:like"));
+    QVERIFY(like >= 0);
+    QCOMPARE(m_rail->menu()->index(static_cast<int>(like)).data(MenuItemListModel::LabelRole).toString(),
+             QStringLiteral("Remove from Liked Songs"));
 }
 
 void QueueRailViewModelTest::menuItemsFollowTheRowsPlace()
