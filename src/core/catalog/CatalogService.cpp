@@ -48,6 +48,14 @@ template <typename T>
         || discovery.newReleaseSongsShelf || discovery.hitsShelf || discovery.popularArtistsShelf;
 }
 
+const QString kRegionsKey = QStringLiteral("storefronts");
+
+// Small in number, and read by the other pages too.
+[[nodiscard]] bool isAlwaysKept(const QString& key)
+{
+    return key == kRegionsKey || key.startsWith(discoveryKey({}));
+}
+
 [[nodiscard]] QString identityKey(const account::LibraryArtistIdentity& identity)
 {
     return identity.provider + QLatin1Char('\n') + identity.catalogId + QLatin1Char('\n') + identity.sourceUrl
@@ -159,18 +167,20 @@ QFuture<Result<T>> CatalogService::cached(const QString& key, Loader load, Parse
         m_loading.remove(key);
     }
     std::optional<T> fallback;
-    const auto found = m_entries.constFind(key);
-    if (found != m_entries.cend()) {
+    const auto found = m_entries.find(key);
+    if (found != m_entries.end()) {
+        found->lastUse = ++m_lastUse;
         const CatalogAge age = catalogAge(found->savedAtMs, m_deps.clock.nowMilliseconds(), fresh);
+        // Too old to show once expired, unless the network fails. Copied now:
+        // a refresh can end at once and change the entries.
+        fallback = std::any_cast<T>(found->value);
         if (age != CatalogAge::Expired) {
             if (age == CatalogAge::Stale) {
                 qCDebug(lcPerf) << "catalogue entry stale: served from memory, refreshing";
                 revalidate<T>(key, load, parse);
             }
-            return ready<T>(std::any_cast<T>(found->value));
+            return ready<T>(*std::move(fallback));
         }
-        // Too old to show, unless the network fails.
-        fallback = std::any_cast<T>(found->value);
     }
     // A QFuture holds one continuation: callers that join a load under way
     // each get a future of their own, all answered when the load ends.
@@ -211,7 +221,7 @@ QFuture<Result<T>> CatalogService::cached(const QString& key, Loader load, Parse
                     return loaded;
                 }
                 if (newest) {
-                    m_entries.insert(key, Entry{loaded.value(), m_deps.clock.nowMilliseconds()});
+                    keepCopy(key, loaded.value());
                 }
                 return loaded;
             }();
@@ -221,6 +231,26 @@ QFuture<Result<T>> CatalogService::cached(const QString& key, Loader load, Parse
             }
         });
     return mine;
+}
+
+void CatalogService::keepCopy(const QString& key, std::any value)
+{
+    m_entries.insert(key, Entry{std::move(value), m_deps.clock.nowMilliseconds(), ++m_lastUse});
+
+    int count = 0;
+    auto oldest = m_entries.end();
+    for (auto entry = m_entries.begin(); entry != m_entries.end(); ++entry) {
+        if (isAlwaysKept(entry.key())) {
+            continue;
+        }
+        ++count;
+        if (oldest == m_entries.end() || entry->lastUse < oldest->lastUse) {
+            oldest = entry;
+        }
+    }
+    if (count > CatalogMaxCopies) {
+        m_entries.erase(oldest);
+    }
 }
 
 template <typename T>
@@ -239,7 +269,7 @@ void CatalogService::revalidate(const QString& key, const Loader& load, const Pa
         if (!result) {
             return; // the copy on screen stays; the next visit tries again
         }
-        m_entries.insert(key, Entry{result.value(), m_deps.clock.nowMilliseconds()});
+        keepCopy(key, result.value());
         emit refreshed(key);
     });
 }
@@ -247,7 +277,7 @@ void CatalogService::revalidate(const QString& key, const Loader& load, const Pa
 QFuture<Result<QList<Region>>> CatalogService::regions(bool force)
 {
     return cached<QList<Region>>(
-        QStringLiteral("storefronts"), [this](const QString& bearer) { return m_deps.client.regions(bearer); },
+        kRegionsKey, [this](const QString& bearer) { return m_deps.client.regions(bearer); },
         [](const QByteArray& payload) -> Result<QList<Region>> { return parseRegions(payload); }, force, CatalogFresh);
 }
 
@@ -263,7 +293,7 @@ QFuture<Result<Discovery>> CatalogService::discovery(bool force)
     const QString stored = storedRegion();
     const std::optional<account::AccountOperationContext> context = m_deps.session.captureOperation();
     const QString owner = context ? context->ownerId : QString();
-    const auto found = m_entries.constFind(QStringLiteral("storefronts"));
+    const auto found = m_entries.constFind(kRegionsKey);
     const QList<Region> known = found != m_entries.cend() ? std::any_cast<QList<Region>>(found->value) : QList<Region>();
     return cached<Discovery>(
         discoveryKey(code), [this, code](const QString& bearer) { return m_deps.client.discovery(bearer, code); },

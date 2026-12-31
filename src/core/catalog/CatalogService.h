@@ -46,6 +46,9 @@ inline constexpr std::chrono::minutes CatalogFresh{30};
 inline constexpr std::chrono::minutes DiscoveryFresh{2};
 // A copy older than this is not shown, unless the network fails.
 inline constexpr std::chrono::hours CatalogMaxAge{7 * 24};
+// Copies kept at once, beside Home's and the list of regions: every album,
+// chart and artist opened would otherwise stay in memory until sign-out.
+inline constexpr int CatalogMaxCopies = 120;
 // How long an artist name the catalogue does not know is not asked again.
 inline constexpr std::chrono::minutes ArtistResolveMissMemory{5};
 
@@ -64,9 +67,9 @@ enum class CatalogAge {
 // at once while a fresh copy loads in the background (refreshed() names its
 // key when it lands); one older than CatalogMaxAge is fetched again and shown
 // only when that fails. `force` skips every copy. Requests for the same key
-// share one load. A change of account, region or country (followScope) bumps
-// the generation and clears the cache, so nothing loaded before it can fill
-// the cache again.
+// share one load. Past CatalogMaxCopies, the copy unused the longest goes.
+// A change of account, region or country (followScope) bumps the generation
+// and clears the cache, so nothing loaded before it can fill the cache again.
 //
 // Home's discovery is also kept in the database per account, region and
 // country, so a launch can draw it before the network answers
@@ -198,6 +201,8 @@ private:
     struct Entry {
         std::any value;
         std::uint64_t savedAtMs = 0;
+        // Counts up with every use of any copy.
+        std::uint64_t lastUse = 0;
     };
 
     template <typename T>
@@ -206,6 +211,7 @@ private:
     template <typename T>
     QFuture<Result<T>> cached(const QString& key, Loader load, Parser<T> parse, bool force,
                               std::chrono::milliseconds fresh);
+    void keepCopy(const QString& key, std::any value);
     template <typename T>
     void revalidate(const QString& key, const Loader& load, const Parser<T>& parse);
     template <typename T>
@@ -226,6 +232,7 @@ private:
     Dependencies m_deps;
     std::uint64_t m_generation = 0;
     QHash<QString, Entry> m_entries;
+    std::uint64_t m_lastUse = 0;
     // Loads under way: a token and the QFuture<Result<T>>. A forced load
     // replaces the one before it, whose answer is then not kept.
     QHash<QString, std::pair<std::uint64_t, std::any>> m_loading;

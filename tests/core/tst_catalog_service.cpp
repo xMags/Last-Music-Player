@@ -112,6 +112,7 @@ private slots:
     void aFreshCopyIsReused();
     void aStaleCopyShowsWhileItRefreshes();
     void anExpiredCopyIsShownOnlyWhenLoadingFails();
+    void onlyTheLatestUsedCopiesAreKept();
     void forceSkipsTheCopy();
     void requestsShareOneLoad();
     void everyCallerOfASharedLoadHearsBack();
@@ -287,6 +288,36 @@ void CatalogServiceTest::anExpiredCopyIsShownOnlyWhenLoadingFails()
     QCOMPARE(fixture.transport().requestCount(path), 2);
     fixture.transport().script(path, FakeHttpTransport::ok(json("{'storefronts':[{'code':'gb','name':'UK'}]}")));
     QCOMPARE(fixture.outcome(fixture.service.regions())->value().at(0).code, QStringLiteral("gb"));
+}
+
+void CatalogServiceTest::onlyTheLatestUsedCopiesAreKept()
+{
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+    fixture.transport().script(kDiscoveryPath, FakeHttpTransport::ok(discoveryAnswer("First")));
+    QVERIFY(fixture.outcome(fixture.service.discovery())->isOk());
+    const auto open = [&fixture](int number) {
+        fixture.transport().script(
+            kResolvePath, FakeHttpTransport::ok(json("{'artist':{'catalogId':'7','resourceType':'artist','name':'A'}}")));
+        return fixture.outcome(fixture.service.resolveArtist(QStringLiteral("Artist %1").arg(number)))->isOk();
+    };
+    for (int number = 0; number < catalog::CatalogMaxCopies; ++number) {
+        QVERIFY(open(number));
+        // The first stays in use.
+        QVERIFY(open(0));
+    }
+    const int asked = fixture.transport().requestCount(kResolvePath);
+    QCOMPARE(asked, catalog::CatalogMaxCopies);
+
+    // One more pushes out the one unused the longest, and Home stays.
+    QVERIFY(open(catalog::CatalogMaxCopies));
+    QVERIFY(open(0));
+    QVERIFY(open(2));
+    QCOMPARE(fixture.transport().requestCount(kResolvePath), asked + 1);
+    QVERIFY(open(1));
+    QCOMPARE(fixture.transport().requestCount(kResolvePath), asked + 2);
+    QVERIFY(fixture.outcome(fixture.service.discovery())->isOk());
+    QCOMPARE(fixture.transport().requestCount(kDiscoveryPath), 1);
 }
 
 void CatalogServiceTest::forceSkipsTheCopy()
