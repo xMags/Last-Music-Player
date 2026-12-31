@@ -84,6 +84,7 @@ private slots:
     void promotedRequestStartsAhead();
     void samePictureSharesOneFetchAndIsCached();
     void passingFailuresAreRetriedThenBackedOff();
+    void picturesThatNeverAnswerLeaveRoomForOthers();
     void otherFailuresEndTheRequest();
     void theServersRetryAfterIsHonoured();
     void modeChangeDropsEverything();
@@ -217,6 +218,32 @@ void ArtworkServiceTest::passingFailuresAreRetriedThenBackedOff()
     QVERIFY(future.isFinished());
     QCOMPARE(future.result().failure().kind, FailureKind::Timeout);
     QCOMPARE(fixture.service.activeCount(), 0);
+}
+
+void ArtworkServiceTest::picturesThatNeverAnswerLeaveRoomForOthers()
+{
+    ArtworkFixture fixture;
+    QVERIFY(fixture.enterAccountMode());
+    for (int index = 0; index < ArtworkService::MaxActive; ++index) {
+        (void)fixture.service.fetch(picture(index));
+    }
+    settle();
+    const QFuture<Result<QByteArray>> waiting = fixture.service.fetch(picture(100));
+    settle();
+    QCOMPARE(fixture.artworkRequests(), ArtworkService::MaxActive);
+
+    // Each already held its slot for a whole time-out: none keeps it for a retry.
+    for (int index = 0; index < ArtworkService::MaxActive; ++index) {
+        QVERIFY(fixture.answer(FakeHttpTransport::failed(FailureKind::Timeout)));
+    }
+    QCOMPARE(fixture.artworkRequests(), ArtworkService::MaxActive + 1);
+    QCOMPARE(fixture.service.activeCount(), 1);
+    QVERIFY(fixture.answer(FakeHttpTransport::ok("cover")));
+    QCOMPARE(waiting.result().value(), QByteArray("cover"));
+
+    // They are tried again as off-screen work, beside which others still fit.
+    fixture.advance(2000);
+    QCOMPARE(fixture.service.activeCount(), ArtworkService::MaxActiveBackfill);
 }
 
 void ArtworkServiceTest::theServersRetryAfterIsHonoured()

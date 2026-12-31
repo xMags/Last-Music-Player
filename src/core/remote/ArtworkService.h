@@ -51,7 +51,9 @@ class ArtworkDiskCache;
 // request can be promoted. A fetch that fails for a passing reason (timeout,
 // no connection, 408, 429, 5xx) is tried again after 500 ms and 1.5 s; a run
 // that still fails that way is queued again after 2, 5, 12, then 30 s, for at
-// most MaxRuns runs. Any other failure ends the request. The bytes of
+// most MaxRuns runs. A time-out ends its run at once, and the picture waits
+// for its next one as off-screen work: a server that is gone must not keep
+// the others waiting. Any other failure ends the request. The bytes of
 // finished fetches are kept in memory, up to MaxCachedBytes, after which the
 // whole cache is dropped and starts over. A change of account or mode drops
 // the cache and every request (their futures finish as Cancelled).

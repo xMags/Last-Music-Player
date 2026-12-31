@@ -534,9 +534,10 @@ void ArtworkService::onAttempt(const QString& key, quint64 id, Priority slot, in
     const Failure failure = bytes ? Failure::of(FailureKind::InvalidResponse, QStringLiteral("empty picture"))
                                   : bytes.failure();
     const bool transient = !bytes && isTransient(failure) && serverWait(failure) <= MaxServerWait;
-    // A quick retry keeps its slot; a server that asks for a longer wait
-    // than that gets the slot back and the request is requeued instead.
+    // A quick retry keeps its slot. After a time-out, or when a server asks
+    // for a longer wait, the slot is given back and the request requeued.
     const bool retryInSlot = attemptIndex < static_cast<int>(RetryDelays.size())
+                             && failure.kind != FailureKind::Timeout
                              && serverWait(failure) <= RetryDelays[static_cast<std::size_t>(attemptIndex)];
     if (transient && current && retryInSlot) {
         schedule({.kind = DueStep::Kind::NextAttempt,
@@ -563,6 +564,10 @@ void ArtworkService::finishFailure(const QString& key, Priority slot, const mode
             const std::chrono::milliseconds delay =
                 std::max(RunBackoff[std::min(index, RunBackoff.size() - 1)], serverWait(failure));
             found->deferred = true;
+            // A server that is gone would hold every slot for a time-out each.
+            if (failure.kind == FailureKind::Timeout) {
+                found->priority = Priority::Backfill;
+            }
             schedule({.kind = DueStep::Kind::Requeue,
                       .key = key,
                       .id = found->id,
