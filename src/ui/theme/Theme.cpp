@@ -117,11 +117,6 @@ QVariantList Theme::shadowSignInButton() const
     return shadowLayers({{0, 10, 24, 0, black(0.28f)}});
 }
 
-QVariantList Theme::shadowHeroArt() const
-{
-    return shadowLayers({{0, 18, 40, 0, black(0.35f)}});
-}
-
 // The accent button glow follows the accent's seed colour.
 QVariantList Theme::shadowButton() const
 {

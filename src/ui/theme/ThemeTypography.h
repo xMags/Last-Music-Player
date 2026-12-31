@@ -126,9 +126,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont collectionInfo READ collectionInfo CONSTANT FINAL)
     Q_PROPERTY(QFont collectionInfoStrong READ collectionInfoStrong CONSTANT FINAL)
     Q_PROPERTY(QFont collectionPlay READ collectionPlay CONSTANT FINAL)
-    Q_PROPERTY(QFont heroEyebrow READ heroEyebrow CONSTANT FINAL)
-    Q_PROPERTY(QFont heroTitle READ heroTitle CONSTANT FINAL)
-    Q_PROPERTY(QFont heroSub READ heroSub CONSTANT FINAL)
     Q_PROPERTY(QFont quickTitle READ quickTitle CONSTANT FINAL)
     Q_PROPERTY(QFont searchCategory READ searchCategory CONSTANT FINAL)
     Q_PROPERTY(QFont searchTopTitle READ searchTopTitle CONSTANT FINAL)
@@ -136,7 +133,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(qreal lineHeightSearchCategory READ lineHeightSearchCategory CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSearchTopTitle READ lineHeightSearchTopTitle CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSearchTopKind READ lineHeightSearchTopKind CONSTANT FINAL)
-    Q_PROPERTY(qreal lineHeightHeroTitle READ lineHeightHeroTitle CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightCollectionTitle READ lineHeightCollectionTitle CONSTANT FINAL)
     Q_PROPERTY(QFont nowPlayingTitle READ nowPlayingTitle CONSTANT FINAL)
     Q_PROPERTY(QFont fullScreenTitle READ fullScreenTitle CONSTANT FINAL)
@@ -313,9 +309,6 @@ public:
     [[nodiscard]] QFont collectionInfo() const { return m_text.collectionInfo.font; }
     [[nodiscard]] QFont collectionInfoStrong() const { return m_text.collectionInfoStrong.font; }
     [[nodiscard]] QFont collectionPlay() const { return m_text.collectionPlay.font; }
-    [[nodiscard]] QFont heroEyebrow() const { return m_text.heroEyebrow.font; }
-    [[nodiscard]] QFont heroTitle() const { return m_text.heroTitle.font; }
-    [[nodiscard]] QFont heroSub() const { return m_text.heroSub.font; }
     [[nodiscard]] QFont quickTitle() const { return m_text.quickTitle.font; }
     [[nodiscard]] QFont searchCategory() const { return m_text.searchCategory.font; }
     [[nodiscard]] QFont searchTopTitle() const { return m_text.searchTopTitle.font; }
@@ -323,7 +316,6 @@ public:
     [[nodiscard]] qreal lineHeightSearchCategory() const { return m_text.searchCategory.lineHeight; }
     [[nodiscard]] qreal lineHeightSearchTopTitle() const { return m_text.searchTopTitle.lineHeight; }
     [[nodiscard]] qreal lineHeightSearchTopKind() const { return m_text.searchTopKind.lineHeight; }
-    [[nodiscard]] qreal lineHeightHeroTitle() const { return m_text.heroTitle.lineHeight; }
     [[nodiscard]] qreal lineHeightCollectionTitle() const { return m_text.collectionTitle.lineHeight; }
     [[nodiscard]] QFont nowPlayingTitle() const { return m_text.nowPlayingTitle.font; }
     [[nodiscard]] QFont fullScreenTitle() const { return m_text.fullScreenTitle.font; }

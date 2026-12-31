@@ -148,9 +148,6 @@ struct TextStyles {
     TextStyle collectionInfo;
     TextStyle collectionInfoStrong;
     TextStyle collectionPlay;
-    TextStyle heroEyebrow;
-    TextStyle heroTitle;
-    TextStyle heroSub;
     TextStyle quickTitle;
     TextStyle searchCategory;
     TextStyle searchTopTitle;

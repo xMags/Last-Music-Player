@@ -94,8 +94,6 @@ class HomeViewModel : public QObject {
     Q_PROPERTY(QString heroArtist READ heroArtist NOTIFY contentChanged FINAL)
     Q_PROPERTY(QUrl heroArtworkUrl READ heroArtworkUrl NOTIFY contentChanged FINAL)
     Q_PROPERTY(QString heroArtworkId READ heroArtworkId NOTIFY contentChanged FINAL)
-    // Whether a radio can start from the hero's song.
-    Q_PROPERTY(bool heroHasRadio READ heroHasRadio NOTIFY contentChanged FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* quickTiles READ quickTiles CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::HomeMixListModel* mixes READ mixes CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::TrackListModel* listenAgain READ listenAgain CONSTANT FINAL)
@@ -176,7 +174,6 @@ public:
     [[nodiscard]] QString heroArtist() const;
     [[nodiscard]] QUrl heroArtworkUrl() const;
     [[nodiscard]] QString heroArtworkId() const;
-    [[nodiscard]] bool heroHasRadio() const;
     [[nodiscard]] CollectionCardModel* quickTiles() { return &m_quickTiles; }
     [[nodiscard]] HomeMixListModel* mixes() { return &m_mixCards; }
     [[nodiscard]] TrackListModel* listenAgain() { return &m_listenAgain; }
@@ -210,8 +207,6 @@ public:
     void followListsDownload();
 
     Q_INVOKABLE void playHero();
-    // The hero's Radio: a mix started from its song.
-    Q_INVOKABLE void startHeroRadio();
     Q_INVOKABLE void prepareHeroMenu();
     // A song of a shelf ("listenAgain", "mostPlayed", "liked",
     // "recentlyAdded", or an addon row's key).

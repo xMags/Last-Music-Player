@@ -182,16 +182,11 @@ set(LMP_UI_QML_FILES
     qml/dev/GalleryTokens.qml
     qml/home/HeroField.qml
     qml/home/HomeHero.qml
-    qml/home/HeroArt.qml
-    qml/home/HeroBelowCover.qml
-    qml/home/HeroBesideCover.qml
     qml/home/HeroMoreButton.qml
-    qml/home/HeroTitle.qml
-    qml/home/HomeHeroCard.qml
     qml/home/JumpBackInCard.qml
     qml/home/SilkCover.qml
     qml/home/HomeLeadRow.qml
-    qml/home/HeroButton.qml
+    qml/home/LeadCardSizes.qml
     qml/catalog/CatalogPage.qml
     qml/catalog/ChartCard.qml
     qml/catalog/ChartsPage.qml

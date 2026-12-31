@@ -239,11 +239,6 @@ QString HomeViewModel::heroArtworkId() const
     return m_hero ? CoverSource::placeholderIdFor(*m_hero) : QString();
 }
 
-bool HomeViewModel::heroHasRadio() const
-{
-    return m_hero && m_actions.canStartMix(*m_hero);
-}
-
 void HomeViewModel::open()
 {
     // Back finds the page as it was left.
@@ -859,13 +854,6 @@ void HomeViewModel::playHero()
     if (m_hero) {
         // The whole history is the context, as Listen Again plays.
         m_actions.play(*m_hero, m_history);
-    }
-}
-
-void HomeViewModel::startHeroRadio()
-{
-    if (m_hero) {
-        m_actions.startMix(*m_hero);
     }
 }
 

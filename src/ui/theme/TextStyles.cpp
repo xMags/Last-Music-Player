@@ -17,7 +17,6 @@ constexpr int kRegular = 400;
 constexpr int kMedium = 500;
 constexpr int kSemiBold = 600;
 constexpr int kBold = 700;
-constexpr int kHeavy = 750;
 constexpr int kExtraBold = 800;
 constexpr int kBlack = 900;
 constexpr int kBubble = 650;
@@ -268,13 +267,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .collectionInfo = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
         .collectionInfoStrong = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
         .collectionPlay = makeTextStyle({.family = text, .pixelSize = 14, .weight = kBold}),
-        // Home (styles.css 522-552, 818-842, 2432-2460, 2575-2600): the "Jump back
-        // in" card's small line, title and artist, and a shortcut's name.
-        .heroEyebrow = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
-        // .home-hero-title is a div: the text cut, not the display one.
-        .heroTitle = makeTextStyle(
-            {.family = text, .pixelSize = 34, .weight = kHeavy, .lineHeight = 34 * 1.15, .letterSpacingEm = -0.01}),
-        .heroSub = makeTextStyle({.family = text, .pixelSize = 15, .weight = kRegular}),
+        // The name of a shortcut on Home.
         .quickTitle = makeTextStyle({.family = text, .pixelSize = 14, .weight = kBubble}),
         // Browse (views.css 1855-2040): a category tile's name, the top
         // result's title and the line under it saying what it is.

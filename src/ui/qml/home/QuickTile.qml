@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// A shortcut on Home: 64px high, the cover at the left, the name beside it on
+// A shortcut on Home: 64px high unless set otherwise, the cover at the left, the name beside it on
 // silk in the cover's colour. It answers the pointer as every card does
 // (CardFrame), as a whole and without the shadow. A click plays the collection; right click and
 // the Menu key open its menu.
@@ -83,7 +83,7 @@ T.AbstractButton {
                 id: art
 
                 anchors.left: parent.left
-                width: 64
+                width: height
                 height: parent.height
 
                 ArtTile {

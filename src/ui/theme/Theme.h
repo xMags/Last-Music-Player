@@ -24,8 +24,6 @@ class Theme : public ThemeColors {
     Q_PROPERTY(QVariantList shadowCardHover READ shadowCardHover NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList shadowFlyout READ shadowFlyout NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList shadowArt READ shadowArt NOTIFY changed FINAL)
-    // Home's hero cover (.home-hero-art: 0 18px 40px rgba(0,0,0,.35)).
-    Q_PROPERTY(QVariantList shadowHeroArt READ shadowHeroArt CONSTANT FINAL)
     // A search top card's Play (0 8px 22px rgba(0,0,0,.4)).
     // A search top card's cover (0 10px 28px rgba(0,0,0,.35)).
     // The welcome flow's floating footer (0 18px 44px -18px rgba(0,0,0,.34)).
@@ -74,7 +72,6 @@ public:
     [[nodiscard]] QVariantList shadowCardHover() const;
     [[nodiscard]] QVariantList shadowFlyout() const;
     [[nodiscard]] QVariantList shadowArt() const;
-    [[nodiscard]] QVariantList shadowHeroArt() const;
     [[nodiscard]] QVariantList shadowSignInRecord() const;
     [[nodiscard]] QVariantList shadowSignInSleeve() const;
     [[nodiscard]] QVariantList shadowSignInButton() const;

@@ -11,34 +11,24 @@ Shelf {
     // The silk rests while the row is out of view.
     property bool moving: true
 
-    readonly property bool narrowCards: cardWidth < 200
-    readonly property int cardTitleSize: narrowCards ? 22 : 26
-    // A song's name can be much longer than a mix's: smaller, two lines hold more of it.
-    readonly property int songTitleSize: App.home.heroName.length > 18 ? 19 : cardTitleSize
-    readonly property int cardInset: narrowCards ? 16 : 18
-
     // Where a menu opens, in the coordinates of `item`.
     signal songMenuRequested(Item item, point at)
     signal mixMenuRequested(int index, Item item, point at)
 
-    cardsInView: {
-        if (width >= 1950)
-            return 6
-        if (width >= 1400)
-            return 5
-        if (width >= 1000)
-            return 4
-        return width >= 640 ? 3 : 2
+    readonly property LeadCardSizes sizes: LeadCardSizes {
+        width: row.width
+        spacing: row.cardSpacing
     }
-    // Four by three, standing, but never so low that the words reach the cover.
-    coverHeight: Math.round(Math.max(290, cardWidth * 4 / 3))
+
+    cardsInView: sizes.inView
+    coverHeight: sizes.cardHeight
     cardHeight: coverHeight
     model: App.home.mixes
 
     leadCards: App.home.hasHero ? 1 : 0
     leadCard: JumpBackInCard {
-        titleSize: row.songTitleSize
-        inset: row.cardInset
+        titleSize: row.sizes.songTitleSize
+        inset: row.sizes.inset
         moving: row.moving
         onSongMenuRequested: (item, at) => row.songMenuRequested(item, at)
     }
@@ -54,8 +44,8 @@ Shelf {
 
         width: row.cardWidth
         height: row.cardHeight
-        titleSize: row.cardTitleSize
-        inset: row.cardInset
+        titleSize: row.sizes.titleSize
+        inset: row.sizes.inset
         moving: row.moving
         enabled: !mix.empty
         opacity: mix.empty ? 0.72 : 1
