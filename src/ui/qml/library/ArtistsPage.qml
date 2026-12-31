@@ -51,6 +51,7 @@ LibraryPart {
             App.accountArtists.reload()
     }
 
+    onCurrentChanged: Qt.callLater(page.keepChoice)
     onArtistsChanged: Qt.callLater(page.keepChoice)
     Component.onCompleted: {
         Qt.callLater(page.keepChoice)

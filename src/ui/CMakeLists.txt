@@ -242,6 +242,7 @@ set(LMP_UI_QML_FILES
     qml/library/LibrarySongRow.qml
     qml/library/SongsPage.qml
     qml/library/LibraryPage.qml
+    qml/library/LibraryTab.qml
     qml/library/PlayPill.qml
     qml/library/RoundAction.qml
     qml/library/ViewSwitch.qml

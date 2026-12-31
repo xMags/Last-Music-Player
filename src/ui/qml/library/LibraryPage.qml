@@ -9,71 +9,61 @@ import LastMusicPlayer
 RetainedPage {
     id: page
 
-    readonly property Component shownPage: {
-        if (App.library.empty)
-            return emptyLibrary
-        switch (App.library.tab) {
-        case "artists": return artists
-        case "albums": return albums
-        case "songs": return songs
-        case "playlists": return playlists
-        default: return recentlyAdded
-        }
-    }
+    readonly property LibraryTab shownTab: [recentlyAdded, artists, albums, songs, playlists].find(place => place.shown)
+        ?? null
 
     // What scrolls on the page on show.
-    readonly property Flickable currentView: (shown.item as LibraryPart)?.view ?? null
+    readonly property Flickable currentView: (shownTab?.item as LibraryPart)?.view ?? null
 
     ScrollMemory {
         retainedPage: page
         target: page.currentView
     }
 
-    Loader {
-        id: shown
-
-        anchors.fill: parent
-        sourceComponent: page.shownPage
-    }
-
-    Component {
+    LibraryTab {
         id: recentlyAdded
 
-        RecentlyAddedPage {}
+        tab: "recent"
+        sourceComponent: RecentlyAddedPage {}
     }
 
-    Component {
+    LibraryTab {
         id: artists
 
-        ArtistsPage {
-            current: page.current
+        tab: "artists"
+        sourceComponent: ArtistsPage {
+            current: page.current && artists.shown
         }
     }
 
-    Component {
+    LibraryTab {
         id: albums
 
-        AlbumsPage {}
+        tab: "albums"
+        sourceComponent: AlbumsPage {}
     }
 
-    Component {
+    LibraryTab {
         id: songs
 
-        SongsPage {}
+        tab: "songs"
+        sourceComponent: SongsPage {}
     }
 
-    Component {
+    LibraryTab {
         id: playlists
 
-        PlaylistsPage {
-            moving: page.current
+        tab: "playlists"
+        sourceComponent: PlaylistsPage {
+            moving: page.current && playlists.shown
         }
     }
 
-    Component {
-        id: emptyLibrary
+    Loader {
+        anchors.fill: parent
+        active: App.library.empty
 
-        Item {
+        sourceComponent: Item {
             EmptyState {
                 y: Theme.pageBarHeight
                 width: parent.width
