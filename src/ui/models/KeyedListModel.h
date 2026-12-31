@@ -6,6 +6,7 @@
 #include <QSet>
 #include <QString>
 #include <QStringList>
+#include <QtQmlIntegration/qqmlintegration.h>
 
 #include <algorithm>
 
@@ -19,6 +20,9 @@ namespace lmp::ui {
 // would make every view destroy and build all of its delegates again, which
 // on Home is every shelf with every card.
 class KeyedListModel : public QAbstractListModel {
+    Q_OBJECT
+    QML_ANONYMOUS
+
 protected:
     using QAbstractListModel::QAbstractListModel;
 

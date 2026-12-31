@@ -372,7 +372,8 @@ Item {
             // Rows are moved by number: once others come, go or move, the
             // numbers mean other songs, so the drag ends without a move.
             Connections {
-                target: root.dragFrom >= 0 ? root.model : null
+                target: root.model
+                enabled: root.dragFrom >= 0
 
                 function onRowsInserted() { root.endDrag() }
                 function onRowsRemoved() { root.endDrag() }
