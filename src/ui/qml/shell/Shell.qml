@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Templates as T
 import LastMusicPlayer
 
 // The application frame (index.html 47-142; styles.css 241-248, 1175-1191,
@@ -62,12 +61,8 @@ Item {
         onActivated: App.fullscreen.close()
     }
 
-    // From a topic of Settings up to the list of them. An open menu or dialog closes first.
-    Shortcut {
-        sequence: "Escape"
-        enabled: App.navigator.currentKind === Route.Settings && App.navigator.current.param("topic") !== ""
-            && !App.fullscreen.open && !shell.typing && !shell.covered && !T.Overlay.overlay.visible
-        onActivated: App.navigator.openSettings()
+    SettingsBackKey {
+        blocked: App.fullscreen.open || shell.typing || shell.covered
     }
 
     PlaybackKeyGuard {
