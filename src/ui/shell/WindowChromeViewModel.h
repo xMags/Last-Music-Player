@@ -54,6 +54,7 @@ public:
     // Whether this run's window draws on a surface Windows can see through
     // (main.cpp decides at start). Without it a backdrop is not asked for.
     void setBackdropSupported(bool supported);
+    [[nodiscard]] bool backdropSupported() const { return m_backdropSupported; }
     // Asks for the material behind the sidebar and title strip; None keeps
     // the frame opaque. backdropActive reports what Windows granted.
     void setBackdrop(platform::WindowBackdrop backdrop);

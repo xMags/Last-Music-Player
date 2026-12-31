@@ -198,6 +198,7 @@
 #include "ui/toasts/ToastQueue.h"
 
 class QQmlApplicationEngine;
+class QWindow;
 class QQmlEngine;
 
 namespace lmp::app {
@@ -230,12 +231,12 @@ public:
     // once, after the engine exists and before QML is loaded.
     void attachEngine(QQmlEngine& engine);
 
-    // Takes over the frame of the main window the engine loaded, then shows
-    // it. Returns false when there is no window to show.
     // Chooses how the main window draws, before it is created: on a surface
     // Windows can see through when the saved window background is Mica or
     // Acrylic, else the default opaque one.
     void prepareWindowSurface();
+    // Takes over the frame of the main window the engine loaded, then shows
+    // it. Returns false when there is no window to show.
     [[nodiscard]] bool showMainWindow(QQmlApplicationEngine& engine);
     // Follows a link another app opened (core/links/AlbumLink.h).
     void openLink(const QString& link);
@@ -255,6 +256,8 @@ public:
     void showViewForReview(const QString& view);
 
 private:
+    // On the surface prepareWindowSurface chose.
+    void createNativeWindow(QWindow& window) const;
     // A release's page from Melometa, a playback addon or the account service.
     [[nodiscard]] QFuture<core::Result<core::catalog::Detail>>
     providerAlbumDetail(const core::account::LibraryArtistIdentity& identity, const QString& artist);

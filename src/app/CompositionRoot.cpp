@@ -26,7 +26,6 @@
 #include <QQmlApplicationEngine>
 #include <QQmlEngine>
 #include <QQuickWindow>
-#include <QSGRendererInterface>
 #include <QRandomGenerator>
 #include <QString>
 #include <QWindow>
@@ -2036,13 +2035,25 @@ void CompositionRoot::prepareWindowSurface()
     const bool seeThrough = windowBackdropFor(m_settings.string(core::settings::keys::WindowBackdrop))
                             != platform::WindowBackdrop::None;
     if (seeThrough) {
-        // Qt's Direct3D swap chains are opaque to Windows: transparent pixels
-        // show as white, not the backdrop. OpenGL hands Windows the alpha
-        // channel, so only a run that shows a backdrop draws with it.
-        QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+        // Qt then hands Direct3D's frames to Windows with their transparency.
         QQuickWindow::setDefaultAlphaBuffer(true);
     }
     m_windowChromeViewModel.setBackdropSupported(seeThrough);
+}
+
+void CompositionRoot::createNativeWindow(QWindow& window) const
+{
+    if (!m_windowChromeViewModel.backdropSupported()) {
+        window.create();
+        return;
+    }
+    // Windows keeps an opaque white sheet behind a window's own drawing, which
+    // would cover the backdrop. Qt leaves it out when this is set; only for
+    // this moment, as programs opened from here inherit the variable.
+    constexpr auto withoutSheet = "QT_QPA_DISABLE_REDIRECTION_SURFACE";
+    qputenv(withoutSheet, "1");
+    window.create();
+    qunsetenv(withoutSheet);
 }
 
 bool CompositionRoot::showMainWindow(QQmlApplicationEngine& engine)
@@ -2052,8 +2063,9 @@ bool CompositionRoot::showMainWindow(QQmlApplicationEngine& engine)
     if (window == nullptr) {
         return false;
     }
-    // winId() creates the native window without showing it, so the custom
-    // frame is in place before the first frame is drawn.
+    // The native window exists before it is shown, so the custom frame is in
+    // place before the first frame is drawn.
+    createNativeWindow(*window);
     const bool custom = m_windowChrome.attach(static_cast<quintptr>(window->winId()));
     if (!custom) {
         qCWarning(lcComposition) << "Keeping the system window frame";
