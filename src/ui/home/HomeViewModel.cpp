@@ -173,6 +173,8 @@ HomeViewModel::HomeViewModel(Parts parts, QObject* parent)
         m_addonRows = parts.addonRows;
         m_addonHome = new AddonHome([this]() { return m_addonRows->rows(); }, m_actions, ShelfLength, this);
         connect(m_addonRows, &core::addon::AddonHomeRows::changed, m_addonHome, &AddonHome::readRows);
+        // It can also answer what the personal rows wanted to know from it.
+        connect(m_addonRows, &core::addon::AddonHomeRows::recovered, &m_refreshSoon, qOverload<>(&QTimer::start));
         connect(m_addonHome, &AddonHome::changed, this, [this]() {
             // The lists hold the addons' rows of the app's own categories.
             if (m_world != nullptr) {

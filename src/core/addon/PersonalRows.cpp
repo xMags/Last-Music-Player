@@ -39,6 +39,20 @@ constexpr std::array<QLatin1StringView, 4> kArtistCovers{QLatin1StringView("brai
     return {shelf.id, shelf.title, {}, shelf};
 }
 
+// The addon may only have been away for a moment.
+[[nodiscard]] bool mayWorkLater(const Failure& failure)
+{
+    switch (failure.kind) {
+    case FailureKind::Network:
+    case FailureKind::Timeout:
+    case FailureKind::Server:
+    case FailureKind::RateLimited:
+        return true;
+    default:
+        return false;
+    }
+}
+
 // The rows before their entries are found.
 [[nodiscard]] catalog::Shelf emptySongsLike(const Track& song)
 {
@@ -108,6 +122,7 @@ void PersonalRows::load(const ListenerTaste& taste)
 {
     planTheDay(taste);
     planSimilarSongs(taste.lastPlayed);
+    planFailedAgain();
     askNext();
 }
 
@@ -116,6 +131,7 @@ void PersonalRows::clear()
     ++m_request;
     m_asked.reset();
     m_steps.clear();
+    m_failed.clear();
     m_similarTo.clear();
     m_dayKey.clear();
     m_discoveries.clear();
@@ -188,7 +204,9 @@ void PersonalRows::planSimilarSongs(const std::optional<Track>& lastPlayed)
         return;
     }
     m_similarTo = key;
-    m_steps.removeIf([](const Step& step) { return step.kind == Step::Kind::SimilarSongs; });
+    const auto isAboutSong = [](const Step& step) { return step.kind == Step::Kind::SimilarSongs; };
+    m_steps.removeIf(isAboutSong);
+    m_failed.removeIf(isAboutSong);
     m_steps.prepend({.kind = Step::Kind::SimilarSongs, .song = *lastPlayed, .artist = {}});
 }
 
@@ -226,6 +244,15 @@ void PersonalRows::planTheDay(const ListenerTaste& taste)
     }
 }
 
+void PersonalRows::planFailedAgain()
+{
+    for (const Step& step : std::exchange(m_failed, {})) {
+        // The question about the last song always goes first.
+        const bool goesFirst = step.kind == Step::Kind::SimilarSongs;
+        m_steps.insert(goesFirst ? 0 : m_steps.size(), step);
+    }
+}
+
 void PersonalRows::askNext()
 {
     if (m_asked || m_steps.isEmpty()) {
@@ -240,9 +267,12 @@ void PersonalRows::ask(const Step& step)
 {
     const auto isCurrent = [this, request = m_request]() { return request == m_request; };
     if (step.kind == Step::Kind::Releases) {
-        m_deps.pages.artistNamed(step.artist).then(this, [this, isCurrent](const Result<catalog::Detail>& page) {
+        m_deps.pages.artistNamed(step.artist).then(this, [this, step, isCurrent](const Result<catalog::Detail>& page) {
             if (isCurrent()) {
                 m_asked.reset();
+                if (!page && mayWorkLater(page.failure())) {
+                    m_failed.append(step);
+                }
                 takeArtistPage(page);
                 askNext();
             }
@@ -254,6 +284,9 @@ void PersonalRows::ask(const Step& step)
     songs.then(this, [this, step, isCurrent](const AddonRadio::Songs& found) {
         if (isCurrent()) {
             m_asked.reset();
+            if (!found && mayWorkLater(found.failure())) {
+                m_failed.append(step);
+            }
             takeSongs(step, found);
             askNext();
         }
@@ -330,7 +363,7 @@ void PersonalRows::mixDiscoveries()
         known.insert(songNameKey(song.title, song.artist));
     }
     QList<Track> songs;
-    for (const Track& song : interleaved(std::exchange(m_discoveries, {}))) {
+    for (const Track& song : interleaved(m_discoveries)) {
         const QString name = songNameKey(song.title, song.artist);
         if (songs.size() < DiscoveryLength && !known.contains(name)) {
             known.insert(name);

@@ -55,10 +55,13 @@ void nameTwins(QList<AddonHomeRow>& rows, const QHash<QString, QString>& address
 AddonHomeRows::AddonHomeRows(Dependencies dependencies, QObject* parent)
     : QObject(parent)
     , m_deps(dependencies)
+    , m_retry(m_deps.clock.createTimer([this]() { load(); }))
 {
     connect(&m_deps.addons, &AddonList::changed, this, &AddonHomeRows::followList);
     connect(&m_deps.mode, &mode::ModeService::changed, this, &AddonHomeRows::followMode);
 }
+
+AddonHomeRows::~AddonHomeRows() = default;
 
 void AddonHomeRows::followAudience()
 {
@@ -198,35 +201,69 @@ void AddonHomeRows::askAddon(const AddonConnection& connection, const QString& c
     known.askedAt = m_deps.clock.nowMilliseconds();
     known.request = request;
     known.answersToCome = (wantsRows ? 1 : 0) + (wantsMoods ? 1 : 0);
+    known.hasFailure = false;
 
     if (wantsRows) {
         m_deps.client.homeRows(connection, country)
             .then(this, [this, key, request](const Result<QList<AddonRow>>& rows) {
-                if (Known* answered = takeAnswer(key, request)) {
-                    // A failure keeps the rows of the answer before.
-                    answered->rows = rows.valueOr(std::move(answered->rows));
-                    emit changed();
-                }
+                takeAnswer(key, request, rows, &Known::rows);
             });
     }
     if (wantsMoods) {
         m_deps.client.moods(connection, listeners).then(this, [this, key, request](const Result<AddonMoods>& moods) {
-            if (Known* answered = takeAnswer(key, request)) {
-                answered->moods = moods.valueOr(std::move(answered->moods));
-                emit changed();
-            }
+            takeAnswer(key, request, moods, &Known::moods);
         });
     }
 }
 
-AddonHomeRows::Known* AddonHomeRows::takeAnswer(const Key& key, std::uint64_t request)
+template <typename T>
+void AddonHomeRows::takeAnswer(const Key& key, std::uint64_t request, const Result<T>& answer, T Known::*part)
 {
     const auto known = m_known.find(key);
     if (known == m_known.end() || known->request != request) {
-        return nullptr;
+        return;
     }
-    --known->answersToCome;
-    return &known.value();
+    if (answer) {
+        (*known).*part = answer.value();
+    } else {
+        known->hasFailure = true;
+    }
+
+    const bool isLast = --known->answersToCome == 0;
+    const bool isBack = isLast && !known->hasFailure && known->failures > 0;
+    if (isLast) {
+        finishRequest(*known);
+    }
+    emit changed();
+    if (isBack) {
+        emit recovered();
+    }
+}
+
+void AddonHomeRows::finishRequest(Known& known)
+{
+    known.failures = known.hasFailure ? known.failures + 1 : 0;
+    planRetry();
+}
+
+void AddonHomeRows::planRetry()
+{
+    const QString country = audience().country;
+    const std::uint64_t now = m_deps.clock.nowMilliseconds();
+    std::optional<std::chrono::milliseconds> soonest;
+    for (auto known = m_known.cbegin(); known != m_known.cend(); ++known) {
+        if (known.key().second != country || known->failures == 0 || known->answersToCome > 0) {
+            continue;
+        }
+        const std::chrono::milliseconds passed(now - known->askedAt);
+        const std::chrono::milliseconds left = std::max(waitAfter(*known) - passed, std::chrono::milliseconds(0));
+        soonest = std::min(soonest.value_or(left), left);
+    }
+
+    m_retry->stop();
+    if (soonest) {
+        m_retry->start(*soonest);
+    }
 }
 
 void AddonHomeRows::followList()
@@ -238,6 +275,7 @@ void AddonHomeRows::followList()
         }
     }
     m_known.removeIf([&asked](const QHash<Key, Known>::iterator& entry) { return !asked.contains(entry.key().first); });
+    planRetry();
     // Also after a mere change of order.
     emit changed();
     ask(audience().country, Ask::Now);
@@ -249,6 +287,7 @@ void AddonHomeRows::followMode()
         return;
     }
     m_known.clear();
+    m_retry->stop();
     emit changed();
 }
 
@@ -260,8 +299,23 @@ bool AddonHomeRows::inUse() const
 bool AddonHomeRows::isOld(const Key& key) const
 {
     const auto known = m_known.constFind(key);
-    const auto interval = static_cast<std::uint64_t>(RefreshInterval.count());
-    return known == m_known.cend() || m_deps.clock.nowMilliseconds() - known->askedAt >= interval;
+    if (known == m_known.cend()) {
+        return true;
+    }
+    const std::chrono::milliseconds passed(m_deps.clock.nowMilliseconds() - known->askedAt);
+    return known->answersToCome == 0 && passed >= waitAfter(*known);
+}
+
+std::chrono::milliseconds AddonHomeRows::waitAfter(const Known& known)
+{
+    if (known.failures == 0) {
+        return RefreshInterval;
+    }
+    std::chrono::milliseconds wait = FirstRetryAfter;
+    for (int failure = 1; failure < known.failures && wait < RefreshInterval; ++failure) {
+        wait *= 2;
+    }
+    return std::min(wait, RefreshInterval);
 }
 
 } // namespace lmp::core::addon

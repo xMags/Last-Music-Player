@@ -146,6 +146,8 @@ private slots:
     void twinTitlesNameTheirAddon();
     void aDeadAddonHasNoRows();
     void aFailedRefreshKeepsTheRows();
+    void anAddonThatFailedIsAskedAgain();
+    void onlyFailedAddonsAreAskedSooner();
     void asksAgainAfterAWhile();
     void rowsLeaveWithTheirAddon();
     void anotherSourceAsksAndShowsNothing();
@@ -385,6 +387,48 @@ void AddonHomeTest::aFailedRefreshKeepsTheRows()
     m_rows->load();
     QVERIFY(answerHome(rowsJson({})));
     QTRY_VERIFY(m_rows->rows().isEmpty());
+}
+
+void AddonHomeTest::anAddonThatFailedIsAskedAgain()
+{
+    constexpr auto wait = static_cast<std::uint64_t>(AddonHomeRows::FirstRetryAfter.count());
+    QSignalSpy recovered(m_rows.get(), &AddonHomeRows::recovered);
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    QVERIFY(transport().answer(kHome, FakeHttpTransport::failed(FailureKind::Network)));
+    QTRY_VERIFY(!m_rows->isWaiting({}));
+
+    // Looking at Home meanwhile does not hurry it.
+    m_rows->load();
+    m_clock.advance(wait - 1);
+    QCOMPARE(transport().requestCount(kHome), 1);
+    m_clock.advance(1);
+    QCOMPARE(transport().requestCount(kHome), 2);
+    QVERIFY(transport().answer(kHome, FakeHttpTransport::failed(FailureKind::Network)));
+    QTRY_VERIFY(!m_rows->isWaiting({}));
+
+    // Twice as long the next time.
+    m_clock.advance(2 * wait - 1);
+    QCOMPARE(transport().requestCount(kHome), 2);
+    m_clock.advance(1);
+    QCOMPARE(transport().requestCount(kHome), 3);
+    QCOMPARE(recovered.count(), 0);
+    QVERIFY(answerHome(rowsJson(rowJson("a", "Row", songJson("a")))));
+    QTRY_COMPARE(m_rows->rows().size(), 1);
+    QCOMPARE(recovered.count(), 1);
+
+    m_clock.advance(static_cast<std::uint64_t>(AddonHomeRows::RefreshInterval.count()));
+    QCOMPARE(transport().requestCount(kHome), 3);
+}
+
+void AddonHomeTest::onlyFailedAddonsAreAskedSooner()
+{
+    QCOMPARE(add(kFirst), AddOutcome::Added);
+    QVERIFY(transport().answer(kHome, FakeHttpTransport::failed(FailureKind::Network)));
+    QTRY_VERIFY(!m_rows->isWaiting({}));
+
+    m_modes->addons.setEnabled(addonId(0), false);
+    m_clock.advance(static_cast<std::uint64_t>(AddonHomeRows::RefreshInterval.count()));
+    QCOMPARE(transport().requestCount(kHome), 1);
 }
 
 void AddonHomeTest::asksAgainAfterAWhile()

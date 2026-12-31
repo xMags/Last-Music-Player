@@ -87,6 +87,8 @@ private slots:
     void whatIsLookedForHasItsPlace();
     void asksOneQuestionAfterAnother();
     void asksOncePerDay();
+    void asksAgainWhatFailed();
+    void doesNotRepeatWhatNobodyKnows();
     void asksOnlyWhatTheAddonOffers();
     void forgetsWithAnotherSource();
 
@@ -256,6 +258,43 @@ void PersonalRowsTest::asksOncePerDay()
     QCOMPARE(transport().requestCount(kRadio), 2);
     QCOMPARE(changed.count(), 1);
     QVERIFY(m_rows->mixes().isEmpty());
+}
+
+void PersonalRowsTest::asksAgainWhatFailed()
+{
+    QVERIFY(!m_addons->add(kHost, AddonAbility::Radio).isEmpty());
+    const ListenerTaste taste{.lastPlayed = song(QStringLiteral("Last")),
+                              .artists = {},
+                              .songs = {song(QStringLiteral("A")), song(QStringLiteral("B"))}};
+    // The addon answers one question and is gone for the others.
+    transport().script(kRadio, FakeHttpTransport::failed(FailureKind::Network));
+    transport().script(kRadio, songs({"First"}));
+    transport().script(kRadio, FakeHttpTransport::failed(FailureKind::Network));
+    m_rows->load(taste);
+    QTRY_COMPARE(m_rows->mixes().size(), 1);
+    QVERIFY(m_rows->rows().isEmpty());
+
+    transport().script(kRadio, songs({"Next"}));
+    transport().script(kRadio, songs({"Second"}));
+    m_rows->load(taste);
+    QTRY_COMPARE(m_rows->rows().size(), 1);
+    // The mix keeps what the first answer brought.
+    QTRY_COMPARE(titlesOf(m_rows->mixes().first().tracks),
+                 QStringList({QStringLiteral("First"), QStringLiteral("Second")}));
+    m_rows->load(taste);
+    QCOMPARE(transport().requestCount(kRadio), 5);
+}
+
+void PersonalRowsTest::doesNotRepeatWhatNobodyKnows()
+{
+    QVERIFY(!m_addons->add(kHost, AddonAbility::Radio).isEmpty());
+    const ListenerTaste taste{.lastPlayed = song(QStringLiteral("Last")), .artists = {}, .songs = {}};
+    transport().script(kRadio, FakeHttpTransport::failed(FailureKind::NotFound, 404));
+    QSignalSpy changed(m_rows.get(), &PersonalRows::changed);
+    m_rows->load(taste);
+    QTRY_VERIFY(!changed.isEmpty());
+    m_rows->load(taste);
+    QCOMPARE(transport().requestCount(kRadio), 1);
 }
 
 void PersonalRowsTest::asksOnlyWhatTheAddonOffers()

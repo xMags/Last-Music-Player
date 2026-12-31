@@ -17,10 +17,12 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 
 namespace lmp::core {
 class PlaybackClock;
+class PlaybackTimer;
 namespace mode {
 class ModeService;
 } // namespace mode
@@ -62,6 +64,9 @@ public:
     };
 
     static constexpr std::chrono::milliseconds RefreshInterval{std::chrono::minutes(15)};
+    // An addon that failed is asked again by itself, each time after twice the
+    // wait, up to RefreshInterval: it may only have started after the app.
+    static constexpr std::chrono::milliseconds FirstRetryAfter{std::chrono::seconds(30)};
     // How every row's key starts, and every tile's; no other section of Home
     // has either.
     static constexpr QLatin1StringView KeyPrefix{"addon:"};
@@ -69,6 +74,7 @@ public:
 
     // Every dependency must outlive this object.
     explicit AddonHomeRows(Dependencies dependencies, QObject* parent = nullptr);
+    ~AddonHomeRows() override;
 
     // Asks the addons whose answers are older than RefreshInterval; changed()
     // follows each new answer.
@@ -97,6 +103,8 @@ public:
 
 signals:
     void changed();
+    // An addon answers again after it had failed.
+    void recovered();
 
 private:
     // The addon's id and the country it was asked for.
@@ -108,6 +116,10 @@ private:
         // An answer to an earlier request is dropped.
         std::uint64_t request = 0;
         int answersToCome = 0;
+        // Whether an answer to this request was a failure, and how many
+        // requests in a row had one.
+        bool hasFailure = false;
+        int failures = 0;
         QList<AddonRow> rows;
         AddonMoods moods;
     };
@@ -117,17 +129,24 @@ private:
     [[nodiscard]] AddonAudience audience() const { return m_deps.audience ? m_deps.audience() : AddonAudience{}; }
     void ask(const QString& country, Ask when);
     void askAddon(const AddonConnection& connection, const QString& country);
-    // The entry an answer is for, with one answer less to come; null when a
-    // newer request replaced this one.
-    [[nodiscard]] Known* takeAnswer(const Key& key, std::uint64_t request);
+    // Keeps what a request brought in `part` of its entry. A failure keeps
+    // what the answer before had; an answer to an earlier request is dropped.
+    template <typename T>
+    void takeAnswer(const Key& key, std::uint64_t request, const Result<T>& answer, T Known::*part);
+    // All answers of a request are there.
+    void finishRequest(Known& known);
+    // Sets the timer for the failed addon that is due first.
+    void planRetry();
     void followList();
     void followMode();
     [[nodiscard]] bool inUse() const;
     [[nodiscard]] bool isOld(const Key& key) const;
+    [[nodiscard]] static std::chrono::milliseconds waitAfter(const Known& known);
 
     Dependencies m_deps;
     QHash<Key, Known> m_known;
     std::uint64_t m_lastRequest = 0;
+    std::unique_ptr<PlaybackTimer> m_retry;
 };
 
 } // namespace lmp::core::addon

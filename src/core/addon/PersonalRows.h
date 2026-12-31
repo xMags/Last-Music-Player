@@ -39,7 +39,9 @@ struct ListenerTaste {
 // is asked about one song or one artist at a time, and never told whose music
 // it is.
 //
-// The rows for a song change with it, the rest once a day. Kept in memory.
+// The rows for a song change with it, the rest once a day. What nobody could
+// answer, because an addon was not reachable, is asked again with the next
+// load(). Kept in memory.
 //
 // GUI thread only.
 class PersonalRows final : public QObject {
@@ -92,6 +94,8 @@ private:
 
     void planSimilarSongs(const std::optional<Track>& lastPlayed);
     void planTheDay(const ListenerTaste& taste);
+    // Puts the questions that failed back in line.
+    void planFailedAgain();
     void askNext();
     void ask(const Step& step);
     void takeSongs(const Step& step, const AddonRadio::Songs& songs);
@@ -108,6 +112,8 @@ private:
 
     Dependencies m_deps;
     QList<Step> m_steps;
+    // Asked while no addon was reachable.
+    QList<Step> m_failed;
     // The question that is out.
     std::optional<Step> m_asked;
     // An answer to a question from before clear() is dropped.
