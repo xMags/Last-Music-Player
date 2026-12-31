@@ -21,6 +21,8 @@ EpisodeListModel::EpisodeListModel(const core::podcasts::EpisodePlaces& places, 
     connect(&places, &core::podcasts::EpisodePlaces::changed, this, &EpisodeListModel::refresh);
     connect(&player, &core::PlayerController::currentTrackChanged, this, &EpisodeListModel::refresh);
     connect(&player, &core::PlayerController::stateChanged, this, &EpisodeListModel::refresh);
+    // Paused, or asked to play again, while it is still loading.
+    connect(&player, &core::PlayerController::waitingForSoundChanged, this, &EpisodeListModel::refresh);
 }
 
 QList<core::Track> EpisodeListModel::episodes() const

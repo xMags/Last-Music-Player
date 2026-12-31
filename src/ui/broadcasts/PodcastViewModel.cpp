@@ -28,6 +28,7 @@ PodcastViewModel::PodcastViewModel(Parts parts, QObject* parent)
     connect(&m_parts.places, &core::podcasts::EpisodePlaces::changed, this, &PodcastViewModel::changed);
     connect(&m_parts.player, &core::PlayerController::currentTrackChanged, this, &PodcastViewModel::changed);
     connect(&m_parts.player, &core::PlayerController::stateChanged, this, &PodcastViewModel::changed);
+    connect(&m_parts.player, &core::PlayerController::waitingForSoundChanged, this, &PodcastViewModel::changed);
 }
 
 // ---- Loading ----------------------------------------------------------------

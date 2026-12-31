@@ -50,6 +50,7 @@ StationsViewModel::StationsViewModel(Parts parts, QObject* parent)
     connect(&m_parts.navigator, &Navigator::currentChanged, this, &StationsViewModel::refresh);
     connect(&m_parts.player, &core::PlayerController::currentTrackChanged, this, &StationsViewModel::followPlayer);
     connect(&m_parts.player, &core::PlayerController::stateChanged, this, &StationsViewModel::followState);
+    connect(&m_parts.player, &core::PlayerController::waitingForSoundChanged, this, &StationsViewModel::followState);
     connect(&m_parts.actions, &core::TrackActions::savedStationsChanged, this, &StationsViewModel::followSavedStations);
     gatherStops();
 }
