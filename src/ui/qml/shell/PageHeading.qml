@@ -17,6 +17,8 @@ Item {
     property bool canPlay: false
     property bool playing: false
     property bool started: false
+    // Controls of the page's own, for the bar to show before Play.
+    property Component tools: null
 
     readonly property bool barNeeded: {
         if (heading.hasBack)

@@ -88,6 +88,8 @@ set(LMP_UI_QML_FILES
     qml/broadcasts/RadioWaves.qml
     qml/broadcasts/RecentStations.qml
     qml/broadcasts/SideEpisodeCard.qml
+    qml/broadcasts/StationBarTools.qml
+    qml/broadcasts/StationCountryPicker.qml
     qml/broadcasts/StationTile.qml
     qml/broadcasts/StationsPage.qml
     qml/broadcasts/TopicBand.qml
@@ -137,7 +139,6 @@ set(LMP_UI_QML_FILES
     qml/controls/HoverTint.qml
     qml/controls/PopupExit.qml
     qml/controls/FocusRing.qml
-    qml/controls/GlassBox.qml
     qml/controls/GlidingText.qml
     qml/controls/Icon.qml
     qml/controls/IconButton.qml

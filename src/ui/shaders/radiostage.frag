@@ -1,8 +1,7 @@
 #version 440
 
-// The ground of the Live radio page's stage: a light behind the tuned radio that
-// fades into the station's darker colour, and into that colour alone at the bottom.
-// The places are measured from `topInset`, below the window's title strip.
+// The light of the Live radio page's stage: strongest behind the tuned radio, faint far from
+// it and gone at the bottom, where the page goes on in its own colour.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -10,16 +9,16 @@ layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
-    vec4 edge;
-    vec4 middle;
+    vec4 light;
     vec2 itemSize;
     vec2 glowCentre;
     vec2 glowRadius;
-    float topInset;
+    float nearStrength;
+    float farStrength;
 };
 
-const float kFadeStart = 180.0;
-const float kFadeEnd = 292.0;
+// How far down the light begins to go, of the stage's height.
+const float kFadeStart = 0.35;
 
 // Fixed noise of one colour step, which hides the bands of a slow gradient.
 float noise(vec2 pixel)
@@ -29,12 +28,11 @@ float noise(vec2 pixel)
 
 void main()
 {
-    const vec2 point = qt_TexCoord0 * itemSize - vec2(0.0, topInset);
+    const vec2 point = qt_TexCoord0 * itemSize;
 
-    const float away = clamp(length((point - glowCentre) / glowRadius), 0.0, 1.0);
-    const float fade = clamp((point.y - kFadeStart) / (kFadeEnd - kFadeStart), 0.0, 1.0);
-    vec3 color = mix(mix(middle.rgb, edge.rgb, away), edge.rgb, fade);
-    color += noise(gl_FragCoord.xy) / 255.0;
+    const float away = smoothstep(0.0, 1.0, length((point - glowCentre) / glowRadius));
+    const float fade = 1.0 - smoothstep(kFadeStart, 1.0, qt_TexCoord0.y);
+    const float strength = clamp(mix(nearStrength, farStrength, away) * fade + noise(gl_FragCoord.xy) / 255.0, 0.0, 1.0);
 
-    fragColor = vec4(color, 1.0) * qt_Opacity;
+    fragColor = vec4(light.rgb, 1.0) * strength * qt_Opacity;
 }

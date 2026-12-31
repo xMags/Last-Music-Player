@@ -4162,14 +4162,6 @@
         <source>Search stations</source>
         <translation>Buscar emisoras</translation>
     </message>
-    <message>
-        <source>Countries</source>
-        <translation>Países</translation>
-    </message>
-    <message>
-        <source>Country</source>
-        <translation>País</translation>
-    </message>
 </context>
 <context>
     <name>RadiometaCard</name>
@@ -5089,6 +5081,28 @@
     </message>
 </context>
 <context>
+    <name>StationBarTools</name>
+    <message>
+        <source>Kind of station</source>
+        <translation>Tipo de emisora</translation>
+    </message>
+    <message>
+        <source>Search stations</source>
+        <translation>Buscar emisoras</translation>
+    </message>
+</context>
+<context>
+    <name>StationCountryPicker</name>
+    <message>
+        <source>Countries</source>
+        <translation>Países</translation>
+    </message>
+    <message>
+        <source>Country</source>
+        <translation>País</translation>
+    </message>
+</context>
+<context>
     <name>StationSound</name>
     <message>
         <source>Christmas</source>
@@ -5268,6 +5282,10 @@
 </context>
 <context>
     <name>StationsPage</name>
+    <message>
+        <source>Live radio</source>
+        <translation>Radio en directo</translation>
+    </message>
     <message>
         <source>Try again</source>
         <translation>Reintentar</translation>

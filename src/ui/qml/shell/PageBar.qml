@@ -19,6 +19,8 @@ Item {
     readonly property PageHeading heading: PageHeadings.current as PageHeading
     // Narrower than this, the title needs the room of the info line.
     readonly property int infoMinimumWidth: 560
+    // Narrower than this, the page's own controls leave the room to the title and Play.
+    readonly property int toolsMinimumWidth: 720
     // How far the bar has come, from 0 to 1.
     readonly property alias arrival: sheet.opacity
     readonly property bool backStays: heading?.hasBack ?? false
@@ -33,7 +35,7 @@ Item {
     visible: (backStays || arrival > 0) && PageHeadings.ground === null
 
     function reportControls() {
-        const shown = bar.visible ? [back, play, up].filter(button => button.visible) : []
+        const shown = bar.visible ? [back, tools, play, up].filter(button => button.visible) : []
         bar.controlsMoved(shown.map(button => button.mapToItem(null, 0, 0, button.width, button.height)))
     }
 
@@ -155,6 +157,16 @@ Item {
                     text: Direction.parts(bar.heading?.info ?? "")
                     font: Theme.collectionInfo
                     color: Theme.fgSecondary
+                }
+
+                Loader {
+                    id: tools
+
+                    onXChanged: Qt.callLater(bar.reportControls)
+                    onWidthChanged: Qt.callLater(bar.reportControls)
+                    onVisibleChanged: Qt.callLater(bar.reportControls)
+                    visible: sourceComponent !== null && bar.width - bar.reservedEnd >= bar.toolsMinimumWidth
+                    sourceComponent: bar.heading?.tools ?? null
                 }
 
                 PagePlay {

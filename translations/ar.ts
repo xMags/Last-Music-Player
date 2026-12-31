@@ -4234,14 +4234,6 @@
         <source>Search stations</source>
         <translation>البحث عن محطات</translation>
     </message>
-    <message>
-        <source>Countries</source>
-        <translation>البلدان</translation>
-    </message>
-    <message>
-        <source>Country</source>
-        <translation>البلد</translation>
-    </message>
 </context>
 <context>
     <name>RadiometaCard</name>
@@ -5177,6 +5169,28 @@
     </message>
 </context>
 <context>
+    <name>StationBarTools</name>
+    <message>
+        <source>Kind of station</source>
+        <translation>نوع المحطة</translation>
+    </message>
+    <message>
+        <source>Search stations</source>
+        <translation>البحث عن محطات</translation>
+    </message>
+</context>
+<context>
+    <name>StationCountryPicker</name>
+    <message>
+        <source>Countries</source>
+        <translation>البلدان</translation>
+    </message>
+    <message>
+        <source>Country</source>
+        <translation>البلد</translation>
+    </message>
+</context>
+<context>
     <name>StationSound</name>
     <message>
         <source>Christmas</source>
@@ -5356,6 +5370,10 @@
 </context>
 <context>
     <name>StationsPage</name>
+    <message>
+        <source>Live radio</source>
+        <translation>الراديو المباشر</translation>
+    </message>
     <message>
         <source>Try again</source>
         <translation>إعادة المحاولة</translation>

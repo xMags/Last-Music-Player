@@ -33,7 +33,14 @@ Window {
     width: 900
     height: 800
     visible: true
+    PageBar {
+        z: 1
+        width: parent.width
+        backdrop: stations
+    }
     StationsPage {
+        id: stations
+
         anchors.fill: parent
     }
     Component.onCompleted: Motion.reduced = true
@@ -147,6 +154,8 @@ private slots:
     void itsTitleStaysBelowTheWindowsButtons();
     void staysAtItsTopWhileItsHeaderGrows();
     void moreStationsComeNearTheEnd();
+    void theScrolledPageHasTheSearch();
+    void theScrolledPageChangesItsStations();
     void neighboursTuneTheDial();
     void arrowKeysTuneTheDial();
     void draggingTunesTheDial();
@@ -170,6 +179,7 @@ private:
     [[nodiscard]] QPoint placeOf(const QString& value) { return centreOf(text(value)); }
     // Puts the caret in the search box and returns the box.
     QQuickItem* openSearch();
+    QQuickItem* scrollToBar();
     void type(const QByteArray& letters);
     // The next question for stations gets this answer, once it was asked.
     void answer(const QByteArray& stations);
@@ -283,6 +293,46 @@ void StationsPageTest::moreStationsComeNearTheEnd()
         QTest::qWait(20);
     }
     QTRY_VERIFY(m_fixture->stations.found()->count() > atFirst);
+}
+
+// Scrolls until the title has left and the bar is there.
+QQuickItem* StationsPageTest::scrollToBar()
+{
+    const QPoint below(m_window->width() / 2, 700);
+    for (int turn = 0; turn < 6; ++turn) {
+        QWheelEvent wheel(below, m_window->mapToGlobal(below), {}, QPoint(0, -240), Qt::NoButton, Qt::NoModifier,
+                          Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(m_window.get(), &wheel);
+        QTest::qWait(20);
+    }
+    const auto bar = [this]() { return findMadeFrom(m_window->contentItem(), "StationBarTools"); };
+    (void)QTest::qWaitFor([&bar]() { return bar() != nullptr; });
+    return bar();
+}
+
+void StationsPageTest::theScrolledPageHasTheSearch()
+{
+    QVERIFY(!findMadeFrom(m_window->contentItem(), "StationBarTools"));
+    QQuickItem* bar = scrollToBar();
+    QVERIFY(bar);
+
+    click(centreOf(findMadeFrom(bar, "RoundAction")));
+    QTRY_VERIFY(!findMadeFrom(m_window->contentItem(), "StationBarTools"));
+    type("aka");
+    QTRY_COMPARE(m_fixture->stations.name(), QStringLiteral("aka"));
+}
+
+void StationsPageTest::theScrolledPageChangesItsStations()
+{
+    QQuickItem* bar = scrollToBar();
+    QVERIFY(bar);
+    QQuickItem* kinds = findMadeFrom(bar, "AppSelect");
+    QVERIFY(kinds);
+    QCOMPARE(kinds->property("displayText").toString(), QStringLiteral("Popular"));
+
+    kinds->forceActiveFocus();
+    QTest::keyClick(m_window.get(), Qt::Key_Down);
+    QCOMPARE(m_fixture->stations.tuned(), 1);
 }
 
 void StationsPageTest::neighboursTuneTheDial()

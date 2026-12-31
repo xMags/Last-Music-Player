@@ -78,6 +78,23 @@ Item {
                     topInset: page.titleHeight
                 }
 
+                PageHeading {
+                    id: heading
+
+                    // Where the title and the search stand.
+                    y: page.titleHeight + 16
+                    title: qsTr("Live radio")
+                    canPlay: App.stations.found.count > 0
+                    playing: App.stations.onAir
+                    onPlayClicked: App.stations.toggleTuned()
+                    tools: StationBarTools {
+                        onSearchRequested: {
+                            heading.scrollToTop()
+                            stage.focusSearch()
+                        }
+                    }
+                }
+
                 RecentStations {
                     id: recent
 

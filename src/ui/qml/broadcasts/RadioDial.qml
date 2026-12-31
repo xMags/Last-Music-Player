@@ -168,7 +168,7 @@ Item {
     RadioWaves {
         x: dial.centre - width / 2
         y: dial.pictureCentre - height / 2
-        color: dial.ink
+        color: Theme.highContrast ? dial.ink : dial.middle
         running: App.stations.onAir
     }
 

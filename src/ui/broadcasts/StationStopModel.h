@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QList>
 #include <QString>
+#include <QStringList>
 #include <QtQml/qqmlregistration.h>
 
 namespace lmp::ui {
@@ -19,6 +20,8 @@ class StationStopModel : public KeyedListModel {
     QML_UNCREATABLE("Provided by App.stations")
 
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
+    // The stops' names in their order, for a plain list of them.
+    Q_PROPERTY(QStringList names READ names NOTIFY namesChanged FINAL)
 
 public:
     enum Role {
@@ -36,10 +39,12 @@ public:
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
 
     [[nodiscard]] int count() const { return static_cast<int>(m_rows.size()); }
+    [[nodiscard]] QStringList names() const;
     void setStops(const QList<StationStop>& stops);
 
 signals:
     void countChanged();
+    void namesChanged();
 
 private:
     struct Row {

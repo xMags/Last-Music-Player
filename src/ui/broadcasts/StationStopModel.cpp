@@ -78,10 +78,23 @@ void StationStopModel::setStops(const QList<StationStop>& stops)
     }
 
     const int before = count();
+    const QStringList namesBefore = names();
     replaceRows(m_rows, rows, [](const Row& row) { return row.key; });
     if (count() != before) {
         emit countChanged();
     }
+    if (names() != namesBefore) {
+        emit namesChanged();
+    }
+}
+
+QStringList StationStopModel::names() const
+{
+    QStringList names;
+    for (const Row& row : m_rows) {
+        names.append(row.name);
+    }
+    return names;
 }
 
 StationStopModel::Row StationStopModel::savedRow()
