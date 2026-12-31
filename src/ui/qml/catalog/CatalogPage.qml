@@ -231,6 +231,8 @@ Item {
 
                     ViewSwitch {
                         Layout.alignment: Qt.AlignTop
+                        // The rows have their headings in between, the covers nothing.
+                        Layout.bottomMargin: App.settings.trackView === "list" ? 0 : 16
                         visible: page.hasLayouts
                     }
                 }
