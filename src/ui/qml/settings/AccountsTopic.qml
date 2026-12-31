@@ -82,8 +82,7 @@ SettingsGroup {
             model: [
                 { name: "Jellyfin", line: qsTr("Music from your Jellyfin server"), iconName: "monitor-play" },
                 { name: "Subsonic", line: qsTr("Navidrome and other Subsonic servers"), iconName: "waveform" },
-                { name: "Google Drive", line: qsTr("Songs you keep in your Drive"), iconName: "folder" },
-                { name: "Telegram", line: qsTr("Songs from your chats and channels"), iconName: "solid-chat" }
+                { name: "Google Drive", line: qsTr("Songs you keep in your Drive"), iconName: "folder" }
             ]
 
             SettingsAccountRow {
