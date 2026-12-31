@@ -11,7 +11,7 @@ Requirements:
   ```
 
   It installs into `C:\Qt\6.10.3-fixes`. A kit elsewhere, or a stock Qt 6.10.3 for MSVC 2022 64-bit, works with `LMP_QT_ROOT` pointing at it; the build warns that its text will not match release builds
-- [MSYS2](https://www.msys2.org/) with `pacman -S make diffutils nasm`, for the first build only. The app decodes the music files Windows can't play with FFmpeg; `tools\build-ffmpeg.ps1` downloads its source, checks it and builds the sound decoders into `.build\ffmpeg`, which takes a few minutes. The other scripts run it when they are missing. For an MSYS2 or nasm elsewhere than in `C:\msys64`, set `LMP_MSYS_ROOT` and `LMP_NASM`
+- [MSYS2](https://www.msys2.org/) with `pacman -S make diffutils pkgconf nasm`, and vcpkg (part of the Visual Studio Installer, or `C:\vcpkg`), for the first build only. The app decodes the music files Windows can't play with FFmpeg; `tools\build-ffmpeg.ps1` downloads its source, checks it and builds the sound decoders into `.build\ffmpeg`, which takes a few minutes. The other scripts run it when they are missing. For an MSYS2 or nasm elsewhere than in `C:\msys64`, set `LMP_MSYS_ROOT` and `LMP_NASM`; for another vcpkg, set `LMP_VCPKG` to its `vcpkg.exe`
 
 The scripts in `tools/` load the compiler environment themselves, so a plain PowerShell 7 window is enough:
 

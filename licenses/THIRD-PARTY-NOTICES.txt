@@ -127,23 +127,36 @@ TagLib includes utfcpp 4.2.0 by Nemanja Trifunovic, under the Boost Software
 License 1.0: licenses/third-party/taglib/utfcpp-LICENSE.txt.
 
 
-FFmpeg 9.0.2
-------------
+FFmpeg 9.1
+----------
 
 Copyright (C) the FFmpeg developers.
 
-This software uses libraries from the FFmpeg project under the GNU Lesser
-General Public License version 2.1 or later: libavformat, libavcodec,
-libswresample and libavutil. They decode the music files Windows cannot play,
-and are linked into the application. See
-licenses/third-party/ffmpeg/COPYING.LGPLv2.1.
+This software uses libraries from the FFmpeg project under the GNU General
+Public License version 3: libavformat, libavcodec, libswresample and
+libavutil. They decode the music files Windows cannot play, and are linked
+into the application. See licenses/third-party/ffmpeg/COPYING.GPLv3.
 
 They are built from the unchanged release at
-https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz with only their sound decoders,
-and without the parts under the GPL or non-free terms. How exactly is in
+https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz with only their sound decoders,
+and without the parts under non-free terms. How exactly is in
 tools/build-ffmpeg.ps1 of the Last Music Player source, from which the
 application can also be built with a changed FFmpeg. FFmpeg is a trademark of
 Fabrice Bellard, originator of the FFmpeg project.
+
+FFmpeg uses these libraries here, built from their unchanged releases (codec2
+with fixed array sizes) by the recipes in third_party/ffmpeg/vcpkg:
+
+- libopenmpt 0.8.7, BSD-3-Clause: tracker music.
+  licenses/third-party/ffmpeg/libopenmpt.txt
+- Game_Music_Emu (libgme) 0.6.6, LGPL-2.1-or-later: music of old consoles.
+  licenses/third-party/ffmpeg/libgme.txt
+- liblc3 1.1.3, Apache-2.0. licenses/third-party/ffmpeg/liblc3.txt
+- codec2 1.2.0, LGPL-2.1. licenses/third-party/ffmpeg/codec2.txt
+- mpg123, LGPL-2.1. licenses/third-party/ffmpeg/mpg123.txt
+- libvorbis and libogg, BSD-3-Clause. licenses/third-party/ffmpeg/libvorbis.txt
+  and licenses/third-party/ffmpeg/libogg.txt
+- zlib 1.3.2, Zlib. licenses/third-party/ffmpeg/zlib.txt
 
 
 Inno Setup
