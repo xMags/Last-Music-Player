@@ -4,7 +4,10 @@
 #include "core/db/PlaylistBulkInsert.h"
 #include "core/db/SqlTransaction.h"
 
+#include <QList>
 #include <QSet>
+
+#include <algorithm>
 
 // Editing the songs of a playlist: reorder, add, remove, move, and renaming
 // and deleting playlists.
@@ -22,6 +25,45 @@ constexpr char kAppendMovedMemberSql[] =
     "SELECT ?1, TrackId, ?2 FROM PlaylistTracks "
     "WHERE PlaylistId=?3 AND TrackId=?4;";
 
+Result<QList<qint64>> membersInOrder(SqliteConnection& connection, qint64 playlistId)
+{
+    auto members = connection.prepare("SELECT TrackId FROM PlaylistTracks WHERE PlaylistId=? ORDER BY TrackOrder;");
+    if (!members) {
+        return members.failure();
+    }
+    members.value().bindInt64(1, playlistId);
+
+    QList<qint64> ids;
+    while (true) {
+        const Result<bool> row = members.value().step();
+        if (!row) {
+            return row.failure();
+        }
+        if (!row.value()) {
+            return ids;
+        }
+        ids.append(members.value().columnInt64(0));
+    }
+}
+
+// `listed` in its new order, with every other member left in its own place.
+QList<qint64> withUnlistedInPlace(const QList<qint64>& members, const QList<qint64>& listed)
+{
+    const QSet<qint64> listedIds(listed.cbegin(), listed.cend());
+    QList<qint64> order;
+    order.reserve(std::max(members.size(), listed.size()));
+    auto next = listed.cbegin();
+    for (const qint64 member : members) {
+        if (!listedIds.contains(member)) {
+            order.append(member);
+        } else if (next != listed.cend()) {
+            order.append(*next++);
+        }
+    }
+    order.append(QList<qint64>(next, listed.cend()));
+    return order;
+}
+
 } // namespace
 
 Result<void> CollectionRepository::reorderPlaylistTracks(const QString& playlistKey, const QList<qint64>& trackIds)
@@ -33,23 +75,21 @@ Result<void> CollectionRepository::reorderPlaylistTracks(const QString& playlist
     if (playlistId == 0) {
         return tx::notFound(QStringLiteral("no playlist with that key"));
     }
+    const Result<QList<qint64>> members = membersInOrder(m_connection, playlistId);
+    if (!members) {
+        return members.failure();
+    }
+    const QList<qint64> order = withUnlistedInPlace(members.value(), trackIds);
+
     // The read-back below decides the outcome, so a failed replace shows
     // up there rather than here.
-    static_cast<void>(replacePlaylistTracks(playlistId, trackIds));
+    static_cast<void>(replacePlaylistTracks(playlistId, order));
 
-    auto verify = m_connection.prepare("SELECT TrackId FROM PlaylistTracks WHERE PlaylistId=? ORDER BY TrackOrder;");
-    if (!verify) {
-        return verify.failure();
+    const Result<QList<qint64>> stored = membersInOrder(m_connection, playlistId);
+    if (!stored) {
+        return stored.failure();
     }
-    verify.value().bindInt64(1, playlistId);
-    qsizetype index = 0;
-    while (verify.value().step().valueOr(false)) {
-        if (index >= trackIds.size() || verify.value().columnInt64(0) != trackIds.at(index)) {
-            return tx::notFound(QStringLiteral("stored order differs"));
-        }
-        ++index;
-    }
-    if (index != trackIds.size()) {
+    if (stored.value() != order) {
         return tx::notFound(QStringLiteral("stored order differs"));
     }
     return Result<void>::success();

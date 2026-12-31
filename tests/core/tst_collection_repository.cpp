@@ -64,6 +64,7 @@ private slots:
     void createPlaylistUsesManualKeyAndDefaults();
     void addTracksAppendsInOrder();
     void reorderStoresTheWholeOrder();
+    void reorderKeepsSongsThatAreNotShown();
     void removeTracksFromPlaylist();
     void moveTracksBetweenPlaylists();
     void renameAndDeletePlaylist();
@@ -139,6 +140,25 @@ void CollectionRepositoryTest::reorderStoresTheWholeOrder()
     QVERIFY(!collections.reorderPlaylistTracks(key, {ids.at(1), 999}).isOk());
     QCOMPARE(playlistOrder(library, key), (QStringList{QStringLiteral("C"), QStringLiteral("A"), QStringLiteral("B")}));
     QVERIFY(!collections.reorderPlaylistTracks(QStringLiteral("manual|missing"), ids).isOk());
+}
+
+void CollectionRepositoryTest::reorderKeepsSongsThatAreNotShown()
+{
+    TempLibrary library;
+    QVERIFY(library.ok());
+    const QList<qint64> ids =
+        addSongs(library, {QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C"), QStringLiteral("D")});
+    CollectionRepository collections(library.database());
+    const auto playlist = collections.createPlaylist(QStringLiteral("Drive"));
+    QVERIFY(playlist.isOk());
+    const QString key = keyOfPlaylist(library, playlist.value());
+    QVERIFY(collections.addTracksToPlaylist(key, ids).isOk());
+
+    // B's file is on a drive that is not connected, so the page lists the other three.
+    QVERIFY(collections.reorderPlaylistTracks(key, {ids.at(3), ids.at(0), ids.at(2)}).isOk());
+
+    QCOMPARE(playlistOrder(library, key),
+             (QStringList{QStringLiteral("D"), QStringLiteral("B"), QStringLiteral("A"), QStringLiteral("C")}));
 }
 
 void CollectionRepositoryTest::removeTracksFromPlaylist()

@@ -52,8 +52,9 @@ public:
     // album or playlist holds.
     [[nodiscard]] Result<void> deleteAlbumCollection(const QString& albumKey);
 
-    // Stores `trackIds` as the playlist's whole order, then succeeds only if
-    // the stored order reads back exactly as `trackIds`.
+    // Stores `trackIds` as the order of the songs a page lists. Songs it does
+    // not list (their files are missing) keep their places. Succeeds only if
+    // the new order reads back as it was written.
     [[nodiscard]] Result<void> reorderPlaylistTracks(const QString& playlistKey, const QList<qint64>& trackIds);
     [[nodiscard]] Result<void> addTrackToPlaylist(const QString& playlistKey, qint64 trackId);
     // See addTracksToPlaylistTransactional.
