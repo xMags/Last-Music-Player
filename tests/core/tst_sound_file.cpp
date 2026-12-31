@@ -9,6 +9,7 @@
 #include <QTest>
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 #include <memory>
@@ -176,6 +177,66 @@ void appendFirstChannel(std::vector<float>& samples, const AVFrame& frame)
     return samples;
 }
 
+// What a byte of a telephone's sound stands for, as 16 bits.
+[[nodiscard]] int lawValue(int code, bool isALaw)
+{
+    const int bits = isALaw ? code ^ 0x55 : ~code & 0xFF;
+    const int segment = (bits >> 4) & 7;
+    const int step = bits & 15;
+    int size = (((step << 3) + 132) << segment) - 132;
+    if (isALaw) {
+        size = segment == 0 ? (step << 4) + 8 : ((step << 4) + 264) << (segment - 1);
+    }
+    const bool isNegative = isALaw == ((bits & 0x80) == 0);
+    return isNegative ? -size : size;
+}
+
+[[nodiscard]] int lawByte(double value, bool isALaw)
+{
+    int closest = 0;
+    for (int code = 1; code < 256; ++code) {
+        const auto miss = [value, isALaw](int of) { return std::abs(value * 32768 - lawValue(of, isALaw)); };
+        closest = miss(code) < miss(closest) ? code : closest;
+    }
+    return closest;
+}
+
+void appendWhole(QByteArray& sound, qint64 value, int bits, bool isUnsigned, bool isHighFirst)
+{
+    const qint64 stored = isUnsigned ? value + (qint64{1} << (bits - 1)) : value;
+    for (int i = 0; i < bits; i += 8) {
+        const int shift = isHighFirst ? bits - 8 - i : i;
+        sound.append(static_cast<char>((stored >> shift) & 0xFF));
+    }
+}
+
+// Half as loud as can be, in samples of the kind a codec stores, with no header.
+[[nodiscard]] bool writeBareTone(const QString& path, const QByteArray& codecName, int rate, int channels, double seconds)
+{
+    const QByteArray kind = codecName.mid(4);
+    const bool isLaw = kind.endsWith("law");
+    const bool isHighFirst = kind.endsWith("be");
+    // The number in names like s24le.
+    const int bits = isLaw ? 8 : kind.mid(1, kind == "s8" || kind == "u8" ? 1 : 2).toInt();
+
+    QByteArray sound;
+    for (int i = 0; i < static_cast<int>(rate * seconds) * channels; ++i) {
+        const double value = 0.5 * std::sin(2 * std::numbers::pi * 440 * (i / channels) / rate);
+        if (isLaw) {
+            sound.append(static_cast<char>(lawByte(value, kind == "alaw")));
+        } else if (kind.startsWith('f')) {
+            const qint64 stored = bits == 64 ? std::bit_cast<qint64>(value)
+                                             : std::bit_cast<qint32>(static_cast<float>(value));
+            appendWhole(sound, stored, bits, false, isHighFirst);
+        } else {
+            const qint64 stored = std::llround(value * std::ldexp(1.0, bits - 1));
+            appendWhole(sound, stored, bits, kind.startsWith('u'), isHighFirst);
+        }
+    }
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(sound) == sound.size();
+}
+
 class SilentSystem final : public lmp::platform::ITagReader,
                            public lmp::platform::IShellThumbnail,
                            public lmp::platform::ILoudnessReader {
@@ -215,6 +276,9 @@ private slots:
     void everySoundCodecIsBuiltIn();
     void packetsNoFileHoldsSoundRight_data();
     void packetsNoFileHoldsSoundRight();
+    void bareSamplesAreReadByTheirExtension_data();
+    void bareSamplesAreReadByTheirExtension();
+    void aWavFileWithABareNameIsStillOne();
     void tagsAndCoverAreRead_data();
     void tagsAndCoverAreRead();
     void brokenFilesFail();
@@ -483,6 +547,58 @@ void SoundFileTest::packetsNoFileHoldsSoundRight()
     QVERIFY2(std::abs(played - seconds) < 0.01, qPrintable(QString::number(played)));
     const double share = shareOf440Hz(samples, 1, rate);
     QVERIFY2(share > 0.9, qPrintable(QString::number(share)));
+}
+
+void SoundFileTest::bareSamplesAreReadByTheirExtension_data()
+{
+    QTest::addColumn<QByteArray>("codecName");
+    QTest::addColumn<int>("rate");
+    QTest::addColumn<int>("channels");
+    for (const char* name : {"s8", "s16le", "s16be", "s24le", "s24be", "s32le", "s32be", "u8", "u16le", "u16be",
+                             "u24le", "u24be", "u32le", "u32be", "f32le", "f32be", "f64le", "f64be"}) {
+        QTest::newRow(name) << QByteArray("pcm_") + name << 44100 << 2;
+    }
+    QTest::newRow("PCM") << QByteArray("pcm_s16le") << 44100 << 2;
+    QTest::newRow("al") << QByteArray("pcm_alaw") << 8000 << 1;
+    QTest::newRow("alaw") << QByteArray("pcm_alaw") << 8000 << 1;
+    QTest::newRow("ul") << QByteArray("pcm_mulaw") << 8000 << 1;
+    QTest::newRow("ulaw") << QByteArray("pcm_mulaw") << 8000 << 1;
+    QTest::newRow("mulaw") << QByteArray("pcm_mulaw") << 8000 << 1;
+}
+
+void SoundFileTest::bareSamplesAreReadByTheirExtension()
+{
+    QFETCH(const QByteArray, codecName);
+    QFETCH(const int, rate);
+    QFETCH(const int, channels);
+    const QTemporaryDir folder;
+    const QString path = folder.filePath(QStringLiteral("tone.") + QLatin1StringView(QTest::currentDataTag()));
+    QVERIFY(decoding::isOwnFormat(path));
+    QVERIFY(writeBareTone(path, codecName, rate, channels, 0.5));
+
+    const auto file = SoundFile::open(path);
+    QVERIFY2(file, qPrintable(file ? QString() : file.failure().detail));
+    SoundFile& sound = *file.value();
+    QCOMPARE(sound.sampleRateHz(), rate);
+    QCOMPARE(sound.channels(), channels);
+    QVERIFY2(std::abs(sound.durationSeconds() - 0.5) < 0.01, qPrintable(QString::number(sound.durationSeconds())));
+    const std::vector<float> samples = readToTheEnd(sound);
+    QCOMPARE(samples.size(), static_cast<std::size_t>(rate / 2 * channels));
+    const double share = shareOf440Hz(samples, channels, rate);
+    QVERIFY2(share > 0.99, qPrintable(QString::number(share)));
+
+    QVERIFY(sound.seek(0.25));
+    QCOMPARE(readToTheEnd(sound).size(), samples.size() / 2);
+}
+
+void SoundFileTest::aWavFileWithABareNameIsStillOne()
+{
+    const QTemporaryDir folder;
+    const QString path = folder.filePath(QStringLiteral("tone.pcm"));
+    QVERIFY(QFile::copy(sample("rare/float16.wav"), path));
+    const auto file = SoundFile::open(path);
+    QVERIFY(file);
+    QCOMPARE(file.value()->sampleRateHz(), 16000);
 }
 
 void SoundFileTest::tagsAndCoverAreRead_data()

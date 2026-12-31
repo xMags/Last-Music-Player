@@ -285,6 +285,8 @@ qt_add_library(lmp_core STATIC
     decoding/FfmpegHandles.h
     decoding/OwnFormats.cpp
     decoding/OwnFormats.h
+    decoding/RawSound.cpp
+    decoding/RawSound.h
     decoding/SoundFile.cpp
     decoding/SoundFile.h
     decoding/SoundFileFacts.cpp

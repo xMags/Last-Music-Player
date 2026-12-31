@@ -5,6 +5,8 @@
 #include <array>
 #include <cstdint>
 
+#include "core/decoding/RawSound.h"
+
 namespace lmp::core::decoding {
 
 namespace {
@@ -36,6 +38,19 @@ std::int64_t seekFile(void* opaque, std::int64_t offset, int whence)
     return target >= 0 && file.seek(target) ? target : AVERROR(EINVAL);
 }
 
+// The reader for bare samples, which FFmpeg has to be told about; null for
+// any other file. Some with such a name are proper WAV files after all.
+const AVInputFormat* rawReader(const QString& filePath, const QByteArray& head, AVDictionary** options)
+{
+    const std::optional<RawSound> raw = head.startsWith("RIFF") ? std::nullopt : rawSoundOf(filePath);
+    if (!raw) {
+        return nullptr;
+    }
+    av_dict_set_int(options, "sample_rate", raw->sampleRateHz, 0);
+    av_dict_set(options, "ch_layout", raw->channels == 1 ? "mono" : "stereo", 0);
+    return av_find_input_format(raw->format.constData());
+}
+
 } // namespace
 
 QString describeError(int code)
@@ -65,7 +80,10 @@ void SoundFileInput::open()
 
     // Its name only helps to tell the format. A failure frees the context.
     const QByteArray name = QFileInfo(m_file).fileName().toUtf8();
-    int result = avformat_open_input(&format, name.constData(), nullptr, nullptr);
+    AVDictionary* options = nullptr;
+    const AVInputFormat* reader = rawReader(m_file.fileName(), m_head, &options);
+    int result = avformat_open_input(&format, name.constData(), reader, &options);
+    av_dict_free(&options);
     if (result < 0) {
         m_problem = describeError(result);
         return;

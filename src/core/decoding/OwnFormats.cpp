@@ -3,6 +3,7 @@
 #include <QFileInfo>
 #include <QSet>
 
+#include "core/decoding/RawSound.h"
 #include "core/text/CaseFold.h"
 
 namespace lmp::core::decoding {
@@ -34,7 +35,8 @@ const QStringList& ownExtensions()
         ".11c,.44c,.4xa,.5c,.aax,.ace,.acm,.adp,.ads,.adx,.afc,.ahx,.aix,.apc,.apm,.ast,.aud,.bcstm,.bfstm,"
         ".binka,.brp,.brstm,.cdata,.cvg,.dtk,.eam,.fsb,.fwse,.genh,.hca,.kvag,.mca,.msf,.mtaf,.musx,.rsd,"
         ".sbg,.scd,.sdns,.sng,.sol,.son,.ss2,.svag,.svs,.tun,.vag,.vb,.vpk,.way,.xa,.xma,.xmd,.xvag,.xwma")
-                                              .split(QLatin1Char(','));
+                                              .split(QLatin1Char(','))
+        + rawExtensions();
     return extensions;
 }
 
