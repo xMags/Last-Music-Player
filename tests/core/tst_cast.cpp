@@ -466,6 +466,53 @@ private slots:
         QCOMPARE(player.state(), IAudioPlayer::State::Playing);
     }
 
+    void castPlayerSeeksInASongThatWasStillOpening()
+    {
+        SessionFixture fixture;
+        fixture.makeReady();
+        cast::CastAudioPlayer player;
+        player.setSession(fixture.session.get());
+        QSignalSpy positions(&player, &IAudioPlayer::positionChanged);
+        (void)player.open(QUrl(QStringLiteral("https://media.invalid/a.mp3")), true, 0.0);
+
+        player.seek(60.0);
+        fixture.transport->written.clear();
+        fixture.transport->deliver(cast::MediaNamespace, mediaStatus(9, QStringLiteral("PLAYING"), 0.0, 200.0));
+        QVERIFY(!fixture.transport->written.isEmpty());
+        const QJsonObject command = payloadOf(fixture.transport->messages().last());
+        QCOMPARE(command.value("type").toString(), QStringLiteral("SEEK"));
+        QCOMPARE(command.value("mediaSessionId").toInteger(), 9);
+        QCOMPARE(command.value("currentTime").toDouble(), 60.0);
+        // The slider does not jump back to where the device still is.
+        QCOMPARE(positions.last().at(1).toDouble(), 60.0);
+    }
+
+    void castPlayerLoadsAnEndedSongAgain()
+    {
+        SessionFixture fixture;
+        fixture.makeReady();
+        cast::CastAudioPlayer player;
+        player.setSession(fixture.session.get());
+        const quint64 id = player.open(QUrl(QStringLiteral("https://media.invalid/a.mp3")), true, 0.0);
+        fixture.transport->deliver(cast::MediaNamespace, mediaStatus(9, QStringLiteral("PLAYING"), 1.0, 200.0));
+        fixture.transport->deliver(cast::MediaNamespace,
+                                   mediaStatus(9, QStringLiteral("IDLE"), 0.0, 0.0, QStringLiteral("FINISHED")));
+
+        // The device let go of the song when it ended, so there is nothing left to play.
+        fixture.transport->written.clear();
+        player.play();
+        QVERIFY(!fixture.transport->written.isEmpty());
+        const QJsonObject command = payloadOf(fixture.transport->messages().last());
+        QCOMPARE(command.value("type").toString(), QStringLiteral("LOAD"));
+        QCOMPARE(command.value("media").toObject().value("contentId").toString(),
+                 QStringLiteral("https://media.invalid/a.mp3"));
+        QCOMPARE(command.value("currentTime").toDouble(), 0.0);
+
+        fixture.transport->deliver(cast::MediaNamespace, mediaStatus(10, QStringLiteral("PLAYING"), 0.5, 200.0));
+        QCOMPARE(player.state(), IAudioPlayer::State::Playing);
+        QCOMPARE(player.currentLoadId(), id);
+    }
+
     void castPlayerIgnoresTheEarlierSongsStatus()
     {
         SessionFixture fixture;

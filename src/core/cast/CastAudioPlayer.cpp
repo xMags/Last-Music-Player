@@ -1,7 +1,5 @@
 #include "core/cast/CastAudioPlayer.h"
 
-#include "core/cast/CastSession.h"
-
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -54,6 +52,7 @@ quint64 CastAudioPlayer::open(const QUrl& source, bool autoplay, double startAtS
     m_previousMediaSessionId = m_mediaSessionId;
     m_mediaSessionId = 0;
     m_playsOnceOpen.reset();
+    m_seekOnceOpen.reset();
     m_duration = 0.0;
     m_position = std::isfinite(startAtSeconds) ? std::max(0.0, startAtSeconds) : 0.0;
     m_state = State::Loading;
@@ -75,12 +74,13 @@ quint64 CastAudioPlayer::open(const QUrl& source, bool autoplay, double startAtS
         });
         return id;
     }
-    m_session->load(CastLoadRequest{.url = source.toString(QUrl::FullyEncoded),
-                                    .title = m_title,
-                                    .artist = m_artist,
-                                    .artworkUrl = m_artworkUrl,
-                                    .startAtSeconds = m_position,
-                                    .autoplay = autoplay});
+    m_request = {.url = source.toString(QUrl::FullyEncoded),
+                 .title = m_title,
+                 .artist = m_artist,
+                 .artworkUrl = m_artworkUrl,
+                 .startAtSeconds = m_position,
+                 .autoplay = autoplay};
+    m_session->load(m_request);
     return id;
 }
 
@@ -94,9 +94,22 @@ void CastAudioPlayer::play()
         return;
     }
     if (m_state == State::Ended) {
-        m_session->seek(0.0);
+        loadAgain();
+        return;
     }
     m_session->play();
+}
+
+void CastAudioPlayer::loadAgain()
+{
+    m_previousMediaSessionId = m_mediaSessionId;
+    m_mediaSessionId = 0;
+    m_position = m_position < m_duration ? m_position : 0.0;
+    m_request.startAtSeconds = m_position;
+    m_request.autoplay = true;
+    m_poll.start();
+    m_session->load(m_request);
+    report(State::Loading);
 }
 
 void CastAudioPlayer::pause()
@@ -119,7 +132,11 @@ void CastAudioPlayer::seek(double seconds)
     const double target = m_duration > 0.0 ? std::clamp(seconds, 0.0, m_duration) : std::max(0.0, seconds);
     m_position = target;
     m_sinceStatus.restart();
-    m_session->seek(target);
+    if (m_mediaSessionId == 0) {
+        m_seekOnceOpen = target;
+    } else if (m_state != State::Ended) {
+        m_session->seek(target);
+    }
     emit positionChanged(m_loadId, target);
 }
 
@@ -183,12 +200,15 @@ void CastAudioPlayer::applyStatus(const CastMediaStatus& status)
     if (status.playerState == QLatin1StringView("LOADING") || status.playerState.isEmpty()) {
         return;
     }
+    const bool seeks = seeksOnceOpen();
     if (pausesOnceOpen(status.playerState)) {
         return;
     }
-    m_position = std::isfinite(status.currentTime) ? std::max(0.0, status.currentTime) : m_position;
-    m_sinceStatus.restart();
-    emit positionChanged(id, m_position);
+    if (!seeks) {
+        m_position = std::isfinite(status.currentTime) ? std::max(0.0, status.currentTime) : m_position;
+        m_sinceStatus.restart();
+        emit positionChanged(id, m_position);
+    }
     if (status.playerState == QLatin1StringView("PAUSED")) {
         m_tick.stop();
         report(State::Paused);
@@ -223,6 +243,15 @@ bool CastAudioPlayer::pausesOnceOpen(const QString& playerState)
         return false;
     }
     m_session->pause();
+    return true;
+}
+
+bool CastAudioPlayer::seeksOnceOpen()
+{
+    if (!m_seekOnceOpen || m_mediaSessionId == 0) {
+        return false;
+    }
+    seek(*std::exchange(m_seekOnceOpen, std::nullopt));
     return true;
 }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/cast/CastSession.h"
 #include "platform/IAudioPlayer.h"
 
 #include <QElapsedTimer>
@@ -9,9 +10,6 @@
 #include <optional>
 
 namespace lmp::core::cast {
-
-class CastSession;
-struct CastMediaStatus;
 
 // The audio player contract (platform::IAudioPlayer) on a cast device, so
 // the player controller drives a device as it drives this PC: open sends a
@@ -52,17 +50,22 @@ public:
     static constexpr int PositionTickMs = 500;
 
 private:
+    // The device lets go of a song at its end, so it is loaded once more.
+    void loadAgain();
     void report(State state);
     void setStalled(bool isStalled);
     // Passes on what was asked for while the device was still opening the
     // song. True when it was asked to pause, so its Playing is out of date.
     [[nodiscard]] bool pausesOnceOpen(const QString& playerState);
+    // True when it was asked to go elsewhere, so its position is out of date.
+    [[nodiscard]] bool seeksOnceOpen();
     void tick();
 
     QPointer<CastSession> m_session;
     QString m_title;
     QString m_artist;
     QString m_artworkUrl;
+    CastLoadRequest m_request;
     quint64 m_loadId = 0;
     State m_state = State::Idle;
     // Playing, but the device waits for more of the source.
@@ -74,6 +77,7 @@ private:
     // What was asked for before the device named its media session, which it
     // can only be told afterwards.
     std::optional<bool> m_playsOnceOpen;
+    std::optional<double> m_seekOnceOpen;
     double m_duration = 0.0;
     double m_position = 0.0;
     QElapsedTimer m_sinceStatus;
