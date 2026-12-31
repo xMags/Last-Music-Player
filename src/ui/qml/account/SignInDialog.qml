@@ -51,16 +51,13 @@ T.Popup {
             App.source.signInToServer(addressField.text)
     }
 
-    function showOwnServer(shown) {
+    function leaveOwnServer() {
         if (App.source.signingIn)
             App.source.cancelSignIn()
         App.source.clearSignInError()
-        if (!shown)
-            App.source.useBuiltInServer()
-        dialog.ownServer = shown
-        dialog.usePassword = shown && App.source.customServer && !App.source.serverBrowserSignIn
-        if (shown)
-            addressField.forceActiveFocus()
+        App.source.useBuiltInServer()
+        dialog.ownServer = false
+        dialog.usePassword = false
     }
 
     // A field on the sleeve: 46px, a faint dark face and a light edge.
@@ -1106,9 +1103,10 @@ T.Popup {
                                     }
                                 }
 
-                                // Your own server, the other sign-in on it, or back to Magneto:
-                                // side by side, or one below the other in a narrow window.
+                                // On your own server: the other sign-in on it, or Magneto. Side by
+                                // side, or one below the other in a narrow window.
                                 Grid {
+                                    visible: dialog.ownServer
                                     Layout.alignment: Qt.AlignHCenter
                                     Layout.topMargin: dialog.compact ? 12 : 14
                                     columns: dialog.compact ? 1 : 3
@@ -1117,13 +1115,7 @@ T.Popup {
                                     spacing: 10
 
                                     SleeveLink {
-                                        visible: !dialog.ownServer
-                                        text: qsTr("Sign in with your own server")
-                                        onClicked: dialog.showOwnServer(true)
-                                    }
-
-                                    SleeveLink {
-                                        visible: dialog.ownServer && dialog.canSwitchMethod
+                                        visible: dialog.canSwitchMethod
                                         text: dialog.usePassword ? qsTr("Use the browser instead") : qsTr("Use a password instead")
                                         onClicked: {
                                             if (App.source.signingIn)
@@ -1136,16 +1128,15 @@ T.Popup {
                                     }
 
                                     AppText {
-                                        visible: dialog.ownServer && dialog.canSwitchMethod && !dialog.compact
+                                        visible: dialog.canSwitchMethod && !dialog.compact
                                         text: "·"
                                         font.pixelSize: 14
                                         color: dialog.muted
                                     }
 
                                     SleeveLink {
-                                        visible: dialog.ownServer
                                         text: qsTr("Continue with Magneto Account")
-                                        onClicked: dialog.showOwnServer(false)
+                                        onClicked: dialog.leaveOwnServer()
                                     }
                                 }
 

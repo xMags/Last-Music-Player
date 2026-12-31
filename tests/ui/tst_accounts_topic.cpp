@@ -301,6 +301,8 @@ void AccountsTopicTest::theSignInScreenGoesOnWithoutAnAccount()
 {
     show(SignInQml);
     QTRY_VERIFY(find(QStringLiteral("Continue with Magneto Account")));
+    // That way in has its own row in Settings.
+    QVERIFY(!find(QStringLiteral("Sign in with your own server")));
     click(QStringLiteral("Continue without an account"));
     QTRY_VERIFY(!find(QStringLiteral("Continue with Magneto Account")));
     QVERIFY(!m_source->signedIn());
