@@ -257,7 +257,14 @@ void CollectionViewModel::reload()
     const core::db::TrackPage wholePage = m_library.loadTrackPage(whole);
     m_totalCount = wholePage.totalCount;
     m_totalSeconds = wholePage.totalSeconds;
-    m_tracks.setSource(std::make_shared<QueryTrackSource>(m_library, listQuery));
+    // The same list after a change keeps its scroll place; another list, sort
+    // or search starts at its top.
+    auto source = std::make_shared<QueryTrackSource>(m_library, listQuery);
+    if (std::exchange(m_shownQuery, listQuery) == listQuery) {
+        m_tracks.updateSource(std::move(source));
+    } else {
+        m_tracks.setSource(std::move(source));
+    }
     m_byline.clear();
     if (isAlbum()) {
         // The album's artist when every loaded song shares one.

@@ -52,6 +52,7 @@ private slots:
     void choicesAreKeptBetweenRuns();
     void cardsOpenCollectionPages();
     void songsSortAndFilter();
+    void aNewSongKeepsTheSongsPagesPlace();
     void downloadsAreToldFromOwnFiles();
     void anAccountsSongsAreListedToo();
     void albumsSortAndAreFound();
@@ -376,6 +377,31 @@ void LibraryViewModelTest::songsSortAndFilter()
     QVERIFY(m_model->findText().isEmpty());
     QCOMPARE(m_model->albums()->count(), 2);
     QCOMPARE(songs->totalCount(), 3);
+}
+
+void LibraryViewModelTest::aNewSongKeepsTheSongsPagesPlace()
+{
+    constexpr int SongCount = lmp::ui::TrackListModel::PageSize + 20;
+    for (int number = 0; number < SongCount; ++number) {
+        addSong(QStringLiteral("Song %1").arg(number, 3, 10, QLatin1Char('0')), QStringLiteral("Night Owls"),
+                QStringLiteral("Late Hours"), QStringLiteral("Rock"));
+    }
+    m_navigator->push(Route(Route::Kind::Library, {{QStringLiteral("tab"), QStringLiteral("songs")}}));
+    m_model->sortBy(QStringLiteral("Title"));
+    lmp::ui::TrackListModel* songs = m_model->songs();
+    songs->fetchAll();
+    QCOMPARE(songs->count(), SongCount);
+    QSignalSpy reset(songs, &QAbstractItemModel::modelReset);
+
+    // A reset would send the page back to its top, with one page of songs.
+    addSong(QStringLiteral("Another"), QStringLiteral("Canyon"), QStringLiteral("Valleys"), QStringLiteral("Ambient"));
+    m_model->refresh();
+    QCOMPARE(reset.count(), 0);
+    QCOMPARE(songs->totalCount(), SongCount + 1);
+    QCOMPARE(songs->count(), SongCount);
+    QCOMPARE(songs->trackAt(0).title, QStringLiteral("Another"));
+    songs->fetchAll();
+    QCOMPARE(songs->count(), SongCount + 1);
 }
 
 void LibraryViewModelTest::downloadsAreToldFromOwnFiles()

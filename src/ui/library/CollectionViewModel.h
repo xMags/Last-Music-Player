@@ -231,6 +231,8 @@ private:
     // The row whose song menu is open, for its Move up and Move down.
     int m_menuRow = -1;
 
+    // What m_tracks was last read with.
+    core::db::TrackQuery m_shownQuery;
     TrackListModel m_tracks;
     QString m_findText;
     core::DetailSort m_sort = core::DetailSort::DateAdded;

@@ -8,6 +8,7 @@
 #include <array>
 #include <functional>
 
+#include "core/db/LibraryQueryTypes.h"
 #include "ui/library/CollectionCardModel.h"
 #include "ui/menus/MenuItemListModel.h"
 #include "ui/tracks/TrackListModel.h"
@@ -214,6 +215,8 @@ private:
     CollectionCardModel m_artists;
     // Recently added, newest group first (AddedWhen).
     std::array<CollectionCardModel, 4> m_recent;
+    // What m_songs was last read with.
+    core::db::TrackQuery m_songsQuery;
     TrackListModel m_songs;
     MenuItemListModel m_cardMenu;
     MenuItemListModel m_sortMenu;

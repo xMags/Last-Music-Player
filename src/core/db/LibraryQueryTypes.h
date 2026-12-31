@@ -43,6 +43,8 @@ struct TrackQuery {
     int offset = 0;
     // 0 means every row.
     int limit = 0;
+
+    [[nodiscard]] bool operator==(const TrackQuery&) const = default;
 };
 
 struct TrackPage {

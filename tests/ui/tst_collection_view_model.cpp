@@ -43,6 +43,7 @@ private slots:
     void albumShowsItsSongsAndHeader();
     void genreOffersNoCustomOrder();
     void systemPlaylistFollowsLikes();
+    void anUnlikeFarDownKeepsTheListsPlace();
     void findAndSortNarrowAndOrder();
     void densityIsSaved();
     void selectionTogglesExtendsAndQueues();
@@ -234,6 +235,31 @@ void CollectionViewModelTest::systemPlaylistFollowsLikes()
     QVERIFY(m_actions->toggleLike(stored(QStringLiteral("Alpha"))).value_or(false));
     QCOMPARE(m_model->songCount(), 1);
     QCOMPARE(titles(), QStringList{QStringLiteral("Alpha")});
+}
+
+void CollectionViewModelTest::anUnlikeFarDownKeepsTheListsPlace()
+{
+    constexpr int SongCount = lmp::ui::TrackListModel::PageSize + 20;
+    for (int number = 0; number < SongCount; ++number) {
+        const QString title = QStringLiteral("Liked %1").arg(number, 3, 10, QLatin1Char('0'));
+        addSong(title, QStringLiteral("Night Owls"), QStringLiteral("Late Hours"), QStringLiteral("Rock"));
+        QVERIFY(m_actions->toggleLike(stored(title)).value_or(false));
+    }
+    m_model->open(QStringLiteral("system"), QStringLiteral("smart-liked"), QString());
+    m_model->loadAll();
+    QCOMPARE(m_model->tracks()->count(), SongCount);
+    QSignalSpy reset(m_model->tracks(), &QAbstractItemModel::modelReset);
+
+    // A reset would send the page back to its top, with one page of songs.
+    m_model->like(SongCount - 5);
+    QCOMPARE(m_model->tracks()->count(), SongCount - 1);
+    QCOMPARE(m_model->tracks()->totalCount(), SongCount - 1);
+    QCOMPARE(reset.count(), 0);
+
+    // What a search finds is another list, shown from its start.
+    m_model->setFindText(QStringLiteral("Liked 00"));
+    QCOMPARE(reset.count(), 1);
+    QCOMPARE(m_model->tracks()->count(), 10);
 }
 
 void CollectionViewModelTest::findAndSortNarrowAndOrder()

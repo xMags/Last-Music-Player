@@ -538,7 +538,14 @@ void LibraryViewModel::readSongs()
     // Without an account these are the files on this PC: songs only played
     // online reach the library through the other pages.
     query.includeRemote = listsAccountSongs() && m_songsShown == kAllSongs;
-    m_songs.setSource(std::make_shared<QueryTrackSource>(m_library, query));
+    // The same songs after a change keep their scroll place; another sort,
+    // search or choice starts at its top.
+    auto source = std::make_shared<QueryTrackSource>(m_library, query);
+    if (std::exchange(m_songsQuery, query) == query) {
+        m_songs.updateSource(std::move(source));
+    } else {
+        m_songs.setSource(std::move(source));
+    }
     followPlayer();
 }
 

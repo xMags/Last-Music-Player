@@ -178,7 +178,7 @@ void TrackListModel::setTracks(QList<core::Track> tracks)
     // A list that shares nothing with the one shown is another list, drawn
     // from its start.
     if (!m_source && sharesSongs(tracks)) {
-        replaceTracks(tracks);
+        replaceTracks(tracks, static_cast<int>(tracks.size()));
         return;
     }
     beginResetModel();
@@ -211,6 +211,18 @@ void TrackListModel::setSource(std::shared_ptr<TrackPageSource> source)
         appendPage();
     }
     emit countChanged();
+}
+
+void TrackListModel::updateSource(std::shared_ptr<TrackPageSource> source)
+{
+    if (!m_source || source == nullptr || m_tracks.isEmpty()) {
+        setSource(std::move(source));
+        return;
+    }
+    const int total = std::max(0, source->count());
+    const QList<core::Track> loaded = source->page(0, std::max(count(), PageSize));
+    m_source = std::move(source);
+    replaceTracks(loaded, total);
 }
 
 bool TrackListModel::holdsSameSongs(TrackPageSource* source) const
@@ -256,13 +268,13 @@ void TrackListModel::appendTracks(const QList<core::Track>& tracks)
     endInsertRows();
 }
 
-void TrackListModel::replaceTracks(const QList<core::Track>& tracks)
+void TrackListModel::replaceTracks(const QList<core::Track>& tracks, int total)
 {
     setSelectedRows({});
     const QList<QString> before = m_keys;
+    m_total = total;
     replaceRows(m_tracks, tracks, &core::catalogSourceKey, [this] { reindex(); });
-    m_total = count();
-    if (m_keys != before) {
+    if (m_keys != before && !m_keys.isEmpty()) {
         // The rows after one that came or went have another number.
         emit dataChanged(index(0), index(count() - 1), {NumberRole});
     }
