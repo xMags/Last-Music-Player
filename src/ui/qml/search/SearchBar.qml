@@ -20,7 +20,9 @@ Item {
     // The panel stays shut until the box is asked for, whatever focus does.
     property bool open: false
     readonly property string shownTab: App.search.tab
-    readonly property int boxRowHeight: Theme.titleBarHeight + Theme.pageBarHeight
+    readonly property int spaceOverBox: 18
+    readonly property int spaceUnderBox: 8
+    readonly property int boxRowHeight: spaceOverBox + box.height + spaceUnderBox
     // The box stands in the middle, or as far from it as the window's buttons ask.
     readonly property real roomEnd: width - Math.max(Theme.contentGutter + Theme.contentScrollLane, reservedEnd + 14)
 
@@ -143,7 +145,7 @@ Item {
 
         x: Direction.place(Math.max(Theme.contentGutter, Math.min((bar.width - width) / 2, bar.roomEnd - width)),
                            width, bar.width)
-        y: Math.round((bar.boxRowHeight - height) / 2) + 2
+        y: bar.spaceOverBox
         width: Math.min(implicitWidth, room)
         pill: true
         companion: panel
