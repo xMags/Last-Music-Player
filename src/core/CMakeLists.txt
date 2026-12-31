@@ -358,6 +358,8 @@ qt_add_library(lmp_core STATIC
     library/CollectionActions.h
     library/DetailSortPolicy.cpp
     library/DetailSortPolicy.h
+    library/DriveConnection.cpp
+    library/DriveConnection.h
     library/EmbeddedArtwork.cpp
     library/EmbeddedArtwork.h
     library/FlacArtworkReader.cpp

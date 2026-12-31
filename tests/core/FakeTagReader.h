@@ -18,6 +18,7 @@ namespace lmp::test {
 
 // Tags from the file name: "Artist - Title.mp3"; an "untagged" file has none.
 // `slow` makes each read take 20 ms, so a cancel can land mid-scan.
+// While `unplugged` no file can be read.
 class FakeTagReader final : public lmp::platform::ITagReader {
 public:
     lmp::core::Result<lmp::platform::TrackTags> read(const QString& filePath) override
@@ -27,7 +28,7 @@ public:
             QThread::msleep(20);
         }
         const QString name = QFileInfo(filePath).completeBaseName();
-        if (name.startsWith(QStringLiteral("unreadable"))) {
+        if (unplugged || name.startsWith(QStringLiteral("unreadable"))) {
             return lmp::core::Failure::of(lmp::core::FailureKind::Storage);
         }
         lmp::platform::TrackTags tags;
@@ -46,6 +47,7 @@ public:
 
     std::atomic<int> reads{0};
     std::atomic<bool> slow{false};
+    std::atomic<bool> unplugged{false};
 };
 
 } // namespace lmp::test

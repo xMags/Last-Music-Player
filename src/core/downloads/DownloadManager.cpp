@@ -1,6 +1,7 @@
 #include "core/downloads/DownloadManager.h"
 
 #include "core/downloads/SongFileExtras.h"
+#include "core/library/DriveConnection.h"
 #include "core/model/TrackKeys.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
@@ -103,20 +104,6 @@ Q_LOGGING_CATEGORY(lcDownloads, "lmp.downloads")
         return false;
     }
     QFile::remove(downloads::lrcPathFor(filePath));
-    return true;
-}
-
-// False for a USB drive that is not plugged in, say.
-[[nodiscard]] bool isDriveConnected(const QString& path)
-{
-    QString folder = QFileInfo(path).path();
-    while (!QFileInfo::exists(folder)) {
-        const QString parent = QFileInfo(folder).path();
-        if (parent == folder) {
-            return false;
-        }
-        folder = parent;
-    }
     return true;
 }
 

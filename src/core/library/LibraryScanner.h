@@ -86,7 +86,8 @@ public:
     // was. Writing the songs, once started, finishes.
     void cancel();
 
-    // At launch: marks inactive every local song whose file is gone (a
+    // At launch: marks inactive every local song whose file is gone, except
+    // on a drive that is not connected (a
     // folder scan does it too, but only when the folder still exists).
     // Checks the files on the worker. False when a scan runs.
     bool pruneMissingTracks();

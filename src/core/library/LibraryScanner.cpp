@@ -16,6 +16,7 @@
 #include "core/db/TrackRepository.h"
 #include "core/decoding/OwnFormats.h"
 #include "core/library/ArtworkCache.h"
+#include "core/library/DriveConnection.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/model/SongLength.h"
 #include "core/settings/SettingKeys.h"
@@ -157,8 +158,11 @@ bool LibraryScanner::start(const QString& folder)
                                           Qt::QueuedConnection);
             }
         }
+        // With its drive pulled out meanwhile, the files left could not be
+        // read: what was read is not the whole folder.
+        const bool isFolderLost = !QFileInfo(folder).isDir();
         std::optional<QList<Track>> result;
-        if (!state->cancelled) {
+        if (!state->cancelled && !isFolderLost) {
             result = std::move(read);
         }
         QMetaObject::invokeMethod(
@@ -181,7 +185,7 @@ void LibraryScanner::onFilesRead(const std::shared_ptr<ScanState>& state, std::o
         return;
     }
     if (!tracks) {
-        finish(Outcome::Cancelled, 0);
+        finish(state->cancelled ? Outcome::Cancelled : Outcome::Failed, 0);
         return;
     }
     emit writing();
@@ -251,7 +255,8 @@ bool LibraryScanner::pruneMissingTracks()
         QStringList survivors;
         survivors.reserve(files.size());
         for (const auto& [path, key] : files) {
-            if (!key.isEmpty() && QFileInfo::exists(path)) {
+            // The songs of a drive that is not connected play again with it.
+            if (!key.isEmpty() && (QFileInfo::exists(path) || !isDriveConnected(path))) {
                 survivors.append(key);
             }
         }

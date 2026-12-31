@@ -22,6 +22,7 @@
 #include "core/library/ArtworkCache.h"
 #include "core/library/LibraryScanner.h"
 #include "core/library/UserDataOperationGate.h"
+#include "core/model/CatalogSourceKey.h"
 #include "core/settings/SettingKeys.h"
 #include "core/settings/SettingsStore.h"
 #include "platform/ITagReader.h"
@@ -49,6 +50,8 @@ private slots:
     void oneScanAtATime();
     void closedGateRefusesTheScan();
     void pruneDeactivatesMissingFiles();
+    void pruneKeepsSongsOfADriveThatIsNotConnected();
+    void aFolderLostDuringTheScanLeavesTheLibraryAlone();
     void artworkCacheNamesAndEmbeddedPictures();
 
 private:
@@ -284,6 +287,52 @@ void LibraryScannerTest::pruneDeactivatesMissingFiles()
     QCOMPARE(m_library->number("SELECT COUNT(*) FROM Tracks WHERE IsActive=1;"), 1);
     QCOMPARE(m_library->number("SELECT COUNT(*) FROM Tracks;"), 2);
     QTRY_VERIFY(!m_scanner->isRunning());
+}
+
+void LibraryScannerTest::pruneKeepsSongsOfADriveThatIsNotConnected()
+{
+    QString drive;
+    for (char letter = 'Z'; letter > 'C' && drive.isEmpty(); --letter) {
+        const QString root = QLatin1Char(letter) + QStringLiteral(":\\");
+        if (!QFileInfo::exists(root)) {
+            drive = root;
+        }
+    }
+    if (drive.isEmpty()) {
+        QSKIP("Every drive letter is in use");
+    }
+    touch(QStringLiteral("A - One.mp3"));
+    QCOMPARE(runScan(), LibraryScanner::Outcome::Completed);
+    const lmp::core::Track away =
+        LibraryScanner::trackFromTags(drive + QStringLiteral("Music\\A - Away.mp3"), {}, QString());
+    QVERIFY(m_tracks->upsertLocalTrack(away, lmp::core::catalogSourceKey(away)));
+    QVERIFY(QFile::remove(QDir(m_music).filePath(QStringLiteral("A - One.mp3"))));
+
+    QSignalSpy pruned(m_scanner.get(), &LibraryScanner::pruned);
+    QVERIFY(m_scanner->pruneMissingTracks());
+    QVERIFY(pruned.wait(5000));
+    QCOMPARE(pruned.first().at(0).toInt(), 1);
+    QCOMPARE(m_library->text("SELECT Title FROM Tracks WHERE IsActive=1;"), QStringLiteral("A - Away"));
+}
+
+void LibraryScannerTest::aFolderLostDuringTheScanLeavesTheLibraryAlone()
+{
+    for (int i = 0; i < 60; ++i) {
+        touch(QStringLiteral("A - Song %1.mp3").arg(i));
+    }
+    QCOMPARE(runScan(), LibraryScanner::Outcome::Completed);
+
+    m_tags->slow = true;
+    QSignalSpy finished(m_scanner.get(), &LibraryScanner::finished);
+    QSignalSpy progress(m_scanner.get(), &LibraryScanner::progress);
+    QVERIFY(m_scanner->start(m_music));
+    QVERIFY(progress.wait(5000));
+    // As when its drive is pulled out: the files left cannot be read.
+    m_tags->unplugged = true;
+    QVERIFY(QDir(m_music).removeRecursively());
+    QVERIFY(finished.wait(10000));
+    QCOMPARE(finished.first().at(0).value<LibraryScanner::Outcome>(), LibraryScanner::Outcome::Failed);
+    QCOMPARE(m_library->number("SELECT COUNT(*) FROM Tracks WHERE IsActive=1;"), 60);
 }
 
 void LibraryScannerTest::artworkCacheNamesAndEmbeddedPictures()
