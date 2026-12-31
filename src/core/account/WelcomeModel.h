@@ -30,6 +30,11 @@ struct LanguageInfo {
     QString nativeName;
 };
 
+// The letter that stands for a language on its tile: the first of its own name, in capitals
+// where its script has them. An Arabic name gives up its article, and a leading alef, hardly
+// more than a bar, takes the next letter with it.
+[[nodiscard]] QString languageSign(const LanguageInfo& language);
+
 // Region code to its ordered suggested languages, from the service.
 using RegionLanguageTable = QHash<QString, QStringList>;
 

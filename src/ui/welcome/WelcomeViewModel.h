@@ -61,9 +61,8 @@ class WelcomeViewModel final : public QObject {
     Q_PROPERTY(int missing READ missing NOTIFY changed FINAL)
     Q_PROPERTY(bool busy READ busy NOTIFY changed FINAL)
     Q_PROPERTY(QString status READ status NOTIFY changed FINAL)
-    // The words of the step (welcome-flow.ts): the eyebrow, title and
+    // The words of the step (welcome-flow.ts): the title and
     // sentence, the footer's hint and its button.
-    Q_PROPERTY(QString eyebrow READ eyebrow NOTIFY changed FINAL)
     Q_PROPERTY(QString title READ title NOTIFY changed FINAL)
     Q_PROPERTY(QString subtitle READ subtitle NOTIFY changed FINAL)
     Q_PROPERTY(QString hint READ hint NOTIFY changed FINAL)
@@ -71,7 +70,7 @@ class WelcomeViewModel final : public QObject {
     // Why the artist minimum is lifted, or "".
     Q_PROPERTY(QString notice READ notice NOTIFY changed FINAL)
     // The languages grouped as Settings groups them ({id, label, languages:
-    // [{code, name, nativeName, selected}]}), filtered by languageQuery.
+    // [{code, name, nativeName, sign, selected}]}), filtered by languageQuery.
     Q_PROPERTY(QVariantList languageGroups READ languageGroups NOTIFY changed FINAL)
     Q_PROPERTY(QString languageQuery READ languageQuery WRITE setLanguageQuery NOTIFY changed FINAL)
     Q_PROPERTY(bool languagesLoading READ languagesLoading NOTIFY changed FINAL)
@@ -111,7 +110,6 @@ public:
     [[nodiscard]] int missing() const;
     [[nodiscard]] bool busy() const { return m_busy; }
     [[nodiscard]] QString status() const { return m_status; }
-    [[nodiscard]] QString eyebrow() const;
     [[nodiscard]] QString title() const;
     [[nodiscard]] QString subtitle() const;
     [[nodiscard]] QString hint() const;

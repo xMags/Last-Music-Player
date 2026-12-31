@@ -117,11 +117,6 @@ QVariantList Theme::shadowSignInButton() const
     return shadowLayers({{0, 10, 24, 0, black(0.28f)}});
 }
 
-QVariantList Theme::shadowWelcomeFoot() const
-{
-    return shadowLayers({{0, 18, 44, -18, black(0.34f)}});
-}
-
 QVariantList Theme::shadowHeroArt() const
 {
     return shadowLayers({{0, 18, 40, 0, black(0.35f)}});

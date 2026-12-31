@@ -119,12 +119,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .body = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular}),
         .sectionTitle = makeTextStyle(
             {.family = text, .pixelSize = 17, .weight = kBold, .lineHeight = 24}),
-        .sidebarSectionLabel = makeTextStyle({.family = text,
-                                          .pixelSize = 11,
-                                          .weight = kBold,
-                                          .lineHeight = 16,
-                                          .letterSpacingEm = 0.16,
-                                          .uppercase = true}),
         .profileName = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
         .playerBarTitle = makeTextStyle(
             {.family = text, .pixelSize = 14, .weight = kSemiBold, .lineHeight = 18}),
@@ -171,7 +165,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
         // .album-date: 11px.
         .cardDate = makeTextStyle({.family = text, .pixelSize = 11, .weight = kRegular, .lineHeight = 16}),
         // Home's welcome card (.home-welcome-*).
-        .welcomeEyebrow = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.14}),
         .welcomeTitle = makeTextStyle({.family = text, .pixelSize = 28, .weight = kBold, .lineHeight = 28 * 1.15, .letterSpacingEm = -0.01}),
         .welcomeText = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular, .lineHeight = 14 * 1.55}),
         .welcomeButton = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
@@ -194,29 +187,19 @@ TextStyles TextStyles::build(const FontFamilies& families)
             {.family = text, .pixelSize = 12, .weight = kRegular, .lineHeight = 18, .tabularNumbers = true}),
         .pagePill = makeTextStyle({.family = text, .pixelSize = 15, .weight = kBold, .lineHeight = 24}),
         // The Connect panel (.connect-panel-*).
-        .connectTitle = makeTextStyle({.family = text, .pixelSize = 17, .weight = kBold}),
-        .connectCurrentName = makeTextStyle({.family = text, .pixelSize = 15, .weight = kBubble}),
-        .connectRowName = makeTextStyle({.family = text, .pixelSize = 14.5, .weight = 550}),
+        .connectTitle = makeTextStyle({.family = display, .pixelSize = 20, .weight = kBold}),
+        .connectRowName = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
         // .connect-help-row: 14px 550.
-        .connectHelpRow = makeTextStyle({.family = text, .pixelSize = 14, .weight = 550}),
-        .connectDetail = makeTextStyle({.family = text, .pixelSize = 12, .weight = kRegular}),
-        .connectStop = makeTextStyle({.family = text, .pixelSize = 12, .weight = kBubble}),
-        .connectSection = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBubble, .letterSpacingEm = 0.06}),
-        .connectNote = makeTextStyle({.family = text, .pixelSize = 12.5, .weight = kRegular}),
+        .connectDetail = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
+        .connectStop = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
         // The welcome flow (welcome.css).
         .welcomeBrand = makeTextStyle({.family = display, .pixelSize = 15, .weight = kBold, .letterSpacingEm = -0.01}),
         .welcomeStepLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
-        .welcomeStepDot = makeTextStyle({.family = text, .pixelSize = 12, .weight = kBold, .tabularNumbers = true}),
-        .welcomeEyebrowPill = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.12}),
-        .welcomeStepTitle = makeTextStyle({.family = display, .pixelSize = 46, .weight = kBold, .letterSpacingEm = -0.028}),
-        .welcomeStepSub = makeTextStyle({.family = text, .pixelSize = 16, .weight = kRegular}),
-        .welcomeRegionLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
-        .welcomeSearch = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular}),
-        .welcomeSearchWide = makeTextStyle({.family = text, .pixelSize = 15, .weight = kRegular}),
-        .welcomeGroupTitle = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.1}),
-        .welcomeChip = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold}),
-        .welcomeChipNative = makeTextStyle({.family = text, .pixelSize = 14, .weight = 500}),
-        .welcomeArtistName = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold, .lineHeight = 14 * 1.3}),
+        .welcomeStepSub = makeTextStyle({.family = text, .pixelSize = 15, .weight = kRegular}),
+        .welcomeSign = makeTextStyle({.family = text, .pixelSize = 20, .weight = kSemiBold}),
+        .welcomeLanguage = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold}),
+        .welcomeLanguageNative = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
+        .welcomeArtistName = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold, .lineHeight = 20}),
         .welcomeEmpty = makeTextStyle({.family = text, .pixelSize = 15, .weight = kRegular}),
         .welcomeNotice = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular}),
         .welcomeHint = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold, .tabularNumbers = true}),
@@ -230,7 +213,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .signInPlatform = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
         .signInHelp = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular, .lineHeight = 14 * 1.55}),
         // .welcome-region-button: 14px 600.
-        .welcomeRegionButton = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
+        .comboLabelLarge = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
         // .settings-section-head h2, .settings-row-title, .settings-row-desc
         // and .settings-theme-tile (views.css 1128-1165, 1293-1303).
         .settingsSection = makeTextStyle({.family = display, .pixelSize = 16, .weight = kBold, .lineHeight = 22}),
@@ -282,7 +265,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .tableHeading = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.08}),
         // .view-title-block .eyebrow (views.css 13-19); .section-pill
         // (styles.css 488-501).
-        .eyebrow = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.16}),
         .pill = makeTextStyle(
             {.family = text, .pixelSize = 10, .weight = kSemiBold, .letterSpacingEm = 0.04, .uppercase = true}),
         // The collection header (views.css 361-503): the back link, eyebrow,
@@ -375,12 +357,9 @@ TextStyles TextStyles::build(const FontFamilies& families)
         // .queue-dur: 12px, tabular figures.
         .queueDuration = makeTextStyle(
             {.family = text, .pixelSize = 12, .weight = kRegular, .tabularNumbers = true}),
-        // .queue-clear: 10.5px, 600, 0.04em, uppercase.
         .queueAction = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular}),
         // .queue-radio-status: 10.5px.
         .queueStatus = makeTextStyle({.family = text, .pixelSize = 10.5, .weight = kRegular}),
-        // .empty-state: 13px, 600.
-        .emptyStateCompact = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
     };
 }
 

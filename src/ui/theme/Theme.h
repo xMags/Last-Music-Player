@@ -29,7 +29,6 @@ class Theme : public ThemeColors {
     // A search top card's Play (0 8px 22px rgba(0,0,0,.4)).
     // A search top card's cover (0 10px 28px rgba(0,0,0,.35)).
     // The welcome flow's floating footer (0 18px 44px -18px rgba(0,0,0,.34)).
-    Q_PROPERTY(QVariantList shadowWelcomeFoot READ shadowWelcomeFoot CONSTANT FINAL)
     // The sign-in gate: the record, the sleeve and the hovered button.
     Q_PROPERTY(QVariantList shadowSignInRecord READ shadowSignInRecord CONSTANT FINAL)
     Q_PROPERTY(QVariantList shadowSignInSleeve READ shadowSignInSleeve CONSTANT FINAL)
@@ -76,7 +75,6 @@ public:
     [[nodiscard]] QVariantList shadowFlyout() const;
     [[nodiscard]] QVariantList shadowArt() const;
     [[nodiscard]] QVariantList shadowHeroArt() const;
-    [[nodiscard]] QVariantList shadowWelcomeFoot() const;
     [[nodiscard]] QVariantList shadowSignInRecord() const;
     [[nodiscard]] QVariantList shadowSignInSleeve() const;
     [[nodiscard]] QVariantList shadowSignInButton() const;

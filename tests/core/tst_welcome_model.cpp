@@ -58,6 +58,8 @@ private slots:
     void similarArtistsFollowThePick();
     void reopenedFlowLeadsWithFollowed();
     void catalogueAndSuggestionsAreRead();
+    void aLanguageIsSignedWithItsOwnFirstLetter_data();
+    void aLanguageIsSignedWithItsOwnFirstLetter();
 };
 
 void WelcomeModelTest::onlyANewAccountOwesTheFlow()
@@ -183,6 +185,28 @@ void WelcomeModelTest::catalogueAndSuggestionsAreRead()
     QCOMPARE(suggested.size(), 1);
     QCOMPARE(suggested.first().followedId, QStringLiteral("la1"));
     QCOMPARE(suggested.first().languages, list({"hi"}));
+}
+
+void WelcomeModelTest::aLanguageIsSignedWithItsOwnFirstLetter_data()
+{
+    QTest::addColumn<QString>("nativeName");
+    QTest::addColumn<QString>("sign");
+
+    QTest::newRow("no name of its own") << QString() << QStringLiteral("S");
+    QTest::newRow("capital") << QStringLiteral("español") << QStringLiteral("E");
+    QTest::newRow("cyrillic") << QStringLiteral("русский") << QStringLiteral("Р");
+    QTest::newRow("letter with its vowel") << QStringLiteral("हिन्दी") << QStringLiteral("हि");
+    QTest::newRow("no capitals") << QStringLiteral("ქართული") << QStringLiteral("ქ");
+    QTest::newRow("han") << QStringLiteral("日本語") << QStringLiteral("日");
+    QTest::newRow("arabic article") << QStringLiteral("العربية") << QStringLiteral("ع");
+    QTest::newRow("leading alef") << QStringLiteral("اردو") << QStringLiteral("ار");
+}
+
+void WelcomeModelTest::aLanguageIsSignedWithItsOwnFirstLetter()
+{
+    QFETCH(const QString, nativeName);
+    QFETCH(const QString, sign);
+    QCOMPARE(account::languageSign({QStringLiteral("xx"), QStringLiteral("Sample"), nativeName}), sign);
 }
 
 QTEST_GUILESS_MAIN(WelcomeModelTest)

@@ -19,7 +19,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QString fontExpressive READ fontExpressive CONSTANT FINAL)
     Q_PROPERTY(QFont body READ body CONSTANT FINAL)
     Q_PROPERTY(QFont sectionTitle READ sectionTitle CONSTANT FINAL)
-    Q_PROPERTY(QFont sidebarSectionLabel READ sidebarSectionLabel CONSTANT FINAL)
     Q_PROPERTY(QFont profileName READ profileName CONSTANT FINAL)
     Q_PROPERTY(QFont playerBarTitle READ playerBarTitle CONSTANT FINAL)
     Q_PROPERTY(QFont playerBarArtist READ playerBarArtist CONSTANT FINAL)
@@ -46,7 +45,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont playlistMenuCreate READ playlistMenuCreate CONSTANT FINAL)
     Q_PROPERTY(QFont playlistMenuCount READ playlistMenuCount CONSTANT FINAL)
     Q_PROPERTY(QFont cardDate READ cardDate CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeEyebrow READ welcomeEyebrow CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeTitle READ welcomeTitle CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeText READ welcomeText CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeButton READ welcomeButton CONSTANT FINAL)
@@ -70,25 +68,15 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont pagePill READ pagePill CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightPagePill READ lineHeightPagePill CONSTANT FINAL)
     Q_PROPERTY(QFont connectTitle READ connectTitle CONSTANT FINAL)
-    Q_PROPERTY(QFont connectCurrentName READ connectCurrentName CONSTANT FINAL)
     Q_PROPERTY(QFont connectRowName READ connectRowName CONSTANT FINAL)
-    Q_PROPERTY(QFont connectHelpRow READ connectHelpRow CONSTANT FINAL)
     Q_PROPERTY(QFont connectDetail READ connectDetail CONSTANT FINAL)
     Q_PROPERTY(QFont connectStop READ connectStop CONSTANT FINAL)
-    Q_PROPERTY(QFont connectSection READ connectSection CONSTANT FINAL)
-    Q_PROPERTY(QFont connectNote READ connectNote CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeBrand READ welcomeBrand CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeStepLabel READ welcomeStepLabel CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeStepDot READ welcomeStepDot CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeEyebrowPill READ welcomeEyebrowPill CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeStepTitle READ welcomeStepTitle CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeStepSub READ welcomeStepSub CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeRegionLabel READ welcomeRegionLabel CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeSearch READ welcomeSearch CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeSearchWide READ welcomeSearchWide CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeGroupTitle READ welcomeGroupTitle CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeChip READ welcomeChip CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeChipNative READ welcomeChipNative CONSTANT FINAL)
+    Q_PROPERTY(QFont welcomeSign READ welcomeSign CONSTANT FINAL)
+    Q_PROPERTY(QFont welcomeLanguage READ welcomeLanguage CONSTANT FINAL)
+    Q_PROPERTY(QFont welcomeLanguageNative READ welcomeLanguageNative CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeArtistName READ welcomeArtistName CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeEmpty READ welcomeEmpty CONSTANT FINAL)
     Q_PROPERTY(QFont welcomeNotice READ welcomeNotice CONSTANT FINAL)
@@ -101,7 +89,7 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont signInRecordVol READ signInRecordVol CONSTANT FINAL)
     Q_PROPERTY(QFont signInPlatform READ signInPlatform CONSTANT FINAL)
     Q_PROPERTY(QFont signInHelp READ signInHelp CONSTANT FINAL)
-    Q_PROPERTY(QFont welcomeRegionButton READ welcomeRegionButton CONSTANT FINAL)
+    Q_PROPERTY(QFont comboLabelLarge READ comboLabelLarge CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightWelcomeTitle READ lineHeightWelcomeTitle CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightWelcomeText READ lineHeightWelcomeText CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSectionPill READ lineHeightSectionPill CONSTANT FINAL)
@@ -137,7 +125,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont stateTitle READ stateTitle CONSTANT FINAL)
     Q_PROPERTY(QFont stateText READ stateText CONSTANT FINAL)
     Q_PROPERTY(QFont tableHeading READ tableHeading CONSTANT FINAL)
-    Q_PROPERTY(QFont eyebrow READ eyebrow CONSTANT FINAL)
     Q_PROPERTY(QFont pill READ pill CONSTANT FINAL)
     Q_PROPERTY(QFont collectionTitle READ collectionTitle CONSTANT FINAL)
     Q_PROPERTY(QFont collectionInfo READ collectionInfo CONSTANT FINAL)
@@ -195,11 +182,9 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont queueDuration READ queueDuration CONSTANT FINAL)
     Q_PROPERTY(QFont queueAction READ queueAction CONSTANT FINAL)
     Q_PROPERTY(QFont queueStatus READ queueStatus CONSTANT FINAL)
-    Q_PROPERTY(QFont emptyStateCompact READ emptyStateCompact CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightModalDescription READ lineHeightModalDescription CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightBubbleLabel READ lineHeightBubbleLabel CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSectionTitle READ lineHeightSectionTitle CONSTANT FINAL)
-    Q_PROPERTY(qreal lineHeightSidebarSectionLabel READ lineHeightSidebarSectionLabel CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightPlayerBarTitle READ lineHeightPlayerBarTitle CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightPlayerBarArtist READ lineHeightPlayerBarArtist CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightTrackTitle READ lineHeightTrackTitle CONSTANT FINAL)
@@ -227,7 +212,6 @@ public:
     [[nodiscard]] QString fontExpressive() const { return m_families.expressive; }
     [[nodiscard]] QFont body() const { return m_text.body.font; }
     [[nodiscard]] QFont sectionTitle() const { return m_text.sectionTitle.font; }
-    [[nodiscard]] QFont sidebarSectionLabel() const { return m_text.sidebarSectionLabel.font; }
     [[nodiscard]] QFont profileName() const { return m_text.profileName.font; }
     [[nodiscard]] QFont playerBarTitle() const { return m_text.playerBarTitle.font; }
     [[nodiscard]] QFont playerBarArtist() const { return m_text.playerBarArtist.font; }
@@ -253,7 +237,6 @@ public:
     [[nodiscard]] QFont playlistMenuCreate() const { return m_text.playlistMenuCreate.font; }
     [[nodiscard]] QFont playlistMenuCount() const { return m_text.playlistMenuCount.font; }
     [[nodiscard]] QFont cardDate() const { return m_text.cardDate.font; }
-    [[nodiscard]] QFont welcomeEyebrow() const { return m_text.welcomeEyebrow.font; }
     [[nodiscard]] QFont welcomeTitle() const { return m_text.welcomeTitle.font; }
     [[nodiscard]] QFont welcomeText() const { return m_text.welcomeText.font; }
     [[nodiscard]] QFont welcomeButton() const { return m_text.welcomeButton.font; }
@@ -277,25 +260,15 @@ public:
     [[nodiscard]] QFont pagePill() const { return m_text.pagePill.font; }
     [[nodiscard]] qreal lineHeightPagePill() const { return m_text.pagePill.lineHeight; }
     [[nodiscard]] QFont connectTitle() const { return m_text.connectTitle.font; }
-    [[nodiscard]] QFont connectCurrentName() const { return m_text.connectCurrentName.font; }
     [[nodiscard]] QFont connectRowName() const { return m_text.connectRowName.font; }
-    [[nodiscard]] QFont connectHelpRow() const { return m_text.connectHelpRow.font; }
     [[nodiscard]] QFont connectDetail() const { return m_text.connectDetail.font; }
     [[nodiscard]] QFont connectStop() const { return m_text.connectStop.font; }
-    [[nodiscard]] QFont connectSection() const { return m_text.connectSection.font; }
-    [[nodiscard]] QFont connectNote() const { return m_text.connectNote.font; }
     [[nodiscard]] QFont welcomeBrand() const { return m_text.welcomeBrand.font; }
     [[nodiscard]] QFont welcomeStepLabel() const { return m_text.welcomeStepLabel.font; }
-    [[nodiscard]] QFont welcomeStepDot() const { return m_text.welcomeStepDot.font; }
-    [[nodiscard]] QFont welcomeEyebrowPill() const { return m_text.welcomeEyebrowPill.font; }
-    [[nodiscard]] QFont welcomeStepTitle() const { return m_text.welcomeStepTitle.font; }
     [[nodiscard]] QFont welcomeStepSub() const { return m_text.welcomeStepSub.font; }
-    [[nodiscard]] QFont welcomeRegionLabel() const { return m_text.welcomeRegionLabel.font; }
-    [[nodiscard]] QFont welcomeSearch() const { return m_text.welcomeSearch.font; }
-    [[nodiscard]] QFont welcomeSearchWide() const { return m_text.welcomeSearchWide.font; }
-    [[nodiscard]] QFont welcomeGroupTitle() const { return m_text.welcomeGroupTitle.font; }
-    [[nodiscard]] QFont welcomeChip() const { return m_text.welcomeChip.font; }
-    [[nodiscard]] QFont welcomeChipNative() const { return m_text.welcomeChipNative.font; }
+    [[nodiscard]] QFont welcomeSign() const { return m_text.welcomeSign.font; }
+    [[nodiscard]] QFont welcomeLanguage() const { return m_text.welcomeLanguage.font; }
+    [[nodiscard]] QFont welcomeLanguageNative() const { return m_text.welcomeLanguageNative.font; }
     [[nodiscard]] QFont welcomeArtistName() const { return m_text.welcomeArtistName.font; }
     [[nodiscard]] QFont welcomeEmpty() const { return m_text.welcomeEmpty.font; }
     [[nodiscard]] QFont welcomeNotice() const { return m_text.welcomeNotice.font; }
@@ -308,7 +281,7 @@ public:
     [[nodiscard]] QFont signInRecordVol() const { return m_text.signInRecordVol.font; }
     [[nodiscard]] QFont signInPlatform() const { return m_text.signInPlatform.font; }
     [[nodiscard]] QFont signInHelp() const { return m_text.signInHelp.font; }
-    [[nodiscard]] QFont welcomeRegionButton() const { return m_text.welcomeRegionButton.font; }
+    [[nodiscard]] QFont comboLabelLarge() const { return m_text.comboLabelLarge.font; }
     [[nodiscard]] qreal lineHeightWelcomeTitle() const { return m_text.welcomeTitle.lineHeight; }
     [[nodiscard]] qreal lineHeightWelcomeText() const { return m_text.welcomeText.lineHeight; }
     [[nodiscard]] qreal lineHeightSectionPill() const { return m_text.sectionPill.lineHeight; }
@@ -344,7 +317,6 @@ public:
     [[nodiscard]] QFont stateTitle() const { return m_text.stateTitle.font; }
     [[nodiscard]] QFont stateText() const { return m_text.stateText.font; }
     [[nodiscard]] QFont tableHeading() const { return m_text.tableHeading.font; }
-    [[nodiscard]] QFont eyebrow() const { return m_text.eyebrow.font; }
     [[nodiscard]] QFont pill() const { return m_text.pill.font; }
     [[nodiscard]] QFont collectionTitle() const { return m_text.collectionTitle.font; }
     [[nodiscard]] QFont collectionInfo() const { return m_text.collectionInfo.font; }
@@ -402,11 +374,9 @@ public:
     [[nodiscard]] QFont queueDuration() const { return m_text.queueDuration.font; }
     [[nodiscard]] QFont queueAction() const { return m_text.queueAction.font; }
     [[nodiscard]] QFont queueStatus() const { return m_text.queueStatus.font; }
-    [[nodiscard]] QFont emptyStateCompact() const { return m_text.emptyStateCompact.font; }
     [[nodiscard]] qreal lineHeightModalDescription() const { return m_text.modalDescription.lineHeight; }
     [[nodiscard]] qreal lineHeightBubbleLabel() const { return m_text.bubbleLabel.lineHeight; }
     [[nodiscard]] qreal lineHeightSectionTitle() const { return m_text.sectionTitle.lineHeight; }
-    [[nodiscard]] qreal lineHeightSidebarSectionLabel() const { return m_text.sidebarSectionLabel.lineHeight; }
     [[nodiscard]] qreal lineHeightPlayerBarTitle() const { return m_text.playerBarTitle.lineHeight; }
     [[nodiscard]] qreal lineHeightPlayerBarArtist() const { return m_text.playerBarArtist.lineHeight; }
     [[nodiscard]] qreal lineHeightTrackTitle() const { return m_text.trackTitle.lineHeight; }

@@ -300,31 +300,19 @@ void WelcomeViewModel::reloadLanguages()
     loadLanguages();
 }
 
-QString WelcomeViewModel::eyebrow() const
-{
-    const bool tune = m_mode == account::WelcomeMode::Tune;
-    if (m_step == QLatin1StringView("languages")) {
-        return tune ? tr("Tune your recommendations") : tr("Welcome to Last Music");
-    }
-    return tune ? tr("Tune your recommendations") : tr("Almost there");
-}
-
 QString WelcomeViewModel::title() const
 {
-    if (m_step == QLatin1StringView("languages")) {
-        return tr("What do you listen to?");
-    }
-    return m_mode == account::WelcomeMode::Tune ? tr("Pick artists you like")
-                                                : tr("Pick %1 or more artists you like").arg(account::MinWelcomeArtists);
+    return m_step == QLatin1StringView("languages") ? tr("What do you listen to?") : tr("Who do you like?");
 }
 
 QString WelcomeViewModel::subtitle() const
 {
     if (m_step == QLatin1StringView("languages")) {
-        return tr("Pick the languages you want in your recommendations. Search, charts and your library always show "
-                  "everything.");
+        return tr("Pick the languages for your recommendations.");
     }
-    return tr("Each pick is followed for you and brings in more artists like it. Your Home is built around them.");
+    const bool hasMinimum = m_mode == account::WelcomeMode::FirstRun && m_waiver == account::ArtistWaiver::None;
+    return hasMinimum ? tr("Pick %1 or more. You will follow them.").arg(account::MinWelcomeArtists)
+                      : tr("You will follow the artists you pick.");
 }
 
 QString WelcomeViewModel::hint() const
@@ -345,7 +333,7 @@ QString WelcomeViewModel::hint() const
     const int count = static_cast<int>(m_picked.size());
     const int still = missing();
     if (still > 0) {
-        return count == 0 ? tr("Pick %1 artists to continue").arg(still) : tr("%1 picked, %2 more to go").arg(count).arg(still);
+        return count == 0 ? tr("Pick %1 artists to continue").arg(still) : tr("%1 more to go").arg(still);
     }
     if (count == 0) {
         return tr("No artists picked");
@@ -396,6 +384,7 @@ QVariantList WelcomeViewModel::languageGroups() const
             languages.append(QVariantMap{{QStringLiteral("code"), info.code},
                                          {QStringLiteral("name"), info.name},
                                          {QStringLiteral("nativeName"), info.nativeName == info.name ? QString() : info.nativeName},
+                                         {QStringLiteral("sign"), account::languageSign(info)},
                                          {QStringLiteral("selected"), m_selectedLanguages.contains(info.code)}});
         }
         list.append(QVariantMap{{QStringLiteral("id"), group.id},

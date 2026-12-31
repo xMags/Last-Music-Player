@@ -16,9 +16,9 @@ T.Button {
     readonly property int flyoutEdge: 12
     readonly property int flyoutMinViewport: 560
 
-    // .welcome-region-button: no frame of its own, 14px 600, the accent
-    // on hover (inside the welcome flow's "Music region" pill).
-    property bool bare: false
+    // As tall as a search box beside it, with what is chosen named before the choice.
+    property bool large: false
+    property string caption: ""
     // An icon before the name.
     property string iconName: ""
     property color ink: Theme.fg
@@ -40,12 +40,11 @@ T.Button {
     signal chosen(string code)
     signal retryRequested()
 
-    implicitHeight: bare ? 42 : 32
+    implicitHeight: large ? 44 : 32
     // min-width: 180px; padding: 0 11px 0 12px.
-    implicitWidth: bare ? implicitContentWidth + leftPadding + rightPadding
-                        : Math.max(180, implicitContentWidth + leftPadding + rightPadding)
-    readonly property real startPadding: bare ? 6 : 12
-    readonly property real endPadding: bare ? 14 : 11
+    implicitWidth: Math.max(180, implicitContentWidth + leftPadding + rightPadding)
+    readonly property real startPadding: large ? 16 : 12
+    readonly property real endPadding: large ? 14 : 11
     leftPadding: Direction.mirrored ? endPadding : startPadding
     rightPadding: Direction.mirrored ? startPadding : endPadding
     hoverEnabled: true
@@ -61,7 +60,7 @@ T.Button {
     }
 
     contentItem: Item {
-        implicitWidth: symbol.taken + label.implicitWidth + 8 + chevron.width
+        implicitWidth: symbol.taken + captionLabel.taken + label.implicitWidth + 8 + chevron.width
         implicitHeight: label.implicitHeight
 
         Icon {
@@ -78,16 +77,30 @@ T.Button {
         }
 
         AppText {
-            id: label
+            id: captionLabel
+
+            readonly property real taken: visible ? implicitWidth + 10 : 0
 
             anchors.left: parent.left
             anchors.leftMargin: symbol.taken
+            anchors.baseline: label.baseline
+            visible: text !== ""
+            text: control.caption
+            font: control.font
+            color: control.quietInk
+        }
+
+        AppText {
+            id: label
+
+            anchors.left: parent.left
+            anchors.leftMargin: symbol.taken + captionLabel.taken
             anchors.right: chevron.left
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             text: control.text
-            font: control.bare ? Theme.welcomeRegionButton : control.font
-            color: control.bare && control.hovered ? Theme.accentColor : control.ink
+            font: control.large ? Theme.comboLabelLarge : control.font
+            color: control.ink
             elide: Text.ElideRight
         }
 
@@ -105,10 +118,11 @@ T.Button {
 
     background: ButtonSurface {
         implicitHeight: 32
-        radius: control.bare ? height / 2 : Theme.radiusSm
-        border.width: control.bare ? 0 : 1
+        radius: control.large ? Theme.radiusXl : Theme.radiusSm
+        border.width: 1
         border.color: Theme.strokeStrong
-        color: control.bare ? "transparent" : control.down ? Theme.rowHover : control.hovered ? Theme.hover : Theme.surfaceAlt
+        color: control.down ? Theme.rowHover : control.hovered ? Theme.hover
+            : control.large ? Theme.surface : Theme.surfaceAlt
         fadeDuration: Motion.settingsFade
         fadeEasing: Motion.ease
         rippleEnabled: true

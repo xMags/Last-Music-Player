@@ -54,9 +54,6 @@ void FontsTest::textStylesMatchReference()
     QCOMPARE(theme.lineHeightSettingsHeading(), 40.0);
     // -0.01em of 32px is -0.32px; QFont stores spacing in 1/64 px steps.
     QVERIFY(qAbs(theme.settingsHeading().letterSpacing() - (-0.32)) <= 1.0 / 64);
-    // .sidebar-section-label: 11px / 16px, 700, 0.16em, uppercase.
-    QCOMPARE(theme.sidebarSectionLabel().pixelSize(), 11);
-    QCOMPARE(theme.sidebarSectionLabel().capitalization(), QFont::AllUppercase);
     QCOMPARE(theme.homeHeading().pixelSize(), 34);
     // Every page's title is as large as Home's.
     QCOMPARE(theme.viewTitle().pixelSize(), theme.homeHeading().pixelSize());

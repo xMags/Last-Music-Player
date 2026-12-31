@@ -8,6 +8,7 @@
 #include <QJsonParseError>
 #include <QRegularExpression>
 #include <QSet>
+#include <QTextBoundaryFinder>
 
 #include <algorithm>
 #include <initializer_list>
@@ -16,6 +17,13 @@
 namespace lmp::core::account {
 
 namespace {
+
+// Georgian has capitals too, which fonts often lack and its readers do not expect.
+[[nodiscard]] bool hasCapitals(QChar letter)
+{
+    return letter.script() == QChar::Script_Latin || letter.script() == QChar::Script_Cyrillic
+        || letter.script() == QChar::Script_Greek;
+}
 
 [[nodiscard]] bool isLanguageCode(const QString& code)
 {
@@ -75,6 +83,27 @@ namespace {
 }
 
 } // namespace
+
+QString languageSign(const LanguageInfo& language)
+{
+    constexpr QChar Alef(0x0627);
+    constexpr QChar Lam(0x0644);
+
+    QString name = language.nativeName.trimmed();
+    if (name.isEmpty()) {
+        name = language.name.trimmed();
+    }
+    if (name.size() > 2 && name.at(0) == Alef && name.at(1) == Lam) {
+        name.remove(0, 2);
+    }
+    QTextBoundaryFinder letters(QTextBoundaryFinder::Grapheme, name);
+    qsizetype end = letters.toNextBoundary();
+    if (end > 0 && name.at(0) == Alef) {
+        end = std::max(end, letters.toNextBoundary());
+    }
+    const QString sign = name.first(std::max<qsizetype>(end, 0));
+    return !sign.isEmpty() && hasCapitals(sign.at(0)) ? sign.toUpper() : sign;
+}
 
 QList<LanguageInfo> normalizeLanguageCatalog(const QJsonValue& value)
 {

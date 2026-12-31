@@ -57,7 +57,6 @@ struct TextStyleSpec {
 struct TextStyles {
     TextStyle body;
     TextStyle sectionTitle;
-    TextStyle sidebarSectionLabel;
     TextStyle profileName;
     TextStyle playerBarTitle;
     TextStyle playerBarArtist;
@@ -83,7 +82,6 @@ struct TextStyles {
     TextStyle playlistMenuCreate;
     TextStyle playlistMenuCount;
     TextStyle cardDate;
-    TextStyle welcomeEyebrow;
     TextStyle welcomeTitle;
     TextStyle welcomeText;
     TextStyle welcomeButton;
@@ -99,25 +97,15 @@ struct TextStyles {
     TextStyle episodeFact;
     TextStyle pagePill;
     TextStyle connectTitle;
-    TextStyle connectCurrentName;
     TextStyle connectRowName;
-    TextStyle connectHelpRow;
     TextStyle connectDetail;
     TextStyle connectStop;
-    TextStyle connectSection;
-    TextStyle connectNote;
     TextStyle welcomeBrand;
     TextStyle welcomeStepLabel;
-    TextStyle welcomeStepDot;
-    TextStyle welcomeEyebrowPill;
-    TextStyle welcomeStepTitle;
     TextStyle welcomeStepSub;
-    TextStyle welcomeRegionLabel;
-    TextStyle welcomeSearch;
-    TextStyle welcomeSearchWide;
-    TextStyle welcomeGroupTitle;
-    TextStyle welcomeChip;
-    TextStyle welcomeChipNative;
+    TextStyle welcomeSign;
+    TextStyle welcomeLanguage;
+    TextStyle welcomeLanguageNative;
     TextStyle welcomeArtistName;
     TextStyle welcomeEmpty;
     TextStyle welcomeNotice;
@@ -130,7 +118,7 @@ struct TextStyles {
     TextStyle signInRecordVol;
     TextStyle signInPlatform;
     TextStyle signInHelp;
-    TextStyle welcomeRegionButton;
+    TextStyle comboLabelLarge;
     TextStyle settingsSection;
     TextStyle settingsRowTitle;
     TextStyle settingsRowDescription;
@@ -158,7 +146,6 @@ struct TextStyles {
     TextStyle stateTitle;
     TextStyle stateText;
     TextStyle tableHeading;
-    TextStyle eyebrow;
     TextStyle pill;
     TextStyle collectionTitle;
     TextStyle collectionInfo;
@@ -209,7 +196,6 @@ struct TextStyles {
     TextStyle queueDuration;
     TextStyle queueAction;
     TextStyle queueStatus;
-    TextStyle emptyStateCompact;
 
     [[nodiscard]] static TextStyles build(const FontFamilies& families);
 };

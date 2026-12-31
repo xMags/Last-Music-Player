@@ -129,6 +129,7 @@ set(LMP_UI_QML_FILES
     qml/controls/BoxShadow.qml
     qml/controls/ButtonSurface.qml
     qml/controls/Chip.qml
+    qml/controls/KeyedList.qml
     qml/controls/DiagonalGradient.qml
     qml/controls/DownloadMark.qml
     qml/controls/DownloadRing.qml
@@ -408,7 +409,13 @@ set(LMP_UI_QML_FILES
     qml/shell/SidePanel.qml
     qml/shell/ScrollMemory.qml
     qml/shell/Shell.qml
+    qml/welcome/LanguageTile.qml
+    qml/welcome/WelcomeArtistCard.qml
+    qml/welcome/WelcomeArtists.qml
     qml/welcome/WelcomeFlow.qml
+    qml/welcome/WelcomeFoot.qml
+    qml/welcome/WelcomeHead.qml
+    qml/welcome/WelcomeLanguages.qml
     qml/shell/Sidebar.qml
     qml/shell/SidebarFold.qml
     qml/shell/SidebarPlaylistRow.qml

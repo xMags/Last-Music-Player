@@ -1045,6 +1045,10 @@ lmp_add_test(tst_settings_search
     SOURCES ui/tst_settings_search.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_welcome_flow
+    SOURCES ui/tst_welcome_flow.cpp core/CatalogFixtures.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_accounts_topic
     SOURCES ui/tst_accounts_topic.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
