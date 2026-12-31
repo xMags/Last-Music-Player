@@ -31,10 +31,12 @@ class ConnectClient;
 // other devices send. While another device plays, this PC is its remote:
 // the player here pauses, remote() holds what plays there, and the remote*
 // calls send commands. When that device goes away, what it played becomes
-// this PC's own paused session, so Play continues it here.
+// this PC's own paused session, so Play continues it here. When only the link
+// is lost, that device plays on, so this PC keeps its own queue.
 //
 // Playing here while another device plays (a media key, a song started
-// from a list) takes the session over: the report claims it.
+// from a list) takes the session over: the report claims it. So does a song
+// that already plays here when the link opens.
 //
 // GUI thread. The client, player and clock must outlive this object.
 class ConnectSync final : public QObject {
@@ -46,6 +48,8 @@ public:
     static constexpr std::chrono::milliseconds ControlSettle{1500};
     static constexpr std::chrono::milliseconds PublishDelay{150};
     static constexpr std::chrono::milliseconds Heartbeat{15000};
+    // A claim the server has not confirmed by then was refused.
+    static constexpr std::chrono::milliseconds ClaimTimeout{5000};
     static constexpr double SeekReportSeconds = 2.0;
 
     struct Dependencies {
@@ -121,6 +125,10 @@ private:
     void onError(const QString& code);
     void showRemote(const Session& session);
     void enterRemote();
+    void onLocalChange();
+    // Makes this PC the one that plays, whatever the other device reports meanwhile.
+    void claimPlayback();
+    [[nodiscard]] bool isClaiming() const;
     // Leaves remote mode; with `adopt` what the other device played becomes
     // this PC's paused session.
     void leaveRemote(bool adopt);
@@ -143,11 +151,16 @@ private:
     std::unique_ptr<PlaybackTimer> m_ticker;
     std::unique_ptr<PlaybackTimer> m_seekTimer;
     std::unique_ptr<PlaybackTimer> m_volumeTimer;
+    std::unique_ptr<PlaybackTimer> m_claimTimer;
     std::optional<Sent> m_lastSent;
     // The songs around the current one in the last report, by the id they travelled with,
     // so a remote's list of them maps back to the songs here (files too).
     QHash<QString, Track> m_reported;
     bool m_hasReported = false;
+    // Whether the session was heard of since the link opened.
+    bool m_hasJoined = false;
+    // The song here was paused for the other device but is still heard.
+    bool m_isFallingSilent = false;
 
     bool m_remoteMode = false;
     RemoteView m_remote;

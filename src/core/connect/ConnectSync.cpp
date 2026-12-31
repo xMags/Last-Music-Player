@@ -90,8 +90,14 @@ ConnectSync::ConnectSync(Dependencies dependencies, QObject* parent)
         command.value = m_pendingVolume;
         send(command);
     });
+    m_claimTimer = clock.createTimer([this]() { onSession(); });
 
     ConnectClient& client = m_dependencies.client;
+    connect(&client, &ConnectClient::statusChanged, this, [this]() {
+        if (m_dependencies.client.status() != ConnectClient::Status::Open) {
+            m_hasJoined = false;
+        }
+    });
     connect(&client, &ConnectClient::sessionChanged, this, &ConnectSync::onSession);
     connect(&client, &ConnectClient::commandReceived, this, &ConnectSync::onCommand);
     connect(&client, &ConnectClient::takeoverReceived, this, &ConnectSync::onTakeover);
@@ -99,13 +105,13 @@ ConnectSync::ConnectSync(Dependencies dependencies, QObject* parent)
     connect(&client, &ConnectClient::errorReceived, this,
             [this](const QString& code, const QString&) { onError(code); });
     connect(&client, &ConnectClient::devicesChanged, this, [this]() {
-        if (m_remoteMode) {
+        if (m_remoteMode && m_dependencies.client.isRemote()) {
             showRemote(m_dependencies.client.session());
         }
     });
 
     PlayerController& player = m_dependencies.player;
-    const auto changed = [this]() { schedulePublish(false); };
+    const auto changed = [this]() { onLocalChange(); };
     connect(&player, &PlayerController::currentTrackChanged, this, changed);
     connect(&player, &PlayerController::stateChanged, this, changed);
     connect(&player, &PlayerController::waitingForSoundChanged, this, changed);
@@ -280,15 +286,24 @@ void ConnectSync::onSession()
 {
     ConnectClient& client = m_dependencies.client;
     const Session& session = client.session();
+    const bool isLinked = client.status() == ConnectClient::Status::Open;
+    const bool isJoining = isLinked && !std::exchange(m_hasJoined, isLinked);
     if (client.isRemote()) {
+        if (isJoining && localPlaying()) {
+            claimPlayback();
+        }
+        if (isClaiming()) {
+            return;
+        }
         m_lastSent.reset();
         showRemote(session);
         return;
     }
+    m_claimTimer->stop();
     if (m_remoteMode) {
-        leaveRemote(true);
+        leaveRemote(isLinked);
     }
-    if (client.status() != ConnectClient::Status::Open) {
+    if (!isLinked) {
         return;
     }
     // The server echoes every report as the session; the echo alone must not
@@ -397,6 +412,7 @@ void ConnectSync::onCommand(const Command& command)
 
 void ConnectSync::onTakeover(const Playback& state, bool play)
 {
+    m_claimTimer->stop();
     m_lastSent.reset();
     if (m_remoteMode) {
         leaveRemote(false);
@@ -415,6 +431,7 @@ void ConnectSync::onTakeover(const Playback& state, bool play)
 
 void ConnectSync::onStop()
 {
+    m_claimTimer->stop();
     m_lastSent.reset();
     m_dependencies.player.pause();
 }
@@ -483,6 +500,31 @@ void ConnectSync::enterRemote()
     // Nothing plays here while another device does; a song that was loading
     // must not start.
     m_dependencies.player.pause();
+    m_isFallingSilent = localPlaying();
+}
+
+void ConnectSync::onLocalChange()
+{
+    if (!localPlaying()) {
+        m_isFallingSilent = false;
+    } else if (m_remoteMode && !m_isFallingSilent) {
+        claimPlayback();
+    }
+    schedulePublish(false);
+}
+
+void ConnectSync::claimPlayback()
+{
+    m_claimTimer->start(ClaimTimeout);
+    if (m_remoteMode) {
+        leaveRemote(false);
+    }
+    schedulePublish(true);
+}
+
+bool ConnectSync::isClaiming() const
+{
+    return m_claimTimer->isActive();
 }
 
 void ConnectSync::leaveRemote(bool adopt)
@@ -522,7 +564,8 @@ void ConnectSync::schedulePublish(bool force)
 void ConnectSync::publish()
 {
     ConnectClient& client = m_dependencies.client;
-    if (client.status() != ConnectClient::Status::Open || client.isRemote() || m_remoteMode) {
+    const bool isOthersTurn = m_remoteMode || (client.isRemote() && !isClaiming());
+    if (client.status() != ConnectClient::Status::Open || isOthersTurn) {
         return;
     }
     QHash<QString, Track> reported;

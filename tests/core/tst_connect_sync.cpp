@@ -121,6 +121,12 @@ public:
         fixture.audio.start();
     }
 
+    void showPhonePlaying()
+    {
+        harness.socket().serverSend(
+            session(QString::fromLatin1(Phone), phoneState(QStringLiteral("p1"), true, 42.0)));
+    }
+
     PlayerFixture fixture;
     std::unique_ptr<PlayerController> player;
     ConnectHarness harness;
@@ -317,6 +323,92 @@ private slots:
         rig.fixture.audio.ready();
         rig.flush();
         QVERIFY(rig.harness.sentOfType(QStringLiteral("state")).isEmpty());
+    }
+
+    void aLostLinkLeavesTheQueueHereAlone()
+    {
+        SyncRig rig;
+        rig.playHere({remoteSong("a")});
+        rig.flush();
+        rig.showPhonePlaying();
+        QVERIFY(rig.sync.isRemote());
+
+        rig.fixture.audio.paused();
+        rig.harness.socket().serverClose(1006);
+        settle();
+        QVERIFY(!rig.sync.isRemote());
+        QCOMPARE(rig.player->currentTrack()->remoteId, QStringLiteral("a"));
+        QVERIFY(!rig.player->playingOrStarting());
+    }
+
+    void aSongStartedHereTakesOverFromTheOtherDevice()
+    {
+        SyncRig rig;
+        rig.showPhonePlaying();
+        QVERIFY(rig.sync.isRemote());
+
+        rig.playHere({remoteSong("a")});
+        QVERIFY(!rig.sync.isRemote());
+        rig.flush();
+        QCOMPARE(rig.reports().size(), 1);
+        QCOMPARE(rig.lastState().value("playing").toBool(), true);
+
+        // The phone's last report, sent before it heard of this.
+        rig.showPhonePlaying();
+        QVERIFY(!rig.sync.isRemote());
+        QVERIFY(rig.player->playingOrStarting());
+
+        rig.harness.socket().serverSend(session(QString::fromLatin1(Self), rig.lastState()));
+        rig.fixture.clock.advance(10'000);
+        QVERIFY(!rig.sync.isRemote());
+        QVERIFY(rig.player->playingOrStarting());
+    }
+
+    void goesQuietAgainWhenItsClaimIsRefused()
+    {
+        SyncRig rig;
+        rig.showPhonePlaying();
+        rig.playHere({remoteSong("a")});
+        rig.flush();
+        rig.showPhonePlaying();
+        rig.fixture.clock.advance(5'000);
+        rig.fixture.audio.paused();
+        QVERIFY(rig.sync.isRemote());
+        QVERIFY(!rig.player->playingOrStarting());
+    }
+
+    void aSongBeingPausedForTheOtherDeviceClaimsNothing()
+    {
+        SyncRig rig;
+        rig.playHere({remoteSong("a")});
+        rig.flush();
+        rig.harness.socket().serverSend(session(QString::fromLatin1(Self), rig.lastState()));
+        rig.showPhonePlaying();
+        // The sound stops a moment later.
+        rig.fixture.audio.position(3.0);
+        rig.flush();
+        QVERIFY(rig.sync.isRemote());
+        rig.fixture.audio.paused();
+        rig.flush();
+        QVERIFY(rig.sync.isRemote());
+        QCOMPARE(rig.reports().size(), 1);
+    }
+
+    void whatPlaysHereGoesOnWhenTheLinkOpens()
+    {
+        SyncRig rig;
+        rig.harness.socket().serverClose(1006);
+        rig.playHere({remoteSong("a")});
+        rig.fixture.clock.advance(2'000);
+        settle();
+        rig.harness.socket().serverOpen();
+        const QJsonObject phone = session(QString::fromLatin1(Phone), phoneState(QStringLiteral("p1"), false, 1.0));
+        rig.harness.socket().serverSend(
+            {{"type", "welcome"}, {"epoch", 4}, {"devices", devices()}, {"session", phone.value("session")}});
+        rig.flush();
+        QVERIFY(!rig.sync.isRemote());
+        QVERIFY(rig.player->playingOrStarting());
+        QCOMPARE(rig.lastState().value("playing").toBool(), true);
     }
 
     void theFormatIsReportedOnceItIsKnown()
