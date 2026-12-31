@@ -128,6 +128,7 @@ private slots:
     void playlistIsCreatedOnTheService();
     void playlistEditsUseTheirCalls();
     void refusedEditIsReported();
+    void editsOfOnePlaylistGoOneAfterTheOther();
     void accountPlaylistPagesReadTheActiveAccount();
 };
 
@@ -328,6 +329,39 @@ void AccountLibraryEditorTest::playlistEditsUseTheirCalls()
     QCOMPARE(outcome(fixture.editor.deletePlaylist(QStringLiteral("playlist|4")))->failure().kind,
              FailureKind::NotAvailable);
     QCOMPARE(http.requests.size(), before);
+}
+
+void AccountLibraryEditorTest::editsOfOnePlaylistGoOneAfterTheOther()
+{
+    EditorFixture fixture;
+    QVERIFY(fixture.enterAccountMode());
+    FakeHttpTransport& http = fixture.http();
+    const QString key = QStringLiteral("account-playlist|p1");
+    const QString playlist = QStringLiteral("/v1/music/playlists/p1");
+    const QString song = playlist + QStringLiteral("/tracks/s1");
+    const QString otherPlaylist = QStringLiteral("/v1/music/playlists/p2");
+
+    // A new order names every song, so it must not reach the service after the removal.
+    QFuture<Result<void>> reordered =
+        fixture.editor.replacePlaylist(key, {accountSong(QStringLiteral("s2")), accountSong(QStringLiteral("s1"))});
+    QFuture<Result<void>> removed = fixture.editor.removeFromPlaylist(key, {accountSong(QStringLiteral("s1"))});
+    QFuture<Result<void>> renamed =
+        fixture.editor.renamePlaylist(QStringLiteral("account-playlist|p2"), QStringLiteral("New"));
+    settle();
+    QCOMPARE(http.waitingCount(playlist), 1);
+    QCOMPARE(http.requestCount(song), 0);
+    // Another playlist has nothing to wait for.
+    QCOMPARE(http.waitingCount(otherPlaylist), 1);
+
+    // An edit that failed does not hold up the next one.
+    QVERIFY(http.answer(playlist, FakeHttpTransport::failed(FailureKind::Server, 503)));
+    QVERIFY(!outcome(reordered)->isOk());
+    settle();
+    QCOMPARE(http.waitingCount(song), 1);
+    QVERIFY(http.answer(song, FakeHttpTransport::ok("{}")));
+    QVERIFY(outcome(removed)->isOk());
+    QVERIFY(http.answer(otherPlaylist, FakeHttpTransport::ok("{}")));
+    QVERIFY(outcome(renamed)->isOk());
 }
 
 void AccountLibraryEditorTest::refusedEditIsReported()

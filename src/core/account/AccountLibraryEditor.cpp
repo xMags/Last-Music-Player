@@ -219,35 +219,82 @@ std::optional<bool> AccountLibraryEditor::setLiked(const Track& track, bool like
     return liked;
 }
 
-QFuture<Result<void>> AccountLibraryEditor::afterEdit(QFuture<Result<void>> call, const AccountOperationContext& context,
-                                                      const QString& playlistKey, const QString& failureMessage)
+QFuture<Result<void>> AccountLibraryEditor::editPlaylist(PlaylistEdit edit)
 {
-    return call.then(this, [this, context, playlistKey, failureMessage](const Result<void>& result) -> Result<void> {
-        if (!m_deps.session.isCurrent(context)) {
-            return Failure::of(FailureKind::Cancelled, QStringLiteral("account changed"));
-        }
-        if (!result) {
-            if (result.failure().kind == FailureKind::Unauthorized) {
-                m_deps.session.handleUnauthorized(context);
+    edit.promise->start();
+    QFuture<Result<void>> answer = edit.promise->future();
+    if (const auto running = m_edits.find(edit.playlistKey); running != m_edits.end()) {
+        running->waiting.push_back(std::move(edit));
+        return answer;
+    }
+    m_edits.insert(edit.playlistKey, PlaylistEdits());
+    sendEdit(edit);
+    return answer;
+}
+
+void AccountLibraryEditor::sendEdit(const PlaylistEdit& edit)
+{
+    if (!m_deps.session.isCurrent(edit.context)) {
+        finishEdit(edit, Failure::of(FailureKind::Cancelled, QStringLiteral("account changed")));
+        return;
+    }
+    edit.send().then(this, [this, edit](const Result<void>& result) { finishEdit(edit, result); });
+}
+
+void AccountLibraryEditor::finishEdit(const PlaylistEdit& edit, const Result<void>& result)
+{
+    const Result<void> outcome = m_deps.session.isCurrent(edit.context)
+        ? result
+        : Result<void>(Failure::of(FailureKind::Cancelled, QStringLiteral("account changed")));
+    if (outcome) {
+        m_edits[edit.playlistKey].needsSync = true;
+    }
+    if (!outcome && m_deps.session.isCurrent(edit.context)) {
+        reportRefusedEdit(edit, outcome.failure());
+    }
+    startNextEdit(edit);
+    edit.promise->addResult(outcome);
+    edit.promise->finish();
+}
+
+void AccountLibraryEditor::startNextEdit(const PlaylistEdit& finished)
+{
+    PlaylistEdits& edits = m_edits[finished.playlistKey];
+    if (!edits.waiting.empty()) {
+        const PlaylistEdit next = std::move(edits.waiting.front());
+        edits.waiting.pop_front();
+        sendEdit(next);
+        return;
+    }
+    const bool needsSync = edits.needsSync;
+    m_edits.remove(finished.playlistKey);
+    if (needsSync && m_deps.session.isCurrent(finished.context)) {
+        syncAfterEdits(finished);
+    }
+}
+
+void AccountLibraryEditor::reportRefusedEdit(const PlaylistEdit& edit, const Failure& failure)
+{
+    if (failure.kind == FailureKind::Unauthorized) {
+        m_deps.session.handleUnauthorized(edit.context);
+    }
+    emit failed(edit.failureMessage);
+    if (!edit.deletesPlaylist) {
+        // A page that already shows the change goes back to what is stored.
+        emit playlistChanged(edit.playlistKey);
+    }
+}
+
+void AccountLibraryEditor::syncAfterEdits(const PlaylistEdit& last)
+{
+    // The service holds the changes; the stored copy follows.
+    m_deps.sync.requestSync(MusicSyncService::Lane::Library)
+        .then(this, [this, key = last.playlistKey, isDeleted = last.deletesPlaylist](bool) {
+            if (!isDeleted) {
+                emit playlistChanged(key);
             }
-            emit failed(failureMessage);
-            if (!playlistKey.isEmpty()) {
-                // A page that already shows the change goes back to what is stored.
-                emit playlistChanged(playlistKey);
-            }
-            return result;
-        }
-        // The service holds the change; the stored copy follows.
-        m_deps.sync.requestSync(MusicSyncService::Lane::Library).then(this, [this, playlistKey](bool) {
-            if (playlistKey.isEmpty()) {
-                emit playlistsChanged();
-            } else {
-                emit playlistChanged(playlistKey);
-                emit playlistsChanged();
-            }
+            emit playlistsChanged();
         });
-        return result;
-    });
 }
 
 QFuture<Result<QString>> AccountLibraryEditor::createPlaylist(const QString& name, const QList<Track>& tracks)
@@ -293,8 +340,12 @@ QFuture<Result<void>> AccountLibraryEditor::renamePlaylist(const QString& playli
     if (!context || !isAccountPlaylistKey(playlistKey) || body.isEmpty()) {
         return refused<void>(QStringLiteral("not an account playlist"));
     }
-    return afterEdit(m_deps.client.updatePlaylist(context->bearerSession, playlistIdOf(playlistKey), body), *context,
-                     playlistKey, tr("Could not rename the playlist."));
+    return editPlaylist({.playlistKey = playlistKey,
+                         .context = *context,
+                         .failureMessage = tr("Could not rename the playlist."),
+                         .send = [this, bearer = context->bearerSession, playlistKey, body]() {
+                             return m_deps.client.updatePlaylist(bearer, playlistIdOf(playlistKey), body);
+                         }});
 }
 
 QFuture<Result<QString>> AccountLibraryEditor::saveCollection(const QString& title, const QString& description,
@@ -372,8 +423,13 @@ QFuture<Result<void>> AccountLibraryEditor::deletePlaylist(const QString& playli
     if (!context || !isAccountPlaylistKey(playlistKey)) {
         return refused<void>(QStringLiteral("not an account playlist"));
     }
-    return afterEdit(m_deps.client.deletePlaylist(context->bearerSession, playlistIdOf(playlistKey)), *context, {},
-                     tr("Could not delete the playlist."));
+    return editPlaylist({.playlistKey = playlistKey,
+                         .context = *context,
+                         .failureMessage = tr("Could not delete the playlist."),
+                         .deletesPlaylist = true,
+                         .send = [this, bearer = context->bearerSession, playlistKey]() {
+                             return m_deps.client.deletePlaylist(bearer, playlistIdOf(playlistKey));
+                         }});
 }
 
 QFuture<Result<void>> AccountLibraryEditor::addToPlaylist(const QString& playlistKey, const Track& track)
@@ -383,8 +439,12 @@ QFuture<Result<void>> AccountLibraryEditor::addToPlaylist(const QString& playlis
     if (!context || !isAccountPlaylistKey(playlistKey) || trackJson.isEmpty()) {
         return refused<void>(QStringLiteral("not an account playlist or song"));
     }
-    return afterEdit(m_deps.client.addPlaylistTrack(context->bearerSession, playlistIdOf(playlistKey), trackJson),
-                     *context, playlistKey, tr("Could not add the song to the playlist."));
+    return editPlaylist({.playlistKey = playlistKey,
+                         .context = *context,
+                         .failureMessage = tr("Could not add the song to the playlist."),
+                         .send = [this, bearer = context->bearerSession, playlistKey, trackJson]() {
+                             return m_deps.client.addPlaylistTrack(bearer, playlistIdOf(playlistKey), trackJson);
+                         }});
 }
 
 QFuture<Result<void>> AccountLibraryEditor::removeFromPlaylist(const QString& playlistKey, const QList<Track>& tracks)
@@ -393,11 +453,20 @@ QFuture<Result<void>> AccountLibraryEditor::removeFromPlaylist(const QString& pl
     if (!context || !isAccountPlaylistKey(playlistKey) || tracks.isEmpty()) {
         return refused<void>(QStringLiteral("not an account playlist"));
     }
+    return editPlaylist({.playlistKey = playlistKey,
+                         .context = *context,
+                         .failureMessage = tr("Could not remove the song from the playlist."),
+                         .send = [this, bearer = context->bearerSession, playlistKey, tracks]() {
+                             return removeOneByOne(bearer, playlistIdOf(playlistKey), tracks);
+                         }});
+}
+
+QFuture<Result<void>> AccountLibraryEditor::removeOneByOne(const QString& bearer, const QString& playlistId,
+                                                           const QList<Track>& tracks)
+{
     // One call per song, one after the other: the service removes only the
     // songs named, so songs another device added meanwhile stay.
     QFuture<Result<void>> chain = QtFuture::makeReadyValueFuture(Result<void>::success());
-    const QString bearer = context->bearerSession;
-    const QString playlistId = playlistIdOf(playlistKey);
     for (const Track& track : tracks) {
         const QString trackId = track.remoteId;
         chain = chain
@@ -410,7 +479,7 @@ QFuture<Result<void>> AccountLibraryEditor::removeFromPlaylist(const QString& pl
                           })
                     .unwrap();
     }
-    return afterEdit(chain, *context, playlistKey, tr("Could not remove the song from the playlist."));
+    return chain;
 }
 
 QFuture<Result<void>> AccountLibraryEditor::replacePlaylist(const QString& playlistKey, const QList<Track>& tracks)
@@ -419,9 +488,13 @@ QFuture<Result<void>> AccountLibraryEditor::replacePlaylist(const QString& playl
     if (!context || !isAccountPlaylistKey(playlistKey)) {
         return refused<void>(QStringLiteral("not an account playlist"));
     }
-    return afterEdit(m_deps.client.updatePlaylist(context->bearerSession, playlistIdOf(playlistKey),
-                                                  remote::track_json::accountPlaylistUpdateJson(QString(), tracks)),
-                     *context, playlistKey, tr("Could not save the playlist order."));
+    const QByteArray body = remote::track_json::accountPlaylistUpdateJson(QString(), tracks);
+    return editPlaylist({.playlistKey = playlistKey,
+                         .context = *context,
+                         .failureMessage = tr("Could not save the playlist order."),
+                         .send = [this, bearer = context->bearerSession, playlistKey, body]() {
+                             return m_deps.client.updatePlaylist(bearer, playlistIdOf(playlistKey), body);
+                         }});
 }
 
 bool AccountLibraryEditor::recordAccountPlay(const Track& track, double positionSeconds)

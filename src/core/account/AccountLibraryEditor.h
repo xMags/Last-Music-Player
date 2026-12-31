@@ -7,12 +7,16 @@
 #include "core/playback/AccountPlaybackSink.h"
 
 #include <QFuture>
+#include <QHash>
 #include <QLatin1StringView>
 #include <QList>
 #include <QObject>
+#include <QPromise>
 #include <QString>
 
+#include <deque>
 #include <functional>
+#include <memory>
 #include <optional>
 
 namespace lmp::core {
@@ -35,10 +39,11 @@ class MusicSyncService;
 // What the user changes in the account library from this PC, in Account
 // mode: likes and plays go through the outbox (stored here at once and sent
 // by MusicSyncService, as earlier versions did), playlist edits go to the
-// service and the library is synced after each one. Likes are optimistic:
-// the stored song changes first and is put back when the change cannot be
-// queued. Unliking a song also unlikes every other liked version of it (the
-// same song by title and artist), as the reference client does.
+// service, one after the other for each playlist, and the library is synced
+// once they are done. Likes are optimistic: the stored song changes first and
+// is put back when the change cannot be queued. Unliking a song also unlikes
+// every other liked version of it (the same song by title and artist), as the
+// reference client does.
 //
 // Failures of the service calls are reported through `failed` in words a
 // user can read; a 401 goes to the session.
@@ -124,12 +129,36 @@ private:
     // A station or podcast of the built-in service.
     [[nodiscard]] bool isServiceBroadcast(const Track& track) const;
     [[nodiscard]] bool writeLike(const QString& owner, const Track& track, bool liked);
-    // Ends a service call: a failure is reported, a success syncs the library
-    // and then announces `playlistKey` (all playlists when empty).
-    [[nodiscard]] QFuture<Result<void>> afterEdit(QFuture<Result<void>> call, const AccountOperationContext& context,
-                                                  const QString& playlistKey, const QString& failureMessage);
+
+    struct PlaylistEdit {
+        QString playlistKey;
+        AccountOperationContext context;
+        QString failureMessage;
+        bool deletesPlaylist = false;
+        std::function<QFuture<Result<void>>()> send;
+        std::shared_ptr<QPromise<Result<void>>> promise = std::make_shared<QPromise<Result<void>>>();
+    };
+    // One playlist's edits: one on its way to the service, the others in line.
+    struct PlaylistEdits {
+        std::deque<PlaylistEdit> waiting;
+        bool needsSync = false;
+    };
+
+    // Sends the edit once the playlist's earlier ones are answered: a new
+    // order names every song, so one that arrived late would undo a removal.
+    // A failure is reported; the library syncs after the last edit in line.
+    [[nodiscard]] QFuture<Result<void>> editPlaylist(PlaylistEdit edit);
+    void sendEdit(const PlaylistEdit& edit);
+    void finishEdit(const PlaylistEdit& edit, const Result<void>& result);
+    void startNextEdit(const PlaylistEdit& finished);
+    void reportRefusedEdit(const PlaylistEdit& edit, const Failure& failure);
+    void syncAfterEdits(const PlaylistEdit& last);
+    [[nodiscard]] QFuture<Result<void>> removeOneByOne(const QString& bearer, const QString& playlistId,
+                                                       const QList<Track>& tracks);
 
     Dependencies m_deps;
+    // By playlist key; only playlists with an edit under way.
+    QHash<QString, PlaylistEdits> m_edits;
 };
 
 } // namespace lmp::core::account
