@@ -433,6 +433,13 @@
     </message>
 </context>
 <context>
+    <name>ArtistRow</name>
+    <message>
+        <source>Favourite</source>
+        <translation>Favorito</translation>
+    </message>
+</context>
+<context>
     <name>ArtistsPage</name>
     <message>
         <source>Loading more artists...</source>
@@ -2225,25 +2232,6 @@
     </message>
 </context>
 <context>
-    <name>FollowPill</name>
-    <message>
-        <source>Following</source>
-        <translation>Seguindo</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>Seguir</translation>
-    </message>
-    <message>
-        <source>Unfollow this artist</source>
-        <translation>Deixar de seguir este artista</translation>
-    </message>
-    <message>
-        <source>Follow this artist</source>
-        <translation>Seguir este artista</translation>
-    </message>
-</context>
-<context>
     <name>FollowedPodcastsPage</name>
     <message>
         <source>Your shows</source>
@@ -2776,6 +2764,14 @@
         <translation>Aleatório</translation>
     </message>
     <message>
+        <source>Remove from favourites</source>
+        <translation>Remover dos favoritos</translation>
+    </message>
+    <message>
+        <source>Add to favourites</source>
+        <translation>Adicionar aos favoritos</translation>
+    </message>
+    <message>
         <source>More options</source>
         <translation>Mais opções</translation>
     </message>
@@ -2819,8 +2815,8 @@
         <translation>Principais</translation>
     </message>
     <message>
-        <source>Followed</source>
-        <translation>Seguindo</translation>
+        <source>Favourites</source>
+        <translation>Favoritas</translation>
     </message>
     <message>
         <source>All Artists</source>
@@ -2875,8 +2871,8 @@
 <context>
     <name>LibraryGroups</name>
     <message>
-        <source>Following</source>
-        <translation>Seguindo</translation>
+        <source>Favourite</source>
+        <translation>Favorito</translation>
     </message>
     <message numerus="yes">
         <source>%n album(s)</source>
@@ -3594,6 +3590,14 @@
 <context>
     <name>PictureHeader</name>
     <message>
+        <source>Remove from favourites</source>
+        <translation>Remover dos favoritos</translation>
+    </message>
+    <message>
+        <source>Add to favourites</source>
+        <translation>Adicionar aos favoritos</translation>
+    </message>
+    <message>
         <source>Shuffle</source>
         <translation>Aleatório</translation>
     </message>
@@ -3604,14 +3608,6 @@
     <message>
         <source>Save to your library</source>
         <translation>Salvar na sua biblioteca</translation>
-    </message>
-    <message>
-        <source>Unfollow this artist</source>
-        <translation>Deixar de seguir este artista</translation>
-    </message>
-    <message>
-        <source>Follow this artist</source>
-        <translation>Seguir este artista</translation>
     </message>
     <message>
         <source>Find</source>
@@ -7212,8 +7208,8 @@
         </translation>
     </message>
     <message>
-        <source>Could not update artist follow state.</source>
-        <translation>Não foi possível seguir ou deixar de seguir o artista.</translation>
+        <source>Could not update your favourite artists.</source>
+        <translation>Não foi possível atualizar seus artistas favoritos.</translation>
     </message>
 </context>
 <context>
@@ -7413,12 +7409,12 @@
         <translation>Baixar faixas salvas</translation>
     </message>
     <message>
-        <source>Unfollow artist</source>
-        <translation>Deixar de seguir artista</translation>
+        <source>Remove from favourites</source>
+        <translation>Remover dos favoritos</translation>
     </message>
     <message>
-        <source>Follow artist</source>
-        <translation>Seguir artista</translation>
+        <source>Add to favourites</source>
+        <translation>Adicionar aos favoritos</translation>
     </message>
     <message>
         <source>View artist</source>
@@ -7450,8 +7446,8 @@
         </translation>
     </message>
     <message>
-        <source>Could not update artist follow state.</source>
-        <translation>Não foi possível seguir ou deixar de seguir o artista.</translation>
+        <source>Could not update your favourite artists.</source>
+        <translation>Não foi possível atualizar seus artistas favoritos.</translation>
     </message>
     <message numerus="yes">
         <source>%n album(s)</source>
@@ -8355,6 +8351,14 @@
         <translation>O que você ouve?</translation>
     </message>
     <message>
+        <source>Pick %1 or more. They become your favourites.</source>
+        <translation>Escolha %1 ou mais. Eles serão seus favoritos.</translation>
+    </message>
+    <message>
+        <source>The artists you pick become your favourites.</source>
+        <translation>Os artistas que você escolher serão seus favoritos.</translation>
+    </message>
+    <message>
         <source>Pick at least one language</source>
         <translation>Escolha pelo menos um idioma</translation>
     </message>
@@ -8374,20 +8378,24 @@
         <translation>Escolha %1 artistas para continuar</translation>
     </message>
     <message>
+        <source>Your plan does not include favourite artists, so you can continue without picking any.</source>
+        <translation>Seu plano não inclui artistas favoritos, então você pode continuar sem escolher nenhum.</translation>
+    </message>
+    <message>
+        <source>Artist suggestions are not available right now. Search for artists you like, or continue and add some to your favourites later.</source>
+        <translation>As sugestões de artistas não estão disponíveis agora. Busque artistas de que você goste ou continue e adicione alguns aos favoritos depois.</translation>
+    </message>
+    <message>
+        <source>Could not update your favourite artists.</source>
+        <translation>Não foi possível atualizar seus artistas favoritos.</translation>
+    </message>
+    <message>
         <source>Who do you like?</source>
         <translation>De quem você gosta?</translation>
     </message>
     <message>
         <source>Pick the languages for your recommendations.</source>
         <translation>Escolha os idiomas das suas recomendações.</translation>
-    </message>
-    <message>
-        <source>Pick %1 or more. You will follow them.</source>
-        <translation>Escolha %1 ou mais. Você vai segui-los.</translation>
-    </message>
-    <message>
-        <source>You will follow the artists you pick.</source>
-        <translation>Você vai seguir os artistas que escolher.</translation>
     </message>
     <message>
         <source>%1 more to go</source>
@@ -8423,18 +8431,6 @@
     <message>
         <source>Start listening</source>
         <translation>Começar a ouvir</translation>
-    </message>
-    <message>
-        <source>Your plan does not include following artists, so you can continue without picking any.</source>
-        <translation>Seu plano não inclui seguir artistas, então você pode continuar sem escolher nenhum.</translation>
-    </message>
-    <message>
-        <source>Artist suggestions are not available right now. Search for artists you like, or continue and follow some later.</source>
-        <translation>As sugestões de artistas não estão disponíveis no momento. Busque artistas de que você gosta ou continue e siga alguns depois.</translation>
-    </message>
-    <message>
-        <source>Could not update artist follow state.</source>
-        <translation>Não foi possível seguir ou deixar de seguir o artista.</translation>
     </message>
     <message>
         <source>Could not save your languages. Try again.</source>

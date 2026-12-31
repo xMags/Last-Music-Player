@@ -6,6 +6,7 @@
 
 #include <QCollator>
 #include <QDateTime>
+#include <QSet>
 #include <QStringList>
 #include <QVariantMap>
 
@@ -18,10 +19,12 @@
 
 #include "core/db/GroupQueries.h"
 #include "core/db/LibraryQueries.h"
+#include "core/library/ArtistFollowService.h"
 #include "core/library/CollectionActions.h"
 #include "core/library/HomeMixService.h"
 #include "core/library/LibraryScanner.h"
 #include "core/library/TrackActions.h"
+#include "core/model/ArtistIdentity.h"
 #include "core/model/CatalogSourceKey.h"
 #include "core/playback/PlayerController.h"
 #include "ui/library/LibraryCards.h"
@@ -125,6 +128,7 @@ LibraryViewModel::LibraryViewModel(Parts parts, QObject* parent)
     , m_trackMenu(parts.trackMenu)
     , m_navigator(parts.navigator)
     , m_mode(parts.mode)
+    , m_follows(parts.follows)
     , m_share(parts.share)
     , m_download(std::move(parts.download))
     , m_settings(parts.settings)
@@ -149,6 +153,9 @@ LibraryViewModel::LibraryViewModel(Parts parts, QObject* parent)
     connect(&parts.scanner, &core::LibraryScanner::finished, this, &LibraryViewModel::refresh);
     connect(&parts.scanner, &core::LibraryScanner::pruned, this, &LibraryViewModel::refresh);
     connect(&m_navigator, &Navigator::currentChanged, this, &LibraryViewModel::followNavigator);
+    if (m_follows != nullptr) {
+        connect(m_follows, &core::ArtistFollowService::followChanged, this, &LibraryViewModel::readArtists);
+    }
     // A song menu's Go to album and Go to artist open the library's pages.
     connect(&m_actions, &core::TrackActions::albumRequested, this, [this](const core::Track& track) {
         // Online albums open from the catalogue or the provider (CompositionRoot).
@@ -495,9 +502,12 @@ void LibraryViewModel::readArtists()
             return names.compare(a.card.title, b.card.title) < 0;
         });
     }
+    const QSet<QString> favourites = m_follows != nullptr ? m_follows->followedOnThisPc() : QSet<QString>();
     QList<CollectionCardModel::Card> cards;
     for (const LibraryCard& artist : std::as_const(artists)) {
-        cards.append(artist.card);
+        CollectionCardModel::Card card = artist.card;
+        card.followed = favourites.contains(core::artistIdentityKey({.name = card.key}));
+        cards.append(card);
     }
     m_artists.setCards(m_tab == kArtists ? found(cards) : cards);
 }
@@ -629,13 +639,13 @@ bool LibraryViewModel::prepareArtistMenu(const QString& name, bool followed)
                       .iconName = QStringLiteral("download")});
     }
     items.append(followed ? MenuItemListModel::Item{.id = QStringLiteral("follow"),
-                                                    .label = tr("Unfollow artist"),
-                                                    .iconName = QStringLiteral("person-minus"),
+                                                    .label = tr("Remove from favourites"),
+                                                    .iconName = QStringLiteral("star-fill"),
                                                     .danger = true,
                                                     .separatorBefore = true}
                           : MenuItemListModel::Item{.id = QStringLiteral("follow"),
-                                                    .label = tr("Follow artist"),
-                                                    .iconName = QStringLiteral("person-plus"),
+                                                    .label = tr("Add to favourites"),
+                                                    .iconName = QStringLiteral("star"),
                                                     .separatorBefore = true});
     items.append({.id = QStringLiteral("details"), .label = tr("View artist"), .iconName = QStringLiteral("person")});
     m_cardMenu.setItems(std::move(items));

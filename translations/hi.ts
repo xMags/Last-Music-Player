@@ -433,6 +433,13 @@
     </message>
 </context>
 <context>
+    <name>ArtistRow</name>
+    <message>
+        <source>Favourite</source>
+        <translation>पसंदीदा</translation>
+    </message>
+</context>
+<context>
     <name>ArtistsPage</name>
     <message>
         <source>Loading more artists...</source>
@@ -2225,25 +2232,6 @@
     </message>
 </context>
 <context>
-    <name>FollowPill</name>
-    <message>
-        <source>Following</source>
-        <translation>फ़ॉलो कर रहे हैं</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>फ़ॉलो करें</translation>
-    </message>
-    <message>
-        <source>Unfollow this artist</source>
-        <translation>इस आर्टिस्ट को अनफ़ॉलो करें</translation>
-    </message>
-    <message>
-        <source>Follow this artist</source>
-        <translation>इस आर्टिस्ट को फ़ॉलो करें</translation>
-    </message>
-</context>
-<context>
     <name>FollowedPodcastsPage</name>
     <message>
         <source>Your shows</source>
@@ -2776,6 +2764,14 @@
         <translation>शफ़ल करें</translation>
     </message>
     <message>
+        <source>Remove from favourites</source>
+        <translation>पसंदीदा से हटाएं</translation>
+    </message>
+    <message>
+        <source>Add to favourites</source>
+        <translation>पसंदीदा में जोड़ें</translation>
+    </message>
+    <message>
         <source>More options</source>
         <translation>और विकल्प</translation>
     </message>
@@ -2819,8 +2815,8 @@
         <translation>टॉप</translation>
     </message>
     <message>
-        <source>Followed</source>
-        <translation>फ़ॉलो किए हुए</translation>
+        <source>Favourites</source>
+        <translation>पसंदीदा</translation>
     </message>
     <message>
         <source>All Artists</source>
@@ -2875,8 +2871,8 @@
 <context>
     <name>LibraryGroups</name>
     <message>
-        <source>Following</source>
-        <translation>फ़ॉलो कर रहे हैं</translation>
+        <source>Favourite</source>
+        <translation>पसंदीदा</translation>
     </message>
     <message numerus="yes">
         <source>%n album(s)</source>
@@ -3594,6 +3590,14 @@
 <context>
     <name>PictureHeader</name>
     <message>
+        <source>Remove from favourites</source>
+        <translation>पसंदीदा से हटाएं</translation>
+    </message>
+    <message>
+        <source>Add to favourites</source>
+        <translation>पसंदीदा में जोड़ें</translation>
+    </message>
+    <message>
         <source>Shuffle</source>
         <translation>शफ़ल करें</translation>
     </message>
@@ -3604,14 +3608,6 @@
     <message>
         <source>Save to your library</source>
         <translation>अपनी लाइब्रेरी में सेव करें</translation>
-    </message>
-    <message>
-        <source>Unfollow this artist</source>
-        <translation>इस आर्टिस्ट को अनफ़ॉलो करें</translation>
-    </message>
-    <message>
-        <source>Follow this artist</source>
-        <translation>इस आर्टिस्ट को फ़ॉलो करें</translation>
     </message>
     <message>
         <source>Find</source>
@@ -7212,8 +7208,8 @@
         </translation>
     </message>
     <message>
-        <source>Could not update artist follow state.</source>
-        <translation>आर्टिस्ट का फ़ॉलो स्टेटस अपडेट नहीं हो सका।</translation>
+        <source>Could not update your favourite artists.</source>
+        <translation>आपके पसंदीदा कलाकार अपडेट नहीं हो सके।</translation>
     </message>
 </context>
 <context>
@@ -7413,12 +7409,12 @@
         <translation>सेव किए गाने डाउनलोड करें</translation>
     </message>
     <message>
-        <source>Unfollow artist</source>
-        <translation>आर्टिस्ट को अनफ़ॉलो करें</translation>
+        <source>Remove from favourites</source>
+        <translation>पसंदीदा से हटाएं</translation>
     </message>
     <message>
-        <source>Follow artist</source>
-        <translation>आर्टिस्ट को फ़ॉलो करें</translation>
+        <source>Add to favourites</source>
+        <translation>पसंदीदा में जोड़ें</translation>
     </message>
     <message>
         <source>View artist</source>
@@ -7450,8 +7446,8 @@
         </translation>
     </message>
     <message>
-        <source>Could not update artist follow state.</source>
-        <translation>आर्टिस्ट का फ़ॉलो स्टेटस अपडेट नहीं हो सका।</translation>
+        <source>Could not update your favourite artists.</source>
+        <translation>आपके पसंदीदा कलाकार अपडेट नहीं हो सके।</translation>
     </message>
     <message numerus="yes">
         <source>%n album(s)</source>
@@ -8355,6 +8351,14 @@
         <translation>आप क्या सुनते हैं?</translation>
     </message>
     <message>
+        <source>Pick %1 or more. They become your favourites.</source>
+        <translation>%1 या ज़्यादा चुनें। वे आपके पसंदीदा बन जाएंगे।</translation>
+    </message>
+    <message>
+        <source>The artists you pick become your favourites.</source>
+        <translation>आपके चुने हुए कलाकार आपके पसंदीदा बन जाएंगे।</translation>
+    </message>
+    <message>
         <source>Pick at least one language</source>
         <translation>कम से कम एक भाषा चुनें</translation>
     </message>
@@ -8374,20 +8378,24 @@
         <translation>आगे बढ़ने के लिए %1 आर्टिस्ट चुनें</translation>
     </message>
     <message>
+        <source>Your plan does not include favourite artists, so you can continue without picking any.</source>
+        <translation>आपके प्लान में पसंदीदा कलाकार शामिल नहीं हैं, इसलिए आप किसी को चुने बिना आगे बढ़ सकते हैं।</translation>
+    </message>
+    <message>
+        <source>Artist suggestions are not available right now. Search for artists you like, or continue and add some to your favourites later.</source>
+        <translation>कलाकारों के सुझाव अभी उपलब्ध नहीं हैं। अपनी पसंद के कलाकार खोजें, या आगे बढ़ें और बाद में कुछ को पसंदीदा में जोड़ें।</translation>
+    </message>
+    <message>
+        <source>Could not update your favourite artists.</source>
+        <translation>आपके पसंदीदा कलाकार अपडेट नहीं हो सके।</translation>
+    </message>
+    <message>
         <source>Who do you like?</source>
         <translation>आपको कौन पसंद है?</translation>
     </message>
     <message>
         <source>Pick the languages for your recommendations.</source>
         <translation>अपने सुझावों की भाषाएं चुनें।</translation>
-    </message>
-    <message>
-        <source>Pick %1 or more. You will follow them.</source>
-        <translation>%1 या ज़्यादा चुनें। आप उन्हें फ़ॉलो करेंगे।</translation>
-    </message>
-    <message>
-        <source>You will follow the artists you pick.</source>
-        <translation>आप जिन आर्टिस्ट को चुनेंगे, उन्हें फ़ॉलो करेंगे।</translation>
     </message>
     <message>
         <source>%1 more to go</source>
@@ -8423,18 +8431,6 @@
     <message>
         <source>Start listening</source>
         <translation>सुनना शुरू करें</translation>
-    </message>
-    <message>
-        <source>Your plan does not include following artists, so you can continue without picking any.</source>
-        <translation>आपके प्लान में आर्टिस्ट को फ़ॉलो करना शामिल नहीं है, इसलिए आप किसी को चुने बिना आगे बढ़ सकते हैं।</translation>
-    </message>
-    <message>
-        <source>Artist suggestions are not available right now. Search for artists you like, or continue and follow some later.</source>
-        <translation>आर्टिस्ट के सुझाव अभी उपलब्ध नहीं हैं। अपनी पसंद के आर्टिस्ट खोजें, या आगे बढ़ें और बाद में फ़ॉलो करें।</translation>
-    </message>
-    <message>
-        <source>Could not update artist follow state.</source>
-        <translation>आर्टिस्ट का फ़ॉलो स्टेटस अपडेट नहीं हो सका।</translation>
     </message>
     <message>
         <source>Could not save your languages. Try again.</source>

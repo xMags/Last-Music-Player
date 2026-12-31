@@ -311,8 +311,8 @@ QString WelcomeViewModel::subtitle() const
         return tr("Pick the languages for your recommendations.");
     }
     const bool hasMinimum = m_mode == account::WelcomeMode::FirstRun && m_waiver == account::ArtistWaiver::None;
-    return hasMinimum ? tr("Pick %1 or more. You will follow them.").arg(account::MinWelcomeArtists)
-                      : tr("You will follow the artists you pick.");
+    return hasMinimum ? tr("Pick %1 or more. They become your favourites.").arg(account::MinWelcomeArtists)
+                      : tr("The artists you pick become your favourites.");
 }
 
 QString WelcomeViewModel::hint() const
@@ -359,10 +359,10 @@ QString WelcomeViewModel::notice() const
     }
     switch (m_waiver) {
     case account::ArtistWaiver::FollowNotAllowed:
-        return tr("Your plan does not include following artists, so you can continue without picking any.");
+        return tr("Your plan does not include favourite artists, so you can continue without picking any.");
     case account::ArtistWaiver::SuggestionsUnavailable:
         return tr("Artist suggestions are not available right now. Search for artists you like, or continue and "
-                  "follow some later.");
+                  "add some to your favourites later.");
     case account::ArtistWaiver::None:
         break;
     }
@@ -622,7 +622,7 @@ void WelcomeViewModel::settleFollow(const QString& key, bool pick, const core::R
             // be met, so it is waived.
             m_waiver = account::ArtistWaiver::FollowNotAllowed;
         }
-        m_status = tr("Could not update artist follow state.");
+        m_status = tr("Could not update your favourite artists.");
     }
     emit changed();
 }

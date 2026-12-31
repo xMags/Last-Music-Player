@@ -100,7 +100,7 @@ void LibraryArtistViewModel::toggleFollow()
         m_followBusy = false;
         emit followChanged();
         if (!result && result.failure().kind != core::FailureKind::Cancelled) {
-            m_toasts.show(tr("Could not update artist follow state."), true);
+            m_toasts.show(tr("Could not update your favourite artists."), true);
         }
     });
 }

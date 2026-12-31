@@ -95,7 +95,7 @@ public:
     Q_INVOKABLE QString publicIdAt(int row) const { return m_ids.value(row); }
     // Opens the artist's page.
     Q_INVOKABLE void openCard(int row);
-    // The card's Follow / Unfollow; a toast says how it went.
+    // Adds the card's artist to the favourites or removes it; a toast says when it failed.
     Q_INVOKABLE void toggleFollow(int row);
 
 signals:

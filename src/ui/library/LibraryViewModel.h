@@ -14,6 +14,7 @@
 #include "ui/tracks/TrackListModel.h"
 
 namespace lmp::core {
+class ArtistFollowService;
 class CollectionActions;
 class HomeMixService;
 class LibraryScanner;
@@ -106,6 +107,8 @@ public:
         std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> download = {};
         // Keeps the page and the sorts between runs; may be missing.
         core::SettingsStore* settings = nullptr;
+        // Marks the favourite artists; may be missing.
+        const core::ArtistFollowService* follows = nullptr;
     };
 
     // Everything in `parts` is owned by the composition root and outlives this.
@@ -150,8 +153,8 @@ public:
     // Fills cardMenu for a playlist, mix, album or genre.
     Q_INVOKABLE void prepareCollectionMenu(const QString& kind, const QString& key, const QString& title);
     // An account artist's card menu (openArtistActionsMenu): the saved
-    // songs' Play, Play next, Add to queue, Shuffle and Download, then Follow
-    // or Unfollow and View artist, which the page runs itself ("follow",
+    // songs' Play, Play next, Add to queue, Shuffle and Download, then Add to
+    // or Remove from favourites and View artist, which the page runs itself ("follow",
     // "details"). False for no name.
     Q_INVOKABLE bool prepareArtistMenu(const QString& name, bool followed);
     Q_INVOKABLE void triggerCardMenu(const QString& itemId);
@@ -224,6 +227,7 @@ private:
     QString m_menuKey;
     QString m_menuTitle;
     const core::mode::ModeService* m_mode = nullptr;
+    const core::ArtistFollowService* m_follows = nullptr;
     ShareController* m_share = nullptr;
     std::function<bool(const QString&, const QString&, const QString&, const QList<core::Track>&)> m_download;
     core::SettingsStore* m_settings = nullptr;

@@ -39,7 +39,7 @@ public:
         // A mix's: the label over its name and the silk of its card.
         QString label;
         SilkLook silk;
-        // An account artist the listener follows (the heart on its cover).
+        // One of the listener's favourite artists.
         bool followed = false;
 
         friend bool operator==(const Card&, const Card&) = default;

@@ -85,7 +85,7 @@ void LocalArtistViewModel::toggleFollow()
     m_follows.setFollowed(followable(), wanted).then(this, [this](const core::Result<bool>& result) {
         m_followBusy = false;
         if (!result && result.failure().kind != core::FailureKind::Cancelled) {
-            m_toasts.show(tr("Could not update artist follow state."), true);
+            m_toasts.show(tr("Could not update your favourite artists."), true);
         }
         emit followChanged();
     });

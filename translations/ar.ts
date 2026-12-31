@@ -433,6 +433,13 @@
     </message>
 </context>
 <context>
+    <name>ArtistRow</name>
+    <message>
+        <source>Favourite</source>
+        <translation>مفضل</translation>
+    </message>
+</context>
+<context>
     <name>ArtistsPage</name>
     <message>
         <source>Loading more artists...</source>
@@ -2233,25 +2240,6 @@
     </message>
 </context>
 <context>
-    <name>FollowPill</name>
-    <message>
-        <source>Following</source>
-        <translation>تتابعه</translation>
-    </message>
-    <message>
-        <source>Follow</source>
-        <translation>متابعة</translation>
-    </message>
-    <message>
-        <source>Unfollow this artist</source>
-        <translation>إلغاء متابعة هذا الفنان</translation>
-    </message>
-    <message>
-        <source>Follow this artist</source>
-        <translation>متابعة هذا الفنان</translation>
-    </message>
-</context>
-<context>
     <name>FollowedPodcastsPage</name>
     <message>
         <source>Your shows</source>
@@ -2796,6 +2784,14 @@
         <translation>تشغيل عشوائي</translation>
     </message>
     <message>
+        <source>Remove from favourites</source>
+        <translation>إزالة من المفضلين</translation>
+    </message>
+    <message>
+        <source>Add to favourites</source>
+        <translation>إضافة إلى المفضلين</translation>
+    </message>
+    <message>
         <source>More options</source>
         <translation>خيارات أخرى</translation>
     </message>
@@ -2839,8 +2835,8 @@
         <translation>الأبرز</translation>
     </message>
     <message>
-        <source>Followed</source>
-        <translation>المتابَعون</translation>
+        <source>Favourites</source>
+        <translation>المفضلة</translation>
     </message>
     <message>
         <source>All Artists</source>
@@ -2899,8 +2895,8 @@
 <context>
     <name>LibraryGroups</name>
     <message>
-        <source>Following</source>
-        <translation>تتابعه</translation>
+        <source>Favourite</source>
+        <translation>مفضل</translation>
     </message>
     <message numerus="yes">
         <source>%n album(s)</source>
@@ -3638,6 +3634,14 @@
 <context>
     <name>PictureHeader</name>
     <message>
+        <source>Remove from favourites</source>
+        <translation>إزالة من المفضلين</translation>
+    </message>
+    <message>
+        <source>Add to favourites</source>
+        <translation>إضافة إلى المفضلين</translation>
+    </message>
+    <message>
         <source>Shuffle</source>
         <translation>تشغيل عشوائي</translation>
     </message>
@@ -3648,14 +3652,6 @@
     <message>
         <source>Save to your library</source>
         <translation>حفظ في مكتبتك</translation>
-    </message>
-    <message>
-        <source>Unfollow this artist</source>
-        <translation>إلغاء متابعة هذا الفنان</translation>
-    </message>
-    <message>
-        <source>Follow this artist</source>
-        <translation>متابعة هذا الفنان</translation>
     </message>
     <message>
         <source>Find</source>
@@ -7356,8 +7352,8 @@
         </translation>
     </message>
     <message>
-        <source>Could not update artist follow state.</source>
-        <translation>تعذّر تحديث حالة متابعة الفنان.</translation>
+        <source>Could not update your favourite artists.</source>
+        <translation>تعذّر تحديث فنانيك المفضلين.</translation>
     </message>
 </context>
 <context>
@@ -7561,12 +7557,12 @@
         <translation>تنزيل الأغاني المحفوظة</translation>
     </message>
     <message>
-        <source>Unfollow artist</source>
-        <translation>إلغاء متابعة الفنان</translation>
+        <source>Remove from favourites</source>
+        <translation>إزالة من المفضلين</translation>
     </message>
     <message>
-        <source>Follow artist</source>
-        <translation>متابعة الفنان</translation>
+        <source>Add to favourites</source>
+        <translation>إضافة إلى المفضلين</translation>
     </message>
     <message>
         <source>View artist</source>
@@ -7602,8 +7598,8 @@
         </translation>
     </message>
     <message>
-        <source>Could not update artist follow state.</source>
-        <translation>تعذّر تحديث حالة متابعة الفنان.</translation>
+        <source>Could not update your favourite artists.</source>
+        <translation>تعذّر تحديث فنانيك المفضلين.</translation>
     </message>
     <message numerus="yes">
         <source>%n album(s)</source>
@@ -8531,6 +8527,14 @@
         <translation>إلى ماذا تستمع؟</translation>
     </message>
     <message>
+        <source>Pick %1 or more. They become your favourites.</source>
+        <translation>اختر %1 أو أكثر، وسيصبحون فنانيك المفضلين.</translation>
+    </message>
+    <message>
+        <source>The artists you pick become your favourites.</source>
+        <translation>الفنانون الذين تختارهم يصبحون فنانيك المفضلين.</translation>
+    </message>
+    <message>
         <source>Pick at least one language</source>
         <translation>اختر لغة واحدة على الأقل</translation>
     </message>
@@ -8554,20 +8558,24 @@
         <translation>اختر %1 من الفنانين للاستمرار</translation>
     </message>
     <message>
+        <source>Your plan does not include favourite artists, so you can continue without picking any.</source>
+        <translation>خطتك لا تشمل الفنانين المفضلين، لذا يمكنك المتابعة دون اختيار أي فنان.</translation>
+    </message>
+    <message>
+        <source>Artist suggestions are not available right now. Search for artists you like, or continue and add some to your favourites later.</source>
+        <translation>اقتراحات الفنانين غير متاحة الآن. ابحث عن فنانين تحبهم، أو تابع وأضف بعضهم إلى المفضلين لاحقًا.</translation>
+    </message>
+    <message>
+        <source>Could not update your favourite artists.</source>
+        <translation>تعذّر تحديث فنانيك المفضلين.</translation>
+    </message>
+    <message>
         <source>Who do you like?</source>
         <translation>من فنانوك المفضلون؟</translation>
     </message>
     <message>
         <source>Pick the languages for your recommendations.</source>
         <translation>اختر لغات اقتراحاتك.</translation>
-    </message>
-    <message>
-        <source>Pick %1 or more. You will follow them.</source>
-        <translation>اختر %1 أو أكثر. ستتابعهم.</translation>
-    </message>
-    <message>
-        <source>You will follow the artists you pick.</source>
-        <translation>ستتابع الفنانين الذين تختارهم.</translation>
     </message>
     <message>
         <source>%1 more to go</source>
@@ -8607,18 +8615,6 @@
     <message>
         <source>Start listening</source>
         <translation>بدء الاستماع</translation>
-    </message>
-    <message>
-        <source>Your plan does not include following artists, so you can continue without picking any.</source>
-        <translation>لا تشمل باقتك متابعة الفنانين، لذا يمكنك الاستمرار دون اختيار أي منهم.</translation>
-    </message>
-    <message>
-        <source>Artist suggestions are not available right now. Search for artists you like, or continue and follow some later.</source>
-        <translation>اقتراحات الفنانين غير متاحة حاليًا. ابحث عن فنانين تحبهم، أو أكمل الآن وتابع بعض الفنانين لاحقًا.</translation>
-    </message>
-    <message>
-        <source>Could not update artist follow state.</source>
-        <translation>تعذّر تحديث حالة متابعة الفنان.</translation>
     </message>
     <message>
         <source>Could not save your languages. Try again.</source>

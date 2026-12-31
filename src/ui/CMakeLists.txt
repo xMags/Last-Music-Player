@@ -222,7 +222,6 @@ set(LMP_UI_QML_FILES
     qml/library/ArtistRow.qml
     qml/library/ArtistsPage.qml
     qml/library/FindField.qml
-    qml/library/FollowPill.qml
     qml/library/LibraryArtistPane.qml
     qml/library/LibraryBar.qml
     qml/library/LibraryCardMenu.qml

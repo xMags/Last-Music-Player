@@ -492,7 +492,8 @@ CompositionRoot::CompositionRoot()
                                 const QList<core::Track>& tracks) {
                              return m_offline.downloadTracks(title, subtitle, artwork, tracks);
                          },
-                     .settings = &m_settings})
+                     .settings = &m_settings,
+                     .follows = &m_artistFollows})
     , m_catalogArtist({.catalog = m_catalog,
                        .client = m_catalogClient,
                        .accountClient = m_accountClient,

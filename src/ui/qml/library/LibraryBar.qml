@@ -170,7 +170,7 @@ Item {
         } else if (bar.accountArtists) {
             const view = App.accountArtists.view
             ownItems.addItem("default", qsTr("Top"), bar.tickIf(view === "default"))
-            ownItems.addItem("followed", qsTr("Followed"), bar.tickIf(view === "followed"))
+            ownItems.addItem("followed", qsTr("Favourites"), bar.tickIf(view === "followed"))
             ownItems.addItem("all", qsTr("All Artists"), bar.tickIf(view === "all"))
         } else {
             if (App.library.prepareSortMenu())

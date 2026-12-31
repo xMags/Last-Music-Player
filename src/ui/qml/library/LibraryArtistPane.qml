@@ -85,10 +85,11 @@ Item {
                     onClicked: pane.artist.shuffle()
                 }
 
-                FollowPill {
+                PaneAction {
                     visible: pane.artist.canFollow
                     enabled: !pane.artist.followBusy
-                    followed: pane.artist.followed
+                    iconName: pane.artist.followed ? "star-fill" : "star"
+                    toolTip: pane.artist.followed ? qsTr("Remove from favourites") : qsTr("Add to favourites")
                     onClicked: pane.artist.toggleFollow()
                 }
 

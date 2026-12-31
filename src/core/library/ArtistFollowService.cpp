@@ -57,6 +57,15 @@ bool ArtistFollowService::isFollowed(const FollowableArtist& artist) const
     return !key.isEmpty() && m_deps.followed.isArtistFollowed(LocalScope, key);
 }
 
+QSet<QString> ArtistFollowService::followedOnThisPc() const
+{
+    QSet<QString> keys;
+    for (const db::FollowedArtist& artist : m_deps.followed.loadFollowedArtists(LocalScope)) {
+        keys.insert(artist.identityKey);
+    }
+    return keys;
+}
+
 void ArtistFollowService::rememberAccountArtist(const QString& publicId, bool followed)
 {
     if (!publicId.isEmpty() && !m_pending.contains(publicId)) {

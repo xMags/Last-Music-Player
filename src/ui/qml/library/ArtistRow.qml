@@ -11,6 +11,8 @@ T.AbstractButton {
     required property string title
     required property url artworkUrl
     required property string artworkId
+    // One of the favourites.
+    required property bool followed
     property bool chosen: false
 
     signal menuRequested(point at, bool fromKeyboard)
@@ -20,6 +22,7 @@ T.AbstractButton {
     focusPolicy: Qt.StrongFocus
     text: title
     Accessible.name: title
+    Accessible.description: followed ? qsTr("Favourite") : ""
 
     Keys.onMenuPressed: row.menuRequested(Qt.point(Direction.place(24, 0, width), height / 2), true)
 
@@ -46,13 +49,25 @@ T.AbstractButton {
         AppText {
             anchors.left: photo.right
             anchors.leftMargin: 12
-            anchors.right: parent.right
+            anchors.right: star.visible ? star.left : parent.right
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             text: row.title
             font: row.chosen ? Theme.navLabelActive : Theme.navLabel
             color: row.chosen ? Theme.accentColor : Theme.fg
             elide: Text.ElideRight
+        }
+
+        Icon {
+            id: star
+
+            anchors.right: parent.right
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            visible: row.followed
+            name: "star-fill"
+            size: 14
+            color: Theme.fgSecondary
         }
     }
 

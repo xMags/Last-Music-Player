@@ -12,7 +12,9 @@
 #include "../core/PlayerFixture.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/FoundDetailsRepository.h"
+#include "core/db/FollowedArtistRepository.h"
 #include "core/db/GroupQueries.h"
+#include "core/library/ArtistFollowService.h"
 #include "core/db/LibraryQueries.h"
 #include "core/library/ArtworkCache.h"
 #include "core/library/LibraryScanner.h"
@@ -56,6 +58,7 @@ private slots:
     void downloadsAreToldFromOwnFiles();
     void anAccountsSongsAreListedToo();
     void albumsSortAndAreFound();
+    void favouriteArtistsAreMarked();
     void recentlyAddedGroupsTheNewestAlbums();
     void seeAllMixesShowsOnlyMixes();
     void likingUpdatesFavourites();
@@ -319,6 +322,39 @@ void LibraryViewModelTest::choicesAreKeptBetweenRuns()
     m_navigator->push(Route(Route::Kind::Settings));
     m_navigator->push(Route(Route::Kind::Library));
     QCOMPARE(next->tab(), QStringLiteral("recent"));
+}
+
+void LibraryViewModelTest::favouriteArtistsAreMarked()
+{
+    addSong(QStringLiteral("One"), QStringLiteral("Night Owls"), QStringLiteral("Late Hours"), QStringLiteral("Rock"));
+    addSong(QStringLiteral("Two"), QStringLiteral("Mira Vale"), QStringLiteral("Lanterns"), QStringLiteral("Rock"));
+    lmp::core::db::FollowedArtistRepository followed(m_player->library.database());
+    lmp::core::ArtistFollowService follows(
+        {m_modes->session.client, m_modes->session.service, m_modes->modes, followed, *m_gate});
+    m_model.reset();
+    LibraryViewModel model(LibraryViewModel::Parts{.library = *m_queries,
+                                                   .groups = *m_groups,
+                                                   .actions = *m_actions,
+                                                   .collections = *m_collectionActions,
+                                                   .mixes = *m_mixes,
+                                                   .player = *m_controller,
+                                                   .scanner = *m_scanner,
+                                                   .trackMenu = *m_menu,
+                                                   .navigator = *m_navigator,
+                                                   .follows = &follows});
+    model.refresh();
+    const auto isFavourite = [&model](const QString& name) {
+        return model.artists()->cardAt(model.artists()->rowOf(name)).followed;
+    };
+    QVERIFY(!isFavourite(QStringLiteral("Mira Vale")));
+
+    lmp::core::FollowableArtist artist;
+    artist.identity.name = QStringLiteral("Mira Vale");
+    QVERIFY(follows.setFollowed(artist, true).result().isOk());
+    QVERIFY(isFavourite(QStringLiteral("Mira Vale")));
+    QVERIFY(!isFavourite(QStringLiteral("Night Owls")));
+    QVERIFY(follows.setFollowed(artist, false).result().isOk());
+    QVERIFY(!isFavourite(QStringLiteral("Mira Vale")));
 }
 
 void LibraryViewModelTest::cardsOpenCollectionPages()

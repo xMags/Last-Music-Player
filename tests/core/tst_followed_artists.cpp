@@ -247,7 +247,7 @@ void FollowedArtistsTest::artistCardsShowFollowedArtists()
     const Track* local = findCard(cards, QStringLiteral("Local Band"));
     QVERIFY(local != nullptr);
     QVERIFY(local->followed);
-    QCOMPARE(local->artist, QStringLiteral("1 song - 1 album  ") + QChar(char16_t{0x00B7}) + QStringLiteral("  Following"));
+    QCOMPARE(local->artist, QStringLiteral("1 song - 1 album  ") + QChar(char16_t{0x00B7}) + QStringLiteral("  Favourite"));
     QCOMPARE(local->dateAdded, QStringLiteral("2026-03-01T00:00:00Z"));
     QCOMPARE(local->dateAddedSortKey, 1772323200.0);
     QVERIFY(!findCard(cards, QStringLiteral("Other Band"))->followed);
@@ -255,7 +255,7 @@ void FollowedArtistsTest::artistCardsShowFollowedArtists()
     // Not in the library: appended as its own card.
     QCOMPARE(cards.back().title, QStringLiteral("Remote Act"));
     const Track& added = cards.back();
-    QCOMPARE(added.artist, QStringLiteral("Following"));
+    QCOMPARE(added.artist, QStringLiteral("Favourite"));
     QCOMPARE(added.sourceKind, QStringLiteral("artist"));
     QCOMPARE(added.sourceUrl, QStringLiteral("https://music.example.test/a/9"));
     QCOMPARE(added.artistCatalogId, QStringLiteral("cat-9"));

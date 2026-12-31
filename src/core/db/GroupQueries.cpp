@@ -113,13 +113,13 @@ void applyFollowedArtists(SqliteConnection& connection, QList<Track>& groups, co
             existing->dateAddedSortKey = statement.columnDouble(6);
             // Two spaces, U+00B7 MIDDLE DOT, two spaces.
             existing->artist += QStringLiteral("  ") + QChar(char16_t{0x00B7}) + QStringLiteral("  ")
-                + GroupTexts::tr("Following");
+                + GroupTexts::tr("Favourite");
             continue;
         }
 
         Track group;
         group.title = followedIdentity.name;
-        group.artist = GroupTexts::tr("Following");
+        group.artist = GroupTexts::tr("Favourite");
         group.sourceKind = QStringLiteral("artist");
         group.sourceUrl = followedIdentity.sourceUrl.isEmpty() ? followedIdentity.name : followedIdentity.sourceUrl;
         group.artistCatalogId = followedIdentity.catalogId;

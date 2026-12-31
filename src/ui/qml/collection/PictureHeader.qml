@@ -39,7 +39,7 @@ Item {
     property bool showFollow: false
     property bool followed: false
     property bool followBusy: false
-    property string followLabel: followed ? qsTr("Unfollow this artist") : qsTr("Follow this artist")
+    property string followLabel: followed ? qsTr("Remove from favourites") : qsTr("Add to favourites")
     property bool showFind: false
     property string findText: ""
     property string findPlaceholder: ""

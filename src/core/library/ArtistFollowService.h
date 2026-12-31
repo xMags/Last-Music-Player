@@ -61,6 +61,8 @@ public:
     // public id; on this PC it needs an identity.
     [[nodiscard]] bool canFollow(const FollowableArtist& artist) const;
     [[nodiscard]] bool isFollowed(const FollowableArtist& artist) const;
+    // The identity keys (artistIdentityKey) of the artists in the list on this PC.
+    [[nodiscard]] QSet<QString> followedOnThisPc() const;
     // The new state once it is stored; NotAvailable when following is not
     // possible, the call's failure otherwise.
     [[nodiscard]] QFuture<Result<bool>> setFollowed(const FollowableArtist& artist, bool followed);

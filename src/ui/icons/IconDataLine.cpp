@@ -394,16 +394,6 @@ const std::vector<IconEntry>& lineIcons()
             {"M8 8A4 4 0 1 0 16 8A4 4 0 1 0 8 8Z M4 21a8 8 0 0 1 16 0",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
-        {"person-plus",
-         {
-            {"M6 8A4 4 0 1 0 14 8A4 4 0 1 0 6 8Z M2 21a8 8 0 0 1 14.5-4.7 M19 14L19 22 M15 18L23 18",
-             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
-         }},
-        {"person-minus",
-         {
-            {"M6 8A4 4 0 1 0 14 8A4 4 0 1 0 6 8Z M2 21a8 8 0 0 1 14.5-4.7 M15 18L23 18",
-             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
-         }},
         {"album",
          {
             {"M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12Z M9.5 12A2.5 2.5 0 1 0 14.5 12A2.5 2.5 0 1 0 9.5 12Z",
