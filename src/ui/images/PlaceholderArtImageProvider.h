@@ -48,6 +48,8 @@ public:
     // same id always gets the same one.
     [[nodiscard]] static QString sourceFor(const QString& artworkId, bool person);
 
+    // The colour of a browse tile, away from its picture (CollectionCardModel::Card::tileObject).
+    [[nodiscard]] static QColor tileColour(const QString& tileObject);
     // A radio with nothing behind it.
     [[nodiscard]] static QString radioSource(const QString& radio);
     // An object with nothing behind it.

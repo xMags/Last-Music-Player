@@ -11,15 +11,13 @@
 #include <functional>
 #include <optional>
 
-#include "core/catalog/CatalogParser.h"
-#include "core/catalog/OnlineSearch.h"
-#include "core/home/HomeModel.h"
-
 #include <QFuture>
 #include <QHash>
 
-#include <optional>
-
+#include "core/catalog/CatalogParser.h"
+#include "core/catalog/OnlineSearch.h"
+#include "core/home/HomeModel.h"
+#include "core/library/SearchEntry.h"
 #include "core/model/Track.h"
 #include "ui/catalog/CatalogCardModel.h"
 #include "ui/library/CollectionCardModel.h"
@@ -28,7 +26,7 @@
 
 namespace lmp::core {
 class PlayerController;
-class SettingsStore;
+class RecentSearches;
 class TrackActions;
 } // namespace lmp::core
 
@@ -39,8 +37,7 @@ class GroupQueries;
 namespace lmp::core::catalog {
 class BroadcastSource;
 class CatalogService;
-}
-
+} // namespace lmp::core::catalog
 
 namespace lmp::ui {
 
@@ -48,16 +45,8 @@ class Navigator;
 class TrackMenuController;
 struct CoverSource;
 
-// Browse and search (`App.search`; views/search.ts with the current app's
-// recent searches). With no query: the recent searches and the category
-// tiles (the library's genres, then built-in shortcuts). Typing searches
-// after 350 ms; Enter searches at once. A query that stays the same for two
-// seconds, or is searched with Enter, joins the recent searches (legacy
-// RecentSearches setting, six at most).
-//
-// Results as the reference groups them (BrowseGroupingPolicy): the top
-// result and the first four songs side by side, then artists, albums and
-// playlists as card rows, then every song with List / Grid and a sort.
+// Browse and its results (`App.search`): the landing's category tiles until something is
+// searched for, then what was found, in tabs. The box that is typed into is `App.searchBox`.
 //
 // Every search carries a generation number; an answer for an older one is
 // dropped, so a slow answer never replaces a newer one.
@@ -68,13 +57,22 @@ class SearchViewModel : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by App.search")
 
-    Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY queryChanged FINAL)
-    // "landing", "searching" (no answer yet), "results" or "empty".
+    // What was searched for last; empty on the landing.
+    Q_PROPERTY(QString query READ query NOTIFY queryChanged FINAL)
+    // "landing", "searching" (no answer yet), "results", "empty" or "error".
     Q_PROPERTY(QString state READ state NOTIFY stateChanged FINAL)
     // Why the last search failed ("error" state); empty otherwise.
     Q_PROPERTY(QString errorText READ errorText NOTIFY stateChanged FINAL)
-    Q_PROPERTY(QStringList recentSearches READ recentSearches NOTIFY recentSearchesChanged FINAL)
+    // The parts of the results that have something, or may still get it: "top", "songs",
+    // "artists", "albums", "playlists", "podcasts", "stations" and "uploads", in this order.
+    Q_PROPERTY(QStringList tabs READ tabs NOTIFY resultsChanged FINAL)
+    // The one that is shown. Every search starts with the first.
+    Q_PROPERTY(QString tab READ tab WRITE setTab NOTIFY resultsChanged FINAL)
+    // The first tiles: podcasts and live radio where the source has them, then the
+    // listener's genres.
     Q_PROPERTY(lmp::ui::CollectionCardModel* categories READ categories CONSTANT FINAL)
+    // The online source's genres that are not among them.
+    Q_PROPERTY(lmp::ui::CollectionCardModel* moreGenres READ moreGenres CONSTANT FINAL)
     // The top result: "song", "artist", "album" or "" (none).
     Q_PROPERTY(QString topKind READ topKind NOTIFY resultsChanged FINAL)
     // The library's key of an artist or album that is the top result.
@@ -99,8 +97,9 @@ class SearchViewModel : public QObject {
     Q_PROPERTY(lmp::ui::CollectionCardModel* artists READ artists CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* albums READ albums CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* playlists READ playlists CONSTANT FINAL)
-    // The first remixes and uploads, of the kind that says most.
+    // The remixes and uploads of the kind that says most, and whether there are other kinds.
     Q_PROPERTY(lmp::ui::CatalogCardModel* uploads READ uploads CONSTANT FINAL)
+    Q_PROPERTY(bool hasOtherUploads READ hasOtherUploads NOTIFY resultsChanged FINAL)
     Q_PROPERTY(lmp::ui::CollectionCardModel* podcasts READ podcasts CONSTANT FINAL)
     // Music videos, and live radio stations by that name.
     Q_PROPERTY(lmp::ui::TrackListModel* videos READ videos CONSTANT FINAL)
@@ -120,7 +119,7 @@ public:
         core::db::GroupQueries& groups;
         core::TrackActions& actions;
         core::PlayerController& player;
-        core::SettingsStore& settings;
+        core::RecentSearches& recent;
         TrackMenuController& trackMenu;
         Navigator& navigator;
         // The account library in Account mode, else nothing: Browse's tiles
@@ -145,29 +144,30 @@ public:
         // `stationsApart` says that search finds none.
         core::catalog::BroadcastSource* broadcasts = nullptr;
         std::function<bool()> stationsApart = {};
+        // Whether the source has podcasts and live radio, which then lead the tiles.
+        std::function<bool()> hasPodcasts = {};
+        std::function<bool()> hasStations = {};
+        // The online source's genres, filled by Home.
+        CollectionCardModel* worldGenres = nullptr;
     };
 
-    // The pause after typing (views/search.ts and the current app: 350 ms)
-    // and how long a query must stay before it joins the recent searches.
-    static constexpr int TypingDelayMs = 350;
-    static constexpr int RecentDwellMs = 2000;
     // How long the last results stay while a new search has found nothing yet.
     static constexpr int PatienceMs = 1500;
-    static constexpr int TopSongCount = 4;
+    static constexpr int TopSongCount = 5;
     static constexpr int CategoryTileCount = 8;
-    // As many videos, and as many stations, as a section shows.
-    static constexpr int ExtrasShown = 6;
-    static constexpr int UploadsShown = 10;
+    static constexpr int VideosShown = 6;
 
     // Everything in `parts` is owned by the composition root and outlives this.
     explicit SearchViewModel(Parts parts, QObject* parent = nullptr);
 
     [[nodiscard]] QString query() const { return m_query; }
-    void setQuery(const QString& query);
     [[nodiscard]] QString state() const { return m_state; }
     [[nodiscard]] QString errorText() const { return m_errorText; }
-    [[nodiscard]] QStringList recentSearches() const { return m_recent; }
+    [[nodiscard]] QStringList tabs() const;
+    [[nodiscard]] QString tab() const;
+    void setTab(const QString& tab);
     [[nodiscard]] CollectionCardModel* categories() { return &m_categories; }
+    [[nodiscard]] CollectionCardModel* moreGenres() { return &m_moreGenres; }
     [[nodiscard]] QString topKind() const { return m_topKind; }
     [[nodiscard]] QString topKey() const { return m_topKey; }
     [[nodiscard]] bool topPending() const { return m_topPending; }
@@ -185,6 +185,7 @@ public:
     [[nodiscard]] CollectionCardModel* playlists() { return &m_playlists; }
     [[nodiscard]] CollectionCardModel* podcasts() { return &m_podcasts; }
     [[nodiscard]] CatalogCardModel* uploads() { return &m_uploads; }
+    [[nodiscard]] bool hasOtherUploads() const { return m_hasOtherUploads; }
     [[nodiscard]] TrackListModel* videos() { return &m_videos; }
     [[nodiscard]] TrackListModel* stations() { return &m_stations; }
     [[nodiscard]] QString artistsState() const { return m_artistsState; }
@@ -196,25 +197,23 @@ public:
     // The generation of the latest search (for tests).
     [[nodiscard]] quint64 generation() const { return m_generation; }
 
-    // Enter: search now, and remember the query.
-    Q_INVOKABLE void searchNow();
-    // Ctrl+K: the page puts the caret in its search field.
-    // Puts the caret in Browse's search field: with the text selected (Ctrl+K),
-    // or after it (`atEnd`, typing handed over from Home's box).
-    Q_INVOKABLE void requestFocus(bool atEnd = false) { emit focusRequested(atEnd); }
-    Q_INVOKABLE void useRecent(int row);
-    Q_INVOKABLE void removeRecent(int row);
-    Q_INVOKABLE void clearRecents();
+    // Searches at once and remembers the words. Blank ones lead back to the landing.
+    Q_INVOKABLE void search(const QString& words);
+    // Back to the landing.
+    Q_INVOKABLE void clear();
     // Reads the category tiles again (the page opens).
     Q_INVOKABLE void refreshLanding();
     // The music source changed: the landing, and the results shown, are made
     // again from the new source (the search is not recorded again).
     void reloadForSource();
-    // A category tile: a genre of the library opens its page; a shortcut searches.
+    // A category tile: podcasts, live radio and a genre of the library open their pages; a
+    // shortcut searches.
     Q_INVOKABLE void openCategory(int row);
     Q_INVOKABLE void openTop();
     // Likes or unlikes a song top result.
     Q_INVOKABLE void likeTop();
+    // Where the genre at `row` of moreGenres is among the online source's, for Home to open.
+    Q_INVOKABLE int worldGenreRow(int row) const;
     // A card of "artists", "albums", "playlists" or "podcasts".
     Q_INVOKABLE void openCard(const QString& group, int row);
     // The one card at `row` of such a group for a card menu, when it was found online; null
@@ -227,7 +226,7 @@ public:
     // Plays a song of `uploads`, or opens the page of anything else.
     Q_INVOKABLE void openUpload(int row);
     Q_INVOKABLE void openAllUploads();
-    // A song of "top" (the first four) or "all", or one of "videos" or "stations".
+    // A song of "top" (the first few) or "all", or one of "videos" or "stations".
     Q_INVOKABLE void playSong(const QString& list, int row);
     Q_INVOKABLE void likeSong(const QString& list, int row);
     Q_INVOKABLE void prepareSongMenu(const QString& list, int row);
@@ -235,9 +234,7 @@ public:
 signals:
     void queryChanged();
     void stateChanged();
-    void recentSearchesChanged();
     void resultsChanged();
-    void focusRequested(bool atEnd);
 
 private:
     [[nodiscard]] CollectionCardModel* cardsNamed(const QString& group);
@@ -245,12 +242,16 @@ private:
     [[nodiscard]] const core::catalog::CatalogItem* onlineItem(const QString& group, int row);
     // What the addons found so far, and what the library has.
     struct AddonAnswer {
-        QString query;
         SearchHits local;
         core::catalog::OnlineResults results;
     };
 
-    void refreshAccountLanding(const core::home::HomeLibrary& library);
+    [[nodiscard]] QList<CollectionCardModel::Card> broadcastTiles() const;
+    // As many genres as there are places for.
+    [[nodiscard]] QList<CollectionCardModel::Card> libraryTiles(qsizetype places);
+    [[nodiscard]] static QList<CollectionCardModel::Card> accountTiles(const core::home::HomeLibrary& library,
+                                                                       qsizetype places);
+    void refreshMoreGenres();
     void startSearch(quint64 generation, const QString& query);
     void searchStations(quint64 generation, const QString& query);
     void showStations(const QList<core::Track>& stations);
@@ -260,8 +261,7 @@ private:
     [[nodiscard]] bool isAnswered() const;
     // A page of placeholders: nothing of this search is known yet.
     void showWaiting();
-    void applyOnline(quint64 generation, const QString& query, const core::catalog::SearchAll& found);
-    void noteShown(const QString& query);
+    void applyOnline(quint64 generation, const core::catalog::SearchAll& found);
     // The lists; `ownPlaylists` come before the ones found.
     void showFound(const core::catalog::SearchAll& found, const QList<CollectionCardModel::Card>& ownPlaylists = {});
     void showTop(const core::catalog::SearchAll& found);
@@ -274,6 +274,7 @@ private:
     void applyAddons(const AddonAnswer& answer);
     void showAddonState(const core::catalog::OnlineResults& results);
     [[nodiscard]] bool hasResults() const;
+    [[nodiscard]] bool hasAnythingForTop() const;
     // The videos, podcasts, stations and uploads, which few sources find.
     void showExtras(const core::catalog::SearchAll& found);
     // Local hits first, then the server's songs they do not already hold.
@@ -281,8 +282,8 @@ private:
     void run();
     void apply(quint64 generation, const QString& query, SearchHits hits);
     void showSongs();
+    void openLibraryPage(const core::LibraryPage& page);
     void setState(const QString& state);
-    void record(const QString& query);
     void followPlayer();
     [[nodiscard]] TrackListModel* listNamed(const QString& list);
 
@@ -290,12 +291,10 @@ private:
     core::db::GroupQueries& m_groups;
     core::TrackActions& m_actions;
     core::PlayerController& m_player;
-    core::SettingsStore& m_settings;
+    core::RecentSearches& m_recent;
     TrackMenuController& m_trackMenu;
     Navigator& m_navigator;
 
-    QTimer m_typing;
-    QTimer m_dwell;
     // Runs while the last results stay for a new search of the addons.
     QTimer m_patience;
     std::optional<AddonAnswer> m_heldAnswer;
@@ -306,9 +305,12 @@ private:
     // The search that was answered last, and the one the top result is of.
     quint64 m_answeredGeneration = 0;
     quint64 m_topGeneration = 0;
-    QString m_shownQuery;
-    QStringList m_recent;
+    QString m_tab;
     CollectionCardModel m_categories;
+    CollectionCardModel m_moreGenres;
+    CollectionCardModel* m_worldGenres = nullptr;
+    std::function<bool()> m_hasPodcasts;
+    std::function<bool()> m_hasStations;
     std::function<std::optional<core::home::HomeLibrary>()> m_accountLibrary;
     core::catalog::CatalogService* m_catalog = nullptr;
     std::function<bool()> m_online;
@@ -339,8 +341,7 @@ private:
     QString m_topArtworkId;
     std::optional<core::Track> m_topSong;
     QString m_topKey;
-    // The card whose menu was asked for last.
-    // Owned here, not by the page it is handed to.
+    // The card whose menu was asked for last. Owned here, not by the page it is handed to.
     CatalogCardModel m_menuCard{this};
     TrackListModel m_topSongs;
     TrackListModel m_songs;
@@ -349,6 +350,7 @@ private:
     CollectionCardModel m_playlists;
     CollectionCardModel m_podcasts;
     CatalogCardModel m_uploads;
+    bool m_hasOtherUploads = false;
     TrackListModel m_videos;
     TrackListModel m_stations;
     int m_songSort = 0;

@@ -101,7 +101,7 @@ Item {
         onActivated: {
             if (App.navigator.currentKind !== Route.Browse)
                 App.navigator.openView(Route.Browse)
-            Qt.callLater(() => App.search.requestFocus())
+            Qt.callLater(() => App.searchBox.requestFocus())
         }
     }
 

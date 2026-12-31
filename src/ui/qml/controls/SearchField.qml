@@ -22,6 +22,8 @@ FocusScope {
     property string query: ""
     property string placeholderText: ""
     property string shortcutHint: ""
+    // With round ends.
+    property bool pill: false
     // On a coloured ground: see-through, with white text.
     property bool glass: false
 
@@ -96,7 +98,7 @@ FocusScope {
 
         anchors.fill: parent
         visible: !root.glass
-        radius: Theme.radiusXl
+        radius: root.pill ? height / 2 : Theme.radiusXl
         color: Theme.surface
         border.width: 1
         border.color: input.activeFocus ? Theme.accentColor : Theme.strokeStrong

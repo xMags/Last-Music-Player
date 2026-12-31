@@ -176,14 +176,11 @@
             <numerusform>%n albums</numerusform>
         </translation>
     </message>
-</context>
-<context>
-    <name>SearchSectionHead</name>
     <message numerus="yes">
-        <source>%n result(s)</source>
+        <source>%n song(s)</source>
         <translation>
-            <numerusform>%n result</numerusform>
-            <numerusform>%n results</numerusform>
+            <numerusform>%n song</numerusform>
+            <numerusform>%n songs</numerusform>
         </translation>
     </message>
 </context>

@@ -8,4 +8,6 @@ import QtQuick
 QtObject {
     property Item current: null
     property Item ground: null
+    // How far the search bar reaches into the page (SearchBar); 0 for a page without it.
+    property real searchBarHeight: 0
 }

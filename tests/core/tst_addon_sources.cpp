@@ -160,7 +160,7 @@ void AddonSourcesTest::init()
                                   .client = m_addons->addonClient,
                                   .fallback = m_fallback,
                                   .fallbackOn = [this] { return m_fallbackOn; },
-                                  .broadcasts = *m_broadcasts,
+                                  .broadcasts = m_broadcasts.get(),
                                   .country = india},
         std::chrono::milliseconds(50));
     m_pages = std::make_unique<AddonPages>(

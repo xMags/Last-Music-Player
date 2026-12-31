@@ -273,12 +273,12 @@ lmp_add_test(tst_playlist_suggestion_policy
     SOURCES core/tst_playlist_suggestion_policy.cpp
     LIBS lmp_core)
 
-lmp_add_test(tst_search_suggestions
-    SOURCES core/tst_search_suggestions.cpp
+lmp_add_test(tst_recent_searches
+    SOURCES core/tst_recent_searches.cpp
     LIBS lmp_core)
 
-lmp_add_test(tst_recent_search_store
-    SOURCES core/tst_recent_search_store.cpp
+lmp_add_test(tst_search_suggestions
+    SOURCES core/tst_search_suggestions.cpp
     LIBS lmp_core)
 
 lmp_add_test(tst_user_data_operation_gate
@@ -679,6 +679,10 @@ lmp_add_test(tst_home_view_model
 lmp_add_test(tst_search_view_model
     SOURCES ui/tst_search_view_model.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_ui)
+
+lmp_add_test(tst_search_box_view_model
+    SOURCES ui/tst_search_box_view_model.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
 lmp_add_test(tst_user_data_cleanup
     SOURCES core/tst_user_data_cleanup.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h core/FakeTagReader.h

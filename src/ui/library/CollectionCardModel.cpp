@@ -1,6 +1,6 @@
 #include "ui/library/CollectionCardModel.h"
 
-#include "ui/images/ArtworkList.h"
+#include "ui/images/PlaceholderArtImageProvider.h"
 
 namespace lmp::ui {
 
@@ -38,7 +38,7 @@ QVariant CollectionCardModel::data(const QModelIndex& index, int role) const
     case TileObjectRole:
         return card.tileObject;
     case TileColorRole:
-        return ArtworkList::shared().coloursOf(card.tileObject).edge;
+        return PlaceholderArtImageProvider::tileColour(card.tileObject);
     case FollowedRole:
         return card.followed;
     case LabelRole:

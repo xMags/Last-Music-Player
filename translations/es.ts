@@ -275,6 +275,17 @@
     </message>
 </context>
 <context>
+    <name>AlbumsFailed</name>
+    <message>
+        <source>Albums aren&apos;t loading right now.</source>
+        <translation>Los álbumes no se pueden cargar en este momento.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Reintentar</translation>
+    </message>
+</context>
+<context>
     <name>AlbumsPage</name>
     <message>
         <source>Play or like some music to build your album collection.</source>
@@ -492,106 +503,18 @@
     </message>
 </context>
 <context>
-    <name>BrowsePage</name>
+    <name>BrowseLanding</name>
     <message>
-        <source>Search the music on this PC</source>
-        <translation>Busca en la música de este equipo</translation>
+        <source>Moods</source>
+        <translation>Estados de ánimo</translation>
     </message>
     <message>
-        <source>Search songs, artists, albums, links…</source>
-        <translation>Busca canciones, artistas, álbumes, enlaces…</translation>
+        <source>Decades</source>
+        <translation>Décadas</translation>
     </message>
     <message>
-        <source>Search songs, artists, albums…</source>
-        <translation>Busca canciones, artistas, álbumes…</translation>
-    </message>
-    <message>
-        <source>Ctrl + K</source>
-        <translation>Ctrl + K</translation>
-    </message>
-    <message>
-        <source>RECENT SEARCHES</source>
-        <translation>BÚSQUEDAS RECIENTES</translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation>Borrar</translation>
-    </message>
-    <message>
-        <source>Type at least 2 characters to search.</source>
-        <translation>Escribe al menos 2 caracteres para buscar.</translation>
-    </message>
-    <message>
-        <source>Search unavailable</source>
-        <translation>Búsqueda no disponible</translation>
-    </message>
-    <message>
-        <source>No results for &quot;%1&quot;</source>
-        <translation>No hay resultados para “%1”</translation>
-    </message>
-    <message>
-        <source>Try another song, artist, album, or music link.</source>
-        <translation>Prueba con otra canción, artista, álbum o enlace de música.</translation>
-    </message>
-    <message>
-        <source>Retry</source>
-        <translation>Reintentar</translation>
-    </message>
-    <message>
-        <source>TOP RESULT</source>
-        <translation>MEJOR RESULTADO</translation>
-    </message>
-    <message>
-        <source>SONGS</source>
-        <translation>CANCIONES</translation>
-    </message>
-    <message>
-        <source>ARTISTS</source>
-        <translation>ARTISTAS</translation>
-    </message>
-    <message>
-        <source>ALBUMS</source>
-        <translation>ÁLBUMES</translation>
-    </message>
-    <message>
-        <source>PLAYLISTS</source>
-        <translation>PLAYLISTS</translation>
-    </message>
-    <message>
-        <source>PODCASTS</source>
-        <translation>PÓDCASTS</translation>
-    </message>
-    <message>
-        <source>Albums aren&apos;t loading right now.</source>
-        <translation>Los álbumes no se pueden cargar en este momento.</translation>
-    </message>
-    <message>
-        <source>Try again</source>
-        <translation>Reintentar</translation>
-    </message>
-    <message>
-        <source>VIDEOS</source>
-        <translation>VÍDEOS</translation>
-    </message>
-    <message>
-        <source>LIVE RADIO</source>
-        <translation>RADIO EN DIRECTO</translation>
-    </message>
-    <message>
-        <source>ALL SONGS</source>
-        <translation>TODAS LAS CANCIONES</translation>
-    </message>
-    <message>
-        <source>List</source>
-        <translation>Lista</translation>
-    </message>
-    <message>
-        <source>Grid</source>
-        <translation>Cuadrícula</translation>
-    </message>
-    <message>
-        <source>Sort by</source>
-        <translation>Ordenar por</translation>
+        <source>More genres</source>
+        <translation>Más géneros</translation>
     </message>
 </context>
 <context>
@@ -4278,10 +4201,106 @@
     </message>
 </context>
 <context>
+    <name>ResultTabs</name>
+    <message>
+        <source>Top</source>
+        <translation>Principales</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>Canciones</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>Artistas</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>Álbumes</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Playlists</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>Pódcasts</translation>
+    </message>
+    <message>
+        <source>Stations</source>
+        <translation>Emisoras</translation>
+    </message>
+    <message>
+        <source>Uploads</source>
+        <translation>Subidas</translation>
+    </message>
+</context>
+<context>
+    <name>SearchBar</name>
+    <message>
+        <source>Search the music on this PC</source>
+        <translation>Busca en la música de este equipo</translation>
+    </message>
+    <message>
+        <source>Search songs, artists, albums, links…</source>
+        <translation>Busca canciones, artistas, álbumes, enlaces…</translation>
+    </message>
+    <message>
+        <source>Search songs, artists, albums…</source>
+        <translation>Busca canciones, artistas, álbumes…</translation>
+    </message>
+    <message>
+        <source>Ctrl + K</source>
+        <translation>Ctrl + K</translation>
+    </message>
+</context>
+<context>
     <name>SearchField</name>
     <message>
         <source>Clear search</source>
         <translation>Borrar búsqueda</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPanel</name>
+    <message>
+        <source>Recent</source>
+        <translation>Recientes</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Borrar</translation>
+    </message>
+    <message>
+        <source>Everywhere</source>
+        <translation>En todas partes</translation>
+    </message>
+    <message>
+        <source>Your library</source>
+        <translation>Tu biblioteca</translation>
+    </message>
+    <message>
+        <source>Search unavailable</source>
+        <translation>Búsqueda no disponible</translation>
+    </message>
+    <message>
+        <source>Nothing in your library for “%1”</source>
+        <translation>No hay nada en tu biblioteca para “%1”</translation>
+    </message>
+    <message>
+        <source>Nothing for “%1”</source>
+        <translation>No hay nada para “%1”</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPanelRow</name>
+    <message>
+        <source>Remove %1</source>
+        <translation>Quitar %1</translation>
+    </message>
+    <message>
+        <source>More options for %1</source>
+        <translation>Más opciones para %1</translation>
     </message>
 </context>
 <context>
@@ -4300,15 +4319,75 @@
             <numerusform>%n álbumes</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Top result</source>
+        <translation>Mejor resultado</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>Canciones</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>Artistas</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>Álbumes</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Playlists</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>Pódcasts</translation>
+    </message>
+    <message>
+        <source>Videos</source>
+        <translation>Vídeos</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Lista</translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>Cuadrícula</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n canción</numerusform>
+            <numerusform>%n canciones</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>Ordenar por</translation>
+    </message>
+    <message>
+        <source>See all</source>
+        <translation>Ver todo</translation>
+    </message>
 </context>
 <context>
-    <name>SearchSectionHead</name>
-    <message numerus="yes">
-        <source>%n result(s)</source>
-        <translation>
-            <numerusform>%n resultado</numerusform>
-            <numerusform>%n resultados</numerusform>
-        </translation>
+    <name>SearchState</name>
+    <message>
+        <source>Search unavailable</source>
+        <translation>Búsqueda no disponible</translation>
+    </message>
+    <message>
+        <source>No results for &quot;%1&quot;</source>
+        <translation>No hay resultados para “%1”</translation>
+    </message>
+    <message>
+        <source>Try another song, artist, album, or music link.</source>
+        <translation>Prueba con otra canción, artista, álbum o enlace de música.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Reintentar</translation>
     </message>
 </context>
 <context>
@@ -5480,12 +5559,8 @@
 <context>
     <name>UploadsRow</name>
     <message>
-        <source>REMIXES AND UPLOADS</source>
-        <translation>REMIXES Y MÚSICA SUBIDA</translation>
-    </message>
-    <message>
-        <source>See all ›</source>
-        <translation>Ver todo ›</translation>
+        <source>Remixes and uploads</source>
+        <translation>Remixes y música subida</translation>
     </message>
 </context>
 <context>
@@ -7996,6 +8071,25 @@
     <message>
         <source>%1 of %2 chosen</source>
         <translation>%1 de %2 elegidos</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SearchRowModel</name>
+    <message>
+        <source>Artist</source>
+        <translation>Artista</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Álbum</translation>
+    </message>
+    <message>
+        <source>Playlist</source>
+        <translation>Playlist</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>Canción</translation>
     </message>
 </context>
 <context>

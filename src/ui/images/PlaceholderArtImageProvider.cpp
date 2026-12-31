@@ -169,16 +169,41 @@ constexpr TileLayout kBand{
     return picture;
 }
 
+// What a tile shows: a picture by its path, on its own colours.
+struct TilePicture {
+    QString path;
+    QColor edge;
+    QColor middle;
+};
+
+// An object by its name, or a radio as "radio/<name>"; nothing for any other.
+[[nodiscard]] std::optional<TilePicture> tilePictureOf(const QString& tileObject)
+{
+    if (const std::optional<QString> radio = nameIn(kRadioFolder, tileObject, radioNames())) {
+        const RadioColours colours = radioColoursOf({.radio = *radio});
+        return TilePicture{QStringLiteral("radios/") + *radio, colours.edge, colours.middle};
+    }
+    if (!ArtworkList::shared().objects().contains(tileObject)) {
+        return std::nullopt;
+    }
+    const ArtworkList::ObjectColours colours = ArtworkList::shared().coloursOf(tileObject);
+    return TilePicture{kObjectFolder + tileObject, colours.edge, colours.middle};
+}
+
+[[nodiscard]] std::optional<TilePicture> tilePictureIn(QLatin1StringView folder, const QString& id)
+{
+    return id.startsWith(folder) ? tilePictureOf(id.sliced(folder.size())) : std::nullopt;
+}
+
 // The end of a tile that its glow reaches; the rest of the tile has the glow's last colour.
-[[nodiscard]] QImage drawnTile(const QString& object, const QSize& size, const TileLayout& layout)
+[[nodiscard]] QImage drawnTile(const TilePicture& picture, const QSize& size, const TileLayout& layout)
 {
     const double scale = size.height() / layout.height;
-    const ArtworkList::ObjectColours colours = ArtworkList::shared().coloursOf(object);
     QRadialGradient light(QPointF(size.width() - layout.glow.x() * scale, layout.glow.y() * scale),
                           layout.glowRadius * scale);
-    light.setColorAt(0, colours.middle);
-    light.setColorAt(kObjectGlowHalfway, mixed(colours.middle, colours.edge, kMiddleShareHalfway));
-    light.setColorAt(1, colours.edge);
+    light.setColorAt(0, picture.middle);
+    light.setColorAt(kObjectGlowHalfway, mixed(picture.middle, picture.edge, kMiddleShareHalfway));
+    light.setColorAt(1, picture.edge);
 
     QImage image(size, QImage::Format_ARGB32_Premultiplied);
     QPainter painter(&image);
@@ -188,7 +213,7 @@ constexpr TileLayout kBand{
                       side);
     // On a very dense screen the place is larger than the picture.
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    painter.drawImage(place, readPicture(kObjectFolder + object, place.size()));
+    painter.drawImage(place, readPicture(picture.path, place.size()));
     return image;
 }
 
@@ -249,14 +274,14 @@ constexpr TileLayout kBand{
     if (const std::optional<QString> object = nameIn(kCutOutFolder, id, list.objects())) {
         return cutOut(*object, size);
     }
-    if (const std::optional<QString> object = nameIn(kTileFolder, id, list.objects())) {
-        return drawnTile(*object, size, kTile);
+    if (const std::optional<TilePicture> picture = tilePictureIn(kTileFolder, id)) {
+        return drawnTile(*picture, size, kTile);
     }
-    if (const std::optional<QString> object = nameIn(kNarrowTileFolder, id, list.objects())) {
-        return drawnTile(*object, size, kNarrowTile);
+    if (const std::optional<TilePicture> picture = tilePictureIn(kNarrowTileFolder, id)) {
+        return drawnTile(*picture, size, kNarrowTile);
     }
-    if (const std::optional<QString> object = nameIn(kBandFolder, id, list.objects())) {
-        return drawnTile(*object, size, kBand);
+    if (const std::optional<TilePicture> picture = tilePictureIn(kBandFolder, id)) {
+        return drawnTile(*picture, size, kBand);
     }
     if (const std::optional<QString> country = nameIn(kCountryFolder, id, countriesWithPicture())) {
         return readCountry(*country, size);
@@ -318,6 +343,12 @@ QString PlaceholderArtImageProvider::sourceFor(const QString& artworkId, bool pe
 QString PlaceholderArtImageProvider::radioSource(const QString& radio)
 {
     return QStringLiteral("image://%1/%2%3").arg(ProviderId, kRadioFolder, radio);
+}
+
+QColor PlaceholderArtImageProvider::tileColour(const QString& tileObject)
+{
+    const std::optional<TilePicture> picture = tilePictureOf(tileObject);
+    return picture ? picture->edge : ArtworkList::shared().coloursOf(tileObject).edge;
 }
 
 QString PlaceholderArtImageProvider::cutOutSource(const QString& object)

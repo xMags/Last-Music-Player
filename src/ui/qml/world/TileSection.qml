@@ -13,6 +13,8 @@ Column {
     property alias model: grid.model
     property alias delegate: grid.delegate
     property alias rowLimit: grid.rowLimit
+    property alias wholeRows: grid.wholeRows
+    property alias mostColumns: grid.mostColumns
     // The tiles are still being asked for: `skeleton` holds their places.
     property bool pending: false
     property Component skeleton: TileSkeletons {

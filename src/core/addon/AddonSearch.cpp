@@ -84,7 +84,10 @@ void AddonSearch::askAddons()
 
 void AddonSearch::askForStations()
 {
-    m_deps.broadcasts.stationsNamed(m_query).then(
+    if (m_deps.broadcasts == nullptr) {
+        return;
+    }
+    m_deps.broadcasts->stationsNamed(m_query).then(
         this, [this, search = m_search](const catalog::BroadcastSource::Stations& stations) {
             if (search == m_search && stations && !stations.value().isEmpty()) {
                 m_results.found.stations = stations.value();

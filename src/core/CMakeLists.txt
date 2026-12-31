@@ -366,8 +366,8 @@ qt_add_library(lmp_core STATIC
     library/Mp4ArtworkReader.h
     library/PlaylistSuggestionPolicy.cpp
     library/PlaylistSuggestionPolicy.h
-    library/RecentSearchStore.cpp
-    library/RecentSearchStore.h
+    library/RecentSearches.cpp
+    library/RecentSearches.h
     library/TrackSearchPolicy.cpp
     library/TrackSearchPolicy.h
     library/UserDataOperationGate.cpp
@@ -392,6 +392,8 @@ qt_add_library(lmp_core STATIC
     library/MissingFiles.h
     library/SameSong.cpp
     library/SameSong.h
+    library/SearchEntry.cpp
+    library/SearchEntry.h
     library/ShortSongName.cpp
     library/ShortSongName.h
     library/TrackActions.cpp

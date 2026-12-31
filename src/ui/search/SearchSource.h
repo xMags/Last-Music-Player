@@ -38,20 +38,28 @@ protected:
 
 // The local library, as the current app searched it (RunHomeSearchNowAsync):
 // up to 60 songs matching title, artist or album, newest first, including
-// remote songs that live in the library; and the user's playlists on this
-// PC whose name contains the query. Answers at once.
+// remote songs that live in the library; and the user's playlists whose name
+// contains the query. Answers at once.
 class LocalSearchSource final : public SearchSource {
 public:
     static constexpr int SongLimit = 60;
 
+    enum class Playlists {
+        // The account's are left to its own search.
+        OnThisPc,
+        All,
+    };
+
     // Both outlive this object.
-    LocalSearchSource(core::db::LibraryQueries& library, core::db::GroupQueries& groups);
+    LocalSearchSource(core::db::LibraryQueries& library, core::db::GroupQueries& groups,
+                      Playlists playlists = Playlists::OnThisPc);
 
     void search(const QString& query, Done done) override;
 
 private:
     core::db::LibraryQueries& m_library;
     core::db::GroupQueries& m_groups;
+    const Playlists m_playlists;
 };
 
 } // namespace lmp::ui

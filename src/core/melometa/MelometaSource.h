@@ -50,6 +50,9 @@ public:
     [[nodiscard]] SongListStore& songList() { return m_list; }
     [[nodiscard]] DailyListsStore& dailyLists() { return m_dailyLists; }
     [[nodiscard]] MelometaSearch& search() { return m_search; }
+    // Another search for what is being typed: it asks the online services only after a long
+    // pause, and never disturbs the first.
+    [[nodiscard]] MelometaSearch& typingSearch() { return m_typingSearch; }
     [[nodiscard]] MelometaPages& pages() { return m_pages; }
     [[nodiscard]] SimilarSongs& similarSongs() { return m_similarSongs; }
     [[nodiscard]] MelometaLyrics& lyrics() { return m_lyrics; }
@@ -69,6 +72,7 @@ private:
     SongListStore m_list;
     DailyListsStore m_dailyLists;
     MelometaSearch m_search;
+    MelometaSearch m_typingSearch;
     MelometaPages m_pages;
     SimilarSongs m_similarSongs;
     MelometaLyrics m_lyrics;

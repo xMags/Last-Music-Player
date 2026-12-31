@@ -19,9 +19,9 @@ RetainedPage {
 
     // Browse with an empty search field and the caret in it.
     function openSearch() {
-        App.search.query = ""
+        App.search.clear()
         App.navigator.openView(Route.Browse)
-        Qt.callLater(() => App.search.requestFocus())
+        Qt.callLater(() => App.searchBox.requestFocus())
     }
 
     onVisitStarted: App.home.open()

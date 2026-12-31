@@ -112,7 +112,11 @@ inline constexpr QLatin1StringView FindMissingDetails{"FindMissingDetails"};
 // in the credential store. Added by this version.
 inline constexpr QLatin1StringView PlaybackAddons{"PlaybackAddons"};
 // string, newline-separated, with backslash and newline escaped. Default "".
+// Only read, until there is a RecentlySearched.
 inline constexpr QLatin1StringView RecentSearches{"RecentSearches"};
+// string, a JSON array of the searches, songs and pages under the search box
+// (RecentSearches). Added by this version.
+inline constexpr QLatin1StringView RecentlySearched{"RecentlySearched"};
 // string tag, default "grid".
 inline constexpr QLatin1StringView BrowseResultView{"BrowseResultView"};
 // string "Comfortable" or "Compact", default "Comfortable".

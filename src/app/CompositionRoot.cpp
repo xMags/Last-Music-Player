@@ -305,8 +305,13 @@ CompositionRoot::CompositionRoot()
                      .client = m_addonClient,
                      .fallback = m_melometa.search(),
                      .fallbackOn = [this]() { return m_mode.melometaInUse(); },
-                     .broadcasts = m_broadcasts,
+                     .broadcasts = &m_broadcasts,
                      .country = [this]() { return m_homeCountry.wanted(); }})
+    , m_typingAddonSearch({.addons = m_addonList,
+                           .client = m_addonClient,
+                           .fallback = m_melometa.typingSearch(),
+                           .fallbackOn = [this]() { return m_mode.melometaInUse(); },
+                           .country = [this]() { return m_homeCountry.wanted(); }})
     , m_addonPages({.addons = m_addonList,
                     .client = m_addonClient,
                     .country = [this]() { return m_homeCountry.wanted(); }})
@@ -846,12 +851,14 @@ CompositionRoot::CompositionRoot()
                   .country = [this]() { return broadcastCountry(); }})
     , m_liveRadio(m_playerBar, m_player, m_trackActions, m_trackMenu,
                   [this](const QString& words) { searchFor(words); })
+    , m_recentSearches(m_settings, [this]() { return sourceName(); })
     , m_localSearch(m_library, m_groups)
+    , m_typingLibrarySearch(m_library, m_groups, ui::LocalSearchSource::Playlists::All)
     , m_search({.source = m_localSearch,
                 .groups = m_groups,
                 .actions = m_trackActions,
                 .player = m_player,
-                .settings = m_settings,
+                .recent = m_recentSearches,
                 .trackMenu = m_trackMenu,
                 .navigator = m_navigator,
                 .accountLibrary = [this]() { return accountHomeLibrary(); },
@@ -877,7 +884,29 @@ CompositionRoot::CompositionRoot()
                         // The addons' search and a chosen server's have them.
                         const bool radiometaAdds = m_mode.radiometaInUse() && !m_mode.otherStationsOffered();
                         return !usesAddons() && (m_mode.builtInServiceSelected() || radiometaAdds);
-                    }})
+                    },
+                .hasPodcasts = [this]() { return m_mode.capabilities().playPodcasts; },
+                .hasStations = [this]() { return m_mode.capabilities().playStations; },
+                .worldGenres = m_home.worldGenres()})
+    , m_searchSuggester({.library = m_typingLibrarySearch,
+                         .catalog = &m_catalog,
+                         .usesAccount = [this]() { return m_mode.capabilities().browseCatalogue; },
+                         .addonSearch = &m_typingAddonSearch,
+                         .usesAddons = [this]() { return usesAddons(); },
+                         .serverSongs =
+                             [this](const QString& query) {
+                                 return m_remote.search(query).then(&core::catalog::parseProviderTrackListResult);
+                             },
+                         .usesServer =
+                             [this]() {
+                                 return m_mode.capabilities().searchOnline && !m_mode.capabilities().browseCatalogue;
+                             }})
+    , m_searchBox({.suggester = m_searchSuggester,
+                   .recent = m_recentSearches,
+                   .results = m_search,
+                   .actions = m_trackActions,
+                   .trackMenu = m_trackMenu,
+                   .navigator = m_navigator})
     , m_cleanup({.gate = m_userDataGate,
                  .scanner = m_scanner,
                  .player = m_player,
@@ -978,6 +1007,7 @@ CompositionRoot::CompositionRoot()
           .collections = &m_collectionEditor,
           .home = &m_home,
           .search = &m_search,
+          .searchBox = &m_searchBox,
           .dataSettings = &m_dataSettings,
         .dataPrivacy = &m_dataPrivacy,
           .accountArtists = &m_accountArtists,
@@ -1375,6 +1405,7 @@ CompositionRoot::CompositionRoot()
     // the history starts over.
     followShownViews();
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_sidebar, [this]() { followShownViews(); });
+    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_searchBox, &ui::SearchBoxViewModel::placeChanged);
     QObject::connect(&m_libraryPage, &ui::LibraryViewModel::contentChanged, &m_libraryArtist,
                      &ui::LibraryArtistViewModel::reload);
     QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_mode,
@@ -1781,7 +1812,7 @@ void CompositionRoot::searchFor(const QString& words)
 {
     m_fullscreen.close();
     m_navigator.openView(static_cast<int>(ui::Route::Kind::Browse));
-    m_search.setQuery(words);
+    m_search.search(words);
 }
 
 void CompositionRoot::showSearchForReview(const QString& query)
@@ -1922,7 +1953,15 @@ void CompositionRoot::leaveOldSource()
     // Pages behind the current one, and search results, showed the old source.
     m_navigator.startOver();
     m_search.reloadForSource();
+    m_searchBox.reloadForSource();
     removeUnplayableSongs();
+}
+
+QString CompositionRoot::sourceName() const
+{
+    const QString mode = core::mode::sourceModeName(m_mode.mode());
+    const std::optional<core::account::AccountServer>& server = m_accountClient.server();
+    return m_mode.accountSelected() && server ? mode + QLatin1Char(':') + server->origin : mode;
 }
 
 void CompositionRoot::removeUnplayableSongs()

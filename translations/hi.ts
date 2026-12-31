@@ -275,6 +275,17 @@
     </message>
 </context>
 <context>
+    <name>AlbumsFailed</name>
+    <message>
+        <source>Albums aren&apos;t loading right now.</source>
+        <translation>एल्बम अभी लोड नहीं हो रहे हैं।</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>फिर से कोशिश करें</translation>
+    </message>
+</context>
+<context>
     <name>AlbumsPage</name>
     <message>
         <source>Play or like some music to build your album collection.</source>
@@ -492,106 +503,18 @@
     </message>
 </context>
 <context>
-    <name>BrowsePage</name>
+    <name>BrowseLanding</name>
     <message>
-        <source>Search the music on this PC</source>
-        <translation>इस PC के म्यूज़िक में खोजें</translation>
+        <source>Moods</source>
+        <translation>मूड</translation>
     </message>
     <message>
-        <source>Search songs, artists, albums, links…</source>
-        <translation>गाने, आर्टिस्ट, एल्बम, लिंक खोजें…</translation>
+        <source>Decades</source>
+        <translation>दशक</translation>
     </message>
     <message>
-        <source>Search songs, artists, albums…</source>
-        <translation>गाने, आर्टिस्ट, एल्बम खोजें…</translation>
-    </message>
-    <message>
-        <source>Ctrl + K</source>
-        <translation>Ctrl + K</translation>
-    </message>
-    <message>
-        <source>RECENT SEARCHES</source>
-        <translation>हाल की खोजें</translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation>साफ़ करें</translation>
-    </message>
-    <message>
-        <source>Type at least 2 characters to search.</source>
-        <translation>खोजने के लिए कम से कम 2 अक्षर लिखें।</translation>
-    </message>
-    <message>
-        <source>Search unavailable</source>
-        <translation>खोज उपलब्ध नहीं है</translation>
-    </message>
-    <message>
-        <source>No results for &quot;%1&quot;</source>
-        <translation>“%1” के लिए कुछ नहीं मिला</translation>
-    </message>
-    <message>
-        <source>Try another song, artist, album, or music link.</source>
-        <translation>कोई दूसरा गाना, आर्टिस्ट, एल्बम या म्यूज़िक लिंक आज़माएं।</translation>
-    </message>
-    <message>
-        <source>Retry</source>
-        <translation>फिर कोशिश करें</translation>
-    </message>
-    <message>
-        <source>TOP RESULT</source>
-        <translation>टॉप नतीजा</translation>
-    </message>
-    <message>
-        <source>SONGS</source>
-        <translation>गाने</translation>
-    </message>
-    <message>
-        <source>ARTISTS</source>
-        <translation>आर्टिस्ट</translation>
-    </message>
-    <message>
-        <source>ALBUMS</source>
-        <translation>एल्बम</translation>
-    </message>
-    <message>
-        <source>PLAYLISTS</source>
-        <translation>प्लेलिस्ट</translation>
-    </message>
-    <message>
-        <source>PODCASTS</source>
-        <translation>पॉडकास्ट</translation>
-    </message>
-    <message>
-        <source>Albums aren&apos;t loading right now.</source>
-        <translation>एल्बम अभी लोड नहीं हो रहे हैं।</translation>
-    </message>
-    <message>
-        <source>Try again</source>
-        <translation>फिर से कोशिश करें</translation>
-    </message>
-    <message>
-        <source>VIDEOS</source>
-        <translation>वीडियो</translation>
-    </message>
-    <message>
-        <source>LIVE RADIO</source>
-        <translation>लाइव रेडियो</translation>
-    </message>
-    <message>
-        <source>ALL SONGS</source>
-        <translation>सभी गाने</translation>
-    </message>
-    <message>
-        <source>List</source>
-        <translation>लिस्ट</translation>
-    </message>
-    <message>
-        <source>Grid</source>
-        <translation>ग्रिड</translation>
-    </message>
-    <message>
-        <source>Sort by</source>
-        <translation>इससे क्रम में लगाएं</translation>
+        <source>More genres</source>
+        <translation>और शैलियाँ</translation>
     </message>
 </context>
 <context>
@@ -4278,10 +4201,106 @@
     </message>
 </context>
 <context>
+    <name>ResultTabs</name>
+    <message>
+        <source>Top</source>
+        <translation>टॉप</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>गाने</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>आर्टिस्ट</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>एल्बम</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>प्लेलिस्ट</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
+        <source>Stations</source>
+        <translation>स्टेशन</translation>
+    </message>
+    <message>
+        <source>Uploads</source>
+        <translation>अपलोड</translation>
+    </message>
+</context>
+<context>
+    <name>SearchBar</name>
+    <message>
+        <source>Search the music on this PC</source>
+        <translation>इस PC के म्यूज़िक में खोजें</translation>
+    </message>
+    <message>
+        <source>Search songs, artists, albums, links…</source>
+        <translation>गाने, आर्टिस्ट, एल्बम, लिंक खोजें…</translation>
+    </message>
+    <message>
+        <source>Search songs, artists, albums…</source>
+        <translation>गाने, आर्टिस्ट, एल्बम खोजें…</translation>
+    </message>
+    <message>
+        <source>Ctrl + K</source>
+        <translation>Ctrl + K</translation>
+    </message>
+</context>
+<context>
     <name>SearchField</name>
     <message>
         <source>Clear search</source>
         <translation>खोज साफ़ करें</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPanel</name>
+    <message>
+        <source>Recent</source>
+        <translation>हाल ही के</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>साफ़ करें</translation>
+    </message>
+    <message>
+        <source>Everywhere</source>
+        <translation>हर जगह</translation>
+    </message>
+    <message>
+        <source>Your library</source>
+        <translation>आपकी लाइब्रेरी</translation>
+    </message>
+    <message>
+        <source>Search unavailable</source>
+        <translation>खोज उपलब्ध नहीं है</translation>
+    </message>
+    <message>
+        <source>Nothing in your library for “%1”</source>
+        <translation>आपकी लाइब्रेरी में “%1” के लिए कुछ नहीं है</translation>
+    </message>
+    <message>
+        <source>Nothing for “%1”</source>
+        <translation>“%1” के लिए कुछ नहीं मिला</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPanelRow</name>
+    <message>
+        <source>Remove %1</source>
+        <translation>%1 को हटाएं</translation>
+    </message>
+    <message>
+        <source>More options for %1</source>
+        <translation>%1 के लिए और विकल्प</translation>
     </message>
 </context>
 <context>
@@ -4300,15 +4319,75 @@
             <numerusform>%n एल्बम</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Top result</source>
+        <translation>शीर्ष परिणाम</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>गाने</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>आर्टिस्ट</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>एल्बम</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>प्लेलिस्ट</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
+        <source>Videos</source>
+        <translation>वीडियो</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>लिस्ट</translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>ग्रिड</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>%n गाना</numerusform>
+            <numerusform>%n गाने</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>इससे क्रम में लगाएं</translation>
+    </message>
+    <message>
+        <source>See all</source>
+        <translation>सभी देखें</translation>
+    </message>
 </context>
 <context>
-    <name>SearchSectionHead</name>
-    <message numerus="yes">
-        <source>%n result(s)</source>
-        <translation>
-            <numerusform>%n नतीजा</numerusform>
-            <numerusform>%n नतीजे</numerusform>
-        </translation>
+    <name>SearchState</name>
+    <message>
+        <source>Search unavailable</source>
+        <translation>खोज उपलब्ध नहीं है</translation>
+    </message>
+    <message>
+        <source>No results for &quot;%1&quot;</source>
+        <translation>“%1” के लिए कुछ नहीं मिला</translation>
+    </message>
+    <message>
+        <source>Try another song, artist, album, or music link.</source>
+        <translation>कोई दूसरा गाना, आर्टिस्ट, एल्बम या म्यूज़िक लिंक आज़माएं।</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>फिर कोशिश करें</translation>
     </message>
 </context>
 <context>
@@ -5480,12 +5559,8 @@
 <context>
     <name>UploadsRow</name>
     <message>
-        <source>REMIXES AND UPLOADS</source>
+        <source>Remixes and uploads</source>
         <translation>रीमिक्स और अपलोड</translation>
-    </message>
-    <message>
-        <source>See all ›</source>
-        <translation>सभी देखें ›</translation>
     </message>
 </context>
 <context>
@@ -7996,6 +8071,25 @@
     <message>
         <source>%1 of %2 chosen</source>
         <translation>%2 में से %1 चुनी गईं</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SearchRowModel</name>
+    <message>
+        <source>Artist</source>
+        <translation>आर्टिस्ट</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>एल्बम</translation>
+    </message>
+    <message>
+        <source>Playlist</source>
+        <translation>प्लेलिस्ट</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>गाना</translation>
     </message>
 </context>
 <context>

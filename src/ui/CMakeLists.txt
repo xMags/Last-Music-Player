@@ -300,10 +300,22 @@ set(LMP_UI_QML_FILES
     qml/player/StationRow.qml
     qml/player/VolumeButton.qml
     qml/account/SignInDialog.qml
+    qml/search/AlbumsFailed.qml
+    qml/search/BrowseLanding.qml
     qml/search/BrowsePage.qml
     qml/search/CategoryTile.qml
-    qml/search/SearchSectionHead.qml
+    qml/search/FoundCard.qml
+    qml/search/FoundMenus.qml
+    qml/search/FoundShelf.qml
+    qml/search/FoundSongs.qml
+    qml/search/ResultTabs.qml
+    qml/search/SearchBar.qml
+    qml/search/SearchPanel.qml
+    qml/search/SearchPanelRow.qml
+    qml/search/SearchResults.qml
+    qml/search/SearchState.qml
     qml/search/SearchTopCard.qml
+    qml/search/UploadCard.qml
     qml/search/UploadsRow.qml
     qml/addons/AddAddonDialog.qml
     qml/addons/AddonButton.qml
@@ -628,8 +640,16 @@ qt_add_qml_module(lmp_ui
         player/QueueRailViewModel.h
         player/QueueRowDrag.cpp
         player/QueueRowDrag.h
+        search/LibraryResults.cpp
+        search/LibraryResults.h
+        search/SearchBoxViewModel.cpp
+        search/SearchBoxViewModel.h
+        search/SearchRowModel.cpp
+        search/SearchRowModel.h
         search/SearchSource.cpp
         search/SearchSource.h
+        search/SearchSuggester.cpp
+        search/SearchSuggester.h
         search/SearchViewModel.cpp
         search/SearchViewModel.h
         shell/ConnectivityViewModel.cpp

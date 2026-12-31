@@ -18,10 +18,12 @@ Item {
     property var pageBarControls: []
     property var libraryBarControls: []
     property var pictureBarControls: []
+    property var searchBarControls: []
 
     // The buttons on the title strip take clicks; the rest of it drags the window.
     function keepClickable() {
-        App.windowChrome.setStripControls(host.pageBarControls.concat(host.libraryBarControls, host.pictureBarControls))
+        App.windowChrome.setStripControls(host.pageBarControls.concat(host.libraryBarControls, host.pictureBarControls,
+                                                                       host.searchBarControls))
     }
 
     // Only the selected loader participates in layout and focus restoration.
@@ -197,6 +199,23 @@ Item {
         }
     }
 
+    // Browse has its search box there.
+    SearchBar {
+        z: 1
+        y: -host.titleStrip
+        width: parent.width
+        backdrop: scroller
+        reservedEnd: host.coveredEnd
+        onControlsMoved: places => {
+            host.searchBarControls = places
+            host.keepClickable()
+        }
+        onStartedOver: {
+            if (visible)
+                scroller.contentY = 0
+        }
+    }
+
     // Clipped here and not by the scroller or its lists: the bar blurs what has left them too.
     Item {
         anchors.fill: parent
@@ -226,7 +245,7 @@ Item {
                     const ground = PageHeadings.ground as PictureGround
                     if (ground !== null)
                         return ground.barHeight
-                    return PageHeadings.current !== null ? Theme.pageBarHeight : 0
+                    return PageHeadings.current !== null ? Theme.pageBarHeight : PageHeadings.searchBarHeight
                 }
             }
 

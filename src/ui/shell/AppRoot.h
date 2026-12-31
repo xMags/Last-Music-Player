@@ -23,6 +23,7 @@
 #include "ui/player/QueueRailViewModel.h"
 #include "ui/home/HomeViewModel.h"
 #include "ui/home/WorldPagesViewModel.h"
+#include "ui/search/SearchBoxViewModel.h"
 #include "ui/search/SearchViewModel.h"
 #include "ui/library/CollectionEditor.h"
 #include "ui/library/CollectionViewModel.h"
@@ -135,6 +136,7 @@ class AppRoot : public QObject {
     Q_PROPERTY(lmp::ui::LiveRadioViewModel* liveRadio READ liveRadio CONSTANT FINAL)
     // Browse and search.
     Q_PROPERTY(lmp::ui::SearchViewModel* search READ search CONSTANT FINAL)
+    Q_PROPERTY(lmp::ui::SearchBoxViewModel* searchBox READ searchBox CONSTANT FINAL)
     // The Settings Data card.
     Q_PROPERTY(lmp::ui::DataSettingsViewModel* dataSettings READ dataSettings CONSTANT FINAL)
     // The Settings Data and privacy card (Account mode).
@@ -203,6 +205,7 @@ public:
         CollectionEditor* collections = nullptr;
         HomeViewModel* home = nullptr;
         SearchViewModel* search = nullptr;
+        SearchBoxViewModel* searchBox = nullptr;
         DataSettingsViewModel* dataSettings = nullptr;
         DataPrivacyViewModel* dataPrivacy = nullptr;
         AccountArtistsViewModel* accountArtists = nullptr;
@@ -269,6 +272,7 @@ public:
     [[nodiscard]] CollectionEditor* collections() const { return m_parts.collections; }
     [[nodiscard]] HomeViewModel* home() const { return m_parts.home; }
     [[nodiscard]] SearchViewModel* search() const { return m_parts.search; }
+    [[nodiscard]] SearchBoxViewModel* searchBox() const { return m_parts.searchBox; }
     [[nodiscard]] DataSettingsViewModel* dataSettings() const { return m_parts.dataSettings; }
     [[nodiscard]] DataPrivacyViewModel* dataPrivacy() const { return m_parts.dataPrivacy; }
     [[nodiscard]] AccountArtistsViewModel* accountArtists() const { return m_parts.accountArtists; }

@@ -32,8 +32,8 @@ public:
         // Melometa, used while `fallbackOn` says so.
         catalog::OnlineSearch& fallback;
         std::function<bool()> fallbackOn;
-        // Finds the live radio stations.
-        catalog::BroadcastSource& broadcasts;
+        // Finds the live radio stations; without it none are looked for.
+        catalog::BroadcastSource* broadcasts = nullptr;
         // Whose listeners to answer for (HomeCountry::wanted()).
         std::function<QString()> country;
     };

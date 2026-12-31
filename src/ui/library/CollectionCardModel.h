@@ -32,7 +32,7 @@ public:
         QString subtitle;
         QUrl artworkUrl;
         QString artworkId;
-        // The object on a browse tile (ArtworkList::objects).
+        // What is on a browse tile: an object (ArtworkList::objects), or a radio ("radio/jazz").
         QString tileObject;
         // A round cover for another kind of card (a catalogue artist).
         bool round = false;

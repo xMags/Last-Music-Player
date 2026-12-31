@@ -275,6 +275,17 @@
     </message>
 </context>
 <context>
+    <name>AlbumsFailed</name>
+    <message>
+        <source>Albums aren&apos;t loading right now.</source>
+        <translation>يتعذّر تحميل الألبومات حاليًا.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>إعادة المحاولة</translation>
+    </message>
+</context>
+<context>
     <name>AlbumsPage</name>
     <message>
         <source>Play or like some music to build your album collection.</source>
@@ -492,106 +503,18 @@
     </message>
 </context>
 <context>
-    <name>BrowsePage</name>
+    <name>BrowseLanding</name>
     <message>
-        <source>Search the music on this PC</source>
-        <translation>ابحث في موسيقى هذا الكمبيوتر</translation>
+        <source>Moods</source>
+        <translation>الأجواء</translation>
     </message>
     <message>
-        <source>Search songs, artists, albums, links…</source>
-        <translation>ابحث عن أغانٍ أو فنانين أو ألبومات أو روابط…</translation>
+        <source>Decades</source>
+        <translation>العقود الزمنية</translation>
     </message>
     <message>
-        <source>Search songs, artists, albums…</source>
-        <translation>ابحث عن أغانٍ أو فنانين أو ألبومات…</translation>
-    </message>
-    <message>
-        <source>Ctrl + K</source>
-        <translation>Ctrl + K</translation>
-    </message>
-    <message>
-        <source>RECENT SEARCHES</source>
-        <translation>عمليات البحث الأخيرة</translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation>مسح</translation>
-    </message>
-    <message>
-        <source>Type at least 2 characters to search.</source>
-        <translation>اكتب حرفين على الأقل للبحث.</translation>
-    </message>
-    <message>
-        <source>Search unavailable</source>
-        <translation>البحث غير متاح</translation>
-    </message>
-    <message>
-        <source>No results for &quot;%1&quot;</source>
-        <translation>لا توجد نتائج لـ «%1»</translation>
-    </message>
-    <message>
-        <source>Try another song, artist, album, or music link.</source>
-        <translation>جرّب أغنية أو فنانًا أو ألبومًا أو رابطًا آخر.</translation>
-    </message>
-    <message>
-        <source>Retry</source>
-        <translation>إعادة المحاولة</translation>
-    </message>
-    <message>
-        <source>TOP RESULT</source>
-        <translation>أفضل نتيجة</translation>
-    </message>
-    <message>
-        <source>SONGS</source>
-        <translation>الأغاني</translation>
-    </message>
-    <message>
-        <source>ARTISTS</source>
-        <translation>الفنانون</translation>
-    </message>
-    <message>
-        <source>ALBUMS</source>
-        <translation>الألبومات</translation>
-    </message>
-    <message>
-        <source>PLAYLISTS</source>
-        <translation>قوائم التشغيل</translation>
-    </message>
-    <message>
-        <source>PODCASTS</source>
-        <translation>البودكاست</translation>
-    </message>
-    <message>
-        <source>Albums aren&apos;t loading right now.</source>
-        <translation>يتعذّر تحميل الألبومات حاليًا.</translation>
-    </message>
-    <message>
-        <source>Try again</source>
-        <translation>إعادة المحاولة</translation>
-    </message>
-    <message>
-        <source>VIDEOS</source>
-        <translation>مقاطع الفيديو</translation>
-    </message>
-    <message>
-        <source>LIVE RADIO</source>
-        <translation>الراديو المباشر</translation>
-    </message>
-    <message>
-        <source>ALL SONGS</source>
-        <translation>كل الأغاني</translation>
-    </message>
-    <message>
-        <source>List</source>
-        <translation>قائمة</translation>
-    </message>
-    <message>
-        <source>Grid</source>
-        <translation>شبكة</translation>
-    </message>
-    <message>
-        <source>Sort by</source>
-        <translation>ترتيب حسب</translation>
+        <source>More genres</source>
+        <translation>مزيد من الأنواع</translation>
     </message>
 </context>
 <context>
@@ -4350,10 +4273,106 @@
     </message>
 </context>
 <context>
+    <name>ResultTabs</name>
+    <message>
+        <source>Top</source>
+        <translation>الأبرز</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>الأغاني</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>الفنانون</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>الألبومات</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>قوائم التشغيل</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>البودكاست</translation>
+    </message>
+    <message>
+        <source>Stations</source>
+        <translation>المحطات</translation>
+    </message>
+    <message>
+        <source>Uploads</source>
+        <translation>المقاطع المرفوعة</translation>
+    </message>
+</context>
+<context>
+    <name>SearchBar</name>
+    <message>
+        <source>Search the music on this PC</source>
+        <translation>ابحث في موسيقى هذا الكمبيوتر</translation>
+    </message>
+    <message>
+        <source>Search songs, artists, albums, links…</source>
+        <translation>ابحث عن أغانٍ أو فنانين أو ألبومات أو روابط…</translation>
+    </message>
+    <message>
+        <source>Search songs, artists, albums…</source>
+        <translation>ابحث عن أغانٍ أو فنانين أو ألبومات…</translation>
+    </message>
+    <message>
+        <source>Ctrl + K</source>
+        <translation>Ctrl + K</translation>
+    </message>
+</context>
+<context>
     <name>SearchField</name>
     <message>
         <source>Clear search</source>
         <translation>مسح البحث</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPanel</name>
+    <message>
+        <source>Recent</source>
+        <translation>الأخيرة</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>مسح</translation>
+    </message>
+    <message>
+        <source>Everywhere</source>
+        <translation>في كل مكان</translation>
+    </message>
+    <message>
+        <source>Your library</source>
+        <translation>مكتبتك</translation>
+    </message>
+    <message>
+        <source>Search unavailable</source>
+        <translation>البحث غير متاح</translation>
+    </message>
+    <message>
+        <source>Nothing in your library for “%1”</source>
+        <translation>لا شيء في مكتبتك عن “%1”</translation>
+    </message>
+    <message>
+        <source>Nothing for “%1”</source>
+        <translation>لا شيء عن “%1”</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPanelRow</name>
+    <message>
+        <source>Remove %1</source>
+        <translation>إزالة %1</translation>
+    </message>
+    <message>
+        <source>More options for %1</source>
+        <translation>خيارات أخرى لـ %1</translation>
     </message>
 </context>
 <context>
@@ -4380,19 +4399,79 @@
             <numerusform>%n ألبوم</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Top result</source>
+        <translation>أفضل نتيجة</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>الأغاني</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>الفنانون</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>الألبومات</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>قوائم التشغيل</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>البودكاست</translation>
+    </message>
+    <message>
+        <source>Videos</source>
+        <translation>مقاطع الفيديو</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>قائمة</translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>شبكة</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n song(s)</source>
+        <translation>
+            <numerusform>لا أغاني</numerusform>
+            <numerusform>أغنية واحدة</numerusform>
+            <numerusform>أغنيتان</numerusform>
+            <numerusform>%n أغانٍ</numerusform>
+            <numerusform>%n أغنية</numerusform>
+            <numerusform>%n أغنية</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>ترتيب حسب</translation>
+    </message>
+    <message>
+        <source>See all</source>
+        <translation>عرض الكل</translation>
+    </message>
 </context>
 <context>
-    <name>SearchSectionHead</name>
-    <message numerus="yes">
-        <source>%n result(s)</source>
-        <translation>
-            <numerusform>لا نتائج</numerusform>
-            <numerusform>نتيجة واحدة</numerusform>
-            <numerusform>نتيجتان</numerusform>
-            <numerusform>%n نتائج</numerusform>
-            <numerusform>%n نتيجة</numerusform>
-            <numerusform>%n نتيجة</numerusform>
-        </translation>
+    <name>SearchState</name>
+    <message>
+        <source>Search unavailable</source>
+        <translation>البحث غير متاح</translation>
+    </message>
+    <message>
+        <source>No results for &quot;%1&quot;</source>
+        <translation>لا توجد نتائج لـ «%1»</translation>
+    </message>
+    <message>
+        <source>Try another song, artist, album, or music link.</source>
+        <translation>جرّب أغنية أو فنانًا أو ألبومًا أو رابطًا آخر.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>إعادة المحاولة</translation>
     </message>
 </context>
 <context>
@@ -5568,12 +5647,8 @@
 <context>
     <name>UploadsRow</name>
     <message>
-        <source>REMIXES AND UPLOADS</source>
+        <source>Remixes and uploads</source>
         <translation>الريمكسات والأعمال المرفوعة</translation>
-    </message>
-    <message>
-        <source>See all ›</source>
-        <translation>عرض الكل ›</translation>
     </message>
 </context>
 <context>
@@ -8172,6 +8247,25 @@
     <message>
         <source>%1 of %2 chosen</source>
         <translation>تم اختيار %1 من %2</translation>
+    </message>
+</context>
+<context>
+    <name>lmp::ui::SearchRowModel</name>
+    <message>
+        <source>Artist</source>
+        <translation>الفنان</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>الألبوم</translation>
+    </message>
+    <message>
+        <source>Playlist</source>
+        <translation>قائمة تشغيل</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>أغنية</translation>
     </message>
 </context>
 <context>

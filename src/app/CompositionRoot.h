@@ -120,6 +120,7 @@
 #include "core/remote/ArtworkService.h"
 #include "core/catalog/CatalogDetailParser.h"
 #include "core/remote/RemoteMusicService.h"
+#include "core/library/RecentSearches.h"
 #include "core/settings/SettingsStore.h"
 #include "core/stations/SavedStations.h"
 #include "platform/windows/WindowsAudioPlayer.h"
@@ -148,6 +149,8 @@
 #include "ui/home/WorldPagesViewModel.h"
 #include "platform/windows/WindowsWindowPlacement.h"
 #include "ui/search/SearchSource.h"
+#include "ui/search/SearchBoxViewModel.h"
+#include "ui/search/SearchSuggester.h"
 #include "ui/search/SearchViewModel.h"
 #include "ui/library/AccountArtistsViewModel.h"
 #include "ui/broadcasts/PodcastMenu.h"
@@ -299,6 +302,8 @@ private:
     // After a change of music source: forgets the pages and results of the
     // old one, and takes songs that cannot play any more out of the player.
     void leaveOldSource();
+    // Tells one music source from another in the recent searches.
+    [[nodiscard]] QString sourceName() const;
     // Takes the songs nothing can play now out of the queue, and says so.
     void removeUnplayableSongs();
     void refreshMixesSoon();
@@ -417,6 +422,8 @@ private:
     // As followStationSources() last saw them.
     QStringList m_stationSources;
     core::addon::AddonSearch m_addonSearch;
+    // For what is being typed.
+    core::addon::AddonSearch m_typingAddonSearch;
     core::addon::AddonPages m_addonPages;
     core::podcasts::NewEpisodes m_newEpisodes;
     // The followed podcasts and the places on the account.
@@ -534,9 +541,13 @@ private:
     ui::PodcastSpeedViewModel m_podcastSpeedView;
     ui::StationsViewModel m_stations;
     ui::LiveRadioViewModel m_liveRadio;
-    // Browse and search (the local library; remote sources join in P08 and P09).
+    // Browse, its search box and the results.
+    core::RecentSearches m_recentSearches;
     ui::LocalSearchSource m_localSearch;
+    ui::LocalSearchSource m_typingLibrarySearch;
     ui::SearchViewModel m_search;
+    ui::SearchSuggester m_searchSuggester;
+    ui::SearchBoxViewModel m_searchBox;
     // "Delete all data" and the Data card.
     core::UserDataCleanup m_cleanup;
     ui::DataSettingsViewModel m_dataSettings;

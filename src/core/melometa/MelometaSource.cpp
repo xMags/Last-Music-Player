@@ -10,6 +10,7 @@ namespace {
 constexpr std::chrono::milliseconds kWikimediaInterval{250};
 // LRCLIB asks for 200 to 500 ms between questions.
 constexpr std::chrono::milliseconds kLrclibInterval{400};
+constexpr std::chrono::milliseconds kTypingOnlineDelay{1000};
 // One search answer can take half a megabyte.
 constexpr qint64 kLrclibBudgetBytes = 24LL * 1024 * 1024;
 
@@ -56,6 +57,7 @@ MelometaSource::MelometaSource(const Dependencies& dependencies)
     , m_list(dependencies.songListFile)
     , m_dailyLists(dependencies.dailyListsFile, dependencies.homeCountry)
     , m_search(m_list, m_client)
+    , m_typingSearch(m_list, m_client, kTypingOnlineDelay)
     , m_pages(m_list, m_client, dependencies.languages)
     , m_similarSongs(m_list, m_client)
     , m_lyrics(m_client)
