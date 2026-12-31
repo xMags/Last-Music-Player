@@ -1053,6 +1053,10 @@ lmp_add_test(tst_gliding_text
     SOURCES ui/tst_gliding_text.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
+lmp_add_test(tst_settled_width
+    SOURCES ui/tst_settled_width.cpp
+    LIBS lmp_ui lmp_uiplugin Qt6::Quick)
+
 lmp_add_test(tst_shelf
     SOURCES ui/tst_shelf.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)

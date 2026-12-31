@@ -20,6 +20,8 @@ QtObject {
     property Flickable viewport: null
 
     readonly property bool inView: overlaps(0, target.height)
+    // It starts under the visible part: its size moves nothing one can see.
+    readonly property bool below: viewport !== null && top >= viewport.contentY + viewport.height + margin
 
     // Map the section once per layout change. Its rows share that position
     // while the viewport scrolls, even when the section is taller than a page.

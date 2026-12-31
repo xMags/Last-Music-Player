@@ -385,6 +385,7 @@ set(LMP_UI_QML_FILES
     qml/shell/PlaybackSourceDialog.qml
     qml/shell/PlaceholderPage.qml
     qml/shell/ProfileButton.qml
+    qml/shell/SettledWidth.qml
     qml/shell/SidePanel.qml
     qml/shell/ScrollMemory.qml
     qml/shell/Shell.qml

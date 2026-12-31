@@ -19,6 +19,7 @@ Column {
     required property bool pending
     // The page: menus open in its coordinates.
     required property Item page
+    required property real pageWidth
     required property StagedBuild stage
     required property CardMenus menus
     required property ActionMenu cardMenu
@@ -71,6 +72,12 @@ Column {
         id: sectionInView
 
         target: section
+    }
+
+    SettledWidth {
+        target: section
+        watch: sectionInView
+        pageWidth: section.pageWidth
     }
 
     Loader {

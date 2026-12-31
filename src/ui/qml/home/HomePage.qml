@@ -73,7 +73,7 @@ RetainedPage {
             model: App.home.sections
 
             HomeSection {
-                width: content.width
+                pageWidth: content.width
                 page: page
                 stage: stage
                 menus: menus
