@@ -73,7 +73,7 @@ void SoundFileInput::open()
     m_format.reset(format);
 
     result = avformat_find_stream_info(format, nullptr);
-    if (result < 0) {
+    if (result < 0 && format->nb_streams == 0) {
         m_problem = describeError(result);
         return;
     }

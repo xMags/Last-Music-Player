@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <initializer_list>
 
 #include "core/library/EmbeddedArtwork.h"
 
@@ -94,14 +95,29 @@ bool isDsd(AVCodecID codec)
         || codec == AV_CODEC_ID_DSD_MSBF_PLANAR || codec == AV_CODEC_ID_DST;
 }
 
+bool isEndless(const SoundFileInput& input)
+{
+    return QLatin1StringView(input.format().iformat->name) == QLatin1StringView("libgme");
+}
+
 SongTags tagsOf(const SoundFileInput& input)
 {
-    const auto text = [&input](const char* key) {
-        // Some containers keep them with the sound rather than the file.
-        const QString ofFile = textOf(input.format().metadata, key);
-        return ofFile.isEmpty() ? textOf(input.sound().metadata, key) : ofFile;
+    const auto text = [&input](std::initializer_list<const char*> keys) {
+        for (const char* key : keys) {
+            // Some containers keep them with the sound rather than the file.
+            for (const AVDictionary* place : {input.format().metadata, input.sound().metadata}) {
+                if (const QString found = textOf(place, key); !found.isEmpty()) {
+                    return found;
+                }
+            }
+        }
+        return QString();
     };
-    return {.title = text("title"), .artist = text("artist"), .album = text("album"), .genre = text("genre")};
+    // Console music names its game and author.
+    return {.title = text({"title", "song"}),
+            .artist = text({"artist", "author"}),
+            .album = text({"album", "game"}),
+            .genre = text({"genre"})};
 }
 
 QByteArray coverOf(const SoundFileInput& input)

@@ -23,6 +23,11 @@ constexpr int MostChannels = 2;
 
 // A file that has only shown damage by then holds no music.
 constexpr int DamagedPacketsToGiveUp = 200;
+// Where endless music stops when it doesn't say, and how long it fades before.
+constexpr double EndlessSeconds = 150.0;
+constexpr double FadeSeconds = 6.0;
+// No file is counted for longer than this: some never end.
+constexpr double LongestCountSeconds = 24 * 3600.0;
 // Many decoders need what came before to get a sound right.
 constexpr double WarmUpSeconds = 0.1;
 // A jump may land this far behind the wanted place before the slow, sure way is taken.
@@ -76,6 +81,9 @@ private:
     [[nodiscard]] std::optional<double> frameClock() const;
     [[nodiscard]] double frameSeconds() const;
 
+    // Ends music that would play on for ever. False when it is past its end.
+    [[nodiscard]] bool fadeOut(SoundBlock& block) const;
+
     [[nodiscard]] std::vector<float> convertFrame();
     [[nodiscard]] bool prepareResampler();
 
@@ -100,6 +108,7 @@ private:
     // m_frame holds sound read() has not given yet.
     bool m_hasFrame = false;
     bool m_isDraining = false;
+    bool m_isEndless = false;
     // The clock of the very first sound, which is not always 0.
     std::int64_t m_firstTimestamp = 0;
     // Where m_frame starts, in seconds.
@@ -118,6 +127,7 @@ QString SoundFile::Decoder::open()
     tags = tagsOf(*m_input);
     sampleRateHz = outputRateFor(m_frame->sample_rate, m_codec->codec_id);
     channels = std::min(m_frame->ch_layout.nb_channels, MostChannels);
+    m_isEndless = isEndless(*m_input);
     durationSeconds = findDuration();
     // Finding it may have read to the end.
     return m_hasFrame ? QString() : openAtStart();
@@ -228,12 +238,30 @@ std::optional<SoundBlock> SoundFile::Decoder::read()
         m_secondsToSkip = 0;
         block.samples.erase(block.samples.begin(),
                             block.samples.begin() + static_cast<std::ptrdiff_t>(std::min(skipped, block.samples.size())));
+        if (m_isEndless && !fadeOut(block)) {
+            return std::nullopt;
+        }
         if (!block.samples.empty()) {
             m_samplesGiven += static_cast<std::int64_t>(block.samples.size()) / channels;
             return block;
         }
     }
     return std::nullopt;
+}
+
+bool SoundFile::Decoder::fadeOut(SoundBlock& block) const
+{
+    const double left = durationSeconds - block.startSeconds;
+    if (left <= 0) {
+        return false;
+    }
+    if (left < FadeSeconds) {
+        const auto loudness = static_cast<float>(left / FadeSeconds);
+        for (float& sample : block.samples) {
+            sample *= loudness;
+        }
+    }
+    return true;
 }
 
 bool SoundFile::Decoder::prepareResampler()
@@ -298,6 +326,9 @@ double SoundFile::Decoder::findDuration()
             return static_cast<double>(format.duration) / AV_TIME_BASE;
         }
     }
+    if (m_isEndless) {
+        return EndlessSeconds;
+    }
     // The file does not say, and its size tells little.
     const double counted = countPackets();
     return counted > 0 ? counted : countFrames();
@@ -309,6 +340,7 @@ double SoundFile::Decoder::countPackets() const
     if (!input.problem().isEmpty()) {
         return 0;
     }
+    const double secondsPerTick = av_q2d(input.sound().time_base);
     std::int64_t length = 0;
     while (av_read_frame(&input.format(), m_packet.get()) >= 0) {
         const bool isSound = m_packet->stream_index == input.sound().index;
@@ -318,8 +350,11 @@ double SoundFile::Decoder::countPackets() const
             return 0;
         }
         length += isSound ? duration : 0;
+        if (static_cast<double>(length) * secondsPerTick > LongestCountSeconds) {
+            break;
+        }
     }
-    return static_cast<double>(length) * av_q2d(input.sound().time_base);
+    return static_cast<double>(length) * secondsPerTick;
 }
 
 double SoundFile::Decoder::countFrames()
@@ -327,7 +362,7 @@ double SoundFile::Decoder::countFrames()
     double seconds = 0;
     do {
         seconds += frameSeconds();
-    } while (decodeFrame());
+    } while (seconds < LongestCountSeconds && decodeFrame());
     m_hasFrame = false;
     return seconds;
 }

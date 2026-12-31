@@ -13,6 +13,9 @@ namespace lmp::core::decoding {
 [[nodiscard]] QByteArray coverOf(const SoundFileInput& input);
 [[nodiscard]] platform::AudioFormat storedFormatOf(const SoundFileInput& input);
 
+// Music of old consoles: a program that plays on until it is stopped.
+[[nodiscard]] bool isEndless(const SoundFileInput& input);
+
 // The sound of a DSD file: one bit at a time, millions of times a second.
 [[nodiscard]] bool isDsd(AVCodecID codec);
 

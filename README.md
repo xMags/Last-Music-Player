@@ -53,7 +53,9 @@
 
 - Songs, albums, artists, genres, history and most played, from the folder you choose
 - MP3, FLAC, WAV, M4A (AAC and ALAC), AAC, OGG, Opus and WMA
-- APE, WavPack, DSD, AIFF, TTA, TAK, Musepack, Shorten, AC-3, DTS and more, decoded with FFmpeg
+- APE, WavPack, DSD, AIFF, TTA, TAK, Musepack, Shorten, AC-3, DTS and every other sound format FFmpeg decodes
+- Tracker music (MOD, XM, IT, S3M) and the music of old consoles (NSF, SPC, VGM, GBS)
+- The sound of videos, when you turn that on
 - Playlists, liked songs, and mixes made from what you play
 
 **Listening**

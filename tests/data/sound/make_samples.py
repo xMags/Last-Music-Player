@@ -13,6 +13,7 @@ import subprocess
 import numpy as np
 
 import ape_encoder
+import simple_encoders
 
 FOLDER = pathlib.Path(__file__).parent
 RATE = 8000
@@ -160,6 +161,21 @@ def make_compressed():
     (FOLDER / "tone.dff").write_bytes(dff(bits, rate))
 
 
+def make_rare():
+    ffmpeg("tone.sbc", rate=48000, sound=tone(48000))
+    ffmpeg("tone.lc3", "-c:a", "liblc3", rate=48000, sound=tone(48000))
+    # ffmpeg writes a length of one sample into it.
+    lc3 = FOLDER / "tone.lc3"
+    content = bytearray(lc3.read_bytes())
+    struct.pack_into("<I", content, 14, 72000)
+    lc3.write_bytes(content)
+    (FOLDER / "tone.vag").write_bytes(simple_encoders.playstation(1.5))
+    (FOLDER / "tone.8svx").write_bytes(simple_encoders.amiga(1.5))
+    (FOLDER / "tone.mod").write_bytes(simple_encoders.tracker())
+    (FOLDER / "tone.nsf").write_bytes(simple_encoders.console())
+
+
 if __name__ == "__main__":
     make_lossless()
     make_compressed()
+    make_rare()

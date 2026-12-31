@@ -14,12 +14,18 @@
 #include <numbers>
 #include <optional>
 #include <stop_token>
+#include <utility>
 #include <vector>
 
 #include "core/decoding/OwnFormats.h"
 #include "core/decoding/SoundFile.h"
 #include "core/decoding/SoundFileLoudnessReader.h"
 #include "core/decoding/SoundFileTagReader.h"
+
+extern "C" {
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+}
 
 using lmp::core::Failure;
 using lmp::core::FailureKind;
@@ -38,6 +44,30 @@ constexpr int RampFrames = 20000;
 {
     return QFINDTESTDATA(QStringLiteral("../data/sound/") + QLatin1StringView(name));
 }
+
+// Every sound codec FFmpeg knows how to decode (ffmpeg -codecs).
+constexpr const char* KnownCodecs =
+    "8svx_exp 8svx_fib aac aac_latm ac3 acelp.kelvin adpcm_4xm adpcm_adx adpcm_afc adpcm_agm adpcm_aica "
+    "adpcm_argo adpcm_circus adpcm_citrix adpcm_ct adpcm_dtk adpcm_ea adpcm_ea_maxis_xa adpcm_ea_r1 "
+    "adpcm_ea_r2 adpcm_ea_r3 adpcm_ea_xas adpcm_g722 adpcm_g726 adpcm_g726le adpcm_ima_acorn adpcm_ima_alp "
+    "adpcm_ima_amv adpcm_ima_apc adpcm_ima_apm adpcm_ima_cunning adpcm_ima_dat4 adpcm_ima_dk3 adpcm_ima_dk4 "
+    "adpcm_ima_ea_eacs adpcm_ima_ea_sead adpcm_ima_escape adpcm_ima_hvqm2 adpcm_ima_hvqm4 adpcm_ima_iss "
+    "adpcm_ima_magix adpcm_ima_moflex adpcm_ima_mtf adpcm_ima_oki adpcm_ima_pda adpcm_ima_qt adpcm_ima_rad "
+    "adpcm_ima_smjpeg adpcm_ima_ssi adpcm_ima_wav adpcm_ima_ws adpcm_ima_xbox adpcm_ms adpcm_mtaf adpcm_n64 "
+    "adpcm_psx adpcm_psxc adpcm_rhetorex adpcm_sanyo adpcm_sbpro_2 adpcm_sbpro_3 adpcm_sbpro_4 adpcm_swf "
+    "adpcm_thp adpcm_thp_le adpcm_vima adpcm_xa adpcm_xmd adpcm_yamaha adpcm_zork ahx alac amr_nb amr_wb "
+    "apac ape aptx aptx_hd atrac1 atrac3 atrac3al atrac3p atrac3pal atrac9 avc binkaudio_dct binkaudio_rdft "
+    "bmv_audio bonk cbd2_dpcm codec2 comfortnoise cook derf_dpcm dfpwm dolby_e dsd_lsbf dsd_lsbf_planar "
+    "dsd_msbf dsd_msbf_planar dsicinaudio dss_sp dst dts dvaudio eac3 evrc fastaudio flac ftr g723_1 g728 "
+    "g729 gremlin_dpcm gsm gsm_ms hca hcom iac ilbc imc interplay_dpcm interplayacm lc3 mace3 mace6 "
+    "metasound misc4 mlp mp1 mp2 mp3 mp3adu mp3on4 mp4als msnsiren musepack7 musepack8 nellymoser opus osq "
+    "paf_audio pcm_alaw pcm_bluray pcm_dvd pcm_dvda pcm_f16le pcm_f24le pcm_f32be pcm_f32le pcm_f64be "
+    "pcm_f64le pcm_lxf pcm_mulaw pcm_s16be pcm_s16be_planar pcm_s16le pcm_s16le_planar pcm_s24be pcm_s24daud "
+    "pcm_s24le pcm_s24le_planar pcm_s32be pcm_s32le pcm_s32le_planar pcm_s64be pcm_s64le pcm_s8 "
+    "pcm_s8_planar pcm_sga pcm_u16be pcm_u16le pcm_u24be pcm_u24le pcm_u32be pcm_u32le pcm_u8 pcm_vidc qcelp "
+    "qdm2 qdmc qoa ra_144 ra_288 ralf rka roq_dpcm s302m sbc sdx2_dpcm shorten sipr siren smackaudio "
+    "sol_dpcm speex tak truehd truespeech tta twinvq vmdaudio vorbis wady_dpcm wavarc wavesynth wavpack "
+    "westwood_snd1 wmalossless wmapro wmav1 wmav2 wmavoice xan_dpcm xma1 xma2";
 
 // The rule the lossless samples were made by: every sample says where it is.
 [[nodiscard]] int leftAt(int frame)
@@ -130,6 +160,9 @@ private slots:
     void compressedFilesSoundRight_data();
     void compressedFilesSoundRight();
     void aJumpPastTheEndIsTheEnd();
+    void trackerMusicPlays();
+    void endlessMusicFadesOut();
+    void everySoundCodecIsBuiltIn();
     void tagsAndCoverAreRead_data();
     void tagsAndCoverAreRead();
     void brokenFilesFail();
@@ -221,6 +254,10 @@ void SoundFileTest::compressedFilesSoundRight_data()
     QTest::newRow("tone.voc") << AudioCodec::Pcm << 8000 << 1 << 1.5;
     QTest::newRow("tone.dsf") << AudioCodec::Dsd << 88200 << 1 << 0.244;
     QTest::newRow("tone.dff") << AudioCodec::Dsd << 88200 << 1 << 0.244;
+    QTest::newRow("tone.sbc") << AudioCodec::Other << 48000 << 2 << 1.5;
+    QTest::newRow("tone.lc3") << AudioCodec::Other << 48000 << 2 << 1.5;
+    QTest::newRow("tone.vag") << AudioCodec::Other << 16000 << 1 << 1.5;
+    QTest::newRow("tone.8svx") << AudioCodec::Other << 16000 << 1 << 1.5;
 }
 
 void SoundFileTest::compressedFilesSoundRight()
@@ -263,6 +300,63 @@ void SoundFileTest::aJumpPastTheEndIsTheEnd()
     // And back again.
     QVERIFY(file.value()->seek(1));
     QVERIFY(file.value()->read());
+}
+
+void SoundFileTest::trackerMusicPlays()
+{
+    const auto file = SoundFile::open(sample("tone.mod"));
+    QVERIFY2(file, qPrintable(file ? QString() : file.failure().detail));
+    SoundFile& sound = *file.value();
+    QCOMPARE(sound.tags().title, QStringLiteral("Paper boats"));
+    // Thirteen rows; its last note may ring on.
+    QVERIFY2(std::abs(sound.durationSeconds() - 1.56) < 0.01, qPrintable(QString::number(sound.durationSeconds())));
+
+    const std::vector<float> samples = readToTheEnd(sound);
+    const double played = static_cast<double>(samples.size()) / sound.channels() / sound.sampleRateHz();
+    QVERIFY2(played > 1.5 && played < 1.7, qPrintable(QString::number(played)));
+    QVERIFY(*std::ranges::max_element(samples) > 0.4F);
+}
+
+void SoundFileTest::endlessMusicFadesOut()
+{
+    const auto file = SoundFile::open(sample("tone.nsf"));
+    QVERIFY2(file, qPrintable(file ? QString() : file.failure().detail));
+    SoundFile& sound = *file.value();
+    QCOMPARE(sound.durationSeconds(), 150.0);
+    QCOMPARE(sound.tags().album, QStringLiteral("Evening pier"));
+    QCOMPARE(sound.tags().artist, QStringLiteral("Mara Quill"));
+
+    const auto loudest = [](const SoundBlock& block) {
+        return std::abs(*std::ranges::max_element(block.samples, {}, [](float value) { return std::abs(value); }));
+    };
+    QVERIFY(sound.seek(140));
+    const std::optional<SoundBlock> before = sound.read();
+    QVERIFY(before);
+    QVERIFY(loudest(*before) > 0.15F);
+
+    SoundBlock last;
+    while (std::optional<SoundBlock> block = sound.read()) {
+        last = std::move(*block);
+    }
+    QVERIFY(loudest(last) < 0.01F);
+    QVERIFY2(std::abs(last.startSeconds - 150) < 0.1, qPrintable(QString::number(last.startSeconds)));
+}
+
+void SoundFileTest::everySoundCodecIsBuiltIn()
+{
+    QStringList missing;
+    for (const QString& name : QString::fromLatin1(KnownCodecs).split(QLatin1Char(' '))) {
+        const AVCodecDescriptor* codec = avcodec_descriptor_get_by_name(name.toLatin1().constData());
+        if (codec == nullptr || avcodec_find_decoder(codec->id) == nullptr) {
+            missing.append(name);
+        }
+    }
+    QCOMPARE(missing, QStringList());
+
+    // Lists of other files and addresses stay out.
+    for (const char* name : {"hls", "dash", "concat", "rtsp", "sdp", "imf"}) {
+        QVERIFY2(av_find_input_format(name) == nullptr, name);
+    }
 }
 
 void SoundFileTest::tagsAndCoverAreRead_data()
@@ -354,7 +448,10 @@ void SoundFileTest::extensionsAreKnownInAnyCase()
     QVERIFY(!decoding::isOwnFormat(QStringLiteral("song.flac")));
     QVERIFY(!decoding::isOwnFormat(QStringLiteral("ape")));
 
-    QStringList unique = decoding::ownExtensions();
+    // Downloaded songs, which Windows plays.
+    QVERIFY(!decoding::isOwnFormat(QStringLiteral("song.webm")));
+
+    QStringList unique = decoding::ownExtensions() + decoding::videoExtensions();
     QCOMPARE(unique.removeDuplicates(), 0);
 }
 
