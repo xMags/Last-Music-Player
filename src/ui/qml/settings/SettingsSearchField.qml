@@ -4,7 +4,7 @@ import LastMusicPlayer
 
 // The search field of Settings. What is typed is SettingsStyle.query; Escape empties it.
 Rectangle {
-    id: field
+    id: searchField
 
     function clear() {
         input.clear()
@@ -71,6 +71,12 @@ Rectangle {
             Accessible.name: qsTr("Clear search")
             onClicked: input.clear()
         }
+    }
+
+    PressOutside {
+        field: searchField
+        active: input.activeFocus
+        onPressed: input.focus = false
     }
 
     HoverHandler { cursorShape: Qt.IBeamCursor }

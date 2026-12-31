@@ -26,6 +26,8 @@ FocusScope {
     property bool pill: false
     // On a coloured ground: see-through, with white text.
     property bool glass: false
+    // What belongs to the field without lying in it, such as a list under it.
+    property Item companion: null
 
     readonly property color ink: glass && !Theme.highContrast ? "white" : Theme.fg
     readonly property color quietInk: glass && !Theme.highContrast ? Qt.rgba(1, 1, 1, 0.92) : Theme.fgTertiary
@@ -57,6 +59,11 @@ FocusScope {
         input.selectAll()
     }
 
+    // Takes the caret out of the field.
+    function leaveField() {
+        root.focus = false
+    }
+
     // Puts the caret after the text.
     function focusAtEnd() {
         input.forceActiveFocus(Qt.OtherFocusReason)
@@ -71,6 +78,13 @@ FocusScope {
 
         interval: Motion.searchCommitDelay
         onTriggered: root.queryCommitted(input.text)
+    }
+
+    PressOutside {
+        field: root
+        companion: root.companion
+        active: input.activeFocus
+        onPressed: root.leaveField()
     }
 
     BoxShadow {

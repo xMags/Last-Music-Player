@@ -148,6 +148,7 @@ private slots:
     void withoutSuggestionsTheAccountsSearchAnswers();
     void leavingShowsWhatTheResultsAreOf();
     void thePanelOpensWithTheBoxAndClosesBesideIt();
+    void aClickElsewhereTakesTheCaretOut();
     void theKeyboardWorksThePanelFromTheBox();
 
 private:
@@ -536,6 +537,45 @@ void SearchBoxViewModelTest::thePanelOpensWithTheBoxAndClosesBesideIt()
                       row->mapToScene(QPointF(row->width() / 2, row->height() / 2)).toPoint());
     QTRY_VERIFY(shown("SearchPanel") == nullptr);
     QCOMPARE(m_results->query(), QStringLiteral("rain"));
+}
+
+void SearchBoxViewModelTest::aClickElsewhereTakesTheCaretOut()
+{
+    showBar();
+    const auto hasCaret = [this] {
+        const QQuickItem* focused = m_window->activeFocusItem();
+        return focused != nullptr && focused->inherits("QQuickTextInput");
+    };
+    const auto clickPage = [this] {
+        QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, QPoint(20, 600));
+    };
+
+    // With no panel open, the click also does its own work.
+    clickBox();
+    QVERIFY(hasCaret());
+    clickPage();
+    QTRY_VERIFY(!hasCaret());
+    QCOMPARE(m_window->property("clicksBehind").toInt(), 1);
+
+    m_recent->add(SearchEntry::ofWords(QStringLiteral("rain")));
+    clickBox();
+    QTRY_VERIFY(shown("SearchPanel") != nullptr);
+    clickBox();
+    QCoreApplication::processEvents();
+    QVERIFY(hasCaret());
+    clickPage();
+    QTRY_VERIFY(!hasCaret());
+
+    // A search that has started needs no caret either.
+    clickBox();
+    type("night");
+    QTest::keyClick(m_window.get(), Qt::Key_Return);
+    QTRY_VERIFY(!hasCaret());
+    QCOMPARE(m_results->query(), QStringLiteral("night"));
+
+    // Asked for again, it is back.
+    m_box->requestFocus();
+    QTRY_VERIFY(hasCaret());
 }
 
 void SearchBoxViewModelTest::theKeyboardWorksThePanelFromTheBox()

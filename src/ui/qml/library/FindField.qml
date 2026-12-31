@@ -34,6 +34,12 @@ FocusScope {
         onTriggered: root.commit()
     }
 
+    PressOutside {
+        field: root
+        active: input.activeFocus
+        onPressed: root.focus = false
+    }
+
     Rectangle {
         anchors.fill: parent
         radius: height / 2

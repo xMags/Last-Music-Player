@@ -93,6 +93,7 @@ Item {
 
         function onPicked() {
             bar.open = false
+            box.leaveField()
         }
     }
 
@@ -145,6 +146,7 @@ Item {
         y: Math.round((bar.boxRowHeight - height) / 2) + 2
         width: Math.min(implicitWidth, room)
         pill: true
+        companion: panel
         // Links only lead somewhere where they can be imported.
         placeholderText: {
             if (App.source.onlyThisPc)

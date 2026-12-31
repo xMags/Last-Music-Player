@@ -674,6 +674,8 @@ qt_add_qml_module(lmp_ui
         shell/AppRoot.h
         shell/PlaybackKeyGuard.cpp
         shell/PlaybackKeyGuard.h
+        shell/PressOutside.cpp
+        shell/PressOutside.h
         shell/ProfileViewModel.cpp
         shell/ProfileViewModel.h
         shell/ShellLayoutViewModel.cpp
