@@ -165,6 +165,10 @@ lmp_add_test(tst_player_random_use
     SOURCES core/tst_player_random_use.cpp core/PlayerFixture.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_core)
 
+lmp_add_test(tst_download_random_use
+    SOURCES core/tst_download_random_use.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_settings_store
     SOURCES core/tst_settings_store.cpp
     LIBS lmp_core)
