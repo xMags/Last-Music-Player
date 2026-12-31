@@ -12,7 +12,7 @@
         <translation>Cierra sesión primero para cambiar</translation>
     </message>
     <message>
-        <source>Magneto account</source>
+        <source>Magneto Account</source>
         <translation>Cuenta de Magneto</translation>
     </message>
     <message>

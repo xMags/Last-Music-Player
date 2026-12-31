@@ -239,7 +239,7 @@ void AccountsTopicTest::oneAccountAtATime()
     show(AccountsQml);
     QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
     QTRY_VERIFY(find(QStringLiteral("Name owner-a")));
-    QVERIFY(find(QStringLiteral("Magneto account")));
+    QVERIFY(find(QStringLiteral("Magneto Account")));
     QVERIFY(!find(QStringLiteral("Last Music")));
     QVERIFY(!find(QStringLiteral("Display name")));
     QVERIFY(find(QStringLiteral("Sign out first to switch")));

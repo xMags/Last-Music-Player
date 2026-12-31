@@ -12,7 +12,7 @@
         <translation>Saia primeiro para trocar</translation>
     </message>
     <message>
-        <source>Magneto account</source>
+        <source>Magneto Account</source>
         <translation>Conta Magneto</translation>
     </message>
     <message>

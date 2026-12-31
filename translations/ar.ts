@@ -12,7 +12,7 @@
         <translation>سجّل الخروج أولاً للتبديل</translation>
     </message>
     <message>
-        <source>Magneto account</source>
+        <source>Magneto Account</source>
         <translation>حساب Magneto</translation>
     </message>
     <message>

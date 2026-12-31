@@ -12,7 +12,7 @@
         <translation>बदलने के लिए पहले साइन आउट करें</translation>
     </message>
     <message>
-        <source>Magneto account</source>
+        <source>Magneto Account</source>
         <translation>Magneto खाता</translation>
     </message>
     <message>

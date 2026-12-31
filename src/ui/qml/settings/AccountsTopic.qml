@@ -27,7 +27,7 @@ SettingsGroup {
         shown: topic.connected
 
         SettingsAccountRow {
-            readonly property string place: topic.atOwnServer ? App.source.serverAddress : qsTr("Magneto account")
+            readonly property string place: topic.atOwnServer ? App.source.serverAddress : qsTr("Magneto Account")
 
             title: App.source.accountName
             description: App.source.accountStatusError ? App.source.accountStatus
