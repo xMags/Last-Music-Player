@@ -55,54 +55,96 @@ class TrackListViewTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void init();
+    void cleanup();
+
     void aRowCanBeCarriedFarDownTheList();
+    void aListThatChangesEndsTheDrag();
+
+private:
+    lmp::ui::MotionEffects m_effects;
+    std::unique_ptr<lmp::ui::AppRoot> m_app;
+    std::unique_ptr<lmp::ui::TrackListModel> m_model;
+    std::unique_ptr<QQmlEngine> m_engine;
+    std::unique_ptr<QQuickWindow> m_window;
+    QQuickItem* m_list = nullptr;
+    QQuickItem* m_view = nullptr;
 };
+
+void TrackListViewTest::init()
+{
+    m_app = std::make_unique<lmp::ui::AppRoot>(lmp::ui::AppRoot::Parts{.effects = &m_effects});
+    lmp::ui::AppRoot::registerInstance(m_app.get());
+    m_model = std::make_unique<lmp::ui::TrackListModel>();
+    m_model->setTracks(songs());
+
+    m_engine = std::make_unique<QQmlEngine>();
+    QQmlComponent component(m_engine.get());
+    component.setData(ListQml, QUrl(QStringLiteral("qrc:/test/Window.qml")));
+    m_window.reset(qobject_cast<QQuickWindow*>(
+        component.createWithInitialProperties({{QStringLiteral("songs"), QVariant::fromValue(m_model.get())}})));
+    QVERIFY2(m_window, qPrintable(component.errorString()));
+    QVERIFY(QTest::qWaitForWindowExposed(m_window.get()));
+    m_list = m_window->property("list").value<QQuickItem*>();
+    QVERIFY(m_list != nullptr);
+    m_view = m_list->property("view").value<QQuickItem*>();
+    QVERIFY(m_view != nullptr);
+    QTRY_COMPARE(m_view->property("count").toInt(), SongCount);
+    QTest::qWait(300);
+}
+
+void TrackListViewTest::cleanup()
+{
+    m_window.reset();
+    m_engine.reset();
+    m_model.reset();
+    m_app.reset();
+}
 
 void TrackListViewTest::aRowCanBeCarriedFarDownTheList()
 {
-    lmp::ui::MotionEffects effects;
-    lmp::ui::AppRoot app(lmp::ui::AppRoot::Parts{.effects = &effects});
-    lmp::ui::AppRoot::registerInstance(&app);
-    lmp::ui::TrackListModel model;
-    model.setTracks(songs());
-
-    QQmlEngine engine;
-    QQmlComponent component(&engine);
-    component.setData(ListQml, QUrl(QStringLiteral("qrc:/test/Window.qml")));
-    const std::unique_ptr<QObject> window(
-        component.createWithInitialProperties({{QStringLiteral("songs"), QVariant::fromValue(&model)}}));
-    QVERIFY2(window, qPrintable(component.errorString()));
-    auto* quickWindow = qobject_cast<QQuickWindow*>(window.get());
-    QVERIFY(QTest::qWaitForWindowExposed(quickWindow));
-    auto* list = window->property("list").value<QQuickItem*>();
-    QVERIFY(list != nullptr);
-    auto* view = list->property("view").value<QQuickItem*>();
-    QVERIFY(view != nullptr);
-    QTRY_COMPARE(view->property("count").toInt(), SongCount);
-    QTest::qWait(300);
-
-    QSignalSpy moves(list, SIGNAL(moveRequested(int, int)));
-    const QPoint nearBottom(200, quickWindow->height() - 10);
-    QTest::mousePress(quickWindow, Qt::LeftButton, Qt::NoModifier, QPoint(200, 70));
-    QTest::mouseMove(quickWindow, QPoint(200, 120));
-    QTest::mouseMove(quickWindow, QPoint(200, 300));
-    QTest::mouseMove(quickWindow, nearBottom);
-    QCOMPARE(list->property("dragFrom").toInt(), 0);
-    QTRY_VERIFY_WITH_TIMEOUT(view->property("contentY").toReal() > FarDown, 15000);
+    QSignalSpy moves(m_list, SIGNAL(moveRequested(int, int)));
+    const QPoint nearBottom(200, m_window->height() - 10);
+    QTest::mousePress(m_window.get(), Qt::LeftButton, Qt::NoModifier, QPoint(200, 70));
+    QTest::mouseMove(m_window.get(), QPoint(200, 120));
+    QTest::mouseMove(m_window.get(), QPoint(200, 300));
+    QTest::mouseMove(m_window.get(), nearBottom);
+    QCOMPARE(m_list->property("dragFrom").toInt(), 0);
+    QTRY_VERIFY_WITH_TIMEOUT(m_view->property("contentY").toReal() > FarDown, 15000);
 
     // Still in the hand, and in sight.
     QCOMPARE(moves.count(), 0);
-    QCOMPARE(list->property("dragFrom").toInt(), 0);
+    QCOMPARE(m_list->property("dragFrom").toInt(), 0);
     QQuickItem* carriedRow = nullptr;
-    QVERIFY(QMetaObject::invokeMethod(view, "itemAtIndex", Q_RETURN_ARG(QQuickItem*, carriedRow), Q_ARG(int, 0)));
+    QVERIFY(QMetaObject::invokeMethod(m_view, "itemAtIndex", Q_RETURN_ARG(QQuickItem*, carriedRow), Q_ARG(int, 0)));
     QVERIFY(carriedRow != nullptr);
     QVERIFY(carriedRow->isVisible());
 
-    const int target = list->property("dragTarget").toInt();
-    QTest::mouseRelease(quickWindow, Qt::LeftButton, Qt::NoModifier, nearBottom);
+    const int target = m_list->property("dragTarget").toInt();
+    QTest::mouseRelease(m_window.get(), Qt::LeftButton, Qt::NoModifier, nearBottom);
     QTRY_COMPARE(moves.count(), 1);
     QCOMPARE(moves.first().at(0).toInt(), 0);
     QCOMPARE(moves.first().at(1).toInt(), target);
+}
+
+void TrackListViewTest::aListThatChangesEndsTheDrag()
+{
+    QSignalSpy moves(m_list, SIGNAL(moveRequested(int, int)));
+    const QPoint start(200, 200);
+    const QPoint end(200, 400);
+    QTest::mousePress(m_window.get(), Qt::LeftButton, Qt::NoModifier, start);
+    QTest::mouseMove(m_window.get(), QPoint(200, 260));
+    QTest::mouseMove(m_window.get(), end);
+    QVERIFY(m_list->property("dragFrom").toInt() > 0);
+
+    // Another device removed the first song: every row number now means another song.
+    m_model->setTracks(songs().sliced(1));
+    QTRY_COMPARE(m_view->property("count").toInt(), SongCount - 1);
+    QCOMPARE(m_list->property("dragFrom").toInt(), -1);
+
+    QTest::mouseRelease(m_window.get(), Qt::LeftButton, Qt::NoModifier, end);
+    QTest::qWait(50);
+    QCOMPARE(moves.count(), 0);
 }
 
 QTEST_MAIN(TrackListViewTest)

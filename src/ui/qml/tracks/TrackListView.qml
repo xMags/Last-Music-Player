@@ -113,6 +113,11 @@ Item {
         root.pinned = false
     }
 
+    function endDrag() {
+        root.dragFrom = -1
+        root.dragOffset = 0
+    }
+
     Connections {
         target: root.view
         enabled: root.pinned && root.holdStart
@@ -346,14 +351,13 @@ Item {
                         } else if (root.dragFrom >= 0) {
                             const from = root.dragFrom
                             const to = root.dragTarget
-                            root.dragFrom = -1
-                            root.dragOffset = 0
+                            root.endDrag()
                             if (to >= 0 && to !== from)
                                 root.moveRequested(from, to)
                         }
                     }
                     onTranslationChanged: {
-                        if (!drag.active)
+                        if (!drag.active || root.dragFrom < 0)
                             return
                         root.dragPointerShift = drag.translation.y
                         root.dragOffset = root.dragPointerShift + list.contentY - root.dragStartContentY
@@ -363,6 +367,17 @@ Item {
                             edgeScroll.pointerY = drag.centroid.scenePosition.y - list.mapToItem(null, 0, 0).y
                     }
                 }
+            }
+
+            // Rows are moved by number: once others come, go or move, the
+            // numbers mean other songs, so the drag ends without a move.
+            Connections {
+                target: root.dragFrom >= 0 ? root.model : null
+
+                function onRowsInserted() { root.endDrag() }
+                function onRowsRemoved() { root.endDrag() }
+                function onRowsMoved() { root.endDrag() }
+                function onModelReset() { root.endDrag() }
             }
 
             // Scrolls while a dragged row is held near the top or bottom edge.
