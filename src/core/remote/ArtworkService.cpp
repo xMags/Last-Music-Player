@@ -96,6 +96,14 @@ template <typename T>
     return coverLink.isEmpty() ? net::normalizeArtworkUrlForDisplay(artworkUrl) : coverLink;
 }
 
+// A page instead of the picture: a network's sign-in page answers every address with one.
+[[nodiscard]] bool isWebPage(const QByteArray& bytes)
+{
+    constexpr qsizetype StartLength = 256;
+    const QByteArray start = bytes.first(std::min(bytes.size(), StartLength)).trimmed().toLower();
+    return start.startsWith("<!doctype html") || start.startsWith("<html");
+}
+
 const QString kOpenScope = QStringLiteral("open");
 
 [[nodiscard]] Failure notOnThisPc()
@@ -263,7 +271,7 @@ void ArtworkService::onProbe(const QString& key, quint64 id, const std::optional
     if (found == m_requests.end() || found->id != id || !found->probing) {
         return; // dropped meanwhile (an account change)
     }
-    if (bytes && !bytes->isEmpty()) {
+    if (bytes && !bytes->isEmpty() && !isWebPage(*bytes)) {
         Request request = m_requests.take(key);
         qCDebug(lcPerf) << "cover read from disk:" << bytes->size() << "bytes";
         store(key, *bytes);
@@ -513,7 +521,7 @@ void ArtworkService::onAttempt(const QString& key, quint64 id, Priority slot, in
         return;
     }
     const bool current = m_deps.mode.isCurrent(scope);
-    if (bytes && !bytes.value().isEmpty()) {
+    if (bytes && !bytes.value().isEmpty() && !isWebPage(bytes.value())) {
         if (!current) {
             // The bytes belong to an account that is no longer shown.
             Request request = m_requests.take(key);
@@ -531,7 +539,7 @@ void ArtworkService::onAttempt(const QString& key, quint64 id, Priority slot, in
         complete(slot);
         return;
     }
-    const Failure failure = bytes ? Failure::of(FailureKind::InvalidResponse, QStringLiteral("empty picture"))
+    const Failure failure = bytes ? Failure::of(FailureKind::InvalidResponse, QStringLiteral("no picture in the answer"))
                                   : bytes.failure();
     const bool transient = !bytes && isTransient(failure) && serverWait(failure) <= MaxServerWait;
     // A quick retry keeps its slot. After a time-out, or when a server asks

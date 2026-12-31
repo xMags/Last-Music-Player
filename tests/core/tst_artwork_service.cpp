@@ -95,6 +95,8 @@ private slots:
     void coverLinksLoadFromTheAccountService();
     void coversWaitForTheStoredSessionCheck();
     void aPictureOnDiskNeedsNoNetwork();
+    void aWebPageIsNoPicture();
+    void aWebPageKeptAsAPictureIsFetchedAgain();
     void melometasCoversShowAgainWithoutAConnection();
     void offlineAsksNobodyForACover();
     void anAccountsKeptCoversShowInOtherModesFromDiskOnly();
@@ -461,6 +463,51 @@ void ArtworkServiceTest::coversWaitForTheStoredSessionCheck()
     QVERIFY(QTest::qWaitFor([&refused]() { return refused.isFinished(); }, 2000));
     QVERIFY(!refused.result());
     QCOMPARE(rejected.modes.session.transport.requestCount(other), 0);
+}
+
+void ArtworkServiceTest::aWebPageIsNoPicture()
+{
+    QTemporaryDir folder;
+    lmp::core::remote::ArtworkDiskCache disk(folder.path());
+    ArtworkFixture fixture(&disk);
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    FakeHttpTransport& transport = fixture.modes.session.transport;
+
+    // What a network's sign-in page answers to every address.
+    transport.script(QStringLiteral("/7.jpg"), FakeHttpTransport::ok("\r\n<!DOCTYPE html><html>Sign in</html>"));
+    const QFuture<Result<QByteArray>> page = fixture.service.fetch(picture(7));
+    QTRY_VERIFY(page.isFinished());
+    QVERIFY(!page.result().isOk());
+
+    transport.script(QStringLiteral("/7.jpg"), FakeHttpTransport::ok("direct"));
+    const QFuture<Result<QByteArray>> again = fixture.service.fetch(picture(7));
+    QTRY_VERIFY(again.isFinished());
+    QCOMPARE(again.result().value(), QByteArray("direct"));
+
+    // A drawing starts like a web page and is a picture all the same.
+    const QByteArray drawing("<?xml version=\"1.0\"?><svg></svg>");
+    transport.script(QStringLiteral("/8.jpg"), FakeHttpTransport::ok(drawing));
+    const QFuture<Result<QByteArray>> drawn = fixture.service.fetch(picture(8));
+    QTRY_VERIFY(drawn.isFinished());
+    QCOMPARE(drawn.result().value(), drawing);
+}
+
+void ArtworkServiceTest::aWebPageKeptAsAPictureIsFetchedAgain()
+{
+    QTemporaryDir folder;
+    lmp::core::remote::ArtworkDiskCache disk(folder.path());
+    ArtworkFixture fixture(&disk);
+    fixture.modes.modes.start();
+    QVERIFY(fixture.modes.modes.setMode(lmp::core::mode::SourceMode::Addons));
+    const QString key = fixture.service.diskKey(picture(7));
+    disk.store(key, "<html>Sign in</html>");
+    QTRY_VERIFY(disk.read(key).result().has_value());
+
+    fixture.modes.session.transport.script(QStringLiteral("/7.jpg"), FakeHttpTransport::ok("direct"));
+    const QFuture<Result<QByteArray>> fetched = fixture.service.fetch(picture(7));
+    QTRY_VERIFY(fetched.isFinished());
+    QCOMPARE(fetched.result().value(), QByteArray("direct"));
 }
 
 void ArtworkServiceTest::aPictureOnDiskNeedsNoNetwork()
