@@ -31,6 +31,7 @@ private slots:
     void init();
     void cleanup();
     void libraryPagesFollowWhatTheSourceHas();
+    void podcastsAndRadioFollowWhatTheSourceHas();
     void theOpenPageIsLit();
     void deeperPagesLeaveTheirPlaceLit();
     void foldsAreKeptBetweenRuns();
@@ -110,6 +111,16 @@ void SidebarViewModelTest::libraryPagesFollowWhatTheSourceHas()
     // The sidebar without labels lists the same pages in a menu.
     QCOMPARE(m_sidebar->libraryMenu()->count(), 3);
     QCOMPARE(m_sidebar->libraryMenu()->idAt(2), QStringLiteral("albums"));
+}
+
+void SidebarViewModelTest::podcastsAndRadioFollowWhatTheSourceHas()
+{
+    QCOMPARE(m_sidebar->navItems()->rowCount(), 2);
+    QCOMPARE(m_sidebar->broadcastItems()->rowCount(), 0);
+
+    m_sidebar->setShownViews({.podcasts = true, .stations = true});
+    QCOMPARE(m_sidebar->navItems()->rowCount(), 2);
+    QCOMPARE(m_sidebar->broadcastItems()->rowCount(), 2);
 }
 
 void SidebarViewModelTest::theOpenPageIsLit()

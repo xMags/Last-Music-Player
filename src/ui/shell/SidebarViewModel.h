@@ -41,6 +41,8 @@ class SidebarViewModel : public QObject {
     QML_UNCREATABLE("Provided by App.sidebar")
 
     Q_PROPERTY(lmp::ui::SidebarNavListModel* navItems READ navItems CONSTANT FINAL)
+    // Podcasts and live radio, below Library; empty without a source of them.
+    Q_PROPERTY(lmp::ui::SidebarNavListModel* broadcastItems READ broadcastItems CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::SidebarPlaylistListModel* playlists READ playlists CONSTANT FINAL)
     // Library's pages; Downloads is one of them here.
     Q_PROPERTY(lmp::ui::SidebarNavListModel* libraryItems READ libraryItems CONSTANT FINAL)
@@ -90,6 +92,7 @@ public:
     explicit SidebarViewModel(Parts parts, QObject* parent = nullptr);
 
     [[nodiscard]] SidebarNavListModel* navItems() { return &m_navItems; }
+    [[nodiscard]] SidebarNavListModel* broadcastItems() { return &m_broadcastItems; }
     [[nodiscard]] SidebarPlaylistListModel* playlists() { return &m_playlists; }
     [[nodiscard]] SidebarNavListModel* libraryItems() { return &m_libraryItems; }
     [[nodiscard]] MenuItemListModel* libraryMenu() { return &m_libraryMenu; }
@@ -140,6 +143,7 @@ private:
     core::TrackActions& m_actions;
     ShownViews m_shownViews;
     SidebarNavListModel m_navItems;
+    SidebarNavListModel m_broadcastItems;
     SidebarNavListModel m_libraryItems;
     MenuItemListModel m_libraryMenu;
     SidebarPlaylistListModel m_playlists;

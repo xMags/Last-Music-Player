@@ -20,12 +20,17 @@ constexpr QLatin1StringView kLikedSongs{"smart-liked"};
 constexpr QLatin1StringView kLikedPlace{"liked"};
 constexpr QLatin1StringView kAllPlaylists{"playlists"};
 
-QList<SidebarNavListModel::Item> mainViews(const SidebarViewModel::ShownViews& shown)
+QList<SidebarNavListModel::Item> mainViews()
 {
-    QList<SidebarNavListModel::Item> views{
+    return {
         {static_cast<int>(Route::Kind::Home), Navigator::tr("Home"), QStringLiteral("home")},
         {static_cast<int>(Route::Kind::Browse), Navigator::tr("Browse"), QStringLiteral("browse")},
     };
+}
+
+QList<SidebarNavListModel::Item> broadcastViews(const SidebarViewModel::ShownViews& shown)
+{
+    QList<SidebarNavListModel::Item> views;
     if (shown.podcasts) {
         views.append({static_cast<int>(Route::Kind::Podcasts), Navigator::tr("Podcasts"), QStringLiteral("podcasts")});
     }
@@ -60,7 +65,8 @@ SidebarViewModel::SidebarViewModel(Parts parts, QObject* parent)
     , m_navigator(parts.navigator)
     , m_reader(parts.reader)
     , m_actions(parts.actions)
-    , m_navItems(mainViews({}))
+    , m_navItems(mainViews())
+    , m_broadcastItems({})
     , m_libraryItems({})
     , m_settings(parts.settings)
     , m_active{.kind = static_cast<int>(Route::Kind::Home), .page = {}}
@@ -84,7 +90,7 @@ void SidebarViewModel::setShownViews(const ShownViews& shown)
 {
     if (shown != m_shownViews) {
         m_shownViews = shown;
-        m_navItems.setItems(mainViews(shown));
+        m_broadcastItems.setItems(broadcastViews(shown));
         showLibraryItems();
     }
 }

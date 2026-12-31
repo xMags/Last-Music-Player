@@ -6,8 +6,8 @@ import QtQuick.Templates as T
 import LastMusicPlayer
 
 // The left sidebar (index.html 72-93; styles.css 250-406): the brand row, the
-// main views, Library and Playlists with their pages below them, a label while only this PC's music plays
-// and the profile card. At 899px and below
+// main views, Library with its pages, podcasts and live radio, Playlists with its own, a label
+// while only this PC's music plays and the profile card. At 899px and below
 // it is a 64px icon rail: labels and the profile text hide, the rows centre
 // their icons and Library opens its pages as a menu.
 GlassSurface {
@@ -68,24 +68,7 @@ GlassSurface {
             Repeater {
                 model: App.sidebar.navItems
 
-                NavItem {
-                    id: navRow
-
-                    required property int kind
-                    required property string label
-                    required property string iconName
-
-                    width: column.width
-                    text: label
-                    active: kind === App.sidebar.activeKind
-                    collapsed: sidebar.collapsed
-                    leading: Icon {
-                        name: "nav-" + navRow.iconName + (navRow.active ? "-active" : "")
-                        size: 22
-                        color: navRow.active ? Theme.accentColor : Theme.fg
-                    }
-                    onClicked: App.sidebar.openView(kind)
-                }
+                ViewRow { width: column.width }
             }
 
             NavItem {
@@ -136,6 +119,12 @@ GlassSurface {
                         onClicked: App.sidebar.openLibraryPage(page)
                     }
                 }
+            }
+
+            Repeater {
+                model: App.sidebar.broadcastItems
+
+                ViewRow { width: column.width }
             }
 
             SidebarFold {
@@ -198,6 +187,25 @@ GlassSurface {
                 }
             }
         }
+    }
+
+    // One of the main views, or podcasts and live radio.
+    component ViewRow: NavItem {
+        id: viewRow
+
+        required property int kind
+        required property string label
+        required property string iconName
+
+        text: label
+        active: kind === App.sidebar.activeKind
+        collapsed: sidebar.collapsed
+        leading: Icon {
+            name: "nav-" + viewRow.iconName + (viewRow.active ? "-active" : "")
+            size: 22
+            color: viewRow.active ? Theme.accentColor : Theme.fg
+        }
+        onClicked: App.sidebar.openView(kind)
     }
 
     // A page of Library or Playlists.
