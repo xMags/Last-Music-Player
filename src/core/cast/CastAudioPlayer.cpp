@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace lmp::core::cast {
 
@@ -52,6 +53,7 @@ quint64 CastAudioPlayer::open(const QUrl& source, bool autoplay, double startAtS
     const quint64 id = ++m_loadId;
     m_previousMediaSessionId = m_mediaSessionId;
     m_mediaSessionId = 0;
+    m_playsOnceOpen.reset();
     m_duration = 0.0;
     m_position = std::isfinite(startAtSeconds) ? std::max(0.0, startAtSeconds) : 0.0;
     m_state = State::Loading;
@@ -87,6 +89,10 @@ void CastAudioPlayer::play()
     if (m_session == nullptr || m_loadId == 0) {
         return;
     }
+    if (m_mediaSessionId == 0) {
+        m_playsOnceOpen = true;
+        return;
+    }
     if (m_state == State::Ended) {
         m_session->seek(0.0);
     }
@@ -95,9 +101,14 @@ void CastAudioPlayer::play()
 
 void CastAudioPlayer::pause()
 {
-    if (m_session != nullptr) {
-        m_session->pause();
+    if (m_session == nullptr) {
+        return;
     }
+    if (m_mediaSessionId == 0) {
+        m_playsOnceOpen = false;
+        return;
+    }
+    m_session->pause();
 }
 
 void CastAudioPlayer::seek(double seconds)
@@ -172,6 +183,9 @@ void CastAudioPlayer::applyStatus(const CastMediaStatus& status)
     if (status.playerState == QLatin1StringView("LOADING") || status.playerState.isEmpty()) {
         return;
     }
+    if (pausesOnceOpen(status.playerState)) {
+        return;
+    }
     m_position = std::isfinite(status.currentTime) ? std::max(0.0, status.currentTime) : m_position;
     m_sinceStatus.restart();
     emit positionChanged(id, m_position);
@@ -193,6 +207,23 @@ void CastAudioPlayer::applyStatus(const CastMediaStatus& status)
     if (id == m_loadId) {
         setStalled(status.playerState == QLatin1StringView("BUFFERING"));
     }
+}
+
+bool CastAudioPlayer::pausesOnceOpen(const QString& playerState)
+{
+    if (!m_playsOnceOpen || m_mediaSessionId == 0 || m_session == nullptr) {
+        return false;
+    }
+    const bool plays = *std::exchange(m_playsOnceOpen, std::nullopt);
+    const bool isPaused = playerState == QLatin1StringView("PAUSED");
+    if (plays && isPaused) {
+        m_session->play();
+    }
+    if (plays || isPaused) {
+        return false;
+    }
+    m_session->pause();
+    return true;
 }
 
 void CastAudioPlayer::report(State state)

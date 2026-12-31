@@ -6,6 +6,8 @@
 #include <QPointer>
 #include <QTimer>
 
+#include <optional>
+
 namespace lmp::core::cast {
 
 class CastSession;
@@ -52,6 +54,9 @@ public:
 private:
     void report(State state);
     void setStalled(bool isStalled);
+    // Passes on what was asked for while the device was still opening the
+    // song. True when it was asked to pause, so its Playing is out of date.
+    [[nodiscard]] bool pausesOnceOpen(const QString& playerState);
     void tick();
 
     QPointer<CastSession> m_session;
@@ -66,6 +71,9 @@ private:
     // and the one before it, whose statuses are dropped.
     qint64 m_mediaSessionId = 0;
     qint64 m_previousMediaSessionId = 0;
+    // What was asked for before the device named its media session, which it
+    // can only be told afterwards.
+    std::optional<bool> m_playsOnceOpen;
     double m_duration = 0.0;
     double m_position = 0.0;
     QElapsedTimer m_sinceStatus;

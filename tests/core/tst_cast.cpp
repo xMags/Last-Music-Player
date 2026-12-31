@@ -443,6 +443,29 @@ private slots:
         QCOMPARE(positions.last().at(1).toDouble(), 200.0);
     }
 
+    void castPlayerPausesASongThatWasStillOpening()
+    {
+        SessionFixture fixture;
+        fixture.makeReady();
+        cast::CastAudioPlayer player;
+        player.setSession(fixture.session.get());
+        (void)player.open(QUrl(QStringLiteral("https://media.invalid/a.mp3")), true, 0.0);
+
+        // The device can only be told once it names its media session.
+        player.pause();
+        fixture.transport->written.clear();
+        fixture.transport->deliver(cast::MediaNamespace, mediaStatus(9, QStringLiteral("PLAYING"), 0.0, 200.0));
+        QVERIFY(!fixture.transport->written.isEmpty());
+        QCOMPARE(payloadOf(fixture.transport->messages().last()).value("type").toString(), QStringLiteral("PAUSE"));
+        QCOMPARE(player.state(), IAudioPlayer::State::Loading);
+
+        fixture.transport->deliver(cast::MediaNamespace, mediaStatus(9, QStringLiteral("PAUSED"), 0.1));
+        QCOMPARE(player.state(), IAudioPlayer::State::Paused);
+        // Play on the device itself still counts.
+        fixture.transport->deliver(cast::MediaNamespace, mediaStatus(9, QStringLiteral("PLAYING"), 0.2));
+        QCOMPARE(player.state(), IAudioPlayer::State::Playing);
+    }
+
     void castPlayerIgnoresTheEarlierSongsStatus()
     {
         SessionFixture fixture;
