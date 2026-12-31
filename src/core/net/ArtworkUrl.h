@@ -8,7 +8,7 @@ namespace lmp::core::net {
 // shape and any query fields: surrounding white space is trimmed, a size
 // segment of the form "=w<n>-h<n>..." (or its percent-encoded "%3Dw" form)
 // becomes "=w1200-h1200-l90-rj", and a "<w>x<h>bb." or "<w>x<h>cc." segment of
-// an image/thumb address becomes 1200x1200. Anything else is unchanged.
+// an address with an "image/thumb" folder becomes 1200x1200. Anything else is unchanged.
 [[nodiscard]] QString normalizeArtworkUrlForDisplay(const QString& artworkUrl);
 
 // An artwork address that is safe to keep and sync, or empty. A server's

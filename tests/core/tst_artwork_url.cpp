@@ -29,13 +29,13 @@ void ArtworkUrlTest::displaySizeIsRaised()
                  "https://provider.example/v1/artwork?url=https%3A%2F%2Fimages.example.test%2Fcover%3Dw1200-h1200-l90-rj"
                  "&media_token=artwork.1.signature"));
     QCOMPARE(normalizeArtworkUrlForDisplay(
-                 QStringLiteral("https://images.example.test/image/thumb/Music211/v4/cover.jpg/100x100bb.jpg")),
-             QStringLiteral("https://images.example.test/image/thumb/Music211/v4/cover.jpg/1200x1200bb.jpg"));
+                 QStringLiteral("https://images.example.test/image/thumb/cover.jpg/100x100bb.jpg")),
+             QStringLiteral("https://images.example.test/image/thumb/cover.jpg/1200x1200bb.jpg"));
     QCOMPARE(normalizeArtworkUrlForDisplay(QStringLiteral(
                  "https://relay.example/v1/artwork?url=https%3A%2F%2Fimages.example.test%2Fimage%2Fthumb%2Fcover%2F300x300cc.webp&x=1")),
              QStringLiteral(
                  "https://relay.example/v1/artwork?url=https%3A%2F%2Fimages.example.test%2Fimage%2Fthumb%2Fcover%2F1200x1200cc.webp&x=1"));
-    // Another image host keeps its size segment.
+    // Any other folder keeps its size segment.
     QCOMPARE(normalizeArtworkUrlForDisplay(QStringLiteral("https://images.example.test/100x100bb.jpg")),
              QStringLiteral("https://images.example.test/100x100bb.jpg"));
     // A size marker without both numbers is left alone.

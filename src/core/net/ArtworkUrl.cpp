@@ -71,13 +71,14 @@ bool tryReplaceWidthHeightSize(QString& text, QLatin1StringView marker, QLatin1S
     return false;
 }
 
-// Rewrites the last "<w>x<h>bb." or "<w>x<h>cc." segment of an address on
-// an image/thumb folder to 1200x1200, when that segment starts a path
-// part ('/' or an encoded "%2f" before it).
+// Rewrites the last "<w>x<h>bb." or "<w>x<h>cc." segment of an address with an
+// "image/thumb" folder to 1200x1200, when that segment starts a path part
+// ('/' or an encoded "%2f" before it).
 bool tryReplaceCdnSquareSize(QString& text)
 {
     const QString lowered = lowerEachUnit(text);
-    if (!lowered.contains(QLatin1StringView("/image/thumb/"))) {
+    if (!lowered.contains(QLatin1StringView("/image/thumb/"))
+        && !lowered.contains(QLatin1StringView("%2fimage%2fthumb%2f"))) {
         return false;
     }
 
