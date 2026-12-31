@@ -100,7 +100,8 @@ public:
 
     // Shows exactly these songs. Those shown already keep their rows.
     void setTracks(QList<core::Track> tracks);
-    // Shows the source's songs, first page at once.
+    // Shows the source's songs, first page at once. When they are the ones shown
+    // already, the rows stay.
     void setSource(std::shared_ptr<TrackPageSource> source);
     // Loads every remaining page (before playing the whole list).
     void fetchAll();
@@ -122,6 +123,8 @@ signals:
     void countChanged();
 
 private:
+    // Every row loaded so far is what `source` gives too.
+    [[nodiscard]] bool holdsSameSongs(TrackPageSource* source) const;
     void appendPage();
     void appendTracks(const QList<core::Track>& tracks);
     void replaceTracks(const QList<core::Track>& tracks);

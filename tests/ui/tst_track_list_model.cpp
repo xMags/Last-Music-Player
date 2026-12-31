@@ -69,6 +69,7 @@ private slots:
     void unknownLengthShowsNothing();
     void aPlayIsNamedByItsDayAndTime();
     void longListLoadsInPages();
+    void theSameSongsAgainKeepTheirRows();
     void fetchAllLoadsEverything();
     void shrunkenSourceStopsAsking();
     void playingAndLikedChangeOnlyTheirRows();
@@ -151,6 +152,27 @@ void TrackListModelTest::longListLoadsInPages()
     QVERIFY(!model.canFetchMore({}));
     QCOMPARE(pages->pages, 3);
     QCOMPARE(model.data(model.index(249), TrackListModel::NumberRole).toInt(), 250);
+}
+
+void TrackListModelTest::theSameSongsAgainKeepTheirRows()
+{
+    TrackListModel model;
+    model.setSource(std::make_shared<FakePages>(250));
+    model.fetchMore({});
+    QSignalSpy reset(&model, &QAbstractItemModel::modelReset);
+    QSignalSpy inserted(&model, &QAbstractItemModel::rowsInserted);
+
+    model.setSource(std::make_shared<FakePages>(250));
+    QCOMPARE(reset.count(), 0);
+    QCOMPARE(inserted.count(), 0);
+    QCOMPARE(model.rowCount(), 200);
+    // The new source goes on where the old one stopped.
+    model.fetchMore({});
+    QCOMPARE(model.rowCount(), 250);
+
+    model.setSource(std::make_shared<FakePages>(249));
+    QCOMPARE(reset.count(), 1);
+    QCOMPARE(model.totalCount(), 249);
 }
 
 void TrackListModelTest::fetchAllLoadsEverything()

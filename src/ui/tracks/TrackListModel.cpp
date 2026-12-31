@@ -193,6 +193,13 @@ void TrackListModel::setTracks(QList<core::Track> tracks)
 
 void TrackListModel::setSource(std::shared_ptr<TrackPageSource> source)
 {
+    // A page read again as it opens mostly finds the same songs: the rows on
+    // screen, and how far they are scrolled, stay as they are.
+    if (holdsSameSongs(source.get())) {
+        m_source = std::move(source);
+        setSelectedRows({});
+        return;
+    }
     beginResetModel();
     m_source = std::move(source);
     m_selected.clear();
@@ -204,6 +211,12 @@ void TrackListModel::setSource(std::shared_ptr<TrackPageSource> source)
         appendPage();
     }
     emit countChanged();
+}
+
+bool TrackListModel::holdsSameSongs(TrackPageSource* source) const
+{
+    return m_source && source != nullptr && !m_tracks.isEmpty() && source->count() == m_total
+        && source->page(0, count()) == m_tracks;
 }
 
 void TrackListModel::fetchAll()
