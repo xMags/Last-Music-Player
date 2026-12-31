@@ -42,6 +42,8 @@ Rectangle {
         spacing: 2
         model: root.choices
         currentIndex: root.currentIndex
+        // Other choices would put the list back to its first.
+        onModelChanged: currentIndex = Qt.binding(() => root.currentIndex)
         highlightFollowsCurrentItem: false
         keyNavigationEnabled: false
 

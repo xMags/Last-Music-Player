@@ -55,6 +55,14 @@ Item {
             height: 38
         }
     }
+
+    SegmentedControl {
+        objectName: "tabs"
+        y: 300
+        width: 300
+        choices: ["Up Next", "History"]
+        currentIndex: 1
+    }
 }
 )";
 
@@ -78,6 +86,7 @@ private slots:
     void aRowFoldsItsPagesAway();
     void onlyAFoldedRowSpeaksForItsPages();
     void addingLeavesTheRowAsItIs();
+    void aRenamedTabLeavesTheChosenOne();
 
 private:
     [[nodiscard]] QQuickItem* item(const char* name) const { return m_host->findChild<QQuickItem*>(QLatin1StringView(name)); }
@@ -161,6 +170,28 @@ void LibraryControlsTest::addingLeavesTheRowAsItIs()
     click(FoldAdd);
     QCOMPARE(m_host->property("adds").toInt(), 1);
     QVERIFY(item("fold")->property("open").toBool());
+}
+
+void LibraryControlsTest::aRenamedTabLeavesTheChosenOne()
+{
+    QQuickItem* tabs = item("tabs");
+    const auto strip = [tabs]() {
+        for (QQuickItem* child : tabs->childItems()) {
+            if (child->property("currentIndex").isValid()) {
+                return child;
+            }
+        }
+        return static_cast<QQuickItem*>(nullptr);
+    };
+    QVERIFY(strip());
+    QCOMPARE(strip()->property("currentIndex").toInt(), 1);
+
+    tabs->setProperty("choices", QStringList({QStringLiteral("Stations"), QStringLiteral("History")}));
+    QCOMPARE(strip()->property("currentIndex").toInt(), 1);
+
+    // It still follows what is chosen.
+    tabs->setProperty("currentIndex", 0);
+    QCOMPARE(strip()->property("currentIndex").toInt(), 0);
 }
 
 QTEST_MAIN(LibraryControlsTest)
