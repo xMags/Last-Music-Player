@@ -40,6 +40,7 @@ public:
     [[nodiscard]] static QString artworkFileFor(const Track& track);
 
 private:
+    [[nodiscard]] platform::IMediaControls::PlaybackStatus currentStatus() const;
     void applyEnabled();
     void onTrackChanged();
     void onStateChanged();

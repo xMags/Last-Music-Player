@@ -86,6 +86,7 @@ private slots:
     void aStateChangeSendsProgressAtOnce();
     void toggleAndSkipCommandsReachThePlayer();
     void playAndPauseActOnlyWhenTheyChangeSomething();
+    void aLoadingSongCanBePausedAndResumed();
     void artworkFileFollowsTheCoverRules();
 };
 
@@ -240,6 +241,24 @@ void MediaControlsBridgeTest::playAndPauseActOnlyWhenTheyChangeSomething()
     f.fixture.audio.playing();
     f.controls.send(Command::Stop);
     QCOMPARE(f.fixture.audio.pauseCalls, 2);
+}
+
+void MediaControlsBridgeTest::aLoadingSongCanBePausedAndResumed()
+{
+    BridgeFixture f;
+    QVERIFY(f.fixture.ok());
+    f.makeBridge();
+    f.player->playTrack(f.fixture.song(QStringLiteral("a")));
+    settle();
+    QCOMPARE(f.controls.statusCalls.last(), Status::Changing);
+
+    f.controls.send(Command::Pause);
+    QVERIFY(!f.player->playingOrStarting());
+    QCOMPARE(f.controls.statusCalls.last(), Status::Paused);
+
+    f.controls.send(Command::Play);
+    QVERIFY(f.player->playingOrStarting());
+    QCOMPARE(f.controls.statusCalls.last(), Status::Changing);
 }
 
 void MediaControlsBridgeTest::artworkFileFollowsTheCoverRules()

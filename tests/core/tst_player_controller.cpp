@@ -41,6 +41,8 @@ private slots:
     void playNextGoesFirstAndAddToQueueGoesLast();
     void shuffleAndPlayShufflesAndSavesShuffleOn();
     void togglePlayPausesAndResumes();
+    void aSongPausedWhileItLoadsStaysPaused();
+    void anotherSongStartsAfterAPauseWhileLoading();
     void autoplayLeavesASongTheListenerChoseAlone();
     void togglePlayWithoutASongDoesNothing();
     void nextMovesOnAndWrapsWhenManual();
@@ -187,6 +189,44 @@ void PlayerControllerTest::togglePlayPausesAndResumes()
     fixture.audio.playing();
     QCOMPARE(player->state(), PlayerController::State::Playing);
     QCOMPARE(fixture.audio.opens.size(), 1);
+}
+
+void PlayerControllerTest::aSongPausedWhileItLoadsStaysPaused()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    fixture.resolver.deferred = true;
+    auto player = fixture.makeController();
+    QSignalSpy changes(player.get(), &PlayerController::waitingForSoundChanged);
+    player->playTrack(fixture.song(QStringLiteral("a")));
+    QVERIFY(player->playingOrStarting());
+
+    player->togglePlay();
+    QVERIFY(!player->playingOrStarting());
+    QCOMPARE(changes.count(), 1);
+
+    fixture.resolver.finish(0);
+    QVERIFY(!fixture.audio.opens.last().autoplay);
+    fixture.audio.ready();
+    QCOMPARE(player->state(), PlayerController::State::Paused);
+}
+
+void PlayerControllerTest::anotherSongStartsAfterAPauseWhileLoading()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    fixture.resolver.deferred = true;
+    auto player = fixture.makeController();
+    player->playInContext(fixture.song(QStringLiteral("a")), fixture.songs({"a", "b"}));
+    player->togglePlay();
+    QSignalSpy changes(player.get(), &PlayerController::waitingForSoundChanged);
+
+    // Still loading, so only this signal can tell that play is wanted again.
+    player->next();
+
+    QCOMPARE(player->state(), PlayerController::State::Loading);
+    QVERIFY(player->playingOrStarting());
+    QCOMPARE(changes.count(), 1);
 }
 
 void PlayerControllerTest::autoplayLeavesASongTheListenerChoseAlone()

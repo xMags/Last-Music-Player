@@ -198,8 +198,7 @@ bool PlayerBarViewModel::playing() const
     if (remote()) {
         return m_connect->remote().playing;
     }
-    const State state = m_player.state();
-    return state == State::Playing || state == State::Loading;
+    return m_player.playingOrStarting();
 }
 
 bool PlayerBarViewModel::waiting() const

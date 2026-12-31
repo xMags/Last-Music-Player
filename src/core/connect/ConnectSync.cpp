@@ -108,6 +108,7 @@ ConnectSync::ConnectSync(Dependencies dependencies, QObject* parent)
     const auto changed = [this]() { schedulePublish(false); };
     connect(&player, &PlayerController::currentTrackChanged, this, changed);
     connect(&player, &PlayerController::stateChanged, this, changed);
+    connect(&player, &PlayerController::waitingForSoundChanged, this, changed);
     connect(&player, &PlayerController::positionChanged, this, changed);
     connect(&player, &PlayerController::durationChanged, this, changed);
     connect(&player, &PlayerController::volumeChanged, this, changed);
@@ -415,7 +416,7 @@ void ConnectSync::onTakeover(const Playback& state, bool play)
 void ConnectSync::onStop()
 {
     m_lastSent.reset();
-    m_dependencies.player.pauseForOtherDevice();
+    m_dependencies.player.pause();
 }
 
 void ConnectSync::onError(const QString& code)
@@ -481,7 +482,7 @@ void ConnectSync::enterRemote()
     m_heartbeat->stop();
     // Nothing plays here while another device does; a song that was loading
     // must not start.
-    m_dependencies.player.pauseForOtherDevice();
+    m_dependencies.player.pause();
 }
 
 void ConnectSync::leaveRemote(bool adopt)

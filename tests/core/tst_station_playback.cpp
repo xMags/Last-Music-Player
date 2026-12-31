@@ -38,6 +38,7 @@ private slots:
     void aStationThatStaysAwayIsTriedAgainLater();
     void sleepStopsAStationWaitingToReconnect();
     void anotherDeviceStopsAStationWaitingToReconnect();
+    void pauseStopsAStationWaitingToReconnect();
     void theOnlyStationIsNotStartedAgain();
     void aStationThatIsGoneSaysSo();
     void aStationThatKeepsDroppingOutStops();
@@ -157,13 +158,30 @@ void StationPlaybackTest::sleepStopsAStationWaitingToReconnect()
     QCOMPARE(m_fixture->audio.opens.size(), 2);
 }
 
+void StationPlaybackTest::pauseStopsAStationWaitingToReconnect()
+{
+    playStation();
+    m_fixture->resolver.refreshFailure = FailureKind::Server;
+    m_fixture->audio.end();
+    settle();
+    QCOMPARE(m_player->state(), State::Loading);
+    const int tries = m_fixture->resolver.refreshCalls;
+
+    m_player->togglePlay();
+    QCOMPARE(m_player->state(), State::Paused);
+
+    m_fixture->clock.advance(static_cast<std::uint64_t>(PlayerController::StationReconnectDelay.count()));
+    settle();
+    QCOMPARE(m_fixture->resolver.refreshCalls, tries);
+}
+
 void StationPlaybackTest::anotherDeviceStopsAStationWaitingToReconnect()
 {
     playStation();
     m_fixture->resolver.refreshFailure = FailureKind::Server;
     m_fixture->audio.end();
     settle();
-    m_player->pauseForOtherDevice();
+    m_player->pause();
     QCOMPARE(m_player->state(), State::Paused);
 
     m_fixture->resolver.refreshFailure.reset();

@@ -247,23 +247,19 @@ void PlayerController::togglePlay()
         load(*m_current, m_position, true, m_skipDirection, m_skipTrigger);
         return;
     }
-    const bool playingOrAboutTo = m_state == State::Playing || (m_state == State::Loading && m_wantsPlay);
-    m_wantsPlay = !playingOrAboutTo;
-    if (m_state == State::Loading) {
-        emit waitingForSoundChanged();
+    if (playingOrStarting()) {
+        pause();
+        return;
     }
+    setWantsPlay(true);
     if (m_audioLoadId == 0) {
         return; // applied when the source opens
     }
-    if (m_wantsPlay && m_state == State::Paused && playsStation()) {
+    if (m_state == State::Paused && playsStation()) {
         rejoinStation();
         return;
     }
-    if (m_wantsPlay) {
-        m_audio->play();
-    } else {
-        m_audio->pause();
-    }
+    m_audio->play();
 }
 
 void PlayerController::next()
@@ -414,11 +410,11 @@ void PlayerController::cancelLoading()
     setState(State::Paused);
 }
 
-void PlayerController::pauseForOtherDevice()
+void PlayerController::pause()
 {
     m_brokenSkipTimer->stop();
     m_reconnectTimer->stop();
-    m_wantsPlay = false;
+    setWantsPlay(false);
     if (playsStation() && m_state == State::Loading) {
         // Play joins it anew; a try to reconnect must not go on until then.
         cancelLoading();
@@ -589,6 +585,17 @@ void PlayerController::setState(State state)
     // Also a song from the last run, which was shown without being played.
     if (state == State::Playing) {
         emit autoplayExtensionWanted(false);
+    }
+}
+
+void PlayerController::setWantsPlay(bool wantsPlay)
+{
+    if (m_wantsPlay == wantsPlay) {
+        return;
+    }
+    m_wantsPlay = wantsPlay;
+    if (m_state == State::Loading) {
+        emit waitingForSoundChanged();
     }
 }
 

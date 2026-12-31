@@ -58,7 +58,7 @@ void PlayerController::load(const Track& track, double startAtSeconds, bool auto
 
     const RequestScope::Token token = m_loads.next();
     m_current = track;
-    m_wantsPlay = autoplay;
+    setWantsPlay(autoplay);
     m_startedThisLoad = false;
     m_endedThisLoad = false;
     // Each song gets its own tries at fetching its stream again.
@@ -84,7 +84,7 @@ void PlayerController::load(const Track& track, double startAtSeconds, bool auto
 void PlayerController::reopenCurrent(bool play)
 {
     const RequestScope::Token token = m_loads.next();
-    m_wantsPlay = play;
+    setWantsPlay(play);
     setState(State::Loading);
     m_resolver->resolve(*m_current)
         .then(this, [this, token](Result<TrackSource> source) { handleResolved(token, source); })

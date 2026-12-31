@@ -35,6 +35,7 @@ MediaControlsBridge::MediaControlsBridge(Services services, QObject* parent)
     connect(&m_player, &PlayerController::currentTrackChanged, this, &MediaControlsBridge::onTrackChanged);
     connect(&m_player, &PlayerController::trackDetailsChanged, this, &MediaControlsBridge::onTrackChanged);
     connect(&m_player, &PlayerController::stateChanged, this, &MediaControlsBridge::onStateChanged);
+    connect(&m_player, &PlayerController::waitingForSoundChanged, this, &MediaControlsBridge::onStateChanged);
     connect(&m_player, &PlayerController::positionChanged, this, [this]() { report(false); });
     connect(&m_player, &PlayerController::durationChanged, this, [this]() { report(false); });
     connect(&m_controls, &IMediaControls::commandReceived, this, &MediaControlsBridge::onCommand);
@@ -104,14 +105,22 @@ void MediaControlsBridge::onTrackChanged()
                     .artworkFilePath = artworkFileFor(*track)};
     }
     m_controls.setMetadata(metadata);
-    m_status = statusFor(m_player.state(), track.has_value());
+    m_status = currentStatus();
     m_controls.setPlaybackStatus(m_status);
     report(true);
 }
 
+IMediaControls::PlaybackStatus MediaControlsBridge::currentStatus() const
+{
+    // A song paused before it was open stays paused once it is.
+    const bool opensPaused = m_player.state() == PlayerController::State::Loading && !m_player.playingOrStarting();
+    return statusFor(opensPaused ? PlayerController::State::Paused : m_player.state(),
+                     m_player.currentTrack().has_value());
+}
+
 void MediaControlsBridge::onStateChanged()
 {
-    const IMediaControls::PlaybackStatus status = statusFor(m_player.state(), m_player.currentTrack().has_value());
+    const IMediaControls::PlaybackStatus status = currentStatus();
     if (status == m_status) {
         return;
     }
@@ -135,23 +144,20 @@ void MediaControlsBridge::report(bool force)
 void MediaControlsBridge::onCommand(IMediaControls::MediaCommand command)
 {
     // Play and Pause act only when they would change something, so a key
-    // that the system sends as Play never pauses. A song that is loading
-    // counts as on its way to playing: the controller only loads to play.
-    const PlayerController::State state = m_player.state();
-    const bool playing = state == PlayerController::State::Playing;
-    const bool startingOrPlaying = playing || state == PlayerController::State::Loading;
+    // that the system sends as Play never pauses.
+    const bool isPlayingOrStarting = m_player.playingOrStarting();
     switch (command) {
     case IMediaControls::MediaCommand::Toggle:
         m_player.togglePlay();
         return;
     case IMediaControls::MediaCommand::Play:
-        if (!startingOrPlaying) {
+        if (!isPlayingOrStarting) {
             m_player.togglePlay();
         }
         return;
     case IMediaControls::MediaCommand::Pause:
     case IMediaControls::MediaCommand::Stop:
-        if (playing) {
+        if (isPlayingOrStarting) {
             m_player.togglePlay();
         }
         return;

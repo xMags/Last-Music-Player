@@ -132,8 +132,10 @@ void PlayerBarViewModelTest::itSaysWhenItWaitsForSound()
     // Paused before it started: nothing is waited for, until play is asked for again.
     m_player->togglePlay();
     QVERIFY(!m_bar->waiting());
+    QVERIFY(!m_bar->playing());
     m_player->togglePlay();
     QVERIFY(m_bar->waiting());
+    QVERIFY(m_bar->playing());
 
     m_fixture->audio.start();
     QVERIFY(!m_bar->waiting());

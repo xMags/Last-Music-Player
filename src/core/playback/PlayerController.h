@@ -157,10 +157,9 @@ public:
     // (trackUnavailable).
     void takeOver(const Track& track, const QList<Track>& upcoming, const QList<Track>& previous, Shuffle shuffle,
                   RepeatMode repeatMode, double startAtSeconds, bool play);
-    // Another device plays now: pauses at once, and a song still loading
-    // (or a broken one about to be skipped) does not start. The song stays
-    // current, so Play continues it here.
-    void pauseForOtherDevice();
+    // Pauses at once, and a song still loading (or a broken one about to be
+    // skipped) does not start. The song stays current, so Play continues it.
+    void pause();
     [[nodiscard]] SleepTimer& sleepTimer() noexcept { return m_sleepTimer; }
     // What removeTracks took away.
     struct Removal {
@@ -227,7 +226,9 @@ signals:
     void currentTrackChanged();
     void trackDetailsChanged(); // updateTrackDetails() ran; the songs are the same
     void stateChanged();
-    void waitingForSoundChanged(); // while the state stayed the same
+    // Whether the song waits for sound, or whether it starts once it is
+    // open, changed while the state stayed the same.
+    void waitingForSoundChanged();
     void positionChanged();
     void durationChanged();
     void audioFormatChanged();
@@ -297,6 +298,7 @@ private:
     // Drops a source still on its way or opening, and stays paused on the song.
     void cancelLoading();
     void setState(State state);
+    void setWantsPlay(bool wantsPlay);
     void setPosition(double seconds);
     void setDuration(double seconds);
     void setAudioFormat(const std::optional<platform::AudioFormat>& format);
