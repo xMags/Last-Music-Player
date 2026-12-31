@@ -39,6 +39,9 @@ Item {
     // Loading in the full-screen player's colours.
     property bool onDark: false
 
+    // While the tile is being made its size and source arrive one by one;
+    // each would start a load of its own.
+    property bool made: false
     // The loading picture is up (LoadingArt says when).
     property bool loadingArtShown: false
     // Whose picture the tile shows, or is loading.
@@ -72,7 +75,7 @@ Item {
     implicitHeight: 160
 
     onSourceChanged: root.load()
-    onDecodeSizeChanged: root.load()
+    onDecodeSizeChanged: root.followSize()
     onScreenScaleChanged: root.load()
     // The id may change before the source or after it, in the same turn.
     onArtworkIdChanged: {
@@ -117,10 +120,24 @@ Item {
         return Qt.size(Math.ceil(root.decodeSize.width * scale), Math.ceil(root.decodeSize.height * scale))
     }
 
+    // While a window or a panel is being resized the picture in hand is drawn at
+    // the size of the moment; it is decoded again once the size has settled.
+    function followSize() {
+        const size = root.sizeToAskFor()
+        const nearlyRight = current.source.toString() === root.source.toString()
+            && size.width <= current.sourceSize.width * 1.5 && size.height <= current.sourceSize.height * 1.5
+        if (nearlyRight)
+            sizeSettled.restart()
+        else
+            root.load()
+    }
+
     // The only place the images get a source or a size, always the size
     // first: a bound size can lag behind the source and load the picture at
     // the old size (or at full size) before the right one.
     function load() {
+        if (!root.made)
+            return
         const size = root.sizeToAskFor()
         if (size.width <= 0 || size.height <= 0)
             return
@@ -144,7 +161,9 @@ Item {
 
     function reveal() {
         revealTimeout.stop()
-        if (Motion.reduced || previous.source.toString() === "") {
+        // The same picture at another size takes over unseen.
+        const samePicture = previous.source.toString() === current.source.toString()
+        if (Motion.reduced || previous.source.toString() === "" || samePicture) {
             current.opacity = 1
             previous.source = ""
             return
@@ -269,6 +288,13 @@ Item {
         onFinished: previous.source = ""
     }
 
+    Timer {
+        id: sizeSettled
+
+        interval: 150
+        onTriggered: root.load()
+    }
+
     // A slow picture should not keep the old one up for long.
     Timer {
         id: revealTimeout
@@ -279,6 +305,7 @@ Item {
 
     Component.onCompleted: {
         root.holdPlace()
+        root.made = true
         root.load()
     }
 }

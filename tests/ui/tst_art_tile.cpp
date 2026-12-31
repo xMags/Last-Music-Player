@@ -178,6 +178,35 @@ private slots:
         QVERIFY(allSized(provider->sizes()));
     }
 
+    void aResizeDecodesThePictureOnceAtItsEnd()
+    {
+        QQmlEngine engine;
+        auto* provider = new RecordingProvider(); // the engine owns it
+        engine.addImageProvider(QStringLiteral("recording"), provider);
+        QQuickWindow window; // never shown
+        QQmlComponent component(&engine);
+        component.setData(TileQml, QUrl());
+        std::unique_ptr<QObject> object(component.create());
+        QVERIFY2(object, qPrintable(component.errorString()));
+        auto* tile = qobject_cast<QQuickItem*>(object.get());
+        QVERIFY(tile);
+        tile->setParentItem(window.contentItem());
+        tile->setSize(QSizeF(100, 100));
+        tile->setProperty("source", QUrl(QStringLiteral("image://recording/cover")));
+        QTRY_VERIFY(tile->property("covered").toBool());
+        QCOMPARE(provider->sizes().size(), std::size_t{1});
+
+        for (int width = 101; width <= 130; ++width) {
+            tile->setSize(QSizeF(width, width));
+            QVERIFY(tile->property("covered").toBool());
+        }
+        QTRY_COMPARE(provider->sizes().size(), std::size_t{2});
+        QTRY_VERIFY(tile->property("covered").toBool());
+        QVERIFY(provider->sizes().back().width() > provider->sizes().front().width());
+        QTest::qWait(300);
+        QCOMPARE(provider->sizes().size(), std::size_t{2});
+    }
+
     // Loading shows the skeleton block, a loaded picture neither placeholder,
     // and no picture (none given, or one that fails) a drawing without text.
     void placeholdersFollowThePicture()
