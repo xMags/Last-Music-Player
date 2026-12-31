@@ -736,12 +736,12 @@
 <context>
     <name>ChartsPage</name>
     <message>
-        <source>CHARTS</source>
-        <translation>चार्ट</translation>
+        <source>Top charts</source>
+        <translation>टॉप चार्ट</translation>
     </message>
     <message>
-        <source>These charts are unavailable.</source>
-        <translation>ये चार्ट उपलब्ध नहीं हैं।</translation>
+        <source>The charts didn&apos;t load</source>
+        <translation>चार्ट लोड नहीं हुए</translation>
     </message>
 </context>
 <context>
@@ -798,6 +798,36 @@
     </message>
 </context>
 <context>
+    <name>ConnectCurrentRow</name>
+    <message>
+        <source>Stop</source>
+        <translation>रोकें</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectHelp</name>
+    <message>
+        <source>Don&apos;t see your device?</source>
+        <translation>आपका डिवाइस नहीं दिख रहा?</translation>
+    </message>
+    <message>
+        <source>Computers and phones</source>
+        <translation>कंप्यूटर और फ़ोन</translation>
+    </message>
+    <message>
+        <source>Open Last Music with the same account</source>
+        <translation>उसी अकाउंट से Last Music खोलें</translation>
+    </message>
+    <message>
+        <source>TVs and speakers</source>
+        <translation>टीवी और स्पीकर</translation>
+    </message>
+    <message>
+        <source>Use the same Wi-Fi as this PC</source>
+        <translation>इस PC वाला ही Wi-Fi इस्तेमाल करें</translation>
+    </message>
+</context>
+<context>
     <name>ConnectPanel</name>
     <message>
         <source>Connect</source>
@@ -808,28 +838,16 @@
         <translation>बंद करें</translation>
     </message>
     <message>
-        <source>Stop</source>
-        <translation>रोकें</translation>
+        <source>Playing on</source>
+        <translation>यहां चल रहा है</translation>
     </message>
     <message>
-        <source>Cast</source>
-        <translation>कास्ट करें</translation>
+        <source>Your devices</source>
+        <translation>आपके डिवाइस</translation>
     </message>
     <message>
-        <source>Don&apos;t see your device?</source>
-        <translation>आपका डिवाइस नहीं दिख रहा?</translation>
-    </message>
-    <message>
-        <source>Open Last Music on it and sign in to this account; it shows up here while the app is open. TVs and speakers need to be on the same Wi-Fi as this device.</source>
-        <translation>उस पर Last Music खोलें और इसी अकाउंट से साइन इन करें; ऐप खुला रहने तक वह यहां दिखेगा। TV और स्पीकर उसी Wi-Fi पर होने चाहिए जिस पर यह डिवाइस है।</translation>
-    </message>
-    <message>
-        <source>What can I connect to?</source>
-        <translation>किन डिवाइस से कनेक्ट कर सकते हैं?</translation>
-    </message>
-    <message>
-        <source>Last Music on your other computers, browsers and Android phones, and Google Cast TVs and speakers. Choosing one moves the music there; the others become remotes.</source>
-        <translation>आपके दूसरे कंप्यूटर, ब्राउज़र और Android फ़ोन पर Last Music, और Google Cast वाले TV और स्पीकर। किसी एक को चुनने पर म्यूज़िक वहां चलने लगता है और बाकी डिवाइस रिमोट बन जाते हैं।</translation>
+        <source>TVs and speakers</source>
+        <translation>टीवी और स्पीकर</translation>
     </message>
 </context>
 <context>
@@ -2743,10 +2761,6 @@
 <context>
     <name>HomeWelcomeCard</name>
     <message>
-        <source>Getting started</source>
-        <translation>शुरुआत करें</translation>
-    </message>
-    <message>
         <source>Your music starts here</source>
         <translation>आपका म्यूज़िक यहां से शुरू होता है</translation>
     </message>
@@ -3107,6 +3121,17 @@
     </message>
 </context>
 <context>
+    <name>ListNotLoaded</name>
+    <message>
+        <source>Check your internet connection.</source>
+        <translation>अपना इंटरनेट कनेक्शन जांचें।</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>फिर से कोशिश करें</translation>
+    </message>
+</context>
+<context>
     <name>LiveLine</name>
     <message>
         <source>Live</source>
@@ -3364,12 +3389,9 @@
         <source>Moods</source>
         <translation>मूड</translation>
     </message>
-</context>
-<context>
-    <name>MusicCategoriesPage</name>
     <message>
-        <source>This list is not available right now.</source>
-        <translation>यह लिस्ट अभी उपलब्ध नहीं है।</translation>
+        <source>The moods didn&apos;t load</source>
+        <translation>मूड लोड नहीं हुए</translation>
     </message>
 </context>
 <context>
@@ -3478,12 +3500,24 @@
         <translation>जॉनर</translation>
     </message>
     <message>
+        <source>The genres didn&apos;t load</source>
+        <translation>जॉनर लोड नहीं हुए</translation>
+    </message>
+    <message>
         <source>Decades</source>
         <translation>दशक</translation>
     </message>
     <message>
+        <source>The decades didn&apos;t load</source>
+        <translation>दशक लोड नहीं हुए</translation>
+    </message>
+    <message>
         <source>Topics</source>
         <translation>विषय</translation>
+    </message>
+    <message>
+        <source>The topics didn&apos;t load</source>
+        <translation>विषय लोड नहीं हुए</translation>
     </message>
 </context>
 <context>
@@ -4101,8 +4135,8 @@
 <context>
     <name>QueueList</name>
     <message>
-        <source>Your queue is clear.</source>
-        <translation>आपकी क्यू खाली है।</translation>
+        <source>No songs up next</source>
+        <translation>आगे कोई गाना नहीं है</translation>
     </message>
 </context>
 <context>
@@ -4124,10 +4158,6 @@
     <message>
         <source>Up next</source>
         <translation>अगले गाने</translation>
-    </message>
-    <message>
-        <source>NEXT IN QUEUE</source>
-        <translation>क्यू में आगे</translation>
     </message>
     <message>
         <source>Clear the queue</source>
@@ -5671,7 +5701,33 @@
     </message>
 </context>
 <context>
-    <name>WelcomeFlow</name>
+    <name>WelcomeArtists</name>
+    <message>
+        <source>Loading artists…</source>
+        <translation>आर्टिस्ट लोड हो रहे हैं…</translation>
+    </message>
+    <message>
+        <source>The search did not work. Try again.</source>
+        <translation>खोज नहीं हो पाई। फिर से कोशिश करें।</translation>
+    </message>
+    <message>
+        <source>No artists found for “%1”.</source>
+        <translation>“%1” के लिए कोई आर्टिस्ट नहीं मिला।</translation>
+    </message>
+    <message>
+        <source>Search for an artist</source>
+        <translation>आर्टिस्ट खोजें</translation>
+    </message>
+</context>
+<context>
+    <name>WelcomeFoot</name>
+    <message>
+        <source>Back to languages</source>
+        <translation>भाषाओं पर वापस जाएं</translation>
+    </message>
+</context>
+<context>
+    <name>WelcomeHead</name>
     <message>
         <source>Last Music</source>
         <translation>Last Music</translation>
@@ -5700,21 +5756,20 @@
         <source>Sign out</source>
         <translation>साइन आउट करें</translation>
     </message>
-    <message>
-        <source>Music region</source>
-        <translation>म्यूज़िक क्षेत्र</translation>
-    </message>
+</context>
+<context>
+    <name>WelcomeLanguages</name>
     <message>
         <source>Search languages</source>
         <translation>भाषाएं खोजें</translation>
     </message>
     <message>
-        <source>Search for an artist</source>
-        <translation>आर्टिस्ट खोजें</translation>
+        <source>Music region</source>
+        <translation>म्यूज़िक क्षेत्र</translation>
     </message>
     <message>
-        <source>Could not load the languages.</source>
-        <translation>भाषाएं लोड नहीं हो सकीं।</translation>
+        <source>The languages didn&apos;t load</source>
+        <translation>भाषाएं लोड नहीं हुईं</translation>
     </message>
     <message>
         <source>Loading languages…</source>
@@ -5723,30 +5778,6 @@
     <message>
         <source>No languages match “%1”.</source>
         <translation>“%1” से मिलती कोई भाषा नहीं है।</translation>
-    </message>
-    <message>
-        <source>The search did not work. Try again.</source>
-        <translation>खोज नहीं हो पाई। फिर से कोशिश करें।</translation>
-    </message>
-    <message>
-        <source>No artists found for “%1”.</source>
-        <translation>“%1” के लिए कोई आर्टिस्ट नहीं मिला।</translation>
-    </message>
-    <message>
-        <source>Loading artists…</source>
-        <translation>आर्टिस्ट लोड हो रहे हैं…</translation>
-    </message>
-    <message>
-        <source>Back</source>
-        <translation>वापस</translation>
-    </message>
-    <message>
-        <source>Back to languages</source>
-        <translation>भाषाओं पर वापस जाएं</translation>
-    </message>
-    <message>
-        <source>Try again</source>
-        <translation>फिर से कोशिश करें</translation>
     </message>
 </context>
 <context>
@@ -6415,32 +6446,12 @@
         <translation>%1 (वहां चलाने के लिए उसे खोलें)</translation>
     </message>
     <message>
-        <source>Playing %1</source>
-        <translation>%1 चल रहा है</translation>
-    </message>
-    <message>
-        <source>Paused: %1</source>
-        <translation>पॉज़ है: %1</translation>
-    </message>
-    <message>
-        <source>Casting from this device</source>
-        <translation>इस डिवाइस से कास्ट हो रहा है</translation>
-    </message>
-    <message>
         <source>On %1</source>
         <translation>%1 पर</translation>
     </message>
     <message>
         <source>This computer</source>
         <translation>यह कंप्यूटर</translation>
-    </message>
-    <message>
-        <source>Stop casting and play here</source>
-        <translation>कास्ट करना बंद करें और यहां चलाएं</translation>
-    </message>
-    <message>
-        <source>Last Music</source>
-        <translation>Last Music</translation>
     </message>
     <message>
         <source>Click anywhere in Last Music there first</source>
@@ -6457,10 +6468,6 @@
     <message>
         <source>Connecting to %1...</source>
         <translation>%1 से कनेक्ट हो रहा है...</translation>
-    </message>
-    <message>
-        <source>Google Cast</source>
-        <translation>Google Cast</translation>
     </message>
     <message>
         <source>Looking for TVs and speakers...</source>
@@ -6556,8 +6563,8 @@
         <translation>दशक</translation>
     </message>
     <message>
-        <source>AROUND THE WORLD</source>
-        <translation>दुनिया भर से</translation>
+        <source>Worldwide</source>
+        <translation>पूरी दुनिया</translation>
     </message>
     <message>
         <source>MOOD</source>
@@ -6650,34 +6657,6 @@
     <message>
         <source>New Albums</source>
         <translation>नए एल्बम</translation>
-    </message>
-    <message>
-        <source>COLLECTIONS</source>
-        <translation>कलेक्शन</translation>
-    </message>
-    <message>
-        <source>NEW AND TRENDING</source>
-        <translation>नया और ट्रेंडिंग</translation>
-    </message>
-    <message>
-        <source>SONGS</source>
-        <translation>गाने</translation>
-    </message>
-    <message>
-        <source>ALBUMS</source>
-        <translation>एल्बम</translation>
-    </message>
-    <message>
-        <source>ARTISTS</source>
-        <translation>आर्टिस्ट</translation>
-    </message>
-    <message>
-        <source>PLAYLISTS</source>
-        <translation>प्लेलिस्ट</translation>
-    </message>
-    <message>
-        <source>FOR YOU</source>
-        <translation>आपके लिए</translation>
     </message>
     <message>
         <source>Remixes and uploads</source>
@@ -8469,36 +8448,8 @@
         <translation>सुझाव अभी उपलब्ध नहीं हैं। आप आगे बढ़ सकते हैं।</translation>
     </message>
     <message>
-        <source>Tune your recommendations</source>
-        <translation>अपने सुझाव बेहतर बनाएं</translation>
-    </message>
-    <message>
-        <source>Welcome to Last Music</source>
-        <translation>Last Music में आपका स्वागत है</translation>
-    </message>
-    <message>
-        <source>Almost there</source>
-        <translation>बस थोड़ा और</translation>
-    </message>
-    <message>
         <source>What do you listen to?</source>
         <translation>आप क्या सुनते हैं?</translation>
-    </message>
-    <message>
-        <source>Pick artists you like</source>
-        <translation>अपनी पसंद के आर्टिस्ट चुनें</translation>
-    </message>
-    <message>
-        <source>Pick %1 or more artists you like</source>
-        <translation>अपनी पसंद के %1 या ज़्यादा आर्टिस्ट चुनें</translation>
-    </message>
-    <message>
-        <source>Pick the languages you want in your recommendations. Search, charts and your library always show everything.</source>
-        <translation>वे भाषाएं चुनें जो आप अपने सुझावों में चाहते हैं। खोज, चार्ट और आपकी लाइब्रेरी में हमेशा सब कुछ दिखता है।</translation>
-    </message>
-    <message>
-        <source>Each pick is followed for you and brings in more artists like it. Your Home is built around them.</source>
-        <translation>आप जिस आर्टिस्ट को चुनते हैं, उसे आपके लिए फ़ॉलो कर लिया जाता है और उससे मिलते-जुलते आर्टिस्ट दिखते हैं। आपका होम इन्हीं से बनता है।</translation>
     </message>
     <message>
         <source>Pick at least one language</source>
@@ -8520,8 +8471,24 @@
         <translation>आगे बढ़ने के लिए %1 आर्टिस्ट चुनें</translation>
     </message>
     <message>
-        <source>%1 picked, %2 more to go</source>
-        <translation>%1 चुने गए, %2 और चुनें</translation>
+        <source>Who do you like?</source>
+        <translation>आपको कौन पसंद है?</translation>
+    </message>
+    <message>
+        <source>Pick the languages for your recommendations.</source>
+        <translation>अपने सुझावों की भाषाएं चुनें।</translation>
+    </message>
+    <message>
+        <source>Pick %1 or more. You will follow them.</source>
+        <translation>%1 या ज़्यादा चुनें। आप उन्हें फ़ॉलो करेंगे।</translation>
+    </message>
+    <message>
+        <source>You will follow the artists you pick.</source>
+        <translation>आप जिन आर्टिस्ट को चुनेंगे, उन्हें फ़ॉलो करेंगे।</translation>
+    </message>
+    <message>
+        <source>%1 more to go</source>
+        <translation>%1 और बाकी</translation>
     </message>
     <message>
         <source>No artists picked</source>
@@ -8624,12 +8591,12 @@
         <translation>पूरी दुनिया</translation>
     </message>
     <message>
-        <source>The countries are not available right now.</source>
-        <translation>देश अभी उपलब्ध नहीं हैं।</translation>
+        <source>The countries didn&apos;t load</source>
+        <translation>देश लोड नहीं हुए</translation>
     </message>
     <message>
-        <source>This country&apos;s music is not available right now.</source>
-        <translation>इस देश का म्यूज़िक अभी उपलब्ध नहीं है।</translation>
+        <source>This country&apos;s music didn&apos;t load</source>
+        <translation>इस देश का संगीत लोड नहीं हुआ</translation>
     </message>
 </context>
 </TS>

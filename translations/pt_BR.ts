@@ -736,12 +736,12 @@
 <context>
     <name>ChartsPage</name>
     <message>
-        <source>CHARTS</source>
-        <translation>PARADAS</translation>
+        <source>Top charts</source>
+        <translation>Principais paradas</translation>
     </message>
     <message>
-        <source>These charts are unavailable.</source>
-        <translation>Estas paradas não estão disponíveis.</translation>
+        <source>The charts didn&apos;t load</source>
+        <translation>As paradas não carregaram</translation>
     </message>
 </context>
 <context>
@@ -798,6 +798,36 @@
     </message>
 </context>
 <context>
+    <name>ConnectCurrentRow</name>
+    <message>
+        <source>Stop</source>
+        <translation>Parar</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectHelp</name>
+    <message>
+        <source>Don&apos;t see your device?</source>
+        <translation>Não encontrou seu dispositivo?</translation>
+    </message>
+    <message>
+        <source>Computers and phones</source>
+        <translation>Computadores e celulares</translation>
+    </message>
+    <message>
+        <source>Open Last Music with the same account</source>
+        <translation>Abra o Last Music com a mesma conta</translation>
+    </message>
+    <message>
+        <source>TVs and speakers</source>
+        <translation>TVs e alto-falantes</translation>
+    </message>
+    <message>
+        <source>Use the same Wi-Fi as this PC</source>
+        <translation>Use o mesmo Wi-Fi deste PC</translation>
+    </message>
+</context>
+<context>
     <name>ConnectPanel</name>
     <message>
         <source>Connect</source>
@@ -808,28 +838,16 @@
         <translation>Fechar</translation>
     </message>
     <message>
-        <source>Stop</source>
-        <translation>Parar</translation>
+        <source>Playing on</source>
+        <translation>Tocando em</translation>
     </message>
     <message>
-        <source>Cast</source>
-        <translation>Transmitir</translation>
+        <source>Your devices</source>
+        <translation>Seus dispositivos</translation>
     </message>
     <message>
-        <source>Don&apos;t see your device?</source>
-        <translation>Não encontrou seu dispositivo?</translation>
-    </message>
-    <message>
-        <source>Open Last Music on it and sign in to this account; it shows up here while the app is open. TVs and speakers need to be on the same Wi-Fi as this device.</source>
-        <translation>Abra o Last Music nele e entre nesta conta; ele aparece aqui enquanto o app estiver aberto. TVs e alto-falantes precisam estar na mesma rede Wi-Fi deste dispositivo.</translation>
-    </message>
-    <message>
-        <source>What can I connect to?</source>
-        <translation>A que posso me conectar?</translation>
-    </message>
-    <message>
-        <source>Last Music on your other computers, browsers and Android phones, and Google Cast TVs and speakers. Choosing one moves the music there; the others become remotes.</source>
-        <translation>Ao Last Music nos seus outros computadores, navegadores e celulares Android, e a TVs e alto-falantes com Google Cast. Ao escolher um deles, a música passa a tocar lá e os outros viram controles remotos.</translation>
+        <source>TVs and speakers</source>
+        <translation>TVs e alto-falantes</translation>
     </message>
 </context>
 <context>
@@ -2743,10 +2761,6 @@
 <context>
     <name>HomeWelcomeCard</name>
     <message>
-        <source>Getting started</source>
-        <translation>Primeiros passos</translation>
-    </message>
-    <message>
         <source>Your music starts here</source>
         <translation>Sua música começa aqui</translation>
     </message>
@@ -3107,6 +3121,17 @@
     </message>
 </context>
 <context>
+    <name>ListNotLoaded</name>
+    <message>
+        <source>Check your internet connection.</source>
+        <translation>Verifique sua conexão com a internet.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Tentar de novo</translation>
+    </message>
+</context>
+<context>
     <name>LiveLine</name>
     <message>
         <source>Live</source>
@@ -3364,12 +3389,9 @@
         <source>Moods</source>
         <translation>Climas</translation>
     </message>
-</context>
-<context>
-    <name>MusicCategoriesPage</name>
     <message>
-        <source>This list is not available right now.</source>
-        <translation>Esta lista não está disponível no momento.</translation>
+        <source>The moods didn&apos;t load</source>
+        <translation>Os climas não carregaram</translation>
     </message>
 </context>
 <context>
@@ -3478,12 +3500,24 @@
         <translation>Gêneros</translation>
     </message>
     <message>
+        <source>The genres didn&apos;t load</source>
+        <translation>Os gêneros não carregaram</translation>
+    </message>
+    <message>
         <source>Decades</source>
         <translation>Décadas</translation>
     </message>
     <message>
+        <source>The decades didn&apos;t load</source>
+        <translation>As décadas não carregaram</translation>
+    </message>
+    <message>
         <source>Topics</source>
         <translation>Temas</translation>
+    </message>
+    <message>
+        <source>The topics didn&apos;t load</source>
+        <translation>Os temas não carregaram</translation>
     </message>
 </context>
 <context>
@@ -4101,8 +4135,8 @@
 <context>
     <name>QueueList</name>
     <message>
-        <source>Your queue is clear.</source>
-        <translation>Sua fila está vazia.</translation>
+        <source>No songs up next</source>
+        <translation>Nenhuma música a seguir</translation>
     </message>
 </context>
 <context>
@@ -4124,10 +4158,6 @@
     <message>
         <source>Up next</source>
         <translation>A seguir</translation>
-    </message>
-    <message>
-        <source>NEXT IN QUEUE</source>
-        <translation>NA FILA</translation>
     </message>
     <message>
         <source>Clear the queue</source>
@@ -5671,7 +5701,33 @@
     </message>
 </context>
 <context>
-    <name>WelcomeFlow</name>
+    <name>WelcomeArtists</name>
+    <message>
+        <source>Loading artists…</source>
+        <translation>Carregando artistas…</translation>
+    </message>
+    <message>
+        <source>The search did not work. Try again.</source>
+        <translation>A busca não funcionou. Tente de novo.</translation>
+    </message>
+    <message>
+        <source>No artists found for “%1”.</source>
+        <translation>Nenhum artista encontrado para “%1”.</translation>
+    </message>
+    <message>
+        <source>Search for an artist</source>
+        <translation>Buscar um artista</translation>
+    </message>
+</context>
+<context>
+    <name>WelcomeFoot</name>
+    <message>
+        <source>Back to languages</source>
+        <translation>Voltar aos idiomas</translation>
+    </message>
+</context>
+<context>
+    <name>WelcomeHead</name>
     <message>
         <source>Last Music</source>
         <translation>Last Music</translation>
@@ -5700,21 +5756,20 @@
         <source>Sign out</source>
         <translation>Sair</translation>
     </message>
-    <message>
-        <source>Music region</source>
-        <translation>Região musical</translation>
-    </message>
+</context>
+<context>
+    <name>WelcomeLanguages</name>
     <message>
         <source>Search languages</source>
         <translation>Buscar idiomas</translation>
     </message>
     <message>
-        <source>Search for an artist</source>
-        <translation>Buscar um artista</translation>
+        <source>Music region</source>
+        <translation>Região musical</translation>
     </message>
     <message>
-        <source>Could not load the languages.</source>
-        <translation>Não foi possível carregar os idiomas.</translation>
+        <source>The languages didn&apos;t load</source>
+        <translation>Os idiomas não carregaram</translation>
     </message>
     <message>
         <source>Loading languages…</source>
@@ -5723,30 +5778,6 @@
     <message>
         <source>No languages match “%1”.</source>
         <translation>Nenhum idioma corresponde a “%1”.</translation>
-    </message>
-    <message>
-        <source>The search did not work. Try again.</source>
-        <translation>A busca não funcionou. Tente de novo.</translation>
-    </message>
-    <message>
-        <source>No artists found for “%1”.</source>
-        <translation>Nenhum artista encontrado para “%1”.</translation>
-    </message>
-    <message>
-        <source>Loading artists…</source>
-        <translation>Carregando artistas…</translation>
-    </message>
-    <message>
-        <source>Back</source>
-        <translation>Voltar</translation>
-    </message>
-    <message>
-        <source>Back to languages</source>
-        <translation>Voltar aos idiomas</translation>
-    </message>
-    <message>
-        <source>Try again</source>
-        <translation>Tentar de novo</translation>
     </message>
 </context>
 <context>
@@ -6415,32 +6446,12 @@
         <translation>%1 (abra o app nele para tocar lá)</translation>
     </message>
     <message>
-        <source>Playing %1</source>
-        <translation>Tocando %1</translation>
-    </message>
-    <message>
-        <source>Paused: %1</source>
-        <translation>Pausado: %1</translation>
-    </message>
-    <message>
-        <source>Casting from this device</source>
-        <translation>Transmitindo deste dispositivo</translation>
-    </message>
-    <message>
         <source>On %1</source>
         <translation>Em %1</translation>
     </message>
     <message>
         <source>This computer</source>
         <translation>Este computador</translation>
-    </message>
-    <message>
-        <source>Stop casting and play here</source>
-        <translation>Parar de transmitir e tocar aqui</translation>
-    </message>
-    <message>
-        <source>Last Music</source>
-        <translation>Last Music</translation>
     </message>
     <message>
         <source>Click anywhere in Last Music there first</source>
@@ -6457,10 +6468,6 @@
     <message>
         <source>Connecting to %1...</source>
         <translation>Conectando a %1...</translation>
-    </message>
-    <message>
-        <source>Google Cast</source>
-        <translation>Google Cast</translation>
     </message>
     <message>
         <source>Looking for TVs and speakers...</source>
@@ -6556,8 +6563,8 @@
         <translation>DÉCADA</translation>
     </message>
     <message>
-        <source>AROUND THE WORLD</source>
-        <translation>AO REDOR DO MUNDO</translation>
+        <source>Worldwide</source>
+        <translation>Mundo todo</translation>
     </message>
     <message>
         <source>MOOD</source>
@@ -6650,34 +6657,6 @@
     <message>
         <source>New Albums</source>
         <translation>Novos álbuns</translation>
-    </message>
-    <message>
-        <source>COLLECTIONS</source>
-        <translation>COLEÇÕES</translation>
-    </message>
-    <message>
-        <source>NEW AND TRENDING</source>
-        <translation>NOVIDADES E TENDÊNCIAS</translation>
-    </message>
-    <message>
-        <source>SONGS</source>
-        <translation>MÚSICAS</translation>
-    </message>
-    <message>
-        <source>ALBUMS</source>
-        <translation>ÁLBUNS</translation>
-    </message>
-    <message>
-        <source>ARTISTS</source>
-        <translation>ARTISTAS</translation>
-    </message>
-    <message>
-        <source>PLAYLISTS</source>
-        <translation>PLAYLISTS</translation>
-    </message>
-    <message>
-        <source>FOR YOU</source>
-        <translation>PARA VOCÊ</translation>
     </message>
     <message>
         <source>Remixes and uploads</source>
@@ -8469,36 +8448,8 @@
         <translation>As sugestões não estão disponíveis no momento. Você pode continuar.</translation>
     </message>
     <message>
-        <source>Tune your recommendations</source>
-        <translation>Ajuste suas recomendações</translation>
-    </message>
-    <message>
-        <source>Welcome to Last Music</source>
-        <translation>Boas-vindas ao Last Music</translation>
-    </message>
-    <message>
-        <source>Almost there</source>
-        <translation>Quase lá</translation>
-    </message>
-    <message>
         <source>What do you listen to?</source>
         <translation>O que você ouve?</translation>
-    </message>
-    <message>
-        <source>Pick artists you like</source>
-        <translation>Escolha artistas de que você gosta</translation>
-    </message>
-    <message>
-        <source>Pick %1 or more artists you like</source>
-        <translation>Escolha %1 ou mais artistas de que você gosta</translation>
-    </message>
-    <message>
-        <source>Pick the languages you want in your recommendations. Search, charts and your library always show everything.</source>
-        <translation>Escolha os idiomas que você quer nas recomendações. A busca, as paradas e sua biblioteca sempre mostram tudo.</translation>
-    </message>
-    <message>
-        <source>Each pick is followed for you and brings in more artists like it. Your Home is built around them.</source>
-        <translation>Você passa a seguir cada artista que escolher, e aparecem outros parecidos. Seu Início é montado a partir deles.</translation>
     </message>
     <message>
         <source>Pick at least one language</source>
@@ -8520,8 +8471,24 @@
         <translation>Escolha %1 artistas para continuar</translation>
     </message>
     <message>
-        <source>%1 picked, %2 more to go</source>
-        <translation>Escolhidos: %1. Ainda faltam: %2</translation>
+        <source>Who do you like?</source>
+        <translation>De quem você gosta?</translation>
+    </message>
+    <message>
+        <source>Pick the languages for your recommendations.</source>
+        <translation>Escolha os idiomas das suas recomendações.</translation>
+    </message>
+    <message>
+        <source>Pick %1 or more. You will follow them.</source>
+        <translation>Escolha %1 ou mais. Você vai segui-los.</translation>
+    </message>
+    <message>
+        <source>You will follow the artists you pick.</source>
+        <translation>Você vai seguir os artistas que escolher.</translation>
+    </message>
+    <message>
+        <source>%1 more to go</source>
+        <translation>Faltam %1</translation>
     </message>
     <message>
         <source>No artists picked</source>
@@ -8624,12 +8591,12 @@
         <translation>Mundo todo</translation>
     </message>
     <message>
-        <source>The countries are not available right now.</source>
-        <translation>Os países não estão disponíveis no momento.</translation>
+        <source>The countries didn&apos;t load</source>
+        <translation>Os países não carregaram</translation>
     </message>
     <message>
-        <source>This country&apos;s music is not available right now.</source>
-        <translation>As músicas deste país não estão disponíveis no momento.</translation>
+        <source>This country&apos;s music didn&apos;t load</source>
+        <translation>A música deste país não carregou</translation>
     </message>
 </context>
 </TS>

@@ -736,12 +736,12 @@
 <context>
     <name>ChartsPage</name>
     <message>
-        <source>CHARTS</source>
+        <source>Top charts</source>
         <translation>قوائم الأفضل</translation>
     </message>
     <message>
-        <source>These charts are unavailable.</source>
-        <translation>قوائم الأفضل هذه غير متاحة.</translation>
+        <source>The charts didn&apos;t load</source>
+        <translation>لم يتم تحميل القوائم</translation>
     </message>
 </context>
 <context>
@@ -798,6 +798,36 @@
     </message>
 </context>
 <context>
+    <name>ConnectCurrentRow</name>
+    <message>
+        <source>Stop</source>
+        <translation>إيقاف</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectHelp</name>
+    <message>
+        <source>Don&apos;t see your device?</source>
+        <translation>ألا ترى جهازك؟</translation>
+    </message>
+    <message>
+        <source>Computers and phones</source>
+        <translation>أجهزة الكمبيوتر والهواتف</translation>
+    </message>
+    <message>
+        <source>Open Last Music with the same account</source>
+        <translation>افتح Last Music بالحساب نفسه</translation>
+    </message>
+    <message>
+        <source>TVs and speakers</source>
+        <translation>أجهزة التلفاز ومكبرات الصوت</translation>
+    </message>
+    <message>
+        <source>Use the same Wi-Fi as this PC</source>
+        <translation>استخدم شبكة Wi-Fi نفسها التي يستخدمها هذا الكمبيوتر</translation>
+    </message>
+</context>
+<context>
     <name>ConnectPanel</name>
     <message>
         <source>Connect</source>
@@ -808,28 +838,16 @@
         <translation>إغلاق</translation>
     </message>
     <message>
-        <source>Stop</source>
-        <translation>إيقاف</translation>
+        <source>Playing on</source>
+        <translation>يتم التشغيل على</translation>
     </message>
     <message>
-        <source>Cast</source>
-        <translation>البث</translation>
+        <source>Your devices</source>
+        <translation>أجهزتك</translation>
     </message>
     <message>
-        <source>Don&apos;t see your device?</source>
-        <translation>ألا ترى جهازك؟</translation>
-    </message>
-    <message>
-        <source>Open Last Music on it and sign in to this account; it shows up here while the app is open. TVs and speakers need to be on the same Wi-Fi as this device.</source>
-        <translation>افتح Last Music عليه وسجّل الدخول إلى هذا الحساب، وسيظهر هنا ما دام التطبيق مفتوحًا. يجب أن تكون أجهزة التلفزيون ومكبرات الصوت على شبكة Wi-Fi نفسها التي يتصل بها هذا الجهاز.</translation>
-    </message>
-    <message>
-        <source>What can I connect to?</source>
-        <translation>ما الأجهزة التي يمكنني الاتصال بها؟</translation>
-    </message>
-    <message>
-        <source>Last Music on your other computers, browsers and Android phones, and Google Cast TVs and speakers. Choosing one moves the music there; the others become remotes.</source>
-        <translation>تطبيق Last Music على أجهزة الكمبيوتر والمتصفحات وهواتف Android الأخرى لديك، وأجهزة التلفزيون ومكبرات الصوت التي تدعم Google Cast. عند اختيار جهاز تنتقل الموسيقى إليه، وتصبح الأجهزة الأخرى أدوات تحكم عن بُعد.</translation>
+        <source>TVs and speakers</source>
+        <translation>أجهزة التلفاز ومكبرات الصوت</translation>
     </message>
 </context>
 <context>
@@ -2763,10 +2781,6 @@
 <context>
     <name>HomeWelcomeCard</name>
     <message>
-        <source>Getting started</source>
-        <translation>البداية</translation>
-    </message>
-    <message>
         <source>Your music starts here</source>
         <translation>موسيقاك تبدأ هنا</translation>
     </message>
@@ -3143,6 +3157,17 @@
     </message>
 </context>
 <context>
+    <name>ListNotLoaded</name>
+    <message>
+        <source>Check your internet connection.</source>
+        <translation>تحقق من اتصالك بالإنترنت.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>إعادة المحاولة</translation>
+    </message>
+</context>
+<context>
     <name>LiveLine</name>
     <message>
         <source>Live</source>
@@ -3400,12 +3425,9 @@
         <source>Moods</source>
         <translation>الأجواء</translation>
     </message>
-</context>
-<context>
-    <name>MusicCategoriesPage</name>
     <message>
-        <source>This list is not available right now.</source>
-        <translation>هذه القائمة غير متاحة حاليًا.</translation>
+        <source>The moods didn&apos;t load</source>
+        <translation>لم يتم تحميل الأجواء</translation>
     </message>
 </context>
 <context>
@@ -3526,12 +3548,24 @@
         <translation>الأنواع الموسيقية</translation>
     </message>
     <message>
+        <source>The genres didn&apos;t load</source>
+        <translation>لم يتم تحميل الأنواع الموسيقية</translation>
+    </message>
+    <message>
         <source>Decades</source>
         <translation>العقود الزمنية</translation>
     </message>
     <message>
+        <source>The decades didn&apos;t load</source>
+        <translation>لم يتم تحميل العقود</translation>
+    </message>
+    <message>
         <source>Topics</source>
         <translation>المواضيع</translation>
+    </message>
+    <message>
+        <source>The topics didn&apos;t load</source>
+        <translation>لم يتم تحميل المواضيع</translation>
     </message>
 </context>
 <context>
@@ -4173,8 +4207,8 @@
 <context>
     <name>QueueList</name>
     <message>
-        <source>Your queue is clear.</source>
-        <translation>قائمة الانتظار فارغة.</translation>
+        <source>No songs up next</source>
+        <translation>لا توجد أغانٍ تالية</translation>
     </message>
 </context>
 <context>
@@ -4195,10 +4229,6 @@
     <name>QueueSectionHeader</name>
     <message>
         <source>Up next</source>
-        <translation>التالي</translation>
-    </message>
-    <message>
-        <source>NEXT IN QUEUE</source>
         <translation>التالي</translation>
     </message>
     <message>
@@ -5759,7 +5789,33 @@
     </message>
 </context>
 <context>
-    <name>WelcomeFlow</name>
+    <name>WelcomeArtists</name>
+    <message>
+        <source>Loading artists…</source>
+        <translation>جارٍ تحميل الفنانين…</translation>
+    </message>
+    <message>
+        <source>The search did not work. Try again.</source>
+        <translation>لم ينجح البحث. حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>No artists found for “%1”.</source>
+        <translation>لم يتم العثور على فنانين لـ «%1».</translation>
+    </message>
+    <message>
+        <source>Search for an artist</source>
+        <translation>البحث عن فنان</translation>
+    </message>
+</context>
+<context>
+    <name>WelcomeFoot</name>
+    <message>
+        <source>Back to languages</source>
+        <translation>العودة إلى اللغات</translation>
+    </message>
+</context>
+<context>
+    <name>WelcomeHead</name>
     <message>
         <source>Last Music</source>
         <translation>Last Music</translation>
@@ -5788,21 +5844,20 @@
         <source>Sign out</source>
         <translation>تسجيل الخروج</translation>
     </message>
-    <message>
-        <source>Music region</source>
-        <translation>منطقة الموسيقى</translation>
-    </message>
+</context>
+<context>
+    <name>WelcomeLanguages</name>
     <message>
         <source>Search languages</source>
         <translation>البحث عن لغة</translation>
     </message>
     <message>
-        <source>Search for an artist</source>
-        <translation>البحث عن فنان</translation>
+        <source>Music region</source>
+        <translation>منطقة الموسيقى</translation>
     </message>
     <message>
-        <source>Could not load the languages.</source>
-        <translation>تعذّر تحميل اللغات.</translation>
+        <source>The languages didn&apos;t load</source>
+        <translation>لم يتم تحميل اللغات</translation>
     </message>
     <message>
         <source>Loading languages…</source>
@@ -5811,30 +5866,6 @@
     <message>
         <source>No languages match “%1”.</source>
         <translation>لا توجد لغات مطابقة لـ «%1».</translation>
-    </message>
-    <message>
-        <source>The search did not work. Try again.</source>
-        <translation>لم ينجح البحث. حاول مرة أخرى.</translation>
-    </message>
-    <message>
-        <source>No artists found for “%1”.</source>
-        <translation>لم يتم العثور على فنانين لـ «%1».</translation>
-    </message>
-    <message>
-        <source>Loading artists…</source>
-        <translation>جارٍ تحميل الفنانين…</translation>
-    </message>
-    <message>
-        <source>Back</source>
-        <translation>رجوع</translation>
-    </message>
-    <message>
-        <source>Back to languages</source>
-        <translation>العودة إلى اللغات</translation>
-    </message>
-    <message>
-        <source>Try again</source>
-        <translation>إعادة المحاولة</translation>
     </message>
 </context>
 <context>
@@ -6519,32 +6550,12 @@
         <translation>%1 (افتحه للتشغيل عليه)</translation>
     </message>
     <message>
-        <source>Playing %1</source>
-        <translation>قيد التشغيل: %1</translation>
-    </message>
-    <message>
-        <source>Paused: %1</source>
-        <translation>متوقف مؤقتًا: %1</translation>
-    </message>
-    <message>
-        <source>Casting from this device</source>
-        <translation>البث من هذا الجهاز</translation>
-    </message>
-    <message>
         <source>On %1</source>
         <translation>على %1</translation>
     </message>
     <message>
         <source>This computer</source>
         <translation>هذا الكمبيوتر</translation>
-    </message>
-    <message>
-        <source>Stop casting and play here</source>
-        <translation>إيقاف البث والتشغيل هنا</translation>
-    </message>
-    <message>
-        <source>Last Music</source>
-        <translation>Last Music</translation>
     </message>
     <message>
         <source>Click anywhere in Last Music there first</source>
@@ -6561,10 +6572,6 @@
     <message>
         <source>Connecting to %1...</source>
         <translation>جارٍ الاتصال بـ %1...</translation>
-    </message>
-    <message>
-        <source>Google Cast</source>
-        <translation>Google Cast</translation>
     </message>
     <message>
         <source>Looking for TVs and speakers...</source>
@@ -6660,8 +6667,8 @@
         <translation>عقد زمني</translation>
     </message>
     <message>
-        <source>AROUND THE WORLD</source>
-        <translation>حول العالم</translation>
+        <source>Worldwide</source>
+        <translation>عالميًا</translation>
     </message>
     <message>
         <source>MOOD</source>
@@ -6754,34 +6761,6 @@
     <message>
         <source>New Albums</source>
         <translation>ألبومات جديدة</translation>
-    </message>
-    <message>
-        <source>COLLECTIONS</source>
-        <translation>مجموعات</translation>
-    </message>
-    <message>
-        <source>NEW AND TRENDING</source>
-        <translation>الجديد والرائج</translation>
-    </message>
-    <message>
-        <source>SONGS</source>
-        <translation>الأغاني</translation>
-    </message>
-    <message>
-        <source>ALBUMS</source>
-        <translation>الألبومات</translation>
-    </message>
-    <message>
-        <source>ARTISTS</source>
-        <translation>الفنانون</translation>
-    </message>
-    <message>
-        <source>PLAYLISTS</source>
-        <translation>قوائم التشغيل</translation>
-    </message>
-    <message>
-        <source>FOR YOU</source>
-        <translation>من أجلك</translation>
     </message>
     <message>
         <source>Remixes and uploads</source>
@@ -8649,36 +8628,8 @@
         <translation>الاقتراحات غير متاحة حاليًا. يمكنك الاستمرار.</translation>
     </message>
     <message>
-        <source>Tune your recommendations</source>
-        <translation>تخصيص توصياتك</translation>
-    </message>
-    <message>
-        <source>Welcome to Last Music</source>
-        <translation>مرحبًا بك في Last Music</translation>
-    </message>
-    <message>
-        <source>Almost there</source>
-        <translation>أوشكنا على الانتهاء</translation>
-    </message>
-    <message>
         <source>What do you listen to?</source>
         <translation>إلى ماذا تستمع؟</translation>
-    </message>
-    <message>
-        <source>Pick artists you like</source>
-        <translation>اختر فنانين تحبهم</translation>
-    </message>
-    <message>
-        <source>Pick %1 or more artists you like</source>
-        <translation>اختر %1 أو أكثر من الفنانين الذين تحبهم</translation>
-    </message>
-    <message>
-        <source>Pick the languages you want in your recommendations. Search, charts and your library always show everything.</source>
-        <translation>اختر اللغات التي تريدها في توصياتك. يعرض البحث وقوائم الأفضل ومكتبتك كل شيء دائمًا.</translation>
-    </message>
-    <message>
-        <source>Each pick is followed for you and brings in more artists like it. Your Home is built around them.</source>
-        <translation>تتم متابعة كل فنان تختاره، ويظهر لك المزيد من الفنانين المشابهين له. وتُبنى صفحتك الرئيسية على اختياراتك.</translation>
     </message>
     <message>
         <source>Pick at least one language</source>
@@ -8704,8 +8655,24 @@
         <translation>اختر %1 من الفنانين للاستمرار</translation>
     </message>
     <message>
-        <source>%1 picked, %2 more to go</source>
-        <translation>تم اختيار %1، والمتبقي %2</translation>
+        <source>Who do you like?</source>
+        <translation>من فنانوك المفضلون؟</translation>
+    </message>
+    <message>
+        <source>Pick the languages for your recommendations.</source>
+        <translation>اختر لغات اقتراحاتك.</translation>
+    </message>
+    <message>
+        <source>Pick %1 or more. You will follow them.</source>
+        <translation>اختر %1 أو أكثر. ستتابعهم.</translation>
+    </message>
+    <message>
+        <source>You will follow the artists you pick.</source>
+        <translation>ستتابع الفنانين الذين تختارهم.</translation>
+    </message>
+    <message>
+        <source>%1 more to go</source>
+        <translation>متبقٍ %1</translation>
     </message>
     <message>
         <source>No artists picked</source>
@@ -8812,12 +8779,12 @@
         <translation>عالميًا</translation>
     </message>
     <message>
-        <source>The countries are not available right now.</source>
-        <translation>البلدان غير متاحة حاليًا.</translation>
+        <source>The countries didn&apos;t load</source>
+        <translation>لم يتم تحميل البلدان</translation>
     </message>
     <message>
-        <source>This country&apos;s music is not available right now.</source>
-        <translation>موسيقى هذا البلد غير متاحة حاليًا.</translation>
+        <source>This country&apos;s music didn&apos;t load</source>
+        <translation>لم يتم تحميل موسيقى هذا البلد</translation>
     </message>
 </context>
 </TS>
