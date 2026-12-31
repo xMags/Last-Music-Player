@@ -33,8 +33,9 @@ Item {
     function restFromStart() {
         glide.stop()
         root.progress = 0
-        if (root.glides && Motion.windowShown)
-            glide.start()
+        if (!root.glides || !Motion.windowShown)
+            return
+        glide.start()
         if (Motion.ambientHeld)
             glide.pause()
     }
@@ -55,6 +56,8 @@ Item {
         }
 
         function onAmbientHeldChanged() {
+            if (!glide.running)
+                return
             if (Motion.ambientHeld)
                 glide.pause()
             else

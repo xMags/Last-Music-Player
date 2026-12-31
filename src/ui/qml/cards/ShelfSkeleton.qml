@@ -28,7 +28,7 @@ Item {
             spacing: root.cardSpacing
 
             Repeater {
-                model: Math.ceil((root.width + root.cardSpacing) / (root.cardWidth + root.cardSpacing))
+                model: Math.max(0, Math.ceil((root.width + root.cardSpacing) / (root.cardWidth + root.cardSpacing)))
 
                 SkeletonCard {
                     width: root.cardWidth
