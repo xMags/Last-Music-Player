@@ -8,6 +8,7 @@ import LastMusicPlayer
 // icon column, group dividers and a short drop-in, kept 8px inside the window.
 // Arrow keys, Home and End move between enabled items, Enter picks one, Tab and
 // Escape close it. A press outside closes it, so only one is open at a time.
+// A menu taller than the window scrolls.
 T.Popup {
     id: menu
 
@@ -67,6 +68,16 @@ T.Popup {
         x = Direction.mirrored ? px - width : px
     }
 
+    // The keys scroll a long menu along with the entry they go to.
+    function showCurrent() {
+        const entry = entries.itemAt(currentIndex)
+        if (!entry || !scroller.overflows)
+            return
+        const lowest = entry.y
+        const highest = entry.y + entry.height - scroller.height
+        scroller.contentY = Math.max(highest, Math.min(scroller.contentY, lowest))
+    }
+
     function pick(row) {
         const id = items.idAt(row)
         close()
@@ -82,7 +93,10 @@ T.Popup {
     implicitWidth: Math.min(320, Math.max(232, column.implicitWidth + leftPadding + rightPadding))
     implicitHeight: column.implicitHeight + topPadding + bottomPadding
 
-    onAboutToShow: showing = true
+    onAboutToShow: {
+        showing = true
+        scroller.contentY = 0
+    }
     onAboutToHide: showing = false
     onOpened: currentIndex = items.firstEnabled()
     onWidthChanged: {
@@ -131,37 +145,57 @@ T.Popup {
                 menu.pick(menu.currentIndex)
             else
                 return
+            menu.showCurrent()
             event.accepted = true
         }
         focus: true
 
-        Column {
-            id: column
+        Flickable {
+            id: scroller
 
-            width: parent.width
+            readonly property bool overflows: contentHeight > height
 
-            AppText {
+            anchors.fill: parent
+            contentHeight: column.implicitHeight
+            // A menu that fits keeps its dividers, which reach past its sides.
+            clip: overflows
+            interactive: overflows
+            boundsBehavior: Flickable.StopAtBounds
+
+            AppScrollBar.vertical: AppScrollBar {}
+
+            WheelScroll { flickable: scroller }
+
+            Column {
+                id: column
+
                 width: parent.width
-                visible: menu.heading !== ""
-                leftPadding: 10
-                rightPadding: 12
-                topPadding: 8
-                bottomPadding: 6
-                text: menu.heading
-                font: Theme.brandLabel
-                color: Theme.fgTertiary
-            }
 
-            Repeater {
-                model: menu.items
+                AppText {
+                    width: parent.width
+                    visible: menu.heading !== ""
+                    leftPadding: 10
+                    rightPadding: 12
+                    topPadding: 8
+                    bottomPadding: 6
+                    text: menu.heading
+                    font: Theme.brandLabel
+                    color: Theme.fgTertiary
+                }
 
-                ActionMenuItem {
-                    id: entry
+                Repeater {
+                    id: entries
 
-                    width: column.width
-                    trailingCheck: menu.trailingCheck
-                    focusShown: entry.index === menu.currentIndex && menu.keyboardActive
-                    onPicked: menu.pick(entry.index)
+                    model: menu.items
+
+                    ActionMenuItem {
+                        id: entry
+
+                        width: column.width
+                        trailingCheck: menu.trailingCheck
+                        focusShown: entry.index === menu.currentIndex && menu.keyboardActive
+                        onPicked: menu.pick(entry.index)
+                    }
                 }
             }
         }
