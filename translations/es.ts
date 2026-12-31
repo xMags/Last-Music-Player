@@ -703,12 +703,12 @@
         <translation>Ninguna canción coincide con “%1”</translation>
     </message>
     <message>
-        <source>RELEASED</source>
-        <translation>LANZAMIENTO</translation>
+        <source>Released</source>
+        <translation>Lanzamiento</translation>
     </message>
     <message>
-        <source>SONGS</source>
-        <translation>CANCIONES</translation>
+        <source>Songs</source>
+        <translation>Canciones</translation>
     </message>
     <message>
         <source>Could not load more. Scroll to try again.</source>
@@ -905,16 +905,6 @@
     <message>
         <source>Couldn&apos;t detect your languages right now.</source>
         <translation>No se pudieron detectar tus idiomas en este momento.</translation>
-    </message>
-</context>
-<context>
-    <name>CountPill</name>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>%n canción</numerusform>
-            <numerusform>%n canciones</numerusform>
-        </translation>
     </message>
 </context>
 <context>
@@ -5590,16 +5580,16 @@
 <context>
     <name>TrackTableHead</name>
     <message>
-        <source>ALBUM</source>
-        <translation>ÁLBUM</translation>
+        <source>Title</source>
+        <translation>Título</translation>
     </message>
     <message>
-        <source>TIME</source>
-        <translation>DURACIÓN</translation>
+        <source>Album</source>
+        <translation>Álbum</translation>
     </message>
     <message>
-        <source>TITLE</source>
-        <translation>TÍTULO</translation>
+        <source>Time</source>
+        <translation>Duración</translation>
     </message>
 </context>
 <context>

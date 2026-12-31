@@ -703,11 +703,11 @@
         <translation>“%1” से मिलता कोई गाना नहीं है</translation>
     </message>
     <message>
-        <source>RELEASED</source>
+        <source>Released</source>
         <translation>रिलीज़</translation>
     </message>
     <message>
-        <source>SONGS</source>
+        <source>Songs</source>
         <translation>गाने</translation>
     </message>
     <message>
@@ -905,16 +905,6 @@
     <message>
         <source>Couldn&apos;t detect your languages right now.</source>
         <translation>अभी आपकी भाषाओं का पता नहीं लगाया जा सका।</translation>
-    </message>
-</context>
-<context>
-    <name>CountPill</name>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>%n गाना</numerusform>
-            <numerusform>%n गाने</numerusform>
-        </translation>
     </message>
 </context>
 <context>
@@ -5590,16 +5580,16 @@
 <context>
     <name>TrackTableHead</name>
     <message>
-        <source>ALBUM</source>
+        <source>Title</source>
+        <translation>टाइटल</translation>
+    </message>
+    <message>
+        <source>Album</source>
         <translation>एल्बम</translation>
     </message>
     <message>
-        <source>TIME</source>
+        <source>Time</source>
         <translation>समय</translation>
-    </message>
-    <message>
-        <source>TITLE</source>
-        <translation>टाइटल</translation>
     </message>
 </context>
 <context>

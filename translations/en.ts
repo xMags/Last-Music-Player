@@ -19,16 +19,6 @@
     </message>
 </context>
 <context>
-    <name>CountPill</name>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>%n song</numerusform>
-            <numerusform>%n songs</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
     <name>FullscreenBody</name>
     <message numerus="yes">
         <source>Back %n second(s)</source>

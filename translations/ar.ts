@@ -703,11 +703,11 @@
         <translation>لا توجد أغانٍ مطابقة لـ «%1»</translation>
     </message>
     <message>
-        <source>RELEASED</source>
+        <source>Released</source>
         <translation>تاريخ الإصدار</translation>
     </message>
     <message>
-        <source>SONGS</source>
+        <source>Songs</source>
         <translation>الأغاني</translation>
     </message>
     <message>
@@ -913,20 +913,6 @@
     <message>
         <source>Couldn&apos;t detect your languages right now.</source>
         <translation>تعذّر اكتشاف لغاتك حاليًا.</translation>
-    </message>
-</context>
-<context>
-    <name>CountPill</name>
-    <message numerus="yes">
-        <source>%n song(s)</source>
-        <translation>
-            <numerusform>لا أغاني</numerusform>
-            <numerusform>أغنية واحدة</numerusform>
-            <numerusform>أغنيتان</numerusform>
-            <numerusform>%n أغانٍ</numerusform>
-            <numerusform>%n أغنية</numerusform>
-            <numerusform>%n أغنية</numerusform>
-        </translation>
     </message>
 </context>
 <context>
@@ -5678,16 +5664,16 @@
 <context>
     <name>TrackTableHead</name>
     <message>
-        <source>ALBUM</source>
+        <source>Title</source>
+        <translation>العنوان</translation>
+    </message>
+    <message>
+        <source>Album</source>
         <translation>الألبوم</translation>
     </message>
     <message>
-        <source>TIME</source>
+        <source>Time</source>
         <translation>المدة</translation>
-    </message>
-    <message>
-        <source>TITLE</source>
-        <translation>العنوان</translation>
     </message>
 </context>
 <context>
