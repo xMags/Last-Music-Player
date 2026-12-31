@@ -161,6 +161,10 @@ lmp_add_test(tst_strict_utf8
     SOURCES core/tst_strict_utf8.cpp
     LIBS lmp_core)
 
+lmp_add_test(tst_player_random_use
+    SOURCES core/tst_player_random_use.cpp core/PlayerFixture.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_settings_store
     SOURCES core/tst_settings_store.cpp
     LIBS lmp_core)
