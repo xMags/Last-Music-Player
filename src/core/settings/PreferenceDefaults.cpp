@@ -19,6 +19,7 @@ void resetPreferencesToDefaults(SettingsStore& store)
     store.setInteger(keys::CloseBehavior, 0);
     store.setString(keys::ScanFormats, keys::DefaultScanFormats);
     store.setBoolean(keys::ScanOtherFormats, true);
+    store.setBoolean(keys::ScanVideos, false);
     store.setString(keys::Theme, settings::storedThemeChoice(settings::ThemeChoice::System));
     store.setString(keys::AccentColor, settings::storedAccentChoice(0));
     store.setString(keys::WindowBackdrop, settings::storedBackdropChoice(settings::BackdropChoice::Solid));

@@ -7228,6 +7228,10 @@
         <translation>Outros formatos</translation>
     </message>
     <message>
+        <source>Videos</source>
+        <translation>Vídeos</translation>
+    </message>
+    <message>
         <source>Cancelling scan...</source>
         <translation>Cancelando verificação...</translation>
     </message>

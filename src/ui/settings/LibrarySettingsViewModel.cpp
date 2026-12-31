@@ -18,8 +18,9 @@ namespace keys = core::settings::keys;
 
 namespace {
 
-// The chip for every format the app decodes itself (core/decoding/OwnFormats).
+// The chips for the formats the app decodes itself (core/decoding/OwnFormats).
 const QString OtherFormats = QStringLiteral("other");
+const QString Videos = QStringLiteral("videos");
 
 } // namespace
 
@@ -42,7 +43,7 @@ LibrarySettingsViewModel::LibrarySettingsViewModel(Parts parts, QObject* parent)
         if (key.isEmpty() || key == keys::MusicLibraryPath) {
             emit folderChanged();
         }
-        if (key.isEmpty() || key == keys::ScanFormats || key == keys::ScanOtherFormats) {
+        if (key.isEmpty() || key == keys::ScanFormats || key == keys::ScanOtherFormats || key == keys::ScanVideos) {
             emit formatsChanged();
         }
         if (key.isEmpty() || key == keys::FindMissingDetails) {
@@ -77,6 +78,11 @@ QVariantList LibrarySettingsViewModel::formats() const
         {QStringLiteral("label"), tr("Other formats")},
         {QStringLiteral("extension"), OtherFormats},
         {QStringLiteral("checked"), m_settings.boolean(keys::ScanOtherFormats, true)},
+    });
+    chips.append(QVariantMap{
+        {QStringLiteral("label"), tr("Videos")},
+        {QStringLiteral("extension"), Videos},
+        {QStringLiteral("checked"), m_settings.boolean(keys::ScanVideos, false)},
     });
     return chips;
 }
@@ -142,6 +148,10 @@ void LibrarySettingsViewModel::toggleFormat(const QString& extension)
 {
     if (extension == OtherFormats) {
         m_settings.setBoolean(keys::ScanOtherFormats, !m_settings.boolean(keys::ScanOtherFormats, true));
+        return;
+    }
+    if (extension == Videos) {
+        m_settings.setBoolean(keys::ScanVideos, !m_settings.boolean(keys::ScanVideos, false));
         return;
     }
     QStringList chosen =

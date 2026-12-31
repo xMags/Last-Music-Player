@@ -72,7 +72,8 @@ private slots:
     void init();
     void cleanup();
     void chipsFollowScanFormats();
-    void theLastChipStandsForTheOtherFormats();
+    void theLastChipsStandForManyFormats_data();
+    void theLastChipsStandForManyFormats();
     void togglingWritesTheFormatsInChipOrder();
     void choosingAFolderSavesAndScansIt();
     void cancellingAPickerChangesNothing();
@@ -146,30 +147,41 @@ void LibrarySettingsViewModelTest::touch(const QString& name)
 void LibrarySettingsViewModelTest::chipsFollowScanFormats()
 {
     const QVariantList chips = m_model->formats();
-    QCOMPARE(chips.size(), 9);
+    QCOMPARE(chips.size(), 10);
     QCOMPARE(chips.at(0).toMap().value(QStringLiteral("label")).toString(), QStringLiteral("MP3"));
-    // A new user's music is found whatever its format.
+    // A new user's music is found whatever its format, but not their videos.
     for (const QVariant& chip : chips) {
-        QVERIFY(chip.toMap().value(QStringLiteral("checked")).toBool());
+        QCOMPARE(chip.toMap().value(QStringLiteral("checked")).toBool(), chip != chips.last());
     }
     QCOMPARE(chips.at(7).toMap().value(QStringLiteral("label")).toString(), QStringLiteral("WMA"));
 }
 
-void LibrarySettingsViewModelTest::theLastChipStandsForTheOtherFormats()
+void LibrarySettingsViewModelTest::theLastChipsStandForManyFormats_data()
 {
-    const auto isOn = [this]() {
-        return m_model->formats().last().toMap().value(QStringLiteral("checked")).toBool();
+    QTest::addColumn<int>("position");
+    QTest::addColumn<QString>("key");
+    QTest::newRow("other formats") << 8 << QString(keys::ScanOtherFormats);
+    QTest::newRow("videos") << 9 << QString(keys::ScanVideos);
+}
+
+void LibrarySettingsViewModelTest::theLastChipsStandForManyFormats()
+{
+    QFETCH(const int, position);
+    QFETCH(const QString, key);
+    const auto isOn = [this, position]() {
+        return m_model->formats().at(position).toMap().value(QStringLiteral("checked")).toBool();
     };
-    const QString others = m_model->formats().last().toMap().value(QStringLiteral("extension")).toString();
+    const QString chip = m_model->formats().at(position).toMap().value(QStringLiteral("extension")).toString();
+    const bool wasOn = isOn();
     const QString formats = m_settings->string(keys::ScanFormats);
     QSignalSpy changed(m_model.get(), &LibrarySettingsViewModel::formatsChanged);
 
-    m_model->toggleFormat(others);
-    QVERIFY(!isOn());
-    QVERIFY(!m_settings->boolean(keys::ScanOtherFormats, true));
+    m_model->toggleFormat(chip);
+    QCOMPARE(isOn(), !wasOn);
+    QCOMPARE(m_settings->boolean(key, wasOn), !wasOn);
     QCOMPARE(changed.count(), 1);
-    m_model->toggleFormat(others);
-    QVERIFY(isOn());
+    m_model->toggleFormat(chip);
+    QCOMPARE(isOn(), wasOn);
     QCOMPARE(m_settings->string(keys::ScanFormats), formats);
 }
 

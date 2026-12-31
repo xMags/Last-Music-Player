@@ -7376,6 +7376,10 @@
         <translation>تنسيقات أخرى</translation>
     </message>
     <message>
+        <source>Videos</source>
+        <translation>مقاطع الفيديو</translation>
+    </message>
+    <message>
         <source>Cancelling scan...</source>
         <translation>جارٍ إلغاء الفحص...</translation>
     </message>

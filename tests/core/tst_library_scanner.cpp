@@ -201,6 +201,14 @@ void LibraryScannerTest::otherFormatsAreFoundUnlessTurnedOff()
     m_settings->setBoolean(keys::ScanOtherFormats, false);
     QCOMPARE(runScan(&count), LibraryScanner::Outcome::Completed);
     QCOMPARE(count, 1);
+
+    // Videos only when they are asked for.
+    touch(QStringLiteral("D - Five.mkv"));
+    QCOMPARE(runScan(&count), LibraryScanner::Outcome::Completed);
+    QCOMPARE(count, 1);
+    m_settings->setBoolean(keys::ScanVideos, true);
+    QCOMPARE(runScan(&count), LibraryScanner::Outcome::Completed);
+    QCOMPARE(count, 2);
 }
 
 void LibraryScannerTest::rescanDeactivatesMissingSongsWithoutDeleting()

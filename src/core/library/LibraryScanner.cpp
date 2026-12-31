@@ -129,6 +129,9 @@ bool LibraryScanner::start(const QString& folder)
     if (m_settings.boolean(settings::keys::ScanOtherFormats, true)) {
         extensions += decoding::ownExtensions();
     }
+    if (m_settings.boolean(settings::keys::ScanVideos, false)) {
+        extensions += decoding::videoExtensions();
+    }
     const std::shared_ptr<ScanState> state = m_state;
     platform::ITagReader& tags = m_tags;
     const ArtworkCache& artwork = m_artwork;

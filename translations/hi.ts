@@ -7228,6 +7228,10 @@
         <translation>अन्य फ़ॉर्मैट</translation>
     </message>
     <message>
+        <source>Videos</source>
+        <translation>वीडियो</translation>
+    </message>
+    <message>
         <source>Cancelling scan...</source>
         <translation>स्कैन रद्द हो रहा है...</translation>
     </message>

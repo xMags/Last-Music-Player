@@ -69,6 +69,8 @@ inline constexpr QLatin1StringView DefaultScanFormats{".mp3,.flac,.wav,.m4a,.aac
 // boolean, default true. Whether a scan also finds the formats the app
 // decodes itself (core/decoding/OwnFormats).
 inline constexpr QLatin1StringView ScanOtherFormats{"ScanOtherFormats"};
+// boolean, default false. Whether a scan also finds videos, to play their sound.
+inline constexpr QLatin1StringView ScanVideos{"ScanVideos"};
 // string, default "". The music folder.
 inline constexpr QLatin1StringView MusicLibraryPath{"MusicLibraryPath"};
 // string, default "". The name typed in Settings.
