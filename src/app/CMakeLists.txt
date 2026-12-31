@@ -3,6 +3,8 @@ qt_add_executable(lmp_app WIN32
     CloseToTrayController.h
     CompositionRoot.cpp
     CompositionRoot.h
+    MemoryUse.cpp
+    MemoryUse.h
     SmoothnessProbe.cpp
     SmoothnessProbe.h
     WindowPlacementKeeper.cpp

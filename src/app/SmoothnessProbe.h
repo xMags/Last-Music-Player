@@ -15,7 +15,8 @@ namespace lmp::app {
 
 // Measures how smoothly the window draws (the Debug build's --measure). It walks
 // through steps such as "home", "scroll" or "hover", watches every frame of each
-// and logs the slow ones. Input goes to the window alone, never to the desktop.
+// and logs the slow ones, with what the app holds on to after it. Input goes to
+// the window alone, never to the desktop.
 class SmoothnessProbe : public QObject {
 public:
     using ViewOpener = std::function<void(const QString& view)>;

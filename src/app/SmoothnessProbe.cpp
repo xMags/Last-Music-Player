@@ -1,5 +1,7 @@
 #include "app/SmoothnessProbe.h"
 
+#include "app/MemoryUse.h"
+
 #include <QAbstractEventDispatcher>
 #include <QCoreApplication>
 #include <QMouseEvent>
@@ -215,9 +217,11 @@ void SmoothnessProbe::report(const QString& step)
     for (const qint64 stretch : std::as_const(m_busy).first(std::min<qsizetype>(4, m_busy.size()))) {
         busiest.append(QString::number(milliseconds(stretch), 'f', 1));
     }
-    qInfo("%-24s frames %4d late %3d usual %5.1f longest %6.1f | prepare %5.1f draw %5.1f | busy %s", qPrintable(step),
+    qInfo("%-24s frames %4d late %3d usual %5.1f longest %6.1f | prepare %5.1f draw %5.1f | busy %s | %s",
+          qPrintable(step),
           static_cast<int>(frames.size()), static_cast<int>(late), usual, gaps.isEmpty() ? 0 : gaps.last(),
-          longestPreparing, longestDrawing, qPrintable(busiest.join(QLatin1Char(' '))));
+          longestPreparing, longestDrawing, qPrintable(busiest.join(QLatin1Char(' '))),
+          qPrintable(MemoryUse::now(m_window).text()));
 }
 
 } // namespace lmp::app
