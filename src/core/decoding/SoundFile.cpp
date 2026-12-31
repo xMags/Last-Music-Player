@@ -318,7 +318,9 @@ double SoundFile::Decoder::findDuration()
 {
     const AVFormatContext& format = m_input->format();
     const AVStream& sound = m_input->sound();
-    if (format.duration_estimation_method != AVFMT_DURATION_FROM_BITRATE) {
+    // FFmpeg takes these numbers for 24 bits long, and they are stored in 32.
+    const bool isMiscounted = sound.codecpar->codec_id == AV_CODEC_ID_PCM_F24LE;
+    if (!isMiscounted && format.duration_estimation_method != AVFMT_DURATION_FROM_BITRATE) {
         if (sound.duration > 0) {
             return static_cast<double>(sound.duration) * av_q2d(sound.time_base);
         }
