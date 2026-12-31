@@ -240,6 +240,7 @@ void SourceModeViewModel::signInToServerWithPassword(const QString& address, con
 {
     if (name.trimmed().isEmpty() || password.isEmpty()) {
         ++m_signInAttempt;
+        setCheckingServer(false);
         setSignInError(tr("Enter your name and password."));
         return;
     }
@@ -252,6 +253,7 @@ void SourceModeViewModel::startServerSignIn(const QString& address, ServerSignIn
     const quint64 attempt = ++m_signInAttempt;
     setSignInError(QString());
     if (address.trimmed().isEmpty()) {
+        setCheckingServer(false);
         setSignInError(tr("Enter your server's address."));
         return;
     }
@@ -306,6 +308,7 @@ void SourceModeViewModel::useBuiltInServer()
 void SourceModeViewModel::cancelSignIn()
 {
     ++m_signInAttempt;
+    setCheckingServer(false);
     m_session.cancelSignIn();
     setSignInError(QString());
 }

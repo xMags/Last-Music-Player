@@ -39,6 +39,7 @@ private slots:
     void signInTurnsOnlyThisPcOff();
     void signOutReturnsToTheAddons();
     void cancelledSignInShowsNoError();
+    void cancellingWhileTheServerIsCheckedStopsTheSignIn();
     void failedSignInShowsWhy();
     void refreshesTheChosenServerAtStart();
 
@@ -220,6 +221,22 @@ void SourceModeViewModelTest::cancelledSignInShowsNoError()
     QVERIFY(QTest::qWaitFor([this]() { return !m_model->signingIn(); }, 3000));
     QCOMPARE(m_model->signInError(), QString());
     QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
+}
+
+void SourceModeViewModelTest::cancellingWhileTheServerIsCheckedStopsTheSignIn()
+{
+    const QString serverPath = QStringLiteral("/v1/server");
+    m_model->signInToServer(QStringLiteral("http://192.168.1.20:4810"));
+    QVERIFY(m_model->checkingServer());
+    QTRY_COMPARE(m_fixture->session.transport.waitingCount(serverPath), 1);
+
+    m_model->cancelSignIn();
+    QVERIFY(!m_model->checkingServer());
+    m_fixture->session.transport.answer(
+        serverPath, FakeHttpTransport::ok(R"({"name":"Home Media","signIn":{"browser":true},"features":[]})"));
+    QTest::qWait(50);
+    QVERIFY(m_fixture->session.links.opened.isEmpty());
+    QVERIFY(!m_model->customServer());
 }
 
 void SourceModeViewModelTest::failedSignInShowsWhy()

@@ -52,7 +52,7 @@ T.Popup {
     }
 
     function leaveOwnServer() {
-        if (App.source.signingIn)
+        if (dialog.busy)
             App.source.cancelSignIn()
         App.source.clearSignInError()
         App.source.useBuiltInServer()
@@ -217,9 +217,9 @@ T.Popup {
         armIn.start()
         riseIn.start()
     }
-    // Closing while the browser is open stops waiting for it.
+    // Closing stops a sign-in that waits for the server or the browser.
     onClosed: {
-        if (App.source.signingIn)
+        if (dialog.busy)
             App.source.cancelSignIn()
     }
 
@@ -1118,7 +1118,7 @@ T.Popup {
                                         visible: dialog.canSwitchMethod
                                         text: dialog.usePassword ? qsTr("Use the browser instead") : qsTr("Use a password instead")
                                         onClicked: {
-                                            if (App.source.signingIn)
+                                            if (dialog.busy)
                                                 App.source.cancelSignIn()
                                             App.source.clearSignInError()
                                             dialog.usePassword = !dialog.usePassword
