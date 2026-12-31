@@ -1,5 +1,5 @@
 sqlite3.c linguist-vendored
 sqlite3.h linguist-vendored
 
-tests/data/sound/* -text
+tests/data/sound/** -text
 tests/data/sound/*.py text

@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <memory>
 #include <numbers>
 #include <optional>
@@ -126,6 +127,55 @@ constexpr const char* KnownCodecs =
     return 2 * (sine * sine + cosine * cosine) / (static_cast<double>(frames) * power);
 }
 
+struct FreeDecoder {
+    void operator()(AVCodecContext* codec) const { avcodec_free_context(&codec); }
+    void operator()(AVPacket* packet) const { av_packet_free(&packet); }
+    void operator()(AVFrame* frame) const { av_frame_free(&frame); }
+};
+using CodecContext = std::unique_ptr<AVCodecContext, FreeDecoder>;
+using Packet = std::unique_ptr<AVPacket, FreeDecoder>;
+using Frame = std::unique_ptr<AVFrame, FreeDecoder>;
+
+// The first channel of what a decoder made.
+void appendFirstChannel(std::vector<float>& samples, const AVFrame& frame)
+{
+    const bool isPlanar = av_sample_fmt_is_planar(static_cast<AVSampleFormat>(frame.format)) != 0;
+    const bool isWhole = av_get_packed_sample_fmt(static_cast<AVSampleFormat>(frame.format)) == AV_SAMPLE_FMT_S16;
+    const int step = isPlanar ? 1 : frame.ch_layout.nb_channels;
+    for (int i = 0; i < frame.nb_samples; ++i) {
+        const int at = i * step;
+        if (isWhole) {
+            samples.push_back(static_cast<float>(reinterpret_cast<const std::int16_t*>(frame.data[0])[at]) / 32768.0F);
+        } else {
+            samples.push_back(reinterpret_cast<const float*>(frame.data[0])[at]);
+        }
+    }
+}
+
+// Decodes sound cut into packets of one size; empty when any of it fails.
+[[nodiscard]] std::vector<float> decodePackets(AVCodecContext& codec, const QByteArray& sound, int packetSize)
+{
+    std::vector<float> samples;
+    const Packet packet(av_packet_alloc());
+    const Frame frame(av_frame_alloc());
+    for (qsizetype at = 0; at < sound.size(); at += packetSize) {
+        const int size = static_cast<int>(std::min<qsizetype>(packetSize, sound.size() - at));
+        if (av_new_packet(packet.get(), size) < 0) {
+            return {};
+        }
+        std::copy_n(sound.constData() + at, size, packet->data);
+        const bool isTaken = avcodec_send_packet(&codec, packet.get()) >= 0;
+        av_packet_unref(packet.get());
+        if (!isTaken) {
+            return {};
+        }
+        while (avcodec_receive_frame(&codec, frame.get()) >= 0) {
+            appendFirstChannel(samples, *frame);
+        }
+    }
+    return samples;
+}
+
 class SilentSystem final : public lmp::platform::ITagReader,
                            public lmp::platform::IShellThumbnail,
                            public lmp::platform::ILoudnessReader {
@@ -163,6 +213,8 @@ private slots:
     void trackerMusicPlays();
     void endlessMusicFadesOut();
     void everySoundCodecIsBuiltIn();
+    void packetsNoFileHoldsSoundRight_data();
+    void packetsNoFileHoldsSoundRight();
     void tagsAndCoverAreRead_data();
     void tagsAndCoverAreRead();
     void brokenFilesFail();
@@ -258,6 +310,31 @@ void SoundFileTest::compressedFilesSoundRight_data()
     QTest::newRow("tone.lc3") << AudioCodec::Other << 48000 << 2 << 1.5;
     QTest::newRow("tone.vag") << AudioCodec::Other << 16000 << 1 << 1.5;
     QTest::newRow("tone.8svx") << AudioCodec::Other << 16000 << 1 << 1.5;
+    // Written by hand: tests/data/sound/rare_encoders.py.
+    QTest::newRow("rare/acorn.rpl") << AudioCodec::Other << 16000 << 1 << 0.5;
+    QTest::newRow("rare/agm.wav") << AudioCodec::Other << 16000 << 1 << 0.445;
+    QTest::newRow("rare/archiver.wa") << AudioCodec::Other << 16000 << 1 << 0.496;
+    QTest::newRow("rare/bonk.bonk") << AudioCodec::Other << 16000 << 1 << 0.448;
+    QTest::newRow("rare/court.wav") << AudioCodec::Other << 16000 << 1 << 1.6;
+    QTest::newRow("rare/criware.ahx") << AudioCodec::Other << 22050 << 1 << 0.522;
+    QTest::newRow("rare/criware.hca") << AudioCodec::Other << 16000 << 1 << 0.448;
+    QTest::newRow("rare/cuberoot.aifc") << AudioCodec::Other << 16000 << 1 << 0.5;
+    QTest::newRow("rare/derf.adp") << AudioCodec::Other << 22050 << 1 << 0.5;
+    QTest::newRow("rare/eurocom.musx") << AudioCodec::Other << 16000 << 1 << 0.497;
+    QTest::newRow("rare/fastaudio.moflex") << AudioCodec::Other << 16000 << 1 << 0.496;
+    QTest::newRow("rare/float16.wav") << AudioCodec::Pcm << 16000 << 1 << 0.5;
+    QTest::newRow("rare/float24.wav") << AudioCodec::Pcm << 16000 << 1 << 0.5;
+    QTest::newRow("rare/framework.fwse") << AudioCodec::Other << 16000 << 1 << 0.5;
+    QTest::newRow("rare/highest-first.dsf") << AudioCodec::Dsd << 88200 << 1 << 0.244;
+    QTest::newRow("rare/ima.moflex") << AudioCodec::Other << 16000 << 1 << 0.448;
+    QTest::newRow("rare/interplay.acm") << AudioCodec::Other << 16000 << 1 << 0.448;
+    QTest::newRow("rare/macintosh.hcom") << AudioCodec::Other << 22050 << 1 << 0.5;
+    QTest::newRow("rare/marian.apc") << AudioCodec::Other << 16000 << 1 << 0.5;
+    QTest::newRow("rare/mtaf.mtaf") << AudioCodec::Other << 48000 << 2 << 0.496;
+    QTest::newRow("rare/nintendo.aifc") << AudioCodec::Other << 16000 << 1 << 0.5;
+    QTest::newRow("rare/sony.at9") << AudioCodec::Other << 48000 << 1 << 0.491;
+    QTest::newRow("rare/wady.way") << AudioCodec::Other << 16000 << 1 << 0.5;
+    QTest::newRow("rare/xmd.xmd") << AudioCodec::Other << 16000 << 1 << 0.5;
 }
 
 void SoundFileTest::compressedFilesSoundRight()
@@ -357,6 +434,53 @@ void SoundFileTest::everySoundCodecIsBuiltIn()
     for (const char* name : {"hls", "dash", "concat", "rtsp", "sdp", "imf"}) {
         QVERIFY2(av_find_input_format(name) == nullptr, name);
     }
+}
+
+// FFmpeg has these decoders, but reads no file that holds such sound.
+void SoundFileTest::packetsNoFileHoldsSoundRight_data()
+{
+    QTest::addColumn<QString>("codecName");
+    QTest::addColumn<int>("rate");
+    QTest::addColumn<int>("channels");
+    QTest::addColumn<int>("packetSize");
+    QTest::addColumn<double>("seconds");
+    QTest::newRow("adu") << QStringLiteral("mp3adu") << 32000 << 1 << 288 << 0.54;
+    QTest::newRow("circus") << QStringLiteral("adpcm_circus") << 16000 << 1 << 1000 << 0.5;
+    QTest::newRow("hvqm2") << QStringLiteral("adpcm_ima_hvqm2") << 16000 << 1 << 512 << 0.4428;
+    QTest::newRow("hvqm4") << QStringLiteral("adpcm_ima_hvqm4") << 16000 << 1 << 512 << 0.4428;
+    QTest::newRow("lowest-first") << QStringLiteral("dsd_lsbf") << 352800 << 1 << 4096 << 0.2438;
+    QTest::newRow("magix") << QStringLiteral("adpcm_ima_magix") << 16000 << 2 << 520 << 0.48;
+    QTest::newRow("pda") << QStringLiteral("adpcm_ima_pda") << 16000 << 1 << 512 << 0.4445;
+    QTest::newRow("psxc") << QStringLiteral("adpcm_psxc") << 16000 << 1 << 17 << 0.5;
+}
+
+void SoundFileTest::packetsNoFileHoldsSoundRight()
+{
+    QFETCH(const QString, codecName);
+    QFETCH(const int, rate);
+    QFETCH(const int, channels);
+    QFETCH(const int, packetSize);
+    QFETCH(const double, seconds);
+    const QByteArray fileName = QByteArray("rare/") + QTest::currentDataTag() + ".packets";
+    QFile file(sample(fileName.constData()));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+
+    const AVCodecDescriptor* description = avcodec_descriptor_get_by_name(codecName.toLatin1().constData());
+    QVERIFY(description != nullptr);
+    const AVCodec* decoder = avcodec_find_decoder(description->id);
+    QVERIFY(decoder != nullptr);
+    const CodecContext codec(avcodec_alloc_context3(decoder));
+    codec->sample_rate = rate;
+    codec->block_align = packetSize;
+    codec->bits_per_coded_sample = 4;
+    av_channel_layout_default(&codec->ch_layout, channels);
+    QVERIFY(avcodec_open2(codec.get(), decoder, nullptr) >= 0);
+
+    const std::vector<float> samples = decodePackets(*codec, file.readAll(), packetSize);
+    const double played = static_cast<double>(samples.size()) / rate;
+    QVERIFY2(std::abs(played - seconds) < 0.01, qPrintable(QString::number(played)));
+    const double share = shareOf440Hz(samples, 1, rate);
+    QVERIFY2(share > 0.9, qPrintable(QString::number(share)));
 }
 
 void SoundFileTest::tagsAndCoverAreRead_data()

@@ -13,6 +13,7 @@ import subprocess
 import numpy as np
 
 import ape_encoder
+import rare_encoders
 import simple_encoders
 
 FOLDER = pathlib.Path(__file__).parent
@@ -104,11 +105,11 @@ def one_bit(rate, seconds):
     return bits
 
 
-def dsf(bits, rate):
-    data = np.packbits(bits, bitorder="little").tobytes()
+def dsf(bits, rate, highest_first=False):
+    data = np.packbits(bits, bitorder="big" if highest_first else "little").tobytes()
     total = 28 + 52 + 12 + len(data)
     return (struct.pack("<4sQQQ", b"DSD ", 28, total, 0)
-            + struct.pack("<4sQIIIIIIQII", b"fmt ", 52, 1, 0, 1, 1, rate, 1, len(bits), 4096, 0)
+            + struct.pack("<4sQIIIIIIQII", b"fmt ", 52, 1, 0, 1, 1, rate, 8 if highest_first else 1, len(bits), 4096, 0)
             + struct.pack("<4sQ", b"data", 12 + len(data)) + data)
 
 
@@ -175,7 +176,53 @@ def make_rare():
     (FOLDER / "tone.nsf").write_bytes(simple_encoders.console())
 
 
+def make_forgotten():
+    """Formats without an encoder anywhere: half a second of a tone in each."""
+    folder = FOLDER / "rare"
+    folder.mkdir(exist_ok=True)
+    encoders = {
+        "acorn.rpl": rare_encoders.acorn, "agm.wav": rare_encoders.agm, "archiver.wa": rare_encoders.archiver,
+        "bonk.bonk": rare_encoders.bonk, "criware.hca": rare_encoders.criware, "cuberoot.aifc": rare_encoders.cuberoot,
+        "derf.adp": rare_encoders.derf, "eurocom.musx": rare_encoders.eurocom,
+        "fastaudio.moflex": rare_encoders.fast_audio,
+        "framework.fwse": rare_encoders.framework, "ima.moflex": rare_encoders.moflex,
+        "interplay.acm": rare_encoders.interplay, "macintosh.hcom": rare_encoders.macintosh,
+        "marian.apc": rare_encoders.marian, "mtaf.mtaf": rare_encoders.mtaf, "nintendo.aifc": rare_encoders.nintendo,
+        "sony.at9": rare_encoders.sony, "wady.way": rare_encoders.wady, "xmd.xmd": rare_encoders.xmd,
+        # Packets without a file around them.
+        "circus.packets": rare_encoders.circus, "hvqm2.packets": rare_encoders.hvqm2,
+        "hvqm4.packets": rare_encoders.hvqm4, "magix.packets": rare_encoders.magix, "pda.packets": rare_encoders.pda,
+        "psxc.packets": rare_encoders.playstation_compact,
+    }
+    for name, encode in encoders.items():
+        (folder / name).write_bytes(encode(0.5))
+    for bits in (16, 24):
+        (folder / f"float{bits}.wav").write_bytes(rare_encoders.odd_floats(0.5, bits))
+
+    rate = 2822400
+    bits = one_bit(rate, 0.25)
+    (folder / "highest-first.dsf").write_bytes(dsf(bits, rate, highest_first=True))
+    (folder / "lowest-first.packets").write_bytes(np.packbits(bits, bitorder="little").tobytes())
+
+    def encoded(name, rate, seconds, *options):
+        path = folder / name
+        ffmpeg(f"rare/{name}", *options, rate=rate, sound=tone(rate, 1, seconds), channels=1)
+        content = path.read_bytes()
+        path.unlink()
+        return content
+
+    layer2 = encoded("layer.mp2", 22050, 0.5, "-c:a", "mp2", "-b:a", "160k")
+    (folder / "criware.ahx").write_bytes(rare_encoders.ahx(layer2))
+    aac = encoded("tone.aac", 16000, 1.5, "-c:a", "aac", "-b:a", "24k")
+    (folder / "court.wav").write_bytes(rare_encoders.court_recorder(aac, 16000))
+    # Frames that keep nothing for the next are what an ADU is.
+    adu = encoded("tone.mp3", 32000, 0.5, "-c:a", "libmp3lame", "-b:a", "64k", "-reservoir", "0", "-write_xing", "0",
+                  "-id3v2_version", "0")
+    (folder / "adu.packets").write_bytes(adu)
+
+
 if __name__ == "__main__":
     make_lossless()
     make_compressed()
     make_rare()
+    make_forgotten()
