@@ -135,6 +135,21 @@ QList<QueueEntry> QueueEngine::visibleQueue() const
     return entries;
 }
 
+QList<Track> QueueEngine::passedContext() const
+{
+    QList<Track> passed;
+    if (!isQueueIndexInRange(m_state.contextIndex, m_state.contextQueue.size())) {
+        return passed;
+    }
+    for (const qsizetype index : playOrder()) {
+        if (index == m_state.contextIndex) {
+            break;
+        }
+        passed.append(m_state.contextQueue.at(index));
+    }
+    return passed;
+}
+
 qsizetype QueueEngine::upcomingCount() const
 {
     const qsizetype size = m_state.contextQueue.size();

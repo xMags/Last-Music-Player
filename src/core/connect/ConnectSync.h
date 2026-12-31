@@ -65,6 +65,10 @@ public:
         bool shuffle = false;
         int repeatMode = 0;
         QList<Track> upcoming;
+        // The songs Previous goes back to there, oldest first.
+        QList<Track> previous;
+        // Empty unless that device plays lossless audio.
+        std::optional<platform::AudioFormat> lossless;
         // "Phone", or "Living Room (via Phone)" while that device casts.
         QString deviceLabel;
     };
@@ -122,8 +126,8 @@ private:
     void leaveRemote(bool adopt);
     void schedulePublish(bool force);
     void publish();
-    // This PC's playback as it would be reported; `reported` receives its Up
-    // Next songs by the id they travel with.
+    // This PC's playback as it would be reported; `reported` receives the
+    // songs around the current one by the id they travel with.
     [[nodiscard]] Playback snapshot(QHash<QString, Track>& reported) const;
     [[nodiscard]] QString signatureOf(const Playback& state) const;
     [[nodiscard]] Track trackFor(const QJsonObject& object) const;
@@ -140,7 +144,7 @@ private:
     std::unique_ptr<PlaybackTimer> m_seekTimer;
     std::unique_ptr<PlaybackTimer> m_volumeTimer;
     std::optional<Sent> m_lastSent;
-    // The Up Next songs of the last report, by the id they travelled with,
+    // The songs around the current one in the last report, by the id they travelled with,
     // so a remote's list of them maps back to the songs here (files too).
     QHash<QString, Track> m_reported;
     bool m_hasReported = false;

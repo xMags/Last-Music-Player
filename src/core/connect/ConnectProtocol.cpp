@@ -98,6 +98,49 @@ namespace {
     return session;
 }
 
+// The link knows three codecs. Other lossless files reach the speakers as PCM.
+[[nodiscard]] QLatin1StringView losslessCodecName(platform::AudioCodec codec)
+{
+    switch (codec) {
+    case platform::AudioCodec::Flac: return QLatin1StringView("FLAC");
+    case platform::AudioCodec::Alac: return QLatin1StringView("ALAC");
+    default: return QLatin1StringView("PCM");
+    }
+}
+
+[[nodiscard]] std::optional<platform::AudioFormat> parseLossless(const QJsonValue& value)
+{
+    const QJsonObject object = value.toObject();
+    const QString name = object.value(QLatin1StringView("codec")).toString();
+    platform::AudioFormat format;
+    for (const auto codec : {platform::AudioCodec::Flac, platform::AudioCodec::Alac, platform::AudioCodec::Pcm}) {
+        if (name == losslessCodecName(codec)) {
+            format.codec = codec;
+        }
+    }
+    if (format.codec == platform::AudioCodec::Unknown) {
+        return std::nullopt;
+    }
+    format.bitsPerSample = std::max(0, object.value(QLatin1StringView("bits")).toInt());
+    format.sampleRateHz = std::max(0, object.value(QLatin1StringView("hz")).toInt());
+    return format;
+}
+
+[[nodiscard]] QJsonValue losslessJson(const std::optional<platform::AudioFormat>& format)
+{
+    if (!format) {
+        return QJsonValue::Null;
+    }
+    QJsonObject object{{QLatin1StringView("codec"), losslessCodecName(format->codec)}};
+    if (format->bitsPerSample > 0) {
+        object.insert(QLatin1StringView("bits"), format->bitsPerSample);
+    }
+    if (format->sampleRateHz > 0) {
+        object.insert(QLatin1StringView("hz"), format->sampleRateHz);
+    }
+    return object;
+}
+
 [[nodiscard]] QByteArray compact(const QJsonObject& object)
 {
     return QJsonDocument(object).toJson(QJsonDocument::Compact);
@@ -118,6 +161,8 @@ std::optional<Playback> parsePlayback(const QJsonObject& object)
     const double repeat = finiteNumber(object.value(QLatin1StringView("repeatMode")));
     state.repeatMode = repeat == 1.0 ? 1 : repeat == 2.0 ? 2 : 0;
     state.upcoming = trackList(object.value(QLatin1StringView("upcoming")), UpcomingLimit);
+    state.previous = trackList(object.value(QLatin1StringView("previous")), PreviousLimit);
+    state.lossless = parseLossless(object.value(QLatin1StringView("lossless")));
     const QJsonValue cast = object.value(QLatin1StringView("castDevice"));
     state.castDevice = cast.isString() ? cast.toString().left(80) : QString();
     return state;
@@ -251,6 +296,9 @@ QJsonObject playbackJson(const Playback& state)
     object.insert(QLatin1StringView("shuffle"), state.shuffle);
     object.insert(QLatin1StringView("repeatMode"), std::clamp(state.repeatMode, 0, 2));
     object.insert(QLatin1StringView("upcoming"), trackArray(state.upcoming.mid(0, UpcomingLimit)));
+    const qsizetype previousCount = std::min(state.previous.size(), PreviousLimit);
+    object.insert(QLatin1StringView("previous"), trackArray(state.previous.last(previousCount)));
+    object.insert(QLatin1StringView("lossless"), losslessJson(state.lossless));
     object.insert(QLatin1StringView("castDevice"),
                   state.castDevice.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(state.castDevice));
     return object;

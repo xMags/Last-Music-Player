@@ -1,11 +1,14 @@
 #pragma once
 
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
 #include "core/model/SongLength.h"
+#include "core/model/Track.h"
+#include "platform/AudioFormat.h"
 #include "ui/player/SleepTimerViewModel.h"
 
 namespace lmp::core {
@@ -148,6 +151,8 @@ public:
     void setTrackMenu(TrackMenuController* trackMenu) { m_trackMenu = trackMenu; }
     // The song shown: the other device's while remote, else the player's.
     [[nodiscard]] const core::Track* shownTrack() const;
+    // The list the shown song was started in, on whichever device plays it.
+    [[nodiscard]] QList<core::Track> startedAmong() const;
 
     Q_INVOKABLE void togglePlay();
     Q_INVOKABLE void previous();
@@ -193,6 +198,8 @@ signals:
 
 private:
     void onTrackChanged();
+    // The audio of the device that plays; empty while it is not known.
+    [[nodiscard]] const std::optional<platform::AudioFormat>& shownFormat() const;
     // Within the song, here or on the device that plays.
     void seekTo(double asked);
     // The heart for `track`: the library's answer, or the song's own field.

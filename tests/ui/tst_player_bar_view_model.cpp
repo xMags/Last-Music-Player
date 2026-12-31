@@ -452,7 +452,8 @@ void PlayerBarViewModelTest::anotherDevicesSongIsShownAndControlled()
                             {"positionSec", 30},
                             {"durationSec", 120},
                             {"volume", 40},
-                            {"repeatMode", 1}};
+                            {"repeatMode", 1},
+                            {"lossless", QJsonObject{{"codec", "FLAC"}, {"bits", 24}, {"hz", 96000}}}};
     QSignalSpy tracks(&bar, &PlayerBarViewModel::trackChanged);
     harness.socket().serverSend(
         {{"type", "welcome"},
@@ -466,6 +467,8 @@ void PlayerBarViewModelTest::anotherDevicesSongIsShownAndControlled()
     QVERIFY(bar.playing());
     QCOMPARE(bar.volume(), 40);
     QCOMPARE(bar.repeatMode(), 1);
+    QCOMPARE(bar.quality(), QStringLiteral("Hi-Res Lossless"));
+    QCOMPARE(bar.qualityDetail(), QStringLiteral("24-bit · 96 kHz · FLAC"));
     QCOMPARE(bar.elapsedSeconds(), 30.0);
     QCOMPARE(bar.totalText(), QStringLiteral("2:00"));
 

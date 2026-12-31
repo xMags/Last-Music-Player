@@ -61,6 +61,22 @@ constexpr auto Phone = "phone-0001";
                        {"repeatMode", 0},        {"upcoming", upcoming}};
 }
 
+[[nodiscard]] Track station(const QString& name)
+{
+    const QString id = name == QLatin1StringView("One") ? QStringLiteral("station:11111111-2222-4333-8444-555555555551")
+                                                        : QStringLiteral("station:11111111-2222-4333-8444-555555555552");
+    return lmp::core::connect::trackFromConnect({{"id", id}, {"title", name}, {"genre", "jazz"}});
+}
+
+[[nodiscard]] QStringList idsIn(const QJsonValue& tracks)
+{
+    QStringList ids;
+    for (const QJsonValue& track : tracks.toArray()) {
+        ids.append(track.toObject().value("id").toString());
+    }
+    return ids;
+}
+
 [[nodiscard]] QJsonObject command(const QJsonObject& body)
 {
     return QJsonObject{{"type", "command"}, {"command", body}};
@@ -93,6 +109,9 @@ public:
 
     // Moves time on past the report delay.
     void flush() { fixture.clock.advance(200); }
+
+    [[nodiscard]] QList<QJsonObject> reports() { return harness.sentOfType(QStringLiteral("state")); }
+    [[nodiscard]] QJsonObject lastState() { return reports().constLast().value("state").toObject(); }
 
     // Starts `tracks` playing here.
     void playHere(const QList<Track>& tracks)
@@ -298,6 +317,79 @@ private slots:
         rig.fixture.audio.ready();
         rig.flush();
         QVERIFY(rig.harness.sentOfType(QStringLiteral("state")).isEmpty());
+    }
+
+    void theFormatIsReportedOnceItIsKnown()
+    {
+        SyncRig rig;
+        rig.playHere({remoteSong("a")});
+        rig.flush();
+        QVERIFY(rig.lastState().value("lossless").isNull());
+        rig.fixture.audio.format({.codec = lmp::platform::AudioCodec::Flac, .bitsPerSample = 24, .sampleRateHz = 96000});
+        rig.flush();
+        QCOMPARE(rig.reports().size(), 2);
+        QCOMPARE(rig.lastState().value("lossless").toObject().value("codec").toString(), QStringLiteral("FLAC"));
+
+        // Lossy audio has no label anywhere.
+        rig.fixture.audio.format({.codec = lmp::platform::AudioCodec::Aac, .sampleRateHz = 44100});
+        rig.flush();
+        QVERIFY(rig.lastState().value("lossless").isNull());
+    }
+
+    void reportsTheWayBack()
+    {
+        SyncRig rig;
+        const QList<Track> songs{remoteSong("a"), remoteSong("b"), remoteSong("c")};
+        rig.player->playInContext(songs.at(1), songs);
+        settle();
+        rig.fixture.audio.start();
+        rig.flush();
+        QCOMPARE(idsIn(rig.lastState().value("previous")), QStringList{QStringLiteral("a")});
+        rig.player->next();
+        settle();
+        rig.fixture.audio.start();
+        rig.flush();
+        QCOMPARE(idsIn(rig.lastState().value("previous")), (QStringList{QStringLiteral("a"), QStringLiteral("b")}));
+
+        // Going round, the ones before are still to come.
+        rig.player->setRepeatMode(lmp::core::RepeatMode::All);
+        rig.flush();
+        QCOMPARE(idsIn(rig.lastState().value("upcoming")), (QStringList{QStringLiteral("a"), QStringLiteral("b")}));
+        QVERIFY(rig.lastState().value("previous").toArray().isEmpty());
+    }
+
+    void previousGoesOnInASessionMovedHere()
+    {
+        SyncRig rig;
+        QJsonObject state = phoneState(QStringLiteral("p3"), true, 1.0, QJsonArray{songJson(QStringLiteral("p4"))});
+        state.insert("previous", QJsonArray{songJson(QStringLiteral("p1")), songJson(QStringLiteral("p2"))});
+        rig.harness.socket().serverSend({{"type", "takeover"}, {"epoch", 4}, {"state", state}, {"play", true}});
+        settle();
+        QCOMPARE(titles(rig.player->previousTracks()), (QStringList{QStringLiteral("Song p1"), QStringLiteral("Song p2")}));
+        rig.player->previous();
+        QCOMPARE(rig.player->currentTrack()->remoteId, QStringLiteral("p2"));
+        QCOMPARE(visibleTitles(*rig.player), (QStringList{QStringLiteral("Song p3"), QStringLiteral("Song p4")}));
+        rig.player->previous();
+        QCOMPARE(rig.player->currentTrack()->remoteId, QStringLiteral("p1"));
+    }
+
+    void aStationIsReportedWithoutAPosition()
+    {
+        SyncRig rig;
+        rig.playHere({station(QStringLiteral("One")), station(QStringLiteral("Two"))});
+        rig.fixture.audio.position(40.0);
+        rig.flush();
+        const qsizetype reports = rig.reports().size();
+        QCOMPARE(rig.lastState().value("positionSec").toDouble(), 0.0);
+        QCOMPARE(rig.lastState().value("durationSec").toDouble(), 0.0);
+        QCOMPARE(rig.lastState().value("track").toObject().value("genre").toString(), QStringLiteral("jazz"));
+
+        // Its clock jumps when it reconnects; nobody sought.
+        rig.fixture.audio.position(90.0);
+        rig.fixture.clock.advance(5000);
+        rig.fixture.audio.position(3.0);
+        rig.flush();
+        QCOMPARE(rig.reports().size(), reports);
     }
 
     void playOnReportsAPausedSessionFirst()

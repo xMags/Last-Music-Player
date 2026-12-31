@@ -119,10 +119,24 @@ const core::Track* PlayerBarViewModel::shownTrack() const
     return track ? &*track : nullptr;
 }
 
+QList<core::Track> PlayerBarViewModel::startedAmong() const
+{
+    if (!remote()) {
+        return m_player.queue().state().contextQueue;
+    }
+    const core::connect::ConnectSync::RemoteView& view = m_connect->remote();
+    return view.track ? view.previous + QList<core::Track>{*view.track} + view.upcoming : QList<core::Track>();
+}
+
+const std::optional<platform::AudioFormat>& PlayerBarViewModel::shownFormat() const
+{
+    return remote() ? m_connect->remote().lossless : m_player.audioFormat();
+}
+
 QString PlayerBarViewModel::quality() const
 {
-    const std::optional<platform::AudioFormat>& format = m_player.audioFormat();
-    if (remote() || !format || episode()) {
+    const std::optional<platform::AudioFormat>& format = shownFormat();
+    if (!format || episode()) {
         return {};
     }
     switch (core::audioQualityOf(*format)) {
@@ -138,7 +152,7 @@ QString PlayerBarViewModel::qualityDetail() const
     if (quality().isEmpty()) {
         return {};
     }
-    return core::audioFormatSummary(*m_player.audioFormat());
+    return core::audioFormatSummary(*shownFormat());
 }
 
 bool PlayerBarViewModel::remote() const

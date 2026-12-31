@@ -37,6 +37,11 @@ public:
     // Takes the newest entry and applies it to `queue`; empty when there is none.
     [[nodiscard]] std::optional<Restored> restorePrevious(const QueueEngine& queue);
 
+    // Forgets the steps so far; the way back is then through `tracks`, oldest first.
+    void replaceWith(const QList<Track>& tracks);
+    // The songs the way back leads through, oldest first.
+    [[nodiscard]] QList<Track> tracks() const;
+
     // Forgets every step back to a song `drop` picks, and the user queue
     // song a step would put back when `drop` picks that one.
     void forget(const std::function<bool(const Track&)>& drop);

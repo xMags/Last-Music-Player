@@ -291,6 +291,51 @@ private slots:
         QCOMPARE(episode.durationText, QStringLiteral("1:01"));
         QCOMPARE(connect::connectTrackId(connect::connectTrackJson(episode)), QStringLiteral("episode:7-1a"));
     }
+
+    void stationsKeepTheirSound()
+    {
+        const QString id = QStringLiteral("station:11111111-2222-4333-8444-555555555551");
+        QJsonObject object{{"id", id}, {"title", "Example FM"}, {"artist", "Jazz"}, {"genre", "old-hindi"}};
+        const lmp::core::Track received = connect::trackFromConnect(object);
+        QVERIFY(lmp::core::addon::isStation(received));
+        QCOMPARE(connect::connectTrackJson(received).value("genre").toString(), QStringLiteral("old-hindi"));
+
+        // One saved without its sound still says what it plays.
+        object.remove("genre");
+        const lmp::core::Track saved = connect::trackFromConnect(object);
+        QCOMPARE(connect::connectTrackJson(saved).value("genre").toString(), QStringLiteral("jazz"));
+        QCOMPARE(connect::connectTrackJson(saved).value("id").toString(), id);
+    }
+
+    void losslessTravelsAsTheLinkNamesIt()
+    {
+        using lmp::platform::AudioCodec;
+        connect::Playback state;
+        QVERIFY(connect::playbackJson(state).value("lossless").isNull());
+
+        state.lossless = lmp::platform::AudioFormat{.codec = AudioCodec::Flac, .bitsPerSample = 24, .sampleRateHz = 96000};
+        const QJsonObject flac{{"codec", "FLAC"}, {"bits", 24}, {"hz", 96000}};
+        QCOMPARE(connect::playbackJson(state).value("lossless").toObject(), flac);
+        QCOMPARE(connect::parsePlayback(connect::playbackJson(state))->lossless, state.lossless);
+
+        // The link has no name for this one, and unknown numbers are left out.
+        state.lossless = lmp::platform::AudioFormat{.codec = AudioCodec::WavPack};
+        QCOMPARE(connect::playbackJson(state).value("lossless").toObject(), (QJsonObject{{"codec", "PCM"}}));
+        QVERIFY(!connect::parsePlayback({{"lossless", QJsonObject{{"codec", "MP3"}}}})->lossless);
+        QVERIFY(!connect::parsePlayback({{"lossless", "FLAC"}})->lossless);
+    }
+
+    void thePreviousSongsKeepTheNewest()
+    {
+        connect::Playback state;
+        for (int index = 0; index < 60; ++index) {
+            state.previous.append(song(QString::number(index)));
+        }
+        const QJsonArray sent = connect::playbackJson(state).value("previous").toArray();
+        QCOMPARE(sent.size(), 50);
+        QCOMPARE(sent.first().toObject().value("id").toString(), QStringLiteral("10"));
+        QCOMPARE(connect::parsePlayback(connect::playbackJson(state))->previous.size(), 50);
+    }
 };
 
 QTEST_GUILESS_MAIN(ConnectProtocolTest)

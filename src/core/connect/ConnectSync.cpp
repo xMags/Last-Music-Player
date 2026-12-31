@@ -3,6 +3,7 @@
 #include "core/addon/AddonSongIdentity.h"
 #include "core/connect/ConnectClient.h"
 #include "core/connect/ConnectTracks.h"
+#include "core/playback/AudioQuality.h"
 #include "core/playback/PlayerController.h"
 #include "core/playback/QueueEngine.h"
 #include "core/playback/QueueTrackIdentity.h"
@@ -34,6 +35,30 @@ constexpr std::chrono::milliseconds VolumeSendDelay{150};
     Command command;
     command.type = type;
     return command;
+}
+
+[[nodiscard]] bool playsStation(const PlayerController& player)
+{
+    return player.currentTrack() && addon::isStation(*player.currentTrack());
+}
+
+[[nodiscard]] QJsonArray idsOf(const QList<QJsonObject>& tracks)
+{
+    QJsonArray ids;
+    for (const QJsonObject& track : tracks) {
+        ids.append(connectTrackId(track));
+    }
+    return ids;
+}
+
+[[nodiscard]] QList<Track> tracksFromConnect(const QList<QJsonObject>& objects)
+{
+    QList<Track> tracks;
+    tracks.reserve(objects.size());
+    for (const QJsonObject& object : objects) {
+        tracks.append(trackFromConnect(object));
+    }
+    return tracks;
 }
 
 } // namespace
@@ -89,6 +114,7 @@ ConnectSync::ConnectSync(Dependencies dependencies, QObject* parent)
     connect(&player, &PlayerController::shuffleChanged, this, changed);
     connect(&player, &PlayerController::repeatModeChanged, this, changed);
     connect(&player, &PlayerController::queueChanged, this, changed);
+    connect(&player, &PlayerController::audioFormatChanged, this, changed);
 
     SleepTimer& timer = player.sleepTimer();
     connect(&timer, &SleepTimer::expired, this, [this]() {
@@ -376,7 +402,8 @@ void ConnectSync::onTakeover(const Playback& state, bool play)
     }
     if (!state.track.isEmpty()) {
         const Track track = trackFor(state.track);
-        m_dependencies.player.takeOver(track, tracksFor(state.upcoming), state.shuffle ? Shuffle::On : Shuffle::Off,
+        m_dependencies.player.takeOver(track, tracksFor(state.upcoming), tracksFor(state.previous),
+                                       state.shuffle ? Shuffle::On : Shuffle::Off,
                                        static_cast<RepeatMode>(std::clamp(state.repeatMode, 0, 2)),
                                        state.positionSeconds, play);
     }
@@ -419,10 +446,9 @@ void ConnectSync::showRemote(const Session& session)
     }
     if (session.state) {
         const Playback& state = *session.state;
-        view.upcoming.reserve(state.upcoming.size());
-        for (const QJsonObject& object : state.upcoming) {
-            view.upcoming.append(trackFromConnect(object));
-        }
+        view.upcoming = tracksFromConnect(state.upcoming);
+        view.previous = tracksFromConnect(state.previous);
+        view.lossless = state.lossless;
         view.durationSeconds =
             state.durationSeconds > 0.0 ? state.durationSeconds : (view.track ? view.track->durationSeconds : 0.0);
         view.playing = state.playing && view.track.has_value();
@@ -472,7 +498,8 @@ void ConnectSync::leaveRemote(bool adopt)
     if (adopt && last.track && !last.track->unavailable) {
         QList<Track> upcoming = last.upcoming;
         upcoming.removeIf([](const Track& track) { return track.unavailable; });
-        m_dependencies.player.takeOver(*last.track, upcoming, last.shuffle ? Shuffle::On : Shuffle::Off,
+        m_dependencies.player.takeOver(*last.track, upcoming, last.previous,
+                                       last.shuffle ? Shuffle::On : Shuffle::Off,
                                        static_cast<RepeatMode>(std::clamp(last.repeatMode, 0, 2)), position, false);
     }
     emit remoteChanged();
@@ -509,7 +536,9 @@ void ConnectSync::publish()
     if (m_lastSent && m_lastSent->signature == signature) {
         const double expected = m_lastSent->positionSeconds
                                 + (m_lastSent->playing ? static_cast<double>(now - m_lastSent->at) / 1000.0 : 0.0);
-        if (std::abs(state.positionSeconds - expected) <= SeekReportSeconds) {
+        // A station has no position to seek in.
+        if (playsStation(m_dependencies.player)
+            || std::abs(state.positionSeconds - expected) <= SeekReportSeconds) {
             return;
         }
     }
@@ -531,10 +560,11 @@ Playback ConnectSync::snapshot(QHash<QString, Track>& reported) const
         state.track = connectTrackJson(*current);
     }
     state.playing = current.has_value() && localPlaying();
-    state.positionSeconds = std::max(0.0, player.positionSeconds());
-    state.durationSeconds = player.durationSeconds() > 0.0 ? player.durationSeconds()
-                            : current                      ? current->durationSeconds
-                                                           : 0.0;
+    if (current && !playsStation(player)) {
+        state.positionSeconds = std::max(0.0, player.positionSeconds());
+        state.durationSeconds =
+            player.durationSeconds() > 0.0 ? player.durationSeconds() : current->durationSeconds;
+    }
     state.volume = static_cast<int>(std::lround(std::clamp(player.volume(), 0.0, 1.0) * 100.0));
     state.shuffle = player.shuffle() == Shuffle::On;
     state.repeatMode = static_cast<int>(player.repeatMode());
@@ -546,16 +576,24 @@ Playback ConnectSync::snapshot(QHash<QString, Track>& reported) const
         state.upcoming.append(object);
         reported.insert(connectTrackId(object), track);
     }
+    for (const Track& track : player.previousTracks()) {
+        const QJsonObject object = connectTrackJson(track);
+        if (const QString id = connectTrackId(object); !reported.contains(id)) {
+            state.previous.append(object);
+            reported.insert(id, track);
+        }
+    }
+    state.previous = state.previous.last(std::min(state.previous.size(), PreviousLimit));
+    const std::optional<platform::AudioFormat>& format = player.audioFormat();
+    if (format && audioQualityOf(*format) != AudioQuality::Standard) {
+        state.lossless = format;
+    }
     state.castDevice = m_dependencies.castDeviceName ? m_dependencies.castDeviceName() : QString();
     return state;
 }
 
 QString ConnectSync::signatureOf(const Playback& state) const
 {
-    QJsonArray upcoming;
-    for (const QJsonObject& track : state.upcoming) {
-        upcoming.append(connectTrackId(track));
-    }
     const QJsonArray parts{connectTrackId(state.track),
                            state.playing,
                            static_cast<qint64>(std::llround(state.durationSeconds)),
@@ -563,7 +601,11 @@ QString ConnectSync::signatureOf(const Playback& state) const
                            state.shuffle,
                            state.repeatMode,
                            state.castDevice,
-                           upcoming};
+                           idsOf(state.upcoming),
+                           idsOf(state.previous),
+                           state.lossless ? static_cast<int>(state.lossless->codec) : 0,
+                           state.lossless ? state.lossless->bitsPerSample : 0,
+                           state.lossless ? state.lossless->sampleRateHz : 0};
     return QString::fromUtf8(QJsonDocument(parts).toJson(QJsonDocument::Compact));
 }
 

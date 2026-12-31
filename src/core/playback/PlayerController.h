@@ -130,6 +130,8 @@ public:
     // Restarts the song past PreviousRestartSeconds, otherwise goes back
     // through the songs played before, then through the queue.
     void previous();
+    // The songs previous() goes back to, oldest first, without wrapping round.
+    [[nodiscard]] QList<Track> previousTracks() const;
     void seek(double seconds);
     // Takes the listener's own songs out of the visible queue; the current
     // song plays on, and then autoplay's.
@@ -150,11 +152,11 @@ public:
     // Plays the session another device handed over: `track` from
     // `startAtSeconds`, with `upcoming` after it in the order given (a
     // shuffled session stays shuffled without being shuffled again), playing
-    // or paused as `play` says. The shuffle and repeat preferences follow.
-    // Clears the way back. An unavailable song changes nothing
+    // or paused as `play` says. The shuffle and repeat preferences follow, and
+    // Previous goes back through `previous` (oldest first). An unavailable song changes nothing
     // (trackUnavailable).
-    void takeOver(const Track& track, const QList<Track>& upcoming, Shuffle shuffle, RepeatMode repeatMode,
-                  double startAtSeconds, bool play);
+    void takeOver(const Track& track, const QList<Track>& upcoming, const QList<Track>& previous, Shuffle shuffle,
+                  RepeatMode repeatMode, double startAtSeconds, bool play);
     // Another device plays now: pauses at once, and a song still loading
     // (or a broken one about to be skipped) does not start. The song stays
     // current, so Play continues it here.
@@ -292,6 +294,8 @@ private:
     void observeHistory(bool playing);
     void applyVolume();
     void pauseForSleep();
+    // Drops a source still on its way or opening, and stays paused on the song.
+    void cancelLoading();
     void setState(State state);
     void setPosition(double seconds);
     void setDuration(double seconds);

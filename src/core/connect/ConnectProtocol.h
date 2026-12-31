@@ -1,5 +1,7 @@
 #pragma once
 
+#include "platform/AudioFormat.h"
+
 #include <QByteArray>
 #include <QJsonObject>
 #include <QList>
@@ -23,6 +25,8 @@ namespace lmp::core::connect {
 inline constexpr int ProtocolVersion = 1;
 // Up Next as reported: at most this many songs after the current one.
 inline constexpr qsizetype UpcomingLimit = 100;
+// The way back as reported: at most this many songs before the current one.
+inline constexpr qsizetype PreviousLimit = 50;
 // A list played on another device is sent as at most this many songs.
 inline constexpr qsizetype TrackLimit = 500;
 // The largest message the server accepts.
@@ -63,7 +67,11 @@ struct Playback {
     bool shuffle = false;
     int repeatMode = 0; // 0 off, 1 all, 2 one
     QList<QJsonObject> upcoming;
+    // The songs Previous goes back to, oldest first, without those in `upcoming`.
+    QList<QJsonObject> previous;
     QString castDevice;
+    // Empty for lossy audio, and while the format is not known yet.
+    std::optional<platform::AudioFormat> lossless;
 
     friend bool operator==(const Playback&, const Playback&) = default;
 };

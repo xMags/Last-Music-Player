@@ -285,6 +285,17 @@ void PlayerController::previous()
     advance(QueueDirection::Previous, AdvanceTrigger::Manual, StepReason::User);
 }
 
+QList<Track> PlayerController::previousTracks() const
+{
+    // The steps taken come first on the way back, then the list before them.
+    QList<Track> newestFirst = m_queue.passedContext() + m_backHistory.tracks();
+    std::ranges::reverse(newestFirst);
+    const QString current = m_current ? queueTrackIdentity(*m_current) : QString();
+    QList<Track> tracks = uniqueQueueTracks(newestFirst, {current});
+    std::ranges::reverse(tracks);
+    return tracks;
+}
+
 void PlayerController::seek(double seconds)
 {
     if (!m_current || !std::isfinite(seconds) || playsStation()) {
@@ -348,14 +359,16 @@ void PlayerController::restore(const QueueEngine& queue, const Track& track, dou
     setPosition(playsStation() ? 0.0 : std::max(0.0, startAtSeconds));
 }
 
-void PlayerController::takeOver(const Track& track, const QList<Track>& upcoming, Shuffle shuffle,
-                                RepeatMode repeatMode, double startAtSeconds, bool play)
+void PlayerController::takeOver(const Track& track, const QList<Track>& upcoming, const QList<Track>& previous,
+                                Shuffle shuffle, RepeatMode repeatMode, double startAtSeconds, bool play)
 {
     if (track.unavailable || queueTrackIdentity(track).isEmpty()) {
         emit trackUnavailable(track);
         return;
     }
-    m_backHistory.clear();
+    QList<Track> wayBack = previous;
+    wayBack.removeIf([](const Track& song) { return song.unavailable || queueTrackIdentity(song).isEmpty(); });
+    m_backHistory.replaceWith(wayBack);
     emit contextReplaced();
 
     // The current song first, so it is index 0 of the de-duplicated list.
@@ -384,21 +397,32 @@ void PlayerController::pauseForSleep()
     m_wantsPlay = false;
     if (m_state == State::Loading) {
         // A late source or a receiver still opening it must not start after expiry.
-        m_loads.invalidate();
-        if (m_audioLoadId != 0) {
-            m_audioLoadId = 0;
-            m_audio->stop();
-        }
-        setState(State::Paused);
+        cancelLoading();
     } else if (m_state == State::Playing && m_audioLoadId != 0) {
         m_audio->pause();
     }
 }
 
+void PlayerController::cancelLoading()
+{
+    m_loads.invalidate();
+    if (m_audioLoadId != 0) {
+        m_audioLoadId = 0;
+        m_audio->stop();
+    }
+    setState(State::Paused);
+}
+
 void PlayerController::pauseForOtherDevice()
 {
     m_brokenSkipTimer->stop();
+    m_reconnectTimer->stop();
     m_wantsPlay = false;
+    if (playsStation() && m_state == State::Loading) {
+        // Play joins it anew; a try to reconnect must not go on until then.
+        cancelLoading();
+        return;
+    }
     if (m_audioLoadId != 0) {
         m_audio->pause();
     }

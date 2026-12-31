@@ -23,6 +23,24 @@ void PlaybackBackHistory::remember(const std::optional<Track>& playing, const Qu
     }
 }
 
+void PlaybackBackHistory::replaceWith(const QList<Track>& tracks)
+{
+    m_entries.clear();
+    for (const Track& track : tracks.last(std::min(tracks.size(), Capacity))) {
+        m_entries.append(Entry{track, queueTrackIdentity(track), std::nullopt});
+    }
+}
+
+QList<Track> PlaybackBackHistory::tracks() const
+{
+    QList<Track> tracks;
+    tracks.reserve(m_entries.size());
+    for (const Entry& entry : m_entries) {
+        tracks.append(entry.track);
+    }
+    return tracks;
+}
+
 void PlaybackBackHistory::forget(const std::function<bool(const Track&)>& drop)
 {
     m_entries.removeIf([&drop](const Entry& entry) { return drop(entry.track); });

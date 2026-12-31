@@ -52,6 +52,8 @@ public:
     // current song in play order. With repeat-all the context wraps round to
     // the song before the current one, and has no part that is autoplay's own.
     [[nodiscard]] QList<QueueEntry> visibleQueue() const;
+    // The context songs before the current one, in play order.
+    [[nodiscard]] QList<Track> passedContext() const;
     // How many songs are still to play, without wrapping for repeat-all.
     [[nodiscard]] qsizetype upcomingCount() const;
 
