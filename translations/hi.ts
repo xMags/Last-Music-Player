@@ -2618,48 +2618,6 @@
     </message>
 </context>
 <context>
-    <name>HeroBelowCover</name>
-    <message>
-        <source>Jump back in</source>
-        <translation>वहीं से शुरू करें</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>चलाएं</translation>
-    </message>
-    <message>
-        <source>Play %1 by %2</source>
-        <translation>%2 का गाना %1 चलाएं</translation>
-    </message>
-</context>
-<context>
-    <name>HeroBesideCover</name>
-    <message>
-        <source>Jump back in</source>
-        <translation>वहीं से शुरू करें</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>चलाएं</translation>
-    </message>
-    <message>
-        <source>Play %1 by %2</source>
-        <translation>%2 का गाना %1 चलाएं</translation>
-    </message>
-    <message>
-        <source>Radio</source>
-        <translation>रेडियो</translation>
-    </message>
-    <message>
-        <source>Start a radio from this song</source>
-        <translation>इस गाने से रेडियो शुरू करें</translation>
-    </message>
-    <message>
-        <source>Start a radio from %1</source>
-        <translation>%1 से रेडियो शुरू करें</translation>
-    </message>
-</context>
-<context>
     <name>HeroMoreButton</name>
     <message>
         <source>More</source>

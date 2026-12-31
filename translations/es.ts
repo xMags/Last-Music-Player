@@ -2618,48 +2618,6 @@
     </message>
 </context>
 <context>
-    <name>HeroBelowCover</name>
-    <message>
-        <source>Jump back in</source>
-        <translation>Sigue escuchando</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>Reproducir</translation>
-    </message>
-    <message>
-        <source>Play %1 by %2</source>
-        <translation>Reproducir %1 de %2</translation>
-    </message>
-</context>
-<context>
-    <name>HeroBesideCover</name>
-    <message>
-        <source>Jump back in</source>
-        <translation>Sigue escuchando</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>Reproducir</translation>
-    </message>
-    <message>
-        <source>Play %1 by %2</source>
-        <translation>Reproducir %1 de %2</translation>
-    </message>
-    <message>
-        <source>Radio</source>
-        <translation>Radio</translation>
-    </message>
-    <message>
-        <source>Start a radio from this song</source>
-        <translation>Iniciar una radio con esta canción</translation>
-    </message>
-    <message>
-        <source>Start a radio from %1</source>
-        <translation>Iniciar una radio con %1</translation>
-    </message>
-</context>
-<context>
     <name>HeroMoreButton</name>
     <message>
         <source>More</source>

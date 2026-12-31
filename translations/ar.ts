@@ -2634,48 +2634,6 @@
     </message>
 </context>
 <context>
-    <name>HeroBelowCover</name>
-    <message>
-        <source>Jump back in</source>
-        <translation>تابع الاستماع</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>تشغيل</translation>
-    </message>
-    <message>
-        <source>Play %1 by %2</source>
-        <translation>تشغيل %1 لـ %2</translation>
-    </message>
-</context>
-<context>
-    <name>HeroBesideCover</name>
-    <message>
-        <source>Jump back in</source>
-        <translation>تابع الاستماع</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>تشغيل</translation>
-    </message>
-    <message>
-        <source>Play %1 by %2</source>
-        <translation>تشغيل %1 لـ %2</translation>
-    </message>
-    <message>
-        <source>Radio</source>
-        <translation>راديو</translation>
-    </message>
-    <message>
-        <source>Start a radio from this song</source>
-        <translation>بدء راديو من هذه الأغنية</translation>
-    </message>
-    <message>
-        <source>Start a radio from %1</source>
-        <translation>بدء راديو من %1</translation>
-    </message>
-</context>
-<context>
     <name>HeroMoreButton</name>
     <message>
         <source>More</source>
