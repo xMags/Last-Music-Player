@@ -4,10 +4,12 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QSignalMapper>
 #include <QTest>
 #include <QWheelEvent>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include <algorithm>
 #include <memory>
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
@@ -83,6 +85,57 @@ private slots:
         turnWheel(window, QPointF(50, 150), -3);
         QTRY_COMPARE(page->property("contentY").toReal(), 0.0);
     }
+
+    void notchesInARowMakeOneMotion()
+    {
+        QQmlEngine engine;
+        QQuickWindow window; // never shown
+        window.resize(200, 200);
+        QQmlComponent component(&engine);
+        component.setData(PageQml, QUrl());
+        std::unique_ptr<QObject> object(component.create());
+        QVERIFY2(object, qPrintable(component.errorString()));
+        auto* page = qobject_cast<QQuickItem*>(object.get());
+        QVERIFY(page);
+        page->setParentItem(window.contentItem());
+
+        QList<qreal> places;
+        connect(page, SIGNAL(contentYChanged()), &m_moved, SLOT(map()));
+        m_moved.setMapping(page, 0);
+        connect(&m_moved, &QSignalMapper::mappedInt, this,
+                [&places, page] { places.append(page->property("contentY").toReal()); });
+
+        turnWheel(window, QPointF(50, 150), 2);
+        QTRY_VERIFY(page->property("contentY").toReal() > 20);
+        turnWheel(window, QPointF(50, 150), 2);
+        QTRY_COMPARE(page->property("contentY").toReal(), 400.0);
+        // Never back, and never past the end.
+        QVERIFY(std::is_sorted(places.cbegin(), places.cend()));
+        QVERIFY(places.size() > 4);
+    }
+
+    void aViewMovedBySomethingElseIsLeftThere()
+    {
+        QQmlEngine engine;
+        QQuickWindow window; // never shown
+        window.resize(200, 200);
+        QQmlComponent component(&engine);
+        component.setData(PageQml, QUrl());
+        std::unique_ptr<QObject> object(component.create());
+        QVERIFY2(object, qPrintable(component.errorString()));
+        auto* page = qobject_cast<QQuickItem*>(object.get());
+        QVERIFY(page);
+        page->setParentItem(window.contentItem());
+
+        turnWheel(window, QPointF(50, 150), 5);
+        QTRY_VERIFY(page->property("contentY").toReal() > 20);
+        page->setProperty("contentY", 1500.0);
+        QTest::qWait(400);
+        QCOMPARE(page->property("contentY").toReal(), 1500.0);
+    }
+
+private:
+    QSignalMapper m_moved;
 };
 
 QTEST_MAIN(WheelScrollTest)
