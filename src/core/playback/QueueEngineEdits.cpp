@@ -95,19 +95,29 @@ QueueEngine QueueEngine::placeVisibleEntry(qsizetype from, qsizetype to, bool jo
 {
     const QList<QueueEntry> visible = visibleQueue();
     const QueueEntry& moved = visible.at(from);
+    QList<Track> reordered = queueTracksOf(visible);
+    reordered.move(from, to);
+
     QueueState next = m_state;
     const QString identity = queueTrackIdentity(moved.track);
+    const std::optional<Track> current = currentContextTrack();
+    if (current && queueTrackIdentity(*current) == identity) {
+        // The list holds each song once, so the current one comes again only as a queued song.
+        return commitRows(reordered, std::max(m_state.userQueue.size(), to + 1));
+    }
     if (joinsAutoplay) {
         next.autoplayIdentities.insert(identity);
     } else if (moved.autoplay) {
         next.autoplayIdentities.remove(identity);
     }
 
-    // A queued song that joins autoplay's leaves the user queue one shorter.
-    const bool leavesUserQueue = joinsAutoplay && moved.kind == QueueEntryKind::User;
-    const qsizetype userCount = m_state.userQueue.size() - (leavesUserQueue ? 1 : 0);
-    QList<Track> reordered = queueTracksOf(visible);
-    reordered.move(from, to);
+    qsizetype userCount = m_state.userQueue.size();
+    if (joinsAutoplay && moved.kind == QueueEntryKind::User) {
+        --userCount;
+    } else if (moved.kind == QueueEntryKind::Context && to < userCount) {
+        // It joins the queued songs; none of them has to leave for it.
+        ++userCount;
+    }
     return QueueEngine(std::move(next)).commitRows(reordered, userCount);
 }
 
@@ -168,6 +178,8 @@ QueueEngine QueueEngine::commitRows(const QList<Track>& visibleTracks, qsizetype
 
     QueueEngine rebuilt = create(contextQueue, contextIndex, userQueue, Shuffle::Off, m_state.repeatMode);
     rebuilt.m_state.autoplayIdentities = m_state.autoplayIdentities & queueIdentitiesOf(rebuilt.m_state.contextQueue);
+    // Without a current song the first one is still to come.
+    rebuilt.m_state.contextIndex = contextIndex;
     rebuilt.m_state.shuffle = m_state.shuffle;
     if (m_state.shuffle) {
         // The order just committed is the play order from now on.

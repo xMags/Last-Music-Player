@@ -45,6 +45,10 @@ QueueEngine QueueEngine::restored(const QueueSnapshot& snapshot, Shuffle shuffle
 {
     QueueEngine queue = create(snapshot.contextQueue, snapshot.contextIndex, snapshot.userQueue, Shuffle::Off,
                                repeatMode);
+    if (snapshot.contextIndex < 0) {
+        // No song of the list was current, so its first one is still to come.
+        queue.m_state.contextIndex = -1;
+    }
     queue.m_state.shuffle = shuffle == Shuffle::On;
     if (queue.m_state.shuffle) {
         queue.m_state.shuffleOrder = canonicalQueueOrder(queue.m_state.contextQueue.size());
@@ -155,7 +159,7 @@ qsizetype QueueEngine::upcomingCount() const
     const qsizetype size = m_state.contextQueue.size();
     const qsizetype userCount = m_state.userQueue.size();
     if (m_state.shuffle && m_state.shuffleOrder.size() == size) {
-        const qsizetype position = std::max<qsizetype>(0, m_state.shuffleOrder.indexOf(m_state.contextIndex));
+        const qsizetype position = m_state.shuffleOrder.indexOf(m_state.contextIndex);
         return userCount + std::max<qsizetype>(0, size - 1 - position);
     }
     return userCount + std::max<qsizetype>(0, size - 1 - m_state.contextIndex);

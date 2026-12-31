@@ -148,6 +148,9 @@ private slots:
     void aShuffledQueueRestoresInTheOrderItWasGoingToPlay();
     void aFallbackSnapshotIsABoundedWindowAroundTheCurrentSong();
     void aSnapshotWithNoCurrentSongKeepsTheQueueFromItsStart();
+    void anEditWithNoCurrentSongKeepsTheRest();
+    void aSongMovedAmongTheQueuedOnesPushesNoneOut();
+    void theCurrentSongQueuedAgainCanBeMoved();
 
     // Additional cases for behaviour the original suite does not reach.
     void autoplaysSongsAreAPartOfTheirOwn();
@@ -337,6 +340,31 @@ void QueueEngineTest::aSnapshotWithNoCurrentSongKeepsTheQueueFromItsStart()
     QCOMPARE(ids(snapshot.contextQueue),
              QStringList({QStringLiteral("t0"), QStringLiteral("t1"), QStringLiteral("t2"), QStringLiteral("t3"),
                           QStringLiteral("t4")}));
+
+    const QueueEngine restored = QueueEngine::restored(snapshot, Shuffle::Off, RepeatMode::Off);
+    QCOMPARE(ids(restored.visibleQueue()), ids(snapshot.contextQueue));
+}
+
+// A song queued by hand plays, with nothing but autoplay's songs after it.
+void QueueEngineTest::anEditWithNoCurrentSongKeepsTheRest()
+{
+    const QueueEngine queue = QueueEngine().appendAutoplayTracks(numberedTracks(3));
+    QCOMPARE(ids(queue.removeVisibleEntry(1).visibleQueue()), QStringList({"t0", "t2"}));
+    QCOMPARE(ids(queue.moveVisibleEntryTo(2, 0).visibleQueue()), QStringList({"t2", "t0", "t1"}));
+}
+
+void QueueEngineTest::aSongMovedAmongTheQueuedOnesPushesNoneOut()
+{
+    const QueueEngine queue = QueueEngine::create(numberedTracks(3), 0, tracks({"u", "t0"}));
+    const QueueEngine moved = queue.moveVisibleEntryTo(3, 0);
+    QCOMPARE(ids(moved.visibleQueue()), QStringList({"t2", "u", "t0", "t1"}));
+    QCOMPARE(ids(moved.state().userQueue), QStringList({"t2", "u", "t0"}));
+}
+
+void QueueEngineTest::theCurrentSongQueuedAgainCanBeMoved()
+{
+    const QueueEngine queue = QueueEngine::create(numberedTracks(3), 0, tracks({"t0"}));
+    QCOMPARE(ids(queue.moveVisibleEntryTo(0, 1).visibleQueue()), QStringList({"t1", "t0", "t2"}));
 }
 
 void QueueEngineTest::autoplaysSongsAreAPartOfTheirOwn()
