@@ -6,7 +6,7 @@ import LastMusicPlayer
 
 // homeWelcomeMarkup: For you before the listener has played or liked
 // anything. The hero's field lines behind, so it reads as part of Home;
-// an eyebrow, the title, a sentence, and Browse charts and Search
+// the title, a sentence, and Browse charts and Search
 // (.home-welcome-*, styles.css 2866-2922).
 Item {
     id: welcome
@@ -54,25 +54,6 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(520, parent.width - 2 * 32)
         spacing: 10
-
-        Row {
-            anchors.left: parent.left
-            spacing: 6
-
-            Icon {
-                anchors.verticalCenter: parent.verticalCenter
-                name: "sparkle"
-                size: 14
-                color: Theme.accentColor
-            }
-
-            AppText {
-                anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Getting started").toUpperCase()
-                font: Theme.welcomeEyebrow
-                color: Theme.accentColor
-            }
-        }
 
         AppText {
             width: parent.width

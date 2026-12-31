@@ -3,16 +3,16 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import LastMusicPlayer
 
-// The heading above the listener's own songs in the queue: "Up next" in the side panel,
-// small capitals in the full-screen panel, then "Clear" and the autoplay button. It folds
-// away when only autoplay's songs are left, which have a heading of their own.
+// The heading above the listener's own songs in the queue, larger in the full-screen panel,
+// then "Clear" and the autoplay button. It folds away when only autoplay's songs are left,
+// which have a heading of their own.
 Item {
     id: header
 
     property bool isFullscreen: false
     property real gapAbove: 0
     property real gapBelow: 0
-    property color labelColor: Theme.fgTertiary
+    property color labelColor: Theme.fg
     property color clearColor: Theme.queueClear
     property color clearHoverColor: Theme.queueClearHover
 
@@ -44,14 +44,8 @@ Item {
         // Each takes the free width, so the buttons sit at the end.
         PanelHeading {
             Layout.fillWidth: true
-            visible: !header.isFullscreen
             text: qsTr("Up next")
-        }
-
-        RailSectionLabel {
-            Layout.fillWidth: true
-            visible: header.isFullscreen
-            text: qsTr("NEXT IN QUEUE")
+            font: header.isFullscreen ? Theme.sectionTitle : Theme.stripTitle
             color: header.labelColor
         }
 

@@ -141,11 +141,9 @@ SettingsSection {
 
                             AppText {
                                 Layout.fillWidth: true
-                                text: group.modelData.label.toUpperCase()
+                                text: group.modelData.label
                                 font: Theme.settingsLanguageGroup
-                                lineHeight: Theme.lineHeightSettingsLanguageGroup
-                                lineHeightMode: Text.FixedHeight
-                                color: Theme.fgTertiary
+                                color: Theme.fg
                             }
 
                             // .settings-language-list: margin 0 -8px; columns of

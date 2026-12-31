@@ -78,7 +78,7 @@ struct TextStyles {
     TextStyle stripSpeed;
     TextStyle stripAction;
     TextStyle stripToggle;
-    TextStyle playlistMenuLabel;
+    TextStyle playlistMenuTitle;
     TextStyle playlistMenuField;
     TextStyle playlistMenuCreate;
     TextStyle playlistMenuCount;

@@ -57,7 +57,7 @@ Item {
             Layout.fillWidth: true
             isFullscreen: true
             gapBelow: 6
-            labelColor: Theme.fullscreenSecondaryText
+            labelColor: Theme.fullscreenText
             clearColor: Theme.fullscreenButtonGlyph
             clearHoverColor: Theme.fullscreenText
         }

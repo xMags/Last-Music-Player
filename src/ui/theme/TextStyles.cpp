@@ -164,7 +164,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .stripAction = makeTextStyle({.family = text, .pixelSize = 12, .weight = kSemiBold}),
         .stripToggle = makeTextStyle({.family = text, .pixelSize = 12.5, .weight = kSemiBold}),
         // The "Add to playlist" popup (.playlist-menu-*).
-        .playlistMenuLabel = makeTextStyle({.family = text, .pixelSize = 10, .weight = kBold, .letterSpacingEm = 0.08}),
+        .playlistMenuTitle = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold}),
         .playlistMenuField = makeTextStyle({.family = text, .pixelSize = 12, .weight = kRegular}),
         .playlistMenuCreate = makeTextStyle({.family = text, .pixelSize = 12, .weight = kSemiBold}),
         .playlistMenuCount = makeTextStyle({.family = text, .pixelSize = 11, .weight = kRegular}),
@@ -254,8 +254,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         // 13px/18px, the group titles (11px, 700, 0.1em, 16px) and the
         // native names (12px).
         .settingsLanguageText = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular, .lineHeight = 18}),
-        .settingsLanguageGroup = makeTextStyle(
-            {.family = text, .pixelSize = 11, .weight = kBold, .lineHeight = 16, .letterSpacingEm = 0.1}),
+        .settingsLanguageGroup = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold}),
         .settingsLanguageNative = makeTextStyle({.family = text, .pixelSize = 12, .weight = kRegular}),
         // The sign-in dialog (auth.css 307-510): .auth-title, .auth-meta-foot,
         // .auth-tagline, .auth-btn and .auth-err.
@@ -377,11 +376,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .queueDuration = makeTextStyle(
             {.family = text, .pixelSize = 12, .weight = kRegular, .tabularNumbers = true}),
         // .queue-clear: 10.5px, 600, 0.04em, uppercase.
-        .queueAction = makeTextStyle({.family = text,
-                                      .pixelSize = 10.5,
-                                      .weight = kSemiBold,
-                                      .letterSpacingEm = 0.04,
-                                      .uppercase = true}),
+        .queueAction = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular}),
         // .queue-radio-status: 10.5px.
         .queueStatus = makeTextStyle({.family = text, .pixelSize = 10.5, .weight = kRegular}),
         // .empty-state: 13px, 600.

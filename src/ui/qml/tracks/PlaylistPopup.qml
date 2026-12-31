@@ -59,17 +59,15 @@ T.Popup {
         Accessible.role: Accessible.Dialog
         Accessible.name: qsTr("Add to playlist")
 
-        // .playlist-menu-label: padded 4px 10px 6px, 10px 700, 0.08em,
-        // upper case, tertiary.
         AppText {
             anchors.left: parent.left
             leftPadding: Direction.mirrored ? 0 : 10
             rightPadding: Direction.mirrored ? 10 : 0
             topPadding: 4
-            bottomPadding: 6
-            text: qsTr("Add to playlist").toUpperCase()
-            font: Theme.playlistMenuLabel
-            color: Theme.fgTertiary
+            bottomPadding: 10
+            text: qsTr("Add to playlist")
+            font: Theme.playlistMenuTitle
+            color: Theme.fg
         }
 
         // .playlist-menu-create: 6px apart, padded 0 5px 7px, a hairline and

@@ -353,7 +353,7 @@ void CatalogPageViewModelTest::aServersCountryListsItsSongs()
     QTRY_VERIFY(!fixture.page.loading());
     QCOMPARE(fixture.page.error(), QString());
     QCOMPARE(fixture.page.tracks()->count(), 1);
-    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("BRAZIL"));
+    QVERIFY(fixture.page.info().startsWith(QStringLiteral("Brazil · ")));
 }
 
 void CatalogPageViewModelTest::uploadsShowOneKindAtATime()
@@ -374,7 +374,7 @@ void CatalogPageViewModelTest::uploadsShowOneKindAtATime()
         "'albums':[{'catalogId':'uploads-b1','name':'Tape','provider':'uploads','releaseType':'album'},"
         "{'catalogId':'uploads-b2','name':'Reel','provider':'uploads','releaseType':'single'}]}}"))));
     QTRY_VERIFY(!fixture.page.loading());
-    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("SKY"));
+    QVERIFY(fixture.page.info().startsWith(QStringLiteral("sky · ")));
     QCOMPARE(fixture.page.uploadKinds(), (QStringList{QStringLiteral("Songs"), QStringLiteral("Albums")}));
     QCOMPARE(fixture.page.uploadKindIndex(), 0);
     QVERIFY(!fixture.page.showsCards());
@@ -553,7 +553,7 @@ void CatalogPageViewModelTest::melometasDailyListsOpenInFull()
     india.write(lmp::test::countryListsJson());
     india.close();
     fixture.navigator.push(lmp::ui::catalog_routes::routeForCountryShelf(QStringLiteral("top-songs"), QStringLiteral("in")));
-    QTRY_COMPARE(fixture.page.eyebrow(), QStringLiteral("INDIA"));
+    QTRY_VERIFY(fixture.page.info().startsWith(QStringLiteral("India · ")));
     QCOMPARE(fixture.page.tracks()->count(), 1);
 
     // A list that left with a newer file.
@@ -627,7 +627,7 @@ void CatalogPageViewModelTest::anAddonsRowOpensInFull()
     fixture.navigator.push(route);
     QVERIFY(!fixture.page.loading());
     QCOMPARE(fixture.page.title(), QStringLiteral("New here"));
-    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("ATTIC"));
+    QVERIFY(fixture.page.info().startsWith(QStringLiteral("Attic · ")));
     QCOMPARE(fixture.page.tracks()->count(), 1);
 
     // Its addon is gone.

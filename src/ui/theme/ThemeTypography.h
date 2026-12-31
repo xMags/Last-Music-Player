@@ -41,7 +41,7 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont stripSpeed READ stripSpeed CONSTANT FINAL)
     Q_PROPERTY(QFont stripAction READ stripAction CONSTANT FINAL)
     Q_PROPERTY(QFont stripToggle READ stripToggle CONSTANT FINAL)
-    Q_PROPERTY(QFont playlistMenuLabel READ playlistMenuLabel CONSTANT FINAL)
+    Q_PROPERTY(QFont playlistMenuTitle READ playlistMenuTitle CONSTANT FINAL)
     Q_PROPERTY(QFont playlistMenuField READ playlistMenuField CONSTANT FINAL)
     Q_PROPERTY(QFont playlistMenuCreate READ playlistMenuCreate CONSTANT FINAL)
     Q_PROPERTY(QFont playlistMenuCount READ playlistMenuCount CONSTANT FINAL)
@@ -123,7 +123,6 @@ class ThemeTypography : public QObject {
     Q_PROPERTY(QFont settingsLanguageText READ settingsLanguageText CONSTANT FINAL)
     Q_PROPERTY(qreal lineHeightSettingsLanguageText READ lineHeightSettingsLanguageText CONSTANT FINAL)
     Q_PROPERTY(QFont settingsLanguageGroup READ settingsLanguageGroup CONSTANT FINAL)
-    Q_PROPERTY(qreal lineHeightSettingsLanguageGroup READ lineHeightSettingsLanguageGroup CONSTANT FINAL)
     Q_PROPERTY(QFont settingsLanguageNative READ settingsLanguageNative CONSTANT FINAL)
     Q_PROPERTY(QFont signInTitle READ signInTitle CONSTANT FINAL)
     Q_PROPERTY(QFont signInLabel READ signInLabel CONSTANT FINAL)
@@ -249,7 +248,7 @@ public:
     [[nodiscard]] QFont stripSpeed() const { return m_text.stripSpeed.font; }
     [[nodiscard]] QFont stripAction() const { return m_text.stripAction.font; }
     [[nodiscard]] QFont stripToggle() const { return m_text.stripToggle.font; }
-    [[nodiscard]] QFont playlistMenuLabel() const { return m_text.playlistMenuLabel.font; }
+    [[nodiscard]] QFont playlistMenuTitle() const { return m_text.playlistMenuTitle.font; }
     [[nodiscard]] QFont playlistMenuField() const { return m_text.playlistMenuField.font; }
     [[nodiscard]] QFont playlistMenuCreate() const { return m_text.playlistMenuCreate.font; }
     [[nodiscard]] QFont playlistMenuCount() const { return m_text.playlistMenuCount.font; }
@@ -331,7 +330,6 @@ public:
     [[nodiscard]] QFont settingsLanguageText() const { return m_text.settingsLanguageText.font; }
     [[nodiscard]] qreal lineHeightSettingsLanguageText() const { return m_text.settingsLanguageText.lineHeight; }
     [[nodiscard]] QFont settingsLanguageGroup() const { return m_text.settingsLanguageGroup.font; }
-    [[nodiscard]] qreal lineHeightSettingsLanguageGroup() const { return m_text.settingsLanguageGroup.lineHeight; }
     [[nodiscard]] QFont settingsLanguageNative() const { return m_text.settingsLanguageNative.font; }
     [[nodiscard]] QFont signInTitle() const { return m_text.signInTitle.font; }
     [[nodiscard]] QFont signInLabel() const { return m_text.signInLabel.font; }

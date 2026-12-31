@@ -80,11 +80,10 @@ constexpr std::array kSorts{core::DetailSort::Curated, core::DetailSort::Title, 
                                                                       : QStringLiteral("album");
 }
 
-// The place one of Melometa's lists is of.
-[[nodiscard]] QString placeEyebrow(const QString& country)
+// The place a daily list is of.
+[[nodiscard]] QString placeOf(const QString& country)
 {
-    return country.isEmpty() ? CatalogPageViewModel::tr("AROUND THE WORLD")
-                             : catalog::regionDisplayName(country).toUpper();
+    return country.isEmpty() ? CatalogPageViewModel::tr("Worldwide") : catalog::regionDisplayName(country);
 }
 
 // Which kind of tile leads to a shelf: as its route says, else what is known of its key.
@@ -301,6 +300,7 @@ void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expe
     m_findText.clear();
     m_sort = 0;
     m_eyebrow.clear();
+    m_about.clear();
     m_title.clear();
     m_tileKind.clear();
     m_byline.clear();
@@ -532,7 +532,7 @@ void CatalogPageViewModel::load(const Route& route, bool force)
             return;
         }
         m_title = route.param(QStringLiteral("title"));
-        m_eyebrow = route.param(QStringLiteral("artistName")).toUpper();
+        m_about = route.param(QStringLiteral("artistName"));
         m_singlesShelf = *section == catalog::ArtistSection::Singles;
         emit changed();
         const auto show = [this, current](const core::Result<catalog::Shelf>& result) {
@@ -637,37 +637,12 @@ void CatalogPageViewModel::load(const Route& route, bool force)
             return;
         }
         m_loading = false;
-        // CATALOG_SHELF_PAGES: New Songs and New Albums by name, the rest
-        // under the title Home gave them, else the shelf's own; Moods is playlists, the other built-in
-        // shelves sit under New and trending, and the service's own shelves
-        // under what they hold.
+        // New Songs and New Albums by name, the rest under the title Home gave
+        // them, else the shelf's own.
         m_title = m_shelfKey == QLatin1StringView("newSongs")    ? tr("New Songs")
             : m_shelfKey == QLatin1StringView("newAlbums")        ? tr("New Albums")
             : !m_title.isEmpty()                                  ? m_title
                                                                    : shelf->title;
-        if (m_shelfKey == QLatin1StringView("moods")) {
-            m_eyebrow = tr("COLLECTIONS");
-        } else if (!m_shelfKey.startsWith(QLatin1StringView("catalog:"))) {
-            m_eyebrow = tr("NEW AND TRENDING");
-        } else {
-            switch (shelf->type) {
-            case catalog::ResourceType::Song:
-                m_eyebrow = tr("SONGS");
-                break;
-            case catalog::ResourceType::Album:
-                m_eyebrow = tr("ALBUMS");
-                break;
-            case catalog::ResourceType::Artist:
-                m_eyebrow = tr("ARTISTS");
-                break;
-            case catalog::ResourceType::Playlist:
-                m_eyebrow = tr("PLAYLISTS");
-                break;
-            case catalog::ResourceType::Unknown:
-                m_eyebrow.clear();
-                break;
-            }
-        }
         m_shelfType = shelf->type;
         m_showsCards = shelf->type != catalog::ResourceType::Song;
         // New Songs, New Albums and any service shelf that opens in full page
@@ -699,7 +674,7 @@ void CatalogPageViewModel::loadDailyList(core::melometa::DailyListsSource& lists
             fail(tr("This list is not available right now."));
             return;
         }
-        showDailyList(m_similarSongs->shelf(), tr("FOR YOU"));
+        showDailyList(m_similarSongs->shelf());
         return;
     }
 
@@ -716,15 +691,17 @@ void CatalogPageViewModel::loadDailyList(core::melometa::DailyListsSource& lists
             fail(tr("This list is not available right now."));
             return;
         }
-        showDailyList(*shelf, m_tileKind.isEmpty() ? placeEyebrow(shelf->country) : m_eyebrow);
+        if (m_tileKind.isEmpty()) {
+            m_about = placeOf(shelf->country);
+        }
+        showDailyList(*shelf);
     });
 }
 
-void CatalogPageViewModel::showDailyList(const catalog::Shelf& shelf, const QString& eyebrow)
+void CatalogPageViewModel::showDailyList(const catalog::Shelf& shelf)
 {
     m_loading = false;
     m_title = shelf.title;
-    m_eyebrow = eyebrow;
     m_shelfType = shelf.type;
     m_showsCards = shelf.type != catalog::ResourceType::Song;
     startPager(withLikes(shelf.items), std::nullopt, false);
@@ -745,7 +722,7 @@ void CatalogPageViewModel::loadUploads(const QString& query, catalog::ResourceTy
 {
     reset(QStringLiteral("shelf"), type);
     m_title = tr("Remixes and uploads");
-    m_eyebrow = query.toUpper();
+    m_about = query;
     emit changed();
 
     const std::uint64_t request = m_request;
@@ -814,7 +791,8 @@ void CatalogPageViewModel::showAddonRow(const std::optional<core::addon::AddonHo
         fail(tr("This list is not available right now."));
         return;
     }
-    showDailyList(row->shelf, row->addonName.toUpper());
+    m_about = row->addonName;
+    showDailyList(row->shelf);
     m_title = row->title;
     emit changed();
 }
@@ -844,7 +822,7 @@ void CatalogPageViewModel::loadAddonMood(const QString& key)
                 }
             }
         }
-        showDailyList(playlists, m_eyebrow);
+        showDailyList(playlists);
     });
 }
 
@@ -867,7 +845,7 @@ void CatalogPageViewModel::loadServedTile(const QString& tileId)
             fail(tr("This list could not be loaded. Try again."));
             return;
         }
-        showDailyList(playlists.value(), m_eyebrow);
+        showDailyList(playlists.value());
     });
 }
 
@@ -1090,6 +1068,9 @@ QString CatalogPageViewModel::info() const
 {
     const QList<core::Track>& songs = m_songs;
     QStringList parts;
+    if (!m_about.isEmpty()) {
+        parts.append(m_about);
+    }
     if (!m_showsCards && !songs.isEmpty()) {
         double seconds = 0;
         for (const core::Track& song : songs) {

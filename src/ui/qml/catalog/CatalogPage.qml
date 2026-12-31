@@ -92,8 +92,8 @@ Item {
             topPadding: page.pictured ? 0 : 2
 
             // A shelf or an artist's section (renderCatalogShelf,
-            // renderArtistSection): below the bar's Back a plain view header with the
-            // eyebrow, the title and what it holds, Play and Shuffle at its
+            // renderArtistSection): below the bar's Back a plain view header with
+            // the title and what it holds, Play and Shuffle at its
             // foot on the right; no cover.
             Column {
                 visible: !page.pictured
@@ -111,23 +111,6 @@ Item {
                         Layout.alignment: Qt.AlignBottom
                         topPadding: 18
                         bottomPadding: 22
-
-                        SkeletonLine {
-                            width: parent.width
-                            visible: page.pending && page.model.eyebrow === ""
-                            bottomPadding: 4
-                            font: Theme.eyebrow
-                            barWidth: 96
-                        }
-
-                        AppText {
-                            anchors.left: parent.left
-                            visible: page.model.eyebrow !== ""
-                            bottomPadding: 4
-                            text: page.model.eyebrow
-                            font: Theme.eyebrow
-                            color: Theme.fgSecondary
-                        }
 
                         SkeletonLine {
                             width: parent.width

@@ -296,7 +296,6 @@ set(LMP_UI_QML_FILES
     qml/player/LyricsWaitDots.qml
     qml/player/QueueRow.qml
     qml/player/QueueSectionHeader.qml
-    qml/player/RailSectionLabel.qml
     qml/player/SkipSecondsText.qml
     qml/player/SongOnAirButton.qml
     qml/player/SleepTimerButton.qml

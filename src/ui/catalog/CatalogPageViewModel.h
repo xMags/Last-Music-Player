@@ -262,7 +262,7 @@ private:
     [[nodiscard]] core::melometa::DailyListsSource* listsFor(const Route& route) const;
     // One of the day's lists in full.
     void loadDailyList(core::melometa::DailyListsSource& lists, const Route& route);
-    void showDailyList(const core::catalog::Shelf& shelf, const QString& eyebrow);
+    void showDailyList(const core::catalog::Shelf& shelf);
     void loadUploads(const QString& query, core::catalog::ResourceType type, bool force);
     // The uploads of `type`, or of the leading kind when it has none.
     void showUploads(core::catalog::ResourceType type);
@@ -301,6 +301,9 @@ private:
     bool m_finding = false;
     QString m_error;
     QString m_eyebrow;
+    // Whose or which place's list a page without a picture shows; before the
+    // count in info().
+    QString m_about;
     QString m_title;
     QString m_tileKind;
     QString m_byline;
