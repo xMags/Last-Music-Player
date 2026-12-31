@@ -105,9 +105,6 @@ public:
     void followSource();
     // Stations by this name, or the country's again when it is empty.
     Q_INVOKABLE void find(const QString& name);
-    // Opens the page at the saved stations, or where the dial was while none is saved.
-    // False if it shows them already.
-    Q_INVOKABLE bool openSaved();
     // Turns the dial to a row of `stops`.
     Q_INVOKABLE void tune(int stop);
     // The page came near the last of `found`: more of the tuned stop follow, if there are any.

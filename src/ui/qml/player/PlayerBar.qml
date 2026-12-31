@@ -88,23 +88,18 @@ GlassSurface {
             onClicked: App.layout.openPanel(isShown ? ShellLayoutViewModel.Closed : ShellLayoutViewModel.Lyrics)
         }
 
-        // With a station playing the queue button opens saved stations, then the panel.
+        // With a station playing, the panel shows the station instead of the queue.
         PlayerBarButton {
             id: queueButton
 
-            readonly property bool opensStations: App.playerBar.live && App.capabilities.playStations
             // The panel falls back to the queue, or the station, where there are no lyrics.
             readonly property bool isShown: App.layout.panel === ShellLayoutViewModel.Queue
                 || (App.layout.panel === ShellLayoutViewModel.Lyrics && (App.playerBar.live || App.playerBar.episode))
 
             label: App.playerBar.live ? App.liveRadio.title : qsTr("Queue")
             iconName: App.playerBar.live ? "player-radio" : "player-queue"
-            active: opensStations && App.navigator.currentKind === Route.Stations
             opened: isShown
-            onClicked: {
-                if (!opensStations || !App.stations.openSaved())
-                    App.layout.openPanel(isShown ? ShellLayoutViewModel.Closed : ShellLayoutViewModel.Queue)
-            }
+            onClicked: App.layout.openPanel(isShown ? ShellLayoutViewModel.Closed : ShellLayoutViewModel.Queue)
             // Where a song sent to the queue lands while the side panel is shut.
             Component.onCompleted: App.effects.addQueueTarget(queueButton, 0.5, 0)
 
