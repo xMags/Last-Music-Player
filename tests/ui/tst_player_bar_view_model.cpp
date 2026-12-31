@@ -439,6 +439,9 @@ void PlayerBarViewModelTest::anotherDevicesSongIsShownAndControlled()
     playSongs({QStringLiteral("Local")});
     QCOMPARE(bar.title(), QStringLiteral("Local"));
     QVERIFY(!bar.remote());
+    // One that still plays would take the phone's place (tst_connect_sync).
+    m_player->pause();
+    m_fixture->audio.paused();
 
     harness.client->start();
     settle();
