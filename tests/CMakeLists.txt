@@ -885,6 +885,10 @@ lmp_add_test(tst_connect_sync
     SOURCES core/tst_connect_sync.cpp core/FakeConnectSocket.h core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_core)
 
+lmp_add_test(tst_connect_random_use
+    SOURCES core/tst_connect_random_use.cpp core/FakeConnectServer.h core/FakeConnectSocket.h core/SlowAudioPlayer.h core/PlayerFixture.h core/FakePlaybackClock.h core/TempLibrary.h
+    LIBS lmp_core)
+
 lmp_add_test(tst_cast
     SOURCES core/tst_cast.cpp
     LIBS lmp_core)
