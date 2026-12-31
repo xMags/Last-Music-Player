@@ -1152,8 +1152,11 @@ T.Popup {
                                 Item { Layout.fillHeight: true }
 
                                 // .auth-meta-foot: the status (blinking while signing
-                                // in) and the copyright, 20px above, 11px.
+                                // in) and the copyright, 20px above, 11px. In a narrow window
+                                // the copyright gives way to a long status.
                                 RowLayout {
+                                    id: foot
+
                                     Layout.fillWidth: true
                                     Layout.topMargin: dialog.compact ? 16 : 20
                                     spacing: dialog.compact ? 6 : 8
@@ -1176,6 +1179,8 @@ T.Popup {
                                     }
 
                                     AppText {
+                                        id: status
+
                                         Layout.fillWidth: true
                                         text: {
                                             if (dialog.waiting && !(dialog.ownServer && dialog.usePassword))
@@ -1189,6 +1194,8 @@ T.Popup {
                                     }
 
                                     AppText {
+                                        visible: statusDot.width + status.implicitWidth + implicitWidth
+                                                 + 3 * foot.spacing <= foot.width
                                         text: "© LAST PROJECTS 2026"
                                         font: Theme.signInLabel
                                         color: dialog.label
