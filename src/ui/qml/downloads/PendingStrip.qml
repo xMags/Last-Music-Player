@@ -195,6 +195,7 @@ Item {
             ListView {
                 id: list
 
+                acceptedButtons: Qt.NoButton
                 visible: strip.open
                 width: parent.width
                 height: visible ? Math.min(420, contentHeight + 2 * 6) : 0

@@ -134,7 +134,39 @@ private slots:
         QCOMPARE(page->property("contentY").toReal(), 1500.0);
     }
 
+    void theMouseDoesNotDragTheView()
+    {
+        QQmlEngine engine;
+        QQuickWindow window; // never shown
+        window.resize(200, 200);
+        QQmlComponent component(&engine);
+        component.setData(PageQml, QUrl());
+        std::unique_ptr<QObject> object(component.create());
+        QVERIFY2(object, qPrintable(component.errorString()));
+        auto* page = qobject_cast<QQuickItem*>(object.get());
+        QVERIFY(page);
+        page->setParentItem(window.contentItem());
+
+        dragUp(window);
+        QCOMPARE(page->property("contentY").toReal(), 0.0);
+
+        // The same movement does drag a view that takes the button.
+        page->setProperty("acceptedButtons", QVariant::fromValue(Qt::MouseButtons(Qt::LeftButton)));
+        dragUp(window);
+        QVERIFY(page->property("contentY").toReal() > 0);
+    }
+
 private:
+    static void dragUp(QQuickWindow& window)
+    {
+        constexpr int StepMs = 20;
+        QTest::mousePress(&window, Qt::LeftButton, Qt::NoModifier, {50, 190});
+        for (int y = 180; y >= 110; y -= 10) {
+            QTest::mouseMove(&window, {50, y}, StepMs);
+        }
+        QTest::mouseRelease(&window, Qt::LeftButton, Qt::NoModifier, {50, 110}, StepMs);
+    }
+
     QSignalMapper m_moved;
 };
 

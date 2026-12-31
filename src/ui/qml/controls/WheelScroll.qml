@@ -10,6 +10,8 @@ import LastMusicPlayer
 // next instead of starting anew. At either end the views around it scroll.
 // Sideways wheel moves (tilt, Shift) are left to the view.
 //
+// The mouse then no longer drags the view by its content, as fingers do.
+//
 // Put it inside the view it scrolls: `WheelScroll { flickable: list }`.
 WheelHandler {
     id: handler
@@ -69,6 +71,8 @@ WheelHandler {
     }
 
     target: null
+
+    Component.onCompleted: handler.flickable.acceptedButtons = Qt.NoButton
 
     onWheel: event => {
         const delta = event.angleDelta.y

@@ -116,6 +116,8 @@ Column {
                 orientation: ListView.Horizontal
                 spacing: shelf.cardSpacing
                 boundsBehavior: Flickable.StopAtBounds
+                // A finger drags the row, the mouse has the wheel and the arrows.
+                acceptedButtons: Qt.NoButton
                 reuseItems: true
                 header: shelf.leadCards > 0 ? leadPlace : null
                 footer: shelf.lastCard !== null ? endPlace : null

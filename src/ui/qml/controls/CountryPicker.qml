@@ -298,6 +298,7 @@ T.Button {
             ListView {
                 id: list
 
+                acceptedButtons: Qt.NoButton
                 width: parent.width
                 visible: control.ready
                 topMargin: control.searchable ? 6 : 0
