@@ -79,6 +79,11 @@ T.Slider {
             radius: height / 2
             color: control.trackColor
 
+            Behavior on height {
+                enabled: !Motion.reduced
+                NumberAnimation { duration: Motion.controlFade; easing: Motion.ease }
+            }
+
             Rectangle {
                 anchors.left: parent.left
                 height: parent.height

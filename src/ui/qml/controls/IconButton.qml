@@ -45,6 +45,13 @@ T.Button {
             name: control.iconName
             size: control.iconSize
             color: control.ink
+            scale: control.down && !Motion.reduced ? 0.9 : 1
+
+            ColorFade on color {}
+            Behavior on scale {
+                enabled: !Motion.reduced
+                NumberAnimation { duration: Motion.playPress; easing: Motion.standard }
+            }
         }
     }
 
@@ -56,8 +63,6 @@ T.Button {
         radius: control.square ? Theme.radiusSm : width / 2
         color: "transparent"
         border.width: 0
-        // The square form has no transition in the design: it changes at once.
-        fadeDuration: control.square ? 0 : Motion.controlFade
         rippleEnabled: control.enabled
         focusShown: control.visualFocus
     }

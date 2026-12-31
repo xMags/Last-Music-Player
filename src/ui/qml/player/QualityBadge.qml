@@ -29,7 +29,7 @@ Item {
     signal settingsRequested()
 
     function togglePopover() {
-        if (popover.visible)
+        if (popover.showing)
             popover.close()
         else if (badge.shown && badge.shownDetail !== "")
             popover.open()

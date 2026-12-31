@@ -236,6 +236,7 @@ T.Popup {
 
     T.Overlay.modal: Item {}
 
+    exit: PopupExit {}
     enter: Transition {
         enabled: !Motion.reduced
 

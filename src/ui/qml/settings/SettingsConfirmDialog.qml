@@ -42,6 +42,7 @@ T.Popup {
     }
 
     // settings-dialog-in: from opacity 0, 6px lower and 98.5% the size.
+    exit: PopupExit {}
     enter: Transition {
         enabled: !Motion.reduced
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.settingsDialogIn; easing: Motion.ease }

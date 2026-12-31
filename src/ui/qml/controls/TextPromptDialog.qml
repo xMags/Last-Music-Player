@@ -80,6 +80,7 @@ T.Popup {
         }
     }
 
+    exit: PopupExit {}
     enter: Transition {
         enabled: !Motion.reduced
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.modal; easing: Motion.standard }

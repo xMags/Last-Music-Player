@@ -33,11 +33,12 @@ Item {
             sheen.active = true
     }
 
-    BoxShadow {
+    HoverShadow {
         anchors.fill: parent
-        visible: frame.shadowed && (frame.lifted || frame.shadowAtRest)
+        visible: frame.shadowed
+        shownAtRest: frame.shadowAtRest
+        lifted: frame.lifted
         radius: frame.radius
-        layers: frame.lifted ? Theme.shadowCardHover : Theme.shadowCard
     }
 
     RoundedClip {

@@ -12,6 +12,9 @@ T.Popup {
     // The format's parts, separated by " · ".
     required property string format
 
+    // Open and not on its way out: `visible` lasts until it has faded away.
+    property bool showing: false
+
     signal settingsRequested()
 
     width: 232
@@ -23,6 +26,15 @@ T.Popup {
     margins: 8
     focus: true
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
+
+    onAboutToShow: showing = true
+    onAboutToHide: showing = false
+
+    exit: PopupExit {}
+    enter: Transition {
+        enabled: !Motion.reduced
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.menuDuration; easing: Motion.menu }
+    }
 
     background: Rectangle {
         radius: Theme.radiusLg
@@ -106,6 +118,8 @@ T.Popup {
             background: Rectangle {
                 radius: Theme.radiusSm
                 color: settingsButton.hovered ? Theme.hover : "transparent"
+
+                ColorFade on color {}
                 border.color: Theme.strokeStrong
 
                 FocusRing {

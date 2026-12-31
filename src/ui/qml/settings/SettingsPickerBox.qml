@@ -11,6 +11,8 @@ Rectangle {
     implicitHeight: SettingsStyle.controlHeight
     radius: SettingsStyle.controlRadius
     color: box.picker.hovered ? SettingsStyle.controlHover : SettingsStyle.control
+
+    ColorFade on color {}
     border.width: 1
     border.color: SettingsStyle.controlBorder
 

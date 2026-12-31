@@ -26,6 +26,9 @@ T.Popup {
     // the app reads from right to left (x then follows the width).
     property real startX: 0
 
+    // Open and not on its way out: `visible` lasts until it has faded away.
+    property bool showing: false
+
     signal triggered(string itemId)
 
     // Opens with the top corner of its start edge at (x, y) in the menu's parent.
@@ -79,6 +82,8 @@ T.Popup {
     implicitWidth: Math.min(320, Math.max(232, column.implicitWidth + leftPadding + rightPadding))
     implicitHeight: column.implicitHeight + topPadding + bottomPadding
 
+    onAboutToShow: showing = true
+    onAboutToHide: showing = false
     onOpened: currentIndex = items.firstEnabled()
     onWidthChanged: {
         if (Direction.mirrored)
@@ -89,6 +94,7 @@ T.Popup {
             y = aboveTop - height - 8
     }
 
+    exit: PopupExit {}
     enter: Transition {
         enabled: !Motion.reduced
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.menuDuration; easing: Motion.menu }

@@ -124,7 +124,7 @@ Item {
         id: page
 
         anchors.fill: parent
-        visible: !App.fullscreen.open
+        visible: !App.fullscreen.open || fullscreenPlayer.raised < 1
         // What menus and dialog backdrops blur.
         Component.onCompleted: App.effects.windowBackdrop = page
 
@@ -197,10 +197,25 @@ Item {
         }
     }
 
+    // Slides up over the window, and down again. It is let go once it is out of sight.
     Loader {
-        anchors.fill: parent
-        active: App.fullscreen.open
+        id: fullscreenPlayer
+
+        // 0 below the window, 1 over all of it.
+        property real raised: App.fullscreen.open ? 1 : 0
+        readonly property bool coversTitle: raised > 0.95
+
+        y: (1 - raised) * height
+        width: parent.width
+        height: parent.height
+        active: App.fullscreen.open || raised > 0
+        enabled: App.fullscreen.open
         z: 90
+
+        Behavior on raised {
+            enabled: !Motion.reduced
+            NumberAnimation { duration: Motion.playerSlide; easing: Motion.water }
+        }
 
         source: "../player/FullscreenPlayer.qml"
     }
@@ -208,10 +223,10 @@ Item {
     TitleStrip {
         id: windowStrip
 
-        x: App.fullscreen.open || Direction.mirrored ? 0 : sidebarSlot.width
-        width: shell.width - (App.fullscreen.open ? 0 : sidebarSlot.width)
+        x: fullscreenPlayer.coversTitle || Direction.mirrored ? 0 : sidebarSlot.width
+        width: shell.width - (fullscreenPlayer.coversTitle ? 0 : sidebarSlot.width)
         visible: App.windowChrome.custom
-        onDark: App.fullscreen.open || (overPicture && !sidePanel.open)
+        onDark: fullscreenPlayer.coversTitle || (overPicture && !sidePanel.open)
 
         readonly property bool overPicture: (PageHeadings.ground as PictureGround)?.lightCaptions ?? false
         z: 95

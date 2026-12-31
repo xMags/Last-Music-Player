@@ -56,6 +56,8 @@ T.AbstractButton {
     background: Rectangle {
         radius: 12
         color: card.hovered ? Theme.rowHover : Theme.surfaceAlt
+
+        ColorFade on color {}
         border.width: 1
         border.color: Theme.stroke
 

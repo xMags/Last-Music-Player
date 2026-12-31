@@ -23,5 +23,7 @@ T.ScrollBar {
         implicitHeight: 6
         radius: 3
         color: control.hovered || control.pressed ? Theme.scrollThumbHover : Theme.scrollThumb
+
+        ColorFade on color {}
     }
 }

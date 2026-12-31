@@ -129,7 +129,11 @@ set(LMP_UI_QML_FILES
     qml/controls/DiagonalGradient.qml
     qml/controls/DownloadMark.qml
     qml/controls/DownloadRing.qml
+    qml/controls/ColorFade.qml
     qml/controls/ConfirmDialog.qml
+    qml/controls/HoverShadow.qml
+    qml/controls/HoverTint.qml
+    qml/controls/PopupExit.qml
     qml/controls/FocusRing.qml
     qml/controls/GlassBox.qml
     qml/controls/GlidingText.qml

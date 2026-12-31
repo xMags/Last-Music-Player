@@ -173,6 +173,7 @@ T.Button {
             }
         }
 
+        exit: PopupExit {}
         enter: Transition {
             enabled: !Motion.reduced
             NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.settingsDialogIn; easing: Motion.ease }

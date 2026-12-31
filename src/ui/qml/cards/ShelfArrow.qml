@@ -44,10 +44,7 @@ T.AbstractButton {
             radius: parent.radius
             color: arrow.hovered || arrow.visualFocus ? Theme.hover : "transparent"
 
-            Behavior on color {
-                enabled: !Motion.reduced
-                ColorAnimation { duration: Motion.controlFade; easing: Motion.ease }
-            }
+            ColorFade on color {}
         }
     }
 
@@ -58,7 +55,13 @@ T.AbstractButton {
             size: 37
             color: arrow.hovered ? Theme.fg : Theme.fgSecondary
             rotation: arrow.pointsBack ? 180 : 0
-            scale: arrow.down ? 0.86 : 1
+            scale: arrow.down && !Motion.reduced ? 0.86 : 1
+
+            ColorFade on color {}
+            Behavior on scale {
+                enabled: !Motion.reduced
+                NumberAnimation { duration: Motion.playPress; easing: Motion.standard }
+            }
         }
     }
 }

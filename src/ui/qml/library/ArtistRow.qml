@@ -58,7 +58,13 @@ T.AbstractButton {
 
     background: Rectangle {
         radius: Theme.radiusMd
-        color: row.chosen ? Theme.accentSoft : row.hovered ? Theme.hover : "transparent"
+        color: row.chosen ? Theme.accentSoft : "transparent"
+
+        HoverTint {
+            radius: parent.radius
+            color: Theme.hover
+            shown: row.hovered && !row.chosen
+        }
 
         FocusRing {
             shown: row.visualFocus

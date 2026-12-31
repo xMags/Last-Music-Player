@@ -17,7 +17,9 @@ T.AbstractButton {
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     text: playing ? qsTr("Pause") : startText
-    transform: Translate { y: control.hovered && !control.down ? -1 : 0 }
+    readonly property bool lifted: hovered && !down
+
+    transform: Translate { y: -shadow.rise }
 
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
@@ -45,9 +47,13 @@ T.AbstractButton {
     }
 
     background: Item {
-        BoxShadow {
+        HoverShadow {
+            id: shadow
+
             anchors.fill: parent
-            layers: control.hovered ? Theme.shadowButtonHover : Theme.shadowButton
+            lifted: control.lifted
+            restLayers: Theme.shadowButton
+            liftedLayers: Theme.shadowButtonHover
             radius: 20
         }
 

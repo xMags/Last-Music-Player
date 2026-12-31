@@ -315,6 +315,8 @@ Item {
             radius: 8
             color: deviceRow.hovered ? Theme.hover : "transparent"
 
+            ColorFade on color {}
+
             PressRipple {
                 radius: 8
             }
@@ -404,6 +406,8 @@ Item {
             background: Rectangle {
                 radius: 8
                 color: helpButton.hovered ? Theme.hover : "transparent"
+
+                ColorFade on color {}
 
                 FocusRing {
                     shown: helpButton.visualFocus

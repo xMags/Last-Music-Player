@@ -127,8 +127,15 @@ T.AbstractButton {
         bottomRightRadius: row.roundBottom ? 12 : 0
         clip: true
         color: row.selected ? Theme.accentSoft2
-             : row.playing ? Theme.accentSel
-             : (row.hovered && !row.cannotPlay ? Theme.rowHover : "transparent")
+             : row.playing ? Theme.accentSel : "transparent"
+
+        HoverTint {
+            topLeftRadius: parent.topLeftRadius
+            topRightRadius: parent.topRightRadius
+            bottomLeftRadius: parent.bottomLeftRadius
+            bottomRightRadius: parent.bottomRightRadius
+            shown: row.hovered && !row.cannotPlay && !row.selected && !row.playing
+        }
 
         PressRipple {
             enabled: !row.cannotPlay

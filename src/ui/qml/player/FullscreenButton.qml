@@ -38,6 +38,12 @@ T.Button {
             name: control.iconName
             size: control.iconSize
             color: Theme.fullscreenText
+            scale: control.down && !Motion.reduced ? 0.9 : 1
+
+            Behavior on scale {
+                enabled: !Motion.reduced
+                NumberAnimation { duration: Motion.playPress; easing: Motion.standard }
+            }
         }
 
         AppText {

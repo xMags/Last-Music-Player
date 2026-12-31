@@ -40,7 +40,7 @@ PlayerBarButton {
     iconName: iconFor(level)
     opened: popup.visible
     ToolTip.visible: hovered && !popup.visible
-    onClicked: popup.visible ? popup.close() : popup.open()
+    onClicked: popup.showing ? popup.close() : popup.open()
     onVisibleChanged: {
         if (!visible)
             popup.close()
@@ -53,6 +53,12 @@ PlayerBarButton {
 
     T.Popup {
         id: popup
+
+        // Open and not on its way out: `visible` lasts until it has faded away.
+        property bool showing: false
+
+        onAboutToShow: showing = true
+        onAboutToHide: showing = false
 
         // Over the button, kept inside the window by the margins.
         x: (control.width - width) / 2

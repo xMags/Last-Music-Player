@@ -67,6 +67,14 @@ class Motion : public QObject {
     Q_PROPERTY(int bubbleScale READ bubbleScale CONSTANT FINAL)
     Q_PROPERTY(int switchToggle READ switchToggle CONSTANT FINAL)
     Q_PROPERTY(int popupOpen READ popupOpen CONSTANT FINAL)
+    // A menu or a dialog fading away.
+    Q_PROPERTY(int popupLeave READ popupLeave CONSTANT FINAL)
+    // The shadow of a card or button deepening under the pointer.
+    Q_PROPERTY(int hoverLift READ hoverLift CONSTANT FINAL)
+    // A shelf moving on by a page of cards.
+    Q_PROPERTY(int shelfGlide READ shelfGlide CONSTANT FINAL)
+    // The full-screen player sliding up over the window.
+    Q_PROPERTY(int playerSlide READ playerSlide CONSTANT FINAL)
     Q_PROPERTY(int chevronTurn READ chevronTurn CONSTANT FINAL)
     // The pause after typing before a search query is committed.
     Q_PROPERTY(int searchCommitDelay READ searchCommitDelay CONSTANT FINAL)
@@ -183,6 +191,10 @@ public:
     [[nodiscard]] int bubbleScale() const { return 160; }
     [[nodiscard]] int switchToggle() const { return 160; }
     [[nodiscard]] int popupOpen() const { return 120; }
+    [[nodiscard]] int popupLeave() const { return 110; }
+    [[nodiscard]] int hoverLift() const { return 200; }
+    [[nodiscard]] int shelfGlide() const { return 420; }
+    [[nodiscard]] int playerSlide() const { return 360; }
     [[nodiscard]] int chevronTurn() const { return 150; }
     [[nodiscard]] int searchCommitDelay() const { return 350; }
     [[nodiscard]] int menuItemFade() const { return 80; }

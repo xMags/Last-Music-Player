@@ -16,5 +16,11 @@ IconButton {
     ToolTip.visible: more.hovered
     ToolTip.text: qsTr("More")
     ToolTip.delay: 500
+
+    Behavior on opacity {
+        enabled: !Motion.reduced
+        NumberAnimation { duration: Motion.controlFade; easing: Motion.ease }
+    }
+
     onClicked: more.song.menuRequested(more.mapToItem(more.song, more.width / 2, more.height), false)
 }

@@ -146,7 +146,13 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusMd
-        color: row.lifted || row.swiping ? Theme.surfaceAlt : hover.hovered ? row.hoverColor : "transparent"
+        color: row.lifted || row.swiping ? Theme.surfaceAlt : "transparent"
+
+        HoverTint {
+            radius: parent.radius
+            color: row.hoverColor
+            shown: hover.hovered && !row.lifted && !row.swiping
+        }
     }
 
     PressRipple {
@@ -252,6 +258,8 @@ Item {
                 radius: more.width / 2
                 color: more.hovered ? row.hoverColor : "transparent"
 
+                ColorFade on color {}
+
                 FocusRing {
                     shown: more.visualFocus
                     controlRadius: more.width / 2
@@ -265,6 +273,8 @@ Item {
                     name: "more"
                     size: 18
                     color: more.hovered ? row.titleColor : row.subColor
+
+                    ColorFade on color {}
                 }
             }
 

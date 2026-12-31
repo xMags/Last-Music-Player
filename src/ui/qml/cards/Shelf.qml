@@ -124,7 +124,7 @@ Column {
                     id: glide
 
                     enabled: false
-                    NumberAnimation { duration: Motion.page; easing: Motion.water }
+                    NumberAnimation { id: slide; duration: Motion.shelfGlide; easing: Motion.water }
                 }
 
                 // How many cards the row has scrolled past; kept while it is resized.
@@ -164,7 +164,9 @@ Column {
                 }
 
                 function scrollPage(direction: int): void {
-                    showFrom(cardsBefore() + direction * shelf.cardsInView, true)
+                    // Pressed again on the way: on from where the row is heading.
+                    const from = slide.running ? cardsPassed : cardsBefore()
+                    showFrom(from + direction * shelf.cardsInView, true)
                 }
 
                 function keepPlace(): void {

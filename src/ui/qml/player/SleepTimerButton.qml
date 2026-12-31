@@ -26,7 +26,7 @@ T.Button {
     ToolTip.delay: 500
 
     onClicked: {
-        if (menu.visible) {
+        if (menu.showing) {
             menu.close()
             return
         }

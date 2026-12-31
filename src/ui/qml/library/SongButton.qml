@@ -65,7 +65,12 @@ T.AbstractButton {
 
     background: Rectangle {
         radius: song.cornerRadius
-        color: song.playing ? Theme.accentSel : song.hovered && !song.cannotPlay ? Theme.rowHover : song.restColor
+        color: song.playing ? Theme.accentSel : song.restColor
+
+        HoverTint {
+            radius: song.cornerRadius
+            shown: song.hovered && !song.cannotPlay && !song.playing
+        }
 
         FocusRing {
             shown: song.visualFocus

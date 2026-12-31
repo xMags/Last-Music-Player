@@ -44,6 +44,7 @@ T.Popup {
 
     onOpened: nameField.forceActiveFocus()
 
+    exit: PopupExit {}
     enter: Transition {
         enabled: !Motion.reduced
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.menuDuration; easing: Motion.menu }
