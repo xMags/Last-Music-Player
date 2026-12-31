@@ -60,10 +60,6 @@
         <translation>आपकी Drive में रखे गाने</translation>
     </message>
     <message>
-        <source>Songs from your chats and channels</source>
-        <translation>आपकी चैट और चैनलों के गाने</translation>
-    </message>
-    <message>
         <source>Coming later</source>
         <translation>बाद में आएगा</translation>
     </message>
@@ -105,6 +101,10 @@
     <message>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>जांच हो रही है…</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -208,13 +208,6 @@
     <message>
         <source>Plays live radio stations</source>
         <translation>लाइव रेडियो स्टेशन चलाता है</translation>
-    </message>
-</context>
-<context>
-    <name>AddonButton</name>
-    <message>
-        <source>Checking…</source>
-        <translation>जांच हो रही है…</translation>
     </message>
 </context>
 <context>
@@ -4505,13 +4498,6 @@
     </message>
 </context>
 <context>
-    <name>SettingsConfirmDialog</name>
-    <message>
-        <source>Cancel</source>
-        <translation>रद्द करें</translation>
-    </message>
-</context>
-<context>
     <name>SettingsEqualizer</name>
     <message>
         <source>Equalizer</source>
@@ -4927,10 +4913,6 @@
     <message>
         <source>Continue in browser</source>
         <translation>ब्राउज़र में जारी रखें</translation>
-    </message>
-    <message>
-        <source>Sign in with your own server</source>
-        <translation>अपने सर्वर से साइन इन करें</translation>
     </message>
     <message>
         <source>Use the browser instead</source>

@@ -60,10 +60,6 @@
         <translation>الأغاني المحفوظة في Drive لديك</translation>
     </message>
     <message>
-        <source>Songs from your chats and channels</source>
-        <translation>أغانٍ من محادثاتك وقنواتك</translation>
-    </message>
-    <message>
         <source>Coming later</source>
         <translation>قريبًا</translation>
     </message>
@@ -105,6 +101,10 @@
     <message>
         <source>Cancel</source>
         <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>جارٍ التحقق…</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -208,13 +208,6 @@
     <message>
         <source>Plays live radio stations</source>
         <translation>يشغّل محطات الراديو المباشرة</translation>
-    </message>
-</context>
-<context>
-    <name>AddonButton</name>
-    <message>
-        <source>Checking…</source>
-        <translation>جارٍ التحقق…</translation>
     </message>
 </context>
 <context>
@@ -4589,13 +4582,6 @@
     </message>
 </context>
 <context>
-    <name>SettingsConfirmDialog</name>
-    <message>
-        <source>Cancel</source>
-        <translation>إلغاء</translation>
-    </message>
-</context>
-<context>
     <name>SettingsEqualizer</name>
     <message>
         <source>Equalizer</source>
@@ -5011,10 +4997,6 @@
     <message>
         <source>Continue in browser</source>
         <translation>الاستمرار في المتصفح</translation>
-    </message>
-    <message>
-        <source>Sign in with your own server</source>
-        <translation>تسجيل الدخول بخادمك الخاص</translation>
     </message>
     <message>
         <source>Use the browser instead</source>

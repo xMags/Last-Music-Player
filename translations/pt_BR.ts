@@ -60,10 +60,6 @@
         <translation>Músicas que você guarda no seu Drive</translation>
     </message>
     <message>
-        <source>Songs from your chats and channels</source>
-        <translation>Músicas das suas conversas e canais</translation>
-    </message>
-    <message>
         <source>Coming later</source>
         <translation>Em breve</translation>
     </message>
@@ -105,6 +101,10 @@
     <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>Verificando…</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -208,13 +208,6 @@
     <message>
         <source>Plays live radio stations</source>
         <translation>Toca estações de rádio ao vivo</translation>
-    </message>
-</context>
-<context>
-    <name>AddonButton</name>
-    <message>
-        <source>Checking…</source>
-        <translation>Verificando…</translation>
     </message>
 </context>
 <context>
@@ -4505,13 +4498,6 @@
     </message>
 </context>
 <context>
-    <name>SettingsConfirmDialog</name>
-    <message>
-        <source>Cancel</source>
-        <translation>Cancelar</translation>
-    </message>
-</context>
-<context>
     <name>SettingsEqualizer</name>
     <message>
         <source>Equalizer</source>
@@ -4927,10 +4913,6 @@
     <message>
         <source>Continue in browser</source>
         <translation>Continuar no navegador</translation>
-    </message>
-    <message>
-        <source>Sign in with your own server</source>
-        <translation>Entrar com seu próprio servidor</translation>
     </message>
     <message>
         <source>Use the browser instead</source>
