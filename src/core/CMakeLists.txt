@@ -147,6 +147,8 @@ qt_add_library(lmp_core STATIC
     catalog/CatalogModels.h
     catalog/CatalogParser.cpp
     catalog/CatalogParser.h
+    catalog/SearchSuggestions.cpp
+    catalog/SearchSuggestions.h
     catalog/CatalogPaging.h
     catalog/CatalogPresentation.cpp
     catalog/CatalogPresentation.h

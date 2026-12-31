@@ -126,6 +126,9 @@ public:
     // the built-in service is told which other sources' pages the app opens.
     [[nodiscard]] QFuture<Result<QByteArray>> searchAll(const QString& bearer, const QString& query,
                                                         const SourceTags& tags);
+    // GET /v1/music/catalog/suggestions?storefront&q&limit: what the words may be on their way to.
+    [[nodiscard]] QFuture<Result<QByteArray>> suggestions(const QString& bearer, const QString& region,
+                                                          const QString& words);
     // GET /v1/music/podcasts?country: what a country listens to; the whole
     // world with an empty one. The built-in service has
     // /v1/music/podcasts/popular?country[&topic], for a country only.

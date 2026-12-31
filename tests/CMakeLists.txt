@@ -273,6 +273,10 @@ lmp_add_test(tst_playlist_suggestion_policy
     SOURCES core/tst_playlist_suggestion_policy.cpp
     LIBS lmp_core)
 
+lmp_add_test(tst_search_suggestions
+    SOURCES core/tst_search_suggestions.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_recent_search_store
     SOURCES core/tst_recent_search_store.cpp
     LIBS lmp_core)

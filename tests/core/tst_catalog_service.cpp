@@ -107,6 +107,7 @@ class CatalogServiceTest : public QObject {
 private slots:
     void requestsAreBuilt();
     void albumsLikeOneAreAskedByItsIdentity();
+    void suggestionsAreAskedForThePickedCountry();
     void needsASession();
     void aFreshCopyIsReused();
     void aStaleCopyShowsWhileItRefreshes();
@@ -209,6 +210,22 @@ void CatalogServiceTest::albumsLikeOneAreAskedByItsIdentity()
     fixture.transport().script(path, FakeHttpTransport::ok(json("{'album':{}}")));
     const auto unknown = fixture.outcome(fixture.service.relatedAlbums({QStringLiteral("8"), {}, {}, {}}, {}));
     QVERIFY(unknown && !*unknown);
+}
+
+void CatalogServiceTest::suggestionsAreAskedForThePickedCountry()
+{
+    ServiceFixture fixture;
+    QVERIFY(fixture.modes.validate(kOwner));
+    const QString path = QStringLiteral("/v1/music/catalog/suggestions");
+    fixture.transport().script(
+        path, FakeHttpTransport::ok(json("{'suggestions':[{'kind':'terms','searchTerm':'night drive'}]}")));
+
+    const auto answer = fixture.outcome(fixture.service.suggestions(QStringLiteral(" nig ")));
+    QVERIFY(answer && *answer);
+    QCOMPARE(answer->value().searches.constFirst().words, QStringLiteral("night drive"));
+    const QString query = fixture.lastQuery(path);
+    QVERIFY(query.startsWith(QStringLiteral("storefront=")));
+    QVERIFY(query.endsWith(QStringLiteral("&limit=10&q=nig")));
 }
 
 void CatalogServiceTest::needsASession()

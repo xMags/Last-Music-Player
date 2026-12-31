@@ -76,6 +76,8 @@ struct ChartRefOptions {
 [[nodiscard]] QList<Track> parseProviderTrackList(const QByteArray& payload);
 // The same over a call's answer: its failure, or the songs.
 [[nodiscard]] Result<QList<Track>> parseProviderTrackListResult(const Result<QByteArray>& answer);
+// A song as a card.
+[[nodiscard]] CatalogItem songCard(const Track& track);
 // Provider songs as song cards, in order.
 [[nodiscard]] QList<CatalogItem> parseProviderTrackItems(const QJsonValue& value);
 

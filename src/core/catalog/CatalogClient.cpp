@@ -20,6 +20,7 @@ namespace lmp::core::catalog {
 namespace {
 
 constexpr QLatin1StringView kWholeWorld{"world"};
+constexpr int kSuggestionCount = 10;
 constexpr QLatin1StringView kSearchGroups{"&apart=videos,podcasts,stations"};
 
 [[nodiscard]] QFuture<Result<QByteArray>> refused(const QString& detail)
@@ -387,6 +388,20 @@ QFuture<Result<QByteArray>> CatalogClient::searchAll(const QString& bearer, cons
                            + (isGrouped ? QString(kSearchGroups) : QString())
                            + (sources.isEmpty() ? QString()
                                                 : QStringLiteral("&sources=") + sources.join(QLatin1Char(','))));
+}
+
+QFuture<Result<QByteArray>> CatalogClient::suggestions(const QString& bearer, const QString& region,
+                                                       const QString& words)
+{
+    const std::optional<QString> code = normalizeRegionCode(region);
+    const QString trimmed = words.trimmed();
+    if (!code || trimmed.isEmpty()) {
+        return refused(QStringLiteral("Nothing to suggest."));
+    }
+    return get(bearer, QStringLiteral("/v1/music/catalog/suggestions?storefront=%1&limit=%2&q=")
+                               .arg(*code)
+                               .arg(kSuggestionCount)
+                           + encoded(trimmed));
 }
 
 QFuture<Result<QByteArray>> CatalogClient::podcasts(const QString& bearer, const QString& country,

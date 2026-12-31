@@ -8,6 +8,7 @@
 #include "core/catalog/CatalogDetailParser.h"
 #include "core/catalog/CatalogModels.h"
 #include "core/catalog/CatalogParser.h"
+#include "core/catalog/SearchSuggestions.h"
 #include "core/share/ShareLinks.h"
 
 #include <QByteArray>
@@ -135,6 +136,8 @@ public:
     // The search page's search: songs and cards (not kept). A pasted link
     // is searched like any query; the service answers with what it links to.
     [[nodiscard]] QFuture<Result<SearchAll>> searchAll(const QString& query);
+    // What `words` may be on their way to (not kept); only the built-in service suggests.
+    [[nodiscard]] QFuture<Result<SearchSuggestions>> suggestions(const QString& words);
     // The remixes and uploads of a search: those the last one found when it was
     // for `query`, else (or with `force`) searched for again.
     [[nodiscard]] QFuture<Result<Uploads>> uploads(const QString& query, bool force = false);

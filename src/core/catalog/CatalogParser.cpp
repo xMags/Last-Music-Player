@@ -102,23 +102,6 @@ struct CatalogTexts {
     return account::trackFromPortable(*track);
 }
 
-// A provider song as a song card.
-[[nodiscard]] CatalogItem songCard(const Track& track)
-{
-    CatalogItem item;
-    item.catalogId = track.catalogId.isEmpty() ? track.remoteId : track.catalogId;
-    item.type = ResourceType::Song;
-    item.title = track.title;
-    item.subtitle = track.artist;
-    item.artworkUrl = track.artworkUrl;
-    item.sourceUrl = track.sourceUrl;
-    if (!track.genre.isEmpty()) {
-        item.genreNames.append(track.genre);
-    }
-    item.track = track;
-    return item;
-}
-
 // One provider song (the account's track form), when it can be kept.
 [[nodiscard]] std::optional<Track> providerTrack(const QJsonValue& value)
 {
@@ -549,6 +532,22 @@ Result<QList<Track>> parseProviderTrackListResult(const Result<QByteArray>& answ
         return answer.failure();
     }
     return parseProviderTrackList(answer.value());
+}
+
+CatalogItem songCard(const Track& track)
+{
+    CatalogItem item;
+    item.catalogId = track.catalogId.isEmpty() ? track.remoteId : track.catalogId;
+    item.type = ResourceType::Song;
+    item.title = track.title;
+    item.subtitle = track.artist;
+    item.artworkUrl = track.artworkUrl;
+    item.sourceUrl = track.sourceUrl;
+    if (!track.genre.isEmpty()) {
+        item.genreNames.append(track.genre);
+    }
+    item.track = track;
+    return item;
 }
 
 QList<CatalogItem> parseProviderTrackItems(const QJsonValue& value)

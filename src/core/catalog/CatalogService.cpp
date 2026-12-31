@@ -567,6 +567,17 @@ QFuture<Result<SearchAll>> CatalogService::searchAll(const QString& query)
         });
 }
 
+QFuture<Result<SearchSuggestions>> CatalogService::suggestions(const QString& words)
+{
+    if (!m_deps.client.asksBuiltInService()) {
+        return ready<SearchSuggestions>(
+            Failure::of(FailureKind::NotAvailable, QStringLiteral("This server suggests nothing.")));
+    }
+    return uncached<SearchSuggestions>(
+        [this, code = region(), words](const QString& bearer) { return m_deps.client.suggestions(bearer, code, words); },
+        [this](const QByteArray& payload) { return parseSearchSuggestions(payload, m_deps.tags); });
+}
+
 QFuture<Result<Uploads>> CatalogService::uploads(const QString& query, bool force)
 {
     if (!force && m_lastUploads && m_lastUploads->query == query.trimmed()) {
