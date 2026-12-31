@@ -72,7 +72,7 @@ SettingsGroup {
             title: qsTr("Your own server")
             description: topic.lineFor(true, qsTr("Your library, from a media server you run"))
             descriptionError: topic.failure !== "" && topic.atOwnServer
-            iconName: "solid-dns"
+            iconName: "server"
             buttonText: qsTr("Connect")
             available: App.source.signInOffered && !topic.connected
             onButtonClicked: App.source.requestSignIn(true)
