@@ -269,6 +269,11 @@ void PlayerController::onAudioState(quint64 loadId, platform::IAudioPlayer::Stat
         setState(State::Paused);
         return;
     case AudioState::Playing:
+        if (m_endedThisLoad) {
+            // Played again after its end, which is a play of its own.
+            m_endedThisLoad = false;
+            m_history.begin(*m_current);
+        }
         m_startedThisLoad = true;
         m_wantsPlay = true;
         m_brokenTracks.trackStarted();

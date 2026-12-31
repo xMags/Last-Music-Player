@@ -135,6 +135,7 @@ private slots:
     void dropsDuplicatesAndCapsAt20();
     void searchesWhenRelatedFindsNothing();
     void resumesAQueueThatEnded();
+    void aSearchThatFoundNothingDoesNotResumeLater();
     void staleAnswersAreDropped();
     void oneRequestAtATime();
     void mixWithAutoplayOffAddsOnce();
@@ -312,6 +313,25 @@ void AutoplayServiceTest::resumesAQueueThatEnded()
     FakeSource::answer(fake.relatedPending, songs({QStringLiteral("c")}));
     QTRY_COMPARE(queue.appends, 1);
     QVERIFY(queue.resumed);
+}
+
+void AutoplayServiceTest::aSearchThatFoundNothingDoesNotResumeLater()
+{
+    FakeQueue queue;
+    FakeSource fake;
+    core::AutoplayService autoplay(queue, fake.source());
+    queue.current = song(QStringLiteral("seed"));
+    autoplay.extensionWanted(true);
+    FakeSource::answer(fake.relatedPending, songs({}));
+    QTRY_COMPARE(fake.searchCalls, 1);
+    FakeSource::answer(fake.searchPending, songs({}));
+    QTRY_VERIFY(!autoplay.loading());
+
+    // The listener played the song again; the queue has not run out this time.
+    autoplay.extensionWanted(false);
+    FakeSource::answer(fake.relatedPending, songs({QStringLiteral("c")}));
+    QTRY_COMPARE(queue.appends, 1);
+    QVERIFY(!queue.resumed);
 }
 
 void AutoplayServiceTest::staleAnswersAreDropped()

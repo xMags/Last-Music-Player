@@ -167,6 +167,7 @@ private slots:
     void aSongWaitsWhileASourceIsOffered();
     void remoteFailuresInARowStopWithANotice();
     void failedStreamIsFetchedAgainWhereItStopped();
+    void aPlaceChosenDuringRecoveryIsKept();
     void streamRecoveryIsLimitedPerWindow();
     void failedRecoveryPausesOnTheSong();
     void eachSongGetsItsOwnStreamTries();
@@ -621,6 +622,24 @@ void AccountPlaybackTest::failedStreamIsFetchedAgainWhereItStopped()
     fixture.audio.fail();
     settle();
     QCOMPARE(fixture.audio.opens.last().startAtSeconds, 0.0);
+}
+
+void AccountPlaybackTest::aPlaceChosenDuringRecoveryIsKept()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    player->playTrack(remoteSong());
+    settle();
+    fixture.audio.start();
+    fixture.audio.position(50.0);
+
+    fixture.resolver.deferred = true;
+    fixture.audio.fail();
+    player->seek(120.0); // before the fresh address arrives
+    fixture.resolver.finish(0);
+    QCOMPARE(fixture.audio.opens.last().startAtSeconds, 120.0);
+    QCOMPARE(player->positionSeconds(), 120.0);
 }
 
 void AccountPlaybackTest::streamRecoveryIsLimitedPerWindow()

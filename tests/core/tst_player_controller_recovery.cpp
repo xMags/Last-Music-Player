@@ -58,6 +58,7 @@ private slots:
     void historyIsRecordedAfterEightSecondsOfPlay();
     void historyCountsOnlyTimeSpentPlaying();
     void historyIsRecordedOncePerPlay();
+    void aSongPlayedAgainAfterTheQueueEndedIsAnotherPlay();
     void supersededResolveIsIgnored();
     void localFileResolverFindsFilesOnly();
     void catalogSourceKeyMatchesStoredRows();
@@ -250,6 +251,37 @@ void PlayerControllerRecoveryTest::historyIsRecordedOncePerPlay()
     QCOMPARE(recordedSpy.count(), 3);
     QCOMPARE(playCount(fixture, list.at(1)), 2);
     QVERIFY(lastPlayedOrder(fixture, list.at(1)) > before);
+}
+
+void PlayerControllerRecoveryTest::aSongPlayedAgainAfterTheQueueEndedIsAnotherPlay()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    player->setAutoplay(false);
+    QSignalSpy recorded(player.get(), &PlayerController::playRecorded);
+    QSignalSpy left(player.get(), &PlayerController::trackLeft);
+    const QList<Track> list = fixture.songs({"a"});
+    player->playInContext(list.first(), list);
+    settle();
+    fixture.audio.start();
+    double position = 0.0;
+    playFor(fixture, 9000, position);
+    QCOMPARE(recorded.count(), 1);
+    fixture.audio.end();
+    settle();
+    QCOMPARE(player->state(), PlayerController::State::Paused);
+
+    player->togglePlay();
+    fixture.audio.playing();
+    position = 0.0;
+    playFor(fixture, 9000, position);
+    QCOMPARE(recorded.count(), 2);
+
+    // Left in the middle this time, so its place is worth keeping.
+    player->playTrack(fixture.song(QStringLiteral("b")));
+    QCOMPARE(left.count(), 1);
+    QCOMPARE(left.first().at(1).toDouble(), 9.0);
 }
 
 void PlayerControllerRecoveryTest::supersededResolveIsIgnored()

@@ -71,10 +71,14 @@ void PlayerController::setSink(IPlaybackSink* sink, SinkHandover handover)
     if (sink == m_sink) {
         return;
     }
+    const bool wasPlaying = playingOrStarting();
+    const bool hadSource = m_audioLoadId != 0 || m_state == State::Loading;
+    if (sink != nullptr && m_current && hadSource && !sink->accepts(*m_current)) {
+        emit sinkRefused(Track(*m_current)); // it plays on where it is
+        return;
+    }
     // Whatever was open on the old sink is closed first, unheard: its id is
     // forgotten and its signals no longer reach this controller.
-    const bool wasPlaying = m_state == State::Playing || (m_state == State::Loading && m_wantsPlay);
-    const bool hadSource = m_audioLoadId != 0 || m_state == State::Loading;
     m_loads.invalidate();
     m_reconnectTimer->stop();
     disconnectAudio();
@@ -94,12 +98,6 @@ void PlayerController::setSink(IPlaybackSink* sink, SinkHandover handover)
     if (handover == SinkHandover::Stop) {
         m_wantsPlay = false;
         setState(State::Paused);
-        return;
-    }
-    if (m_sink != nullptr && !m_sink->accepts(*m_current)) {
-        const Track refused = *m_current;
-        setSink(nullptr, handover);
-        emit sinkRefused(refused);
         return;
     }
     reopenCurrent(handover == SinkHandover::KeepPlaying && wasPlaying);
@@ -224,8 +222,9 @@ void PlayerController::appendAutoplayTracks(const QList<Track>& tracks, bool res
     }
     applyQueue(extended);
     // The queue had run out on its last song: go on with the first new one.
-    // Not when the listener has started a song meanwhile.
-    if (resume && m_current && !playingOrStarting()) {
+    // Not when the listener has played a song meanwhile.
+    const bool isStillOver = !m_wantsPlay && (m_endedThisLoad || m_state == State::Error);
+    if (resume && m_current && isStillOver) {
         advance(QueueDirection::Next, AdvanceTrigger::Automatic, StepReason::User);
     }
 }

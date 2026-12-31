@@ -35,17 +35,10 @@ public:
     [[nodiscard]] QFuture<lmp::core::Result<lmp::core::TrackSource>> resolve(const lmp::core::Track& track) override
     {
         ++calls;
-        if (!deferred) {
-            return QtFuture::makeReadyValueFuture(answerFor(track));
-        }
-        Pending pending{track, std::make_unique<QPromise<lmp::core::Result<lmp::core::TrackSource>>>()};
-        pending.promise->start();
-        QFuture<lmp::core::Result<lmp::core::TrackSource>> future = pending.promise->future();
-        m_pending.push_back(std::move(pending));
-        return future;
+        return deferred ? answerLater(track) : QtFuture::makeReadyValueFuture(answerFor(track));
     }
 
-    // A fresh lookup (mid-song recovery): answered at once.
+    // A fresh lookup (mid-song recovery).
     [[nodiscard]] QFuture<lmp::core::Result<lmp::core::TrackSource>> refresh(const lmp::core::Track& track) override
     {
         ++refreshCalls;
@@ -53,7 +46,7 @@ public:
             return QtFuture::makeReadyValueFuture(
                 lmp::core::Result<lmp::core::TrackSource>(lmp::core::Failure::of(*refreshFailure, QStringLiteral("refresh failed"))));
         }
-        return QtFuture::makeReadyValueFuture(answerFor(track));
+        return deferred ? answerLater(track) : QtFuture::makeReadyValueFuture(answerFor(track));
     }
 
     // Answers the deferred request at `index` (in the order they were made).
@@ -80,6 +73,15 @@ private:
         lmp::core::Track track;
         std::unique_ptr<QPromise<lmp::core::Result<lmp::core::TrackSource>>> promise;
     };
+
+    [[nodiscard]] QFuture<lmp::core::Result<lmp::core::TrackSource>> answerLater(const lmp::core::Track& track)
+    {
+        Pending pending{track, std::make_unique<QPromise<lmp::core::Result<lmp::core::TrackSource>>>()};
+        pending.promise->start();
+        QFuture<lmp::core::Result<lmp::core::TrackSource>> future = pending.promise->future();
+        m_pending.push_back(std::move(pending));
+        return future;
+    }
 
     [[nodiscard]] lmp::core::Result<lmp::core::TrackSource> answerFor(const lmp::core::Track& track) const
     {

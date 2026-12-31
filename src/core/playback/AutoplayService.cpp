@@ -6,6 +6,7 @@
 #include "core/playback/QueueTrackLists.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace lmp::core {
 
@@ -142,10 +143,8 @@ void AutoplayService::extensionWanted(bool queueEnded)
             for (const Track& track : tracks) {
                 m_seen.insert(queueTrackIdentity(track));
             }
-            const bool resume = m_resumeWhenReady && !tracks.isEmpty();
-            if (resume) {
-                m_resumeWhenReady = false;
-            }
+            // Forgotten even without songs: a later answer must not start one.
+            const bool resume = std::exchange(m_resumeWhenReady, false);
             finish(epoch);
             if (!tracks.isEmpty()) {
                 m_queue.appendAutoplayTracks(tracks, resume);

@@ -54,6 +54,10 @@ bool PlayerController::waitsForSource(const Failure& failure) const
 
 void PlayerController::recoverStream()
 {
+    if (playsStation() && !m_wantsPlay) {
+        pauseOnFailedStream(); // Play joins it anew
+        return;
+    }
     const qint64 now = m_clock.nowMilliseconds();
     if (!m_lastStreamRecoveryMs || now - *m_lastStreamRecoveryMs > StreamRecoveryWindowMs) {
         m_streamRecoveries = 0;
@@ -73,17 +77,15 @@ void PlayerController::recoverStream()
     m_audioLoadId = 0;
     observeHistory(false);
     setState(State::Loading);
-    const double resumeAt = playsStation() ? 0.0 : resumeTarget(m_position, m_duration);
     const RequestScope::Token token = m_loads.next();
     m_resolver->refresh(*m_current)
-        .then(this, [this, token, resumeAt](Result<TrackSource> source) { handleRecovered(token, source, resumeAt); })
-        .onCanceled(this, [this, token, resumeAt]() {
-            handleRecovered(token, Failure::of(FailureKind::Cancelled, QStringLiteral("The resolve was cancelled.")),
-                            resumeAt);
+        .then(this, [this, token](Result<TrackSource> source) { handleRecovered(token, source); })
+        .onCanceled(this, [this, token]() {
+            handleRecovered(token, Failure::of(FailureKind::Cancelled, QStringLiteral("The resolve was cancelled.")));
         });
 }
 
-void PlayerController::handleRecovered(RequestScope::Token token, const Result<TrackSource>& source, double resumeAt)
+void PlayerController::handleRecovered(RequestScope::Token token, const Result<TrackSource>& source)
 {
     if (!m_loads.isCurrent(token) || !m_current) {
         return; // a newer load started
@@ -98,6 +100,8 @@ void PlayerController::handleRecovered(RequestScope::Token token, const Result<T
         pauseOnFailedStream();
         return;
     }
+    // Taken now: the listener may have chosen another place meanwhile.
+    const double resumeAt = playsStation() ? 0.0 : resumeTarget(m_position, m_duration);
     setPosition(resumeAt);
     openAudio(source.value(), resumeAt);
 }

@@ -98,6 +98,30 @@ private slots:
         QCOMPARE(lastOpenedTitle(fixture.audio), QStringLiteral("b"));
     }
 
+    void aSongTheDeviceRefusesPlaysOnHere()
+    {
+        PlayerFixture fixture;
+        QVERIFY(fixture.ok());
+        auto player = fixture.makeController();
+        QSignalSpy refused(player.get(), &PlayerController::sinkRefused);
+        player->playInContext(fixture.song(QStringLiteral("a")), fixture.songs({"a"}));
+        settle();
+        fixture.audio.start();
+
+        FakeSink sink;
+        sink.refused = {QStringLiteral("a")};
+        player->setSink(&sink, PlayerController::SinkHandover::KeepPlaying);
+        settle();
+        QCOMPARE(refused.count(), 1);
+        QVERIFY(!player->usesExternalSink());
+        QCOMPARE(player->state(), PlayerController::State::Playing);
+        QCOMPARE(fixture.audio.stopCalls, 0);
+        QVERIFY(sink.player.opens.isEmpty());
+        // What was playing is still in charge of the controls.
+        player->togglePlay();
+        QCOMPARE(fixture.audio.pauseCalls, 1);
+    }
+
     void stopHandoverLeavesTheSongClosedAndPaused()
     {
         PlayerFixture fixture;

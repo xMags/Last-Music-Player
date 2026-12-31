@@ -285,7 +285,7 @@ private:
     void noticeResolveFailure(const Failure& failure);
     [[nodiscard]] bool waitsForSource(const Failure& failure) const;
     void recoverStream();
-    void handleRecovered(RequestScope::Token token, const Result<TrackSource>& source, double resumeAt);
+    void handleRecovered(RequestScope::Token token, const Result<TrackSource>& source);
     void pauseOnFailedStream();
     // Radio stations: they have no length and no place to go back to.
     [[nodiscard]] bool playsStation() const;

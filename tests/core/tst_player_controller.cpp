@@ -44,6 +44,7 @@ private slots:
     void aSongPausedWhileItLoadsStaysPaused();
     void anotherSongStartsAfterAPauseWhileLoading();
     void autoplayLeavesASongTheListenerChoseAlone();
+    void autoplayLeavesAPausedSongAlone();
     void togglePlayWithoutASongDoesNothing();
     void nextMovesOnAndWrapsWhenManual();
     void previousRestartsAfterThreeSeconds();
@@ -250,6 +251,26 @@ void PlayerControllerTest::autoplayLeavesASongTheListenerChoseAlone()
     settle();
 
     QCOMPARE(player->currentTrack()->title, chosen);
+}
+
+void PlayerControllerTest::autoplayLeavesAPausedSongAlone()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    startPlaying(fixture, *player, QStringLiteral("a"), {"a"});
+    fixture.audio.end();
+    settle();
+
+    // Played again and paused while autoplay was still looking for songs.
+    player->togglePlay();
+    fixture.audio.playing();
+    player->togglePlay();
+    fixture.audio.paused();
+    player->appendAutoplayTracks(fixture.songs({"c"}), true);
+    settle();
+    QCOMPARE(player->currentTrack()->title, QStringLiteral("a"));
+    QCOMPARE(player->state(), PlayerController::State::Paused);
 }
 
 void PlayerControllerTest::togglePlayWithoutASongDoesNothing()
