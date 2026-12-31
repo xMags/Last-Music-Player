@@ -6,8 +6,11 @@ import LastMusicPlayer
 Item {
     id: heading
 
-    // The page's own Back, if it has one. The bar comes as soon as it leaves; without one,
-    // once the title has.
+    // The page lies behind another: the bar's Back stands over it from the start, and the
+    // bar itself comes as soon as the page scrolls.
+    property bool hasBack: false
+    // The page's own way back, if it has that instead. The bar comes, with a Back, as soon as
+    // it leaves; without either, once the title has.
     property Item backLink: null
     property string title: ""
     property string info: ""
@@ -15,8 +18,15 @@ Item {
     property bool playing: false
     property bool started: false
 
-    readonly property bool barNeeded: heading.backLink !== null ? heading.topOf(heading.backLink) < 0 : heading.passed
-    readonly property bool passed: heading.topOf(heading) < (heading.backLink !== null ? Theme.pageBarHeight : 0)
+    readonly property bool barNeeded: {
+        if (heading.hasBack)
+            return heading.scrolledBy() > heading.unnoticedScroll
+        return heading.backLink !== null ? heading.topOf(heading.backLink) < 0 : heading.passed
+    }
+    readonly property bool passed:
+        heading.topOf(heading) < (heading.hasBack || heading.backLink !== null ? Theme.pageBarHeight : 0)
+    // So little that nothing of the page has come under the bar.
+    readonly property int unnoticedScroll: 4
 
     // How far a bar that comes with the scrolling has come (PictureBar), from 0 to 1: it is
     // there once the heading's buttons, just above it, have gone up to where the bar lies.
@@ -35,6 +45,12 @@ Item {
         if (view === null || view.contentHeight + view.height <= 0)
             return Infinity
         return item.mapToItem(view.contentItem, 0, 0).y - view.contentY
+    }
+
+    // How far the page is from its top.
+    function scrolledBy(): real {
+        const view = scrolled.viewport
+        return view === null ? 0 : view.contentY - view.originY + view.topMargin
     }
 
     // Glides back to the page's top. From far down it starts nearer, as the pages between

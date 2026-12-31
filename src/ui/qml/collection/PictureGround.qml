@@ -26,7 +26,7 @@ Item {
     required property real viewHeight
 
     // What the page's bar covers of its top.
-    readonly property int barHeight: 60
+    readonly property int barHeight: Theme.titleBarHeight + Theme.pageBarHeight
     readonly property real pictureSide:
         Math.min(width, Math.max(300, viewHeight * 0.7 * (album ? 0.8 : 1)))
     readonly property pageLook look: Theme.pageLook(rimColour, Theme.page, Theme.dark)

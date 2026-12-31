@@ -22,7 +22,7 @@ Item {
     // the window everywhere else.
     signal controlsMoved(var places)
 
-    implicitHeight: 60
+    implicitHeight: ground?.barHeight ?? 0
     visible: ground !== null
 
     function reportControls() {
@@ -59,29 +59,19 @@ Item {
         }
     }
 
-    component BarAction: PageAction {
-        look: bar.ground?.look ?? Theme.pageLook("transparent", Theme.page, Theme.dark)
-        onVisibleChanged: Qt.callLater(bar.reportControls)
-        onXChanged: Qt.callLater(bar.reportControls)
-    }
-
-    BarAction {
+    BackButton {
         id: back
 
-        x: Direction.place(22, width, bar.width)
+        x: Direction.place(margin, width, bar.width)
         anchors.verticalCenter: parent.verticalCenter
-        width: 36
-        height: 36
-        iconName: "chevron"
-        iconSize: 20
-        rotation: 180
+        look: bar.ground?.look ?? Theme.pageLook("transparent", Theme.page, Theme.dark)
         restColor: look.glass
-        label: qsTr("Back")
+        onXChanged: Qt.callLater(bar.reportControls)
         onClicked: bar.heading.backClicked()
     }
 
     AppText {
-        readonly property real start: 22 + back.width + 12
+        readonly property real start: back.margin + back.width + 12
         readonly property real end: bar.width - bar.endSpace - up.width - 12 - (play.visible ? play.width + 12 : 0)
 
         x: Direction.place(start, width, bar.width)
@@ -116,13 +106,16 @@ Item {
         onClicked: bar.heading.playClicked()
     }
 
-    BarAction {
+    PageAction {
         id: up
 
         x: Direction.place(bar.width - width - bar.endSpace, width, bar.width)
         anchors.verticalCenter: parent.verticalCenter
         width: 34
         height: 34
+        look: bar.ground?.look ?? Theme.pageLook("transparent", Theme.page, Theme.dark)
+        onVisibleChanged: Qt.callLater(bar.reportControls)
+        onXChanged: Qt.callLater(bar.reportControls)
         visible: opacity > 0
         opacity: bar.detailsOpacity
         iconName: "arrow-up"

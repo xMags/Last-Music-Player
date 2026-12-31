@@ -4,9 +4,9 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The bar over a scrolled page: Back once the page's own Back has left, then also the page's
-// title once its header has. At its end, Play and the way back to the top. The page's
-// PageHeading says what and when.
+// The top of a page without a picture: Back, always there on a page behind another, and once
+// the page scrolls a bar of glass under it, with the page's title when its header has left.
+// At its end, Play and the way back to the top. The page's PageHeading says what and when.
 Item {
     id: bar
 
@@ -19,6 +19,9 @@ Item {
     readonly property PageHeading heading: PageHeadings.current as PageHeading
     // Narrower than this, the title needs the room of the info line.
     readonly property int infoMinimumWidth: 560
+    // How far the bar has come, from 0 to 1.
+    readonly property alias arrival: sheet.opacity
+    readonly property bool backStays: heading?.hasBack ?? false
 
     // Where its buttons are in the window: the bar lies on the title strip, which drags
     // the window everywhere else.
@@ -27,8 +30,7 @@ Item {
     implicitHeight: Theme.titleBarHeight + Theme.pageBarHeight
     clip: true
     // A page with a picture has a bar of its own (PictureBar).
-    visible: opacity > 0 && PageHeadings.ground === null
-    opacity: 0
+    visible: (backStays || arrival > 0) && PageHeadings.ground === null
 
     function reportControls() {
         const shown = bar.visible ? [back, play, up].filter(button => button.visible) : []
@@ -82,7 +84,7 @@ Item {
     Fade {
         id: barFade
 
-        item: bar
+        item: sheet
     }
 
     Fade {
@@ -91,90 +93,102 @@ Item {
         item: details
     }
 
-    // What lies behind takes no clicks and no hover through the bar.
-    HoverHandler { blocking: true }
+    BackButton {
+        id: back
 
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.AllButtons
+        z: 1
+        x: Direction.place(margin, width, bar.width)
+        anchors.verticalCenter: parent.verticalCenter
+        look: Theme.pageLook("transparent", Theme.page, Theme.dark)
+        visible: opacity > 0
+        opacity: bar.backStays ? 1 : (bar.heading?.backLink ?? null) !== null ? bar.arrival : 0
+        onVisibleChanged: Qt.callLater(bar.reportControls)
+        onXChanged: Qt.callLater(bar.reportControls)
+        onClicked: bar.heading.backClicked()
     }
 
-    BarGlass {
-        backdrop: bar.backdrop
-    }
+    Item {
+        id: sheet
 
-    RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theme.contentGutter
-        anchors.rightMargin: Math.max(Theme.contentGutter + Theme.contentScrollLane, bar.reservedEnd + spacing)
-        spacing: 14
+        visible: opacity > 0
+        opacity: 0
+        onVisibleChanged: Qt.callLater(bar.reportControls)
 
-        RoundAction {
-            id: back
+        // What lies behind takes no clicks and no hover through the bar.
+        HoverHandler { blocking: true }
 
-            visible: bar.heading !== null && bar.heading.backLink !== null
-            iconName: "chevron"
-            iconRotation: 180
-            toolTip: qsTr("Back")
-            Accessible.name: qsTr("Back")
-            onClicked: bar.heading.backClicked()
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+
+        BarGlass {
+            backdrop: bar.backdrop
         }
 
         RowLayout {
-            id: details
-
-            Layout.fillWidth: true
+            anchors.fill: parent
+            anchors.leftMargin: back.visible ? back.margin + back.width + 12 : Theme.contentGutter
+            anchors.rightMargin: Math.max(Theme.contentGutter + Theme.contentScrollLane, bar.reservedEnd + spacing)
             spacing: 14
-            visible: opacity > 0
-            opacity: 0
 
-            AppText {
+            RowLayout {
+                id: details
+
                 Layout.fillWidth: true
-                text: bar.heading?.title ?? ""
-                font: Theme.stateTitle
-                color: Theme.fg
-                elide: Text.ElideRight
-                maximumLineCount: 1
+                spacing: 14
+                visible: opacity > 0
+                opacity: 0
+
+                AppText {
+                    Layout.fillWidth: true
+                    text: bar.heading?.title ?? ""
+                    font: Theme.stateTitle
+                    color: Theme.fg
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
+                }
+
+                AppText {
+                    visible: text !== "" && bar.width >= bar.infoMinimumWidth
+                    text: Direction.parts(bar.heading?.info ?? "")
+                    font: Theme.collectionInfo
+                    color: Theme.fgSecondary
+                }
+
+                PagePlay {
+                    id: play
+
+                    implicitHeight: 36
+                    minimumWidth: 140
+                    look: Theme.pageLook("transparent", Theme.page, Theme.dark)
+
+                    onXChanged: Qt.callLater(bar.reportControls)
+                    onWidthChanged: Qt.callLater(bar.reportControls)
+                    onVisibleChanged: Qt.callLater(bar.reportControls)
+                    visible: bar.heading?.canPlay ?? false
+                    playing: bar.heading?.playing ?? false
+                    started: bar.heading?.started ?? false
+                    onClicked: bar.heading.playClicked()
+                }
             }
 
-            AppText {
-                visible: text !== "" && bar.width >= bar.infoMinimumWidth
-                text: Direction.parts(bar.heading?.info ?? "")
-                font: Theme.collectionInfo
-                color: Theme.fgSecondary
+            // Keeps the way up at the end while the title is not there.
+            Item {
+                Layout.fillWidth: true
+                visible: !details.visible
             }
 
-            PagePlay {
-                id: play
-
-                implicitHeight: 36
-                minimumWidth: 140
-                look: Theme.pageLook("transparent", Theme.page, Theme.dark)
+            RoundAction {
+                id: up
 
                 onXChanged: Qt.callLater(bar.reportControls)
-                onWidthChanged: Qt.callLater(bar.reportControls)
-                onVisibleChanged: Qt.callLater(bar.reportControls)
-                visible: bar.heading?.canPlay ?? false
-                playing: bar.heading?.playing ?? false
-                started: bar.heading?.started ?? false
-                onClicked: bar.heading.playClicked()
+                iconName: "arrow-up"
+                toolTip: qsTr("Back to top")
+                Accessible.name: qsTr("Back to top")
+                onClicked: bar.heading.scrollToTop()
             }
-        }
-
-        // Keeps Back at the start while it is alone.
-        Item {
-            Layout.fillWidth: true
-            visible: !details.visible
-        }
-
-        RoundAction {
-            id: up
-
-            onXChanged: Qt.callLater(bar.reportControls)
-            iconName: "arrow-up"
-            toolTip: qsTr("Back to top")
-            Accessible.name: qsTr("Back to top")
-            onClicked: bar.heading.scrollToTop()
         }
     }
 }

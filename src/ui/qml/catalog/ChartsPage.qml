@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// Every chart of a Home row (catalog.ts renderChartList): Back, the CHARTS
+// Every chart of a Home row (catalog.ts renderChartList): the CHARTS
 // eyebrow and the row's title, then the charts as a grid of cards, as many
 // columns as fit at 160px or more, 20px apart (.chart-card-grid). The
 // charts come from Home's discovery (App.home).
@@ -22,26 +22,9 @@ Column {
 
     leftPadding: Direction.mirrored ? rightGutter : gutter
     rightPadding: Direction.mirrored ? gutter : rightGutter
-    // .catalog-page: padding 2px 0 40px.
-    topPadding: 2
+    // The head's own 18px bring its text 12px below the bar.
+    topPadding: Theme.pageBarHeight - 6
     bottomPadding: 40
-
-    // .catalog-back: margin 16px 0 22px, 12.5px 650 in the accent.
-    Item { width: 1; height: 16 }
-
-    Item {
-        width: page.inner
-        height: back.height
-
-        BackLink {
-            id: back
-
-            anchors.left: parent.left
-            onClicked: App.navigator.back()
-        }
-    }
-
-    Item { width: 1; height: 22 }
 
     // .view-header: padding 18px 0 22px.
     Column {
@@ -78,7 +61,7 @@ Column {
 
             PageHeading {
                 anchors.bottom: parent.bottom
-                backLink: back
+                hasBack: true
                 title: title.text
                 onBackClicked: App.navigator.back()
             }

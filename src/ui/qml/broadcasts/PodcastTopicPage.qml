@@ -32,15 +32,8 @@ Item {
 
         header: Column {
             width: shows.contentWidth
-            topPadding: 16
+            topPadding: Theme.pageBarHeight + 12
             spacing: 18
-
-            BackLink {
-                id: back
-
-                anchors.left: parent.left
-                onClicked: App.navigator.back()
-            }
 
             TopicBand {
                 width: parent.width
@@ -50,7 +43,7 @@ Item {
 
                 PageHeading {
                     anchors.bottom: parent.bottom
-                    backLink: back
+                    hasBack: true
                     title: page.model.title
                     onBackClicked: App.navigator.back()
                 }

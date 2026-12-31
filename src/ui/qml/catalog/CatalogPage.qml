@@ -72,24 +72,14 @@ Item {
             topPadding: page.pictured ? 0 : 2
 
             // A shelf or an artist's section (renderCatalogShelf,
-            // renderArtistSection): Back, then a plain view header with the
+            // renderArtistSection): below the bar's Back a plain view header with the
             // eyebrow, the title and what it holds, Play and Shuffle at its
             // foot on the right; no cover.
             Column {
                 visible: page.model.kind === "shelf"
                 width: parent.width
 
-                // .catalog-back: margin 16px 0 22px.
                 Item { width: 1; height: 16 }
-
-                BackLink {
-                    id: back
-
-                    anchors.left: parent.left
-                    onClicked: App.navigator.back()
-                }
-
-                Item { width: 1; height: 22 }
 
                 // .view-header: padding 18px 0 22px, the actions at the bottom.
                 RowLayout {
@@ -137,7 +127,7 @@ Item {
 
                             PageHeading {
                                 anchors.bottom: parent.bottom
-                                backLink: back
+                                hasBack: true
                                 title: page.model.title
                                 info: page.model.info
                                 canPlay: page.model.tracks.count > 0

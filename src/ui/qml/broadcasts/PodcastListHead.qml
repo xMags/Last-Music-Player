@@ -1,8 +1,8 @@
 import QtQuick
 import LastMusicPlayer
 
-// The top of a page behind a "See all" of the Podcasts page: the way back, the title,
-// and what to say when the list is empty.
+// The top of a page behind a "See all" of the Podcasts page: the title, below the
+// bar's Back, and what to say when the list is empty.
 Column {
     id: head
 
@@ -11,17 +11,9 @@ Column {
     property bool isEmpty: false
     default property alias parts: body.data
 
-    topPadding: 16
-
-    BackLink {
-        id: back
-
-        anchors.left: parent.left
-        onClicked: App.navigator.back()
-    }
+    topPadding: Theme.pageBarHeight + 12
 
     AppText {
-        topPadding: 18
         bottomPadding: 18
         anchors.left: parent.left
         text: head.title
@@ -31,7 +23,7 @@ Column {
 
         PageHeading {
             anchors.bottom: parent.bottom
-            backLink: back
+            hasBack: true
             title: head.title
             onBackClicked: App.navigator.back()
         }

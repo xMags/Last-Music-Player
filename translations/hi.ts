@@ -473,7 +473,7 @@
     </message>
 </context>
 <context>
-    <name>BackLink</name>
+    <name>BackButton</name>
     <message>
         <source>Back</source>
         <translation>वापस</translation>
@@ -3505,10 +3505,6 @@
 <context>
     <name>PageBar</name>
     <message>
-        <source>Back</source>
-        <translation>वापस</translation>
-    </message>
-    <message>
         <source>Back to top</source>
         <translation>ऊपर वापस जाएँ</translation>
     </message>
@@ -3684,10 +3680,6 @@
 </context>
 <context>
     <name>PictureBar</name>
-    <message>
-        <source>Back</source>
-        <translation>वापस</translation>
-    </message>
     <message>
         <source>Back to top</source>
         <translation>ऊपर वापस जाएँ</translation>

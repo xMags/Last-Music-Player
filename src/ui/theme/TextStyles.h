@@ -160,7 +160,6 @@ struct TextStyles {
     TextStyle tableHeading;
     TextStyle eyebrow;
     TextStyle pill;
-    TextStyle collectionBack;
     TextStyle collectionTitle;
     TextStyle collectionInfo;
     TextStyle collectionInfoStrong;

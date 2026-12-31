@@ -123,7 +123,6 @@ set(LMP_UI_QML_FILES
     qml/controls/CoverWash.qml
     qml/controls/BackdropBlur.qml
     qml/controls/BarGlass.qml
-    qml/controls/BackLink.qml
     qml/controls/BoxShadow.qml
     qml/controls/ButtonSurface.qml
     qml/controls/Chip.qml
@@ -378,6 +377,7 @@ set(LMP_UI_QML_FILES
     qml/shell/CaptionButton.qml
     qml/shell/CaptionGlyph.qml
     qml/shell/NavItem.qml
+    qml/shell/BackButton.qml
     qml/shell/PageBar.qml
     qml/shell/PageHeading.qml
     qml/shell/PageHeadings.qml

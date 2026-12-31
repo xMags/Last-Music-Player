@@ -26,6 +26,7 @@ Item {
     property bool deepPageOpen: true
     property bool hasSongs: true
     property bool hasBack: true
+    property bool backStays: false
     property int backs: 0
     property int plays: 0
     property int clicksBehind: 0
@@ -67,6 +68,7 @@ Item {
             y: 300
             active: host.deepPageOpen
             sourceComponent: PageHeading {
+                hasBack: host.backStays
                 backLink: host.hasBack ? back : null
                 title: "Morning songs"
                 canPlay: host.hasSongs
@@ -98,6 +100,7 @@ private slots:
     void init();
 
     void comesWithBackOnceThePagesOwnHasLeft();
+    void keepsBackOverAPageBehindAnother();
     void hasTheTitleOnceThePagesOwnHasLeft();
     void goesAtOnceWithItsPage();
     void itsButtonsAreThePagesOwn();
@@ -154,13 +157,37 @@ void PageBarTest::comesWithBackOnceThePagesOwnHasLeft()
     QVERIFY(!bar->isVisible());
 
     scrollTo(ScrolledALittle);
-    QTRY_COMPARE(bar->opacity(), 1.0);
-    QVERIFY(inBar("toolTip", QStringLiteral("Back")) != nullptr);
+    QTRY_COMPARE(bar->property("arrival").toReal(), 1.0);
+    QVERIFY(inBar("label", QStringLiteral("Back")) != nullptr);
     QVERIFY(inBar("text", QStringLiteral("Morning songs")) == nullptr);
     QVERIFY(inBar("text", QStringLiteral("Play")) == nullptr);
 
     scrollTo(0);
     QTRY_VERIFY(!bar->isVisible());
+}
+
+void PageBarTest::keepsBackOverAPageBehindAnother()
+{
+    m_host->setProperty("hasBack", false);
+    m_host->setProperty("backStays", true);
+
+    // Back alone at the page's top, where clicks beside it still reach the page.
+    QQuickItem* back = inBar("label", QStringLiteral("Back"));
+    QVERIFY(back != nullptr);
+    QCOMPARE(item("bar")->property("arrival").toReal(), 0.0);
+    QTRY_COMPARE(m_host->property("controls").toList().size(), 1);
+    clickOn(*m_window, *back);
+    QCOMPARE(m_host->property("backs").toInt(), 1);
+    QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, QPoint(500, 20));
+    QCOMPARE(m_host->property("clicksBehind").toInt(), 1);
+
+    // It stays where it is while the bar comes under it.
+    const QPointF place = back->mapToScene(QPointF());
+    scrollTo(ScrolledALittle);
+    QTRY_COMPARE(item("bar")->property("arrival").toReal(), 1.0);
+    QCOMPARE(back->mapToScene(QPointF()), place);
+    clickOn(*m_window, *back);
+    QCOMPARE(m_host->property("backs").toInt(), 2);
 }
 
 void PageBarTest::hasTheTitleOnceThePagesOwnHasLeft()
@@ -178,24 +205,24 @@ void PageBarTest::goesAtOnceWithItsPage()
 {
     const QQuickItem* bar = item("bar");
     scrollTo(ScrolledPast);
-    QTRY_COMPARE(bar->opacity(), 1.0);
+    QTRY_COMPARE(bar->property("arrival").toReal(), 1.0);
 
     m_host->setProperty("deepPageOpen", false);
 
     QTRY_VERIFY(!bar->isVisible());
-    QCOMPARE(bar->opacity(), 0.0);
+    QCOMPARE(bar->property("arrival").toReal(), 0.0);
 
     // A page returned to further down has its bar again.
     m_host->setProperty("deepPageOpen", true);
-    QTRY_COMPARE(bar->opacity(), 1.0);
+    QTRY_COMPARE(bar->property("arrival").toReal(), 1.0);
 }
 
 void PageBarTest::itsButtonsAreThePagesOwn()
 {
     scrollTo(ScrolledPast);
-    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+    QTRY_COMPARE(item("bar")->property("arrival").toReal(), 1.0);
 
-    QQuickItem* back = inBar("toolTip", QStringLiteral("Back"));
+    QQuickItem* back = inBar("label", QStringLiteral("Back"));
     QVERIFY(back != nullptr);
     clickOn(*m_window, *back);
     QCOMPARE(m_host->property("backs").toInt(), 1);
@@ -210,9 +237,9 @@ void PageBarTest::hasPlayOnlyForAPageWithSongs()
 {
     m_host->setProperty("hasSongs", false);
     scrollTo(ScrolledPast);
-    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+    QTRY_COMPARE(item("bar")->property("arrival").toReal(), 1.0);
 
-    QVERIFY(inBar("toolTip", QStringLiteral("Back")) != nullptr);
+    QVERIFY(inBar("label", QStringLiteral("Back")) != nullptr);
     QVERIFY(inBar("text", QStringLiteral("Play")) == nullptr);
 }
 
@@ -220,7 +247,7 @@ void PageBarTest::keepsClicksButLetsTheWheelScroll()
 {
     QQuickItem* scroller = item("scroller");
     scrollTo(ScrolledPast);
-    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+    QTRY_COMPARE(item("bar")->property("arrival").toReal(), 1.0);
 
     const QPointF onTheBar(500, 20);
     QTest::mouseClick(m_window.get(), Qt::LeftButton, Qt::NoModifier, onTheBar.toPoint());
@@ -249,7 +276,7 @@ void PageBarTest::saysWhereItsButtonsAre()
     QTRY_COMPARE(places().size(), 2);
     scrollTo(ScrolledPast);
     QTRY_COMPARE(places().size(), 3);
-    QTRY_VERIFY(holds(inBar("toolTip", QStringLiteral("Back"))));
+    QTRY_VERIFY(holds(inBar("label", QStringLiteral("Back"))));
     QTRY_VERIFY(holds(inBar("text", QStringLiteral("Play"))));
     QTRY_VERIFY(holds(inBar("toolTip", QStringLiteral("Back to top"))));
 
@@ -267,7 +294,7 @@ void PageBarTest::saysWhereItsButtonsAre()
 void PageBarTest::leadsBackToTheTop()
 {
     scrollTo(1500);
-    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+    QTRY_COMPARE(item("bar")->property("arrival").toReal(), 1.0);
 
     QQuickItem* up = inBar("toolTip", QStringLiteral("Back to top"));
     QVERIFY(up != nullptr);
@@ -280,7 +307,7 @@ void PageBarTest::leadsBackToTheTop()
 void PageBarTest::theUsersScrollingStopsTheWayUp()
 {
     scrollTo(700);
-    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+    QTRY_COMPARE(item("bar")->property("arrival").toReal(), 1.0);
     clickOn(*m_window, *inBar("toolTip", QStringLiteral("Back to top")));
 
     scrollTo(900);
@@ -296,9 +323,9 @@ void PageBarTest::aPageWithoutBackHasTheBarOnceItsTitleHasLeft()
     QVERIFY(!item("bar")->isVisible());
 
     scrollTo(ScrolledPast);
-    QTRY_COMPARE(item("bar")->opacity(), 1.0);
+    QTRY_COMPARE(item("bar")->property("arrival").toReal(), 1.0);
     QVERIFY(inBar("text", QStringLiteral("Morning songs")) != nullptr);
-    QVERIFY(inBar("toolTip", QStringLiteral("Back")) == nullptr);
+    QVERIFY(inBar("label", QStringLiteral("Back")) == nullptr);
 }
 
 QTEST_MAIN(PageBarTest)
