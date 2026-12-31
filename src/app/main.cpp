@@ -22,6 +22,7 @@
 #include <algorithm>
 
 #include "app/CompositionRoot.h"
+#include "app/SmoothnessProbe.h"
 #include "core/app/AppIdentity.h"
 #include "core/app/AppPaths.h"
 #include "core/language/AppLanguage.h"
@@ -242,6 +243,17 @@ int runApp(int argc, char* argv[], LaunchCommand& command)
                 scrollForReview(*window, offset);
             }
         });
+    }
+    // For finding what stutters: walks through the steps named after --measure
+    // ("home,scroll,hover"), logs how each was drawn, then leaves.
+    if (const qsizetype at = QCoreApplication::arguments().indexOf(QStringLiteral("--measure"));
+        at >= 0 && at + 1 < QCoreApplication::arguments().size()) {
+        if (auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst())) {
+            auto* probe = new lmp::app::SmoothnessProbe(
+                *window, QCoreApplication::arguments().at(at + 1).split(QLatin1Char(',')),
+                [&root](const QString& view) { root.showViewForReview(view); }, &app);
+            QTimer::singleShot(4000 + reviewWaitMs, probe, [probe]() { probe->start(); });
+        }
     }
     // For reviewing a search: the search box has no accessible role yet.
     if (const qsizetype at = QCoreApplication::arguments().indexOf(QStringLiteral("--search"));
