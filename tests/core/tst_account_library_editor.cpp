@@ -129,6 +129,7 @@ private slots:
     void playlistEditsUseTheirCalls();
     void refusedEditIsReported();
     void editsOfOnePlaylistGoOneAfterTheOther();
+    void aNewOrderKeepsTheEditsItsPageDoesNotShow();
     void accountPlaylistPagesReadTheActiveAccount();
 };
 
@@ -313,11 +314,11 @@ void AccountLibraryEditorTest::playlistEditsUseTheirCalls()
     QCOMPARE(http.requestCount(QStringLiteral("/v1/music/playlists/p 1/tracks/s2")), 1);
 
     http.script(QStringLiteral("/v1/music/playlists/p 1"), FakeHttpTransport::ok("{}"));
-    QVERIFY(outcome(fixture.editor.replacePlaylist(key, {accountSong(QStringLiteral("s2")), accountSong(QStringLiteral("s1"))}))
+    QVERIFY(outcome(fixture.editor.replacePlaylist(key, {accountSong(QStringLiteral("s4")), accountSong(QStringLiteral("s3"))}))
                 ->isOk());
     const QJsonObject order = QJsonDocument::fromJson(fixture.lastTo(QStringLiteral("/v1/music/playlists/p 1")).body).object();
     QCOMPARE(order.value(QLatin1StringView("tracks")).toArray().first().toObject().value(QLatin1StringView("id")).toString(),
-             QStringLiteral("s2"));
+             QStringLiteral("s4"));
 
     http.script(QStringLiteral("/v1/music/playlists/p 1"), FakeHttpTransport::ok("{}"));
     QVERIFY(outcome(fixture.editor.deletePlaylist(key))->isOk());
@@ -362,6 +363,40 @@ void AccountLibraryEditorTest::editsOfOnePlaylistGoOneAfterTheOther()
     QVERIFY(outcome(removed)->isOk());
     QVERIFY(http.answer(otherPlaylist, FakeHttpTransport::ok("{}")));
     QVERIFY(outcome(renamed)->isOk());
+}
+
+void AccountLibraryEditorTest::aNewOrderKeepsTheEditsItsPageDoesNotShow()
+{
+    EditorFixture fixture;
+    QVERIFY(fixture.enterAccountMode());
+    FakeHttpTransport& http = fixture.http();
+    const QString key = QStringLiteral("account-playlist|p1");
+    const QString playlist = QStringLiteral("/v1/music/playlists/p1");
+    const auto song = [](const char* id) { return accountSong(QString::fromLatin1(id)); };
+
+    // The page still shows s1, s2 and s3 when they are moved.
+    (void)fixture.editor.addToPlaylist(key, song("s4"));
+    (void)fixture.editor.addToPlaylist(key, song("s5"));
+    (void)fixture.editor.removeFromPlaylist(key, {song("s1")});
+    QFuture<Result<void>> moved = fixture.editor.replacePlaylist(key, {song("s3"), song("s1"), song("s2")});
+    settle();
+    QVERIFY(http.answer(playlist + QStringLiteral("/tracks"), FakeHttpTransport::ok("{}")));
+    settle();
+    QVERIFY(http.answer(playlist + QStringLiteral("/tracks"), FakeHttpTransport::failed(FailureKind::Server, 503)));
+    settle();
+    QVERIFY(http.answer(playlist + QStringLiteral("/tracks/s1"), FakeHttpTransport::ok("{}")));
+    settle();
+
+    const QJsonArray order =
+        QJsonDocument::fromJson(fixture.lastTo(playlist).body).object().value(QLatin1StringView("tracks")).toArray();
+    QStringList sent;
+    for (const QJsonValue& entry : order) {
+        sent.append(entry.toObject().value(QLatin1StringView("id")).toString());
+    }
+    // s4 was added and s1 removed; the service refused s5.
+    QCOMPARE(sent, QStringList({QStringLiteral("s3"), QStringLiteral("s2"), QStringLiteral("s4")}));
+    QVERIFY(http.answer(playlist, FakeHttpTransport::ok("{}")));
+    QVERIFY(outcome(moved)->isOk());
 }
 
 void AccountLibraryEditorTest::refusedEditIsReported()

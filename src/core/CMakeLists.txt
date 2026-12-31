@@ -102,6 +102,8 @@ qt_add_library(lmp_core STATIC
     addon/SongSkipper.h
     addon/SongTimeline.cpp
     addon/SongTimeline.h
+    account/UnshownPlaylistChanges.cpp
+    account/UnshownPlaylistChanges.h
     account/WelcomeModel.cpp
     account/WelcomeModel.h
     app/AppIdentity.cpp

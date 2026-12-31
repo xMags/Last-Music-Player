@@ -2,6 +2,7 @@
 
 #include "core/library/LikedIndex.h"
 #include "core/account/AccountSessionState.h"
+#include "core/account/UnshownPlaylistChanges.h"
 #include "core/async/Result.h"
 #include "core/model/Track.h"
 #include "core/playback/AccountPlaybackSink.h"
@@ -110,7 +111,8 @@ public:
     [[nodiscard]] std::optional<QString> savedCollectionKey(const QString& sourceUrl) const;
     [[nodiscard]] QFuture<Result<void>> removeSavedCollection(const QString& sourceUrl);
 
-    // `tracks` is the playlist's whole new order.
+    // `tracks` is the playlist's whole new order, as its page shows it. Songs
+    // added or removed here that the page cannot show yet stay so.
     [[nodiscard]] QFuture<Result<void>> replacePlaylist(const QString& playlistKey, const QList<Track>& tracks);
 
     // AccountPlaybackSink: a play of an account song that reached the history.
@@ -135,6 +137,7 @@ private:
         AccountOperationContext context;
         QString failureMessage;
         bool deletesPlaylist = false;
+        UnshownPlaylistChanges::Changes songChanges;
         std::function<QFuture<Result<void>>()> send;
         std::shared_ptr<QPromise<Result<void>>> promise = std::make_shared<QPromise<Result<void>>>();
     };
@@ -153,12 +156,17 @@ private:
     void startNextEdit(const PlaylistEdit& finished);
     void reportRefusedEdit(const PlaylistEdit& edit, const Failure& failure);
     void syncAfterEdits(const PlaylistEdit& last);
+    // The library is stored again: what a failed sync left unshown is shown.
+    void forgetLateChanges();
     [[nodiscard]] QFuture<Result<void>> removeOneByOne(const QString& bearer, const QString& playlistId,
                                                        const QList<Track>& tracks);
 
     Dependencies m_deps;
     // By playlist key; only playlists with an edit under way.
     QHash<QString, PlaylistEdits> m_edits;
+    UnshownPlaylistChanges m_unshown;
+    // By playlist key: made on the service, but the sync after them failed.
+    QHash<QString, UnshownPlaylistChanges::Changes> m_lateChanges;
 };
 
 } // namespace lmp::core::account

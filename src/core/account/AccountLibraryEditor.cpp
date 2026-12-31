@@ -61,6 +61,7 @@ AccountLibraryEditor::AccountLibraryEditor(Dependencies dependencies, QObject* p
         // included) as an invalid history event.
         m_deps.newEventId = [] { return QUuid::createUuid().toString(QUuid::WithoutBraces).toUpper(); };
     }
+    connect(&m_deps.sync, &MusicSyncService::libraryChanged, this, &AccountLibraryEditor::forgetLateChanges);
 }
 
 bool AccountLibraryEditor::isActive() const
@@ -223,6 +224,7 @@ QFuture<Result<void>> AccountLibraryEditor::editPlaylist(PlaylistEdit edit)
 {
     edit.promise->start();
     QFuture<Result<void>> answer = edit.promise->future();
+    m_unshown.remember(edit.playlistKey, edit.songChanges);
     if (const auto running = m_edits.find(edit.playlistKey); running != m_edits.end()) {
         running->waiting.push_back(std::move(edit));
         return answer;
@@ -248,6 +250,8 @@ void AccountLibraryEditor::finishEdit(const PlaylistEdit& edit, const Result<voi
         : Result<void>(Failure::of(FailureKind::Cancelled, QStringLiteral("account changed")));
     if (outcome) {
         m_edits[edit.playlistKey].needsSync = true;
+    } else {
+        m_unshown.refuse(edit.playlistKey, edit.songChanges);
     }
     if (!outcome && m_deps.session.isCurrent(edit.context)) {
         reportRefusedEdit(edit, outcome.failure());
@@ -289,12 +293,26 @@ void AccountLibraryEditor::syncAfterEdits(const PlaylistEdit& last)
 {
     // The service holds the changes; the stored copy follows.
     m_deps.sync.requestSync(MusicSyncService::Lane::Library)
-        .then(this, [this, key = last.playlistKey, isDeleted = last.deletesPlaylist](bool) {
+        .then(this, [this, key = last.playlistKey, isDeleted = last.deletesPlaylist,
+                     made = m_unshown.of(last.playlistKey)](bool isStored) {
+            if (isStored) {
+                m_unshown.forget(key, made);
+            } else {
+                m_lateChanges[key].append(made);
+            }
             if (!isDeleted) {
                 emit playlistChanged(key);
             }
             emit playlistsChanged();
         });
+}
+
+void AccountLibraryEditor::forgetLateChanges()
+{
+    const QHash<QString, UnshownPlaylistChanges::Changes> late = std::exchange(m_lateChanges, {});
+    for (auto changes = late.cbegin(); changes != late.cend(); ++changes) {
+        m_unshown.forget(changes.key(), changes.value());
+    }
 }
 
 QFuture<Result<QString>> AccountLibraryEditor::createPlaylist(const QString& name, const QList<Track>& tracks)
@@ -442,6 +460,8 @@ QFuture<Result<void>> AccountLibraryEditor::addToPlaylist(const QString& playlis
     return editPlaylist({.playlistKey = playlistKey,
                          .context = *context,
                          .failureMessage = tr("Could not add the song to the playlist."),
+                         .songChanges =
+                             UnshownPlaylistChanges::changesOf({track}, UnshownPlaylistChanges::Kind::Added),
                          .send = [this, bearer = context->bearerSession, playlistKey, trackJson]() {
                              return m_deps.client.addPlaylistTrack(bearer, playlistIdOf(playlistKey), trackJson);
                          }});
@@ -456,6 +476,8 @@ QFuture<Result<void>> AccountLibraryEditor::removeFromPlaylist(const QString& pl
     return editPlaylist({.playlistKey = playlistKey,
                          .context = *context,
                          .failureMessage = tr("Could not remove the song from the playlist."),
+                         .songChanges =
+                             UnshownPlaylistChanges::changesOf(tracks, UnshownPlaylistChanges::Kind::Removed),
                          .send = [this, bearer = context->bearerSession, playlistKey, tracks]() {
                              return removeOneByOne(bearer, playlistIdOf(playlistKey), tracks);
                          }});
@@ -488,12 +510,15 @@ QFuture<Result<void>> AccountLibraryEditor::replacePlaylist(const QString& playl
     if (!context || !isAccountPlaylistKey(playlistKey)) {
         return refused<void>(QStringLiteral("not an account playlist"));
     }
-    const QByteArray body = remote::track_json::accountPlaylistUpdateJson(QString(), tracks);
     return editPlaylist({.playlistKey = playlistKey,
                          .context = *context,
                          .failureMessage = tr("Could not save the playlist order."),
-                         .send = [this, bearer = context->bearerSession, playlistKey, body]() {
-                             return m_deps.client.updatePlaylist(bearer, playlistIdOf(playlistKey), body);
+                         .send = [this, bearer = context->bearerSession, playlistKey, tracks,
+                                  unshown = m_unshown.of(playlistKey)]() {
+                             const QList<Track> order = UnshownPlaylistChanges::appliedTo(tracks, unshown);
+                             return m_deps.client.updatePlaylist(
+                                 bearer, playlistIdOf(playlistKey),
+                                 remote::track_json::accountPlaylistUpdateJson(QString(), order));
                          }});
 }
 
