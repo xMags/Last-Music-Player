@@ -148,12 +148,16 @@ public:
     return bytes;
 }
 
-// Silence as a station sends it: MP3 at 128 kbps, 44.1 kHz, mono.
-[[nodiscard]] QByteArray silentMp3(double seconds)
+// MP3 at 128 kbps and 44.1 kHz.
+constexpr char MonoHeader[] = "fffb90c0";
+constexpr char StereoHeader[] = "fffb9000";
+
+// Silence as a station sends it.
+[[nodiscard]] QByteArray silentMp3(double seconds, const char* frameHeader = MonoHeader)
 {
     constexpr qsizetype FrameBytes = 417;
     constexpr double FrameSeconds = 1152.0 / 44100.0;
-    const QByteArray header = QByteArray::fromHex("fffb90c0");
+    const QByteArray header = QByteArray::fromHex(frameHeader);
     const QByteArray frame = header + QByteArray(FrameBytes - header.size(), '\0');
     return frame.repeated(static_cast<qsizetype>(seconds / FrameSeconds));
 }
@@ -248,6 +252,7 @@ private slots:
     void aBroadcastFromTheInternetStaysThere_data();
     void aBroadcastFromTheInternetStaysThere();
     void aBroadcastWaitsForPlay();
+    void aBroadcastMayChangeWhileItOpens();
 
 private:
     QTemporaryDir m_folder;
@@ -748,6 +753,28 @@ void WindowsAudioPlayerTest::aBroadcastWaitsForPlay()
 
     station.send(silentMp3(3.0));
     QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Playing), EventTimeoutMs);
+}
+
+// Such as an advert at the start, in mono, before the programme in stereo.
+void WindowsAudioPlayerTest::aBroadcastMayChangeWhileItOpens()
+{
+    LocalStation station(SoundAnswer + silentMp3(0.5) + silentMp3(3.0, StereoHeader));
+    QVERIFY(station.isListening);
+    WindowsAudioPlayer player;
+    player.setVolume(0.0);
+    EventLog log(player);
+    QList<lmp::platform::AudioFormat> formats;
+    connect(&player, &IAudioPlayer::formatChanged, this,
+            [&formats](quint64, const lmp::platform::AudioFormat& format) { formats.append(format); });
+
+    const quint64 id = player.openBroadcast(station.address(), BroadcastReach::Anywhere, true);
+    QTRY_VERIFY_WITH_TIMEOUT(log.reached(id, State::Playing) || log.finished(id), EventTimeoutMs);
+    if (log.error(id) == ErrorKind::OutputDevice) {
+        QSKIP("This machine has no usable audio output device.");
+    }
+    QVERIFY(!log.error(id));
+    QCOMPARE(formats.size(), 1);
+    QCOMPARE(formats.first().channels, 2);
 }
 
 QTEST_GUILESS_MAIN(WindowsAudioPlayerTest)

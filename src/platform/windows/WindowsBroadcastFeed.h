@@ -57,6 +57,7 @@ signals:
 private:
     void read();
     void take(const QByteArray& arrived);
+    void beginWith(const core::SoundFrame& frame);
     void announce(const QString& songTitle);
     void handleFinished(core::broadcast::BroadcastEnding ending, const QString& detail);
     void checkProgress();

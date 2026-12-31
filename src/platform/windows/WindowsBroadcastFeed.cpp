@@ -107,14 +107,13 @@ void WindowsBroadcastFeed::take(const QByteArray& arrived)
 {
     m_bytesRead += arrived.size();
     QList<core::SoundFrame> frames = m_splitter.split(arrived);
-    if (m_format.codec == AudioCodec::Unknown && !frames.isEmpty()) {
-        m_format = frames.first();
-        m_format.bytes.clear();
-    }
     for (core::SoundFrame& frame : frames) {
         if (!frame.soundsLike(m_format)) {
-            stop(); // the player has to open it anew for another format
-            return;
+            if (m_isReady) {
+                stop(); // the player has to open it anew for another format
+                return;
+            }
+            beginWith(frame);
         }
         m_queue->add(std::move(frame));
     }
@@ -129,6 +128,15 @@ void WindowsBroadcastFeed::take(const QByteArray& arrived)
         stop();
         emit notUnderstood(QStringLiteral("the station sends neither MP3 nor AAC"));
     }
+}
+
+// The player knows of nothing yet, so what came before in another format, such
+// as an advert, is left out.
+void WindowsBroadcastFeed::beginWith(const core::SoundFrame& frame)
+{
+    m_queue = std::make_shared<BroadcastQueue>();
+    m_format = frame;
+    m_format.bytes.clear();
 }
 
 void WindowsBroadcastFeed::handleFinished(core::broadcast::BroadcastEnding ending, const QString& detail)
