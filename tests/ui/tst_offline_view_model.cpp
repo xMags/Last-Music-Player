@@ -21,6 +21,7 @@
 #include "core/downloads/DownloadManager.h"
 #include "core/library/TrackActions.h"
 #include "core/library/UserDataOperationGate.h"
+#include "core/model/CatalogSourceKey.h"
 #include "platform/IFolderPicker.h"
 #include "ui/downloads/OfflineViewModel.h"
 #include "ui/toasts/ToastQueue.h"
@@ -96,6 +97,7 @@ private slots:
     void thePlayingSongsMarkFollowsItsDownloadKey();
     void aListOfSongsIsOfferedStoppedAndRemoved();
     void downloadingThePlayingSongAgainStartsNoJob();
+    void likesChangedElsewhereShowAfterARefresh();
 
 private:
     // The song the bar shows (OfflineViewModel's currentTrack).
@@ -369,6 +371,24 @@ void OfflineViewModelTest::downloadingThePlayingSongAgainStartsNoJob()
     QCOMPARE(toasts.count(), 1);
     QCOMPARE(m_toasts->data(m_toasts->index(0), lmp::ui::ToastQueue::TextRole).toString(),
              QStringLiteral("This song is already downloaded or on its way."));
+}
+
+// Likes that arrive with the account come without a like made here: the
+// hearts read before are not kept.
+void OfflineViewModelTest::likesChangedElsewhereShowAfterARefresh()
+{
+    QVERIFY(m_downloads->enqueue(QStringLiteral("Job"), {}, {}, {song(QStringLiteral("A"))}));
+    QTRY_COMPARE(m_fetcher->progressOf.size(), std::size_t{1});
+    m_fetcher->complete(0);
+    QTRY_COMPARE(m_model->songs()->count(), 1);
+    m_model->likeRow(0);
+    QVERIFY(m_model->songs()->trackAt(0).liked);
+
+    const QString key = lmp::core::catalogSourceKey(m_model->songs()->trackAt(0));
+    QVERIFY(m_player->tracks.setLiked(key, false).isOk());
+    m_model->refresh();
+    settle();
+    QVERIFY(!m_model->songs()->trackAt(0).liked);
 }
 
 QTEST_GUILESS_MAIN(OfflineViewModelTest)

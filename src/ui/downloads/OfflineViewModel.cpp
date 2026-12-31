@@ -126,10 +126,9 @@ OfflineViewModel::OfflineViewModel(Parts parts, QObject* parent)
         }
     }
     connect(&m_downloads, &core::DownloadManager::changed, this, &OfflineViewModel::reload);
-    // A like or unlike anywhere: every heart is read again.
     // A like or unlike anywhere: the hearts are read again and changed in
     // place (a reset of the list would lose its scroll place).
-    connect(&m_actions, &core::TrackActions::likedChanged, this, &OfflineViewModel::rereadHearts);
+    connect(&m_actions, &core::TrackActions::likedChanged, this, &OfflineViewModel::refreshLiked);
     reload();
 }
 
@@ -169,6 +168,7 @@ void OfflineViewModel::setFindText(const QString& text)
 
 void OfflineViewModel::refresh()
 {
+    refreshLiked();
     m_groupsSignature.clear();
     refreshGroups(true);
     showTab();
@@ -959,7 +959,7 @@ void OfflineViewModel::markLiked()
     }
 }
 
-void OfflineViewModel::rereadHearts()
+void OfflineViewModel::refreshLiked()
 {
     m_likedByKey.clear();
     const std::function<bool(const core::Track&)> liked = m_actions.likedLookup();

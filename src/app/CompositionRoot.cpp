@@ -1266,13 +1266,17 @@ CompositionRoot::CompositionRoot()
         m_share.share({.kind = core::share::ShareKind::Song, .track = track},
                       QCoreApplication::translate("Share", "Could not share this song."));
     });
-    // The heart follows the account's likes: they are known only once the
-    // session is checked, and change with each sync.
-    QObject::connect(&m_session, &core::account::AccountSessionService::stateChanged, &m_playerBar,
-                     [this]() { m_playerBar.refreshLiked(); });
-    QObject::connect(&m_mode, &core::mode::ModeService::changed, &m_playerBar, [this]() { m_playerBar.refreshLiked(); });
-    QObject::connect(&m_sync, &core::account::MusicSyncService::libraryChanged, &m_playerBar,
-                     [this]() { m_playerBar.refreshLiked(); });
+    // The hearts of the bar and of the Downloads page follow the account's
+    // likes: they are known only once the session is checked, and change with
+    // each sync.
+    const auto refreshHeartsOf = [this](auto& view) {
+        const auto refresh = [&view]() { view.refreshLiked(); };
+        QObject::connect(&m_session, &core::account::AccountSessionService::stateChanged, &view, refresh);
+        QObject::connect(&m_mode, &core::mode::ModeService::changed, &view, refresh);
+        QObject::connect(&m_sync, &core::account::MusicSyncService::libraryChanged, &view, refresh);
+    };
+    refreshHeartsOf(m_playerBar);
+    refreshHeartsOf(m_offline);
     QObject::connect(&m_trackActions, &core::TrackActions::shareRefused, &m_toasts,
                      [this](const QString& reason) { m_toasts.show(reason); });
     QObject::connect(&m_playerBar, &ui::PlayerBarViewModel::shareRequested, &m_share, [this]() {

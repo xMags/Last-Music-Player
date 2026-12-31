@@ -210,6 +210,9 @@ public:
     // Reads the library again (the page opening): playlists and recent
     // plays change without the downloads changing.
     Q_INVOKABLE void refresh();
+    // A like changed somewhere, or the account's likes became known: every
+    // heart is read again, in place.
+    void refreshLiked();
     Q_INVOKABLE void openCard(int row);
     // Fills cardMenu for a card: it plays or queues the songs of it that are on this PC.
     Q_INVOKABLE bool prepareCardMenu(int row);
@@ -265,8 +268,6 @@ private:
     void startGroupsRead();
     void applyGroups(const OfflineLibraryRead& read);
     void markLiked();
-    // A like changed somewhere: every heart is read again, in place.
-    void rereadHearts();
     // The groups of the chosen tab, which the Songs tab doesn't have.
     [[nodiscard]] const QList<core::offline::OfflineGroup>* tabGroups() const;
     [[nodiscard]] const core::offline::OfflineGroup* groupOf(const QString& key) const;
