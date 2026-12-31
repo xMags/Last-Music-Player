@@ -37,6 +37,8 @@ private slots:
     void aStationThatDropsOutIsJoinedAgain();
     void aStationThatStaysAwayIsTriedAgainLater();
     void sleepStopsAStationWaitingToReconnect();
+    void anotherDeviceStopsAStationWaitingToReconnect();
+    void theOnlyStationIsNotStartedAgain();
     void aStationThatIsGoneSaysSo();
     void aStationThatKeepsDroppingOutStops();
     void knowsTheSongWhileTheStationIsOpen();
@@ -153,6 +155,47 @@ void StationPlaybackTest::sleepStopsAStationWaitingToReconnect()
     settle();
     QVERIFY(m_fixture->audio.opens.last().autoplay);
     QCOMPARE(m_fixture->audio.opens.size(), 2);
+}
+
+void StationPlaybackTest::anotherDeviceStopsAStationWaitingToReconnect()
+{
+    playStation();
+    m_fixture->resolver.refreshFailure = FailureKind::Server;
+    m_fixture->audio.end();
+    settle();
+    m_player->pauseForOtherDevice();
+    QCOMPARE(m_player->state(), State::Paused);
+
+    m_fixture->resolver.refreshFailure.reset();
+    m_fixture->clock.advance(static_cast<std::uint64_t>(PlayerController::StationReconnectDelay.count()));
+    settle();
+    QCOMPARE(m_fixture->audio.opens.size(), 1);
+
+    m_player->togglePlay();
+    settle();
+    QCOMPARE(m_fixture->audio.opens.size(), 2);
+    QVERIFY(m_fixture->audio.opens.last().autoplay);
+}
+
+void StationPlaybackTest::theOnlyStationIsNotStartedAgain()
+{
+    m_player->playTrack(offered(QStringLiteral("Radio One"), AddonSongKind::Station));
+    settle();
+    m_fixture->audio.start(0.0);
+    m_player->next();
+    m_player->previous();
+    settle();
+    QCOMPARE(m_fixture->audio.opens.size(), 1);
+    QCOMPARE(m_player->state(), State::Playing);
+    QVERIFY(m_player->previousTracks().isEmpty());
+
+    // Of two, either way leads to the other.
+    playStation();
+    const qsizetype opens = m_fixture->audio.opens.size();
+    m_player->next();
+    settle();
+    QCOMPARE(m_player->currentTrack()->title, QStringLiteral("Radio Two"));
+    QCOMPARE(m_fixture->audio.opens.size(), opens + 1);
 }
 
 void StationPlaybackTest::aStationThatIsGoneSaysSo()

@@ -152,6 +152,13 @@ void PlayerController::advance(QueueDirection direction, AdvanceTrigger trigger,
         result.queue = result.queue.withRepeatMode(RepeatMode::One);
     }
 
+    // The only station of a list: starting it again would just cut the sound.
+    const bool comesRound = result.track && m_current
+                            && queueTrackIdentity(*result.track) == queueTrackIdentity(*m_current);
+    if (!automatic && comesRound && playsStation() && m_state != State::Error) {
+        return;
+    }
+
     if (direction == QueueDirection::Next && result.track) {
         const QList<Track>& userQueue = m_queue.state().userQueue;
         const bool fromUserQueue =

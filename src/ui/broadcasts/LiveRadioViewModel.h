@@ -64,6 +64,7 @@ signals:
 private:
     void gather();
     [[nodiscard]] QList<core::Track> startedAmong() const;
+    void show(const QList<core::Track>& stations, const core::Track& onAir, bool areSaved);
 
     PlayerBarViewModel& m_bar;
     core::PlayerController& m_player;

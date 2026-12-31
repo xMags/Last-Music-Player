@@ -73,25 +73,33 @@ void LiveRadioViewModel::gather()
     }
     const core::Track& onAir = *m_bar.shownTrack();
     QList<core::Track> stations = m_actions.savedStations();
-    m_showsSaved = !stations.isEmpty();
-    if (!m_showsSaved) {
-        stations = startedAmong();
-    }
+    const bool areSaved = !stations.isEmpty();
+    show(areSaved ? stations : startedAmong(), onAir, areSaved);
+    emit songChanged();
+}
 
+void LiveRadioViewModel::show(const QList<core::Track>& stations, const core::Track& onAir, bool areSaved)
+{
     // The same station may have come from another addon than the saved one.
     using core::stations::SavedStations;
     const auto playing = std::ranges::find(stations, SavedStations::keyOf(onAir), &SavedStations::keyOf);
     const QString playingKey = playing == stations.cend() ? QString() : core::catalogSourceKey(*playing);
     m_stations.setTracks(stations);
     m_stations.setPlayingKey(playingKey);
-    m_colours = radioColoursOf(radioLookOf(onAir));
+
+    // Another device reports every few seconds, mostly the same station.
+    const RadioColours colours = radioColoursOf(radioLookOf(onAir));
+    if (areSaved == m_showsSaved && colours == m_colours) {
+        return;
+    }
+    m_showsSaved = areSaved;
+    m_colours = colours;
     emit changed();
-    emit songChanged();
 }
 
 QList<core::Track> LiveRadioViewModel::startedAmong() const
 {
-    QList<core::Track> stations = m_player.queue().state().contextQueue;
+    QList<core::Track> stations = m_bar.startedAmong();
     stations.removeIf([](const core::Track& track) { return !core::addon::isStation(track); });
     return stations;
 }

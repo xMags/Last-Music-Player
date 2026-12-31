@@ -102,7 +102,7 @@ lmp_add_test(tst_fullscreen_player_view_model
     LIBS lmp_ui)
 
 lmp_add_test(tst_broadcast_pages
-    SOURCES ui/tst_broadcast_pages.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/InlineDatabaseReadRunner.h core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
+    SOURCES ui/tst_broadcast_pages.cpp core/FakeConnectSocket.h core/PlayerFixture.h core/FakeAudioPlayer.h core/InlineDatabaseReadRunner.h core/AddonsFixture.h core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/FakePlaybackClock.h core/TempLibrary.h
     LIBS lmp_ui)
 
 lmp_add_test(tst_podcast_pages

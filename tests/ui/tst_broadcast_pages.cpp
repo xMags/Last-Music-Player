@@ -4,10 +4,13 @@
 #include <memory>
 
 #include "../core/AddonsFixture.h"
+#include "../core/FakeConnectSocket.h"
 #include "../core/InlineDatabaseReadRunner.h"
 #include "../core/PlayerFixture.h"
 #include "core/addon/AddonBroadcasts.h"
 #include "core/addon/AddonSongIdentity.h"
+#include "core/connect/ConnectSync.h"
+#include "core/connect/ConnectTracks.h"
 #include "core/db/CollectionRepository.h"
 #include "core/db/DatabaseReader.h"
 #include "core/db/GroupQueries.h"
@@ -87,6 +90,7 @@ private slots:
     void theSavedStationsOpenFromElsewhere();
     void aSavedStationIsKnownInEveryList();
     void aSavedStationWithoutItsAddonSaysSo();
+    void aStationOnAnotherDeviceHasThoseItWasStartedAmong();
     void aPlayingStationHasOthersBesideIt();
     void anOlderAnswerIsDropped();
     void playedStationsComeBack();
@@ -502,6 +506,49 @@ void BroadcastPagesTest::aSavedStationWithoutItsAddonSaysSo()
     m_addons->modes.setAddonAbilities({});
     QVERIFY(m_actions->savedStations().first().unavailable);
     QVERIFY(!m_actions->savedStations().first().unavailableReason.isEmpty());
+}
+
+void BroadcastPagesTest::aStationOnAnotherDeviceHasThoseItWasStartedAmong()
+{
+    ConnectHarness harness(m_playback->clock);
+    lmp::core::connect::ConnectSync sync(
+        {.client = *harness.client, .player = *m_player, .clock = m_playback->clock, .castDeviceName = {}});
+    lmp::ui::PlayerBarViewModel bar(*m_player, &sync, m_actions.get());
+    lmp::ui::LiveRadioViewModel beside(bar, *m_player, *m_actions, *m_menu, [](const QString&) {});
+    harness.client->start();
+    settle();
+    harness.socket().serverOpen();
+
+    const auto station = [](int number) {
+        return QJsonObject{{"id", QStringLiteral("station:11111111-2222-4333-8444-55555555555%1").arg(number)},
+                           {"title", QStringLiteral("Station %1").arg(number)},
+                           {"genre", "jazz"}};
+    };
+    const auto session = [](const QJsonObject& state) {
+        return QJsonObject{{"activeDeviceId", "phone-0001"}, {"state", state}};
+    };
+    QJsonObject state{{"track", station(2)},
+                      {"playing", true},
+                      {"volume", 40},
+                      {"previous", QJsonArray{station(1)}},
+                      {"upcoming", QJsonArray{station(3)}}};
+    harness.socket().serverSend(
+        {{"type", "welcome"},
+         {"epoch", 2},
+         {"devices", QJsonArray{QJsonObject{{"deviceId", "phone-0001"}, {"name", "Phone"}, {"kind", "android"}}}},
+         {"session", session(state)}});
+    QVERIFY(bar.live());
+    QCOMPARE(beside.stations()->count(), 3);
+    QCOMPARE(beside.stations()->trackAt(0).title, QStringLiteral("Station 1"));
+
+    // The same station reported again draws nothing anew.
+    QSignalSpy changes(&beside, &lmp::ui::LiveRadioViewModel::changed);
+    QSignalSpy resets(beside.stations(), &QAbstractItemModel::modelReset);
+    state.insert("volume", 55);
+    harness.socket().serverSend({{"type", "session"}, {"session", session(state)}});
+    QCOMPARE(bar.volume(), 55);
+    QCOMPARE(changes.count(), 0);
+    QCOMPARE(resets.count(), 0);
 }
 
 void BroadcastPagesTest::aPlayingStationHasOthersBesideIt()
