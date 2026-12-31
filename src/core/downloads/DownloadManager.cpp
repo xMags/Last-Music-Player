@@ -252,13 +252,11 @@ bool DownloadManager::enqueue(const QString& title, const QString& subtitle, con
                               const QList<DownloadTrackRequest>& tracks)
 {
     initialize();
-    dropSongsWithoutFiles(tracks);
+    dropSongsToReplace(tracks);
     QSet<QString> existing;
     for (const DownloadJob& job : std::as_const(m_jobs)) {
         for (const DownloadItem& item : job.items) {
-            if (item.state != DownloadItemState::Failed) {
-                existing.insert(track_keys::downloadMatchKey(item.stableKey));
-            }
+            existing.insert(track_keys::downloadMatchKey(item.stableKey));
         }
     }
     DownloadJob job;
@@ -294,24 +292,31 @@ bool DownloadManager::enqueue(const QString& title, const QString& subtitle, con
     return true;
 }
 
-void DownloadManager::dropSongsWithoutFiles(const QList<DownloadTrackRequest>& tracks)
+void DownloadManager::dropSongsToReplace(const QList<DownloadTrackRequest>& tracks)
 {
-    // With nowhere to download to, the list keeps what it knows.
-    if (!isDriveConnected(m_root)) {
-        return;
-    }
     QSet<QString> requested;
     for (const DownloadTrackRequest& track : tracks) {
         if (!track.stableKey.isEmpty() && !track.sourceUrl.isEmpty()) {
             requested.insert(track_keys::downloadMatchKey(track.stableKey));
         }
     }
-    const auto isStale = [&requested](const DownloadItem& item) {
-        return item.state == DownloadItemState::Completed
-            && requested.contains(track_keys::downloadMatchKey(item.stableKey)) && !hasFile(item);
+    // With nowhere to download to, the list keeps the finished songs it knows.
+    const bool canDownload = isDriveConnected(m_root);
+    const auto isReplaced = [&requested, canDownload](const DownloadItem& item) {
+        if (!requested.contains(track_keys::downloadMatchKey(item.stableKey))) {
+            return false;
+        }
+        return item.state == DownloadItemState::Failed
+            || (item.state == DownloadItemState::Completed && canDownload && !hasFile(item));
     };
     for (DownloadJob& job : m_jobs) {
-        job.items.removeIf(isStale);
+        for (const DownloadItem& item : std::as_const(job.items)) {
+            if (isReplaced(item)) {
+                QFile::remove(partPathFor(m_root, item.id));
+                m_runtime.remove(item.id);
+            }
+        }
+        job.items.removeIf(isReplaced);
     }
     m_jobs.removeIf([](const DownloadJob& job) { return job.items.isEmpty(); });
 }

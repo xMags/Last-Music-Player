@@ -180,6 +180,7 @@ private slots:
     void earlierStateFileIsRead();
     void songsOnADriveThatIsNotConnectedAreKept();
     void aSongWhoseFileIsGoneDownloadsAgain();
+    void aFailedSongDownloadedAgainIsListedOnce();
     void aPausedSongStaysPausedWhenItsConnectionFails();
     void aCleanupInterruptsATransfer();
     void removeAllDeletesFilesAndDropsTransfers();
@@ -199,6 +200,23 @@ private slots:
     void downloadsBecomeSongsOfThisPc();
     void aDownloadsKeyNamesWhereItsLikeComesFrom();
 };
+
+void DownloadManagerTest::aFailedSongDownloadedAgainIsListedOnce()
+{
+    Fixture fixture;
+    fixture.manager.initialize();
+    const DownloadTrackRequest song = fixture.song(QStringLiteral("A"));
+    QVERIFY(fixture.manager.enqueue(QStringLiteral("Album"), {}, {}, {song, fixture.song(QStringLiteral("B"))}));
+    fixture.fetcher.failOldest(503);
+    QTRY_COMPARE(fixture.stateOf(QStringLiteral("A")), DownloadItemState::Failed);
+
+    QVERIFY(fixture.manager.enqueue(QStringLiteral("A"), {}, {}, {song}));
+    const QList<lmp::core::DownloadJobSummary> jobs = fixture.manager.snapshot().jobs;
+    QCOMPARE(jobs.size(), 2);
+    QCOMPARE(jobs.first().job.items.size(), 1);
+    QCOMPARE(jobs.first().job.items.first().title, QStringLiteral("B"));
+    QCOMPARE(jobs.last().job.items.first().title, QStringLiteral("A"));
+}
 
 void DownloadManagerTest::removeAllDeletesFilesAndDropsTransfers()
 {
