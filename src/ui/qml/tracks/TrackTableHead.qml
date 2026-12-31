@@ -45,7 +45,7 @@ Item {
         TableHeading { width: 40; text: "#"; horizontalAlignment: Text.AlignHCenter }
         TableHeading {
             width: head.width - 2 * 20 - (40 + 16) - (albumHeading.visible ? 200 + 16 : 0)
-                - (60 + 16) - 40 - (albumHeading.visible ? 0 : timeHeading.width - 60)
+                - (60 + 16) - (40 + 16) - (albumHeading.visible ? 0 : timeHeading.width - 60)
             text: qsTr("TITLE")
         }
         // A translation wider than the time column takes the rest from the
