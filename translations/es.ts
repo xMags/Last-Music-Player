@@ -702,6 +702,10 @@
         <translation>Buscar en esta lista</translation>
     </message>
     <message>
+        <source>Playlists</source>
+        <translation>Playlists</translation>
+    </message>
+    <message>
         <source>No songs match “%1”</source>
         <translation>Ninguna canción coincide con “%1”</translation>
     </message>
@@ -6524,6 +6528,10 @@
     <message>
         <source>AROUND THE WORLD</source>
         <translation>ALREDEDOR DEL MUNDO</translation>
+    </message>
+    <message>
+        <source>MOOD</source>
+        <translation>ESTADO DE ÁNIMO</translation>
     </message>
     <message>
         <source>Songs</source>

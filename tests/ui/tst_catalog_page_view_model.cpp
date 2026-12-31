@@ -49,6 +49,23 @@ namespace {
 const QString kSongAlbumPath = QStringLiteral("/v1/music/catalog/songs/album");
 const QString kSinglesPath = QStringLiteral("/v1/music/catalog/artists/detail/view/singles");
 
+const QString kDiscoveryPath = QStringLiteral("/v1/music/catalog/discovery");
+const QString kChartPath = QStringLiteral("/v1/music/catalog/charts");
+
+// The chart of the genre "18", with `songs` songs.
+QByteArray genreChart(int songs)
+{
+    QStringList items;
+    for (int n = 1; n <= songs; ++n) {
+        items.append(QStringLiteral("{'resourceType':'song','catalogId':'%1','title':'Song %1','artistName':'A',"
+                                    "'sourceUrl':'https://music.example.test/%1'}").arg(n));
+    }
+    const QString chart = QStringLiteral(
+        "{'descriptor':{'kind':'genre','id':'18','name':'Hip-Hop/Rap','title':'Top Hip-Hop Songs','resourceType':'song'},"
+        "'items':[%1]}").arg(items.join(QLatin1Char(',')));
+    return lmp::test::json(chart.toUtf8().constData());
+}
+
 // A provider release page of `songs` songs.
 lmp::core::catalog::Detail releasePage(const QString& id, int songs)
 {
@@ -139,6 +156,29 @@ struct PageFixture {
     {
     }
 
+    // Opens a genre of the account's server.
+    void showServersGenre(const QString& name)
+    {
+        modes.modes.start();
+        QVERIFY(modes.validate(QStringLiteral("owner-a")));
+        QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Account));
+        QCoreApplication::processEvents();
+        navigator.push(lmp::ui::catalog_routes::routeForServedTile(
+            tileOf(QStringLiteral("g-1"), name, lmp::core::catalog::PlaylistGroup::Mood)));
+    }
+
+    // With the charts of two genres.
+    [[nodiscard]] bool answerDiscovery()
+    {
+        return modes.session.transport.answer(
+            kDiscoveryPath,
+            FakeHttpTransport::ok(lmp::test::json(
+                "{'region':'in','regionName':'India','shelves':[{'id':'s','title':'New','resourceType':'album','items':"
+                "[{'catalogId':'a1','resourceType':'album','name':'A'}]}],'charts':["
+                "{'kind':'genre','id':'14','name':'Pop','title':'Top Pop Songs','resourceType':'song'},"
+                "{'kind':'genre','id':'18','name':'Hip-Hop/Rap','title':'Top Hip-Hop Songs','resourceType':'song'}]}")));
+    }
+
     int releaseLoads = 0;
     // While set, releases are answered only when the test finishes it.
     std::optional<QPromise<lmp::core::Result<lmp::core::catalog::Detail>>> heldRelease;
@@ -208,6 +248,8 @@ private slots:
     void aSongsAlbumOpensInMelometaAndCanBeTriedAgain();
     void aLoadingPageKnowsWhatItWillList();
     void aServersMoodListsItsPlaylists();
+    void aServersGenreHasItsTopSongs();
+    void aGenreWithoutAChartHasOnlyPlaylists();
     void aServersCountryListsItsSongs();
     void uploadsShowOneKindAtATime();
     void aPlaylistThePlanLeavesOutSaysSo();
@@ -227,13 +269,17 @@ void CatalogPageViewModelTest::aServersMoodListsItsPlaylists()
         tileOf(QStringLiteral("m-1"), QStringLiteral("Calm"), lmp::core::catalog::PlaylistGroup::Mood)));
     QVERIFY(fixture.page.loading());
     QCOMPARE(fixture.page.expected(), QStringLiteral("playlist"));
+    // Its head is there before its playlists are.
+    QCOMPARE(fixture.page.tileKind(), QStringLiteral("mood"));
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("MOOD"));
 
     QVERIFY(fixture.modes.session.transport.answer(
         QStringLiteral("/v1/music/catalog/moods/m-1"),
         FakeHttpTransport::ok(R"({"title":"Calm","playlists":[)"
                               R"({"resourceType":"playlist","catalogId":"list-1","title":"Slow evening"}]})")));
     QTRY_VERIFY(!fixture.page.loading());
-    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("PLAYLISTS"));
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("MOOD"));
+    QVERIFY(!fixture.page.genreSongs()->pending());
     QVERIFY(fixture.page.showsCards());
     QCOMPARE(fixture.page.cards()->count(), 1);
 
@@ -247,6 +293,46 @@ void CatalogPageViewModelTest::aServersMoodListsItsPlaylists()
                               R"({"resourceType":"playlist","catalogId":"list-2","title":"Big choruses"}]})")));
     QTRY_COMPARE(fixture.page.cards()->count(), 2);
     QCOMPARE(fixture.page.title(), QStringLiteral("1980s"));
+}
+
+void CatalogPageViewModelTest::aServersGenreHasItsTopSongs()
+{
+    PageFixture fixture;
+    fixture.showServersGenre(QStringLiteral("Hip-hop"));
+    QCOMPARE(fixture.page.tileKind(), QStringLiteral("genre"));
+    QCOMPARE(fixture.page.eyebrow(), QStringLiteral("GENRE"));
+    QCOMPARE(fixture.page.tileObject(), QStringLiteral("hip-hop"));
+    QVERIFY(fixture.page.genreSongs()->pending());
+
+    QVERIFY(fixture.answerDiscovery());
+    QTRY_COMPARE(fixture.modes.session.transport.waitingCount(kChartPath), 1);
+    QVERIFY(fixture.modes.session.transport.answer(kChartPath, FakeHttpTransport::ok(genreChart(8))));
+    lmp::ui::GenreTopSongs& songs = *fixture.page.genreSongs();
+    QTRY_VERIFY(!songs.pending());
+    // The first few show, and all of them play.
+    QCOMPARE(songs.topSongs()->count(), 6);
+    fixture.page.play();
+    QCOMPARE(fixture.controller->currentTrack()->title, QStringLiteral("Song 1"));
+    // Those after the one that plays.
+    QCOMPARE(fixture.controller->visibleQueue().size(), 7);
+    songs.playSong(2);
+    QCOMPARE(fixture.controller->currentTrack()->title, QStringLiteral("Song 3"));
+
+    songs.openAll();
+    QCOMPARE(fixture.navigator.current().kind(), Route::Kind::Chart);
+    QCOMPARE(fixture.navigator.current().param(QStringLiteral("id")), QStringLiteral("18"));
+    // The chart's own page has nothing of the genre's.
+    QCOMPARE(fixture.page.tileKind(), QString());
+    QCOMPARE(songs.topSongs()->count(), 0);
+}
+
+void CatalogPageViewModelTest::aGenreWithoutAChartHasOnlyPlaylists()
+{
+    PageFixture fixture;
+    fixture.showServersGenre(QStringLiteral("Jazz"));
+    QVERIFY(fixture.answerDiscovery());
+    QTRY_VERIFY(!fixture.page.genreSongs()->pending());
+    QCOMPARE(fixture.page.genreSongs()->topSongs()->count(), 0);
 }
 
 void CatalogPageViewModelTest::aServersCountryListsItsSongs()

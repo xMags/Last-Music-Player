@@ -927,7 +927,7 @@ void HomeViewModel::openTile(const CollectionCardModel::Card& tile)
         m_navigator.push(catalog_routes::routeForPlaylist(tile.key, tile.title));
         return;
     }
-    m_navigator.push(catalog_routes::routeForShelf(tile.key, {.title = tile.title}));
+    m_navigator.push(catalog_routes::routeForShelf(tile.key, {.title = tile.title, .tile = tile.kind}));
 }
 
 void HomeViewModel::openCountry(int row)

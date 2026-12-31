@@ -6,15 +6,20 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // A collection's cover (playlist-art.ts): a 2x2 collage of song covers, a
-// mix's silk, or one cover with its placeholder behind it. `plain` draws only the placeholder's
-// colours (the header's tint).
+// mix's silk, a mood's moving scene, or one cover with its placeholder behind
+// it. `plain` draws only the placeholder's colours (the header's tint).
 Item {
     id: cover
 
-    // "image", "collage" or "silk".
+    // "image", "collage", "silk" or "scene".
     property string coverStyle: "image"
     property url source
     property silkLook silk
+    // The scene's mood and the colour of one that has no scene of its own, as MoodScene takes them.
+    property string mood: ""
+    property color tint: "teal"
+    // Silk and scenes rest while this is false.
+    property bool moving: true
     property string artworkId: ""
     // Shown for one cover that is missing, as in ArtTile.
     property url standIn
@@ -68,6 +73,18 @@ Item {
             look: cover.silk
             radius: cover.radius
             foot: 0
+            moving: cover.moving
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: cover.coverStyle === "scene"
+        sourceComponent: MoodScene {
+            mood: cover.mood
+            tint: cover.tint
+            radius: cover.radius
+            moving: cover.moving
         }
     }
 

@@ -25,6 +25,10 @@ Item {
     property bool pending: false
     property bool textPending: pending
 
+    // How much of the picture's height the words and the buttons go down to.
+    property real pictureShare: 0.92
+    // Without the row of buttons, for a page that has no songs.
+    property bool bare: false
     property bool canPlay: true
     // For Play, as PagePlay takes them.
     property bool playing: false
@@ -53,7 +57,7 @@ Item {
     // The buttons go below a cover that leaves them too little room beside it.
     readonly property bool buttonsBelow: album && width - wordsStart < 520
     readonly property int roomAbove: album ? 84 : 70
-    readonly property int buttonsGap: 22
+    readonly property int buttonsGap: bare ? 0 : 22
     readonly property string facts: {
         const first = kind.length > 2 ? kind.charAt(0) + kind.slice(1).toLowerCase() : kind
         return [first, info].filter(part => part !== "").join(" · ")
@@ -83,7 +87,7 @@ Item {
     implicitHeight: {
         const wordsHeight = words.implicitHeight + buttonsGap + buttons.height
         if (!album)
-            return Math.max(ground.pictureSide * 0.92, roomAbove + wordsHeight)
+            return Math.max(ground.pictureSide * pictureShare, roomAbove + wordsHeight)
         if (buttonsBelow)
             return roomAbove + Math.max(coverSide, words.implicitHeight) + buttonsGap + buttons.height
         return roomAbove + Math.max(coverSide, wordsHeight)
@@ -211,7 +215,8 @@ Item {
 
         x: Direction.place(header.buttonsBelow ? 0 : header.wordsStart, width, header.width)
         width: header.width - (header.buttonsBelow ? 0 : header.wordsStart)
-        height: 44
+        height: header.bare ? 0 : 44
+        visible: !header.bare
         anchors.bottom: parent.bottom
         spacing: 14
         // Gone before the bar with its own Play has come.

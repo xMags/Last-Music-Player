@@ -44,6 +44,8 @@ public:
 
     // The object on the tile of a mood or a decade: by the words in its name, or its year.
     [[nodiscard]] QString moodObjectFor(const QString& name) const;
+    // Whether a name that is a mood's or a genre's is a mood's. One that is not known is.
+    [[nodiscard]] bool isMood(const QString& name) const;
     [[nodiscard]] QString decadeObjectFor(const QString& name) const;
     // The same for a podcast topic, by its id.
     [[nodiscard]] QString topicObjectFor(const QString& id) const;

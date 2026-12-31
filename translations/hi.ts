@@ -702,6 +702,10 @@
         <translation>इस लिस्ट में खोजें</translation>
     </message>
     <message>
+        <source>Playlists</source>
+        <translation>प्लेलिस्ट</translation>
+    </message>
+    <message>
         <source>No songs match “%1”</source>
         <translation>“%1” से मिलता कोई गाना नहीं है</translation>
     </message>
@@ -6524,6 +6528,10 @@
     <message>
         <source>AROUND THE WORLD</source>
         <translation>दुनिया भर से</translation>
+    </message>
+    <message>
+        <source>MOOD</source>
+        <translation>मूड</translation>
     </message>
     <message>
         <source>Songs</source>

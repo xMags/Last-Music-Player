@@ -702,6 +702,10 @@
         <translation>البحث في هذه القائمة</translation>
     </message>
     <message>
+        <source>Playlists</source>
+        <translation>قوائم التشغيل</translation>
+    </message>
+    <message>
         <source>No songs match “%1”</source>
         <translation>لا توجد أغانٍ مطابقة لـ «%1»</translation>
     </message>
@@ -6628,6 +6632,10 @@
     <message>
         <source>AROUND THE WORLD</source>
         <translation>حول العالم</translation>
+    </message>
+    <message>
+        <source>MOOD</source>
+        <translation>أجواء</translation>
     </message>
     <message>
         <source>Songs</source>

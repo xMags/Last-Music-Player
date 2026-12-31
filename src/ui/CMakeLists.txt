@@ -485,6 +485,8 @@ qt_add_qml_module(lmp_ui
         catalog/CatalogRoutes.h
         catalog/MoreByArtist.cpp
         catalog/MoreByArtist.h
+        catalog/GenreTopSongs.cpp
+        catalog/GenreTopSongs.h
         catalog/MoreLikeThis.cpp
         catalog/MoreLikeThis.h
         catalog/CatalogCardModel.h

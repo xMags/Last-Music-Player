@@ -170,6 +170,9 @@ Route routeForShelf(const QString& key, const ShelfLook& look)
     if (look.type != catalog::ResourceType::Unknown) {
         params.insert(QStringLiteral("type"), catalog::resourceTypeName(look.type));
     }
+    if (!look.tile.isEmpty()) {
+        params.insert(QStringLiteral("tile"), look.tile);
+    }
     return Route(Route::Kind::Shelf, params);
 }
 

@@ -1,8 +1,8 @@
 import QtQuick
 import LastMusicPlayer
 
-// The ground of an artist's, a playlist's or an album's page: its picture at the top end,
-// melting into a page that has a hint of the picture's colour. It fills the part of the page
+// The ground of an artist's, a playlist's, an album's or a genre's page: its picture at the
+// top end, melting into a page that has a hint of the picture's colour. It fills the part of the page
 // that is seen, behind everything else, and gives the rest its colours (`look`); the frame
 // around the page finds it in PageHeadings. An album's own cover stands before its words
 // instead, over a faint wash.
@@ -15,6 +15,9 @@ Item {
     property silkLook silk
     property string artworkId: ""
     property var collage: []
+    property string mood: ""
+    // The colour the page has a hint of; the picture's own while this is transparent.
+    property color tint: "transparent"
     property bool pending: false
     // The drawing for a missing picture is a portrait.
     property bool person: false
@@ -37,6 +40,8 @@ Item {
     readonly property color rimColour: {
         if (Theme.highContrast)
             return "transparent"
+        if (tint.a > 0)
+            return tint
         return coverStyle === "silk" ? silk.body : shades.rim
     }
 
@@ -75,6 +80,9 @@ Item {
         silk: root.silk
         artworkId: root.artworkId
         collage: root.collage
+        mood: root.mood
+        tint: root.tint
+        moving: melt.visible
         pending: root.pending
     }
 

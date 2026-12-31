@@ -219,6 +219,8 @@ qt_add_library(lmp_core STATIC
     catalog/CountryNames.h
     catalog/ContentLanguages.cpp
     catalog/ContentLanguages.h
+    catalog/GenreChart.cpp
+    catalog/GenreChart.h
     catalog/MusicGenres.cpp
     catalog/MusicGenres.h
     catalog/OnlineSearch.h

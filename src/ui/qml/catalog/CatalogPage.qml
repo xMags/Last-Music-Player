@@ -7,8 +7,9 @@ import LastMusicPlayer
 // The catalogue's album, playlist, chart and shelf pages (App.catalogPage;
 // views/catalog.ts): a picture and one row of buttons on albums, playlists and
 // charts, or a plain heading, then the songs in the saved List or Grid layout,
-// or the cards of a list of albums, playlists or artists. Charts and the long shelves load
-// more as the end comes near. The page fills the panel and scrolls itself;
+// or the cards of a list of albums, playlists or artists. The page of one mood, genre or
+// decade has a picture too: the mood's moving scene, or the object of its tile. Charts and
+// the long shelves load more as the end comes near. The page fills the panel and scrolls itself;
 // Back returns to where it was.
 Item {
     id: page
@@ -26,9 +27,23 @@ Item {
     // releases.
     readonly property bool hasLayouts: page.pending ? page.model.expected === "song" || page.model.expected === "album"
                                                     : page.model.tracks.count > 0 || page.model.releaseList
-    // Albums, playlists and charts show their picture; the other lists have none.
-    readonly property bool pictured: page.model.kind !== "shelf"
+    readonly property bool isTile: page.model.tileKind !== ""
+    // Albums, playlists, charts and tiles show their picture; the other lists have none.
+    readonly property bool pictured: page.model.kind !== "shelf" || page.isTile
+    // The songs above a genre's playlists.
+    readonly property bool hasGenreSongs: page.model.showsCards
+        && (page.model.genreSongs.pending || page.model.genreSongs.topSongs.count > 0)
     readonly property int barHeight: page.pictured ? picture.barHeight : Theme.pageBarHeight
+    // How far down its picture a page's head goes. A tile's is lower, but the list below it
+    // stays clear of the object; a scene may go on behind the list.
+    function pictureShare(bare: bool): real {
+        if (!page.isTile)
+            return 0.92
+        if (!bare)
+            return 0.74
+        return page.model.tileKind === "mood" ? 0.52 : 0.64
+    }
+
     // The save button a press that saves came from, until the page shows the
     // album saved; then the save motion starts there.
     property Item celebrateFrom: null
@@ -55,17 +70,22 @@ Item {
         anchors.fill: parent
         visible: page.pictured
         viewHeight: page.height
-        scrolled: songs.view !== null ? songs.offsetOf(songs.view) : 0
+        scrolled: page.currentView !== null ? songs.offsetOf(page.currentView) : 0
         album: page.model.kind === "album"
         artworkUrl: page.model.artworkUrl
         artworkId: page.model.artworkId
-        pending: page.pending
+        coverStyle: page.model.tileKind === "mood" ? "scene" : "image"
+        mood: page.model.tileObject
+        tint: page.model.tileColour
+        pending: page.pending && !page.isTile
     }
 
     Component {
         id: top
 
         Column {
+            id: head
+
             width: parent ? parent.width : 0
             // .catalog-page: padding-top 2px. No spacing: the first song
             // starts where the first placeholder stood.
@@ -76,7 +96,7 @@ Item {
             // eyebrow, the title and what it holds, Play and Shuffle at its
             // foot on the right; no cover.
             Column {
-                visible: page.model.kind === "shelf"
+                visible: !page.pictured
                 width: parent.width
 
                 Item { width: 1; height: 16 }
@@ -239,13 +259,15 @@ Item {
                 width: parent.width
                 visible: page.pictured
                 ground: picture
+                bare: page.isTile && page.model.showsCards && !page.hasGenreSongs
+                pictureShare: page.pictureShare(bare)
                 kind: page.model.eyebrow
                 title: page.model.title
                 description: page.model.description
                 byline: page.model.byline
                 info: page.model.finding ? qsTr("Finding the album…") : page.model.info
-                pending: page.pending
-                canPlay: !page.model.showsCards && hasSongs
+                pending: page.pending || page.model.genreSongs.pending
+                canPlay: page.model.showsCards ? page.model.genreSongs.topSongs.count > 0 : hasSongs
                 showSave: page.model.canSave
                 saved: page.model.saved
                 saveBusy: page.model.saving
@@ -274,6 +296,27 @@ Item {
                 visible: page.pictured
             }
 
+            Loader {
+                width: parent.width
+                active: head.visible && page.hasGenreSongs
+                visible: active
+                sourceComponent: genreSongs
+            }
+
+            SectionHeader {
+                id: playlistsHeading
+
+                width: parent.width
+                visible: page.isTile && page.model.showsCards && page.model.error === ""
+                title: qsTr("Playlists")
+            }
+
+            Item {
+                width: 1
+                height: 12
+                visible: playlistsHeading.visible
+            }
+
             AppText {
                 width: parent.width
                 visible: page.model.findText !== "" && page.model.tracks.count === 0
@@ -300,6 +343,21 @@ Item {
                 title: page.model.error
                 onActionClicked: page.model.retry()
             }
+        }
+    }
+
+    Component {
+        id: genreSongs
+
+        TopSongs {
+            artist: page.model.genreSongs
+            pending: page.model.genreSongs.pending
+            look: picture.look
+            opensAll: !pending
+            namesArtists: true
+            bottomPadding: 34
+            onAllRequested: page.model.genreSongs.openAll()
+            onMenuRequested: (row, at, fromKeyboard) => menus.open(row, at.x, at.y, fromKeyboard)
         }
     }
 
@@ -536,7 +594,7 @@ Item {
             parent: page
             x: Direction.place(page.width - width, width, page.width)
             height: page.height
-            laneTopMargin: Theme.pageBarHeight
+            laneTopMargin: page.barHeight
             // The page still shows when the cards do not.
             visible: cardsView.visible && size < 1
             onPressedChanged: {

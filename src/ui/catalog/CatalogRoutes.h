@@ -23,6 +23,7 @@
 // - Chart: "region", "kind", "id", "type".
 // - Shelf: "key" (a Home shelf key); "country" for another country's than Home's;
 //   "title" and "type" (song, album, playlist, artist) where they are known.
+//   Behind a tile also "tile": mood, genre or decade.
 // - Country: "code".
 namespace lmp::ui::catalog_routes {
 
@@ -53,6 +54,8 @@ struct ArtistSectionLook {
 struct ShelfLook {
     QString title;
     core::catalog::ResourceType type = core::catalog::ResourceType::Unknown;
+    // "mood", "genre" or "decade" for the page behind a tile of that kind.
+    QString tile;
 };
 [[nodiscard]] Route routeForShelf(const QString& key, const ShelfLook& look = {});
 // One of the lists of a country, or of HomeCountry::Worldwide.

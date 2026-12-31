@@ -22,7 +22,8 @@ namespace lmp::ui {
 // "image://placeholder/objects/<name>" an object on a glow, for a genre without a cover.
 // In "raised-objects" the object leaves room for a name under it, and "tiles" and
 // "narrow-tiles" are the end of a browse tile, 210 or 130 wide and 104 high, and "bands"
-// that of the band on a topic's page, up to 580 wide and 168 high.
+// that of the band on a topic's page, up to 580 wide and 168 high. "pages" is the square
+// picture at the top of a genre's or a decade's page.
 // "image://placeholder/cities/<name>" is the picture of a city's chart and
 // "image://placeholder/mixes/<name>" the cover of a generated mix or a built-in playlist.
 // "image://placeholder/countries/<code>" is the picture of a country (CountryPictures).
@@ -50,6 +51,9 @@ public:
 
     // The colour of a browse tile, away from its picture (CollectionCardModel::Card::tileObject).
     [[nodiscard]] static QColor tileColour(const QString& tileObject);
+    // The picture of the page behind a browse tile, and the colour that page has a hint of.
+    [[nodiscard]] static QString pageSource(const QString& tileObject);
+    [[nodiscard]] static QColor pageColour(const QString& tileObject);
     // A radio with nothing behind it.
     [[nodiscard]] static QString radioSource(const QString& radio);
     // An object with nothing behind it.

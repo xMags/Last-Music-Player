@@ -764,6 +764,10 @@ lmp_add_test(tst_catalog_paging
     SOURCES core/tst_catalog_paging.cpp
     LIBS lmp_core)
 
+lmp_add_test(tst_genre_chart
+    SOURCES core/tst_genre_chart.cpp
+    LIBS lmp_core)
+
 lmp_add_test(tst_service_broadcasts
     SOURCES core/tst_service_broadcasts.cpp core/CatalogFixtures.h
     LIBS lmp_core)

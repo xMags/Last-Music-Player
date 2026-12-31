@@ -353,7 +353,7 @@ private slots:
         for (const QString& object : list.objects()) {
             for (const auto& [folder, size] :
                  {std::pair("tiles/", QSize(210, 104)), std::pair("narrow-tiles/", QSize(130, 104)),
-                  std::pair("bands/", QSize(580, 168))}) {
+                  std::pair("bands/", QSize(580, 168)), std::pair("pages/", QSize(300, 300))}) {
                 const QImage tile = draw(QString::fromLatin1(folder) + object, size);
                 QCOMPARE(tile.size(), size);
                 QVERIFY2(isOpaque(tile), qPrintable(object));
@@ -455,7 +455,7 @@ private slots:
                                "artists/no-such", "artists/../covers/cat", "artists/", "royal-crown",
                                "genres/no-such", "genres/", "objects/no-such", "objects/",
                                "raised-objects/no-such",
-                               "cut-outs/no-such", "tiles/no-such", "narrow-tiles/", "bands/no-such",
+                               "cut-outs/no-such", "tiles/no-such", "narrow-tiles/", "bands/no-such", "pages/no-such",
                                "cities/no-such", "cities/", "countries/no-such", "countries/", ""}) {
             QVERIFY2(draw(QString::fromLatin1(id)).isNull(), id);
         }

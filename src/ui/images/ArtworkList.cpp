@@ -167,6 +167,13 @@ constexpr std::array kTopicObjects{
     return words.contains(asWords(word));
 }
 
+[[nodiscard]] auto moodIn(const QString& normalisedName)
+{
+    return std::ranges::find_if(kMoodWords, [words = asWords(normalisedName)](const MoodWord& entry) {
+        return hasWord(words, QString(entry.word));
+    });
+}
+
 // "80" is 1980 and "10" is 2010; 0 without a number.
 [[nodiscard]] int fullYear(const QString& digits)
 {
@@ -283,10 +290,18 @@ QString ArtworkList::regionChartPicture(const QString& listed) const
 
 QString ArtworkList::moodObjectFor(const QString& name) const
 {
-    const QString words = asWords(normalised(name));
-    const auto mood = std::ranges::find_if(
-        kMoodWords, [&words](const MoodWord& entry) { return hasWord(words, QString(entry.word)); });
+    const auto mood = moodIn(normalised(name));
     return mood != kMoodWords.end() ? QString(mood->object) : genreFor(name).object;
+}
+
+bool ArtworkList::isMood(const QString& name) const
+{
+    if (moodIn(normalised(name)) != kMoodWords.end()) {
+        return true;
+    }
+    // "Chill" is among the genres, because songs are given it as one.
+    const GenreArt* genre = knownGenre(name);
+    return genre == nullptr || genre->object == QLatin1StringView("chill");
 }
 
 QString ArtworkList::decadeObjectFor(const QString& name) const

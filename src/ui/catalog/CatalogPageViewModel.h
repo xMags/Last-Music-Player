@@ -6,6 +6,7 @@
 #include "ui/navigation/Route.h"
 #include "core/async/Result.h"
 
+#include <QColor>
 #include <QObject>
 #include <QString>
 #include <QUrl>
@@ -19,6 +20,7 @@
 #include "core/catalog/CatalogParser.h"
 #include "core/catalog/CatalogPresentation.h"
 #include "ui/catalog/CatalogCardModel.h"
+#include "ui/catalog/GenreTopSongs.h"
 #include "ui/catalog/MoreByArtist.h"
 #include "ui/catalog/MoreLikeThis.h"
 #include "ui/catalog/SingleSongLookup.h"
@@ -83,6 +85,12 @@ class CatalogPageViewModel final : public QObject {
     Q_PROPERTY(QString error READ error NOTIFY changed FINAL)
     Q_PROPERTY(QString eyebrow READ eyebrow NOTIFY changed FINAL)
     Q_PROPERTY(QString title READ title NOTIFY changed FINAL)
+    // The page of one mood, genre or decade: "mood", "genre" or "decade", else empty; its
+    // object among the browse tiles, and the colour the page has a hint of.
+    Q_PROPERTY(QString tileKind READ tileKind NOTIFY changed FINAL)
+    Q_PROPERTY(QString tileObject READ tileObject NOTIFY changed FINAL)
+    Q_PROPERTY(QColor tileColour READ tileColour NOTIFY changed FINAL)
+    Q_PROPERTY(lmp::ui::GenreTopSongs* genreSongs READ genreSongs CONSTANT FINAL)
     Q_PROPERTY(QString byline READ byline NOTIFY changed FINAL)
     Q_PROPERTY(QString info READ info NOTIFY changed FINAL)
     Q_PROPERTY(QString description READ description NOTIFY changed FINAL)
@@ -169,10 +177,14 @@ public:
     [[nodiscard]] QString error() const { return m_error; }
     [[nodiscard]] QString eyebrow() const { return m_eyebrow; }
     [[nodiscard]] QString title() const { return m_title; }
+    [[nodiscard]] QString tileKind() const { return m_tileKind; }
+    [[nodiscard]] QString tileObject() const;
+    [[nodiscard]] QColor tileColour() const;
+    [[nodiscard]] GenreTopSongs* genreSongs() { return &m_genreSongs; }
     [[nodiscard]] QString byline() const { return m_byline; }
     [[nodiscard]] QString info() const;
     [[nodiscard]] QString description() const { return m_description; }
-    [[nodiscard]] QUrl artworkUrl() const { return m_artworkUrl; }
+    [[nodiscard]] QUrl artworkUrl() const;
     [[nodiscard]] QString artworkId() const { return m_title; }
     [[nodiscard]] bool showsCards() const { return m_showsCards; }
     [[nodiscard]] bool releaseList() const { return m_showsCards && core::catalog::isReleaseList(m_cards.items()); }
@@ -258,6 +270,8 @@ private:
     [[nodiscard]] QList<core::catalog::CatalogItem> withLikes(QList<core::catalog::CatalogItem> items) const;
     // A playback addon's Home row in full.
     void showAddonRow(const std::optional<core::addon::AddonHomeRow>& row);
+    // What Play and Shuffle play.
+    [[nodiscard]] const QList<core::Track>& playableSongs() const;
     // The playlists behind one of a playback addon's mood or genre tiles.
     void loadAddonMood(const QString& key);
     // The same of the account's server.
@@ -288,6 +302,7 @@ private:
     QString m_error;
     QString m_eyebrow;
     QString m_title;
+    QString m_tileKind;
     QString m_byline;
     // A chart's subtitle, last on its info line (it has no byline).
     QString m_infoSuffix;
@@ -322,6 +337,7 @@ private:
     TrackListModel m_tracks;
     CatalogCardModel m_cards;
     SingleSongLookup m_singleSongs;
+    GenreTopSongs m_genreSongs;
     TrackListModel m_releases;
     // A chart's or a long shelf's paging: which page loads next.
     std::optional<core::catalog::CatalogPager<core::catalog::CatalogItem>> m_pager;

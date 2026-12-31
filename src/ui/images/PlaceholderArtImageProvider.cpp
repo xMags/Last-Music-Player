@@ -29,6 +29,7 @@ constexpr QLatin1StringView kCutOutFolder{"cut-outs/"};
 constexpr QLatin1StringView kTileFolder{"tiles/"};
 constexpr QLatin1StringView kNarrowTileFolder{"narrow-tiles/"};
 constexpr QLatin1StringView kBandFolder{"bands/"};
+constexpr QLatin1StringView kPageFolder{"pages/"};
 constexpr QLatin1StringView kCityFolder{"cities/"};
 constexpr QLatin1StringView kCountryFolder{"countries/"};
 constexpr QLatin1StringView kPlaylistFolder{"mixes/"};
@@ -73,6 +74,10 @@ constexpr TileLayout kNarrowTile{
 // Across the top of a topic's page.
 constexpr TileLayout kBand{
     .height = 168, .objectSide = 196, .objectTop = -14, .objectRight = 26, .glow = {140, 76}, .glowRadius = 440};
+
+// The square picture of a page, which fades out towards its start and its foot.
+constexpr TileLayout kPage{
+    .height = 100, .objectSide = 58, .objectTop = 14, .objectRight = 17, .glow = {46, 44}, .glowRadius = 69};
 
 // The part of `id` after `folder`, only when it is one of `names`: nothing else is read.
 [[nodiscard]] std::optional<QString> nameIn(QLatin1StringView folder, const QString& id, const QStringList& names)
@@ -283,6 +288,9 @@ struct TilePicture {
     if (const std::optional<TilePicture> picture = tilePictureIn(kBandFolder, id)) {
         return drawnTile(*picture, size, kBand);
     }
+    if (const std::optional<TilePicture> picture = tilePictureIn(kPageFolder, id)) {
+        return drawnTile(*picture, size, kPage);
+    }
     if (const std::optional<QString> country = nameIn(kCountryFolder, id, countriesWithPicture())) {
         return readCountry(*country, size);
     }
@@ -338,6 +346,17 @@ QString PlaceholderArtImageProvider::sourceFor(const QString& artworkId, bool pe
     const ArtworkList& list = ArtworkList::shared();
     return person ? QStringLiteral("image://%1/%2%3").arg(ProviderId, kArtistFolder, list.artistFor(artworkId))
                   : QStringLiteral("image://%1/%2%3").arg(ProviderId, kCoverFolder, list.coverFor(artworkId));
+}
+
+QString PlaceholderArtImageProvider::pageSource(const QString& tileObject)
+{
+    return QStringLiteral("image://%1/%2%3").arg(ProviderId, kPageFolder, tileObject);
+}
+
+QColor PlaceholderArtImageProvider::pageColour(const QString& tileObject)
+{
+    const ArtworkList::ObjectColours colours = ArtworkList::shared().coloursOf(tileObject);
+    return mixed(colours.middle, colours.edge, 0.5F);
 }
 
 QString PlaceholderArtImageProvider::radioSource(const QString& radio)

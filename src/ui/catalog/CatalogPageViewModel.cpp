@@ -21,6 +21,7 @@
 #include "core/net/UserMessages.h"
 #include "ui/catalog/CatalogRoutes.h"
 #include "ui/share/ShareController.h"
+#include "ui/images/ArtworkList.h"
 #include "ui/images/PlaceholderArtImageProvider.h"
 #include "ui/navigation/Navigator.h"
 #include "ui/navigation/Route.h"
@@ -79,17 +80,42 @@ constexpr std::array kSorts{core::DetailSort::Curated, core::DetailSort::Title, 
                                                                       : QStringLiteral("album");
 }
 
-// What one of Melometa's lists is of: a genre, a decade or a place.
-[[nodiscard]] QString dailyListEyebrow(const QString& id, const QString& country)
+// The place one of Melometa's lists is of.
+[[nodiscard]] QString placeEyebrow(const QString& country)
 {
-    if (id.startsWith(QLatin1StringView("genre-"))) {
-        return CatalogPageViewModel::tr("GENRE");
-    }
-    if (id.startsWith(QLatin1StringView("decade-"))) {
-        return CatalogPageViewModel::tr("DECADE");
-    }
     return country.isEmpty() ? CatalogPageViewModel::tr("AROUND THE WORLD")
                              : catalog::regionDisplayName(country).toUpper();
+}
+
+// Which kind of tile leads to a shelf: as its route says, else what is known of its key.
+// Empty for any other shelf.
+[[nodiscard]] QString tileKindOf(const Route& route)
+{
+    const QString given = route.param(QStringLiteral("tile"));
+    if (!given.isEmpty()) {
+        return given;
+    }
+    const QString key = route.param(QStringLiteral("key"));
+    if (key.startsWith(QLatin1StringView("genre-"))) {
+        return QStringLiteral("genre");
+    }
+    if (key.startsWith(QLatin1StringView("decade-")) || key.startsWith(core::home::ServedDecadePrefix)) {
+        return QStringLiteral("decade");
+    }
+    if (key.startsWith(core::home::ServedMoodPrefix) || key.startsWith(core::addon::AddonHomeRows::TilePrefix)) {
+        return ArtworkList::shared().isMood(route.param(QStringLiteral("title"))) ? QStringLiteral("mood")
+                                                                                  : QStringLiteral("genre");
+    }
+    return {};
+}
+
+[[nodiscard]] QString tileEyebrow(const QString& tileKind)
+{
+    if (tileKind == QLatin1StringView("mood")) {
+        return CatalogPageViewModel::tr("MOOD");
+    }
+    return tileKind == QLatin1StringView("decade") ? CatalogPageViewModel::tr("DECADE")
+                                                   : CatalogPageViewModel::tr("GENRE");
 }
 
 [[nodiscard]] QString uploadKindLabel(catalog::ResourceType type)
@@ -178,6 +204,10 @@ CatalogPageViewModel::CatalogPageViewModel(Parts parts, QObject* parent)
                                  ? m_providerAlbum(identity, artist)
                                  : m_catalog.providerAlbum(identity, artist);
                          }})
+    , m_genreSongs({.catalog = parts.catalog,
+                    .actions = parts.actions,
+                    .trackMenu = parts.trackMenu,
+                    .navigator = parts.navigator})
 {
     connect(&m_navigator, &Navigator::currentChanged, this, &CatalogPageViewModel::followNavigator);
     // The release rows follow the cards.
@@ -272,6 +302,7 @@ void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expe
     m_sort = 0;
     m_eyebrow.clear();
     m_title.clear();
+    m_tileKind.clear();
     m_byline.clear();
     m_infoSuffix.clear();
     m_shelfType = core::catalog::ResourceType::Unknown;
@@ -291,6 +322,7 @@ void CatalogPageViewModel::reset(const QString& kind, catalog::ResourceType expe
     m_uploads.reset();
     setSongs({});
     m_cards.setItems({});
+    m_genreSongs.clear();
     if (m_moreByArtist != nullptr) {
         m_moreByArtist->clear();
     }
@@ -542,6 +574,10 @@ void CatalogPageViewModel::load(const Route& route, bool force)
     reset(QStringLiteral("shelf"), typeOfShelf(route));
     m_shelfKey = route.param(QStringLiteral("key"));
     m_title = title;
+    m_tileKind = tileKindOf(route);
+    if (!m_tileKind.isEmpty()) {
+        m_eyebrow = tileEyebrow(m_tileKind);
+    }
     emit changed();
     if (m_addonRows != nullptr && m_shelfKey.startsWith(core::addon::AddonHomeRows::KeyPrefix)) {
         showAddonRow(m_addonRows->row(m_shelfKey));
@@ -680,7 +716,7 @@ void CatalogPageViewModel::loadDailyList(core::melometa::DailyListsSource& lists
             fail(tr("This list is not available right now."));
             return;
         }
-        showDailyList(*shelf, dailyListEyebrow(id, shelf->country));
+        showDailyList(*shelf, m_tileKind.isEmpty() ? placeEyebrow(shelf->country) : m_eyebrow);
     });
 }
 
@@ -808,7 +844,7 @@ void CatalogPageViewModel::loadAddonMood(const QString& key)
                 }
             }
         }
-        showDailyList(playlists, tr("PLAYLISTS"));
+        showDailyList(playlists, m_eyebrow);
     });
 }
 
@@ -817,6 +853,9 @@ void CatalogPageViewModel::loadServedTile(const QString& tileId)
     using core::home::ServedDecadePrefix;
     using core::home::ServedMoodPrefix;
 
+    if (m_tileKind == QLatin1StringView("genre") && !m_title.isEmpty()) {
+        m_genreSongs.showFor(m_title);
+    }
     QFuture<core::Result<catalog::Shelf>> loaded = tileId.startsWith(ServedDecadePrefix)
         ? m_catalog.decadePlaylists(tileId.sliced(ServedDecadePrefix.size()))
         : m_catalog.moodPlaylists(tileId.sliced(ServedMoodPrefix.size()));
@@ -828,7 +867,7 @@ void CatalogPageViewModel::loadServedTile(const QString& tileId)
             fail(tr("This list could not be loaded. Try again."));
             return;
         }
-        showDailyList(playlists.value(), tr("PLAYLISTS"));
+        showDailyList(playlists.value(), m_eyebrow);
     });
 }
 
@@ -921,7 +960,7 @@ QStringList CatalogPageViewModel::sorts() const
         return {};
     }
     const QString own = m_kind == QLatin1StringView("album") ? tr("Album order")
-        : m_kind == QLatin1StringView("chart")               ? tr("Chart order")
+        : m_kind == QLatin1StringView("chart") || !m_tileKind.isEmpty() ? tr("Chart order")
                                                              : tr("Playlist order");
     return {own, tr("Title"), tr("Artist"), tr("Duration")};
 }
@@ -1025,6 +1064,28 @@ QString CatalogPageViewModel::pagingState() const
     return QStringLiteral("done");
 }
 
+QString CatalogPageViewModel::tileObject() const
+{
+    const ArtworkList& list = ArtworkList::shared();
+    if (m_tileKind == QLatin1StringView("mood")) {
+        return list.moodObjectFor(m_title);
+    }
+    if (m_tileKind == QLatin1StringView("decade")) {
+        return list.decadeObjectFor(m_title);
+    }
+    return m_tileKind.isEmpty() ? QString() : list.genreFor(m_title).object;
+}
+
+QColor CatalogPageViewModel::tileColour() const
+{
+    return m_tileKind.isEmpty() ? QColor(Qt::transparent) : PlaceholderArtImageProvider::pageColour(tileObject());
+}
+
+QUrl CatalogPageViewModel::artworkUrl() const
+{
+    return m_tileKind.isEmpty() ? m_artworkUrl : QUrl(PlaceholderArtImageProvider::pageSource(tileObject()));
+}
+
 QString CatalogPageViewModel::info() const
 {
     const QList<core::Track>& songs = m_songs;
@@ -1125,14 +1186,19 @@ void CatalogPageViewModel::playRow(int row)
     }
 }
 
+const QList<core::Track>& CatalogPageViewModel::playableSongs() const
+{
+    return m_showsCards ? m_genreSongs.songs() : m_tracks.tracks();
+}
+
 void CatalogPageViewModel::play()
 {
-    m_actions.playList(m_tracks.tracks());
+    m_actions.playList(playableSongs());
 }
 
 void CatalogPageViewModel::shuffle()
 {
-    m_actions.shufflePlay(m_tracks.tracks());
+    m_actions.shufflePlay(playableSongs());
 }
 
 void CatalogPageViewModel::playNextAll()
