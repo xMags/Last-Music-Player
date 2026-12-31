@@ -212,6 +212,7 @@ private slots:
     void stationsJoinAServersSearch();
     void cardsSayWhoseMenuTheyHave();
     void podcastsJoinTheBuiltInServicesSearch();
+    void theServicesSongsShowTheirLikes();
 
 private:
     // A view model that searches the addons through m_online.
@@ -721,6 +722,47 @@ void SearchViewModelTest::stationsJoinAServersSearch()
     serverFindsNothing();
     QTRY_COMPARE(search.state(), QStringLiteral("empty"));
     QCOMPARE(search.stations()->count(), 0);
+}
+
+void SearchViewModelTest::theServicesSongsShowTheirLikes()
+{
+    using lmp::test::FakeHttpTransport;
+    const QString path = QStringLiteral("/v1/music/search/all");
+    QVERIFY(m_modes->validate(QStringLiteral("owner-a")));
+    FakePlaybackClock clock;
+    lmp::core::catalog::CatalogClient client(m_modes->session.client);
+    lmp::core::catalog::CatalogService service({client, m_modes->session.service, m_modes->accounts,
+                                                m_modes->session.settings, clock, lmp::test::testTags()});
+    SearchViewModel search(SearchViewModel::Parts{
+        *m_source, *m_groups, *m_actions, *m_controller, *m_recent, *m_menu, *m_navigator,
+        {}, &service, [] { return true; }});
+    const QByteArray found = lmp::test::json(
+        "{'songs':[{'resourceType':'song','id':'1','catalogId':'1','title':'Harbour','artistName':'Mira Sol',"
+        "'sourceUrl':'https://music.example.test/1'}]}");
+    const auto searchFor = [this, &search, &path, &found](const QString& query) {
+        search.search(query);
+        FakeHttpTransport& network = m_modes->session.transport;
+        QTRY_VERIFY(network.waitingCount(path) > 0);
+        QVERIFY(network.answer(path, FakeHttpTransport::ok(found)));
+        QTRY_COMPARE(search.state(), QStringLiteral("results"));
+    };
+    searchFor(QStringLiteral("harbour"));
+    QCOMPARE(search.songs()->count(), 1);
+    const Track song = search.songs()->trackAt(0);
+    const QString key = lmp::core::catalogSourceKey(song);
+    QVERIFY(m_player->tracks.upsertLocalTrack(song, key).isOk());
+    QVERIFY(m_player->tracks.setLiked(key, true));
+    emit m_actions->likedChanged(key, true);
+    QVERIFY(search.songs()->trackAt(0).liked);
+
+    // Another order keeps the hearts.
+    search.setSongSort(1);
+    QVERIFY(search.songs()->trackAt(0).liked);
+    search.setSongSort(0);
+
+    searchFor(QStringLiteral("harbour lights"));
+    QVERIFY(search.songs()->trackAt(0).liked);
+    QVERIFY(search.topSongs()->trackAt(0).liked);
 }
 
 void SearchViewModelTest::podcastsJoinTheBuiltInServicesSearch()

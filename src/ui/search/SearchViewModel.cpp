@@ -116,6 +116,11 @@ SearchViewModel::SearchViewModel(Parts parts, QObject* parent)
         for (TrackListModel* list : {&m_topSongs, &m_songs, &m_videos, &m_stations}) {
             list->setLiked(sourceKey, liked);
         }
+        for (core::Track& song : m_hits) {
+            if (core::catalogSourceKey(song) == sourceKey) {
+                song.liked = liked;
+            }
+        }
         if (m_topSong && core::catalogSourceKey(*m_topSong) == sourceKey && m_topSong->liked != liked) {
             m_topSong->liked = liked;
             emit resultsChanged();
@@ -549,10 +554,12 @@ void SearchViewModel::applyOnline(quint64 generation, const core::catalog::Searc
     }
     m_answeredGeneration = generation;
     clearPending();
-    showExtras(found);
-    showFound(found);
+    core::catalog::SearchAll shown = found;
+    shown.songs = m_actions.withLikes(std::move(shown.songs));
+    showExtras(shown);
+    showFound(shown);
     clearTop();
-    showTop(found);
+    showTop(shown);
     emit resultsChanged();
     setState(hasResults() ? QStringLiteral("results") : QStringLiteral("empty"));
 }
