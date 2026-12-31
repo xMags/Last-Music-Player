@@ -66,6 +66,16 @@ QByteArray genreChart(int songs)
     return lmp::test::json(chart.toUtf8().constData());
 }
 
+// One song of a longer genre chart.
+QByteArray genreChartPage(int song, const QString& nextOffset)
+{
+    const QString page = QStringLiteral(
+        "{'descriptor':{'kind':'genre','id':'18','name':'Hip-Hop/Rap','title':'Top Hip-Hop Songs','resourceType':'song'},"
+        "'items':[{'resourceType':'song','catalogId':'%1','title':'Song %1','artistName':'A',"
+        "'sourceUrl':'https://music.example.test/%1'}],'nextOffset':%2}").arg(QString::number(song), nextOffset);
+    return lmp::test::json(page.toUtf8().constData());
+}
+
 // A provider release page of `songs` songs.
 lmp::core::catalog::Detail releasePage(const QString& id, int songs)
 {
@@ -124,7 +134,7 @@ struct PageFixture {
         , collections(player.library.database())
         , groups(player.library.database())
         , actions(lmp::core::TrackActions::Dependencies{*controller, player.tracks, collections, groups, modes.modes,
-                                                         gate})
+                                                         gate, &editor})
         , remote({modes.modes, modes.session.service, modes.session.client, catalogClient})
         , importer({remote, player.tracks, collections, gate})
         , collectionActions(collections, gate)
@@ -156,13 +166,18 @@ struct PageFixture {
     {
     }
 
-    // Opens a genre of the account's server.
-    void showServersGenre(const QString& name)
+    void useAccount()
     {
         modes.modes.start();
         QVERIFY(modes.validate(QStringLiteral("owner-a")));
         QVERIFY(modes.modes.setMode(lmp::core::mode::SourceMode::Account));
         QCoreApplication::processEvents();
+    }
+
+    // Opens a genre of the account's server.
+    void showServersGenre(const QString& name)
+    {
+        useAccount();
         navigator.push(lmp::ui::catalog_routes::routeForServedTile(
             tileOf(QStringLiteral("g-1"), name, lmp::core::catalog::PlaylistGroup::Mood)));
     }
@@ -249,6 +264,8 @@ private slots:
     void aLoadingPageKnowsWhatItWillList();
     void aServersMoodListsItsPlaylists();
     void aServersGenreHasItsTopSongs();
+    void aGenresTopSongsShowTheirLikes();
+    void aChartsHeartsLikeItsSongs();
     void aGenreWithoutAChartHasOnlyPlaylists();
     void aServersCountryListsItsSongs();
     void uploadsShowOneKindAtATime();
@@ -324,6 +341,63 @@ void CatalogPageViewModelTest::aServersGenreHasItsTopSongs()
     // The chart's own page has nothing of the genre's.
     QCOMPARE(fixture.page.tileKind(), QString());
     QCOMPARE(songs.topSongs()->count(), 0);
+}
+
+void CatalogPageViewModelTest::aGenresTopSongsShowTheirLikes()
+{
+    PageFixture fixture;
+    fixture.showServersGenre(QStringLiteral("Hip-hop"));
+    QVERIFY(fixture.answerDiscovery());
+    QTRY_COMPARE(fixture.modes.session.transport.waitingCount(kChartPath), 1);
+    QVERIFY(fixture.modes.session.transport.answer(kChartPath, FakeHttpTransport::ok(genreChart(2))));
+    lmp::ui::GenreTopSongs& songs = *fixture.page.genreSongs();
+    QTRY_COMPARE(songs.topSongs()->count(), 2);
+    songs.likeSong(0);
+    QVERIFY(songs.topSongs()->trackAt(0).liked);
+
+    // Opened again.
+    fixture.navigator.push(Route(Route::Kind::Home));
+    fixture.navigator.push(lmp::ui::catalog_routes::routeForServedTile(
+        tileOf(QStringLiteral("g-1"), QStringLiteral("Hip-hop"), lmp::core::catalog::PlaylistGroup::Mood)));
+    QTRY_COMPARE(songs.topSongs()->count(), 2);
+    QVERIFY(songs.topSongs()->trackAt(0).liked);
+    QVERIFY(!songs.topSongs()->trackAt(1).liked);
+}
+
+void CatalogPageViewModelTest::aChartsHeartsLikeItsSongs()
+{
+    PageFixture fixture;
+    fixture.useAccount();
+    FakeHttpTransport& network = fixture.modes.session.transport;
+    const Route chart = lmp::ui::catalog_routes::routeForChart(
+        {.region = QStringLiteral("in"),
+         .kind = lmp::core::catalog::ChartKind::Genre,
+         .id = QStringLiteral("18"),
+         .resourceType = lmp::core::catalog::ResourceType::Song});
+    fixture.navigator.push(chart);
+    QTRY_COMPARE(network.waitingCount(kChartPath), 1);
+    QVERIFY(network.answer(kChartPath, FakeHttpTransport::ok(genreChartPage(1, QStringLiteral("1")))));
+    const lmp::ui::TrackListModel& songs = *fixture.page.tracks();
+    QTRY_COMPARE(songs.count(), 1);
+
+    fixture.page.likeSong(0);
+    QVERIFY(songs.trackAt(0).liked);
+
+    // More songs leave the hearts as they are.
+    fixture.page.loadMore();
+    QTRY_COMPARE(network.waitingCount(kChartPath), 1);
+    QVERIFY(network.answer(kChartPath, FakeHttpTransport::ok(genreChartPage(2, QStringLiteral("null")))));
+    QTRY_COMPARE(songs.count(), 2);
+    QVERIFY(songs.trackAt(0).liked);
+    QVERIFY(!songs.trackAt(1).liked);
+
+    // So does opening the page again.
+    fixture.navigator.push(Route(Route::Kind::Home));
+    fixture.navigator.push(chart);
+    QTRY_VERIFY(!fixture.page.loading());
+    QVERIFY(songs.trackAt(0).liked);
+    fixture.page.likeSong(0);
+    QVERIFY(!songs.trackAt(0).liked);
 }
 
 void CatalogPageViewModelTest::aGenreWithoutAChartHasOnlyPlaylists()

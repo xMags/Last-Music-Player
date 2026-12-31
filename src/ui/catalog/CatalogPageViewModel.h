@@ -208,6 +208,7 @@ public:
     [[nodiscard]] MoreLikeThis* moreLikeThis() const { return m_moreLikeThis; }
 
     Q_INVOKABLE void playRow(int row);
+    Q_INVOKABLE void likeSong(int row);
     Q_INVOKABLE void play();
     Q_INVOKABLE void shuffle();
     // The header's More menu: every song after the current one, or at the
@@ -267,7 +268,6 @@ private:
     // The uploads of `type`, or of the leading kind when it has none.
     void showUploads(core::catalog::ResourceType type);
     // `items` with the listener's likes on their songs.
-    [[nodiscard]] QList<core::catalog::CatalogItem> withLikes(QList<core::catalog::CatalogItem> items) const;
     // A playback addon's Home row in full.
     void showAddonRow(const std::optional<core::addon::AddonHomeRow>& row);
     // What Play and Shuffle play.

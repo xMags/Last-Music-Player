@@ -74,6 +74,7 @@ void GenreTopSongs::show(const catalog::Chart& chart)
             m_songs.append(*item.track);
         }
     }
+    m_songs = m_parts.actions.withLikes(std::move(m_songs));
     m_topSongs.setTracks(m_songs.mid(0, SongsShown));
 }
 

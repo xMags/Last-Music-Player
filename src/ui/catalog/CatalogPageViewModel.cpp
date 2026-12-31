@@ -704,18 +704,7 @@ void CatalogPageViewModel::showDailyList(const catalog::Shelf& shelf)
     m_title = shelf.title;
     m_shelfType = shelf.type;
     m_showsCards = shelf.type != catalog::ResourceType::Song;
-    startPager(withLikes(shelf.items), std::nullopt, false);
-}
-
-QList<catalog::CatalogItem> CatalogPageViewModel::withLikes(QList<catalog::CatalogItem> items) const
-{
-    const std::function<bool(const core::Track&)> liked = m_actions.likedLookup();
-    for (catalog::CatalogItem& item : items) {
-        if (item.track) {
-            item.track->liked = liked(*item.track);
-        }
-    }
-    return items;
+    startPager(shelf.items, std::nullopt, false);
 }
 
 void CatalogPageViewModel::loadUploads(const QString& query, catalog::ResourceType type, bool force)
@@ -750,7 +739,7 @@ void CatalogPageViewModel::showUploads(catalog::ResourceType type)
     m_showsCards = m_shelfType != catalog::ResourceType::Song;
     setSongs({});
     m_cards.setItems({});
-    startPager(withLikes(m_uploads->of(m_shelfType)), std::nullopt, false);
+    startPager(m_uploads->of(m_shelfType), std::nullopt, false);
 }
 
 void CatalogPageViewModel::showUploadKind(int index)
@@ -866,7 +855,7 @@ void CatalogPageViewModel::showDetail(const catalog::Detail& detail, const QStri
     m_shareArtwork = shown.item.artworkUrl;
     m_sourceUrl = shown.item.sourceUrl;
     m_showsCards = false;
-    setSongs(savesHere() ? m_actions.withLikes(shown.tracks) : shown.tracks);
+    setSongs(shown.tracks);
     if (m_moreByArtist != nullptr && kind == QLatin1StringView("album")) {
         m_moreByArtist->showBeside({.title = m_title, .artist = m_byline, .songs = m_songs});
     }
@@ -897,7 +886,7 @@ void CatalogPageViewModel::applyPagerItems()
 
 void CatalogPageViewModel::setSongs(QList<core::Track> songs)
 {
-    m_songs = std::move(songs);
+    m_songs = m_actions.withLikes(std::move(songs));
     arrangeSongs();
 }
 
@@ -1164,6 +1153,14 @@ void CatalogPageViewModel::playRow(int row)
 {
     if (row >= 0 && row < m_tracks.count()) {
         m_actions.play(m_tracks.trackAt(row), m_tracks.tracks());
+    }
+}
+
+void CatalogPageViewModel::likeSong(int row)
+{
+    if (row >= 0 && row < m_tracks.count()) {
+        // The heart follows likedChanged; a refused like leaves it as it was.
+        [[maybe_unused]] const std::optional<bool> liked = m_actions.toggleLike(m_tracks.trackAt(row));
     }
 }
 

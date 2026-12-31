@@ -414,6 +414,7 @@ Item {
         header: top
         footer: page.model.kind === "album" ? others : null
         onActivated: row => page.model.playRow(row)
+        onLikeRequested: row => page.model.likeSong(row)
         onMenuRequested: (row, at, fromKeyboard) => {
             page.model.prepareSongMenu(row)
             menus.open(songs, at.x, at.y, fromKeyboard)

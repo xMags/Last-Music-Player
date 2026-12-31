@@ -191,7 +191,6 @@ void CatalogArtistViewModel::show(const catalog::ArtistPageResult& result)
         }
         sectionCards(section.id)->setItems(section.items);
     }
-    m_allTopSongs = m_actions.withLikes(std::move(m_allTopSongs));
     showTopSongs();
     readSections();
     emit changed();
@@ -200,6 +199,8 @@ void CatalogArtistViewModel::show(const catalog::ArtistPageResult& result)
 
 void CatalogArtistViewModel::showTopSongs()
 {
+    // Hearts set since the page loaded are only on the rows shown so far.
+    m_allTopSongs = m_actions.withLikes(std::move(m_allTopSongs));
     m_topSongs.setTracks(m_showingAll ? m_allTopSongs : m_allTopSongs.mid(0, TopSongsShown));
 }
 

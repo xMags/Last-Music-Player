@@ -88,9 +88,10 @@ catalog::Detail artistDetail()
     detail.item = item(QStringLiteral("123"), catalog::ResourceType::Artist);
     detail.item.title = QStringLiteral("Mira Sol");
     QList<catalog::CatalogItem> songs;
-    for (int n = 1; n <= 6; ++n) {
+    for (int n = 1; n <= 7; ++n) {
         catalog::CatalogItem song = item(QString::number(n), catalog::ResourceType::Song);
         Track track;
+        track.sourceKind = QStringLiteral("remote");
         track.remoteId = QStringLiteral("song-%1").arg(n);
         track.title = song.title;
         track.artist = QStringLiteral("Mira Sol");
@@ -278,6 +279,7 @@ class CatalogArtistViewModelTest : public QObject {
 private slots:
     void aSongsArtistOpensInMelometaAndCanBeTriedAgain();
     void pageStateChangesRebuildNoShelf();
+    void allTopSongsKeepTheirHearts();
     void aMarkedSingleOfOneSongPlaysIt();
     void aSingleOfSeveralSongsOpensItsPage();
     void anUnmarkedReleaseOnTheSinglesShelfOfOneSongPlaysIt();
@@ -405,6 +407,18 @@ void CatalogArtistViewModelTest::aDoubleClickLoadsOnce()
     QTRY_COMPARE(fixture.playing(), QStringLiteral("slow-song-1"));
     QCOMPARE(fixture.releases.calls.value(QStringLiteral("slow")), 1);
     QCOMPARE(started.count(), 1);
+}
+
+void CatalogArtistViewModelTest::allTopSongsKeepTheirHearts()
+{
+    ArtistFixture fixture;
+    fixture.openArtist();
+    fixture.artist.likeSong(0);
+    QVERIFY(fixture.artist.topSongs()->trackAt(0).liked);
+
+    fixture.artist.setShowingAll(true);
+    QCOMPARE(fixture.artist.topSongs()->count(), 7);
+    QVERIFY(fixture.artist.topSongs()->trackAt(0).liked);
 }
 
 void CatalogArtistViewModelTest::pageStateChangesRebuildNoShelf()
