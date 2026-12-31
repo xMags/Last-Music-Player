@@ -1953,10 +1953,6 @@
         <translation>فنانون رائجون</translation>
     </message>
     <message>
-        <source>Top songs</source>
-        <translation>أفضل الأغاني</translation>
-    </message>
-    <message>
         <source>New Albums</source>
         <translation>ألبومات جديدة</translation>
     </message>
@@ -5594,29 +5590,6 @@
     <message>
         <source>Go to album</source>
         <translation>الانتقال إلى الألبوم</translation>
-    </message>
-</context>
-<context>
-    <name>TrackRow</name>
-    <message>
-        <source>Play %1 by %2</source>
-        <translation>تشغيل %1 لـ %2</translation>
-    </message>
-    <message>
-        <source>More options for %1</source>
-        <translation>خيارات أخرى لـ %1</translation>
-    </message>
-    <message>
-        <source>More</source>
-        <translation>المزيد</translation>
-    </message>
-    <message>
-        <source>Remove from Liked Songs</source>
-        <translation>إزالة من الأغاني المفضلة</translation>
-    </message>
-    <message>
-        <source>Add to Liked Songs</source>
-        <translation>إضافة إلى الأغاني المفضلة</translation>
     </message>
 </context>
 <context>

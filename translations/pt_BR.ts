@@ -1945,10 +1945,6 @@
         <translation>Artistas populares</translation>
     </message>
     <message>
-        <source>Top songs</source>
-        <translation>Principais músicas</translation>
-    </message>
-    <message>
         <source>New Albums</source>
         <translation>Novos álbuns</translation>
     </message>
@@ -5510,29 +5506,6 @@
     <message>
         <source>Go to album</source>
         <translation>Ir para o álbum</translation>
-    </message>
-</context>
-<context>
-    <name>TrackRow</name>
-    <message>
-        <source>Play %1 by %2</source>
-        <translation>Tocar %1, de %2</translation>
-    </message>
-    <message>
-        <source>More options for %1</source>
-        <translation>Mais opções para %1</translation>
-    </message>
-    <message>
-        <source>More</source>
-        <translation>Mais</translation>
-    </message>
-    <message>
-        <source>Remove from Liked Songs</source>
-        <translation>Remover das Músicas curtidas</translation>
-    </message>
-    <message>
-        <source>Add to Liked Songs</source>
-        <translation>Adicionar às Músicas curtidas</translation>
     </message>
 </context>
 <context>

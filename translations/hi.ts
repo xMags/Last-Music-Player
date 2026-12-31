@@ -1945,10 +1945,6 @@
         <translation>लोकप्रिय आर्टिस्ट</translation>
     </message>
     <message>
-        <source>Top songs</source>
-        <translation>टॉप गाने</translation>
-    </message>
-    <message>
         <source>New Albums</source>
         <translation>नए एल्बम</translation>
     </message>
@@ -5510,29 +5506,6 @@
     <message>
         <source>Go to album</source>
         <translation>एल्बम पर जाएं</translation>
-    </message>
-</context>
-<context>
-    <name>TrackRow</name>
-    <message>
-        <source>Play %1 by %2</source>
-        <translation>%2 का गाना %1 चलाएं</translation>
-    </message>
-    <message>
-        <source>More options for %1</source>
-        <translation>%1 के लिए और विकल्प</translation>
-    </message>
-    <message>
-        <source>More</source>
-        <translation>और</translation>
-    </message>
-    <message>
-        <source>Remove from Liked Songs</source>
-        <translation>लाइक किए गानों से हटाएं</translation>
-    </message>
-    <message>
-        <source>Add to Liked Songs</source>
-        <translation>लाइक किए गानों में जोड़ें</translation>
     </message>
 </context>
 <context>
