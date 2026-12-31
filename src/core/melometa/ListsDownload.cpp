@@ -222,6 +222,9 @@ void ListsDownload::onInstalled(const Wanted& wanted, const Result<void>& instal
     }
     m_active.remove(wanted.path);
     m_installed.insert(wanted.path, wanted.file.sha256);
+    // Noted before the next file is asked for, which may be done at once and
+    // would then tell of it as well.
+    m_homeListsNew = m_homeListsNew || isHomeList(wanted.path);
     // The index may have become another while this one was on its way.
     fetchMissing();
     forgetFailuresWhenDone();
@@ -284,7 +287,6 @@ void ListsDownload::announce(const QString& path)
         emit countryListsChanged();
         return;
     }
-    m_homeListsNew = true;
     announceHomeLists();
 }
 
