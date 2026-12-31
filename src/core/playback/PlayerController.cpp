@@ -224,7 +224,8 @@ void PlayerController::appendAutoplayTracks(const QList<Track>& tracks, bool res
     }
     applyQueue(extended);
     // The queue had run out on its last song: go on with the first new one.
-    if (resume && m_current && m_state != State::Playing) {
+    // Not when the listener has started a song meanwhile.
+    if (resume && m_current && !playingOrStarting()) {
         advance(QueueDirection::Next, AdvanceTrigger::Automatic, StepReason::User);
     }
 }
