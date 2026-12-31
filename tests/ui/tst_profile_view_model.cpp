@@ -108,7 +108,7 @@ void ProfileViewModelTest::accountModeShowsTheAccount()
                             "\"plan\":\"premium\",\"avatarUrl\":\"https://cdn.example.test/a.png\"}";
     QVERIFY(enterAccount(user));
     QCOMPARE(m_model->name(), QStringLiteral("Alex Kim"));
-    QCOMPARE(m_model->plan(), QStringLiteral("PREMIUM"));
+    QCOMPARE(m_model->plan(), QStringLiteral("Premium"));
     QCOMPARE(m_model->avatarUrl(), QUrl(QStringLiteral("https://cdn.example.test/a.png")));
 
     // Back to only this PC: the typed name returns as it was.

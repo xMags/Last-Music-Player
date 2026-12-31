@@ -93,9 +93,10 @@ QString accountTierLabel(const QString& plan)
         }
     }
     static const QRegularExpression separators(QStringLiteral("[_-]+"));
-    QString label = trimmed;
+    QString label = trimmed.toLower();
     label.replace(separators, QStringLiteral(" "));
-    return label.toUpper();
+    label[0] = label.front().toUpper();
+    return label;
 }
 
 } // namespace lmp::core::account

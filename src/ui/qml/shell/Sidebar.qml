@@ -260,7 +260,7 @@ GlassSurface {
         y: sidebar.height - height - 12
         width: sidebar.width - 2 * x
         name: isNobody ? qsTr("Settings") : App.profile.name
-        plan: isNobody && App.source.signInOffered ? qsTr("Not signed in").toUpperCase() : App.profile.plan
+        plan: isNobody && App.source.signInOffered ? qsTr("Not signed in") : App.profile.plan
         active: App.sidebar.activeKind === Route.Settings
         avatarUrl: App.profile.avatarUrl
         collapsed: sidebar.collapsed

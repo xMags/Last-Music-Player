@@ -493,8 +493,8 @@ Item {
         grid: false
         likes: false
         moreButtons: true
-        albumHeading: qsTr("RELEASED")
-        timeHeading: qsTr("SONGS")
+        albumHeading: qsTr("Released")
+        timeHeading: qsTr("Songs")
         sidePadding: page.gutter
         rightSidePadding: page.rightGutter
         header: page.releaseRows ? top : null

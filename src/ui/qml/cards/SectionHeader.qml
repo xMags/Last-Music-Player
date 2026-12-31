@@ -103,13 +103,12 @@ RowLayout {
         }
     }
 
-    // .section-pill: 10px 600, 0.04em, upper case, the secondary colour on
-    // the neutral fill with a hairline, padded 3px 9px, fully round.
+    // The label after the title: a small round pill with a hairline.
     Rectangle {
         Layout.alignment: Qt.AlignVCenter
         visible: header.pill !== ""
         implicitWidth: pillText.implicitWidth + 2 * 9
-        implicitHeight: pillText.implicitHeight + 2 * 3
+        implicitHeight: pillText.implicitHeight + 2 * 2
         radius: height / 2
         color: Theme.neutral
         border.width: 1
@@ -119,7 +118,7 @@ RowLayout {
             id: pillText
 
             anchors.centerIn: parent
-            text: header.pill.toUpperCase()
+            text: header.pill
             font: Theme.sectionPill
             lineHeight: Theme.lineHeightSectionPill
             lineHeightMode: Text.FixedHeight

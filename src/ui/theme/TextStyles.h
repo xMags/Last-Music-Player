@@ -144,8 +144,6 @@ struct TextStyles {
     TextStyle sectionLink;
     TextStyle stateTitle;
     TextStyle stateText;
-    TextStyle tableHeading;
-    TextStyle pill;
     TextStyle collectionTitle;
     TextStyle collectionInfo;
     TextStyle collectionInfoStrong;

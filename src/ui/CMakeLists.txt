@@ -41,7 +41,6 @@ set(LMP_UI_QML_FILES
     qml/motion/CascadeIn.qml
     qml/motion/MotionLayer.qml
     qml/motion/SharedCover.qml
-    qml/cards/CountPill.qml
     qml/cards/CardGrid.qml
     qml/cards/CardRows.qml
     qml/cards/EmptyState.qml

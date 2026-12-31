@@ -142,8 +142,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .viewSubtitle = makeTextStyle({.family = text, .pixelSize = 13, .weight = kRegular}),
         // .offline-empty strong: 16px, 600.
         .emptyTitle = makeTextStyle({.family = text, .pixelSize = 16, .weight = kSemiBold}),
-        // .section-pill: 10px 600, line-height 1, 0.04em.
-        .sectionPill = makeTextStyle({.family = text, .pixelSize = 10, .weight = kSemiBold, .lineHeight = 10, .letterSpacingEm = 0.04}),
+        .sectionPill = makeTextStyle({.family = text, .pixelSize = 12, .weight = kSemiBold, .lineHeight = 16}),
         // .home-refresh-status: 11px.
         .refreshStatus = makeTextStyle({.family = text, .pixelSize = 11, .weight = kRegular}),
         // .nav-count: 12px 600.
@@ -261,11 +260,6 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .sectionLink = makeTextStyle({.family = text, .pixelSize = 12, .weight = kSemiBold}),
         .stateTitle = makeTextStyle({.family = text, .pixelSize = 17, .weight = kSemiBold}),
         .stateText = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular, .lineHeight = 19.6}),
-        .tableHeading = makeTextStyle({.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.08}),
-        // .view-title-block .eyebrow (views.css 13-19); .section-pill
-        // (styles.css 488-501).
-        .pill = makeTextStyle(
-            {.family = text, .pixelSize = 10, .weight = kSemiBold, .letterSpacingEm = 0.04, .uppercase = true}),
         // The collection header (views.css 361-503): the back link, eyebrow,
         // title (26 to 44px with the card's width; pages scale this 44px
         // face down), info line, description and the Play pill.
@@ -328,9 +322,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .brandLabel = makeTextStyle({.family = text, .pixelSize = 12, .weight = kSemiBold}),
         .navLabel = makeTextStyle({.family = text, .pixelSize = 14, .weight = kRegular}),
         .navLabelActive = makeTextStyle({.family = text, .pixelSize = 14, .weight = kSemiBold}),
-        // .profile-tier: 10px, 700, letter-spacing 0.08em.
-        .profileTier = makeTextStyle(
-            {.family = text, .pixelSize = 10, .weight = kBold, .letterSpacingEm = 0.08}),
+        .profileTier = makeTextStyle({.family = text, .pixelSize = 12, .weight = kMedium}),
         // .pb-time: 11px, 500, tabular figures.
         .playerTime = makeTextStyle(
             {.family = text, .pixelSize = 11, .weight = kMedium, .tabularNumbers = true}),

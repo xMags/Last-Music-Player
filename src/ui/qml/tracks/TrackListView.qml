@@ -10,7 +10,7 @@ import LastMusicPlayer
 // it. Enter and Space play the focused song; the arrow keys move.
 //
 // The table (.track-table, views.css 153-172): a 12px-rounded surface with
-// a border and a shadow, its heading row (#, TITLE, ALBUM, TIME) on the
+// a border and a shadow, its heading row (#, Title, Album, Time) on the
 // alternate surface. On a page with a picture (`ground`) the rows lie on the
 // page itself instead, without a table round them.
 Item {

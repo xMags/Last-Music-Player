@@ -38,7 +38,7 @@ class ProfileViewModel : public QObject {
     QML_UNCREATABLE("Provided by App.profile")
 
     Q_PROPERTY(QString name READ name NOTIFY changed FINAL)
-    // The account's plan in capitals ("PREMIUM"); empty outside Account mode
+    // The account's plan ("Premium"); empty outside Account mode
     // or when the plan is not a short word.
     Q_PROPERTY(QString plan READ plan NOTIFY changed FINAL)
     // Up to two capital letters from the name.

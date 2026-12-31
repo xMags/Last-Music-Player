@@ -134,19 +134,19 @@ void ProfileIdentityTest::tierLabel_data()
 {
     QTest::addColumn<QString>("plan");
     QTest::addColumn<QString>("label");
-    QTest::newRow("word") << QStringLiteral("premium") << QStringLiteral("PREMIUM");
-    QTest::newRow("padded") << QStringLiteral("  free ") << QStringLiteral("FREE");
-    QTest::newRow("underscores") << QStringLiteral("family_plan") << QStringLiteral("FAMILY PLAN");
-    QTest::newRow("dash runs") << QStringLiteral("pro--max") << QStringLiteral("PRO MAX");
-    QTest::newRow("digits") << QStringLiteral("tier2") << QStringLiteral("TIER2");
-    QTest::newRow("24 characters") << QStringLiteral("abcdefghijklmnopqrstuvwx") << QStringLiteral("ABCDEFGHIJKLMNOPQRSTUVWX");
+    QTest::newRow("word") << QStringLiteral("premium") << QStringLiteral("Premium");
+    QTest::newRow("padded") << QStringLiteral("  free ") << QStringLiteral("Free");
+    QTest::newRow("underscores") << QStringLiteral("family_plan") << QStringLiteral("Family plan");
+    QTest::newRow("dash runs") << QStringLiteral("pro--max") << QStringLiteral("Pro max");
+    QTest::newRow("digits") << QStringLiteral("tier2") << QStringLiteral("Tier2");
+    QTest::newRow("24 characters") << QStringLiteral("abcdefghijklmnopqrstuvwx") << QStringLiteral("Abcdefghijklmnopqrstuvwx");
     QTest::newRow("25 characters") << QStringLiteral("abcdefghijklmnopqrstuvwxy") << QString();
     QTest::newRow("empty") << QString() << QString();
     QTest::newRow("starts with a digit") << QStringLiteral("2pro") << QString();
     QTest::newRow("sentence") << QStringLiteral("Upgrade now!") << QString();
     QTest::newRow("markup") << QStringLiteral("<b>pro</b>") << QString();
     QTest::newRow("not ascii") << QStringLiteral("prémium") << QString();
-    QTest::newRow("unicode padding") << QString(QChar(0x00A0)) + QStringLiteral("free") << QStringLiteral("FREE");
+    QTest::newRow("unicode padding") << QString(QChar(0x00A0)) + QStringLiteral("free") << QStringLiteral("Free");
 }
 
 void ProfileIdentityTest::tierLabel()

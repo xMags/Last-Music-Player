@@ -41,9 +41,9 @@ struct ProfileIdentity {
 // earlier versions trimmed it.
 [[nodiscard]] QString trimProfileName(const QString& value);
 
-// The plan as the profile shows it ("PREMIUM", "FREE"): a short word of
+// The plan as the profile shows it ("Premium", "Free"): a short word of
 // letters, digits, spaces, "_" or "-" (1 to 24 characters, starting with a
-// letter), with "_" and "-" runs read as one space, in capitals. Anything
+// letter), with "_" and "-" runs read as one space, with a first capital. Anything
 // else, including no plan, gives nothing, so no arbitrary server text
 // reaches the sidebar.
 [[nodiscard]] QString accountTierLabel(const QString& plan);

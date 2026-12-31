@@ -1,12 +1,12 @@
 import QtQuick
 import LastMusicPlayer
 
-// The heading row of the track table (#, TITLE, ALBUM, TIME) on the
+// The heading row of the track table (#, Title, Album, Time) on the
 // alternate surface, with the table's top corners.
 Item {
     id: head
 
-    // Other headings for a table of releases; empty for ALBUM and TIME.
+    // Other headings for a table of releases; empty for Album and Time.
     property string albumTitle: ""
     property string timeTitle: ""
 
@@ -46,7 +46,7 @@ Item {
         TableHeading {
             width: head.width - 2 * 20 - (40 + 16) - (albumHeading.visible ? 200 + 16 : 0)
                 - (60 + 16) - (40 + 16) - (albumHeading.visible ? 0 : timeHeading.width - 60)
-            text: qsTr("TITLE")
+            text: qsTr("Title")
         }
         // A translation wider than the time column takes the rest from the
         // heading before it.
@@ -55,13 +55,13 @@ Item {
 
             width: 200 + 60 - timeHeading.width
             visible: head.width >= 560
-            text: head.albumTitle !== "" ? head.albumTitle : qsTr("ALBUM")
+            text: head.albumTitle !== "" ? head.albumTitle : qsTr("Album")
         }
         TableHeading {
             id: timeHeading
 
             width: Math.max(60, Math.ceil(implicitWidth))
-            text: head.timeTitle !== "" ? head.timeTitle : qsTr("TIME")
+            text: head.timeTitle !== "" ? head.timeTitle : qsTr("Time")
             horizontalAlignment: Text.AlignRight
         }
     }
