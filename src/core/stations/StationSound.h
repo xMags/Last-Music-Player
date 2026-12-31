@@ -56,6 +56,8 @@ enum class Sound {
 
 // Every one but Unknown.
 [[nodiscard]] QList<Sound> allSounds();
+// "old-hindi", as devices name it to each other; empty for Unknown.
+[[nodiscard]] QString soundId(Sound sound);
 // "Old Hindi", in English and in the app's language.
 [[nodiscard]] QString soundLabel(Sound sound);
 [[nodiscard]] QString soundName(Sound sound);

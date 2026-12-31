@@ -44,7 +44,7 @@ private slots:
 void ServiceBroadcastsTest::stationsPlayByTheirId()
 {
     const Result<QList<Track>> stations = catalog::parseServiceStations(json(
-        "{'stations':[{'id':'11111111-2222-4333-8444-555555555551','name':'Example FM','about':'Jazz, Chill',"
+        "{'stations':[{'id':'11111111-2222-4333-8444-555555555551','name':'Example FM','about':'Jazz, Chill','sound':'jazz',"
         "'artworkUrl':'/v1/music/art/abcdefghijklmnopqrstuv'},"
         "{'id':'11111111-2222-4333-8444-555555555552','name':'Quiet FM'}]}"));
     QVERIFY(stations.isOk());
@@ -53,6 +53,7 @@ void ServiceBroadcastsTest::stationsPlayByTheirId()
     const Track& station = stations.value().constFirst();
     QCOMPARE(station.title, QStringLiteral("Example FM"));
     QCOMPARE(station.artist, QStringLiteral("Jazz, Chill"));
+    QCOMPARE(station.genre, QStringLiteral("jazz"));
     QCOMPARE(station.artworkUrl, kCover);
     QCOMPARE(station.remoteId, QStringLiteral("station:") + kStation);
     // The one address the app has for stations of its own.

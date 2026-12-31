@@ -75,6 +75,7 @@ constexpr qsizetype DayLength = 10;
     }
     station->title = name;
     station->artist = values::textOr(object, "about", name);
+    station->genre = values::text(object, "sound");
     station->artworkUrl = artworkOf(object);
     return station;
 }

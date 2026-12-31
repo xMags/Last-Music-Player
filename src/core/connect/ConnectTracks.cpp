@@ -2,6 +2,7 @@
 
 #include <limits>
 #include "core/net/Json.h"
+#include "core/addon/AddonSongIdentity.h"
 #include "core/account/AccountLibrarySync.h"
 #include "core/account/AccountMusicContract.h"
 #include "core/catalog/ServiceBroadcasts.h"
@@ -9,6 +10,7 @@
 #include "core/net/RemoteUrlPolicy.h"
 #include "core/playback/QueueTrackIdentity.h"
 #include "core/remote/TrackJson.h"
+#include "core/stations/StationSound.h"
 
 #include <QCryptographicHash>
 #include <QJsonDocument>
@@ -43,7 +45,7 @@ namespace {
     return QStringLiteral("%1:%2").arg(total / 60).arg(total % 60, 2, 10, QLatin1Char('0'));
 }
 
-// The title, artist, album, artwork and length the object carries.
+// The title, artist, album, artwork, genre and length the object carries.
 void describe(Track& track, const QJsonObject& object)
 {
     track.title = text(object, QLatin1StringView("title"));
@@ -52,15 +54,21 @@ void describe(Track& track, const QJsonObject& object)
     }
     track.artist = text(object, QLatin1StringView("artist"));
     track.album = text(object, QLatin1StringView("album"));
+    track.genre = text(object, QLatin1StringView("genre"));
     track.artworkUrl = net::durableAccountArtworkUrl(text(object, QLatin1StringView("artworkUrl"), 2048));
     const double length = object.value(QLatin1StringView("durationSec")).toDouble();
     track.durationSeconds = std::isfinite(length) ? std::max(0.0, length) : 0.0;
     track.durationText = formatLength(track.durationSeconds);
 }
 
-} // namespace
+// Stations saved before their sound was kept, and those of addons, have none.
+[[nodiscard]] QString soundIdOf(const Track& station)
+{
+    return station.genre.isEmpty() ? stations::soundId(stations::soundOf(station.title, station.artist))
+                                   : station.genre;
+}
 
-QJsonObject connectTrackJson(const Track& track)
+[[nodiscard]] QJsonObject describedJson(const Track& track)
 {
     const QByteArray portable = remote::track_json::accountTrackJson(track);
     if (!portable.isEmpty()) {
@@ -96,6 +104,17 @@ QJsonObject connectTrackJson(const Track& track)
     }
     if (!track.artistCatalogId.isEmpty()) {
         object.insert(QLatin1StringView("artistCatalogId"), track.artistCatalogId);
+    }
+    return object;
+}
+
+} // namespace
+
+QJsonObject connectTrackJson(const Track& track)
+{
+    QJsonObject object = describedJson(track);
+    if (addon::isStation(track)) {
+        object.insert(QLatin1StringView("genre"), soundIdOf(track));
     }
     return object;
 }

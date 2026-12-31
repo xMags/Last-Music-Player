@@ -11,6 +11,7 @@ class StationSoundTest : public QObject {
 
 private slots:
     void everyLabelReadsBackAsItself();
+    void everySoundHasAnIdOfItsOwn();
     void lines_data();
     void lines();
     void sounds_data();
@@ -24,6 +25,20 @@ void StationSoundTest::everyLabelReadsBackAsItself()
         QVERIFY(!label.isEmpty());
         QVERIFY2(stations::soundOf({}, label) == sound, qPrintable(label));
     }
+}
+
+void StationSoundTest::everySoundHasAnIdOfItsOwn()
+{
+    QSet<QString> ids;
+    for (const Sound sound : stations::allSounds()) {
+        ids.insert(stations::soundId(sound));
+    }
+    QCOMPARE(ids.size(), stations::allSounds().size());
+    QCOMPARE(stations::soundId(Sound::OldHindi), QStringLiteral("old-hindi"));
+    QCOMPARE(stations::soundId(Sound::Drama), QStringLiteral("drama"));
+    QCOMPARE(stations::soundId(Sound::Ghazal), QStringLiteral("ghazal"));
+    QCOMPARE(stations::soundId(Sound::TwoThousands), QStringLiteral("2000s"));
+    QVERIFY(stations::soundId(Sound::Unknown).isEmpty());
 }
 
 void StationSoundTest::lines_data()
