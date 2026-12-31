@@ -106,6 +106,25 @@ Q_LOGGING_CATEGORY(lcDownloads, "lmp.downloads")
     return true;
 }
 
+// False for a USB drive that is not plugged in, say.
+[[nodiscard]] bool isDriveConnected(const QString& path)
+{
+    QString folder = QFileInfo(path).path();
+    while (!QFileInfo::exists(folder)) {
+        const QString parent = QFileInfo(folder).path();
+        if (parent == folder) {
+            return false;
+        }
+        folder = parent;
+    }
+    return true;
+}
+
+[[nodiscard]] bool hasFile(const DownloadItem& item)
+{
+    return !item.filePath.isEmpty() && QFileInfo(item.filePath).isFile();
+}
+
 } // namespace
 
 QString DownloadManager::sanitizeFileName(QString value)
@@ -246,6 +265,7 @@ bool DownloadManager::enqueue(const QString& title, const QString& subtitle, con
                               const QList<DownloadTrackRequest>& tracks)
 {
     initialize();
+    dropSongsWithoutFiles(tracks);
     QSet<QString> existing;
     for (const DownloadJob& job : std::as_const(m_jobs)) {
         for (const DownloadItem& item : job.items) {
@@ -285,6 +305,28 @@ bool DownloadManager::enqueue(const QString& title, const QString& subtitle, con
     touch();
     pump();
     return true;
+}
+
+void DownloadManager::dropSongsWithoutFiles(const QList<DownloadTrackRequest>& tracks)
+{
+    // With nowhere to download to, the list keeps what it knows.
+    if (!isDriveConnected(m_root)) {
+        return;
+    }
+    QSet<QString> requested;
+    for (const DownloadTrackRequest& track : tracks) {
+        if (!track.stableKey.isEmpty() && !track.sourceUrl.isEmpty()) {
+            requested.insert(track_keys::downloadMatchKey(track.stableKey));
+        }
+    }
+    const auto isStale = [&requested](const DownloadItem& item) {
+        return item.state == DownloadItemState::Completed
+            && requested.contains(track_keys::downloadMatchKey(item.stableKey)) && !hasFile(item);
+    };
+    for (DownloadJob& job : m_jobs) {
+        job.items.removeIf(isStale);
+    }
+    m_jobs.removeIf([](const DownloadJob& job) { return job.items.isEmpty(); });
 }
 
 void DownloadManager::pauseJob(const QString& jobId)
@@ -811,7 +853,8 @@ void DownloadManager::start(const QString& jobId, const QString& itemId, UserDat
             m_deps.fetcher
                 .fetch(stream.value(), partPath, existing, validator,
                        [this, itemId, current]() {
-                           return !current() || m_runtime.value(itemId).pauseRequested || m_allPaused;
+                           return !current() || m_runtime.value(itemId).pauseRequested || m_allPaused
+                               || !m_deps.gate.isAccepting();
                        },
                        [this, jobId, itemId, current, sample, lastBytes, lastSample](std::uint64_t written,
                                                                                     std::uint64_t total) {
@@ -883,9 +926,14 @@ void DownloadManager::finishTransfer(const QString& jobId, const QString& itemId
         pump();
         return;
     }
-    if (outcome && outcome.value().stopped) {
+    const bool isStopped = outcome && outcome.value().stopped;
+    const bool shouldPause = runtime.pauseRequested || m_allPaused;
+    if (shouldPause && (isStopped || !outcome)) {
         item->state = DownloadItemState::Paused;
         runtime.pauseRequested = false;
+    } else if (isStopped) {
+        // For a cleanup, or resumed before the transfer had ended.
+        item->state = DownloadItemState::Queued;
     } else if (outcome) {
         QFile::remove(finalPath);
         if (!QFile::rename(partPath, finalPath)) {
@@ -944,16 +992,20 @@ void DownloadManager::requeueMissingFiles()
 {
     for (DownloadJob& job : m_jobs) {
         for (DownloadItem& item : job.items) {
-            if (item.state == DownloadItemState::Completed
-                && (item.filePath.isEmpty() || !QFileInfo(item.filePath).isFile())) {
-                item.state = DownloadItemState::Queued;
-                item.filePath.clear();
-                item.format.clear();
-                item.bytesDownloaded = 0;
-                item.bytesTotal = 0;
-                item.finishedAtUnix = 0;
-                job.hidden = false;
+            if (item.state != DownloadItemState::Completed || hasFile(item)) {
+                continue;
             }
+            // The songs of a drive that is not connected come back with it.
+            if (!item.filePath.isEmpty() && !isDriveConnected(item.filePath)) {
+                continue;
+            }
+            item.state = DownloadItemState::Queued;
+            item.filePath.clear();
+            item.format.clear();
+            item.bytesDownloaded = 0;
+            item.bytesTotal = 0;
+            item.finishedAtUnix = 0;
+            job.hidden = false;
         }
     }
 }

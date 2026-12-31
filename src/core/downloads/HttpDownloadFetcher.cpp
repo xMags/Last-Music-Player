@@ -115,7 +115,8 @@ QFuture<Result<IDownloadFetcher::Outcome>> HttpDownloadFetcher::fetch(const QUrl
             writeAvailable();
         }
         if (transfer->file.isOpen()) {
-            transfer->file.flush();
+            // The last bytes reach a full disk only here.
+            transfer->writeFailed = !transfer->file.flush() || transfer->writeFailed;
             transfer->file.close();
         }
         Result<Outcome> result = Failure::of(FailureKind::Network, QStringLiteral("The download was interrupted"));

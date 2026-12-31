@@ -269,6 +269,9 @@ private:
     [[nodiscard]] bool quarantineState() const;
     // A finished song whose file is gone is queued again.
     void requeueMissingFiles();
+    // Forgets the finished ones of `tracks` whose files are gone, so that
+    // they can be downloaded again.
+    void dropSongsWithoutFiles(const QList<DownloadTrackRequest>& tracks);
     void save();
     void touch();
 

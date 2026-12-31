@@ -152,6 +152,18 @@ struct Fixture {
     DownloadManager manager;
 };
 
+// "Q:/", say; empty when every letter is taken.
+[[nodiscard]] QString unconnectedDrive()
+{
+    for (char letter = 'Z'; letter >= 'D'; --letter) {
+        const QString root = QLatin1Char(letter) + QStringLiteral(":/");
+        if (!QFileInfo::exists(root)) {
+            return root;
+        }
+    }
+    return {};
+}
+
 } // namespace
 
 class DownloadManagerTest : public QObject {
@@ -166,6 +178,10 @@ private slots:
     void rulesHoldTheQueue();
     void itemsOfAnotherScopeFail();
     void earlierStateFileIsRead();
+    void songsOnADriveThatIsNotConnectedAreKept();
+    void aSongWhoseFileIsGoneDownloadsAgain();
+    void aPausedSongStaysPausedWhenItsConnectionFails();
+    void aCleanupInterruptsATransfer();
     void removeAllDeletesFilesAndDropsTransfers();
     void oneSongOfAJobCanBeCancelled();
     void oneSongIsRemovedEverywhere();
@@ -273,6 +289,87 @@ void DownloadManagerTest::downloadsCompleteWithTheEarlierNames()
     QCOMPARE(item.value(QStringLiteral("state")).toString(), QStringLiteral("completed"));
     QCOMPARE(item.value(QStringLiteral("format")).toString(), QStringLiteral("mp3"));
     QVERIFY(!item.contains(QStringLiteral("streamUrl")));
+}
+
+// The download folder may be on a USB drive that is not plugged in today.
+void DownloadManagerTest::songsOnADriveThatIsNotConnectedAreKept()
+{
+    const QString drive = unconnectedDrive();
+    if (drive.isEmpty()) {
+        QSKIP("Every drive letter is in use.");
+    }
+    const QString file = drive + QStringLiteral("Offline/Away-ABCDEF12.mp3");
+
+    Fixture fixture;
+    const QJsonObject item{{QStringLiteral("id"), QStringLiteral("I1")},
+                           {QStringLiteral("stableKey"), QStringLiteral("k1")},
+                           {QStringLiteral("sourceUrl"), QStringLiteral("https://m.example.test/1")},
+                           {QStringLiteral("title"), QStringLiteral("Away")},
+                           {QStringLiteral("filePath"), file},
+                           {QStringLiteral("state"), QStringLiteral("completed")}};
+    const QJsonObject job{{QStringLiteral("id"), QStringLiteral("J1")}, {QStringLiteral("items"), QJsonArray{item}}};
+    QFile state(fixture.folder.filePath(QStringLiteral("Downloads.json")));
+    QVERIFY(state.open(QIODevice::WriteOnly));
+    state.write(QJsonDocument(QJsonObject{{QStringLiteral("schemaVersion"), 1},
+                                          {QStringLiteral("jobs"), QJsonArray{job}}}).toJson());
+    state.close();
+
+    fixture.manager.initialize();
+
+    QCOMPARE(fixture.stateOf(QStringLiteral("Away")), DownloadItemState::Completed);
+    QVERIFY(fixture.fetcher.pending.empty());
+    QCOMPARE(fixture.manager.finishedSongs().value(0).filePath, file);
+}
+
+void DownloadManagerTest::aSongWhoseFileIsGoneDownloadsAgain()
+{
+    Fixture fixture;
+    fixture.manager.initialize();
+    const DownloadTrackRequest song = fixture.song(QStringLiteral("One"));
+    QVERIFY(fixture.manager.enqueue(QStringLiteral("Job"), {}, {}, {song}));
+    fixture.fetcher.finish("audio bytes");
+    QTRY_VERIFY(!fixture.manager.readyPath(song.stableKey).isEmpty());
+
+    QVERIFY(QFile::remove(fixture.manager.readyPath(song.stableKey)));
+    QVERIFY(fixture.manager.enqueue(QStringLiteral("Again"), {}, {}, {song}));
+    fixture.fetcher.finish("audio bytes");
+    QTRY_VERIFY(!fixture.manager.readyPath(song.stableKey).isEmpty());
+    QCOMPARE(fixture.manager.finishedSongs().size(), 1);
+}
+
+void DownloadManagerTest::aPausedSongStaysPausedWhenItsConnectionFails()
+{
+    Fixture fixture;
+    fixture.manager.initialize();
+    QVERIFY(fixture.manager.enqueue(QStringLiteral("Job"), {}, {}, {fixture.song(QStringLiteral("One"))}));
+    fixture.manager.pauseJob(fixture.manager.snapshot().jobs.first().job.id);
+
+    // The connection stalled, so the pause was not noticed before it broke.
+    fixture.fetcher.failOldest(0);
+
+    QTRY_COMPARE(fixture.manager.running(), 0);
+    QCOMPARE(fixture.stateOf(QStringLiteral("One")), DownloadItemState::Paused);
+}
+
+// "Delete all data" and signing out wait for transfers, which can take minutes.
+void DownloadManagerTest::aCleanupInterruptsATransfer()
+{
+    Fixture fixture;
+    fixture.manager.initialize();
+    QVERIFY(fixture.manager.enqueue(QStringLiteral("Job"), {}, {}, {fixture.song(QStringLiteral("One"))}));
+    QVERIFY(!fixture.fetcher.pending.front().stop());
+
+    QVERIFY(fixture.gate.closeAdmissions());
+    QVERIFY(fixture.fetcher.pending.front().stop());
+    fixture.fetcher.stopOldest();
+    QTRY_VERIFY(fixture.gate.waitForIdle(std::chrono::milliseconds(0)));
+    QCOMPARE(fixture.stateOf(QStringLiteral("One")), DownloadItemState::Queued);
+    QVERIFY(fixture.fetcher.pending.empty());
+
+    // It goes on by itself afterwards.
+    fixture.gate.reopen();
+    fixture.manager.refreshScheduling();
+    QCOMPARE(fixture.fetcher.pending.size(), size_t(1));
 }
 
 void DownloadManagerTest::twoTransfersAtOnce()
