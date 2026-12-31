@@ -18,12 +18,12 @@ T.AbstractButton {
 
     property bool onDark: false
 
-    readonly property int artSize: row.onDark ? 48 : 40
+    readonly property int artSize: row.onDark ? 48 : 44
     readonly property color ink: row.onDark ? Theme.fullscreenText : row.playing ? Theme.accentColor : Theme.fg
 
     signal menuRequested(point at, bool fromKeyboard)
 
-    implicitHeight: row.artSize + (row.onDark ? 20 : 16)
+    implicitHeight: row.artSize + (row.onDark ? 20 : 12)
     leftPadding: row.onDark ? 10 : 8
     rightPadding: row.onDark ? 12 : 8
     text: row.title
@@ -62,7 +62,7 @@ T.AbstractButton {
 
             Layout.preferredWidth: row.artSize
             Layout.preferredHeight: row.artSize
-            radius: row.onDark ? Theme.radiusMd : 6
+            radius: Theme.radiusMd
             source: row.artworkUrl
             artworkId: row.artworkId
             onDark: row.onDark

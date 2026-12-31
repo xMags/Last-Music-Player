@@ -34,6 +34,8 @@ class LiveRadioViewModel final : public QObject {
     Q_PROPERTY(lmp::ui::TrackListModel* stations READ stations CONSTANT FINAL)
     // What `stations` are, in words.
     Q_PROPERTY(QString title READ title NOTIFY changed FINAL)
+    // There is a station to change to beside the playing one.
+    Q_PROPERTY(bool hasOthers READ hasOthers NOTIFY changed FINAL)
     // The song the station says it plays now; empty while it names none.
     Q_PROPERTY(QString song READ song NOTIFY songChanged FINAL)
     // The playing station's colours, behind it in the full-screen player.
@@ -49,6 +51,7 @@ public:
 
     [[nodiscard]] TrackListModel* stations() { return &m_stations; }
     [[nodiscard]] QString title() const;
+    [[nodiscard]] bool hasOthers() const { return m_hasOthers; }
     [[nodiscard]] QString song() const;
     [[nodiscard]] QColor edge() const { return m_colours.edge; }
     [[nodiscard]] QColor middle() const { return m_colours.middle; }
@@ -74,6 +77,7 @@ private:
     TrackListModel m_stations;
     RadioColours m_colours;
     bool m_showsSaved = false;
+    bool m_hasOthers = false;
 };
 
 } // namespace lmp::ui

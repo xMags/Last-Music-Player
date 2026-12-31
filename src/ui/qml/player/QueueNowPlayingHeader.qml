@@ -46,15 +46,22 @@ ColumnLayout {
         }
     }
 
-    AppText {
+    RowLayout {
         Layout.fillWidth: true
         Layout.bottomMargin: 4
-        text: App.playerBar.title
-        font: Theme.nowPlayingTitle
-        lineHeight: Theme.lineHeightNowPlayingTitle
-        lineHeightMode: Text.FixedHeight
-        color: Theme.fg
-        elide: Text.ElideRight
+        spacing: 8
+
+        AppText {
+            Layout.fillWidth: true
+            text: App.playerBar.title
+            font: Theme.nowPlayingTitle
+            lineHeight: Theme.lineHeightNowPlayingTitle
+            lineHeightMode: Text.FixedHeight
+            color: Theme.fg
+            elide: Text.ElideRight
+        }
+
+        StationHeart {}
     }
 
     AppText {

@@ -297,6 +297,7 @@ set(LMP_UI_QML_FILES
     qml/player/SongOnAirButton.qml
     qml/player/SleepTimerButton.qml
     qml/player/SpeedButton.qml
+    qml/player/StationHeart.qml
     qml/player/StationList.qml
     qml/player/StationRow.qml
     qml/player/VolumeButton.qml
@@ -771,8 +772,8 @@ target_link_libraries(lmp_ui
 qt_add_shaders(lmp_ui "lmp_ui_shaders"
     PREFIX "/qt/qml/LastMusicPlayer"
     FILES
-        shaders/coverground.frag
         shaders/cardcover.frag
+        shaders/coverground.frag
         shaders/endfade.frag
         shaders/lyricsweep.frag
         shaders/meltcover.frag

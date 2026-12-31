@@ -4,12 +4,16 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The playing song above the queue in the side panel, as one more row of it or, when the
-// user asks for it in Settings, with a cover as wide as the panel.
+// The playing song or station above the rest of the side panel, as one more row of it or,
+// when the user asks for it in Settings, with a cover as wide as the panel.
 ColumnLayout {
+    property alias heading: label.text
+
     spacing: 8
 
     PanelHeading {
+        id: label
+
         Layout.fillWidth: true
         Layout.topMargin: 10
         text: qsTr("Now playing")
@@ -49,6 +53,16 @@ ColumnLayout {
                 source: App.playerBar.artworkUrl
                 artworkId: App.playerBar.artworkId
                 successive: true
+
+                // For a station's white logo on a white panel.
+                Rectangle {
+                    anchors.fill: parent
+                    visible: App.playerBar.live
+                    radius: Theme.radiusMd
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Theme.stroke
+                }
             }
 
             Column {
@@ -75,6 +89,8 @@ ColumnLayout {
                     elide: Text.ElideRight
                 }
             }
+
+            StationHeart {}
         }
     }
 }

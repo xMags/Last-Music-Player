@@ -2,8 +2,9 @@ import QtQuick
 import LastMusicPlayer
 
 // The panel at the window's end (App.layout.panel), a part of the window frame like the
-// sidebar: the page ends where it begins. It shows the queue with the history beside it, the lyrics, or the
-// devices; while a radio station plays, the station takes the place of queue and lyrics.
+// sidebar: the page ends where it begins. It shows the queue with the history beside it,
+// the lyrics, or the devices; while a radio station plays, the stations take the place of
+// queue and lyrics.
 GlassSurface {
     id: panel
 
@@ -25,7 +26,8 @@ GlassSurface {
     readonly property bool showsLyrics: content === ShellLayoutViewModel.Lyrics && !showsStation
         && !App.playerBar.episode
     readonly property bool showsQueue: !showsConnect && !showsStation && !showsLyrics
-    readonly property bool showsHistory: showsQueue && App.layout.queueTab === ShellLayoutViewModel.History
+    readonly property bool hasTabs: showsQueue || showsStation
+    readonly property bool showsHistory: hasTabs && App.layout.queueTab === ShellLayoutViewModel.History
 
     function followLayout() {
         if (!panel.open)
@@ -81,17 +83,6 @@ GlassSurface {
         }
     }
 
-    // Its rows reach 8px past the text on both sides, as those of the queue.
-    Loader {
-        anchors.fill: parent
-        anchors.leftMargin: 24 - 8
-        anchors.rightMargin: 24 - 8
-        anchors.topMargin: panel.titleStrip + 8
-        active: panel.visible && panel.showsStation
-
-        source: "../player/LiveRail.qml"
-    }
-
     Loader {
         anchors.fill: parent
         anchors.topMargin: panel.titleStrip
@@ -106,8 +97,8 @@ GlassSurface {
         x: 24
         y: panel.titleStrip + 8
         width: panel.width - 2 * 24
-        visible: panel.showsQueue
-        choices: [qsTr("Up Next"), qsTr("History")]
+        visible: panel.hasTabs
+        choices: [panel.showsStation ? qsTr("Stations") : qsTr("Up Next"), qsTr("History")]
         currentIndex: App.layout.queueTab
         // A song sent to the queue lands on the Up Next half.
         Component.onCompleted: App.effects.addQueueTarget(tabs, 0.25, 1)
@@ -122,19 +113,29 @@ GlassSurface {
         y: tabs.y + tabs.height + 16
         width: panel.width - 2 * 24
         height: panel.height - y
-        visible: panel.showsQueue
+        visible: panel.hasTabs
 
         // Stays, so that a playing queue keeps its place.
         Loader {
             anchors.fill: parent
             active: panel.wasOpened && App.queueRail.hasTrack
-            visible: !panel.showsHistory
+            visible: panel.showsQueue && !panel.showsHistory
 
             source: "../player/QueueRail.qml"
         }
 
+        // Its rows reach 8px past the text on both sides, as those of the queue.
+        Loader {
+            anchors.fill: parent
+            anchors.leftMargin: -8
+            anchors.rightMargin: -8
+            active: panel.visible && panel.showsStation && !panel.showsHistory
+
+            source: "../player/LiveRail.qml"
+        }
+
         SidePanelNote {
-            visible: !panel.showsHistory && !App.queueRail.hasTrack
+            visible: panel.showsQueue && !panel.showsHistory && !App.queueRail.hasTrack
             text: qsTr("No songs up next")
         }
 

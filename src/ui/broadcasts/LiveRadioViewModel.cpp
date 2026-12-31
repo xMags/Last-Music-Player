@@ -89,10 +89,12 @@ void LiveRadioViewModel::show(const QList<core::Track>& stations, const core::Tr
 
     // Another device reports every few seconds, mostly the same station.
     const RadioColours colours = radioColoursOf(radioLookOf(onAir));
-    if (areSaved == m_showsSaved && colours == m_colours) {
+    const bool hasOthers = stations.size() > (playingKey.isEmpty() ? 0 : 1);
+    if (areSaved == m_showsSaved && hasOthers == m_hasOthers && colours == m_colours) {
         return;
     }
     m_showsSaved = areSaved;
+    m_hasOthers = hasOthers;
     m_colours = colours;
     emit changed();
 }

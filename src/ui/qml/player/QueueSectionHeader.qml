@@ -50,11 +50,9 @@ Item {
 
         RailSectionLabel {
             Layout.fillWidth: true
-            Layout.maximumWidth: Number.POSITIVE_INFINITY
             visible: header.isFullscreen
             text: qsTr("NEXT IN QUEUE")
-            rule: false
-            textColor: header.labelColor
+            color: header.labelColor
         }
 
         T.AbstractButton {

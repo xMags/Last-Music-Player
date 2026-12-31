@@ -361,8 +361,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         .playerTime = makeTextStyle(
             {.family = text, .pixelSize = 11, .weight = kMedium, .tabularNumbers = true}),
         // "Live" in the place of the times, beside a radio station.
-        .liveLabel = makeTextStyle(
-            {.family = text, .pixelSize = 11, .weight = kBold, .letterSpacingEm = 0.08, .uppercase = true}),
+        .liveLabel = makeTextStyle({.family = text, .pixelSize = 13, .weight = kSemiBold}),
         // .repeat-one-badge: 8px, 800.
         .repeatBadge = makeTextStyle({.family = text, .pixelSize = 8, .weight = kExtraBold}),
         // A podcast episode's buttons: its speed, and the seconds in the arrows.

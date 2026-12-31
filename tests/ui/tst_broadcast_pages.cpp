@@ -555,9 +555,11 @@ void BroadcastPagesTest::aPlayingStationHasOthersBesideIt()
     QCOMPARE(beside.title(), QStringLiteral("Your stations"));
     QCOMPARE(offered.count(), 1);
     QVERIFY(isPlaying(0));
+    QVERIFY(!beside.hasOthers());
 
     m_stations->toggleSaved(5);
     QCOMPARE(offered.count(), 2);
+    QVERIFY(beside.hasOthers());
     beside.play(1);
     settle();
     QVERIFY(isPlaying(1));

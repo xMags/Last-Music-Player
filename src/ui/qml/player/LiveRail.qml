@@ -2,26 +2,21 @@ import QtQuick
 import QtQuick.Layouts
 import LastMusicPlayer
 
-// The right rail while a radio station plays: the station, then the ones to change to.
+// The side panel while a radio station plays: the station, then the others to change to.
 StationList {
     listHeader: ColumnLayout {
         spacing: 0
 
-        RailSectionLabel {
+        QueueNowPlaying {
             Layout.fillWidth: true
-            Layout.bottomMargin: 16
-            text: qsTr("On air")
+            Layout.bottomMargin: 18
+            heading: qsTr("On air")
         }
 
-        QueueNowPlayingHeader {
+        PanelHeading {
             Layout.fillWidth: true
-            Layout.bottomMargin: 22
-        }
-
-        RailSectionLabel {
-            Layout.fillWidth: true
-            Layout.bottomMargin: 10
-            visible: App.liveRadio.stations.count > 0
+            Layout.bottomMargin: 8
+            visible: App.liveRadio.hasOthers
             text: App.liveRadio.title
         }
     }
