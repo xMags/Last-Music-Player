@@ -179,6 +179,8 @@ private slots:
     void anotherSourcesPodcastsLeaveAtOnce();
     void startedEpisodesLead();
     void theLeadsStayWhereTheyAre();
+    void aNarrowPageHasFewerLeads();
+    void theBarGoesOnWithTheHeldLead();
 
     void aPodcastShowsItsEpisodes();
     void moreEpisodesFollow();
@@ -642,15 +644,18 @@ void PodcastPagesTest::startedEpisodesLead()
     settle();
 
     const EpisodeListModel& leads = *m_podcasts->leads();
-    QCOMPARE(leads.count(), 3);
+    QCOMPARE(leads.count(), 4);
+    QVERIFY(m_podcasts->leadStarted());
+    QVERIFY(!m_podcasts->leadsStarted());
     QCOMPARE(leads.episodeAt(0).artist, QStringLiteral("Show p2"));
     QVERIFY(valueAt(leads, 0, EpisodeListModel::StartedRole).toBool());
     // The newest follow, without the one that was heard.
-    QCOMPARE(titlesOf(leads).mid(1), QStringList({QStringLiteral("Episode 10"), QStringLiteral("Episode 8")}));
+    QCOMPARE(titlesOf(leads).mid(1),
+             QStringList({QStringLiteral("Episode 10"), QStringLiteral("Episode 8"), QStringLiteral("Episode 7")}));
     QCOMPARE(titlesOf(*m_podcasts->latest()),
-             QStringList({QStringLiteral("Episode 7"), QStringLiteral("Episode 6"), QStringLiteral("Episode 5"),
-                          QStringLiteral("Episode 4"), QStringLiteral("Episode 3"), QStringLiteral("Episode 2")}));
-    QVERIFY(m_podcasts->hasMoreLatest());
+             QStringList({QStringLiteral("Episode 6"), QStringLiteral("Episode 5"), QStringLiteral("Episode 4"),
+                          QStringLiteral("Episode 3"), QStringLiteral("Episode 2"), QStringLiteral("Episode 1")}));
+    QVERIFY(!m_podcasts->hasMoreLatest());
     QCOMPARE(m_podcasts->allLatest()->count(), 10);
 }
 
@@ -661,7 +666,7 @@ void PodcastPagesTest::theLeadsStayWhereTheyAre()
     m_navigator->push(Route(Route::Kind::Podcasts));
     settle();
     const QStringList before = titlesOf(*m_podcasts->leads());
-    QCOMPARE(before.size(), 3);
+    QCOMPARE(before.size(), 4);
 
     m_podcasts->toggleEpisode(m_podcasts->leads(), 1);
     settle();
@@ -674,6 +679,49 @@ void PodcastPagesTest::theLeadsStayWhereTheyAre()
     settle();
     QCOMPARE(playing(), QString());
     QVERIFY(valueAt(*m_podcasts->leads(), 1, EpisodeListModel::CurrentRole).toBool());
+}
+
+void PodcastPagesTest::aNarrowPageHasFewerLeads()
+{
+    m_followed->setFollowed(podcast(QStringLiteral("p1"), QStringLiteral("One")), true);
+    m_latest = episodes(5, 1);
+    m_navigator->push(Route(Route::Kind::Podcasts));
+    settle();
+    QCOMPARE(m_podcasts->latest()->count(), 1);
+
+    m_podcasts->setLeadColumns(3);
+    QCOMPARE(m_podcasts->leads()->count(), 3);
+    // The one that left is among the new ones instead.
+    QCOMPARE(titlesOf(*m_podcasts->latest()), QStringList({QStringLiteral("Episode 2"), QStringLiteral("Episode 1")}));
+
+    m_podcasts->setLeadColumns(4);
+    QCOMPARE(m_podcasts->leads()->count(), 4);
+}
+
+void PodcastPagesTest::theBarGoesOnWithTheHeldLead()
+{
+    m_followed->setFollowed(podcast(QStringLiteral("p1"), QStringLiteral("One")), true);
+    m_latest = episodes(4, 1);
+    m_navigator->push(Route(Route::Kind::Podcasts));
+    settle();
+    QVERIFY(!m_podcasts->leadStarted());
+
+    m_podcasts->toggleLead();
+    settle();
+    QCOMPARE(playing(), QStringLiteral("Episode 4"));
+    QVERIFY(m_podcasts->leadPlaying());
+
+    m_podcasts->toggleEpisode(m_podcasts->leads(), 2);
+    settle();
+    QCOMPARE(playing(), QStringLiteral("Episode 2"));
+    m_podcasts->toggleLead();
+    settle();
+    QCOMPARE(playing(), QString());
+    QVERIFY(!m_podcasts->leadPlaying());
+
+    m_podcasts->toggleLead();
+    settle();
+    QCOMPARE(playing(), QStringLiteral("Episode 2"));
 }
 
 // ---- The page of a podcast --------------------------------------------------

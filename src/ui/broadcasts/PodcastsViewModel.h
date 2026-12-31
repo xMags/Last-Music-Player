@@ -46,6 +46,13 @@ class PodcastsViewModel final : public QObject {
 
     // The first is the page's main card. They stay in place while it is open.
     Q_PROPERTY(lmp::ui::EpisodeListModel* leads READ leads CONSTANT FINAL)
+    // Every one of `leads` was started before.
+    Q_PROPERTY(bool leadsStarted READ leadsStarted NOTIFY changed FINAL)
+    // Whether the lead that toggleLead() goes on with was started, and whether one plays.
+    Q_PROPERTY(bool leadStarted READ leadStarted NOTIFY changed FINAL)
+    Q_PROPERTY(bool leadPlaying READ leadPlaying NOTIFY leadPlayingChanged FINAL)
+    // How many of them the page has room for.
+    Q_PROPERTY(int leadColumns READ leadColumns WRITE setLeadColumns NOTIFY changed FINAL)
     // The newest that aren't among the leads, and every new one there is.
     Q_PROPERTY(lmp::ui::EpisodeListModel* latest READ latest CONSTANT FINAL)
     Q_PROPERTY(lmp::ui::EpisodeListModel* allLatest READ allLatest CONSTANT FINAL)
@@ -73,7 +80,7 @@ class PodcastsViewModel final : public QObject {
     Q_PROPERTY(int columns READ columns WRITE setColumns NOTIFY columnsChanged FINAL)
 
 public:
-    static constexpr qsizetype LeadCount = 3;
+    static constexpr int MostLeads = 4;
     static constexpr qsizetype LatestCount = 6;
     // Fewer letters aren't searched for.
     static constexpr qsizetype ShortestName = 2;
@@ -99,6 +106,11 @@ public:
     explicit PodcastsViewModel(Parts parts, QObject* parent = nullptr);
 
     [[nodiscard]] EpisodeListModel* leads() { return &m_leads; }
+    [[nodiscard]] bool leadsStarted() const;
+    [[nodiscard]] bool leadStarted() const { return isLeadStarted(nextLead()); }
+    [[nodiscard]] bool leadPlaying() const { return m_isLeadPlaying; }
+    [[nodiscard]] int leadColumns() const { return m_leadColumns; }
+    void setLeadColumns(int columns);
     [[nodiscard]] EpisodeListModel* latest() { return &m_latest; }
     [[nodiscard]] EpisodeListModel* allLatest() { return &m_allLatest; }
     [[nodiscard]] bool hasMoreLatest() const { return m_hasMoreLatest; }
@@ -131,6 +143,8 @@ public:
     // Plays an episode of `episodes`, one of this object's lists, with those
     // after it, or pauses the one that plays.
     Q_INVOKABLE void toggleEpisode(lmp::ui::EpisodeListModel* episodes, int row);
+    // Goes on with the lead that the player holds, or with the first, or pauses it.
+    Q_INVOKABLE void toggleLead();
     // Opens the page of the episode's podcast.
     Q_INVOKABLE void openPodcastOf(lmp::ui::EpisodeListModel* episodes, int row);
     Q_INVOKABLE void prepareEpisodeMenu(lmp::ui::EpisodeListModel* episodes, int row);
@@ -138,6 +152,7 @@ public:
 signals:
     void changed();
     void columnsChanged();
+    void leadPlayingChanged();
     // `found` holds others than before.
     void foundChanged();
 
@@ -146,6 +161,10 @@ private:
     void followSource();
     void askForLatest();
     void showLatest();
+    void followLeads();
+    // The one that the player holds, or the first.
+    [[nodiscard]] int nextLead() const;
+    [[nodiscard]] bool isLeadStarted(int row) const;
     void showFollowed();
     // The popular podcasts, or those by the name.
     void askForPodcasts();
@@ -173,6 +192,8 @@ private:
     std::uint64_t m_request = 0;
     std::uint64_t m_latestRequest = 0;
     int m_columns = 0;
+    int m_leadColumns = MostLeads;
+    bool m_isLeadPlaying = false;
     bool m_isAsking = false;
     bool m_isAskingLatest = false;
     bool m_hasLatestFailed = false;

@@ -2,9 +2,11 @@ import QtQuick
 import LastMusicPlayer
 
 // A new episode in a list of several podcasts: the cover, the title, and its podcast
-// with how much is left of it.
+// with its day and how much is left of it.
 EpisodeButton {
     id: card
+
+    required property string dateText
 
     // How far the lit row reaches beyond the cover and the words, which stay in line
     // with the page.
@@ -23,8 +25,10 @@ EpisodeButton {
         }
 
         Rectangle {
+            anchors.right: parent.right
             anchors.bottom: parent.bottom
-            width: parent.width
+            // Under the words only.
+            width: parent.width - card.coverSize - 16
             height: 1
             color: Theme.stroke
         }
@@ -65,7 +69,7 @@ EpisodeButton {
             AppText {
                 width: parent.width
                 topPadding: 2
-                text: Direction.parts([card.podcast, card.timeText].filter(part => part !== "").join(" · "))
+                text: Direction.parts([card.podcast, card.dateText, card.timeText].filter(part => part !== "").join(" · "))
                 font: Theme.episodeText
                 lineHeight: Theme.lineHeightEpisodeText
                 lineHeightMode: Text.FixedHeight

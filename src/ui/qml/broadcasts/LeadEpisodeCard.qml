@@ -1,177 +1,159 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Layouts
 import LastMusicPlayer
 
-// The first thing to go on with on the Podcasts page: a large card in the colours of
-// the episode's cover. It plays or pauses wherever it is pressed; its button says so,
-// and is there for the keyboard. The podcast's name opens the podcast.
-Item {
+// An episode to go on with, on the Podcasts page: its cover, which fades into a ground in
+// the cover's colour, then the podcast, the title and how much is left. It plays or pauses
+// wherever it is pressed; the podcast's name opens the podcast.
+EpisodeButton {
     id: card
 
-    required property string title
-    required property string podcast
-    required property url artworkUrl
-    required property string artworkId
-    required property string timeText
-    required property real progress
-    required property bool started
-    required property bool playing
-    // Little room: a smaller cover and title.
-    property bool narrow: false
+    readonly property int inset: 16
+    // How far the words reach up over the faded foot of the cover.
+    readonly property int overlap: 14
+    readonly property HoverRise rise: HoverRise { lifted: card.hovered }
 
-    readonly property int padding: 24
-    // Leaves the words what their button needs.
-    readonly property int coverSize: Math.min(narrow ? 180 : 220, width - 2 * padding - columnGap - 150)
-    readonly property int columnGap: narrow ? 20 : 26
-    readonly property string action: started ? qsTr("Continue") : qsTr("Play")
-
-    signal playRequested()
     signal podcastRequested()
-    signal menuRequested(point at, bool fromKeyboard)
 
-    implicitHeight: Math.max(220, words.height + 12 + foot.height) + 2 * padding
-
-    Keys.onMenuPressed: card.menuRequested(Qt.point(width / 2, height / 2), true)
-
-    TapHandler {
-        acceptedButtons: Qt.RightButton
-        onTapped: eventPoint => card.menuRequested(eventPoint.position, false)
-    }
+    implicitHeight: width - overlap + words.implicitHeight + inset
 
     HoverHandler {
         id: pointer
     }
 
-    HoverRise {
-        id: rise
+    contentItem: Item {
+        CardFrame {
+            id: frame
 
-        lifted: pointer.hovered
-    }
+            anchors.fill: parent
+            hovered: card.hovered
+            rise: card.rise
+            pointerAt: pointer.point.position
+            radius: ground.radius
 
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: card.playRequested()
-    }
+            CoverGround {
+                id: ground
 
-    CoverGround {
-        id: ground
+                anchors.fill: parent
+                radius: 16
+                cover: card.artworkUrl
+                glowCentre: Qt.point(width / 2, 0.8 * width)
+                glowRadius: Qt.size(1.1 * width, 0.9 * width)
+            }
 
-        transform: rise
-        anchors.fill: parent
-        cover: card.artworkUrl
-        glowCentre: Qt.point(Direction.place(0.24 * width, 0, width), 0.4 * height)
-        glowRadius: Qt.size(520, 340)
-    }
+            ArtTile {
+                id: cover
 
-    // The cover's shadow falls on the card only.
-    Item {
-        anchors.fill: parent
-        transform: rise
-        visible: !Theme.highContrast
-        clip: true
+                width: parent.width
+                height: width
+                radius: 0
+                source: card.artworkUrl
+                artworkId: card.artworkId
 
-        AppRectangularShadow {
-            x: cover.x
-            y: cover.y
-            width: cover.width
-            height: cover.height
-            offset.y: 14
-            blur: 34
-            color: Qt.rgba(0, 0, 0, 0.32)
-            radius: cover.radius
-        }
-    }
+                layer.enabled: true
+                layer.smooth: true
+                layer.effect: ShaderEffect {
+                    // Read by the shader, by name.
+                    readonly property real side: cover.width
+                    readonly property real cornerRadius: ground.radius
 
-    ArtTile {
-        id: cover
-
-        transform: rise
-        anchors.left: parent.left
-        anchors.leftMargin: card.padding
-        y: card.padding
-        width: card.coverSize
-        height: card.coverSize
-        radius: 16
-        source: card.artworkUrl
-        artworkId: card.artworkId
-    }
-
-    Column {
-        id: words
-
-        transform: rise
-        anchors.left: cover.right
-        anchors.leftMargin: card.columnGap
-        anchors.right: parent.right
-        anchors.rightMargin: card.padding
-        y: card.padding
-        spacing: 6
-
-        LinkButton {
-            id: podcastLink
-
-            anchors.left: parent.left
-            width: Math.min(implicitWidth, parent.width)
-            text: card.podcast
-            labelFont: Theme.episodeLabel
-            labelColor: podcastLink.hovered ? ground.ink : ground.quietInk
-            focusColor: ground.ink
-            onClicked: card.podcastRequested()
+                    fragmentShader: "qrc:/qt/qml/LastMusicPlayer/shaders/cardcover.frag.qsb"
+                }
+            }
         }
 
-        AppText {
-            width: parent.width
-            text: card.title
-            font: card.narrow ? Theme.leadTitleSmall : Theme.leadTitle
-            lineHeight: card.narrow ? Theme.lineHeightLeadTitleSmall : Theme.lineHeightLeadTitle
-            lineHeightMode: Text.FixedHeight
-            color: ground.ink
-            wrapMode: Text.Wrap
-            maximumLineCount: 3
-            elide: Text.ElideRight
-            Accessible.role: Accessible.Heading
+        FocusRing {
+            transform: card.rise
+            shown: card.visualFocus
+            controlRadius: ground.radius
         }
-    }
 
-    Column {
-        id: foot
+        Column {
+            id: words
 
-        transform: rise
-        anchors.left: words.left
-        anchors.right: words.right
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: card.padding
-        spacing: 14
+            transform: card.rise
+            x: card.inset
+            y: card.width - card.overlap
+            width: card.width - 2 * card.inset
 
-        Row {
-            width: parent.width
-            spacing: 12
+            LinkButton {
+                id: podcastLink
 
-            EpisodeProgress {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: card.started
-                width: parent.width - time.width - parent.spacing
-                progress: card.progress
-                ink: ground.ink
+                anchors.left: parent.left
+                width: Math.min(implicitWidth, parent.width)
+                text: card.podcast
+                labelFont: Theme.episodeText
+                labelColor: podcastLink.hovered ? ground.ink : ground.quietInk
+                focusColor: ground.ink
+                onClicked: card.podcastRequested()
             }
 
             AppText {
-                id: time
-
-                text: card.timeText
-                font: Theme.episodeLabel
-                lineHeight: Theme.lineHeightEpisodeLabel
+                width: parent.width
+                topPadding: 2
+                // Two lines also for a short title, so the cards of a row are equally high.
+                height: topPadding + 2 * lineHeight
+                text: card.title
+                font: Theme.leadTitle
+                lineHeight: Theme.lineHeightLeadTitle
                 lineHeightMode: Text.FixedHeight
-                color: ground.quietInk
+                color: ground.ink
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+            }
+
+            RowLayout {
+                width: parent.width
+                height: 32
+                spacing: 10
+
+                Item {
+                    implicitWidth: 16
+                    implicitHeight: 16
+
+                    Icon {
+                        anchors.centerIn: parent
+                        visible: !card.current
+                        name: "play"
+                        size: 16
+                        color: ground.ink
+                    }
+
+                    EqBars {
+                        anchors.centerIn: parent
+                        visible: card.current
+                        running: card.playing
+                        color: ground.ink
+                    }
+                }
+
+                EpisodeProgress {
+                    Layout.fillWidth: true
+                    visible: card.started
+                    progress: card.progress
+                    ink: ground.ink
+                }
+
+                AppText {
+                    Layout.fillWidth: !card.started
+                    text: card.timeText
+                    font: Theme.episodeText
+                    color: ground.quietInk
+                    elide: Text.ElideRight
+                }
+
+                DownloadMark {
+                    remoteUrl: card.remoteUrl
+                }
             }
         }
+    }
 
-        WhitePill {
-            anchors.left: parent.left
-            text: card.playing ? qsTr("Pause") : card.action
-            playing: card.playing
-            ink: Theme.highContrast ? Theme.accentInk : ground.edge
-            onClicked: card.playRequested()
-        }
+    // Arrives in the page cascade when the page has just opened.
+    CascadeIn {
+        target: card.contentItem
     }
 }

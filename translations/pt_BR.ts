@@ -2804,18 +2804,14 @@
     </message>
 </context>
 <context>
-    <name>LeadEpisodeCard</name>
+    <name>LeadEpisodes</name>
     <message>
-        <source>Continue</source>
-        <translation>Continuar</translation>
+        <source>Continue listening</source>
+        <translation>Continuar ouvindo</translation>
     </message>
     <message>
-        <source>Play</source>
-        <translation>Tocar</translation>
-    </message>
-    <message>
-        <source>Pause</source>
-        <translation>Pausar</translation>
+        <source>Listen now</source>
+        <translation>Ouvir agora</translation>
     </message>
 </context>
 <context>
@@ -4031,6 +4027,14 @@
 <context>
     <name>PodcastsPage</name>
     <message>
+        <source>Podcasts</source>
+        <translation>Podcasts</translation>
+    </message>
+    <message>
+        <source>Search podcasts</source>
+        <translation>Buscar podcasts</translation>
+    </message>
+    <message>
         <source>New episodes</source>
         <translation>Novos episódios</translation>
     </message>
@@ -4783,6 +4787,10 @@
     <message>
         <source>History</source>
         <translation>Histórico</translation>
+    </message>
+    <message>
+        <source>Stations</source>
+        <translation>Estações</translation>
     </message>
     <message>
         <source>No songs up next</source>

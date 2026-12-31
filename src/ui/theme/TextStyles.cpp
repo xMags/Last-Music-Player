@@ -182,8 +182,7 @@ TextStyles TextStyles::build(const FontFamilies& families)
         // The tuned stop's name on the Live radio page.
         .radioStop = makeTextStyle({.family = display, .pixelSize = 17, .weight = kBold}),
         // The podcast pages: the cards of the episodes to go on with, and the lists.
-        .leadTitle = makeTextStyle(
-            {.family = display, .pixelSize = 25, .weight = kBold, .lineHeight = 31, .letterSpacingEm = -0.01}),
+        .leadTitle = makeTextStyle({.family = text, .pixelSize = 16, .weight = kBold, .lineHeight = 21}),
         .leadTitleSmall = makeTextStyle(
             {.family = display, .pixelSize = 20, .weight = kBold, .lineHeight = 26, .letterSpacingEm = -0.01}),
         .sideTitle = makeTextStyle({.family = text, .pixelSize = 15, .weight = kSemiBold, .lineHeight = 20}),

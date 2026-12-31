@@ -9,8 +9,8 @@ import LastMusicPlayer
 Item {
     id: page
 
-    // Narrower than this, the new episodes stand in one column.
-    readonly property int twoColumnsWidth: 720
+    // A new episode takes this much room at least, in up to three columns.
+    readonly property int leastEpisodeWidth: 260
 
     function openEpisodeMenu(episodes: EpisodeListModel, index: int, card: Item, at: point, fromKeyboard: bool) {
         App.podcasts.prepareEpisodeMenu(episodes, index)
@@ -48,20 +48,45 @@ Item {
         header: Column {
             id: header
 
-            readonly property bool isWide: width >= page.twoColumnsWidth
             readonly property bool browsing: !App.podcasts.searching
             readonly property bool hasOwn: leads.visible || latest.visible || followed.visible
 
             width: shows.contentWidth
             topPadding: 16
 
-            PodcastsHead {
+            Item {
                 width: parent.width
+                height: head.height
+
+                PodcastsHead {
+                    id: head
+
+                    width: parent.width
+                }
+
+                PageHeading {
+                    id: heading
+
+                    title: qsTr("Podcasts")
+                    canPlay: header.browsing && App.podcasts.leads.count > 0
+                    playing: App.podcasts.leadPlaying
+                    started: App.podcasts.leadStarted
+                    onPlayClicked: App.podcasts.toggleLead()
+                    tools: RoundAction {
+                        iconName: "browse"
+                        toolTip: qsTr("Search podcasts")
+                        Accessible.name: qsTr("Search podcasts")
+                        onClicked: {
+                            heading.scrollToTop()
+                            head.focusSearch()
+                        }
+                    }
+                }
             }
 
             Item {
                 width: 1
-                height: 18
+                height: 26
             }
 
             Column {
@@ -72,7 +97,6 @@ Item {
                     id: leads
 
                     width: parent.width
-                    narrow: !header.isWide
                     onMenuRequested: (index, card, at, fromKeyboard) =>
                         page.openEpisodeMenu(App.podcasts.leads, index, card, at, fromKeyboard)
                 }
@@ -90,7 +114,8 @@ Item {
                         id: latestCards
 
                         width: parent.width
-                        columns: header.isWide ? 2 : 1
+                        columns: Math.max(1, Math.min(3, Math.floor((width + columnSpacing)
+                            / (page.leastEpisodeWidth + columnSpacing))))
                         columnSpacing: 32
 
                         Repeater {

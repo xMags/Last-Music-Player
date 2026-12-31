@@ -4,6 +4,12 @@ import LastMusicPlayer
 
 // The first row of the Podcasts page: its title, and the search by name.
 RowLayout {
+    id: head
+
+    function focusSearch() {
+        search.focusField()
+    }
+
     height: 44
     spacing: 10
 
@@ -17,6 +23,8 @@ RowLayout {
     }
 
     SearchField {
+        id: search
+
         Layout.fillWidth: true
         Layout.preferredWidth: 264
         Layout.maximumWidth: 264

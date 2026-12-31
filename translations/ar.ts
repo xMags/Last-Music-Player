@@ -2828,18 +2828,14 @@
     </message>
 </context>
 <context>
-    <name>LeadEpisodeCard</name>
+    <name>LeadEpisodes</name>
     <message>
-        <source>Continue</source>
-        <translation>استمرار</translation>
+        <source>Continue listening</source>
+        <translation>متابعة الاستماع</translation>
     </message>
     <message>
-        <source>Play</source>
-        <translation>تشغيل</translation>
-    </message>
-    <message>
-        <source>Pause</source>
-        <translation>إيقاف مؤقت</translation>
+        <source>Listen now</source>
+        <translation>استمع الآن</translation>
     </message>
 </context>
 <context>
@@ -4099,6 +4095,14 @@
 <context>
     <name>PodcastsPage</name>
     <message>
+        <source>Podcasts</source>
+        <translation>البودكاست</translation>
+    </message>
+    <message>
+        <source>Search podcasts</source>
+        <translation>البحث في البودكاست</translation>
+    </message>
+    <message>
         <source>New episodes</source>
         <translation>حلقات جديدة</translation>
     </message>
@@ -4867,6 +4871,10 @@
     <message>
         <source>History</source>
         <translation>السجل</translation>
+    </message>
+    <message>
+        <source>Stations</source>
+        <translation>المحطات</translation>
     </message>
     <message>
         <source>No songs up next</source>

@@ -14,7 +14,7 @@ Item {
     readonly property color ink: Theme.highContrast ? Theme.fg : "white"
     readonly property color quietInk: Theme.highContrast ? Theme.fg : Qt.rgba(1, 1, 1, 0.88)
     readonly property color edge: Theme.highContrast ? Theme.surface : shades.edge
-    readonly property int radius: 20
+    property int radius: 20
 
     CoverShades {
         id: shades

@@ -2804,18 +2804,14 @@
     </message>
 </context>
 <context>
-    <name>LeadEpisodeCard</name>
+    <name>LeadEpisodes</name>
     <message>
-        <source>Continue</source>
-        <translation>जारी रखें</translation>
+        <source>Continue listening</source>
+        <translation>सुनना जारी रखें</translation>
     </message>
     <message>
-        <source>Play</source>
-        <translation>चलाएं</translation>
-    </message>
-    <message>
-        <source>Pause</source>
-        <translation>पॉज़ करें</translation>
+        <source>Listen now</source>
+        <translation>अभी सुनें</translation>
     </message>
 </context>
 <context>
@@ -4031,6 +4027,14 @@
 <context>
     <name>PodcastsPage</name>
     <message>
+        <source>Podcasts</source>
+        <translation>पॉडकास्ट</translation>
+    </message>
+    <message>
+        <source>Search podcasts</source>
+        <translation>पॉडकास्ट खोजें</translation>
+    </message>
+    <message>
         <source>New episodes</source>
         <translation>नए एपिसोड</translation>
     </message>
@@ -4783,6 +4787,10 @@
     <message>
         <source>History</source>
         <translation>हिस्ट्री</translation>
+    </message>
+    <message>
+        <source>Stations</source>
+        <translation>स्टेशन</translation>
     </message>
     <message>
         <source>No songs up next</source>

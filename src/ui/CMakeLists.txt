@@ -87,7 +87,6 @@ set(LMP_UI_QML_FILES
     qml/broadcasts/RadioStop.qml
     qml/broadcasts/RadioWaves.qml
     qml/broadcasts/RecentStations.qml
-    qml/broadcasts/SideEpisodeCard.qml
     qml/broadcasts/StationBarTools.qml
     qml/broadcasts/StationCountryPicker.qml
     qml/broadcasts/StationTile.qml
@@ -773,6 +772,7 @@ qt_add_shaders(lmp_ui "lmp_ui_shaders"
     PREFIX "/qt/qml/LastMusicPlayer"
     FILES
         shaders/coverground.frag
+        shaders/cardcover.frag
         shaders/endfade.frag
         shaders/lyricsweep.frag
         shaders/meltcover.frag

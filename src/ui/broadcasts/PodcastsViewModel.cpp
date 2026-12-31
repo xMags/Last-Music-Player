@@ -14,7 +14,9 @@
 
 #include <QSet>
 
+#include <algorithm>
 #include <optional>
+#include <ranges>
 #include <utility>
 
 namespace lmp::ui {
@@ -66,6 +68,8 @@ PodcastsViewModel::PodcastsViewModel(Parts parts, QObject* parent)
 {
     connect(&m_parts.navigator, &Navigator::currentChanged, this, &PodcastsViewModel::followNavigator);
     connect(&m_parts.places, &core::podcasts::EpisodePlaces::changed, this, &PodcastsViewModel::showLatest);
+    connect(&m_leads, &EpisodeListModel::dataChanged, this, &PodcastsViewModel::followLeads);
+    connect(&m_leads, &EpisodeListModel::countChanged, this, &PodcastsViewModel::followLeads);
     connect(&m_parts.followed, &core::podcasts::FollowedPodcasts::changed, this, [this]() {
         showFollowed();
         if (isPodcastsPage(m_parts.navigator.current().kind())) {
@@ -168,9 +172,9 @@ void PodcastsViewModel::showLatest()
 
     const QList<core::Track> newOnes = m_allLatest.episodes();
     QList<core::Track> leads;
-    take(leads, m_leads.episodes(), LeadCount);
-    take(leads, m_parts.places.started(), LeadCount);
-    take(leads, newOnes, LeadCount);
+    take(leads, m_leads.episodes(), m_leadColumns);
+    take(leads, m_parts.places.started(), m_leadColumns);
+    take(leads, newOnes, m_leadColumns);
     m_leads.setEpisodes(leads);
 
     QList<core::Track> others;
@@ -178,6 +182,45 @@ void PodcastsViewModel::showLatest()
     m_hasMoreLatest = others.size() > LatestCount;
     m_latest.setEpisodes(others.first(std::min(others.size(), LatestCount)));
     emit changed();
+}
+
+void PodcastsViewModel::setLeadColumns(int columns)
+{
+    const int leadColumns = std::clamp(columns, 1, MostLeads);
+    if (leadColumns == m_leadColumns) {
+        return;
+    }
+    m_leadColumns = leadColumns;
+    showLatest();
+}
+
+bool PodcastsViewModel::leadsStarted() const
+{
+    const auto rows = std::views::iota(0, m_leads.count());
+    return !rows.empty() && std::ranges::all_of(rows, [this](int row) { return isLeadStarted(row); });
+}
+
+bool PodcastsViewModel::isLeadStarted(int row) const
+{
+    return m_leads.has(row) && m_leads.data(m_leads.index(row), EpisodeListModel::StartedRole).toBool();
+}
+
+int PodcastsViewModel::nextLead() const
+{
+    const auto rows = std::views::iota(0, m_leads.count());
+    const auto held = std::ranges::find_if(rows, [this](int row) { return m_leads.isCurrent(row); });
+    return held != rows.end() ? *held : 0;
+}
+
+void PodcastsViewModel::followLeads()
+{
+    const auto rows = std::views::iota(0, m_leads.count());
+    const bool isPlaying = std::ranges::any_of(rows, [this](int row) {
+        return m_leads.data(m_leads.index(row), EpisodeListModel::PlayingRole).toBool();
+    });
+    if (std::exchange(m_isLeadPlaying, isPlaying) != isPlaying) {
+        emit leadPlayingChanged();
+    }
 }
 
 void PodcastsViewModel::showFollowed()
@@ -344,6 +387,11 @@ void PodcastsViewModel::toggleEpisode(EpisodeListModel* episodes, int row)
         return;
     }
     m_parts.actions.play(episodes->episodeAt(row), episodes->episodes().sliced(row));
+}
+
+void PodcastsViewModel::toggleLead()
+{
+    toggleEpisode(&m_leads, nextLead());
 }
 
 void PodcastsViewModel::openPodcastOf(EpisodeListModel* episodes, int row)
