@@ -239,6 +239,8 @@ void TstMusicServices::subsonicSignInKeepsNoPassword()
     QVERIFY(!json(kept).contains("sesame"));
     QVERIFY(!rig.transport.requests.first().url.toString().contains(QStringLiteral("sesame")));
     QCOMPARE(queryValue(rig.transport.requests.first(), QStringLiteral("t")).size(), 32);
+    // A server turns away an app that names a newer protocol than its own.
+    QCOMPARE(queryValue(rig.transport.requests.first(), QStringLiteral("v")), QStringLiteral("1.13.0"));
 
     // Without a name the password is an API key, and the server says whose.
     rig.transport.script(rest("tokenInfo"),

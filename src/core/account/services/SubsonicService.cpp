@@ -28,6 +28,10 @@ constexpr QLatin1StringView HashKey{"token"};
 constexpr QLatin1StringView SaltKey{"salt"};
 constexpr QLatin1StringView ApiKey{"key"};
 
+// The oldest protocol with the hashed sign-in. A server refuses a newer one than
+// its own, and the calls that came later do not depend on it.
+constexpr QLatin1StringView ProtocolVersion{"1.13.0"};
+
 constexpr int SongsPerPage = 500;
 constexpr int AlbumsPerPage = 500;
 constexpr int RelatedSongs = 25;
@@ -79,7 +83,7 @@ void addSignIn(Query& query, const QJsonObject& session)
             .add(QLatin1StringView("t"), textOf(session, HashKey))
             .add(QLatin1StringView("s"), textOf(session, SaltKey));
     }
-    query.add(QLatin1StringView("v"), QStringLiteral("1.16.1"))
+    query.add(QLatin1StringView("v"), QString(ProtocolVersion))
         .add(QLatin1StringView("c"), QStringLiteral("LastMusicPlayer"))
         .add(QLatin1StringView("f"), QStringLiteral("json"));
 }
