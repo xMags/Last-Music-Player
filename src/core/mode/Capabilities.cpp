@@ -104,6 +104,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     result.editServerPlaylists = account;
     result.likeOnServer = account;
     result.recordServerHistory = account;
+    result.clearServerHistory = account && !serverLists(core::account::features::LastingHistory);
     result.syncLibrary = accountValidated;
     result.importLocalHistory = accountValidated;
     // The cached profile is the one the user last signed in as, also in a

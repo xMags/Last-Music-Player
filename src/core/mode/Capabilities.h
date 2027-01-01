@@ -86,6 +86,7 @@ struct Capabilities {
     Q_PROPERTY(bool editServerPlaylists MEMBER editServerPlaylists FINAL)
     Q_PROPERTY(bool likeOnServer MEMBER likeOnServer FINAL)
     Q_PROPERTY(bool recordServerHistory MEMBER recordServerHistory FINAL)
+    Q_PROPERTY(bool clearServerHistory MEMBER clearServerHistory FINAL)
     Q_PROPERTY(bool syncLibrary MEMBER syncLibrary FINAL)
     Q_PROPERTY(bool importLocalHistory MEMBER importLocalHistory FINAL)
     Q_PROPERTY(bool showAccountProfile MEMBER showAccountProfile FINAL)
@@ -148,6 +149,7 @@ public:
     bool editServerPlaylists = false;
     bool likeOnServer = false;
     bool recordServerHistory = false;
+    bool clearServerHistory = false;
     // History, likes, preferences and library synchronised with the service.
     bool syncLibrary = false;
     // Offer to bring the local listening history into the account.

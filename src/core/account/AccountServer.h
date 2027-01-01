@@ -76,6 +76,8 @@ inline constexpr QLatin1StringView Skips{"skips"};
 // sign-in itself: it is never handed to another device, and there is no
 // smaller version to ask for.
 inline constexpr QLatin1StringView DirectFiles{"direct-files"};
+// The server keeps its listening history for good: it has no call to clear it.
+inline constexpr QLatin1StringView LastingHistory{"lasting-history"};
 } // namespace features
 
 // Whose API a server speaks.

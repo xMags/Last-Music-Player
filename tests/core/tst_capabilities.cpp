@@ -53,6 +53,7 @@ const std::array kRows{
     Row{"editServerPlaylists", &Capabilities::editServerPlaylists, {false, true}},
     Row{"likeOnServer", &Capabilities::likeOnServer, {false, true}},
     Row{"recordServerHistory", &Capabilities::recordServerHistory, {false, true}},
+    Row{"clearServerHistory", &Capabilities::clearServerHistory, {false, true}},
     Row{"syncLibrary", &Capabilities::syncLibrary, {false, true}},
     Row{"importLocalHistory", &Capabilities::importLocalHistory, {false, true}},
     Row{"showAccountProfile", &Capabilities::showAccountProfile, {false, true}},
@@ -128,6 +129,7 @@ private slots:
     void buildWithoutServiceKeepsOnlyTheProfile();
     void noNetworkStopsStreaming_data();
     void noNetworkStopsStreaming();
+    void aServerThatKeepsItsHistoryOffersNoClearing();
     void lowQualityOnlyOnMeteredConnections();
     void anAccountLendsNothingToOfflineMode();
     void melometaFindsMusicButPlaysNone();
@@ -239,6 +241,14 @@ void CapabilitiesTest::noNetworkStopsStreaming()
     inputs.connectivity.online = false;
     expectOnly(inputs, readyRowsExcept(mode, {QStringLiteral("playRadio"), QStringLiteral("streamRemoteSongs"),
                                               QStringLiteral("controlOtherDevices")}));
+}
+
+void CapabilitiesTest::aServerThatKeepsItsHistoryOffersNoClearing()
+{
+    CapabilityInputs inputs = readyInputs(SourceMode::Account);
+    inputs.accountServerFeatures = QStringList{QStringLiteral("lasting-history")};
+    QVERIFY(!Capabilities::compute(inputs).clearServerHistory);
+    QVERIFY(Capabilities::compute(inputs).recordServerHistory);
 }
 
 void CapabilitiesTest::lowQualityOnlyOnMeteredConnections()

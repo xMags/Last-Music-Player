@@ -26,6 +26,7 @@ constexpr std::array kKnownFeatures{
     features::Catalog, features::Search,    features::Lyrics,       features::Related,  features::Import,
     features::Shares,  features::Connect,   features::Artists,      features::Countries, features::SearchGroups,
     features::Podcasts, features::Stations, features::Skips,        features::DirectFiles,
+    features::LastingHistory,
 };
 
 struct KindName {

@@ -192,7 +192,7 @@ MusicService::Answer<AccountServer> SubsonicService::describe(AccountServerAddre
     server.path = address.path;
     server.name = accountServerName(type, QStringLiteral("Subsonic"));
     server.passwordSignIn = true;
-    server.features = {features::Lyrics, features::Related, features::DirectFiles};
+    server.features = {features::Lyrics, features::Related, features::DirectFiles, features::LastingHistory};
     co_return server;
 }
 

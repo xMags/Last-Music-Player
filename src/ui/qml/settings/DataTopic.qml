@@ -27,7 +27,7 @@ SettingsGroup {
 
     SettingsSection {
         SettingsRow {
-            shown: topic.accountData
+            shown: topic.accountData && App.capabilities.clearServerHistory
             title: qsTr("Clear listening history")
             iconName: "history"
             description: App.dataPrivacy.historySubtitle
