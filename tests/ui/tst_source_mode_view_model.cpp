@@ -171,9 +171,6 @@ void SourceModeViewModelTest::aRequestOpensTheSignIn()
     QSignalSpy requested(m_model.get(), &SourceModeViewModel::signInRequested);
     m_model->requestSignIn();
     QCOMPARE(requested.count(), 1);
-    QVERIFY(!requested.takeFirst().constFirst().toBool());
-    m_model->requestSignIn(true);
-    QVERIFY(requested.takeFirst().constFirst().toBool());
     QCOMPARE(m_fixture->modes.mode(), SourceMode::Addons);
 }
 
@@ -226,7 +223,7 @@ void SourceModeViewModelTest::cancelledSignInShowsNoError()
 void SourceModeViewModelTest::cancellingWhileTheServerIsCheckedStopsTheSignIn()
 {
     const QString serverPath = QStringLiteral("/v1/server");
-    m_model->signInToServer(QStringLiteral("http://192.168.1.20:4810"));
+    m_model->connectInBrowser(QStringLiteral("http://192.168.1.20:4810"));
     QVERIFY(m_model->checkingServer());
     QTRY_COMPARE(m_fixture->session.transport.waitingCount(serverPath), 1);
 

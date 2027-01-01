@@ -113,6 +113,7 @@ private slots:
     void eachServiceSaysHowItIs();
     void oneAccountAtATime();
     void signInOpensWhereItWasAskedFor();
+    void jellyfinConnectsInItsOwnWindow();
     void theLabelTurnsOnlyThisPcOff();
     void playbackSetupReleasesEachDialogOnClose();
     void theSignInScreenGoesOnWithoutAnAccount();
@@ -226,7 +227,9 @@ void AccountsTopicTest::eachServiceSaysHowItIs()
 {
     show(AccountsQml);
     QVERIFY(find(QStringLiteral("Last Music")));
-    QVERIFY(find(QStringLiteral("Your own server")));
+    QVERIFY(find(QStringLiteral("Other server")));
+    QVERIFY(find(QStringLiteral("Jellyfin")));
+    QVERIFY(find(QStringLiteral("Subsonic")));
     QVERIFY(find(QStringLiteral("Sign in"))->isEnabled());
     QVERIFY(find(QStringLiteral("Display name")));
     // Shown, but not to be used yet.
@@ -259,8 +262,52 @@ void AccountsTopicTest::signInOpensWhereItWasAskedFor()
     QTest::keyClick(m_window.get(), Qt::Key_Escape);
     QTRY_VERIFY(!find(QStringLiteral("Continue with Magneto Account")));
 
+    // The first row with a server.
     click(QStringLiteral("Connect"));
-    QTRY_VERIFY(find(QStringLiteral("Your server's owner can send you an invite.")));
+    QTRY_VERIFY(find(QStringLiteral("Connect Jellyfin")));
+    QVERIFY(!find(QStringLiteral("Use an API key")));
+}
+
+void AccountsTopicTest::jellyfinConnectsInItsOwnWindow()
+{
+    auto& transport = m_modes->session.transport;
+    show(AccountsQml);
+    click(QStringLiteral("Connect"));
+    QTRY_VERIFY(find(QStringLiteral("Connect Jellyfin")));
+    const auto type = [this](const QString& text) {
+        for (const QChar letter : text) {
+            QTest::keyClick(m_window.get(), letter.toLatin1());
+        }
+        QTest::keyClick(m_window.get(), Qt::Key_Tab);
+    };
+    m_window->requestActivate();
+    QVERIFY(QTest::qWaitForWindowActive(m_window.get()));
+    QTRY_VERIFY(m_window->activeFocusItem() && m_window->activeFocusItem()->property("placeholderText").isValid());
+    type(QStringLiteral("music.example.com"));
+    type(QStringLiteral("ada"));
+    for (const QChar letter : QStringLiteral("wrong")) {
+        QTest::keyClick(m_window.get(), letter.toLatin1());
+    }
+
+    const auto server = lmp::test::FakeHttpTransport::ok(R"({"ProductName":"Jellyfin Server","ServerName":"Den"})");
+    const QString signInPath = QStringLiteral("/Users/AuthenticateByName");
+    transport.script(QStringLiteral("/System/Info/Public"), server);
+    transport.script(signInPath, lmp::test::FakeHttpTransport::failed(lmp::core::FailureKind::Unauthorized, 401));
+    QTest::keyClick(m_window.get(), Qt::Key_Return);
+    QTRY_VERIFY(find(QStringLiteral("The name or password is wrong.")));
+    QCOMPARE(transport.requests.last().body, QByteArray(R"({"Pw":"wrong","Username":"ada"})"));
+
+    transport.script(QStringLiteral("/System/Info/Public"), server);
+    transport.script(signInPath, lmp::test::FakeHttpTransport::ok(R"({"AccessToken":"t","User":{"Id":"u"}})"));
+    transport.script(QStringLiteral("/Users/Me"), lmp::test::FakeHttpTransport::ok(R"({"Id":"u","Name":"ada"})"));
+    m_source->connectWithPassword(lmp::ui::SourceModeViewModel::Service::Jellyfin, QStringLiteral("music.example.com"),
+                                  QStringLiteral("ada"), QStringLiteral("right"));
+    QTRY_VERIFY(!find(QStringLiteral("Connect Jellyfin")));
+    QTRY_VERIFY(find(QStringLiteral("music.example.com · ada")));
+    QVERIFY(find(QStringLiteral("Disconnect first to switch")));
+    for (const auto& request : std::as_const(transport.requests)) {
+        QCOMPARE(request.url.host(), QStringLiteral("music.example.com"));
+    }
 }
 
 void AccountsTopicTest::theLabelTurnsOnlyThisPcOff()

@@ -9,40 +9,73 @@ SettingsGroup {
     id: topic
 
     readonly property bool connected: App.source.signedIn
-    readonly property bool atOwnServer: App.source.customServer
     // Why the last sign-in failed, for the row it was tried from.
     readonly property string failure: !connected && App.source.accountStatusError ? App.source.accountStatus : ""
 
+    readonly property list<QtObject> services: [
+        Service {
+            kind: SourceModeViewModel.Jellyfin
+            name: "Jellyfin"
+            line: qsTr("Music from your Jellyfin server")
+            iconName: "monitor-play"
+        },
+        Service {
+            kind: SourceModeViewModel.Subsonic
+            name: "Subsonic"
+            line: qsTr("Navidrome and other Subsonic servers")
+            iconName: "waveform"
+        },
+        Service {
+            kind: SourceModeViewModel.CompatibleServer
+            name: qsTr("Other server")
+            line: qsTr("Last Media Server and servers that work like it")
+            iconName: "server"
+        }
+    ]
+    // The connected one; null for the service built into the app.
+    readonly property Service connectedService:
+        topic.connected ? topic.services.find(service => service.kind === App.source.service) ?? null : null
+
     title: qsTr("Accounts")
 
-    function lineFor(ownServer: bool, line: string): string {
-        if (topic.failure !== "" && topic.atOwnServer === ownServer)
+    component Service: QtObject {
+        required property int kind
+        required property string name
+        required property string line
+        required property string iconName
+    }
+
+    function lineFor(kind: int, line: string): string {
+        if (topic.failure !== "" && App.source.service === kind)
             return topic.failure
-        if (topic.connected)
-            return qsTr("Sign out first to switch")
-        return App.source.signInOffered ? line : App.source.accountStatus
+        if (!topic.connected)
+            return line
+        return topic.connectedService ? qsTr("Disconnect first to switch") : qsTr("Sign out first to switch")
     }
 
     SettingsSection {
         shown: topic.connected
 
         SettingsAccountRow {
-            readonly property string place: topic.atOwnServer ? App.source.serverAddress : qsTr("Magneto Account")
+            readonly property string place: topic.connectedService
+                ? App.source.serverAddress + " · " + App.source.accountName : qsTr("Magneto Account")
 
-            title: App.source.accountName
+            title: topic.connectedService ? App.source.serviceName : App.source.accountName
             description: App.source.accountStatusError ? App.source.accountStatus
                 : App.source.onlyThisPc ? place + " · " + App.source.accountStatus
                 : place
             descriptionError: App.source.accountStatusError
             buttonText: App.source.signingOut ? qsTr("Signing out…")
-                : topic.atOwnServer ? qsTr("Disconnect")
+                : topic.connectedService ? qsTr("Disconnect")
                 : qsTr("Sign out")
+            iconName: topic.connectedService ? topic.connectedService.iconName : ""
             buttonDanger: true
             busy: App.source.signingOut
             onButtonClicked: signOutDialog.open()
 
             ArtTile {
                 anchors.fill: parent
+                visible: !topic.connectedService
                 radius: width / 2
                 source: App.profile.avatarUrl
                 artworkId: App.source.accountName
@@ -52,47 +85,42 @@ SettingsGroup {
     }
 
     SettingsSection {
-        SettingsAccountRow {
-            shown: !topic.connected || topic.atOwnServer
-            title: "Last Music"
-            description: topic.lineFor(false, qsTr("Your library, playlists and likes on all your devices"))
-            descriptionError: topic.failure !== "" && !topic.atOwnServer
-            buttonText: qsTr("Sign in")
-            buttonPrimary: true
-            available: App.source.signInOffered && !topic.connected
-            onButtonClicked: App.source.requestSignIn()
+        Repeater {
+            model: topic.services
 
-            BrandMark {
-                size: 40
+            SettingsAccountRow {
+                required property Service modelData
+
+                shown: modelData !== topic.connectedService
+                title: modelData.name
+                description: topic.lineFor(modelData.kind, modelData.line)
+                descriptionError: topic.failure !== "" && App.source.service === modelData.kind
+                iconName: modelData.iconName
+                buttonText: qsTr("Connect")
+                available: !topic.connected
+                onButtonClicked: connect.openFor(modelData)
             }
         }
 
         SettingsAccountRow {
-            shown: !topic.connected || !topic.atOwnServer
-            title: qsTr("Your own server")
-            description: topic.lineFor(true, qsTr("Your library, from a media server you run"))
-            descriptionError: topic.failure !== "" && topic.atOwnServer
-            iconName: "server"
-            buttonText: qsTr("Connect")
-            available: App.source.signInOffered && !topic.connected
-            onButtonClicked: App.source.requestSignIn(true)
+            title: "Google Drive"
+            description: qsTr("Songs you keep in your Drive")
+            iconName: "folder"
+            available: false
+            note: qsTr("Coming later")
         }
 
-        Repeater {
-            model: [
-                { name: "Jellyfin", line: qsTr("Music from your Jellyfin server"), iconName: "monitor-play" },
-                { name: "Subsonic", line: qsTr("Navidrome and other Subsonic servers"), iconName: "waveform" },
-                { name: "Google Drive", line: qsTr("Songs you keep in your Drive"), iconName: "folder" }
-            ]
+        SettingsAccountRow {
+            shown: App.source.signInOffered && (!topic.connected || topic.connectedService !== null)
+            title: "Last Music"
+            description: topic.lineFor(SourceModeViewModel.BuiltIn, qsTr("Invite only"))
+            descriptionError: topic.failure !== "" && !App.source.customServer
+            buttonText: qsTr("Sign in")
+            available: !topic.connected
+            onButtonClicked: App.source.requestSignIn()
 
-            SettingsAccountRow {
-                required property var modelData
-
-                title: modelData.name
-                description: modelData.line
-                iconName: modelData.iconName
-                available: false
-                note: qsTr("Coming later")
+            BrandMark {
+                size: 40
             }
         }
     }
@@ -106,8 +134,7 @@ SettingsGroup {
     Connections {
         target: App.source
 
-        function onSignInRequested(atOwnServer) {
-            signIn.startsAtServer = atOwnServer
+        function onSignInRequested() {
             signIn.active = true
         }
     }
@@ -115,23 +142,41 @@ SettingsGroup {
     Loader {
         id: signIn
 
-        property bool startsAtServer: false
-
         active: false
         sourceComponent: SignInDialog {
-            startsAtServer: signIn.startsAtServer
             Component.onCompleted: open()
             onClosed: signIn.active = false
+        }
+    }
+
+    Loader {
+        id: connect
+
+        property Service chosen: null
+
+        function openFor(service: Service) {
+            chosen = service
+            active = true
+        }
+
+        active: false
+        sourceComponent: ConnectDialog {
+            service: connect.chosen.kind
+            serviceName: connect.chosen.name
+            iconName: connect.chosen.iconName
+            Component.onCompleted: open()
+            onClosed: connect.active = false
         }
     }
 
     ConfirmDialog {
         id: signOutDialog
 
-        title: topic.atOwnServer ? qsTr("Disconnect from %1?").arg(App.source.serverAddress)
+        title: topic.connectedService ? qsTr("Disconnect from %1?").arg(App.source.serviceName)
                                  : qsTr("Sign out of %1?").arg(AppInfo.displayName)
-        description: qsTr("Your synced library will require signing in again on this device.")
-        confirmLabel: topic.atOwnServer ? qsTr("Disconnect") : qsTr("Sign out")
+        description: topic.connectedService ? qsTr("Its music leaves this PC. Nothing is deleted on the server.")
+                                            : qsTr("Your synced library will require signing in again on this device.")
+        confirmLabel: topic.connectedService ? qsTr("Disconnect") : qsTr("Sign out")
         danger: true
         onConfirmed: App.source.signOut()
     }

@@ -18,7 +18,27 @@
 
 namespace lmp::ui {
 
+using core::account::AccountServer;
+using core::account::AccountServerKind;
 using core::account::AccountSessionState;
+
+namespace {
+
+[[nodiscard]] AccountServerKind kindOf(SourceModeViewModel::Service service)
+{
+    switch (service) {
+    case SourceModeViewModel::Service::Jellyfin:
+        return AccountServerKind::Jellyfin;
+    case SourceModeViewModel::Service::Subsonic:
+        return AccountServerKind::Subsonic;
+    case SourceModeViewModel::Service::BuiltIn:
+    case SourceModeViewModel::Service::CompatibleServer:
+        break;
+    }
+    return AccountServerKind::Compatible;
+}
+
+} // namespace
 
 SourceModeViewModel::SourceModeViewModel(Parts parts, QObject* parent)
     : QObject(parent)
@@ -46,13 +66,13 @@ void SourceModeViewModel::setOnlyThisPc(bool only)
 
 bool SourceModeViewModel::signInOffered() const
 {
-    return m_session.isAvailable();
+    return m_accountClient.hasBuiltInService();
 }
 
-void SourceModeViewModel::requestSignIn(bool atOwnServer)
+void SourceModeViewModel::requestSignIn()
 {
     if (signInOffered()) {
-        emit signInRequested(atOwnServer);
+        emit signInRequested();
     }
 }
 
@@ -95,9 +115,6 @@ QString SourceModeViewModel::accountStatus() const
     if (signOutFailed()) {
         return m_signOutError;
     }
-    if (!signInOffered()) {
-        return tr("Unavailable in this build");
-    }
     if (signingIn()) {
         return tr("Waiting for browser sign-in...");
     }
@@ -118,7 +135,7 @@ QString SourceModeViewModel::signedInText() const
 
 bool SourceModeViewModel::accountStatusError() const
 {
-    return signOutFailed() || (signInOffered() && failureText().has_value());
+    return signOutFailed() || failureText().has_value();
 }
 
 bool SourceModeViewModel::signOutFailed() const
@@ -152,11 +169,11 @@ void SourceModeViewModel::beginSignIn()
     const quint64 attempt = ++m_signInAttempt;
     setSignInError(QString());
     setCheckingServer(false);
-    watchSignIn(attempt, m_session.beginSignIn(), ServerSignIn::Browser);
+    watchSignIn(attempt, m_session.beginSignIn(), SignInMethod::Browser);
 }
 
 void SourceModeViewModel::watchSignIn(quint64 attempt, const QFuture<core::Result<void>>& outcome,
-                                      ServerSignIn method)
+                                      SignInMethod method)
 {
     QFuture<core::Result<void>> future = outcome;
     future.then(this, [this, attempt, method](const core::Result<void>& result) {
@@ -167,8 +184,9 @@ void SourceModeViewModel::watchSignIn(quint64 attempt, const QFuture<core::Resul
         }
         if (!result) {
             const core::Failure& failure = result.failure();
-            if (method == ServerSignIn::Password && failure.httpStatus == 401) {
-                setSignInError(tr("That name and password don't match."));
+            if (method != SignInMethod::Browser && failure.httpStatus == 401) {
+                setSignInError(method == SignInMethod::Key ? tr("That key didn't work.")
+                                                           : tr("The name or password is wrong."));
                 return;
             }
             if (failure.kind == core::FailureKind::RateLimited || failure.httpStatus == 429) {
@@ -193,6 +211,38 @@ bool SourceModeViewModel::customServer() const
     return m_serverChoice.server().has_value();
 }
 
+SourceModeViewModel::Service SourceModeViewModel::service() const
+{
+    const std::optional<AccountServer>& server = m_serverChoice.server();
+    if (!server) {
+        return Service::BuiltIn;
+    }
+    switch (server->kind) {
+    case AccountServerKind::Jellyfin:
+        return Service::Jellyfin;
+    case AccountServerKind::Subsonic:
+        return Service::Subsonic;
+    case AccountServerKind::Compatible:
+        break;
+    }
+    return Service::CompatibleServer;
+}
+
+QString SourceModeViewModel::serviceName() const
+{
+    switch (service()) {
+    case Service::BuiltIn:
+        return QStringLiteral("Last Music");
+    case Service::Jellyfin:
+        return QStringLiteral("Jellyfin");
+    case Service::Subsonic:
+        return QStringLiteral("Subsonic");
+    case Service::CompatibleServer:
+        break;
+    }
+    return serverName();
+}
+
 QString SourceModeViewModel::serverName() const
 {
     const std::optional<core::account::AccountServer>& server = m_serverChoice.server();
@@ -209,18 +259,6 @@ QString SourceModeViewModel::serverAddress() const
     return origin.port() > 0 ? origin.host() + QLatin1Char(':') + QString::number(origin.port()) : origin.host();
 }
 
-bool SourceModeViewModel::serverBrowserSignIn() const
-{
-    const std::optional<core::account::AccountServer>& server = m_serverChoice.server();
-    return !server || server->browserSignIn;
-}
-
-bool SourceModeViewModel::serverPasswordSignIn() const
-{
-    const std::optional<core::account::AccountServer>& server = m_serverChoice.server();
-    return server && server->passwordSignIn;
-}
-
 void SourceModeViewModel::setCheckingServer(bool checking)
 {
     if (m_checkingServer == checking) {
@@ -230,69 +268,103 @@ void SourceModeViewModel::setCheckingServer(bool checking)
     emit changed();
 }
 
-void SourceModeViewModel::signInToServer(const QString& address)
-{
-    startServerSignIn(address, ServerSignIn::Browser, QString(), QString());
-}
-
-void SourceModeViewModel::signInToServerWithPassword(const QString& address, const QString& name,
-                                                     const QString& password)
+void SourceModeViewModel::connectWithPassword(Service service, const QString& address, const QString& name,
+                                              const QString& password)
 {
     if (name.trimmed().isEmpty() || password.isEmpty()) {
-        ++m_signInAttempt;
-        setCheckingServer(false);
-        setSignInError(tr("Enter your name and password."));
+        refuseSignIn(tr("Enter your name and password."));
         return;
     }
-    startServerSignIn(address, ServerSignIn::Password, name.trimmed(), password);
+    startServerSignIn(address, {.service = service,
+                                .method = SignInMethod::Password,
+                                .name = name.trimmed(),
+                                .password = password});
 }
 
-void SourceModeViewModel::startServerSignIn(const QString& address, ServerSignIn method, const QString& name,
-                                            const QString& password)
+void SourceModeViewModel::connectWithKey(Service service, const QString& address, const QString& key)
 {
-    const quint64 attempt = ++m_signInAttempt;
-    setSignInError(QString());
-    if (address.trimmed().isEmpty()) {
-        setCheckingServer(false);
-        setSignInError(tr("Enter your server's address."));
+    if (key.trimmed().isEmpty()) {
+        refuseSignIn(tr("Enter your key."));
         return;
     }
+    startServerSignIn(address,
+                      {.service = service, .method = SignInMethod::Key, .name = {}, .password = key.trimmed()});
+}
+
+void SourceModeViewModel::connectInBrowser(const QString& address)
+{
+    startServerSignIn(address, {});
+}
+
+void SourceModeViewModel::refuseSignIn(const QString& error)
+{
+    ++m_signInAttempt;
+    setCheckingServer(false);
+    setSignInError(error);
+}
+
+void SourceModeViewModel::startServerSignIn(const QString& address, const ServerSignIn& signIn)
+{
+    if (address.trimmed().isEmpty()) {
+        refuseSignIn(tr("Enter your server's address."));
+        return;
+    }
+    const quint64 attempt = ++m_signInAttempt;
+    setSignInError(QString());
     setCheckingServer(true);
-    m_serverChoice.describe(address).then(
-        this, [this, attempt, method, name, password](const core::Result<core::account::AccountServer>& described) {
+    m_serverChoice.describe(address, kindOf(signIn.service))
+        .then(this, [this, attempt, signIn](const core::Result<AccountServer>& described) {
             if (attempt != m_signInAttempt) {
                 return;
             }
             setCheckingServer(false);
             if (!described) {
-                const core::Failure& failure = described.failure();
-                if (failure.detail == QLatin1StringView("address")) {
-                    setSignInError(tr("That address can't be used. Use https, or http on your home network."));
-                } else if (failure.kind == core::FailureKind::Network || failure.kind == core::FailureKind::Timeout) {
-                    setSignInError(tr("Could not reach that server. Check the address."));
-                } else {
-                    setSignInError(tr("That isn't a compatible music server."));
-                }
+                setSignInError(describeFailureText(described.failure(), signIn.service));
                 return;
             }
-            const core::account::AccountServer& server = described.value();
-            if (!m_serverChoice.choose(server)) {
-                setSignInError(tr("Sign out before choosing another server."));
-                return;
-            }
-            if (method == ServerSignIn::Browser && !server.browserSignIn) {
-                setSignInError(tr("This server signs in with a password."));
-                return;
-            }
-            if (method == ServerSignIn::Password && !server.passwordSignIn) {
-                setSignInError(tr("This server signs in through the browser."));
-                return;
-            }
-            watchSignIn(attempt,
-                        method == ServerSignIn::Browser ? m_session.beginSignIn()
-                                                        : m_session.beginPasswordSignIn(name, password),
-                        method);
+            continueAtServer(attempt, described.value(), signIn);
         });
+}
+
+QString SourceModeViewModel::describeFailureText(const core::Failure& failure, Service service)
+{
+    if (failure.detail == QLatin1StringView("address")) {
+        return tr("That address can't be used. Use https, or http on your home network.");
+    }
+    if (failure.kind == core::FailureKind::Network || failure.kind == core::FailureKind::Timeout) {
+        return tr("Could not reach that server. Check the address.");
+    }
+    switch (service) {
+    case Service::Jellyfin:
+        return tr("That isn't a %1 server.").arg(QStringLiteral("Jellyfin"));
+    case Service::Subsonic:
+        return tr("That isn't a %1 server.").arg(QStringLiteral("Subsonic"));
+    case Service::BuiltIn:
+    case Service::CompatibleServer:
+        break;
+    }
+    return tr("That isn't a compatible music server.");
+}
+
+void SourceModeViewModel::continueAtServer(quint64 attempt, const AccountServer& server, const ServerSignIn& signIn)
+{
+    if (!m_serverChoice.choose(server)) {
+        setSignInError(tr("Sign out before choosing another server."));
+        return;
+    }
+    if (signIn.method == SignInMethod::Browser) {
+        if (!server.browserSignIn) {
+            setSignInError(tr("This server signs in with a password."));
+            return;
+        }
+        watchSignIn(attempt, m_session.beginSignIn(), signIn.method);
+        return;
+    }
+    if (!server.passwordSignIn) {
+        setSignInError(tr("This server signs in through the browser."));
+        return;
+    }
+    watchSignIn(attempt, m_session.beginPasswordSignIn(signIn.name, signIn.password), signIn.method);
 }
 
 void SourceModeViewModel::useBuiltInServer()
