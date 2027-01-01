@@ -1,6 +1,7 @@
 #include "core/account/AccountClient.h"
 #include "core/net/HttpClient.h"
 #include "core/net/IHttpTransport.h"
+#include "core/downloads/HttpDownloadFetcher.h"
 #include "core/remote/MediaAddresses.h"
 #include "platform/windows/WindowsAudioPlayer.h"
 
@@ -74,6 +75,8 @@ private slots:
     void initTestCase();
     void everySongPlaysAndMoves_data() { accountLife_data(); }
     void everySongPlaysAndMoves();
+    void aStoppedDownloadGoesOn_data() { accountLife_data(); }
+    void aStoppedDownloadGoesOn();
     void accountLife_data();
     void accountLife();
 };
@@ -131,6 +134,68 @@ void TstMusicServicesLive::everySongPlaysAndMoves()
         QTRY_VERIFY2_WITH_TIMEOUT(position > 20.1 && position < 25, qPrintable(song.track.title), 8000);
     }
     player.stop();
+}
+
+// A download stopped halfway ends up the same as one in a single go.
+void TstMusicServicesLive::aStoppedDownloadGoesOn()
+{
+    QFETCH(AccountServerKind, kind);
+    QFETCH(QByteArray, variable);
+    const QStringList given = qEnvironmentVariable(variable.constData()).split(QLatin1Char('|'));
+    if (given.size() != 3) {
+        QSKIP("No server to test against.");
+    }
+    net::HttpClient http;
+    AccountClient client(http, PrivateConfig{});
+    const Result<AccountServer> server = resultOf(client.describeServer({.origin = given[0], .path = {}, .kind = kind}));
+    QVERIFY(server);
+    client.setServer(server.value());
+    const Result<QString> session = resultOf(client.signInWithPassword(given[1], given[2]));
+    QVERIFY(session);
+    const Result<ParsedAccountLibrary> library = resultOf(client.fetchLibrary(session.value()));
+    QVERIFY(library);
+
+    QTemporaryDir folder;
+    HttpDownloadFetcher fetcher;
+    const auto fetch = [&fetcher](const QUrl& url, const QString& path, quint64 offset, const QString& validator,
+                                  quint64 stopAt, QString& seenValidator) {
+        quint64 written = 0;
+        return resultOf(fetcher.fetch(
+            url, path, offset, validator, [&written, stopAt]() { return stopAt > 0 && written >= stopAt; },
+            [&written](std::uint64_t bytes, std::uint64_t) { written = bytes; },
+            [&seenValidator](const QString& named) { seenValidator = named; }));
+    };
+    const auto contentOf = [](const QString& path) {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    int resumed = 0;
+    for (const AccountLibraryTrack& song : library.value().tracks) {
+        const auto answer = resultOf(client.resolve(session.value(), song.track.sourceUrl));
+        QVERIFY(answer);
+        const QUrl address(remote::parseResolvedStream(answer.value()).streamUrl, QUrl::StrictMode);
+        QString validator;
+        const QString whole = folder.filePath(QStringLiteral("whole"));
+        QFile::remove(whole);
+        QVERIFY(fetch(address, whole, 0, QString(), 0, validator));
+        QVERIFY(QFileInfo(whole).size() > 1000);
+
+        const QString parts = folder.filePath(QStringLiteral("parts"));
+        QFile::remove(parts);
+        const auto first = fetch(address, parts, 0, QString(), 1, validator);
+        QVERIFY(first);
+        if (!first.value().stopped) {
+            continue;
+        }
+        const auto rest = fetch(address, parts, static_cast<quint64>(QFileInfo(parts).size()), validator, 0, validator);
+        QVERIFY2(rest, qPrintable(song.track.title));
+        resumed += rest.value().appended ? 1 : 0;
+        // A converted song is made anew each time, so only its size is alike.
+        if (rest.value().appended) {
+            QCOMPARE(contentOf(parts), contentOf(whole));
+        }
+    }
+    QVERIFY(resumed > 0);
 }
 
 void TstMusicServicesLive::accountLife()
