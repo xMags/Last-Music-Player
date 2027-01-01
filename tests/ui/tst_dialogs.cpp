@@ -11,9 +11,13 @@
 
 #include <memory>
 
+#include "../core/PlayerFixture.h"
 #include "ui/motion/MotionEffects.h"
+#include "ui/player/FullscreenPlayerViewModel.h"
 #include "ui/shell/AppRoot.h"
+#include "ui/shell/ShellLayoutViewModel.h"
 #include "ui/theme/Theme.h"
+#include "ui/toasts/ToastQueue.h"
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
 
@@ -27,6 +31,8 @@ Window {
     width: 900
     height: 700
     visible: true
+    Item { objectName: "page" }
+    Item { objectName: "player" }
     property ConfirmDialog question: ConfirmDialog {
         parent: window.contentItem
         title: "Add a playback source"
@@ -61,6 +67,20 @@ QQuickItem* findText(QQuickItem* root, const QString& text)
     return nullptr;
 }
 
+// The blurred picture of what lies behind a dialog.
+QQuickItem* findBlur(QQuickItem* root)
+{
+    if (root->property("blurPx").isValid()) {
+        return root;
+    }
+    for (QQuickItem* child : root->childItems()) {
+        if (QQuickItem* found = findBlur(child)) {
+            return found;
+        }
+    }
+    return nullptr;
+}
+
 QPoint centreOf(const QQuickItem* item)
 {
     return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
@@ -75,7 +95,13 @@ class DialogsTest : public QObject {
 private slots:
     void init()
     {
-        m_app = std::make_unique<lmp::ui::AppRoot>(lmp::ui::AppRoot::Parts{.effects = &m_effects});
+        m_fixture = std::make_unique<PlayerFixture>();
+        QVERIFY(m_fixture->ok());
+        m_player = m_fixture->makeController();
+        m_fullscreen = std::make_unique<lmp::ui::FullscreenPlayerViewModel>(*m_player, m_fixture->settings, m_layout,
+                                                                            m_toasts);
+        m_app = std::make_unique<lmp::ui::AppRoot>(
+            lmp::ui::AppRoot::Parts{.fullscreen = m_fullscreen.get(), .effects = &m_effects});
         lmp::ui::AppRoot::registerInstance(m_app.get());
         m_engine = std::make_unique<QQmlEngine>();
         QQmlComponent component(m_engine.get());
@@ -90,6 +116,28 @@ private slots:
         m_window.reset();
         m_engine.reset();
         m_app.reset();
+        m_fullscreen.reset();
+        m_player.reset();
+        m_fixture.reset();
+    }
+
+    void theScreenInUseShowsBehindADialog()
+    {
+        m_effects.setWindowBackdrop(m_window->findChild<QQuickItem*>(QStringLiteral("page")));
+        m_effects.setFullscreenPlayer(m_window->findChild<QQuickItem*>(QStringLiteral("player")));
+        QObject* removal = m_window->property("removal").value<QObject*>();
+        QVERIFY(QMetaObject::invokeMethod(removal, "open"));
+        QTRY_VERIFY(removal->property("opened").toBool());
+        const QQuickItem* blur = findBlur(m_window->contentItem());
+        QVERIFY(blur);
+        QCOMPARE(blur->property("source").value<QQuickItem*>(), m_effects.windowBackdrop());
+
+        const QList<lmp::core::Track> songs = m_fixture->songs({QStringLiteral("a")});
+        m_player->playInContext(songs.first(), songs);
+        settle();
+        m_fullscreen->openPlayer();
+        QVERIFY(m_fullscreen->isOpen());
+        QCOMPARE(blur->property("source").value<QQuickItem*>(), m_effects.fullscreenPlayer());
     }
 
     void aQuestionReportsTheAnswerChosen()
@@ -160,6 +208,11 @@ private slots:
 private:
     const lmp::ui::Theme m_theme;
     lmp::ui::MotionEffects m_effects;
+    lmp::ui::ShellLayoutViewModel m_layout;
+    lmp::ui::ToastQueue m_toasts;
+    std::unique_ptr<PlayerFixture> m_fixture;
+    std::unique_ptr<lmp::core::PlayerController> m_player;
+    std::unique_ptr<lmp::ui::FullscreenPlayerViewModel> m_fullscreen;
     std::unique_ptr<lmp::ui::AppRoot> m_app;
     std::unique_ptr<QQmlEngine> m_engine;
     std::unique_ptr<QQuickWindow> m_window;

@@ -30,7 +30,7 @@ T.Popup {
 
         BackdropBlur {
             z: -1
-            source: App.effects.windowBackdrop
+            source: App.fullscreen?.open ? App.effects.fullscreenPlayer : App.effects.windowBackdrop
             blurPx: 3
         }
 
