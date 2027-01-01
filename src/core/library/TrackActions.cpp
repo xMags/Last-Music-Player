@@ -301,10 +301,8 @@ bool TrackActions::playAllNext(const QList<Track>& tracks)
         reportUnplayable(tracks);
         return false;
     }
-    // Each goes right after the current song, so the list goes in backwards.
-    for (auto it = list.crbegin(); it != list.crend(); ++it) {
-        playNext(*it);
-    }
+    m_player.playNext(list);
+    emit queued(list.constFirst());
     return true;
 }
 

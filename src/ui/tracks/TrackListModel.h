@@ -107,8 +107,11 @@ public:
     // as many rows stay loaded, and only what differs is told to the views, so
     // the page keeps its scroll place.
     void updateSource(std::shared_ptr<TrackPageSource> source);
-    // Loads every remaining page (before playing the whole list).
+    // Loads all the songs that are left (before playing the whole list).
     void fetchAll();
+    // The songs a queue takes when the one at `row` is played. Of a very long
+    // list only those around it are read, and none of them is added here.
+    [[nodiscard]] QList<core::Track> queueAround(int row);
 
     [[nodiscard]] core::Track trackAt(int row) const;
     [[nodiscard]] const QList<core::Track>& tracks() const { return m_tracks; }
@@ -129,7 +132,7 @@ signals:
 private:
     // Every row loaded so far is what `source` gives too.
     [[nodiscard]] bool holdsSameSongs(TrackPageSource* source) const;
-    void appendPage();
+    void appendPage(int size = PageSize);
     void appendTracks(const QList<core::Track>& tracks);
     // `total` counts the songs still to load too.
     void replaceTracks(const QList<core::Track>& tracks, int total);

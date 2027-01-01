@@ -6,6 +6,7 @@
 
 #include "PlayerFixture.h"
 #include "core/playback/PlaybackBackHistory.h"
+#include "core/playback/QueueLength.h"
 #include "core/playback/QueueShuffle.h"
 #include "core/settings/SettingKeys.h"
 
@@ -39,6 +40,7 @@ private slots:
     void playInContextPlaysInListOrderAndSavesShuffleOff();
     void playNextAndAddToQueueStartPlaybackWhenIdle();
     void playNextGoesFirstAndAddToQueueGoesLast();
+    void aVeryLongListIsCutAroundTheChosenSong();
     void shuffleAndPlayShufflesAndSavesShuffleOn();
     void togglePlayPausesAndResumes();
     void aSongPausedWhileItLoadsStaysPaused();
@@ -150,6 +152,27 @@ void PlayerControllerTest::playNextGoesFirstAndAddToQueueGoesLast()
     player->next();
     settle();
     QCOMPARE(lastOpenedTitle(fixture.audio), QStringLiteral("y"));
+}
+
+void PlayerControllerTest::aVeryLongListIsCutAroundTheChosenSong()
+{
+    PlayerFixture fixture;
+    QVERIFY(fixture.ok());
+    auto player = fixture.makeController();
+    QStringList titles;
+    for (int number = 0; number < 12000; ++number) {
+        titles.append(QString::number(number));
+    }
+    const QList<Track> list = fixture.songs(titles);
+
+    player->playInContext(list.at(6000), list);
+    settle();
+
+    QCOMPARE(player->currentTrack()->title, QStringLiteral("6000"));
+    const QList<Track>& queue = player->queue().state().contextQueue;
+    QCOMPARE(queue.size(), lmp::core::LongestQueue);
+    QCOMPARE(queue.constFirst().title, QStringLiteral("5500"));
+    QCOMPARE(player->visibleQueue().constFirst().track.title, QStringLiteral("6001"));
 }
 
 void PlayerControllerTest::shuffleAndPlayShufflesAndSavesShuffleOn()

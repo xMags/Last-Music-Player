@@ -12,6 +12,7 @@
 
 #include "core/model/Track.h"
 #include "core/model/CatalogSourceKey.h"
+#include "core/playback/QueueLength.h"
 #include "ui/tracks/TrackListModel.h"
 
 using lmp::core::Track;
@@ -71,6 +72,8 @@ private slots:
     void longListLoadsInPages();
     void theSameSongsAgainKeepTheirRows();
     void fetchAllLoadsEverything();
+    void fetchAllReadsTheRestAtOnce();
+    void aVeryLongListGivesTheSongsAroundTheChosenOne();
     void shrunkenSourceStopsAsking();
     void playingAndLikedChangeOnlyTheirRows();
     void selectionMarksRowsAndClearsOnReplace();
@@ -183,6 +186,32 @@ void TrackListModelTest::fetchAllLoadsEverything()
     model.fetchAll();
     QCOMPARE(model.rowCount(), 330);
     QCOMPARE(model.tracks().size(), 330);
+}
+
+void TrackListModelTest::fetchAllReadsTheRestAtOnce()
+{
+    auto pages = std::make_shared<FakePages>(3300);
+    TrackListModel model;
+    model.setSource(pages);
+    pages->pages = 0;
+
+    model.fetchAll();
+
+    QCOMPARE(pages->pages, 1);
+    QCOMPARE(model.rowCount(), 3300);
+}
+
+void TrackListModelTest::aVeryLongListGivesTheSongsAroundTheChosenOne()
+{
+    TrackListModel model;
+    model.setSource(std::make_shared<FakePages>(20000));
+
+    const QList<Track> nearTop = model.queueAround(20);
+    QCOMPARE(nearTop.size(), lmp::core::LongestQueue);
+    QCOMPARE(nearTop.at(20), model.trackAt(20));
+    QCOMPARE(model.queueAround(10000).at(lmp::core::KeptBeforeStart), song(10000));
+    QCOMPARE(model.queueAround(19999).constLast(), song(19999));
+    QCOMPARE(model.rowCount(), TrackListModel::PageSize);
 }
 
 void TrackListModelTest::shrunkenSourceStopsAsking()

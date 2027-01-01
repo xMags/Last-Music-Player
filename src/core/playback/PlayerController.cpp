@@ -1,5 +1,6 @@
 #include "core/playback/PlayerController.h"
 
+#include "core/playback/QueueLength.h"
 #include "core/playback/QueueTrackIdentity.h"
 #include "core/playback/QueueSnapshot.h"
 #include "core/playback/QueueTrackLists.h"
@@ -123,7 +124,7 @@ void PlayerController::playInContext(const Track& track, const QList<Track>& con
     m_backHistory.clear();
     emit contextReplaced();
 
-    const QList<Track> tracks = uniqueQueueTracks(context);
+    QList<Track> tracks = uniqueQueueTracks(context);
     const QString identity = queueTrackIdentity(track);
     qsizetype selectedIndex = 0;
     for (qsizetype index = 0; index < tracks.size(); ++index) {
@@ -133,6 +134,11 @@ void PlayerController::playInContext(const Track& track, const QList<Track>& con
         }
     }
     const Track selected = tracks.isEmpty() ? track : tracks.at(selectedIndex);
+    if (tracks.size() > LongestQueue) {
+        const qsizetype start = queueStartInList(selectedIndex, tracks.size());
+        tracks = tracks.sliced(start, LongestQueue);
+        selectedIndex -= start;
+    }
 
     // A new list plays in its own order unless it was started by a shuffle
     // action; inheriting the switch would shuffle every list after one
@@ -166,7 +172,7 @@ void PlayerController::playNext(const QList<Track>& tracks)
         playTrack(incoming.first(), incoming.sliced(1));
         return;
     }
-    applyQueue(m_queue.insertPlayNext(incoming));
+    applyQueue(m_queue.insertPlayNext(incoming.first(std::min(incoming.size(), LongestQueue))));
 }
 
 void PlayerController::addToQueue(const QList<Track>& tracks)
@@ -179,7 +185,7 @@ void PlayerController::addToQueue(const QList<Track>& tracks)
         playTrack(incoming.first(), incoming.sliced(1));
         return;
     }
-    applyQueue(m_queue.appendUserQueue(incoming));
+    applyQueue(m_queue.appendUserQueue(incoming.first(std::min(incoming.size(), LongestQueue))));
 }
 
 void PlayerController::shuffleAndPlay(const QList<Track>& tracks)

@@ -716,9 +716,8 @@ void LibraryViewModel::playSong(const QString& list, int row)
     if (model == nullptr || row < 0 || row >= model->count()) {
         return;
     }
-    // The whole list is the context, as the current app queued the visible list.
-    model->fetchAll();
-    m_actions.play(model->trackAt(row), model->tracks());
+    // The whole list is the context, not only the rows scrolled to so far.
+    m_actions.play(model->trackAt(row), model->queueAround(row));
 }
 
 void LibraryViewModel::likeSong(const QString& list, int row)

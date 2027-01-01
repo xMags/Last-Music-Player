@@ -551,7 +551,7 @@ void CollectionViewModel::activate(int row, bool toggle, bool extend)
         return;
     }
     clearSelection();
-    m_actions.play(m_tracks.trackAt(row), allTracks());
+    m_actions.play(m_tracks.trackAt(row), m_tracks.queueAround(row));
 }
 
 void CollectionViewModel::toggleSelected(int row)

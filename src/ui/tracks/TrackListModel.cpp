@@ -13,6 +13,7 @@
 #include "core/model/CatalogSourceKey.h"
 #include "core/model/DisplayTitle.h"
 #include "core/model/SongLength.h"
+#include "core/playback/QueueLength.h"
 #include "core/text/StoredTexts.h"
 #include "ui/player/CoverSource.h"
 
@@ -233,18 +234,26 @@ bool TrackListModel::holdsSameSongs(TrackPageSource* source) const
 
 void TrackListModel::fetchAll()
 {
-    while (canFetchMore({})) {
-        const int before = count();
-        appendPage();
-        if (count() == before) {
-            break;
-        }
+    // In one read: each page sorts the whole list again, which for tens of
+    // thousands of songs adds up to a minute.
+    if (canFetchMore({})) {
+        appendPage(m_total - count());
     }
 }
 
-void TrackListModel::appendPage()
+QList<core::Track> TrackListModel::queueAround(int row)
 {
-    const QList<core::Track> page = m_source->page(count(), PageSize);
+    if (!m_source || m_total <= core::LongestQueue) {
+        fetchAll();
+        return m_tracks;
+    }
+    const auto start = static_cast<int>(core::queueStartInList(row, m_total));
+    return m_source->page(start, static_cast<int>(core::LongestQueue));
+}
+
+void TrackListModel::appendPage(int size)
+{
+    const QList<core::Track> page = m_source->page(count(), size);
     if (page.isEmpty()) {
         // The list shrank since it was counted: stop asking.
         m_total = count();

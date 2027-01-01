@@ -533,6 +533,7 @@ qt_add_library(lmp_core STATIC
     playback/QueueEngine.cpp
     playback/QueueEngine.h
     playback/QueueEngineEdits.cpp
+    playback/QueueLength.h
     playback/QueueShuffle.cpp
     playback/QueueShuffle.h
     playback/QueueSnapshot.cpp
