@@ -37,11 +37,12 @@ void AccountServerChoice::refresh()
     if (!current) {
         return;
     }
-    const QString origin = current->origin;
+    const AccountServerAddress address{.origin = current->origin, .path = current->path, .kind = current->kind};
+    const QString asked = current->address();
     // `this` as the context: the answer is dropped if this object is gone.
-    m_deps.client.describeServer({.origin = origin, .path = {}}).then(this, [this, origin](const Result<AccountServer>& answer) {
+    m_deps.client.describeServer(address).then(this, [this, asked](const Result<AccountServer>& answer) {
         const std::optional<AccountServer>& now = m_deps.client.server();
-        if (!answer || !now || now->origin != origin || answer.value().origin != origin || answer.value() == *now) {
+        if (!answer || !now || now->address() != asked || answer.value().address() != asked || answer.value() == *now) {
             return;
         }
         if (!m_deps.settings.trySetString(settings::keys::AccountServer, serializeAccountServer(answer.value()))) {
@@ -56,13 +57,15 @@ const std::optional<AccountServer>& AccountServerChoice::server() const
     return m_deps.client.server();
 }
 
-QFuture<Result<AccountServer>> AccountServerChoice::describe(const QString& typedAddress)
+QFuture<Result<AccountServer>> AccountServerChoice::describe(const QString& typedAddress,
+                                                                AccountServerKind kind)
 {
-    const std::optional<AccountServerAddress> address = accountServerAddressFromTyped(typedAddress);
+    std::optional<AccountServerAddress> address = accountServerAddressFromTyped(typedAddress);
     if (!address) {
         return QtFuture::makeReadyValueFuture(
             Result<AccountServer>(Failure::of(FailureKind::InvalidResponse, QStringLiteral("address"))));
     }
+    address->kind = kind;
     return m_deps.client.describeServer(*address);
 }
 

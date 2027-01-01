@@ -171,11 +171,7 @@ CompositionRoot::CompositionRoot()
     , m_accountResolver({.remote = m_remote,
                          .settings = m_settings,
                          .network = m_network,
-                         .mediaTrust =
-                             [this]() {
-                                 return core::account::AccountMediaTrust{.origin = m_accountClient.mediaOrigin(),
-                                                                         .httpRule = m_accountClient.httpRule()};
-                             },
+                         .mediaTrust = [this]() { return m_accountClient.mediaTrust(); },
                          .now = {}})
     , m_addonClient(m_http)
     , m_addonList({.settings = m_settings, .secrets = m_secrets, .client = m_addonClient, .gate = m_userDataGate})
@@ -1924,9 +1920,11 @@ void CompositionRoot::updatePresence()
     payload.isLocal = !track->isRemote();
     if (lines.showArtwork) {
         // A public https picture or an account cover link on the account
-        // service. An addon's cover may be a private link, so it is not
-        // passed on.
-        payload.artworkUrl = core::addon::isAddonSong(*track)
+        // service. An addon's cover may be a private link, and a music
+        // service's only opens with its sign-in, so neither is passed on.
+        const bool isPrivate = core::addon::isAddonSong(*track)
+            || (m_accountClient.server() && m_accountClient.server()->isService());
+        payload.artworkUrl = isPrivate
             ? QString()
             : core::presence::presenceArtworkUrl(track->artworkUrl, m_accountClient.baseOrigin());
     }

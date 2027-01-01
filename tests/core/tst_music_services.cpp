@@ -1,0 +1,423 @@
+#include "FakeHttpTransport.h"
+#include "core/account/AccountClient.h"
+#include "core/account/AccountUrlPolicy.h"
+#include "core/account/services/ServiceAnswers.h"
+#include "core/account/services/ServiceLinks.h"
+#include "core/async/Coroutine.h"
+#include "core/net/ArtworkUrl.h"
+#include "core/remote/MediaAddresses.h"
+
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QPointer>
+#include <QTest>
+#include <QUrlQuery>
+
+#include <memory>
+
+using namespace lmp::core;
+using account::AccountClient;
+using account::AccountLibraryTrack;
+using account::AccountServer;
+using account::AccountServerKind;
+using account::LoopbackHttp;
+using account::ParsedAccountLibrary;
+using account::services::coverIdFrom;
+using account::services::coverLink;
+using account::services::songIdFrom;
+using account::services::songLink;
+using lmp::test::FakeHttpTransport;
+
+namespace {
+
+const QString Address = QStringLiteral("https://music.example.com/home");
+
+[[nodiscard]] AccountServer serverOf(AccountServerKind kind)
+{
+    AccountServer server;
+    server.kind = kind;
+    server.origin = QStringLiteral("https://music.example.com");
+    server.path = QStringLiteral("/home");
+    server.name = QStringLiteral("Home");
+    server.passwordSignIn = true;
+    server.features = {account::features::Lyrics, account::features::DirectFiles};
+    return server;
+}
+
+[[nodiscard]] QByteArray json(const QJsonObject& object)
+{
+    return QJsonDocument(object).toJson(QJsonDocument::Compact);
+}
+
+// A Subsonic server's answer.
+[[nodiscard]] FakeHttpTransport::Outcome subsonic(QJsonObject inside)
+{
+    inside.insert(QStringLiteral("status"), QStringLiteral("ok"));
+    inside.insert(QStringLiteral("version"), QStringLiteral("1.16.1"));
+    return FakeHttpTransport::ok(json({{QStringLiteral("subsonic-response"), inside}}));
+}
+
+[[nodiscard]] FakeHttpTransport::Outcome subsonicError(int code)
+{
+    const QJsonObject error{{QStringLiteral("code"), code}};
+    return FakeHttpTransport::ok(json({{QStringLiteral("subsonic-response"),
+                                        QJsonObject{{QStringLiteral("status"), QStringLiteral("failed")},
+                                                    {QStringLiteral("version"), QStringLiteral("1.16.1")},
+                                                    {QStringLiteral("error"), error}}}}));
+}
+
+[[nodiscard]] QString rest(const char* view)
+{
+    return QStringLiteral("/home/rest/%1.view").arg(QLatin1StringView(view));
+}
+
+[[nodiscard]] QJsonArray subsonicSongs(int from, int count)
+{
+    QJsonArray songs;
+    for (int number = from; number < from + count; ++number) {
+        songs.append(QJsonObject{{QStringLiteral("id"), QStringLiteral("song %1").arg(number)},
+                                 {QStringLiteral("title"), QStringLiteral("Title %1").arg(number)}});
+    }
+    return songs;
+}
+
+[[nodiscard]] FakeHttpTransport::Outcome foundSongs(const QJsonArray& songs)
+{
+    return subsonic({{QStringLiteral("searchResult3"), QJsonObject{{QStringLiteral("song"), songs}}}});
+}
+
+template <typename T>
+[[nodiscard]] Result<T> resultOf(const QFuture<Result<T>>& future)
+{
+    if (!QTest::qWaitFor([&future]() { return future.isFinished(); }, 5000) || future.isCanceled()) {
+        return Failure::of(FailureKind::Unknown, QStringLiteral("no answer"));
+    }
+    return future.result();
+}
+
+[[nodiscard]] QString queryValue(const net::HttpRequest& request, const QString& name)
+{
+    return QUrlQuery(request.url).queryItemValue(name, QUrl::FullyDecoded);
+}
+
+struct Rig {
+    explicit Rig(AccountServerKind kind)
+        : client(transport, PrivateConfig{})
+    {
+        client.setServer(serverOf(kind));
+    }
+
+    FakeHttpTransport transport;
+    AccountClient client;
+    QString bearer = account::services::packSession({{QStringLiteral("user"), QStringLiteral("ada")},
+                                                     {QStringLiteral("token"), QStringLiteral("secret")},
+                                                     {QStringLiteral("salt"), QStringLiteral("grain")},
+                                                     {QStringLiteral("device"), QStringLiteral("pc")}});
+};
+
+QFuture<Result<int>> doubled(QFuture<int> number, std::shared_ptr<int> held)
+{
+    const int value = co_await number;
+    co_return value * 2 + *held;
+}
+
+} // namespace
+
+class TstMusicServices : public QObject {
+    Q_OBJECT
+
+private slots:
+    void aWaitingFunctionRunsOnOrIsDropped();
+    void linksAreReadBackOnlyForTheirOwnServer();
+    void songAddressesStayOnTheServer_data();
+    void songAddressesStayOnTheServer();
+    void aChosenServiceIsStored();
+    void subsonicSignInKeepsNoPassword();
+    void subsonicFailuresSayWhatHappened_data();
+    void subsonicFailuresSayWhatHappened();
+    void subsonicLibraryComesInPages();
+    void olderSubsonicServersAreReadAlbumByAlbum();
+    void subsonicPlaylistIsEmptiedFromTheEnd();
+    void playsToldAlreadyAreNotToldAgain();
+    void jellyfinSongsAreReadAndConvertedWhenNeeded();
+    void jellyfinSignInNamesADevice();
+    void otherRequestsAskNobody();
+};
+
+void TstMusicServices::aWaitingFunctionRunsOnOrIsDropped()
+{
+    auto held = std::make_shared<int>(1);
+    QPromise<int> number;
+    number.start();
+    const QFuture<Result<int>> finished = doubled(number.future(), held);
+    QVERIFY(!finished.isFinished());
+    QCOMPARE(held.use_count(), 2);
+    number.addResult(4);
+    number.finish();
+    QCOMPARE(finished.result().value(), 9);
+    QCOMPARE(held.use_count(), 1);
+
+    auto dropped = std::make_unique<QPromise<int>>();
+    dropped->start();
+    const QFuture<Result<int>> never = doubled(dropped->future(), held);
+    QCOMPARE(held.use_count(), 2);
+    dropped.reset();
+    QVERIFY(never.isCanceled());
+    QCOMPARE(held.use_count(), 1);
+}
+
+void TstMusicServices::linksAreReadBackOnlyForTheirOwnServer()
+{
+    const AccountServer home = serverOf(AccountServerKind::Subsonic);
+    AccountServer other = home;
+    other.path.clear();
+    const QString id = QStringLiteral("a/b c?ä");
+    const QString link = songLink(home, id);
+    QVERIFY(!link.contains(QStringLiteral("example")));
+    QCOMPARE(songIdFrom(home, link), id);
+    QCOMPARE(songIdFrom(other, link), QString());
+    QCOMPARE(songIdFrom(home, QStringLiteral("https://example.com/songs/1")), QString());
+
+    const QString cover = coverLink(QStringLiteral("al-7_66"));
+    QCOMPARE(net::accountCoverLinkPath(cover), cover);
+    QCOMPARE(coverIdFrom(cover), QStringLiteral("al-7_66"));
+    QCOMPARE(coverLink(QString()), QString());
+    QCOMPARE(coverLink(QString(301, QLatin1Char('a'))), QString());
+    const QString longest = coverLink(QString(300, QLatin1Char('a')));
+    QCOMPARE(net::accountCoverLinkPath(longest), longest);
+}
+
+void TstMusicServices::songAddressesStayOnTheServer_data()
+{
+    QTest::addColumn<QString>("url");
+    QTest::addColumn<QString>("start");
+    QTest::addColumn<bool>("plays");
+    const QString start = Address + QStringLiteral("/Audio/");
+    const QString near = QStringLiteral("http://192.168.1.5:8096/Audio/");
+
+    QTest::newRow("song") << start + QStringLiteral("1/stream?ApiKey=k") << start << true;
+    QTest::newRow("home network") << near + QStringLiteral("1/stream") << near << true;
+    QTest::newRow("another place") << QStringLiteral("https://music.example.com/Audio/1") << start << false;
+    QTest::newRow("another host") << QStringLiteral("https://example.net/home/Audio/1") << start << false;
+    QTest::newRow("out of the folder") << start + QStringLiteral("../Users/1") << start << false;
+    QTest::newRow("open http") << QStringLiteral("http://example.com/Audio/1") << QStringLiteral("http://example.com/Audio/")
+                               << false;
+    QTest::newRow("no service") << start << QString() << false;
+}
+
+void TstMusicServices::songAddressesStayOnTheServer()
+{
+    QFETCH(QString, url);
+    QFETCH(QString, start);
+    QFETCH(bool, plays);
+    QCOMPARE(account::isDirectFileUrl(url, start, LoopbackHttp::LocalNetwork), plays);
+}
+
+void TstMusicServices::aChosenServiceIsStored()
+{
+    const AccountServer server = serverOf(AccountServerKind::Jellyfin);
+    const QString stored = serializeAccountServer(server);
+    QCOMPARE(account::deserializeAccountServer(stored), std::optional(server));
+
+    QString unknown = stored;
+    unknown.replace(QStringLiteral("jellyfin"), QStringLiteral("gramophone"));
+    QVERIFY(!account::deserializeAccountServer(unknown));
+}
+
+void TstMusicServices::subsonicSignInKeepsNoPassword()
+{
+    Rig rig(AccountServerKind::Subsonic);
+    rig.transport.script(rest("ping"), subsonic({}));
+    const Result<QString> session = resultOf(rig.client.signInWithPassword(QStringLiteral("ada"), QStringLiteral("open sesame")));
+    QVERIFY(session);
+    const QJsonObject kept = account::services::unpackSession(session.value());
+    QCOMPARE(kept.value(QStringLiteral("user")).toString(), QStringLiteral("ada"));
+    QVERIFY(!json(kept).contains("sesame"));
+    QVERIFY(!rig.transport.requests.first().url.toString().contains(QStringLiteral("sesame")));
+    QCOMPARE(queryValue(rig.transport.requests.first(), QStringLiteral("t")).size(), 32);
+
+    // Without a name the password is an API key, and the server says whose.
+    rig.transport.script(rest("tokenInfo"),
+                         subsonic({{QStringLiteral("tokenInfo"), QJsonObject{{QStringLiteral("username"), QStringLiteral("ada")}}}}));
+    const Result<QString> byKey = resultOf(rig.client.signInWithPassword(QString(), QStringLiteral("key+1")));
+    QVERIFY(byKey);
+    QCOMPARE(queryValue(rig.transport.requests.last(), QStringLiteral("apiKey")), QStringLiteral("key+1"));
+    QVERIFY(!rig.transport.requests.last().url.query().contains(QStringLiteral("u=")));
+}
+
+void TstMusicServices::subsonicFailuresSayWhatHappened_data()
+{
+    QTest::addColumn<int>("code");
+    QTest::addColumn<FailureKind>("kind");
+    QTest::newRow("wrong password") << 40 << FailureKind::Unauthorized;
+    QTest::newRow("wrong key") << 44 << FailureKind::Unauthorized;
+    QTest::newRow("not allowed") << 50 << FailureKind::NotAvailable;
+    QTest::newRow("gone") << 70 << FailureKind::NotFound;
+    QTest::newRow("other") << 0 << FailureKind::Unknown;
+}
+
+void TstMusicServices::subsonicFailuresSayWhatHappened()
+{
+    QFETCH(int, code);
+    QFETCH(FailureKind, kind);
+    Rig rig(AccountServerKind::Subsonic);
+    rig.transport.script(rest("ping"), subsonicError(code));
+    const auto profile = resultOf(rig.client.fetchProfile(rig.bearer));
+    QVERIFY(!profile);
+    QCOMPARE(profile.failure().kind, kind);
+}
+
+void TstMusicServices::subsonicLibraryComesInPages()
+{
+    Rig rig(AccountServerKind::Subsonic);
+    rig.transport.script(rest("search3"), foundSongs(subsonicSongs(0, 500)));
+    rig.transport.script(rest("search3"), foundSongs(subsonicSongs(500, 2)));
+    // One playlist, and one song in it, come without a list around them.
+    rig.transport.script(rest("getPlaylists"),
+                         subsonic({{QStringLiteral("playlists"),
+                                    QJsonObject{{QStringLiteral("playlist"),
+                                                 QJsonObject{{QStringLiteral("id"), 12},
+                                                             {QStringLiteral("name"), QStringLiteral("Rain")}}}}}}));
+    const QJsonArray entries{QJsonObject{{QStringLiteral("id"), QStringLiteral("song 501")}},
+                             QJsonObject{{QStringLiteral("id"), QStringLiteral("unknown")}}};
+    rig.transport.script(rest("getPlaylist"),
+                         subsonic({{QStringLiteral("playlist"), QJsonObject{{QStringLiteral("entry"), entries}}}}));
+
+    const Result<ParsedAccountLibrary> library = resultOf(rig.client.fetchLibrary(rig.bearer));
+    QVERIFY(library);
+    QCOMPARE(library.value().tracks.size(), 502);
+    QCOMPARE(library.value().playlists.size(), 1);
+    QCOMPARE(library.value().playlists.first().id, QStringLiteral("12"));
+    QCOMPARE(library.value().playlists.first().trackIds, QStringList{QStringLiteral("song 501")});
+    QCOMPARE(queryValue(rig.transport.requests.at(1), QStringLiteral("songOffset")), QStringLiteral("500"));
+}
+
+void TstMusicServices::olderSubsonicServersAreReadAlbumByAlbum()
+{
+    Rig rig(AccountServerKind::Subsonic);
+    rig.transport.script(rest("search3"), foundSongs({}));
+    rig.transport.script(rest("getAlbumList2"),
+                         subsonic({{QStringLiteral("albumList2"),
+                                    QJsonObject{{QStringLiteral("album"), QJsonObject{{QStringLiteral("id"), 3}}}}}}));
+    rig.transport.script(rest("getAlbum"),
+                         subsonic({{QStringLiteral("album"), QJsonObject{{QStringLiteral("song"), subsonicSongs(0, 2)}}}}));
+    rig.transport.script(rest("getPlaylists"), subsonic({}));
+
+    const Result<ParsedAccountLibrary> library = resultOf(rig.client.fetchLibrary(rig.bearer));
+    QVERIFY(library);
+    QVERIFY(library.value().valid);
+    QCOMPARE(library.value().tracks.size(), 2);
+}
+
+void TstMusicServices::subsonicPlaylistIsEmptiedFromTheEnd()
+{
+    Rig rig(AccountServerKind::Subsonic);
+    rig.transport.script(rest("getPlaylist"),
+                         subsonic({{QStringLiteral("playlist"),
+                                    QJsonObject{{QStringLiteral("entry"), subsonicSongs(0, 130)}}}}));
+    rig.transport.script(rest("updatePlaylist"), subsonic({}));
+    rig.transport.script(rest("updatePlaylist"), subsonic({}));
+    QVERIFY(resultOf(rig.client.updatePlaylist(rig.bearer, QStringLiteral("p"), R"({"tracks":[]})")));
+
+    const auto places = [&rig](int request) {
+        return QUrlQuery(rig.transport.requests.at(request).url).allQueryItemValues(QStringLiteral("songIndexToRemove"));
+    };
+    QCOMPARE(places(1).size(), 100);
+    QCOMPARE(places(1).first(), QStringLiteral("30"));
+    QCOMPARE(places(2).size(), 30);
+    QCOMPARE(places(2).first(), QStringLiteral("0"));
+}
+
+void TstMusicServices::playsToldAlreadyAreNotToldAgain()
+{
+    Rig rig(AccountServerKind::Subsonic);
+    const auto played = [](const QString& event, const QString& link) {
+        return QJsonObject{{QStringLiteral("eventId"), event},
+                           {QStringLiteral("track"), QJsonObject{{QStringLiteral("sourceUrl"), link}}}};
+    };
+    const AccountServer server = serverOf(AccountServerKind::Subsonic);
+    const QJsonArray events{played(QStringLiteral("a"), songLink(server, QStringLiteral("1"))),
+                            played(QStringLiteral("b"), QStringLiteral("https://example.com/other")),
+                            played(QStringLiteral("c"), songLink(server, QStringLiteral("gone"))),
+                            played(QStringLiteral("d"), songLink(server, QStringLiteral("2")))};
+    rig.transport.script(rest("scrobble"), subsonic({}));
+    rig.transport.script(rest("scrobble"), subsonicError(70));
+    rig.transport.script(rest("scrobble"), FakeHttpTransport::failed(FailureKind::Network));
+    const Result<QStringList> accepted = resultOf(
+        rig.client.postHistoryBatch(rig.bearer, json({{QStringLiteral("events"), events}}),
+                                    {QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c"), QStringLiteral("d")}));
+    QVERIFY(accepted);
+    QCOMPARE(accepted.value(), QStringList({QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")}));
+}
+
+void TstMusicServices::jellyfinSongsAreReadAndConvertedWhenNeeded()
+{
+    Rig rig(AccountServerKind::Jellyfin);
+    const QJsonObject song{
+        {QStringLiteral("Id"), QStringLiteral("5f")},
+        {QStringLiteral("Name"), QStringLiteral("Tidewater")},
+        {QStringLiteral("Artists"), QJsonArray{QStringLiteral("One"), QStringLiteral("Two")}},
+        {QStringLiteral("AlbumId"), QStringLiteral("aa")},
+        {QStringLiteral("AlbumPrimaryImageTag"), QStringLiteral("tag")},
+        {QStringLiteral("RunTimeTicks"), 125'000'000},
+        {QStringLiteral("UserData"), QJsonObject{{QStringLiteral("IsFavorite"), true}, {QStringLiteral("PlayCount"), 4}}}};
+    rig.transport.script(QStringLiteral("/home/Items"),
+                         FakeHttpTransport::ok(json({{QStringLiteral("Items"), QJsonArray{song}}})));
+    rig.transport.script(QStringLiteral("/home/Items"), FakeHttpTransport::ok(R"({"Items":[]})"));
+    const Result<ParsedAccountLibrary> library = resultOf(rig.client.fetchLibrary(rig.bearer));
+    QVERIFY(library);
+    QCOMPARE(library.value().tracks.size(), 1);
+    const AccountLibraryTrack& read = library.value().tracks.first();
+    QCOMPARE(read.track.artist, QStringLiteral("One, Two"));
+    QCOMPARE(read.track.durationSec, 12.5);
+    QCOMPARE(coverIdFrom(read.track.artworkUrl), QStringLiteral("aa"));
+    QVERIFY(read.liked);
+    QCOMPARE(read.playCount, 4);
+
+    for (const auto& [container, way] : {std::pair{"mov,mp4,m4a", "static=true"}, std::pair{"wv", "stream.flac"}}) {
+        const QJsonObject file{{QStringLiteral("Id"), QStringLiteral("5f")},
+                               {QStringLiteral("Container"), QLatin1StringView(container)}};
+        rig.transport.script(QStringLiteral("/home/Items"),
+                             FakeHttpTransport::ok(json({{QStringLiteral("Items"), QJsonArray{file}}})));
+        const auto answer = resultOf(rig.client.resolve(rig.bearer, read.track.sourceUrl));
+        QVERIFY(answer);
+        const QString stream = remote::parseResolvedStream(answer.value()).streamUrl;
+        QVERIFY(stream.startsWith(rig.client.mediaTrust().directFiles));
+        QVERIFY2(stream.contains(QLatin1StringView(way)), container);
+    }
+    for (const net::HttpRequest& request : std::as_const(rig.transport.requests)) {
+        QVERIFY(request.url.toString().startsWith(Address));
+        QVERIFY(!request.url.toString().contains(QStringLiteral("secret")));
+        QVERIFY(net::findHeader(request.headers, "Authorization").contains("Token=\"secret\""));
+    }
+}
+
+void TstMusicServices::jellyfinSignInNamesADevice()
+{
+    Rig rig(AccountServerKind::Jellyfin);
+    rig.transport.script(QStringLiteral("/home/Users/AuthenticateByName"),
+                         FakeHttpTransport::ok(R"({"AccessToken":"t","User":{"Id":"u"}})"));
+    const Result<QString> session = resultOf(rig.client.signInWithPassword(QStringLiteral("ada"), QStringLiteral("pw")));
+    QVERIFY(session);
+    const QJsonObject kept = account::services::unpackSession(session.value());
+    QCOMPARE(kept.keys(), QStringList({QStringLiteral("device"), QStringLiteral("token"), QStringLiteral("user")}));
+    QVERIFY(net::findHeader(rig.transport.requests.first().headers, "Authorization")
+                .contains(kept.value(QStringLiteral("device")).toString().toUtf8()));
+}
+
+void TstMusicServices::otherRequestsAskNobody()
+{
+    Rig rig(AccountServerKind::Jellyfin);
+    const auto answer = resultOf(rig.client.languageCatalog(rig.bearer));
+    QVERIFY(!answer);
+    QCOMPARE(answer.failure().kind, FailureKind::NotFound);
+    const auto foreign = resultOf(rig.client.resolve(rig.bearer, QStringLiteral("https://example.com/watch?v=1")));
+    QCOMPARE(foreign.failure().kind, FailureKind::NotFound);
+    const auto preferences = resultOf(rig.client.preferencesDocument(rig.bearer));
+    QVERIFY(preferences);
+    QVERIFY(rig.transport.requests.isEmpty());
+}
+
+QTEST_GUILESS_MAIN(TstMusicServices)
+#include "tst_music_services.moc"

@@ -18,7 +18,8 @@ namespace lmp::core::net {
 [[nodiscard]] QString durableArtworkUrl(const QString& artworkUrl);
 
 // The path of an account cover link, "/v1/music/art/<id>" where the id is 22
-// characters of A-Z, a-z, 0-9, "_" and "-", given alone or after an http(s)
+// characters of A-Z, a-z, 0-9, "_" and "-", or "x-" and up to 400 of them (a
+// picture of a music service, services/ServiceLinks.h), given alone or after an http(s)
 // origin (surrounding white space ignored); empty for anything else. Such a
 // link is opaque and permanent, and loads from the account service's API with
 // the session.

@@ -67,6 +67,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     const auto serverLists = [account, &inputs](QLatin1StringView feature) {
         return account && inputs.accountServerFeatures && inputs.accountServerFeatures->contains(feature);
     };
+    const bool plainFiles = serverLists(core::account::features::DirectFiles);
     const bool catalogue = account && offers(core::account::features::Catalog);
     const bool accountSearch = account && (offers(core::account::features::Search) || catalogue);
 
@@ -91,7 +92,7 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     result.playRadiometa = radiometa && online;
     result.prepareUpcomingSongs = (addonPlays || addonHas(addon::AddonAbility::Prepare)) && online;
     result.downloadSongs = account || addonHas(addon::AddonAbility::Download);
-    result.castToDevices = account;
+    result.castToDevices = account && !plainFiles;
     result.createShareLinks = account && offers(core::account::features::Shares);
     result.openOnlineArtistPages = catalogue || melometa || addonPages;
     result.openOnlineAlbumPages = catalogue || melometa || addonPages;
@@ -109,8 +110,8 @@ Capabilities Capabilities::compute(const CapabilityInputs& inputs)
     // build that cannot reach the service.
     result.showAccountProfile =
         inputs.mode == SourceMode::Account && hasSignedInSession(inputs.conditions.sessionState);
-    result.chooseLowQualityStreams = account;
-    result.lowQualityOnThisConnection = account && inputs.connectivity.metered;
+    result.chooseLowQualityStreams = account && !plainFiles;
+    result.lowQualityOnThisConnection = result.chooseLowQualityStreams && inputs.connectivity.metered;
     // Also with Melometa off: its songs may be in the library.
     result.offerPlaybackSource = addons && !addonPlays;
     result.controlOtherDevices = accountValidated && online && offers(core::account::features::Connect);

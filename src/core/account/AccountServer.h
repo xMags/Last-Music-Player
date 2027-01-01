@@ -28,6 +28,10 @@
 // for the long-lived session the app keeps. Every path is on the server's own
 // origin.
 //
+// A server may also be a music service with an API of its own
+// (AccountServerKind); what it offers is then written by this app
+// (services/MusicService.h).
+//
 // Every such server offers the core of the account API: sign-in, the profile,
 // the library with likes, history and playlists, preferences, playback
 // (resolve and signed stream links) and artwork. "features" lists what it
@@ -68,7 +72,19 @@ inline constexpr QLatin1StringView Podcasts{"podcasts"};
 inline constexpr QLatin1StringView Stations{"stations"};
 // GET /v1/music/skips: the parts of a video that are not the song.
 inline constexpr QLatin1StringView Skips{"skips"};
+// Songs play as the files the server holds, from an address that carries the
+// sign-in itself: it is never handed to another device, and there is no
+// smaller version to ask for.
+inline constexpr QLatin1StringView DirectFiles{"direct-files"};
 } // namespace features
+
+// Whose API a server speaks.
+enum class AccountServerKind : quint8 {
+    // The account API of this app.
+    Compatible,
+    Jellyfin,
+    Subsonic,
+};
 
 // A standard OAuth 2 browser sign-in on the server's own origin.
 struct OAuthBrowserSignIn {
@@ -82,8 +98,12 @@ struct OAuthBrowserSignIn {
 };
 
 struct AccountServer {
+    AccountServerKind kind = AccountServerKind::Compatible;
     // The trusted origin, without a trailing slash.
     QString origin;
+    // Where a service's API starts on that origin: empty, or "/" and more
+    // without a trailing slash. Always empty for a compatible server.
+    QString path;
     // As the server names itself; never empty.
     QString name;
     bool browserSignIn = false;
@@ -94,6 +114,9 @@ struct AccountServer {
     QStringList features;
 
     [[nodiscard]] bool hasFeature(QLatin1StringView feature) const { return features.contains(feature); }
+    // A music service with an API of its own.
+    [[nodiscard]] bool isService() const { return kind != AccountServerKind::Compatible; }
+    [[nodiscard]] QString address() const { return origin + path; }
 
     friend bool operator==(const AccountServer&, const AccountServer&) = default;
 };
@@ -111,6 +134,7 @@ struct AccountServerAddress {
     QString origin;
     // Empty, or "/" and more, without a trailing slash.
     QString path;
+    AccountServerKind kind = AccountServerKind::Compatible;
 
     friend bool operator==(const AccountServerAddress&, const AccountServerAddress&) = default;
 };
@@ -128,15 +152,22 @@ struct AccountServerAddress {
 // left out; a non-string entry rejects the answer.
 [[nodiscard]] std::optional<AccountServer> parseAccountServer(const QByteArray& payload, const QString& origin);
 
+// A name a server may have here: `name` trimmed and without control
+// characters, at most 80 characters, or `fallback` when nothing is left.
+[[nodiscard]] QString accountServerName(const QString& name, const QString& fallback);
+
 // For the settings file, and back. Reading checks everything parsing does
 // (the origin too) and gives nothing for anything else.
 [[nodiscard]] QString serializeAccountServer(const AccountServer& server);
 [[nodiscard]] std::optional<AccountServer> deserializeAccountServer(const QString& stored);
 
+// Names a server on this device by its address: 16 characters of 0-9 and a-f.
+[[nodiscard]] QString accountServerKey(const QString& address);
+
 // The owner id a server's profile id is stored under on this device:
-// "<server key>:<id>", where the key is taken from the origin, so two
+// "<server key>:<id>", where the key is taken from the address, so two
 // servers' accounts never share local data. Empty when the result would be
 // longer than an owner id may be (256 characters).
-[[nodiscard]] QString scopedOwnerId(const QString& origin, const QString& serverOwnerId);
+[[nodiscard]] QString scopedOwnerId(const QString& address, const QString& serverOwnerId);
 
 } // namespace lmp::core::account

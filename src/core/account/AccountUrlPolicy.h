@@ -58,7 +58,17 @@ enum class LoopbackHttp { Refused, Allowed, LocalNetwork };
 struct AccountMediaTrust {
     QString origin;
     LoopbackHttp httpRule = loopbackHttpForThisBuild();
+    // For a music service with an API of its own: how the address of each of
+    // its songs begins. Its streams follow isDirectFileUrl() instead of the
+    // rules for signed links.
+    QString directFiles = {};
 };
+
+// Whether an address is one of a music service's songs: it begins with
+// `start` exactly, also after "." and ".." are resolved, and its scheme is
+// https, or http where `rule` allows it. Such an address carries the sign-in
+// in its query, so it is used once and never saved.
+[[nodiscard]] bool isDirectFileUrl(const QString& url, const QString& start, LoopbackHttp rule);
 
 // What a media address of the account service is for. Streams live under
 // "/v1/stream/<id>" and pictures at "/v1/artwork".

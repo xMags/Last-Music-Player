@@ -15,6 +15,19 @@ qt_add_library(lmp_core STATIC
     account/AccountLibrarySync.h
     account/AccountMusicContract.cpp
     account/AccountMusicContract.h
+    account/services/JellyfinService.cpp
+    account/services/JellyfinService.h
+    account/services/MusicService.h
+    account/services/ServiceAnswers.cpp
+    account/services/ServiceAnswers.h
+    account/services/ServiceGateway.cpp
+    account/services/ServiceGateway.h
+    account/services/ServiceHttp.cpp
+    account/services/ServiceHttp.h
+    account/services/ServiceLinks.cpp
+    account/services/ServiceLinks.h
+    account/services/SubsonicService.cpp
+    account/services/SubsonicService.h
     account/AccountSessionProtocol.cpp
     account/AccountSessionProtocol.h
     account/AccountSessionService.cpp
@@ -122,6 +135,7 @@ qt_add_library(lmp_core STATIC
     app/WindowPlacement.cpp
     app/WindowPlacement.h
     app/AppPaths.h
+    async/Coroutine.h
     async/RequestScope.cpp
     async/RequestScope.h
     async/Result.h

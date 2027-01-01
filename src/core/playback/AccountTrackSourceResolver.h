@@ -48,8 +48,8 @@ public:
         remote::RemoteMusicService& remote;
         SettingsStore& settings;
         platform::INetworkStatus& network;
-        // Where stream links must point, read at each play: the built-in
-        // media origin or the chosen server's (AccountClient::mediaOrigin).
+        // Which stream links may be played, read at each play
+        // (AccountClient::mediaTrust).
         std::function<account::AccountMediaTrust()> mediaTrust;
         // Milliseconds since the epoch, for the token freshness check.
         std::function<qint64()> now;

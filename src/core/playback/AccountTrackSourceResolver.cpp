@@ -32,6 +32,15 @@ namespace {
     return source;
 }
 
+[[nodiscard]] bool isPlayable(const QString& stream, const account::AccountMediaTrust& media, qint64 now)
+{
+    if (!media.directFiles.isEmpty()) {
+        return account::isDirectFileUrl(stream, media.directFiles, media.httpRule);
+    }
+    return account::isTrustedAccountMediaUrl(stream, media.origin, account::AccountMediaScope::Stream, now,
+                                             media.httpRule);
+}
+
 } // namespace
 
 AccountTrackSourceResolver::AccountTrackSourceResolver(Dependencies dependencies)
@@ -89,8 +98,7 @@ QFuture<Result<TrackSource>> AccountTrackSourceResolver::resolveRemotely(const T
             }
             const remote::ResolvedStream resolved = remote::parseResolvedStream(answer.value());
             const QString& stream = resolved.streamUrl;
-            if (!account::isTrustedAccountMediaUrl(stream, media.origin, account::AccountMediaScope::Stream, now(),
-                                                   media.httpRule)) {
+            if (!isPlayable(stream, media, now())) {
                 return Failure::of(FailureKind::NotFound, QStringLiteral("no playable stream in the answer"));
             }
             return TrackSource(QUrl(stream, QUrl::StrictMode), resolved.format);

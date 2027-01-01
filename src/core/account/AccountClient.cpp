@@ -51,6 +51,7 @@ template <typename T>
 
 AccountClient::AccountClient(net::IHttpTransport& transport, const PrivateConfig& config, LoopbackHttp loopback)
     : m_transport(transport)
+    , m_services(transport)
     , m_builtInOrigin(normalizeTrustedAccountOrigin(config.accountApiOrigin, loopback))
     , m_builtInFrontendOrigin(normalizeTrustedAccountOrigin(config.accountFrontendOrigin, loopback))
     , m_builtInMediaOrigin(config.withDefaults().accountMediaOrigin)
@@ -77,9 +78,15 @@ void AccountClient::setServer(const std::optional<AccountServer>& server)
     m_loopback = AccountServerHttp;
 }
 
-QString AccountClient::mediaOrigin() const
+AccountMediaTrust AccountClient::mediaTrust() const
 {
-    return m_server ? m_baseOrigin : m_builtInMediaOrigin;
+    if (!m_server) {
+        return {.origin = m_builtInMediaOrigin, .httpRule = m_loopback};
+    }
+    if (m_server->isService()) {
+        return {.origin = {}, .httpRule = m_loopback, .directFiles = services::songFilesStart(*m_server)};
+    }
+    return {.origin = m_baseOrigin, .httpRule = m_loopback};
 }
 
 QFuture<Result<AccountServer>> AccountClient::describeServer(const AccountServerAddress& address)
@@ -87,6 +94,9 @@ QFuture<Result<AccountServer>> AccountClient::describeServer(const AccountServer
     const QString trusted = normalizeTrustedAccountOrigin(address.origin, AccountServerHttp);
     if (trusted.isEmpty()) {
         return failedFuture<AccountServer>(Failure::of(FailureKind::NotAvailable, QStringLiteral("server address is not usable")));
+    }
+    if (address.kind != AccountServerKind::Compatible) {
+        return m_services.describe({.origin = trusted, .path = address.path, .kind = address.kind});
     }
     net::HttpRequest request;
     request.method = net::HttpMethod::Get;
@@ -238,6 +248,12 @@ QFuture<Result<net::HttpResponse>> AccountClient::send(const AccountCall& call)
     if (std::optional<Failure> invalid = validateCall(call, isConfigured())) {
         return failedFuture<net::HttpResponse>(std::move(*invalid));
     }
+    if (m_server && m_server->isService()) {
+        return m_services.answer(*m_server, {.method = call.method,
+                                             .pathAndQuery = call.pathAndQuery,
+                                             .bearerSession = call.bearerSession,
+                                             .jsonBody = call.jsonBody});
+    }
 
     net::HttpRequest request;
     request.method = call.method;
@@ -301,7 +317,7 @@ QFuture<Result<AccountProfile>> AccountClient::fetchProfile(const QString& beare
     call.bearerSession = bearerSession;
     const LoopbackHttp loopback = m_loopback;
     // Empty for the built-in service, whose ids are used as they are.
-    const QString scope = m_server ? m_baseOrigin : QString();
+    const QString scope = m_server ? m_baseOrigin + m_server->path : QString();
     return send(call).then([loopback, scope](const Result<net::HttpResponse>& response) -> Result<AccountProfile> {
         if (!response) {
             return response.failure();

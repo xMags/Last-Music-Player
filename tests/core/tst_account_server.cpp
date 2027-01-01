@@ -291,9 +291,9 @@ void AccountServerTest::clientFollowsTheChosenServer()
 
     fixture.client.setServer(homeServer());
     QCOMPARE(fixture.client.baseOrigin(), kHome);
-    QCOMPARE(fixture.client.mediaOrigin(), kHome);
+    QCOMPARE(fixture.client.mediaTrust().origin, kHome);
     QVERIFY(!fixture.client.managementUrl().isValid());
-    QCOMPARE(fixture.client.httpRule(), LoopbackHttp::LocalNetwork);
+    QCOMPARE(fixture.client.mediaTrust().httpRule, LoopbackHttp::LocalNetwork);
 
     fixture.transport.script(QStringLiteral("/v1/server"),
                              FakeHttpTransport::ok(R"({"name":"Home Media","signIn":{"browser":true}})"));

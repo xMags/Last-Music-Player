@@ -255,6 +255,16 @@ bool isSafeAccountProfileUrl(const QString& url, LoopbackHttp loopback)
         && !parsed->hasFragment() && !hasSensitiveQueryField(parsed->query(QUrl::FullyEncoded));
 }
 
+bool isDirectFileUrl(const QString& url, const QString& start, LoopbackHttp rule)
+{
+    if (start.isEmpty() || !url.startsWith(start)) {
+        return false;
+    }
+    const std::optional<QUrl> parsed = parseAbsolute(url);
+    return parsed && hasAllowedScheme(*parsed, rule) && !hasUserInfo(*parsed) && !parsed->hasFragment()
+        && parsed->adjusted(QUrl::NormalizePathSegments).toString(QUrl::FullyEncoded).startsWith(start);
+}
+
 bool mediaTokenNeedsRefresh(const QString& mediaUrl, AccountMediaScope scope, qint64 nowMsSinceEpoch)
 {
     if (mediaUrl.isEmpty() || !foldCaseAscii(mediaUrl).contains(scopePath(scope))) {

@@ -130,7 +130,7 @@ public:
     // Download remote songs for offline listening.
     bool downloadSongs = false;
     // Play to a Cast device: only account addresses may go to one, as an
-    // addon's can carry its key.
+    // addon's, or a music service's, can carry its key.
     bool castToDevices = false;
     // Links to songs, lists and artists, made by the account service.
     bool createShareLinks = false;

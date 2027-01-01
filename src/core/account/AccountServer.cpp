@@ -25,8 +25,22 @@ constexpr qsizetype kMaxOwnerIdCharacters = 256;
 constexpr std::array kKnownFeatures{
     features::Catalog, features::Search,    features::Lyrics,       features::Related,  features::Import,
     features::Shares,  features::Connect,   features::Artists,      features::Countries, features::SearchGroups,
-    features::Podcasts, features::Stations, features::Skips,
+    features::Podcasts, features::Stations, features::Skips,        features::DirectFiles,
 };
+
+struct KindName {
+    AccountServerKind kind;
+    QLatin1StringView name;
+};
+
+// As the settings file names them; a compatible server has no name there.
+constexpr std::array kKindNames{
+    KindName{AccountServerKind::Jellyfin, QLatin1StringView("jellyfin")},
+    KindName{AccountServerKind::Subsonic, QLatin1StringView("subsonic")},
+};
+
+constexpr QLatin1StringView kKindKey{"kind"};
+constexpr QLatin1StringView kPathKey{"path"};
 
 [[nodiscard]] bool hasControlCharacter(const QString& text)
 {
@@ -143,6 +157,25 @@ constexpr std::array kKnownFeatures{
     return server;
 }
 
+// Reads the kind and path of a stored server into `server`; false when either
+// is not one this version knows.
+[[nodiscard]] bool readKind(const QJsonObject& stored, AccountServer& server)
+{
+    if (!stored.contains(kKindKey)) {
+        return true;
+    }
+    const QString name = stored.value(kKindKey).toString();
+    const auto known = std::find_if(kKindNames.cbegin(), kKindNames.cend(),
+                                    [&name](const KindName& entry) { return entry.name == name; });
+    const QString path = stored.value(kPathKey).toString();
+    if (known == kKindNames.cend() || (!path.isEmpty() && !isServerPath(path))) {
+        return false;
+    }
+    server.kind = known->kind;
+    server.path = path;
+    return true;
+}
+
 } // namespace
 
 std::optional<AccountServerAddress> accountServerAddressFromTyped(const QString& typed)
@@ -183,6 +216,14 @@ std::optional<AccountServer> parseAccountServer(const QByteArray& payload, const
     return object ? readServer(*object, origin) : std::nullopt;
 }
 
+QString accountServerName(const QString& name, const QString& fallback)
+{
+    QString kept = name;
+    kept.removeIf([](QChar character) { return hasControlCharacter(QString(character)); });
+    kept = kept.trimmed().left(kMaxNameCharacters).trimmed();
+    return kept.isEmpty() ? fallback : kept;
+}
+
 QString serializeAccountServer(const AccountServer& server)
 {
     QJsonValue browser(server.browserSignIn);
@@ -197,13 +238,19 @@ QString serializeAccountServer(const AccountServer& server)
         }
         browser = oauth;
     }
-    const QJsonObject object{
+    QJsonObject object{
         {QStringLiteral("origin"), server.origin},
         {QStringLiteral("name"), server.name},
         {QStringLiteral("signIn"),
          QJsonObject{{QStringLiteral("browser"), browser}, {QStringLiteral("password"), server.passwordSignIn}}},
         {QStringLiteral("features"), QJsonArray::fromStringList(server.features)},
     };
+    for (const KindName& entry : kKindNames) {
+        if (entry.kind == server.kind) {
+            object.insert(kKindKey, QString(entry.name));
+            object.insert(kPathKey, server.path);
+        }
+    }
     return QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Compact));
 }
 
@@ -219,20 +266,24 @@ std::optional<AccountServer> deserializeAccountServer(const QString& stored)
     }
     std::optional<AccountServer> server = readServer(*object, origin.toString());
     // Stored as written: the origin must already be in its normal form.
-    if (!server || server->origin != origin.toString()) {
+    if (!server || server->origin != origin.toString() || !readKind(*object, *server)) {
         return std::nullopt;
     }
     return server;
 }
 
-QString scopedOwnerId(const QString& origin, const QString& serverOwnerId)
+QString accountServerKey(const QString& address)
 {
-    if (origin.isEmpty() || serverOwnerId.isEmpty()) {
+    const QByteArray digest = QCryptographicHash::hash(address.toLower().toUtf8(), QCryptographicHash::Sha256);
+    return QString::fromLatin1(digest.toHex().left(16));
+}
+
+QString scopedOwnerId(const QString& address, const QString& serverOwnerId)
+{
+    if (address.isEmpty() || serverOwnerId.isEmpty()) {
         return {};
     }
-    const QByteArray digest = QCryptographicHash::hash(origin.toLower().toUtf8(), QCryptographicHash::Sha256);
-    const QString key = QStringLiteral("srv-") + QString::fromLatin1(digest.toHex().left(16));
-    QString scoped = key + QLatin1Char(':') + serverOwnerId;
+    QString scoped = QStringLiteral("srv-") + accountServerKey(address) + QLatin1Char(':') + serverOwnerId;
     if (scoped.size() > kMaxOwnerIdCharacters) {
         return {};
     }

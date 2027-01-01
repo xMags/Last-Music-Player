@@ -90,8 +90,9 @@ QFuture<Result<QByteArray>> RemoteMusicService::related(const Track& seed)
 QFuture<Result<QByteArray>> RemoteMusicService::resolve(const QString& sourceUrl, bool lowQuality)
 {
     const QString link = sourceUrl.trimmed();
+    // Every account plays its own songs, also one without a search.
     return ask(
-        m_deps.mode.capabilities().searchOnline,
+        m_deps.mode.accountSelected(),
         [this, link, lowQuality](const QString& bearer) { return m_deps.account.resolve(bearer, link, lowQuality); });
 }
 

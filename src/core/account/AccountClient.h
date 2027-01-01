@@ -7,6 +7,7 @@
 #include "core/account/LibraryArtistContract.h"
 #include "core/account/AccountUrlPolicy.h"
 #include "core/account/Pkce.h"
+#include "core/account/services/ServiceGateway.h"
 #include "core/async/Result.h"
 #include "core/config/PrivateConfig.h"
 #include "core/net/HttpMessage.h"
@@ -49,6 +50,11 @@ struct AccountCall {
 // without a trusted origin refuses every call with NotAvailable, and a path
 // outside "/v1/" with Unknown, without sending anything.
 //
+// While the chosen server is a music service with an API of its own
+// (AccountServer::isService), the same calls are answered by
+// services::ServiceGateway in that service's words, and only that server is
+// asked.
+//
 // Holds no state between calls. The transport must outlive the client;
 // futures finish on the transport's thread.
 //
@@ -68,6 +74,8 @@ public:
 
     // True when the API origin is a trusted origin.
     [[nodiscard]] bool isConfigured() const { return !m_baseOrigin.isEmpty(); }
+    // This app was built with an account service of its own.
+    [[nodiscard]] bool hasBuiltInService() const { return !m_builtInOrigin.isEmpty(); }
     // The API origin without a trailing slash, or empty.
     [[nodiscard]] QString baseOrigin() const { return m_baseOrigin; }
 
@@ -80,11 +88,10 @@ public:
     void setServer(const std::optional<AccountServer>& server);
     // The chosen server; nothing while the built-in service is used.
     [[nodiscard]] const std::optional<AccountServer>& server() const { return m_server; }
-    // Where signed stream links must point (account::isTrustedAccountMediaUrl).
-    [[nodiscard]] QString mediaOrigin() const;
-    // The http rule for this server's addresses.
-    [[nodiscard]] LoopbackHttp httpRule() const { return m_loopback; }
+    // Which stream links may be played.
+    [[nodiscard]] AccountMediaTrust mediaTrust() const;
 
+    // Asks a music service what it is, when `address` names one. Otherwise
     // GET <origin><path>/v1/server, without a session and whatever server is
     // chosen: what a server the user typed offers. InvalidResponse when the
     // answer is not a server description (parseAccountServer); NotAvailable
@@ -219,6 +226,7 @@ private:
                                                              const QString& verifier);
 
     net::IHttpTransport& m_transport;
+    services::ServiceGateway m_services;
     QString m_builtInOrigin;
     QString m_builtInFrontendOrigin;
     QString m_builtInMediaOrigin;

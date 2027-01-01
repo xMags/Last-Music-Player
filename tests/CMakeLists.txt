@@ -581,6 +581,12 @@ lmp_add_test(tst_mode_service
     SOURCES core/tst_mode_service.cpp core/ModeServiceFixture.h core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h core/TempLibrary.h
     LIBS lmp_core)
 
+lmp_add_test(tst_music_services
+    SOURCES core/tst_music_services.cpp core/FakeHttpTransport.h
+    LIBS lmp_core)
+lmp_add_test(tst_music_services_live
+    SOURCES core/tst_music_services_live.cpp
+    LIBS lmp_platform_windows)
 lmp_add_test(tst_account_server
     SOURCES core/tst_account_server.cpp core/AccountSessionFixture.h core/FakeCredentialStore.h core/FakeHttpTransport.h
     LIBS lmp_core)

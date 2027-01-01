@@ -60,10 +60,11 @@ public:
     // The chosen server; nothing for the built-in service.
     [[nodiscard]] const std::optional<AccountServer>& server() const;
 
-    // Asks the server at a typed address what it offers
+    // Asks the server of this kind at a typed address what it offers
     // (AccountClient::describeServer), without choosing it. InvalidResponse
     // with the detail "address" when the address cannot be used.
-    [[nodiscard]] QFuture<Result<AccountServer>> describe(const QString& typedAddress);
+    [[nodiscard]] QFuture<Result<AccountServer>> describe(const QString& typedAddress,
+                                                          AccountServerKind kind = AccountServerKind::Compatible);
 
     // Chooses a described server, or with nothing the built-in service. False
     // (and nothing changes) unless signed out, or when the choice could not

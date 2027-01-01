@@ -195,7 +195,7 @@ QString durableArtworkUrl(const QString& artworkUrl)
 QString accountCoverLinkPath(const QString& url)
 {
     static const QRegularExpression coverLink(
-        QStringLiteral("^(?:https?://[^/?#]+)?(/v1/music/art/[A-Za-z0-9_-]{22})$"));
+        QStringLiteral("^(?:https?://[^/?#]+)?(/v1/music/art/(?:[A-Za-z0-9_-]{22}|x-[A-Za-z0-9_-]{2,400}))$"));
     const QRegularExpressionMatch match = coverLink.match(url.trimmed());
     return match.hasMatch() ? match.captured(1) : QString();
 }
