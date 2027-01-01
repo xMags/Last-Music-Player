@@ -59,6 +59,7 @@ private:
     [[nodiscard]] Answer<QList<QJsonObject>> songsAlbumByAlbum(ServiceAccess access);
     [[nodiscard]] Answer<QList<ServicePlaylist>> playlists(ServiceAccess access);
     [[nodiscard]] Answer<QStringList> playlistSongs(ServiceAccess access, QString playlistId);
+    [[nodiscard]] Answer<QString> newestPlaylistNamed(ServiceAccess access, QString name);
     [[nodiscard]] QFuture<Result<void>> replaceSongs(ServiceAccess access, QString playlistId, QStringList songIds);
     [[nodiscard]] QFuture<Result<void>> appendSongs(ServiceAccess access, QString playlistId, QStringList songIds);
 

@@ -142,6 +142,7 @@ private slots:
     void aScanningSubsonicServerGivesNoMark();
     void anUnchangedJellyfinLibraryIsNotReadAgain();
     void subsonicPlaylistIsEmptiedFromTheEnd();
+    void aNewPlaylistIsFoundWhenTheServerDoesNotNameIt();
     void playsToldAlreadyAreNotToldAgain();
     void jellyfinSongsAreReadAndConvertedWhenNeeded();
     void jellyfinSignInNamesADevice();
@@ -433,6 +434,26 @@ void TstMusicServices::subsonicPlaylistIsEmptiedFromTheEnd()
     QCOMPARE(places(1).first(), QStringLiteral("30"));
     QCOMPARE(places(2).size(), 30);
     QCOMPARE(places(2).first(), QStringLiteral("0"));
+}
+
+void TstMusicServices::aNewPlaylistIsFoundWhenTheServerDoesNotNameIt()
+{
+    Rig rig(AccountServerKind::Subsonic);
+    const auto playlist = [](const QString& id, const QString& name, const QString& created) {
+        return QJsonObject{{QStringLiteral("id"), id}, {QStringLiteral("name"), name}, {QStringLiteral("created"), created}};
+    };
+    const QJsonArray lists{playlist(QStringLiteral("7"), QStringLiteral("Rain"), QStringLiteral("2027-01-01T10:00:00.000Z")),
+                           playlist(QStringLiteral("9"), QStringLiteral("Rain"), QStringLiteral("2027-01-02T10:00:00.000Z")),
+                           playlist(QStringLiteral("8"), QStringLiteral("Rain"), QStringLiteral("2027-01-01T12:00:00.000Z")),
+                           playlist(QStringLiteral("10"), QStringLiteral("Sun"), QStringLiteral("2027-01-03T10:00:00.000Z"))};
+    rig.transport.script(rest("createPlaylist"), subsonic({}));
+    rig.transport.script(rest("getPlaylists"),
+                         subsonic({{QStringLiteral("playlists"), QJsonObject{{QStringLiteral("playlist"), lists}}}}));
+
+    const auto created =
+        resultOf(rig.client.createPlaylist(rig.bearer, json({{QStringLiteral("name"), QStringLiteral("Rain")}})));
+    QVERIFY(created);
+    QCOMPARE(created.value().id, QStringLiteral("9"));
 }
 
 void TstMusicServices::playsToldAlreadyAreNotToldAgain()

@@ -433,9 +433,14 @@ MusicService::Answer<QString> SubsonicService::createPlaylist(ServiceAccess acce
     if (!created) {
         co_return created.failure();
     }
-    const QString id = textOf(created.value().value(QLatin1StringView("playlist")).toObject(), Id);
+    QString id = textOf(created.value().value(QLatin1StringView("playlist")).toObject(), Id);
     if (id.isEmpty()) {
-        co_return Failure::of(FailureKind::InvalidResponse, QStringLiteral("the new playlist has no id"));
+        // Older servers make the playlist without saying which one it is.
+        const Result<QString> newest = co_await newestPlaylistNamed(access, name);
+        if (!newest) {
+            co_return newest.failure();
+        }
+        id = newest.value();
     }
     const Result<void> added = co_await appendSongs(access, id, songIds.sliced(std::min(SongsPerRequest, songIds.size())));
     if (!added) {
@@ -450,6 +455,29 @@ MusicService::Answer<QString> SubsonicService::createPlaylist(ServiceAccess acce
         }
     }
     co_return id;
+}
+
+MusicService::Answer<QString> SubsonicService::newestPlaylistNamed(ServiceAccess access, QString name)
+{
+    const Result<QJsonObject> lists = co_await ask(access, QStringLiteral("getPlaylists"));
+    if (!lists) {
+        co_return lists.failure();
+    }
+    const QJsonValue entries =
+        lists.value().value(QLatin1StringView("playlists")).toObject().value(QLatin1StringView("playlist"));
+    QString newestId;
+    QString newestTime;
+    for (const QJsonObject& item : objectsOf(entries)) {
+        const QString madeAt = timeOf(item, QLatin1StringView("created"));
+        if (textOf(item, QLatin1StringView("name")) == name && madeAt >= newestTime) {
+            newestId = textOf(item, Id);
+            newestTime = madeAt;
+        }
+    }
+    if (newestId.isEmpty()) {
+        co_return Failure::of(FailureKind::InvalidResponse, QStringLiteral("the new playlist has no id"));
+    }
+    co_return newestId;
 }
 
 QFuture<Result<void>> SubsonicService::changePlaylist(ServiceAccess access, QString playlistId, PlaylistChange change)
