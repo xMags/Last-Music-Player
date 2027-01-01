@@ -138,6 +138,9 @@ public:
 
     // Reads every page again (a scan finished, the source changed).
     Q_INVOKABLE void refresh();
+    // The library changed: reads the page in view again. Any other reads
+    // itself when it is opened.
+    void followLibrary();
     // Sorts the page on show by `sort`; the songs' own order again turns it round.
     Q_INVOKABLE void sortBy(const QString& sort);
     // Fills sortMenu for the page on show; false when it has no orders.

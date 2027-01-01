@@ -262,7 +262,9 @@ private:
     [[nodiscard]] QFuture<core::Result<core::catalog::Detail>>
     providerAlbumDetail(const core::account::LibraryArtistIdentity& identity, const QString& artist);
     // The account library as the home model reads it, in Account mode only.
-    [[nodiscard]] std::optional<core::home::HomeLibrary> accountHomeLibrary() const;
+    // One change brings several readers here, so the last answer is kept until
+    // the database changes.
+    [[nodiscard]] std::optional<core::home::HomeLibrary> accountHomeLibrary();
     // A call in the signed-in account's name; its body, or the failure. A
     // rejected session signs out (when it is still the current one).
     [[nodiscard]] QFuture<core::Result<QByteArray>> sendAccount(core::net::HttpMethod method, const QString& pathAndQuery,
@@ -459,6 +461,9 @@ private:
     // Making, renaming and deleting the user's playlists and albums.
     core::CollectionActions m_collectionActions;
     // Today's generated mixes (Home, Library, mix pages).
+    std::optional<core::home::HomeLibrary> m_homeLibrary;
+    QString m_homeLibraryOwner;
+    qint64 m_homeLibraryChanges = -1;
     core::HomeMixService m_homeMixes;
     // The live link to the account's other devices (Account mode), and the
     // player's side of it: reports, remote commands, remote mode.

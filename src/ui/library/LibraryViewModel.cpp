@@ -417,6 +417,16 @@ void LibraryViewModel::refresh()
     emit contentChanged();
 }
 
+void LibraryViewModel::followLibrary()
+{
+    if (m_navigator.current().kind() != Route::Kind::Library) {
+        return;
+    }
+    readPage(m_tab);
+    updateEmpty();
+    emit contentChanged();
+}
+
 void LibraryViewModel::updateEmpty()
 {
     // "Your library is empty" offers to choose a music folder, which says

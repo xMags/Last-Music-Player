@@ -1931,22 +1931,28 @@ void CompositionRoot::updatePresence()
     m_presence.show(payload);
 }
 
-std::optional<core::home::HomeLibrary> CompositionRoot::accountHomeLibrary() const
+std::optional<core::home::HomeLibrary> CompositionRoot::accountHomeLibrary()
 {
     if (!m_mode.accountSelected()) {
         return std::nullopt;
     }
     const QString owner = m_session.profile().id;
-    const std::optional<core::db::AccountLibrarySnapshot> snapshot =
-        owner.isEmpty() ? std::nullopt : m_accounts.loadAccountLibrary(owner);
-    return snapshot ? std::optional(core::home::homeLibraryFromSnapshot(*snapshot)) : std::nullopt;
+    const qint64 changes = m_accounts.changeCount();
+    if (owner != m_homeLibraryOwner || changes != m_homeLibraryChanges) {
+        const std::optional<core::db::AccountLibrarySnapshot> snapshot =
+            owner.isEmpty() ? std::nullopt : m_accounts.loadAccountLibrary(owner);
+        m_homeLibrary = snapshot ? std::optional(core::home::homeLibraryFromSnapshot(*snapshot)) : std::nullopt;
+        m_homeLibraryOwner = owner;
+        m_homeLibraryChanges = changes;
+    }
+    return m_homeLibrary;
 }
 
 void CompositionRoot::refreshLibraryViews()
 {
     m_homeMixes.refresh(true);
     m_sidebar.refreshPlaylists();
-    m_libraryPage.refresh();
+    m_libraryPage.followLibrary();
     m_playHistory.refresh();
     m_home.refresh();
 }

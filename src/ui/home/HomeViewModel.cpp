@@ -346,6 +346,7 @@ void HomeViewModel::readQuickTiles()
     for (const SystemPlaylist& system : systemPlaylists()) {
         core::db::TrackQuery probe = system.query;
         probe.limit = 1;
+        probe.newest = 0; // whether there are any at all
         if (m_library.loadTrackPage(probe).totalCount == 0) {
             continue;
         }
