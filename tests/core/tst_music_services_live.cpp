@@ -1,5 +1,6 @@
 #include "core/account/AccountClient.h"
 #include "core/net/HttpClient.h"
+#include "core/playback/AudioQuality.h"
 #include "core/net/IHttpTransport.h"
 #include "core/downloads/HttpDownloadFetcher.h"
 #include "core/remote/MediaAddresses.h"
@@ -9,6 +10,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMap>
 #include <QTest>
 #include <QUrl>
 
@@ -75,6 +77,8 @@ class TstMusicServicesLive : public QObject {
 
 private slots:
     void initTestCase();
+    void everySongSaysWhatItHolds_data() { accountLife_data(); }
+    void everySongSaysWhatItHolds();
     void everySongPlaysAndMoves_data() { accountLife_data(); }
     void everySongPlaysAndMoves();
     void aStoppedDownloadGoesOn_data() { accountLife_data(); }
@@ -100,6 +104,38 @@ void TstMusicServicesLive::accountLife_data()
 void TstMusicServicesLive::initTestCase()
 {
     QVERIFY(SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED)));
+}
+
+// Only reads. The quality shown for a song depends on it.
+void TstMusicServicesLive::everySongSaysWhatItHolds()
+{
+    QFETCH(AccountServerKind, kind);
+    QFETCH(QByteArray, variable);
+    const QStringList given = qEnvironmentVariable(variable.constData()).split(QLatin1Char('|'));
+    if (given.size() != 3) {
+        QSKIP("No server to test against.");
+    }
+    net::HttpClient http;
+    AccountClient client(http, PrivateConfig{});
+    const Result<AccountServer> server = resultOf(client.describeServer({.origin = given[0], .path = {}, .kind = kind}));
+    QVERIFY(server);
+    client.setServer(server.value());
+    const Result<QString> session = resultOf(client.signInWithPassword(given[1], given[2]));
+    QVERIFY(session);
+    const Result<ParsedAccountLibrary> library = resultOf(client.fetchLibrary(session.value()));
+    QVERIFY(library);
+
+    QMap<QString, int> counts;
+    for (const AccountLibraryTrack& song : library.value().tracks) {
+        const auto answer = resultOf(client.resolve(session.value(), song.track.sourceUrl));
+        QVERIFY(answer);
+        const auto format = remote::parseResolvedStream(answer.value()).format;
+        QVERIFY2(format, qPrintable(song.track.title));
+        ++counts[audioFormatSummary(*format)];
+    }
+    for (const auto& [summary, count] : counts.asKeyValueRange()) {
+        qInfo().noquote() << count << summary;
+    }
 }
 
 // Each file as the Windows player opens it, without sound.

@@ -12,6 +12,7 @@
 #include <QString>
 #include <QUrl>
 
+#include <chrono>
 #include <utility>
 
 // Requests to a music service, and reading what it answers. Services differ in
@@ -36,6 +37,8 @@ struct ServiceRequest {
     net::HttpHeaders headers;
     QByteArray body;
     qint64 maxBytes = 64LL * 1024 * 1024;
+    // A page of a large library can take a small home server a while.
+    std::chrono::milliseconds timeout = std::chrono::seconds(60);
 };
 
 [[nodiscard]] QFuture<Result<net::HttpResponse>> send(net::IHttpTransport& transport, ServiceRequest request);

@@ -14,6 +14,7 @@
 #include <QPointer>
 #include <QTest>
 #include <QUrlQuery>
+#include <QtEndian>
 
 #include <memory>
 
@@ -49,6 +50,24 @@ const QString Address = QStringLiteral("https://music.example.com/home");
 [[nodiscard]] QByteArray json(const QJsonObject& object)
 {
     return QJsonDocument(object).toJson(QJsonDocument::Compact);
+}
+
+// One part of an MP4 file: its size, its name and what is in it.
+[[nodiscard]] QByteArray mp4Part(const QByteArray& name, const QByteArray& inside)
+{
+    QByteArray size(4, '\0');
+    qToBigEndian(static_cast<quint32>(inside.size() + 8), size.data());
+    return size + name + inside;
+}
+
+// The part of an MP4 file that says what it holds.
+[[nodiscard]] QByteArray mp4Description(const QByteArray& kind, char depth)
+{
+    QByteArray details(28, '\0');
+    details[9] = depth;
+    qToBigEndian(static_cast<quint32>(96000), details.data() + 24);
+    const QByteArray entry = mp4Part(kind, QByteArray(28, '\0') + mp4Part("alac", details));
+    return mp4Part("moov", mp4Part("stsd", QByteArray(8, '\0') + entry));
 }
 
 // A Subsonic server's answer.
@@ -142,6 +161,8 @@ private slots:
     void anUnchangedSubsonicLibraryIsNotReadAgain();
     void aScanningSubsonicServerGivesNoMark();
     void anUnchangedJellyfinLibraryIsNotReadAgain();
+    void anUnexplainedSongIsReadForItsKind_data();
+    void anUnexplainedSongIsReadForItsKind();
     void subsonicPlaylistIsEmptiedFromTheEnd();
     void aNewPlaylistIsFoundWhenTheServerDoesNotNameIt();
     void playsToldAlreadyAreNotToldAgain();
@@ -420,6 +441,55 @@ void TstMusicServices::anUnchangedJellyfinLibraryIsNotReadAgain()
     QVERIFY(edited);
     QVERIFY(!edited.value().unchanged);
     QCOMPARE(edited.value().tracks.size(), 1);
+}
+
+void TstMusicServices::anUnexplainedSongIsReadForItsKind_data()
+{
+    QTest::addColumn<QList<QByteArray>>("parts");
+    QTest::addColumn<int>("status");
+    QTest::addColumn<lmp::platform::AudioCodec>("codec");
+    QTest::addColumn<int>("bits");
+
+    using lmp::platform::AudioCodec;
+    const QByteArray start = mp4Part("ftyp", "M4A ");
+    const QByteArray lossless = mp4Description("alac", 24);
+    // The sound stands first and is far longer than what is read.
+    const QByteArray soundFirst = start + QByteArray::fromHex("03000000") + "mdat" + QByteArray(100, '\0');
+
+    QTest::newRow("lossless") << QList{start + lossless} << 206 << AudioCodec::Alac << 24;
+    QTest::newRow("aac") << QList{start + mp4Description("mp4a", 16)} << 206 << AudioCodec::Aac << 0;
+    QTest::newRow("described at the end") << QList{soundFirst, lossless} << 206 << AudioCodec::Alac << 24;
+    QTest::newRow("whole file sent") << QList{start + lossless} << 200 << AudioCodec::Unknown << 0;
+    QTest::newRow("words instead of a song") << QList<QByteArray>{"{\"subsonic-response\":{}}"} << 206 << AudioCodec::Unknown << 0;
+    QTest::newRow("nothing") << QList<QByteArray>{""} << 206 << AudioCodec::Unknown << 0;
+    QTest::newRow("cut off after the kind") << QList{start + lossless.first(60)} << 206 << AudioCodec::Alac << 0;
+    QTest::newRow("cut off before it") << QList{start + lossless.first(20), lossless.first(20)} << 206 << AudioCodec::Unknown << 0;
+}
+
+// Some servers say neither depth nor kind, and an .m4a can hold either.
+void TstMusicServices::anUnexplainedSongIsReadForItsKind()
+{
+    QFETCH(QList<QByteArray>, parts);
+    QFETCH(int, status);
+    QFETCH(lmp::platform::AudioCodec, codec);
+    QFETCH(int, bits);
+
+    Rig rig(AccountServerKind::Subsonic);
+    rig.transport.script(rest("getSong"), subsonic({{QStringLiteral("song"),
+                                                     QJsonObject{{QStringLiteral("suffix"), QStringLiteral("m4a")},
+                                                                 {QStringLiteral("bitRate"), 1411}}}}));
+    for (const QByteArray& part : std::as_const(parts)) {
+        rig.transport.script(rest("download"), FakeHttpTransport::ok(part, status));
+    }
+    const QString link = songLink(serverOf(AccountServerKind::Subsonic), QStringLiteral("1"));
+    const auto answer = resultOf(rig.client.resolve(rig.bearer, link));
+    QVERIFY(answer);
+    const remote::ResolvedStream stream = remote::parseResolvedStream(answer.value());
+    QVERIFY(stream.streamUrl.contains(QStringLiteral("format=raw")));
+    QCOMPARE(stream.format.has_value(), codec != lmp::platform::AudioCodec::Unknown);
+    QCOMPARE(stream.format.value_or(lmp::platform::AudioFormat{}).codec, codec);
+    QCOMPARE(stream.format.value_or(lmp::platform::AudioFormat{}).bitsPerSample, bits);
+    QCOMPARE(rig.transport.requestCount(rest("download")), parts.size());
 }
 
 void TstMusicServices::subsonicPlaylistIsEmptiedFromTheEnd()

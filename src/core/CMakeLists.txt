@@ -26,6 +26,8 @@ qt_add_library(lmp_core STATIC
     account/services/ServiceGateway.h
     account/services/ServiceHttp.cpp
     account/services/ServiceHttp.h
+    account/services/Mp4SoundKind.cpp
+    account/services/Mp4SoundKind.h
     account/services/ServiceLinks.cpp
     account/services/ServiceLinks.h
     account/services/SubsonicService.cpp

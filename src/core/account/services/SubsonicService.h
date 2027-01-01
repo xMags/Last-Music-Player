@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/account/services/Mp4SoundKind.h"
 #include "core/account/services/MusicService.h"
 #include "core/account/services/ServiceHttp.h"
 #include "core/net/IHttpTransport.h"
@@ -63,6 +64,10 @@ private:
     [[nodiscard]] Answer<QString> newestPlaylistNamed(ServiceAccess access, QString name);
     [[nodiscard]] QFuture<Result<void>> replaceSongs(ServiceAccess access, QString playlistId, QStringList songIds);
     [[nodiscard]] QFuture<Result<void>> appendSongs(ServiceAccess access, QString playlistId, QStringList songIds);
+
+    // What an .m4a song holds, from its first bytes; empty when they don't tell.
+    [[nodiscard]] QFuture<Mp4SoundKind> soundKind(ServiceAccess access, QString songId);
+    [[nodiscard]] QFuture<QByteArray> songBytes(ServiceAccess access, QString songId, qint64 from);
 
     net::IHttpTransport& m_transport;
 };

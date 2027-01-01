@@ -10,6 +10,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <chrono>
 #include <utility>
 
 namespace lmp::core::account::services {
@@ -38,6 +39,9 @@ constexpr int RelatedSongs = 25;
 // Songs named in one address, which servers and proxies cut at some length.
 constexpr qsizetype SongsPerRequest = 100;
 constexpr qint64 LargestCover = 12LL * 1024 * 1024;
+// Enough of a song to say what it holds, and how long the song waits for it.
+constexpr qint64 SongHeaderBytes = 32LL * 1024;
+constexpr std::chrono::seconds SongHeaderTimeout{5};
 
 // The numbers a server names a failure by.
 enum class SubsonicError : int {
@@ -124,12 +128,13 @@ void addSignIn(Query& query, const QJsonObject& session)
     return songs;
 }
 
-// An m4a holds AAC or ALAC, which the depth tells apart.
-[[nodiscard]] QString codecOf(const QString& fileType, int bitDepth)
+[[nodiscard]] bool isMp4(const QString& fileType)
 {
-    if (fileType == QLatin1StringView("m4a") || fileType == QLatin1StringView("mp4")) {
-        return bitDepth > 0 ? QStringLiteral("alac") : QStringLiteral("aac");
-    }
+    return fileType == QLatin1StringView("m4a") || fileType == QLatin1StringView("mp4");
+}
+
+[[nodiscard]] QString codecOf(const QString& fileType)
+{
     if (fileType == QLatin1StringView("wav")) {
         return QStringLiteral("pcm");
     }
@@ -145,7 +150,7 @@ void addSignIn(Query& query, const QJsonObject& session)
     stream.bitDepth = song.value(QLatin1StringView("bitDepth")).toInt();
     stream.sampleRate = song.value(QLatin1StringView("samplingRate")).toInt();
     stream.bitrate = song.value(QLatin1StringView("bitRate")).toInt() * 1000;
-    stream.codec = codecOf(fileType, stream.bitDepth);
+    stream.codec = codecOf(fileType);
     return stream;
 }
 
@@ -625,6 +630,14 @@ MusicService::Answer<ServiceStream> SubsonicService::stream(ServiceAccess access
     ServiceStream stream = streamOf(song, fileType);
     if (fileType.isEmpty() || playsFromTheWeb(fileType)) {
         query.add(QLatin1StringView("format"), QStringLiteral("raw"));
+        if (isMp4(fileType)) {
+            // It holds AAC or ALAC. Many servers say neither which nor how deep,
+            // and some give AAC a depth too.
+            const Mp4SoundKind kind = co_await soundKind(access, songId);
+            stream.codec = kind.codec;
+            stream.bitDepth = kind.bitDepth;
+            stream.sampleRate = kind.sampleRate > 0 ? kind.sampleRate : stream.sampleRate;
+        }
     } else {
         // MP3 is the one kind every server can convert to.
         query.add(QLatin1StringView("format"), QStringLiteral("mp3"))
@@ -634,6 +647,38 @@ MusicService::Answer<ServiceStream> SubsonicService::stream(ServiceAccess access
     }
     stream.url = addressOf(access, QStringLiteral("stream"), query);
     co_return stream;
+}
+
+QFuture<Mp4SoundKind> SubsonicService::soundKind(ServiceAccess access, QString songId)
+{
+    QByteArray bytes = co_await songBytes(access, songId, 0);
+    const std::optional<qint64> place = mp4DescriptionPlace(bytes);
+    if (!place) {
+        co_return Mp4SoundKind{};
+    }
+    // Far into the file, or cut off by the end of what was read.
+    std::optional<Mp4SoundKind> kind = mp4SoundKind(bytes.sliced(std::min<qint64>(*place, bytes.size())));
+    if (!kind && *place > 0) {
+        bytes = co_await songBytes(access, songId, *place);
+        kind = mp4SoundKind(bytes);
+    }
+    co_return kind.value_or(Mp4SoundKind{});
+}
+
+// From the download, because some servers count every stream as a play.
+QFuture<QByteArray> SubsonicService::songBytes(ServiceAccess access, QString songId, qint64 from)
+{
+    Query query;
+    query.add(Id, songId);
+    ServiceRequest request;
+    request.url = addressOf(access, QStringLiteral("download"), query);
+    request.headers.append({"Range", "bytes=" + QByteArray::number(from) + '-'
+                                         + QByteArray::number(from + SongHeaderBytes - 1)});
+    request.maxBytes = SongHeaderBytes;
+    request.timeout = SongHeaderTimeout;
+    const Result<net::HttpResponse> answer = co_await send(m_transport, std::move(request));
+    constexpr int PartialContent = 206;
+    co_return answer && answer.value().status == PartialContent ? answer.value().body : QByteArray();
 }
 
 MusicService::Answer<QByteArray> SubsonicService::cover(ServiceAccess access, QString coverId)

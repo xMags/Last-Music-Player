@@ -7,15 +7,12 @@
 #include <QJsonParseError>
 #include <QTimeZone>
 
-#include <chrono>
 #include <cmath>
 
 namespace lmp::core::account::services {
 
 namespace {
 
-// A page of a large library can take a small home server a while.
-constexpr std::chrono::seconds RequestTimeout{60};
 // A larger answer is read on the thread pool, or the window would stop for it.
 constexpr qsizetype LargestReadAtOnce = 64 * 1024;
 constexpr double LargestWholeNumber = 9'007'199'254'740'992.0;
@@ -48,7 +45,7 @@ QFuture<Result<net::HttpResponse>> send(net::IHttpTransport& transport, ServiceR
     sent.url = QUrl(request.url, QUrl::StrictMode);
     sent.headers = std::move(request.headers);
     sent.body = std::move(request.body);
-    sent.timeout = RequestTimeout;
+    sent.timeout = request.timeout;
     sent.maxResponseBytes = request.maxBytes;
     return transport.send(sent);
 }
