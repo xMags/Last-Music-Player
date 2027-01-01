@@ -221,9 +221,28 @@ MusicService::Answer<QJsonObject> SubsonicService::signIn(QString address, QStri
     const Result<QJsonObject> answer =
         co_await ask({.address = address, .session = session}, QStringLiteral("ping"));
     if (!answer) {
-        co_return answer.failure();
+        const Failure refusal = answer.failure();
+        if (refusal.kind == FailureKind::Unauthorized && co_await takesKeys(address)) {
+            co_return Failure::of(FailureKind::Unauthorized, KeyOffered, refusal.httpStatus);
+        }
+        co_return refusal;
     }
     co_return session;
+}
+
+// A server that stores passwords safely can't check the hashed sign-in. It calls
+// the right password wrong, and only its list of extensions tells why.
+QFuture<bool> SubsonicService::takesKeys(QString address)
+{
+    const Result<QJsonObject> answer =
+        co_await ask({.address = address, .session = {}}, QStringLiteral("getOpenSubsonicExtensions"));
+    if (!answer) {
+        co_return false;
+    }
+    const QList<QJsonObject> extensions = objectsOf(answer.value().value(QLatin1StringView("openSubsonicExtensions")));
+    co_return std::any_of(extensions.cbegin(), extensions.cend(), [](const QJsonObject& extension) {
+        return textOf(extension, QLatin1StringView("name")) == QLatin1StringView("apiKeyAuthentication");
+    });
 }
 
 MusicService::Answer<ServiceUser> SubsonicService::user(ServiceAccess access)

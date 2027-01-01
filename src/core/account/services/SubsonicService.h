@@ -54,6 +54,7 @@ public:
 private:
     // The inside of "subsonic-response", or the failure it names.
     [[nodiscard]] Answer<QJsonObject> ask(ServiceAccess access, QString view, Query query = {});
+    [[nodiscard]] QFuture<bool> takesKeys(QString address);
     [[nodiscard]] QFuture<Result<void>> tell(ServiceAccess access, QString view, Query query);
     [[nodiscard]] Answer<QList<QJsonObject>> everySong(ServiceAccess access);
     [[nodiscard]] Answer<QList<QJsonObject>> songsAlbumByAlbum(ServiceAccess access);

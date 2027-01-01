@@ -8375,6 +8375,10 @@
         <translation>تم تسجيل الدخول باسم %1</translation>
     </message>
     <message>
+        <source>That didn&apos;t work. This server may need an API key instead.</source>
+        <translation>لم ينجح ذلك. قد يحتاج هذا الخادم إلى مفتاح API بدلًا من ذلك.</translation>
+    </message>
+    <message>
         <source>That key didn&apos;t work.</source>
         <translation>لم يعمل هذا المفتاح.</translation>
     </message>

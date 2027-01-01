@@ -66,7 +66,8 @@ template <typename T>
 } // namespace
 
 // Everything the app asks of an account, against real servers on this PC.
-// Each server is named by a variable, "<address>|<name>|<password>", and
+// Each server is named by a variable, "<address>|<name>|<password>", or
+// "<address>||<API key>", and
 // skipped without it. The servers' playlists, likes and plays are changed:
 // use ones made for testing.
 class TstMusicServicesLive : public QObject {
@@ -284,7 +285,9 @@ void TstMusicServicesLive::accountLife()
     const QString bearer = session.value();
     const auto profile = resultOf(client.fetchProfile(bearer));
     QVERIFY(profile);
-    QCOMPARE(profile.value().displayName, given[1]);
+    // With a key the server says whose it is.
+    QVERIFY(!profile.value().displayName.isEmpty());
+    QVERIFY(given[1].isEmpty() || profile.value().displayName == given[1]);
 
     const auto libraryNow = [&client, &bearer]() {
         const Result<ParsedAccountLibrary> library = resultOf(client.fetchLibrary(bearer));

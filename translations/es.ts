@@ -8199,6 +8199,10 @@
         <translation>Sesión iniciada como %1</translation>
     </message>
     <message>
+        <source>That didn&apos;t work. This server may need an API key instead.</source>
+        <translation>No ha funcionado. Puede que este servidor necesite una clave de API.</translation>
+    </message>
+    <message>
         <source>That key didn&apos;t work.</source>
         <translation>Esa clave no funcionó.</translation>
     </message>

@@ -185,6 +185,10 @@ void SourceModeViewModel::watchSignIn(quint64 attempt, const QFuture<core::Resul
         }
         if (!result) {
             const core::Failure& failure = result.failure();
+            if (method == SignInMethod::Password && failure.detail == core::account::services::KeyOffered) {
+                setSignInError(tr("That didn't work. This server may need an API key instead."));
+                return;
+            }
             if (method != SignInMethod::Browser && failure.httpStatus == 401) {
                 setSignInError(method == SignInMethod::Key ? tr("That key didn't work.")
                                                            : tr("The name or password is wrong."));

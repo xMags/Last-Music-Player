@@ -8199,6 +8199,10 @@
         <translation>%1 के रूप में साइन इन है</translation>
     </message>
     <message>
+        <source>That didn&apos;t work. This server may need an API key instead.</source>
+        <translation>यह काम नहीं किया। हो सकता है कि इस सर्वर को इसके बजाय API कुंजी चाहिए।</translation>
+    </message>
+    <message>
         <source>That key didn&apos;t work.</source>
         <translation>वह कुंजी काम नहीं आई।</translation>
     </message>

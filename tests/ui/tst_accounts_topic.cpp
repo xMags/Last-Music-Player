@@ -115,6 +115,7 @@ private slots:
     void signInOpensWhereItWasAskedFor();
     void jellyfinConnectsInItsOwnWindow();
     void anEndedSubsonicTrialIsNamed();
+    void aServerThatTakesKeysSaysSo();
     void theLabelTurnsOnlyThisPcOff();
     void playbackSetupReleasesEachDialogOnClose();
     void theSignInScreenGoesOnWithoutAnAccount();
@@ -321,6 +322,25 @@ void AccountsTopicTest::anEndedSubsonicTrialIsNamed()
                                   QStringLiteral("ada"), QStringLiteral("right"));
 
     QTRY_COMPARE(m_source->signInError(), QStringLiteral("This server's Subsonic trial has ended."));
+    QVERIFY(!m_source->signedIn());
+}
+
+void AccountsTopicTest::aServerThatTakesKeysSaysSo()
+{
+    auto& transport = m_modes->session.transport;
+    const auto refusal = lmp::test::FakeHttpTransport::ok(
+        R"({"subsonic-response":{"status":"failed","version":"1.16.1","error":{"code":40}}})");
+    transport.script(QStringLiteral("/rest/ping.view"), refusal);
+    transport.script(QStringLiteral("/rest/ping.view"), refusal);
+    transport.script(
+        QStringLiteral("/rest/getOpenSubsonicExtensions.view"),
+        lmp::test::FakeHttpTransport::ok(
+            R"({"subsonic-response":{"status":"ok","version":"1.16.1","openSubsonicExtensions":[{"name":"apiKeyAuthentication","versions":[1]}]}})"));
+
+    m_source->connectWithPassword(lmp::ui::SourceModeViewModel::Service::Subsonic, QStringLiteral("songs.example.com"),
+                                  QStringLiteral("ada"), QStringLiteral("right"));
+
+    QTRY_COMPARE(m_source->signInError(), QStringLiteral("That didn't work. This server may need an API key instead."));
     QVERIFY(!m_source->signedIn());
 }
 

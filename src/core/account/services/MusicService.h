@@ -22,6 +22,9 @@ namespace lmp::core::account::services {
 // The detail of a failure: the server's owner has to pay before apps may connect.
 // Not an HTTP status, which would make the waiting likes and plays count as refused.
 inline constexpr QLatin1StringView TrialEnded{"subsonic trial ended"};
+// The detail of a refused password on a server that takes API keys, and may
+// take nothing else.
+inline constexpr QLatin1StringView KeyOffered{"the server takes API keys"};
 
 struct ServiceSong {
     QString id;

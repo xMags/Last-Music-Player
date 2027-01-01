@@ -8199,6 +8199,10 @@
         <translation>Conectado como %1</translation>
     </message>
     <message>
+        <source>That didn&apos;t work. This server may need an API key instead.</source>
+        <translation>Não funcionou. Este servidor pode precisar de uma chave de API.</translation>
+    </message>
+    <message>
         <source>That key didn&apos;t work.</source>
         <translation>Essa chave não funcionou.</translation>
     </message>
