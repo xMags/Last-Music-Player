@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import LastMusicPlayer
 
-// The account in use, the ones to sign in to instead, and those still to come. One at a time:
-// the others wait until it is signed out.
+// The account in use and the ones to sign in to instead. One at a time: the others wait until
+// it is signed out.
 SettingsGroup {
     id: topic
 
@@ -100,14 +100,6 @@ SettingsGroup {
                 available: !topic.connected
                 onButtonClicked: connect.openFor(modelData)
             }
-        }
-
-        SettingsAccountRow {
-            title: "Google Drive"
-            description: qsTr("Songs you keep in your Drive")
-            iconName: "folder"
-            available: false
-            note: qsTr("Coming later")
         }
 
         SettingsAccountRow {

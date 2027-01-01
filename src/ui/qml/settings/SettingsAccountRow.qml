@@ -3,8 +3,7 @@ import QtQuick.Layouts
 import LastMusicPlayer
 
 // One account or service on the Accounts page: its picture (the row's child, or `iconName`
-// on a tile), its words and a button. One that is not `available` is faded; `note` stands
-// in the place of its button.
+// on a tile), its words and a button. One that is not `available` is faded.
 Item {
     id: row
 
@@ -17,7 +16,6 @@ Item {
     property bool buttonDanger: false
     property bool busy: false
     property bool available: true
-    property string note: ""
     property bool shown: true
     default property alias picture: pictureSlot.data
 
@@ -73,16 +71,8 @@ Item {
             descriptionError: row.descriptionError
         }
 
-        AppText {
-            visible: row.note !== ""
-            text: row.note
-            font.family: SettingsStyle.family
-            font.pixelSize: 13
-            color: SettingsStyle.description
-        }
-
         SettingsButton {
-            visible: row.buttonText !== "" && row.note === ""
+            visible: row.buttonText !== ""
             text: row.buttonText
             primary: row.buttonPrimary && row.available
             danger: row.buttonDanger

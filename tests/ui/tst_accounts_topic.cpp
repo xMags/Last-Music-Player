@@ -232,9 +232,6 @@ void AccountsTopicTest::eachServiceSaysHowItIs()
     QVERIFY(find(QStringLiteral("Subsonic")));
     QVERIFY(find(QStringLiteral("Sign in"))->isEnabled());
     QVERIFY(find(QStringLiteral("Display name")));
-    // Shown, but not to be used yet.
-    QVERIFY(find(QStringLiteral("Google Drive")));
-    QVERIFY(find(QStringLiteral("Coming later")));
 }
 
 void AccountsTopicTest::oneAccountAtATime()

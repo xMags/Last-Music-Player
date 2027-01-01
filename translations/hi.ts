@@ -56,14 +56,6 @@
         <translation>बदलने के लिए पहले डिस्कनेक्ट करें</translation>
     </message>
     <message>
-        <source>Songs you keep in your Drive</source>
-        <translation>आपकी Drive में रखे गाने</translation>
-    </message>
-    <message>
-        <source>Coming later</source>
-        <translation>बाद में आएगा</translation>
-    </message>
-    <message>
         <source>Invite only</source>
         <translation>केवल आमंत्रण से</translation>
     </message>

@@ -56,14 +56,6 @@
         <translation>اقطع الاتصال أولاً للتبديل</translation>
     </message>
     <message>
-        <source>Songs you keep in your Drive</source>
-        <translation>الأغاني المحفوظة في Drive لديك</translation>
-    </message>
-    <message>
-        <source>Coming later</source>
-        <translation>قريبًا</translation>
-    </message>
-    <message>
         <source>Invite only</source>
         <translation>بدعوة فقط</translation>
     </message>

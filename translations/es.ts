@@ -56,14 +56,6 @@
         <translation>Desconéctate primero para cambiar</translation>
     </message>
     <message>
-        <source>Songs you keep in your Drive</source>
-        <translation>Canciones que guardas en tu Drive</translation>
-    </message>
-    <message>
-        <source>Coming later</source>
-        <translation>Más adelante</translation>
-    </message>
-    <message>
         <source>Invite only</source>
         <translation>Solo con invitación</translation>
     </message>
