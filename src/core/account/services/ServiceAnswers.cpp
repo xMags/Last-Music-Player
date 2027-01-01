@@ -3,6 +3,7 @@
 #include "core/account/services/ServiceHttp.h"
 #include "core/account/services/ServiceLinks.h"
 
+#include <QCryptographicHash>
 #include <QJsonArray>
 #include <QSet>
 
@@ -109,6 +110,12 @@ QByteArray userAnswer(const ServiceUser& user)
     return toJson({{QStringLiteral("user"), QJsonObject{{QStringLiteral("id"), user.id},
                                                         {QStringLiteral("displayName"), user.name},
                                                         {QStringLiteral("username"), user.name}}}});
+}
+
+QString markOf(const QStringList& parts)
+{
+    const QByteArray text = parts.join(QChar(0x1F)).toUtf8();
+    return QString::fromLatin1(QCryptographicHash::hash(text, QCryptographicHash::Sha256).toHex());
 }
 
 QString packSession(const QJsonObject& session)

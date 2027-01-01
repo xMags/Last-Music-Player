@@ -77,6 +77,9 @@ public:
     [[nodiscard]] qint64 lastInsertRowId() const;
     // Rows changed by the most recent statement.
     [[nodiscard]] int changes() const;
+    // Rows changed since the connection was opened: the same number twice
+    // means nothing was written between.
+    [[nodiscard]] qint64 totalChanges() const;
     [[nodiscard]] QString lastError() const;
 
     [[nodiscard]] sqlite3* handle() const { return m_connection; }

@@ -1,5 +1,6 @@
 #include "core/account/services/JellyfinService.h"
 
+#include "core/account/services/ServiceAnswers.h"
 #include "core/account/services/ServiceHttp.h"
 #include "core/app/AppIdentity.h"
 #include "core/async/Coroutine.h"
@@ -27,7 +28,8 @@ constexpr QLatin1StringView UserKey{"user"};
 constexpr QLatin1StringView TokenKey{"token"};
 constexpr QLatin1StringView DeviceKey{"device"};
 
-constexpr int SongsPerPage = 2000;
+// Each page makes the server sort its whole library again, so few large ones.
+constexpr int SongsPerPage = 5000;
 constexpr int RelatedSongs = 25;
 constexpr double TicksPerSecond = 10'000'000.0;
 constexpr double TicksPerMillisecond = 10'000.0;
@@ -243,7 +245,8 @@ MusicService::Answer<QList<QJsonObject>> JellyfinService::everySong(ServiceAcces
     while (true) {
         const Result<QJsonObject> page = co_await read(
             access, QStringLiteral("/Items?userId=%1&includeItemTypes=Audio&recursive=true&sortBy=DateCreated,SortName"
-                                   "&sortOrder=Ascending&enableImageTypes=Primary&fields=%2&startIndex=%3&limit=%4%5")
+                                   "&sortOrder=Ascending&enableImageTypes=Primary&enableTotalRecordCount=false"
+                                   "&fields=%2&startIndex=%3&limit=%4%5")
                         .arg(userOf(access), fields, QString::number(songs.size()), QString::number(SongsPerPage), filter));
         if (!page) {
             co_return page.failure();
@@ -271,6 +274,53 @@ MusicService::Answer<ServiceLibrary> JellyfinService::library(ServiceAccess acce
     library.songs = co_await async::inBackground([found = items.value()]() { return songsOf(found); });
     library.playlists = lists.value();
     co_return library;
+}
+
+// "<the server's time>|<what follows likes and plays>": the server can say what
+// was saved since a time, but leaves likes and plays out of that.
+MusicService::Answer<QString> JellyfinService::libraryMark(ServiceAccess access, QString last)
+{
+    const QString songs = QStringLiteral("/Items?userId=%1&recursive=true&enableImages=false&includeItemTypes=Audio")
+                              .arg(userOf(access));
+    const Result<QJsonObject> time = co_await read(access, QStringLiteral("/GetUtcTime"));
+    const Result<QJsonObject> all = co_await read(access, songs + QStringLiteral("&limit=0"));
+    const Result<QJsonObject> lists = co_await read(
+        access, QStringLiteral("/Items?userId=%1&recursive=true&limit=0&includeItemTypes=Playlist").arg(userOf(access)));
+    const Result<QJsonObject> liked = co_await read(access, songs + QStringLiteral("&filters=IsFavorite&sortBy=SortName"));
+    const Result<QJsonObject> played =
+        co_await read(access, songs + QStringLiteral("&sortBy=DatePlayed&sortOrder=Descending&limit=1"));
+    if (!time || !all || !lists || !liked || !played) {
+        co_return QString();
+    }
+
+    const auto countOf = [](const QJsonObject& answer) {
+        return QString::number(answer.value(QLatin1StringView("TotalRecordCount")).toInt());
+    };
+    QStringList parts{countOf(all.value()), countOf(lists.value())};
+    for (const QJsonObject& song : objectsOf(played.value().value(Items))) {
+        const QJsonObject userData = song.value(QLatin1StringView("UserData")).toObject();
+        parts += {textOf(song, Id), textOf(userData, QLatin1StringView("LastPlayedDate")),
+                  textOf(userData, QLatin1StringView("PlayCount"))};
+    }
+    for (const QJsonObject& song : objectsOf(liked.value().value(Items))) {
+        parts.append(textOf(song, Id));
+    }
+    const QString now = textOf(time.value(), QLatin1StringView("ResponseTransmissionTime"));
+    const QString follows = markOf(parts);
+    const QString since = last.section(QLatin1Char('|'), 0, 0);
+    if (now.isEmpty()) {
+        co_return QString();
+    }
+    if (!since.isEmpty() && last.section(QLatin1Char('|'), 1) == follows) {
+        const Result<QJsonObject> saved = co_await read(
+            access, QStringLiteral("/Items?userId=%1&recursive=true&limit=0&includeItemTypes=Audio,Playlist"
+                                   "&minDateLastSaved=%2")
+                        .arg(userOf(access), encoded(since)));
+        if (saved && countOf(saved.value()) == QLatin1StringView("0")) {
+            co_return last;
+        }
+    }
+    co_return now + QLatin1Char('|') + follows;
 }
 
 MusicService::Answer<QList<ServicePlaylist>> JellyfinService::playlists(ServiceAccess access)

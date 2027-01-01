@@ -71,6 +71,10 @@ struct ParsedAccountLibrary {
     // Home's layout as the service sent it ("homeLayout"), unread; Undefined
     // when absent. core::home::listedHomeLayout reads it.
     QJsonValue homeLayout = QJsonValue(QJsonValue::Undefined);
+    // What to ask with next time; empty when the service gives none.
+    QString mark;
+    // Nothing changed since the mark that was asked with: the rest is empty.
+    bool unchanged = false;
 };
 
 enum class PortablePreferenceKey {

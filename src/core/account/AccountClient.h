@@ -38,6 +38,8 @@ struct AccountCall {
     qint64 maxResponseBytes = 32 * 1024 * 1024;
     // Finish on the status and headers; the body is never read.
     bool headersOnly = false;
+    // For the library of a music service (services::GatewayCall::knownMark).
+    std::optional<QString> knownMark;
 };
 
 // The account service's HTTP API.
@@ -132,7 +134,8 @@ public:
     // Library sync (AccountSyncTransport). The library is asked for with
     // "?historyLimit=" LibraryHistoryLimit. Liking needs a valid track object
     // and unliking a remote id; otherwise nothing is sent (Unknown).
-    [[nodiscard]] QFuture<Result<ParsedAccountLibrary>> fetchLibrary(const QString& bearerSession) override;
+    [[nodiscard]] QFuture<Result<ParsedAccountLibrary>>
+    fetchLibrary(const QString& bearerSession, const std::optional<QString>& knownMark = std::nullopt) override;
     [[nodiscard]] QFuture<Result<void>> setLiked(const QString& bearerSession, const QByteArray& trackJson,
                                                  bool liked, const QString& remoteId) override;
     [[nodiscard]] QFuture<Result<QStringList>> postHistoryBatch(const QString& bearerSession,

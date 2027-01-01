@@ -26,6 +26,7 @@ using Answer = ServiceGateway::Answer;
 
 constexpr QLatin1StringView PlaylistsPath{"/v1/music/playlists"};
 constexpr QLatin1StringView PlaylistSongs{"tracks"};
+constexpr int NotModified = 304;
 
 // What one request is about. Held until the answer, the service with it.
 struct Request {
@@ -36,6 +37,7 @@ struct Request {
     QString path;
     QUrlQuery query;
     QJsonObject body;
+    std::optional<QString> knownMark;
 
     [[nodiscard]] QString queryValue(const QString& name) const
     {
@@ -106,12 +108,22 @@ Answer signOut(Request request)
 
 Answer library(Request request)
 {
+    // Asked first: a change during the read then shows the next time.
+    QString mark;
+    if (request.knownMark) {
+        const Result<QString> now = co_await request.service->libraryMark(request.access, *request.knownMark);
+        mark = now ? now.value() : QString();
+        if (!mark.isEmpty() && mark == *request.knownMark) {
+            co_return net::HttpResponse{NotModified, {}, {}};
+        }
+    }
     const Result<ServiceLibrary> found = co_await request.service->library(request.access);
     if (!found) {
         co_return found.failure();
     }
-    co_return answered(co_await async::inBackground(
-        [server = request.server, songs = found.value()]() { return libraryAnswer(server, songs); }));
+    QByteArray body = co_await async::inBackground(
+        [server = request.server, songs = found.value()]() { return libraryAnswer(server, songs); });
+    co_return net::HttpResponse{200, {{LibraryMarkHeader.toByteArray(), mark.toLatin1()}}, std::move(body)};
 }
 
 Answer like(Request request, QString songId, bool liked)
@@ -410,6 +422,7 @@ ServiceGateway::Answer ServiceGateway::answer(const AccountServer& server, const
     request.path = url.path(QUrl::FullyEncoded);
     request.query = QUrlQuery(url);
     request.body = objectFrom(call.jsonBody);
+    request.knownMark = call.knownMark;
     return handle(request);
 }
 

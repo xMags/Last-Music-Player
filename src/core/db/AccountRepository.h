@@ -96,6 +96,10 @@ public:
     // Every account's data, and the active context goes back to local only.
     [[nodiscard]] Result<void> clearAllAccountData();
 
+    // The same number twice means that nothing in the database changed between,
+    // this account's data or any other.
+    [[nodiscard]] qint64 changeCount() const { return m_connection.totalChanges(); }
+
     // AccountDataLifecycleStorage. The count is AccountOutboxRepository's;
     // removal is clearAccountData with LeaveInactive.
     [[nodiscard]] bool isAccountDataStoreReady() const noexcept override;

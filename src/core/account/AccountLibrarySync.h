@@ -63,4 +63,14 @@ struct AccountLibraryInputs {
 // copy is replaced). Equal digests mean the same library.
 [[nodiscard]] QByteArray accountLibraryFingerprint(const db::AccountLibrarySnapshot& library);
 
+struct BuiltLibrary {
+    db::AccountLibrarySnapshot snapshot;
+    // Fingerprints of the copy on this PC (empty without one) and of `snapshot`.
+    QByteArray storedBefore;
+    QByteArray built;
+};
+
+// Reads nothing but what it is given, so it can run on any thread.
+[[nodiscard]] BuiltLibrary builtFrom(const ParsedAccountLibrary& parsed, const AccountLibraryInputs& inputs);
+
 } // namespace lmp::core::account

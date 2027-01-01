@@ -138,6 +138,9 @@ private slots:
     void subsonicFailuresSayWhatHappened();
     void subsonicLibraryComesInPages();
     void olderSubsonicServersAreReadAlbumByAlbum();
+    void anUnchangedSubsonicLibraryIsNotReadAgain();
+    void aScanningSubsonicServerGivesNoMark();
+    void anUnchangedJellyfinLibraryIsNotReadAgain();
     void subsonicPlaylistIsEmptiedFromTheEnd();
     void playsToldAlreadyAreNotToldAgain();
     void jellyfinSongsAreReadAndConvertedWhenNeeded();
@@ -308,6 +311,107 @@ void TstMusicServices::olderSubsonicServersAreReadAlbumByAlbum()
     QVERIFY(library);
     QVERIFY(library.value().valid);
     QCOMPARE(library.value().tracks.size(), 2);
+}
+
+void TstMusicServices::anUnchangedSubsonicLibraryIsNotReadAgain()
+{
+    Rig rig(AccountServerKind::Subsonic);
+    const auto scriptMark = [&rig](const QString& likedSong) {
+        rig.transport.script(rest("getScanStatus"),
+                             subsonic({{QStringLiteral("scanStatus"),
+                                        QJsonObject{{QStringLiteral("lastScan"), QStringLiteral("2027-01-01T07:00:00Z")},
+                                                    {QStringLiteral("count"), 2}}}}));
+        rig.transport.script(rest("getAlbumList2"), subsonic({}));
+        rig.transport.script(rest("getStarred2"),
+                             subsonic({{QStringLiteral("starred2"),
+                                        QJsonObject{{QStringLiteral("song"),
+                                                     QJsonObject{{QStringLiteral("id"), likedSong}}}}}}));
+        rig.transport.script(rest("getPlaylists"), subsonic({}));
+    };
+    const auto scriptLibrary = [&rig]() {
+        rig.transport.script(rest("search3"), foundSongs(subsonicSongs(0, 2)));
+        rig.transport.script(rest("getPlaylists"), subsonic({}));
+    };
+
+    scriptMark(QStringLiteral("song 0"));
+    scriptLibrary();
+    const Result<ParsedAccountLibrary> first = resultOf(rig.client.fetchLibrary(rig.bearer, QString()));
+    QVERIFY(first);
+    QCOMPARE(first.value().tracks.size(), 2);
+    QVERIFY(!first.value().mark.isEmpty());
+
+    scriptMark(QStringLiteral("song 0"));
+    const Result<ParsedAccountLibrary> same = resultOf(rig.client.fetchLibrary(rig.bearer, first.value().mark));
+    QVERIFY(same);
+    QVERIFY(same.value().unchanged);
+
+    scriptMark(QStringLiteral("song 1"));
+    scriptLibrary();
+    const Result<ParsedAccountLibrary> liked = resultOf(rig.client.fetchLibrary(rig.bearer, first.value().mark));
+    QVERIFY(liked);
+    QVERIFY(!liked.value().unchanged);
+    QCOMPARE(liked.value().tracks.size(), 2);
+    QVERIFY(liked.value().mark != first.value().mark);
+}
+
+void TstMusicServices::aScanningSubsonicServerGivesNoMark()
+{
+    Rig rig(AccountServerKind::Subsonic);
+    rig.transport.script(rest("getScanStatus"),
+                         subsonic({{QStringLiteral("scanStatus"),
+                                    QJsonObject{{QStringLiteral("lastScan"), QStringLiteral("2027-01-01T07:00:00Z")},
+                                                {QStringLiteral("scanning"), true}}}}));
+    rig.transport.script(rest("search3"), foundSongs(subsonicSongs(0, 2)));
+    rig.transport.script(rest("getPlaylists"), subsonic({}));
+    const Result<ParsedAccountLibrary> library = resultOf(rig.client.fetchLibrary(rig.bearer, QString()));
+    QVERIFY(library);
+    QCOMPARE(library.value().tracks.size(), 2);
+    QVERIFY(library.value().mark.isEmpty());
+}
+
+void TstMusicServices::anUnchangedJellyfinLibraryIsNotReadAgain()
+{
+    Rig rig(AccountServerKind::Jellyfin);
+    const QString items = QStringLiteral("/home/Items");
+    const auto answerWith = [&rig, &items](const QJsonArray& songs, int total) {
+        rig.transport.script(items, FakeHttpTransport::ok(json({{QStringLiteral("Items"), songs},
+                                                                {QStringLiteral("TotalRecordCount"), total}})));
+    };
+    const QJsonArray song{QJsonObject{{QStringLiteral("Id"), QStringLiteral("a")}, {QStringLiteral("Name"), QStringLiteral("A")}}};
+    const auto scriptMark = [&](const QString& time) {
+        rig.transport.script(QStringLiteral("/home/GetUtcTime"),
+                             FakeHttpTransport::ok(json({{QStringLiteral("ResponseTransmissionTime"), time}})));
+        answerWith({}, 1);   // songs
+        answerWith({}, 0);   // playlists
+        answerWith(song, 1); // likes
+        answerWith(song, 1); // the last play
+    };
+
+    scriptMark(QStringLiteral("2027-01-01T07:00:00.0000000Z"));
+    answerWith(song, 1);
+    answerWith({}, 0);
+    const Result<ParsedAccountLibrary> first = resultOf(rig.client.fetchLibrary(rig.bearer, QString()));
+    QVERIFY(first);
+    QCOMPARE(first.value().tracks.size(), 1);
+    const QString mark = first.value().mark;
+    QVERIFY(!mark.isEmpty());
+
+    scriptMark(QStringLiteral("2027-01-01T08:00:00.0000000Z"));
+    answerWith({}, 0); // saved since
+    const Result<ParsedAccountLibrary> same = resultOf(rig.client.fetchLibrary(rig.bearer, mark));
+    QVERIFY(same);
+    QVERIFY(same.value().unchanged);
+    QCOMPARE(queryValue(rig.transport.requests.last(), QStringLiteral("minDateLastSaved")),
+             QStringLiteral("2027-01-01T07:00:00.0000000Z"));
+
+    scriptMark(QStringLiteral("2027-01-01T09:00:00.0000000Z"));
+    answerWith({}, 1); // one file's tags were edited
+    answerWith(song, 1);
+    answerWith({}, 0);
+    const Result<ParsedAccountLibrary> edited = resultOf(rig.client.fetchLibrary(rig.bearer, mark));
+    QVERIFY(edited);
+    QVERIFY(!edited.value().unchanged);
+    QCOMPARE(edited.value().tracks.size(), 1);
 }
 
 void TstMusicServices::subsonicPlaylistIsEmptiedFromTheEnd()

@@ -81,8 +81,10 @@ public:
         QString remoteId;
     };
 
-    QFuture<Result<ParsedAccountLibrary>> fetchLibrary(const QString& bearer) override
+    QFuture<Result<ParsedAccountLibrary>> fetchLibrary(const QString& bearer,
+                                                       const std::optional<QString>& knownMark) override
     {
+        marks.append(knownMark.value_or(QStringLiteral("none")));
         calls.append({QStringLiteral("library"), bearer, {}, false, {}});
         return library ? library() : answer(Result<ParsedAccountLibrary>(account::parseAccountLibrary("{\"tracks\":[]}")));
     }
@@ -121,6 +123,8 @@ public:
     std::function<QFuture<Result<PortablePreferences>>()> preferencesGet;
     std::function<QFuture<Result<PortablePreferences>>()> preferencesPut;
     QList<Call> calls;
+    // The mark each library call named.
+    QStringList marks;
 };
 
 class FakeNetwork final : public lmp::platform::INetworkStatus {
@@ -230,6 +234,8 @@ private slots:
     void libraryLaneStoresTheServiceLibrary();
     void anUnchangedLibraryIsNotStoredAgain();
     void aLocalChangeStoresTheLibraryAgain();
+    void aKnownLibraryIsNotReadAgain();
+    void aLikeMadeWhileTheLibraryIsJoinedStays();
     void theFingerprintSkipsOnlyWhatChangesOnEveryStore();
     void historyIsSentAndAcknowledged();
     void refusedPlayIsFoundBySplittingTheBatch();
@@ -390,7 +396,7 @@ void MusicSyncServiceTest::aLocalChangeStoresTheLibraryAgain()
     };
     QSignalSpy changed(&fixture.sync, &MusicSyncService::libraryChanged);
     for (int pull = 0; pull < 3; ++pull) {
-        QCOMPARE(fixture.run(fixture.sync.requestSync(Lane::Library)), std::optional<bool>(true));
+        QCOMPARE(fixture.run(fixture.sync.sync()), std::optional<bool>(true));
     }
     QCOMPARE(changed.count(), 2);
     // A like written here (not yet sent): the copy differs, so it is
@@ -405,6 +411,54 @@ void MusicSyncServiceTest::aLocalChangeStoresTheLibraryAgain()
     QCOMPARE(fixture.run(fixture.sync.requestSync(Lane::Library)), std::optional<bool>(true));
     QCOMPARE(changed.count(), 4);
     QCOMPARE(fixture.modes.accounts.loadAccountLibrary(kOwner)->tracks.size(), 2);
+}
+
+void MusicSyncServiceTest::aKnownLibraryIsNotReadAgain()
+{
+    SyncFixture fixture;
+    QVERIFY(fixture.enterAccountMode());
+    fixture.transport.library = [&fixture] {
+        ParsedAccountLibrary library;
+        library.unchanged = fixture.transport.marks.last() == QStringLiteral("m1");
+        if (!library.unchanged) {
+            library = account::parseAccountLibrary(libraryBody());
+            library.mark = QStringLiteral("m1");
+        }
+        return answer(Result<ParsedAccountLibrary>(library));
+    };
+    QSignalSpy changed(&fixture.sync, &MusicSyncService::libraryChanged);
+    for (int pull = 0; pull < 3; ++pull) {
+        QCOMPARE(fixture.run(fixture.sync.requestSync(Lane::Library)), std::optional<bool>(true));
+    }
+    QCOMPARE(fixture.transport.marks, QStringList({QString(), QStringLiteral("m1"), QStringLiteral("m1")}));
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(fixture.modes.accounts.loadAccountLibrary(kOwner)->tracks.size(), 2);
+
+    // Something was written here: the service's word alone is not enough.
+    const bool liked = fixture.modes.accounts.isAccountTrackLiked(kOwner, QStringLiteral("s1")).value_or(false);
+    QVERIFY(fixture.modes.accounts.updateAccountTrackLike(kOwner, QStringLiteral("s1"), !liked));
+    QCOMPARE(fixture.run(fixture.sync.requestSync(Lane::Library)), std::optional<bool>(true));
+    QCOMPARE(fixture.transport.marks.last(), QString());
+    QCOMPARE(changed.count(), 2);
+    QCOMPARE(fixture.modes.accounts.isAccountTrackLiked(kOwner, QStringLiteral("s1")).value_or(!liked), liked);
+}
+
+void MusicSyncServiceTest::aLikeMadeWhileTheLibraryIsJoinedStays()
+{
+    SyncFixture fixture;
+    QVERIFY(fixture.enterAccountMode());
+    fixture.transport.library = [] {
+        return answer(Result<ParsedAccountLibrary>(account::parseAccountLibrary(libraryBody())));
+    };
+    QCOMPARE(fixture.run(fixture.sync.requestSync(Lane::Library)), std::optional<bool>(true));
+    const bool liked = fixture.modes.accounts.isAccountTrackLiked(kOwner, QStringLiteral("s1")).value_or(false);
+
+    const QFuture<bool> sync = fixture.sync.requestSync(Lane::Library);
+    QCOMPARE(fixture.transport.marks.size(), 2);
+    QVERIFY(!sync.isFinished());
+    QVERIFY(fixture.outbox.enqueuePendingLike(likeRecord(QStringLiteral("s1"), !liked)));
+    QTRY_VERIFY(sync.isFinished());
+    QCOMPARE(fixture.modes.accounts.isAccountTrackLiked(kOwner, QStringLiteral("s1")).value_or(liked), !liked);
 }
 
 void MusicSyncServiceTest::theFingerprintSkipsOnlyWhatChangesOnEveryStore()

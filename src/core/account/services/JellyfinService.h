@@ -26,6 +26,7 @@ public:
     [[nodiscard]] QFuture<Result<void>> signOut(ServiceAccess access) override;
 
     [[nodiscard]] Answer<ServiceLibrary> library(ServiceAccess access) override;
+    [[nodiscard]] Answer<QString> libraryMark(ServiceAccess access, QString last) override;
     [[nodiscard]] QFuture<Result<void>> setLiked(ServiceAccess access, QString songId, bool liked) override;
     [[nodiscard]] QFuture<Result<void>> recordPlay(ServiceAccess access, ServicePlay play) override;
     [[nodiscard]] QFuture<Result<void>> clearHistory(ServiceAccess access) override;

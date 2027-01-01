@@ -252,7 +252,8 @@ QFuture<Result<net::HttpResponse>> AccountClient::send(const AccountCall& call)
         return m_services.answer(*m_server, {.method = call.method,
                                              .pathAndQuery = call.pathAndQuery,
                                              .bearerSession = call.bearerSession,
-                                             .jsonBody = call.jsonBody});
+                                             .jsonBody = call.jsonBody,
+                                             .knownMark = call.knownMark});
     }
 
     net::HttpRequest request;

@@ -11,6 +11,7 @@
 #include <QString>
 
 #include <memory>
+#include <optional>
 
 namespace lmp::core::account::services {
 
@@ -24,7 +25,12 @@ struct GatewayCall {
     QString pathAndQuery;
     QString bearerSession;
     QByteArray jsonBody;
+    // For the library: the mark of the one the caller has, or an empty one. The
+    // answer is 304 while nothing changed since, and carries a mark in LibraryMarkHeader.
+    std::optional<QString> knownMark;
 };
+
+inline constexpr QByteArrayView LibraryMarkHeader = "ETag";
 
 // Answers the account API's requests for a music service that has an API of
 // its own: reads the request, asks the service in its words, and writes what

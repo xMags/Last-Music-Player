@@ -288,4 +288,13 @@ QByteArray accountLibraryFingerprint(const db::AccountLibrarySnapshot& library)
     return digest.result();
 }
 
+BuiltLibrary builtFrom(const ParsedAccountLibrary& parsed, const AccountLibraryInputs& inputs)
+{
+    BuiltLibrary library;
+    library.snapshot = buildAccountLibrarySnapshot(parsed, inputs);
+    library.storedBefore = inputs.existing ? accountLibraryFingerprint(*inputs.existing) : QByteArray();
+    library.built = accountLibraryFingerprint(library.snapshot);
+    return library;
+}
+
 } // namespace lmp::core::account

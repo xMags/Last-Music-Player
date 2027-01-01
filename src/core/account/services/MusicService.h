@@ -113,6 +113,10 @@ public:
     [[nodiscard]] virtual QFuture<Result<void>> signOut(ServiceAccess access) = 0;
 
     [[nodiscard]] virtual Answer<ServiceLibrary> library(ServiceAccess access) = 0;
+    // A few small questions instead of the whole library: answers with `last`,
+    // an earlier answer of this call, while no song, like, play or playlist
+    // changed since, and with a new mark otherwise. Empty: cannot be told.
+    [[nodiscard]] virtual Answer<QString> libraryMark(ServiceAccess access, QString last) = 0;
     [[nodiscard]] virtual QFuture<Result<void>> setLiked(ServiceAccess access, QString songId, bool liked) = 0;
     [[nodiscard]] virtual QFuture<Result<void>> recordPlay(ServiceAccess access, ServicePlay play) = 0;
     [[nodiscard]] virtual QFuture<Result<void>> clearHistory(ServiceAccess access) = 0;

@@ -18,6 +18,7 @@
 using namespace lmp::core;
 using account::AccountClient;
 using account::AccountLibraryTrack;
+using account::AccountPlaylist;
 using account::AccountServer;
 using account::AccountServerAddress;
 using account::AccountServerKind;
@@ -77,6 +78,8 @@ private slots:
     void everySongPlaysAndMoves();
     void aStoppedDownloadGoesOn_data() { accountLife_data(); }
     void aStoppedDownloadGoesOn();
+    void aMarkFollowsEveryChange_data() { accountLife_data(); }
+    void aMarkFollowsEveryChange();
     void accountLife_data();
     void accountLife();
 };
@@ -134,6 +137,60 @@ void TstMusicServicesLive::everySongPlaysAndMoves()
         QTRY_VERIFY2_WITH_TIMEOUT(position > 20.1 && position < 25, qPrintable(song.track.title), 8000);
     }
     player.stop();
+}
+
+// The same mark while nothing happens, a new one for each like, play and playlist.
+void TstMusicServicesLive::aMarkFollowsEveryChange()
+{
+    QFETCH(AccountServerKind, kind);
+    QFETCH(QByteArray, variable);
+    const QStringList given = qEnvironmentVariable(variable.constData()).split(QLatin1Char('|'));
+    if (given.size() != 3) {
+        QSKIP("No server to test against.");
+    }
+    net::HttpClient http;
+    AccountClient client(http, PrivateConfig{});
+    const Result<AccountServer> server = resultOf(client.describeServer({.origin = given[0], .path = {}, .kind = kind}));
+    QVERIFY(server);
+    client.setServer(server.value());
+    const Result<QString> session = resultOf(client.signInWithPassword(given[1], given[2]));
+    QVERIFY(session);
+    const QString bearer = session.value();
+
+    const auto read = [&client, &bearer](const QString& mark) {
+        return resultOf(client.fetchLibrary(bearer, mark)).value();
+    };
+    QString mark = read(QString()).mark;
+    QVERIFY(!mark.isEmpty());
+    QVERIFY(read(mark).unchanged);
+    const auto isNoticed = [&read, &mark]() {
+        QTest::qWait(1500);
+        const ParsedAccountLibrary now = read(mark);
+        mark = now.mark;
+        return !now.unchanged && read(mark).unchanged;
+    };
+
+    const AccountLibraryTrack song = read(QString()).tracks.last();
+    QVERIFY(resultOf(client.setLiked(bearer, songBody(song), !song.liked, song.track.id)));
+    QVERIFY(isNoticed());
+    QVERIFY(resultOf(client.setLiked(bearer, songBody(song), song.liked, song.track.id)));
+    QVERIFY(isNoticed());
+
+    const QJsonArray events{QJsonObject{{QStringLiteral("eventId"), QStringLiteral("one")},
+                                        {QStringLiteral("track"), songObject(song)},
+                                        {QStringLiteral("positionSec"), 5}}};
+    const QByteArray batch = QJsonDocument(QJsonObject{{QStringLiteral("events"), events}}).toJson();
+    QVERIFY(resultOf(client.postHistoryBatch(bearer, batch, {QStringLiteral("one")})));
+    QVERIFY(isNoticed());
+
+    const QByteArray list = QJsonDocument(QJsonObject{{QStringLiteral("name"), QStringLiteral("Mark")},
+                                                      {QStringLiteral("tracks"), QJsonArray{songObject(song)}}})
+                                .toJson();
+    const Result<AccountPlaylist> playlist = resultOf(client.createPlaylist(bearer, list));
+    QVERIFY(playlist);
+    QVERIFY(isNoticed());
+    QVERIFY(resultOf(client.deletePlaylist(bearer, playlist.value().id)));
+    QVERIFY(isNoticed());
 }
 
 // A download stopped halfway ends up the same as one in a single go.

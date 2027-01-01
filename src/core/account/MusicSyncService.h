@@ -37,6 +37,8 @@ class AccountRepository;
 
 namespace lmp::core::account {
 
+struct AccountLibraryInputs;
+struct BuiltLibrary;
 class AccountSessionService;
 class AccountSyncTransport;
 
@@ -160,6 +162,12 @@ private:
     [[nodiscard]] QFuture<Outcome> pushPreferences();
     [[nodiscard]] QFuture<Outcome> pullPreferences();
     [[nodiscard]] QFuture<Outcome> pullLibrary();
+    [[nodiscard]] Outcome libraryPullFailed(const Failure& failure);
+    [[nodiscard]] AccountLibraryInputs libraryInputs() const;
+    [[nodiscard]] QFuture<Outcome> buildLibrary(const ParsedAccountLibrary& parsed, quint64 pull);
+    [[nodiscard]] Outcome storeLibrary(const ParsedAccountLibrary& parsed, const BuiltLibrary& library);
+    [[nodiscard]] Outcome keepLibrary(const QString& mark);
+    void rememberPull(const QString& mark);
 
     void setSafeError(const QString& message);
     void saveSyncError(const QString& code);
@@ -195,6 +203,10 @@ private:
     // the same again stores nothing and tells no view.
     QByteArray m_storedBefore;
     QByteArray m_builtLast;
+    // The service's mark of that library (ParsedAccountLibrary::mark), and the
+    // database's change count right after it was stored.
+    QString m_libraryMark;
+    qint64 m_changesAfterPull = -1;
     quint64 m_preferenceRevision = 0;
     QString m_lastSafeError;
     // Set while preferences from the service are written to the settings, so

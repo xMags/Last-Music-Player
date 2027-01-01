@@ -15,6 +15,7 @@
 #include <QFuture>
 #include <QHash>
 #include <QSet>
+#include <QtConcurrent>
 
 #include <algorithm>
 #include <utility>
@@ -474,93 +475,141 @@ QFuture<MusicSyncService::Outcome> MusicSyncService::pullLibrary()
         return ready(Outcome::Cancelled);
     }
     const quint64 pull = ++m_libraryPull;
-    return m_deps.transport.fetchLibrary(m_context->bearerSession)
-        .then(this, [this, pull](const Result<ParsedAccountLibrary>& result) {
+    // "Nothing changed on the service" is enough only while nothing was
+    // written here either since its last answer was stored.
+    const bool sameHere =
+        m_context->ownerId == m_homeLayoutOwner && m_deps.accounts.changeCount() == m_changesAfterPull;
+    return m_deps.transport.fetchLibrary(m_context->bearerSession, sameHere ? m_libraryMark : QString())
+        .then(this,
+              [this, pull](const Result<ParsedAccountLibrary>& result) {
+                  if (!isCurrent() || pull != m_libraryPull) {
+                      return ready(Outcome::Cancelled);
+                  }
+                  if (!result) {
+                      return ready(libraryPullFailed(result.failure()));
+                  }
+                  if (result.value().unchanged) {
+                      return ready(keepLibrary(m_libraryMark));
+                  }
+                  if (!result.value().valid) {
+                      setSafeError(tr("The account library response was not accepted."));
+                      saveSyncError(QStringLiteral("library-response"));
+                      return ready(Outcome::Failed);
+                  }
+                  return buildLibrary(result.value(), pull);
+              })
+        .unwrap();
+}
+
+MusicSyncService::Outcome MusicSyncService::libraryPullFailed(const Failure& failure)
+{
+    if (failure.kind == FailureKind::Unauthorized) {
+        return Outcome::Unauthorized;
+    }
+    if (isCancelled(failure)) {
+        return Outcome::Cancelled;
+    }
+    if (isTransient(failure)) {
+        scheduleRetry(Lane::Library, accountRetryDelay(recordLaneFailure(Lane::Library), retryAfter(failure)));
+    }
+    setSafeError(tr("The account library could not be refreshed. Cached data remains available."));
+    saveSyncError(QStringLiteral("library-request"));
+    return Outcome::Failed;
+}
+
+AccountLibraryInputs MusicSyncService::libraryInputs() const
+{
+    const QString owner = m_context->ownerId;
+    AccountLibraryInputs inputs;
+    inputs.ownerId = owner;
+    inputs.profile = m_deps.session.profile();
+    inputs.nowUtc = m_deps.nowUtc();
+    inputs.existing = m_deps.accounts.loadAccountLibrary(owner);
+    inputs.pendingLikes = m_deps.outbox.loadPendingLikes(owner, kAllRows, db::OutboxRows::All);
+    inputs.pendingEvents = m_deps.outbox.loadPendingPlaybackEvents(owner, kAllRows, db::OutboxRows::All);
+    inputs.broadcastsStayHere = m_deps.mode.builtInServiceSelected();
+    return inputs;
+}
+
+// Joining a large library takes a while, so that happens off this thread.
+QFuture<MusicSyncService::Outcome> MusicSyncService::buildLibrary(const ParsedAccountLibrary& parsed, quint64 pull)
+{
+    const qint64 readAt = m_deps.accounts.changeCount();
+    return QtConcurrent::run([parsed, inputs = libraryInputs()]() { return builtFrom(parsed, inputs); })
+        .then(this, [this, pull, parsed, readAt](const BuiltLibrary& built) {
             if (!isCurrent() || pull != m_libraryPull) {
                 return Outcome::Cancelled;
             }
-            if (!result) {
-                const Failure& failure = result.failure();
-                if (failure.kind == FailureKind::Unauthorized) {
-                    return Outcome::Unauthorized;
-                }
-                if (isCancelled(failure)) {
-                    return Outcome::Cancelled;
-                }
-                if (isTransient(failure)) {
-                    scheduleRetry(Lane::Library,
-                                  accountRetryDelay(recordLaneFailure(Lane::Library), retryAfter(failure)));
-                }
-                setSafeError(tr("The account library could not be refreshed. Cached data remains available."));
-                saveSyncError(QStringLiteral("library-request"));
-                return Outcome::Failed;
-            }
-            if (!result.value().valid) {
-                setSafeError(tr("The account library response was not accepted."));
-                saveSyncError(QStringLiteral("library-response"));
-                return Outcome::Failed;
-            }
-
-            core::PerfScope perf("synced library stored");
-            const QString owner = m_context->ownerId;
-            AccountLibraryInputs inputs;
-            inputs.ownerId = owner;
-            inputs.profile = m_deps.session.profile();
-            inputs.nowUtc = m_deps.nowUtc();
-            inputs.existing = m_deps.accounts.loadAccountLibrary(owner);
-            inputs.pendingLikes = m_deps.outbox.loadPendingLikes(owner, kAllRows, db::OutboxRows::All);
-            inputs.pendingEvents = m_deps.outbox.loadPendingPlaybackEvents(owner, kAllRows, db::OutboxRows::All);
-            inputs.broadcastsStayHere = m_deps.mode.builtInServiceSelected();
-            const db::AccountLibrarySnapshot snapshot = buildAccountLibrarySnapshot(result.value(), inputs);
-            // Nothing changed on either side since the last pull (no play,
-            // like or clearing here, the same library and Home from the
-            // service): the copy on this PC is already this library, so
-            // only the sync time is written and no view reads it all again.
-            // Coming back to the window pulls every half minute or so.
-            const QByteArray storedBefore = inputs.existing ? accountLibraryFingerprint(*inputs.existing) : QByteArray();
-            const QByteArray built = accountLibraryFingerprint(snapshot);
-            if (isCurrent() && owner == m_homeLayoutOwner && !storedBefore.isEmpty() && storedBefore == m_storedBefore
-                && built == m_builtLast && result.value().homeLayout == m_homeLayout) {
-                db::AccountSyncState state = m_deps.accounts.loadAccountSyncState(owner);
-                state.accountId = owner;
-                state.lastSuccessfulSyncUtc = inputs.nowUtc;
-                state.lastSafeErrorCode.clear();
-                if (!m_deps.accounts.saveAccountSyncState(state)) {
-                    setSafeError(tr("Could not save the synchronized account library."));
-                    saveSyncError(QStringLiteral("cache-write"));
-                    return Outcome::Failed;
-                }
-                resetLaneFailure(Lane::Library);
-                if (perf.enabled()) {
-                    perf.done(QStringLiteral("unchanged, %1 songs").arg(snapshot.tracks.size()));
-                }
-                return Outcome::Succeeded;
-            }
-            if (!isCurrent() || !m_deps.accounts.replaceAccountLibrary(owner, snapshot)) {
-                setSafeError(tr("Could not save the synchronized account library."));
-                saveSyncError(QStringLiteral("cache-write"));
-                return Outcome::Failed;
-            }
-            resetLaneFailure(Lane::Library);
-            m_homeLayout = result.value().homeLayout;
-            m_homeLayoutOwner = owner;
-            m_storedBefore = storedBefore;
-            m_builtLast = built;
-            m_historyCount = static_cast<int>(std::count_if(
-                snapshot.tracks.cbegin(), snapshot.tracks.cend(),
-                [](const db::AccountTrackSnapshot& track) { return !track.lastPlayedAtUtc.isEmpty(); }));
-            ++m_libraryRevision;
-            if (perf.enabled()) {
-                perf.done(QStringLiteral("%1 songs, %2 playlists, before the views read it")
-                              .arg(snapshot.tracks.size())
-                              .arg(snapshot.playlists.size()));
-            }
-            {
-                core::PerfScope views("views read the synced library");
-                emit libraryChanged();
-            }
-            return Outcome::Succeeded;
+            // A like or a play made meanwhile is in neither: join it again.
+            const bool sameHere = m_deps.accounts.changeCount() == readAt;
+            return storeLibrary(parsed, sameHere ? built : builtFrom(parsed, libraryInputs()));
         });
+}
+
+MusicSyncService::Outcome MusicSyncService::storeLibrary(const ParsedAccountLibrary& parsed, const BuiltLibrary& library)
+{
+    core::PerfScope perf("synced library stored");
+    const QString owner = m_context->ownerId;
+    // Nothing changed on either side since the last pull (no play, like or
+    // clearing here, the same library and Home from the service): the copy on
+    // this PC is already this library, so only the sync time is written and no
+    // view reads it all again. Coming back to the window pulls every half
+    // minute or so.
+    if (owner == m_homeLayoutOwner && !library.storedBefore.isEmpty() && library.storedBefore == m_storedBefore
+        && library.built == m_builtLast && parsed.homeLayout == m_homeLayout) {
+        if (perf.enabled()) {
+            perf.done(QStringLiteral("unchanged, %1 songs").arg(library.snapshot.tracks.size()));
+        }
+        return keepLibrary(parsed.mark);
+    }
+    if (!m_deps.accounts.replaceAccountLibrary(owner, library.snapshot)) {
+        setSafeError(tr("Could not save the synchronized account library."));
+        saveSyncError(QStringLiteral("cache-write"));
+        return Outcome::Failed;
+    }
+    resetLaneFailure(Lane::Library);
+    m_homeLayout = parsed.homeLayout;
+    m_homeLayoutOwner = owner;
+    m_storedBefore = library.storedBefore;
+    m_builtLast = library.built;
+    rememberPull(parsed.mark);
+    const QList<db::AccountTrackSnapshot>& tracks = library.snapshot.tracks;
+    m_historyCount = static_cast<int>(std::count_if(tracks.cbegin(), tracks.cend(), [](const db::AccountTrackSnapshot& track) {
+        return !track.lastPlayedAtUtc.isEmpty();
+    }));
+    ++m_libraryRevision;
+    if (perf.enabled()) {
+        perf.done(QStringLiteral("%1 songs, %2 playlists, before the views read it")
+                      .arg(tracks.size())
+                      .arg(library.snapshot.playlists.size()));
+    }
+    core::PerfScope views("views read the synced library");
+    emit libraryChanged();
+    return Outcome::Succeeded;
+}
+
+// The library here is still the service's.
+MusicSyncService::Outcome MusicSyncService::keepLibrary(const QString& mark)
+{
+    const QString owner = m_context->ownerId;
+    db::AccountSyncState state = m_deps.accounts.loadAccountSyncState(owner);
+    state.accountId = owner;
+    state.lastSuccessfulSyncUtc = m_deps.nowUtc();
+    state.lastSafeErrorCode.clear();
+    if (!m_deps.accounts.saveAccountSyncState(state)) {
+        setSafeError(tr("Could not save the synchronized account library."));
+        saveSyncError(QStringLiteral("cache-write"));
+        return Outcome::Failed;
+    }
+    resetLaneFailure(Lane::Library);
+    rememberPull(mark);
+    return Outcome::Succeeded;
+}
+
+void MusicSyncService::rememberPull(const QString& mark)
+{
+    m_libraryMark = mark;
+    m_changesAfterPull = m_deps.accounts.changeCount();
 }
 
 } // namespace lmp::core::account

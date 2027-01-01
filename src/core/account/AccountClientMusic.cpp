@@ -16,6 +16,8 @@ namespace lmp::core::account {
 
 namespace {
 
+constexpr int NotModified = 304;
+
 template <typename T>
 [[nodiscard]] QFuture<Result<T>> refused(const QString& detail)
 {
@@ -85,11 +87,13 @@ enum class SongTurn : quint8 { Now, Later };
 
 } // namespace
 
-QFuture<Result<ParsedAccountLibrary>> AccountClient::fetchLibrary(const QString& bearerSession)
+QFuture<Result<ParsedAccountLibrary>> AccountClient::fetchLibrary(const QString& bearerSession,
+                                                                  const std::optional<QString>& knownMark)
 {
-    const AccountCall call = makeCall(net::HttpMethod::Get,
+    AccountCall call = makeCall(net::HttpMethod::Get,
                                       QStringLiteral("/v1/music/library?historyLimit=%1").arg(LibraryHistoryLimit),
                                       bearerSession);
+    call.knownMark = knownMark;
     // The whole library arrives at once; it is parsed on the global thread
     // pool, off the GUI thread. The parse is pure and touches nothing shared;
     // the caller continues on its own context and decides whether the result
@@ -99,7 +103,14 @@ QFuture<Result<ParsedAccountLibrary>> AccountClient::fetchLibrary(const QString&
                                if (!response) {
                                    return response.failure();
                                }
-                               return parseAccountLibrary(response.value().body);
+                               ParsedAccountLibrary library;
+                               if (response.value().status == NotModified) {
+                                   library.unchanged = true;
+                                   return library;
+                               }
+                               library = parseAccountLibrary(response.value().body);
+                               library.mark = QString::fromLatin1(response.value().header(services::LibraryMarkHeader));
+                               return library;
                            });
 }
 

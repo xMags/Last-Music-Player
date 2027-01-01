@@ -211,6 +211,11 @@ int SqliteConnection::changes() const
     return sqlite3_changes(m_connection);
 }
 
+qint64 SqliteConnection::totalChanges() const
+{
+    return sqlite3_total_changes64(m_connection);
+}
+
 QString SqliteConnection::lastError() const
 {
     return m_connection != nullptr ? QString::fromUtf8(sqlite3_errmsg(m_connection)) : QString();

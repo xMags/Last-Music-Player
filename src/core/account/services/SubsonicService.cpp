@@ -1,5 +1,6 @@
 #include "core/account/services/SubsonicService.h"
 
+#include "core/account/services/ServiceAnswers.h"
 #include "core/async/Coroutine.h"
 
 #include <QCryptographicHash>
@@ -309,6 +310,43 @@ MusicService::Answer<ServiceLibrary> SubsonicService::library(ServiceAccess acce
     library.songs = co_await async::inBackground([found = items.value()]() { return songsOf(found); });
     library.playlists = lists.value();
     co_return library;
+}
+
+MusicService::Answer<QString> SubsonicService::libraryMark(ServiceAccess access, [[maybe_unused]] QString last)
+{
+    const Result<QJsonObject> scan = co_await ask(access, QStringLiteral("getScanStatus"));
+    const QJsonObject status =
+        scan ? scan.value().value(QLatin1StringView("scanStatus")).toObject() : QJsonObject();
+    // Without it, a changed file would go unnoticed.
+    const QString scannedAt = textOf(status, QLatin1StringView("lastScan"));
+    if (scannedAt.isEmpty() || status.value(QLatin1StringView("scanning")).toBool()) {
+        co_return QString();
+    }
+    Query newest;
+    newest.add(QLatin1StringView("type"), QStringLiteral("recent")).add(QLatin1StringView("size"), QStringLiteral("1"));
+    const Result<QJsonObject> played = co_await ask(access, QStringLiteral("getAlbumList2"), newest);
+    const Result<QJsonObject> liked = co_await ask(access, QStringLiteral("getStarred2"));
+    const Result<QJsonObject> lists = co_await ask(access, QStringLiteral("getPlaylists"));
+    if (!played || !liked || !lists) {
+        co_return QString();
+    }
+
+    QStringList parts{scannedAt, textOf(status, QLatin1StringView("count"))};
+    const auto add = [&parts](const QJsonObject& answer, QLatin1StringView list, QLatin1StringView entry,
+                              std::initializer_list<QLatin1StringView> fields) {
+        for (const QJsonObject& item : objectsOf(answer.value(list).toObject().value(entry))) {
+            for (const QLatin1StringView field : fields) {
+                parts.append(textOf(item, field));
+            }
+        }
+    };
+    add(played.value(), QLatin1StringView("albumList2"), QLatin1StringView("album"),
+        {Id, QLatin1StringView("played"), QLatin1StringView("playCount")});
+    add(liked.value(), QLatin1StringView("starred2"), Song, {Id});
+    add(lists.value(), QLatin1StringView("playlists"), QLatin1StringView("playlist"),
+        {Id, QLatin1StringView("name"), QLatin1StringView("comment"), QLatin1StringView("changed"),
+         QLatin1StringView("songCount")});
+    co_return markOf(parts);
 }
 
 MusicService::Answer<QList<ServicePlaylist>> SubsonicService::playlists(ServiceAccess access)
