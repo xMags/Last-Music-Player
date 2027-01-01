@@ -701,7 +701,8 @@ void SearchViewModel::refreshLanding()
     QList<CollectionCardModel::Card> tiles = broadcastTiles();
     const qsizetype places = CategoryTileCount - tiles.size();
     const std::optional<core::home::HomeLibrary> account = m_accountLibrary ? m_accountLibrary() : std::nullopt;
-    tiles.append(account ? accountTiles(*account, places) : libraryTiles(places));
+    const bool hasCatalogue = m_online && m_online();
+    tiles.append(account ? accountTiles(*account, places, hasCatalogue) : libraryTiles(places));
     m_categories.setCards(tiles);
     refreshMoreGenres();
 }
@@ -742,11 +743,12 @@ QList<CollectionCardModel::Card> SearchViewModel::libraryTiles(qsizetype places)
 }
 
 QList<CollectionCardModel::Card> SearchViewModel::accountTiles(const core::home::HomeLibrary& library,
-                                                               qsizetype places)
+                                                               qsizetype places, bool hasCatalogue)
 {
     // The library's genres as the reference ranks them (plays and likes
     // count), else its artists, then the default categories to fill two rows;
-    // every tile searches.
+    // every tile searches. Without a catalogue there is only the library: its
+    // genres open their pages, and a default category would find nothing.
     static const QStringList defaults{QStringLiteral("Pop"),   QStringLiteral("Hip-Hop"), QStringLiteral("Electronic"),
                                       QStringLiteral("Chill"), QStringLiteral("Bollywood"), QStringLiteral("Rock"),
                                       QStringLiteral("Indie"), QStringLiteral("R&B"),       QStringLiteral("Jazz"),
@@ -755,14 +757,15 @@ QList<CollectionCardModel::Card> SearchViewModel::accountTiles(const core::home:
     const QStringList genres = core::home::rankedValues(catalog, true);
     const bool byGenre = !genres.isEmpty();
     const QStringList own = (byGenre ? genres : core::home::rankedValues(catalog, false)).mid(0, places);
-    QStringList others = defaults;
+    QStringList others = hasCatalogue ? defaults : QStringList();
     others.removeIf([&own](const QString& genre) {
         return std::ranges::find(own, tileObjectOf(genre), &tileObjectOf) != own.cend();
     });
 
     QList<CollectionCardModel::Card> tiles;
+    const QLatin1StringView kind = byGenre && !hasCatalogue ? kGenreKind : kShortcutKind;
     for (const QString& title : core::home::fillLabels(own, others, static_cast<int>(places))) {
-        tiles.append(genreTile(kShortcutKind, title));
+        tiles.append(genreTile(kind, title));
     }
     return tiles;
 }

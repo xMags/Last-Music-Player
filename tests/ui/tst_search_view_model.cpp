@@ -199,6 +199,7 @@ private slots:
     void searchesAndWhatTheyLedToAreRemembered();
     void resultsComeInTabs();
     void categoriesOpenGenresOrSearch();
+    void anAccountWithoutACatalogueShowsOnlyItsOwnGenres();
     void cardsOpenTheirPages();
     void providerSongsJoinLocalResults();
     void melometaSongsFollowTheLibrarys();
@@ -470,6 +471,27 @@ void SearchViewModelTest::categoriesOpenGenresOrSearch()
     }
     m_search->openCategory(shortcut);
     QCOMPARE(m_search->query(), tiles->cardAt(shortcut).title);
+}
+
+void SearchViewModelTest::anAccountWithoutACatalogueShowsOnlyItsOwnGenres()
+{
+    Track song = m_player->song(QStringLiteral("Night Drive"));
+    song.genre = QStringLiteral("Rock");
+    bool hasCatalogue = false;
+    SearchViewModel search(SearchViewModel::Parts{
+        *m_source, *m_groups, *m_actions, *m_controller, *m_recent, *m_menu, *m_navigator,
+        [song] { return lmp::core::home::HomeLibrary{.history = {song}}; }, nullptr, [&hasCatalogue] { return hasCatalogue; }});
+
+    search.refreshLanding();
+    QCOMPARE(search.categories()->count(), 1);
+    search.openCategory(0);
+    QCOMPARE(m_navigator->current().param(QStringLiteral("kind")), QStringLiteral("genre"));
+    QCOMPARE(m_navigator->current().param(QStringLiteral("key")), QStringLiteral("Rock"));
+
+    hasCatalogue = true;
+    search.refreshLanding();
+    QCOMPARE(search.categories()->count(), SearchViewModel::CategoryTileCount);
+    QCOMPARE(search.categories()->cardAt(0).kind, QStringLiteral("shortcut"));
 }
 
 void SearchViewModelTest::cardsOpenTheirPages()

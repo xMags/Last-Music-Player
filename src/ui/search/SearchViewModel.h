@@ -250,7 +250,7 @@ private:
     // As many genres as there are places for.
     [[nodiscard]] QList<CollectionCardModel::Card> libraryTiles(qsizetype places);
     [[nodiscard]] static QList<CollectionCardModel::Card> accountTiles(const core::home::HomeLibrary& library,
-                                                                       qsizetype places);
+                                                                       qsizetype places, bool hasCatalogue);
     void refreshMoreGenres();
     void startSearch(quint64 generation, const QString& query);
     void searchStations(quint64 generation, const QString& query);
