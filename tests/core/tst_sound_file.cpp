@@ -283,6 +283,7 @@ private slots:
     void tagsAndCoverAreRead();
     void brokenFilesFail();
     void aCutOffFilePlaysAsFarAsItGoes();
+    void damagedFilesNeverStopTheApp();
     void aPlaylistLeadsNowhere();
     void extensionsAreKnownInAnyCase();
     void theSystemReadsItsOwnFormats();
@@ -663,6 +664,51 @@ void SoundFileTest::aCutOffFilePlaysAsFarAsItGoes()
     // The first of its three frames is whole.
     QVERIFY(samples.size() >= std::size_t{9000} * 2 && samples.size() < std::size_t{RampFrames} * 2);
     QCOMPARE(firstWrongFrame({samples.begin(), samples.begin() + 18000}, 2, 0), -1);
+}
+
+// FFmpeg itself ended the whole program at some of these: see third_party/ffmpeg/patches.
+void SoundFileTest::damagedFilesNeverStopTheApp()
+{
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    const auto playDamaged = [&folder](const QString& name, const QByteArray& content) {
+        QFile file(folder.filePath(name));
+        if (!file.open(QIODevice::WriteOnly) || file.write(content) != content.size()) {
+            return false;
+        }
+        file.close();
+        if (const auto sound = SoundFile::open(file.fileName())) {
+            [[maybe_unused]] const std::vector<float> samples = readToTheEnd(*sound.value());
+        }
+        return true;
+    };
+
+    int files = 0;
+    for (const char* place : {"ramp.au", "rare/court.wav"}) {
+        for (const QFileInfo& entry : QFileInfo(sample(place)).dir().entryInfoList(QDir::Files)) {
+            QFile whole(entry.filePath());
+            QVERIFY(whole.open(QIODevice::ReadOnly));
+            QByteArray content = whole.readAll();
+            for (qsizetype position = 64; position < content.size(); position += 97) {
+                content[position] = static_cast<char>(content[position] + position);
+            }
+            QVERIFY(playDamaged(entry.fileName(), content));
+            ++files;
+        }
+    }
+    QVERIFY(files > 50);
+
+    QFile adx(sample("tone.adx"));
+    QVERIFY(adx.open(QIODevice::ReadOnly));
+    QByteArray badHeader = adx.readAll();
+    badHeader[5] = 17;
+    QVERIFY(playDamaged(QStringLiteral("header.adx"), badHeader));
+
+    QFile vag(sample("tone.vag"));
+    QVERIFY(vag.open(QIODevice::ReadOnly));
+    QByteArray absurdRate = vag.readAll();
+    absurdRate.replace(16, 4, QByteArray::fromHex("7ffffff1"));
+    QVERIFY(playDamaged(QStringLiteral("rate.vag"), absurdRate));
 }
 
 // A file that names another one must not make the app open it.

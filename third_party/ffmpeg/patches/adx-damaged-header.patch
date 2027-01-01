@@ -1,0 +1,41 @@
+diff --git a/libavformat/adxdec.c b/libavformat/adxdec.c
+index b993679..bd460ee 100644
+--- a/libavformat/adxdec.c
++++ b/libavformat/adxdec.c
+@@ -35,6 +35,7 @@
+ typedef struct ADXDemuxerContext {
+     FFRawDemuxerContext rawctx;
+     int header_size;
++    int channels;
+ } ADXDemuxerContext;
+ 
+ static int adx_probe(const AVProbeData *p)
+@@ -62,7 +63,7 @@ static int adx_read_packet(AVFormatContext *s, AVPacket *pkt)
+     if (avio_feof(s->pb))
+         return AVERROR_EOF;
+ 
+-    size = BLOCK_SIZE * par->ch_layout.nb_channels;
++    size = BLOCK_SIZE * c->channels;
+ 
+     pkt->pos = avio_tell(s->pb);
+     pkt->stream_index = 0;
+@@ -80,8 +81,8 @@ static int adx_read_packet(AVFormatContext *s, AVPacket *pkt)
+         size = ret;
+     }
+ 
+-    pkt->duration = size / (BLOCK_SIZE * par->ch_layout.nb_channels);
+-    pkt->pts      = (pkt->pos - c->header_size) / (BLOCK_SIZE * par->ch_layout.nb_channels);
++    pkt->duration = size / (BLOCK_SIZE * c->channels);
++    pkt->pts      = (pkt->pos - c->header_size) / (BLOCK_SIZE * c->channels);
+ 
+     return 0;
+ }
+@@ -126,6 +127,8 @@ static int adx_read_header(AVFormatContext *s)
+ 
+     sti = ffstream(st);
+     par->ch_layout.nb_channels = channels;
++    /* A decoder that turns the header down sets the parameters to 0. */
++    c->channels = channels;
+     par->codec_type  = AVMEDIA_TYPE_AUDIO;
+     switch (par->extradata[4]) {
+     case 3:

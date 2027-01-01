@@ -23,6 +23,11 @@ constexpr int MostChannels = 2;
 
 // A file that has only shown damage by then holds no music.
 constexpr int DamagedPacketsToGiveUp = 200;
+// What a file can hold: DSD counts bytes of eight samples. A damaged one can
+// name any rate, and some of them keep the resampler busy forever.
+constexpr int SlowestStoredRateHz = 1'000;
+constexpr int FastestStoredRateHz = 6'000'000;
+
 // Where endless music stops when it doesn't say, and how long it fades before.
 constexpr double EndlessSeconds = 150.0;
 constexpr double FadeSeconds = 6.0;
@@ -32,6 +37,12 @@ constexpr double LongestCountSeconds = 24 * 3600.0;
 constexpr double WarmUpSeconds = 0.1;
 // A jump may land this far behind the wanted place before the slow, sure way is taken.
 constexpr double MostSecondsPastTarget = 0.02;
+
+[[nodiscard]] bool isSound(const AVFrame& frame)
+{
+    return frame.nb_samples > 0 && frame.ch_layout.nb_channels > 0 && frame.sample_rate >= SlowestStoredRateHz
+        && frame.sample_rate <= FastestStoredRateHz;
+}
 
 [[nodiscard]] int outputRateFor(int rate, AVCodecID codec)
 {
@@ -174,9 +185,12 @@ bool SoundFile::Decoder::decodeFrame()
     int damagedPackets = 0;
     while (true) {
         const int result = avcodec_receive_frame(m_codec.get(), m_frame.get());
+        if (result == 0 && isSound(*m_frame)) {
+            return true;
+        }
         if (result == 0) {
-            if (m_frame->nb_samples > 0 && m_frame->sample_rate > 0 && m_frame->ch_layout.nb_channels > 0) {
-                return true;
+            if (++damagedPackets >= DamagedPacketsToGiveUp) {
+                return false;
             }
             continue;
         }

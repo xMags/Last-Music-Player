@@ -12,6 +12,8 @@
     radio (third_party/ffmpeg/vcpkg).
 
     The source is the release from ffmpeg.org, checked against a fixed SHA-256.
+    Small corrections keep damaged files from stopping the app
+    (third_party/ffmpeg/patches).
     Its build needs a POSIX shell, make, pkgconf and nasm: install MSYS2 and run
     "pacman -S make diffutils pkgconf nasm", or point -MsysRoot and -Nasm at
     them. vcpkg comes with Visual Studio; -Vcpkg names another copy.
@@ -147,6 +149,9 @@ try {
         throw "'$Archive' is not the FFmpeg $Version source this app is built with (SHA-256 $hash)."
     }
     Invoke-Checked (Join-Path $env:SystemRoot 'System32\tar.exe') -xf $Archive -C $work
+    foreach ($patch in Get-ChildItem (Join-Path (Get-RepoRoot) 'third_party\ffmpeg\patches') -Filter *.patch) {
+        Invoke-Checked git -C (Join-Path $work "ffmpeg-$Version") apply --whitespace=nowarn $patch.FullName
+    }
 
     Enter-BuildEnvironment
     # The compiler's folder first: MSYS2 has a link.exe of its own.
