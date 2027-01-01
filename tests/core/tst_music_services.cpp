@@ -1,6 +1,7 @@
 #include "FakeHttpTransport.h"
 #include "core/account/AccountClient.h"
 #include "core/account/AccountUrlPolicy.h"
+#include "core/account/services/EmbyService.h"
 #include "core/account/services/ServiceAnswers.h"
 #include "core/account/services/ServiceLinks.h"
 #include "core/async/Coroutine.h"
@@ -146,6 +147,10 @@ private slots:
     void playsToldAlreadyAreNotToldAgain();
     void jellyfinSongsAreReadAndConvertedWhenNeeded();
     void jellyfinSignInNamesADevice();
+    void embyIsToldFromJellyfin();
+    void embyPlaysNameTheirSession();
+    void embyPlaylistsAreNeverEmptyInBetween();
+    void embyLyricsAreSubtitles();
     void otherRequestsAskNobody();
 };
 
@@ -531,6 +536,85 @@ void TstMusicServices::jellyfinSignInNamesADevice()
     QCOMPARE(kept.keys(), QStringList({QStringLiteral("device"), QStringLiteral("token"), QStringLiteral("user")}));
     QVERIFY(net::findHeader(rig.transport.requests.first().headers, "Authorization")
                 .contains(kept.value(QStringLiteral("device")).toString().toUtf8()));
+}
+
+void TstMusicServices::embyIsToldFromJellyfin()
+{
+    FakeHttpTransport transport;
+    AccountClient client(transport, PrivateConfig{});
+    const auto describedAs = [&](AccountServerKind kind, const char* info) {
+        transport.script(QStringLiteral("/System/Info/Public"), FakeHttpTransport::ok(info));
+        return resultOf(client.describeServer(
+            {.origin = QStringLiteral("https://music.example.com"), .path = QStringLiteral("/web/index.html"), .kind = kind}));
+    };
+    const char* emby = R"({"ServerName":"Den","Version":"4.10.3.0","Id":"1"})";
+    const char* jellyfin = R"({"ServerName":"Den","Version":"12.4","Id":"1","ProductName":"Jellyfin Server"})";
+    const Result<AccountServer> found = describedAs(AccountServerKind::Emby, emby);
+    QVERIFY(found);
+    QCOMPARE(found.value().kind, AccountServerKind::Emby);
+    QCOMPARE(found.value().path, QString());
+    QCOMPARE(found.value().name, QStringLiteral("Den"));
+    QVERIFY(!describedAs(AccountServerKind::Emby, jellyfin));
+    QVERIFY(!describedAs(AccountServerKind::Jellyfin, emby));
+}
+
+void TstMusicServices::embyPlaysNameTheirSession()
+{
+    Rig rig(AccountServerKind::Emby);
+    for (const char* path : {"/home/Sessions/Playing", "/home/Sessions/Playing/Stopped"}) {
+        rig.transport.script(QLatin1StringView(path), FakeHttpTransport::ok(""));
+    }
+    const QJsonObject song{{QStringLiteral("sourceUrl"), songLink(serverOf(AccountServerKind::Emby), QStringLiteral("7"))}};
+    const QJsonArray events{QJsonObject{{QStringLiteral("eventId"), QStringLiteral("one")},
+                                        {QStringLiteral("positionSec"), 5},
+                                        {QStringLiteral("track"), song}}};
+    const QByteArray batch = json({{QStringLiteral("events"), events}});
+    QVERIFY(resultOf(rig.client.postHistoryBatch(rig.bearer, batch, {QStringLiteral("one")})));
+    QCOMPARE(rig.transport.requests.size(), 2);
+    const auto sessionOf = [&rig](int request) {
+        return QJsonDocument::fromJson(rig.transport.requests.at(request).body)[QStringLiteral("PlaySessionId")].toString();
+    };
+    QVERIFY(!sessionOf(0).isEmpty());
+    QCOMPARE(sessionOf(1), sessionOf(0));
+}
+
+void TstMusicServices::embyPlaylistsAreNeverEmptyInBetween()
+{
+    Rig rig(AccountServerKind::Emby);
+    const QString entries = QStringLiteral("/home/Playlists/5/Items");
+    rig.transport.script(entries, FakeHttpTransport::ok(R"({"Items":[{"Id":"1","PlaylistItemId":"11"},{"Id":"2","PlaylistItemId":"12"}]})"));
+    rig.transport.script(entries, FakeHttpTransport::ok("{}"));
+    rig.transport.script(entries, FakeHttpTransport::ok(""));
+    const auto song = [](const QString& id) {
+        return QJsonObject{{QStringLiteral("sourceUrl"), songLink(serverOf(AccountServerKind::Emby), id)}};
+    };
+    const QJsonArray songs{song(QStringLiteral("2")), song(QStringLiteral("1"))};
+    QVERIFY(resultOf(rig.client.updatePlaylist(rig.bearer, QStringLiteral("5"), json({{QStringLiteral("tracks"), songs}}))));
+    QCOMPARE(rig.transport.requests.size(), 3);
+    QCOMPARE(rig.transport.requests.at(1).method, net::HttpMethod::Post);
+    QCOMPARE(queryValue(rig.transport.requests.at(1), QStringLiteral("ids")), QStringLiteral("2,1"));
+    QCOMPARE(rig.transport.requests.at(2).method, net::HttpMethod::Delete);
+    QCOMPARE(queryValue(rig.transport.requests.at(2), QStringLiteral("entryIds")), QStringLiteral("11,12"));
+}
+
+void TstMusicServices::embyLyricsAreSubtitles()
+{
+    FakeHttpTransport transport;
+    account::services::EmbyService service(transport);
+    const account::services::ServiceAccess access{.address = Address, .session = {{QStringLiteral("user"), QStringLiteral("u")}}};
+    const QByteArray found = R"({"Items":[{"Id":"6","MediaSources":[{"Id":"m6","MediaStreams":[)"
+                             R"({"Type":"Audio","Index":0},{"Type":"Subtitle","Index":1}]}]}]})";
+    transport.script(QStringLiteral("/home/Items"), FakeHttpTransport::ok(found));
+    transport.script(QStringLiteral("/home/Items/6/m6/Subtitles/1/Stream.js"),
+                     FakeHttpTransport::ok(R"({"TrackEvents":[{"Text":"One","StartPositionTicks":55000000},{"Text":"Two"}]})"));
+    const Result<account::services::ServiceLyrics> lyrics = resultOf(service.lyrics(access, QStringLiteral("6")));
+    QVERIFY(lyrics);
+    QCOMPARE(lyrics.value().plain, QStringLiteral("One\nTwo"));
+    QCOMPARE(lyrics.value().synced.size(), 1);
+    QCOMPARE(lyrics.value().synced.first().timeMs, 5500);
+
+    transport.script(QStringLiteral("/home/Items"), FakeHttpTransport::ok(R"({"Items":[{"Id":"6"}]})"));
+    QVERIFY(resultOf(service.lyrics(access, QStringLiteral("6"))).value().plain.isEmpty());
 }
 
 void TstMusicServices::otherRequestsAskNobody()

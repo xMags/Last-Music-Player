@@ -92,6 +92,7 @@ void TstMusicServicesLive::accountLife_data()
     QTest::addColumn<bool>("canClearHistory");
 
     QTest::newRow("Jellyfin") << AccountServerKind::Jellyfin << QByteArray("LMP_TEST_JELLYFIN") << true;
+    QTest::newRow("Emby") << AccountServerKind::Emby << QByteArray("LMP_TEST_EMBY") << true;
     QTest::newRow("Subsonic") << AccountServerKind::Subsonic << QByteArray("LMP_TEST_SUBSONIC") << false;
 }
 

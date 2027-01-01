@@ -20,6 +20,12 @@ SettingsGroup {
             iconName: "monitor-play"
         },
         Service {
+            kind: SourceModeViewModel.Emby
+            name: "Emby"
+            line: qsTr("Music from your Emby server")
+            iconName: "play-line"
+        },
+        Service {
             kind: SourceModeViewModel.Subsonic
             name: "Subsonic"
             line: qsTr("Navidrome and other Subsonic servers")

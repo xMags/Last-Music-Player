@@ -101,6 +101,13 @@ constexpr qint64 LargestCover = 12LL * 1024 * 1024;
     return song;
 }
 
+// Emby has only the time of any change.
+[[nodiscard]] QString lastChangeOf(const QJsonObject& playlist)
+{
+    const QString lastAdded = timeOf(playlist, QLatin1StringView("DateLastMediaAdded"));
+    return lastAdded.isEmpty() ? timeOf(playlist, QLatin1StringView("DateModified")) : lastAdded;
+}
+
 [[nodiscard]] QList<ServiceSong> songsOf(const QList<QJsonObject>& items)
 {
     QList<ServiceSong> songs;
@@ -177,13 +184,8 @@ QFuture<Result<void>> JellyfinService::tell(ServiceAccess access, HttpMethod met
 
 MusicService::Answer<AccountServer> JellyfinService::describe(AccountServerAddress address)
 {
-    // The page people copy the address from.
-    if (address.path.endsWith(QLatin1StringView("/web"))) {
-        address.path.chop(4);
-    }
-    ServiceRequest request;
-    request.url = address.origin + address.path + QStringLiteral("/System/Info/Public");
-    const Result<QJsonObject> answer = co_await askObject(m_transport, std::move(request));
+    address = withoutWebPage(std::move(address));
+    const Result<QJsonObject> answer = co_await publicInfo(address);
     if (!answer) {
         co_return answer.failure();
     }
@@ -191,14 +193,56 @@ MusicService::Answer<AccountServer> JellyfinService::describe(AccountServerAddre
     if (!product.contains(QLatin1StringView("Jellyfin"), Qt::CaseInsensitive)) {
         co_return Failure::of(FailureKind::InvalidResponse, QStringLiteral("not a Jellyfin server"));
     }
+    co_return serverAt(address, AccountServerKind::Jellyfin, answer.value(), QStringLiteral("Jellyfin"));
+}
+
+AccountServerAddress JellyfinService::withoutWebPage(AccountServerAddress address)
+{
+    for (const QLatin1StringView end : {QLatin1StringView("/index.html"), QLatin1StringView("/web")}) {
+        if (address.path.endsWith(end)) {
+            address.path.chop(end.size());
+        }
+    }
+    return address;
+}
+
+MusicService::Answer<QJsonObject> JellyfinService::publicInfo(AccountServerAddress address)
+{
+    ServiceRequest request;
+    request.url = address.origin + address.path + QStringLiteral("/System/Info/Public");
+    return askObject(m_transport, std::move(request));
+}
+
+AccountServer JellyfinService::serverAt(const AccountServerAddress& address, AccountServerKind kind,
+                                        const QJsonObject& publicInfo, const QString& product)
+{
     AccountServer server;
-    server.kind = AccountServerKind::Jellyfin;
+    server.kind = kind;
     server.origin = address.origin;
     server.path = address.path;
-    server.name = accountServerName(textOf(answer.value(), QLatin1StringView("ServerName")), QStringLiteral("Jellyfin"));
+    server.name = accountServerName(textOf(publicInfo, QLatin1StringView("ServerName")), product);
     server.passwordSignIn = true;
     server.features = {features::Lyrics, features::Related, features::DirectFiles};
-    co_return server;
+    return server;
+}
+
+MusicService::Answer<QString> JellyfinService::serverTime(ServiceAccess access)
+{
+    const Result<QJsonObject> time = co_await read(std::move(access), QStringLiteral("/GetUtcTime"));
+    if (!time) {
+        co_return time.failure();
+    }
+    co_return textOf(time.value(), QLatin1StringView("ResponseTransmissionTime"));
+}
+
+QString JellyfinService::songFields() const
+{
+    return QStringLiteral("Genres,DateCreated");
+}
+
+QString JellyfinService::tokenParameter() const
+{
+    return QStringLiteral("ApiKey");
 }
 
 MusicService::Answer<QJsonObject> JellyfinService::signIn(QString address, QString name, QString password)
@@ -262,7 +306,7 @@ MusicService::Answer<QList<QJsonObject>> JellyfinService::everySong(ServiceAcces
 MusicService::Answer<ServiceLibrary> JellyfinService::library(ServiceAccess access)
 {
     const Result<QList<QJsonObject>> items =
-        co_await everySong(access, QString(), QStringLiteral("Genres,DateCreated"));
+        co_await everySong(access, QString(), songFields());
     if (!items) {
         co_return items.failure();
     }
@@ -282,14 +326,14 @@ MusicService::Answer<QString> JellyfinService::libraryMark(ServiceAccess access,
 {
     const QString songs = QStringLiteral("/Items?userId=%1&recursive=true&enableImages=false&includeItemTypes=Audio")
                               .arg(userOf(access));
-    const Result<QJsonObject> time = co_await read(access, QStringLiteral("/GetUtcTime"));
+    const Result<QString> now = co_await serverTime(access);
     const Result<QJsonObject> all = co_await read(access, songs + QStringLiteral("&limit=0"));
     const Result<QJsonObject> lists = co_await read(
         access, QStringLiteral("/Items?userId=%1&recursive=true&limit=0&includeItemTypes=Playlist").arg(userOf(access)));
     const Result<QJsonObject> liked = co_await read(access, songs + QStringLiteral("&filters=IsFavorite&sortBy=SortName"));
     const Result<QJsonObject> played =
-        co_await read(access, songs + QStringLiteral("&sortBy=DatePlayed&sortOrder=Descending&limit=1"));
-    if (!time || !all || !lists || !liked || !played) {
+        co_await read(access, songs + QStringLiteral("&sortBy=DatePlayed&sortOrder=Descending&limit=1&fields=") + songFields());
+    if (!now || !all || !lists || !liked || !played) {
         co_return QString();
     }
 
@@ -305,10 +349,9 @@ MusicService::Answer<QString> JellyfinService::libraryMark(ServiceAccess access,
     for (const QJsonObject& song : objectsOf(liked.value().value(Items))) {
         parts.append(textOf(song, Id));
     }
-    const QString now = textOf(time.value(), QLatin1StringView("ResponseTransmissionTime"));
     const QString follows = markOf(parts);
     const QString since = last.section(QLatin1Char('|'), 0, 0);
-    if (now.isEmpty()) {
+    if (now.value().isEmpty()) {
         co_return QString();
     }
     if (!since.isEmpty() && last.section(QLatin1Char('|'), 1) == follows) {
@@ -320,14 +363,14 @@ MusicService::Answer<QString> JellyfinService::libraryMark(ServiceAccess access,
             co_return last;
         }
     }
-    co_return now + QLatin1Char('|') + follows;
+    co_return now.value() + QLatin1Char('|') + follows;
 }
 
 MusicService::Answer<QList<ServicePlaylist>> JellyfinService::playlists(ServiceAccess access)
 {
     const Result<QJsonObject> lists = co_await read(
         access, QStringLiteral("/Items?userId=%1&includeItemTypes=Playlist&recursive=true&fields=Overview,DateCreated,"
-                               "DateLastMediaAdded")
+                               "DateLastMediaAdded,DateModified")
                     .arg(userOf(access)));
     if (!lists) {
         co_return lists.failure();
@@ -340,7 +383,7 @@ MusicService::Answer<QList<ServicePlaylist>> JellyfinService::playlists(ServiceA
         ServicePlaylist playlist{.id = textOf(item, Id),
                                  .name = textOf(item, Name),
                                  .description = textOf(item, QLatin1StringView("Overview")),
-                                 .updatedAt = timeOf(item, QLatin1StringView("DateLastMediaAdded")),
+                                 .updatedAt = lastChangeOf(item),
                                  .songIds = {}};
         const Result<QJsonObject> songs = co_await read(
             access, QStringLiteral("/Playlists/%1/Items?userId=%2&enableImages=false").arg(playlist.id, userOf(access)));
@@ -483,7 +526,7 @@ MusicService::Answer<ServiceStream> JellyfinService::stream(ServiceAccess access
     }
     stream.url = access.address + QStringLiteral("/Audio/") + encoded(songId)
         + (isAsStored ? QStringLiteral("/stream?static=true") : QStringLiteral("/stream.flac?audioCodec=flac"))
-        + QStringLiteral("&ApiKey=") + encoded(textOf(access.session, TokenKey));
+        + QStringLiteral("&%1=").arg(tokenParameter()) + encoded(textOf(access.session, TokenKey));
     co_return stream;
 }
 
@@ -530,8 +573,8 @@ MusicService::Answer<QList<ServiceSong>> JellyfinService::related(ServiceAccess 
 {
     // The mix begins with the song itself.
     const Result<QJsonObject> mix = co_await read(
-        access, QStringLiteral("/Items/%1/InstantMix?userId=%2&limit=%3&fields=Genres,DateCreated")
-                    .arg(encoded(songId), userOf(access), QString::number(RelatedSongs + 1)));
+        access, QStringLiteral("/Items/%1/InstantMix?userId=%2&limit=%3&fields=%4")
+                    .arg(encoded(songId), userOf(access), QString::number(RelatedSongs + 1), songFields()));
     if (!mix) {
         co_return mix.failure();
     }

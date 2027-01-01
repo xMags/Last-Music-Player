@@ -13,7 +13,7 @@
 
 #include <optional>
 
-// A music service with an API of its own (Jellyfin, Subsonic) as an account of
+// A music service with an API of its own (Jellyfin, Emby, Subsonic) as an account of
 // this app. Each says the same few things in its own words; ServiceGateway
 // turns them into the answers the account API gives, so the rest of the app
 // does not know the difference.

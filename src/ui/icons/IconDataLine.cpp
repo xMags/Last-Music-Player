@@ -611,6 +611,11 @@ const std::vector<IconEntry>& lineIcons()
             {"M10 7.75a.75.75 0 0 1 1.142-.638l3.664 2.249a.75.75 0 0 1 0 1.278l-3.664 2.25a.75.75 0 0 1-1.142-.64z M12 17v4 M8 21h8 M4 3H20A2 2 0 0 1 22 5V15A2 2 0 0 1 20 17H4A2 2 0 0 1 2 15V5A2 2 0 0 1 4 3Z",
              IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
          }},
+        {"play-line",
+         {
+            {"M7 4.5v15l12-7.5z",
+             IconPaint::None, {}, IconPaint::Current, {}, 1.6, false, Qt::RoundCap, Qt::RoundJoin},
+         }},
         {"scroll",
          {
             {"M15 12h-5 M15 8h-5 M19 17V5a2 2 0 0 0-2-2H4 M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3",

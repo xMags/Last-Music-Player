@@ -32,6 +32,8 @@ namespace {
         return AccountServerKind::Jellyfin;
     case SourceModeViewModel::Service::Subsonic:
         return AccountServerKind::Subsonic;
+    case SourceModeViewModel::Service::Emby:
+        return AccountServerKind::Emby;
     case SourceModeViewModel::Service::BuiltIn:
     case SourceModeViewModel::Service::CompatibleServer:
         break;
@@ -231,6 +233,8 @@ SourceModeViewModel::Service SourceModeViewModel::service() const
         return Service::Jellyfin;
     case AccountServerKind::Subsonic:
         return Service::Subsonic;
+    case AccountServerKind::Emby:
+        return Service::Emby;
     case AccountServerKind::Compatible:
         break;
     }
@@ -246,6 +250,8 @@ QString SourceModeViewModel::serviceName() const
         return QStringLiteral("Jellyfin");
     case Service::Subsonic:
         return QStringLiteral("Subsonic");
+    case Service::Emby:
+        return QStringLiteral("Emby");
     case Service::CompatibleServer:
         break;
     }
@@ -348,6 +354,8 @@ QString SourceModeViewModel::describeFailureText(const core::Failure& failure, S
         return tr("That isn't a %1 server.").arg(QStringLiteral("Jellyfin"));
     case Service::Subsonic:
         return tr("That isn't a %1 server.").arg(QStringLiteral("Subsonic"));
+    case Service::Emby:
+        return tr("That isn't a %1 server.").arg(QStringLiteral("Emby"));
     case Service::BuiltIn:
     case Service::CompatibleServer:
         break;

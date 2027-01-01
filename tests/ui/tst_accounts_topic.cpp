@@ -232,6 +232,7 @@ void AccountsTopicTest::eachServiceSaysHowItIs()
     QVERIFY(find(QStringLiteral("Other server")));
     QVERIFY(find(QStringLiteral("Jellyfin")));
     QVERIFY(find(QStringLiteral("Subsonic")));
+    QVERIFY(find(QStringLiteral("Emby")));
     QVERIFY(find(QStringLiteral("Sign in"))->isEnabled());
     QVERIFY(find(QStringLiteral("Display name")));
 }

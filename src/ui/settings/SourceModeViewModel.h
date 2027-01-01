@@ -72,7 +72,7 @@ class SourceModeViewModel : public QObject {
 public:
     // What an account can be with. CompatibleServer speaks this app's own
     // account API.
-    enum class Service { BuiltIn, CompatibleServer, Jellyfin, Subsonic };
+    enum class Service { BuiltIn, CompatibleServer, Jellyfin, Subsonic, Emby };
     Q_ENUM(Service)
 
     struct Parts {

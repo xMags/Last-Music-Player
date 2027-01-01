@@ -92,7 +92,7 @@ Column {
     QuietText {
         width: parent.width
         topPadding: 6
-        text: qsTr("Not affiliated with Jellyfin, Navidrome or Subsonic.")
+        text: qsTr("Not affiliated with Emby, Jellyfin, Navidrome or Subsonic.")
         wrapMode: Text.WordWrap
     }
 }

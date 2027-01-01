@@ -1,5 +1,6 @@
 #include "core/account/services/ServiceGateway.h"
 
+#include "core/account/services/EmbyService.h"
 #include "core/account/services/JellyfinService.h"
 #include "core/account/services/ServiceAnswers.h"
 #include "core/account/services/ServiceHttp.h"
@@ -375,6 +376,7 @@ QString songFilesStart(const AccountServer& server)
 {
     switch (server.kind) {
     case AccountServerKind::Jellyfin:
+    case AccountServerKind::Emby:
         return server.address() + QStringLiteral("/Audio/");
     case AccountServerKind::Subsonic:
         return server.address() + QStringLiteral("/rest/stream.view?");
@@ -387,6 +389,7 @@ QString songFilesStart(const AccountServer& server)
 ServiceGateway::ServiceGateway(net::IHttpTransport& transport)
     : m_jellyfin(std::make_shared<JellyfinService>(transport))
     , m_subsonic(std::make_shared<SubsonicService>(transport))
+    , m_emby(std::make_shared<EmbyService>(transport))
 {
 }
 
@@ -397,6 +400,8 @@ std::shared_ptr<MusicService> ServiceGateway::serviceOf(AccountServerKind kind) 
         return m_jellyfin;
     case AccountServerKind::Subsonic:
         return m_subsonic;
+    case AccountServerKind::Emby:
+        return m_emby;
     case AccountServerKind::Compatible:
         break;
     }

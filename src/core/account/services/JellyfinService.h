@@ -12,7 +12,10 @@ namespace lmp::core::account::services {
 // header; only the address of a song, which the audio player opens, has the
 // token in its query. A play is told as a start and a stop, which is what
 // makes the server count it; the server always takes its own time for it.
-class JellyfinService final : public MusicService {
+//
+// Emby speaks the older form of the same API: EmbyService is this one with the
+// calls that differ.
+class JellyfinService : public MusicService {
 public:
     // The transport must outlive every request.
     explicit JellyfinService(net::IHttpTransport& transport)
@@ -46,13 +49,28 @@ public:
     [[nodiscard]] Answer<ServiceLyrics> lyrics(ServiceAccess access, QString songId) override;
     [[nodiscard]] Answer<QList<ServiceSong>> related(ServiceAccess access, QString songId) override;
 
-private:
+protected:
     [[nodiscard]] QFuture<Result<net::HttpResponse>> call(ServiceAccess access, net::HttpMethod method, QString path,
                                                           QJsonObject body = {});
     [[nodiscard]] Answer<QJsonObject> read(ServiceAccess access, QString pathAndQuery);
     // For a call whose answer says nothing more.
     [[nodiscard]] QFuture<Result<void>> tell(ServiceAccess access, net::HttpMethod method, QString path,
                                              QJsonObject body = {});
+    // What the server at this address says about itself to anyone.
+    [[nodiscard]] Answer<QJsonObject> publicInfo(AccountServerAddress address);
+    [[nodiscard]] static AccountServer serverAt(const AccountServerAddress& address, AccountServerKind kind,
+                                                const QJsonObject& publicInfo, const QString& product);
+    // People copy the address from the page they are on.
+    [[nodiscard]] static AccountServerAddress withoutWebPage(AccountServerAddress address);
+
+private:
+    // The server's own clock, as it writes times.
+    [[nodiscard]] virtual Answer<QString> serverTime(ServiceAccess access);
+    // What a song has to be asked for by name.
+    [[nodiscard]] virtual QString songFields() const;
+    // The query parameter that carries the sign-in in a song's address.
+    [[nodiscard]] virtual QString tokenParameter() const;
+
     [[nodiscard]] Answer<QList<QJsonObject>> everySong(ServiceAccess access, QString filter, QString fields);
     [[nodiscard]] Answer<QList<ServicePlaylist>> playlists(ServiceAccess access);
 

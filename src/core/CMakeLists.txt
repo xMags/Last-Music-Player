@@ -15,6 +15,8 @@ qt_add_library(lmp_core STATIC
     account/AccountLibrarySync.h
     account/AccountMusicContract.cpp
     account/AccountMusicContract.h
+    account/services/EmbyService.cpp
+    account/services/EmbyService.h
     account/services/JellyfinService.cpp
     account/services/JellyfinService.h
     account/services/MusicService.h

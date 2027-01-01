@@ -38,6 +38,7 @@ struct KindName {
 constexpr std::array kKindNames{
     KindName{AccountServerKind::Jellyfin, QLatin1StringView("jellyfin")},
     KindName{AccountServerKind::Subsonic, QLatin1StringView("subsonic")},
+    KindName{AccountServerKind::Emby, QLatin1StringView("emby")},
 };
 
 constexpr QLatin1StringView kKindKey{"kind"};

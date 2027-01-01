@@ -40,6 +40,10 @@
         <translation>आपके Jellyfin सर्वर का संगीत</translation>
     </message>
     <message>
+        <source>Music from your Emby server</source>
+        <translation>आपके Emby सर्वर का संगीत</translation>
+    </message>
+    <message>
         <source>Navidrome and other Subsonic servers</source>
         <translation>Navidrome और दूसरे Subsonic सर्वर</translation>
     </message>
@@ -4473,8 +4477,8 @@
         <translation>लाइसेंस और क्रेडिट</translation>
     </message>
     <message>
-        <source>Not affiliated with Jellyfin, Navidrome or Subsonic.</source>
-        <translation>Jellyfin, Navidrome या Subsonic से संबद्ध नहीं है।</translation>
+        <source>Not affiliated with Emby, Jellyfin, Navidrome or Subsonic.</source>
+        <translation>Emby, Jellyfin, Navidrome या Subsonic से संबद्ध नहीं है।</translation>
     </message>
 </context>
 <context>

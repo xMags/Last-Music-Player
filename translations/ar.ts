@@ -40,6 +40,10 @@
         <translation>موسيقى من خادم Jellyfin لديك</translation>
     </message>
     <message>
+        <source>Music from your Emby server</source>
+        <translation>موسيقى من خادم Emby لديك</translation>
+    </message>
+    <message>
         <source>Navidrome and other Subsonic servers</source>
         <translation>Navidrome وخوادم Subsonic الأخرى</translation>
     </message>
@@ -4553,8 +4557,8 @@
         <translation>التراخيص وحقوق المساهمين</translation>
     </message>
     <message>
-        <source>Not affiliated with Jellyfin, Navidrome or Subsonic.</source>
-        <translation>غير تابع لـ Jellyfin أو Navidrome أو Subsonic.</translation>
+        <source>Not affiliated with Emby, Jellyfin, Navidrome or Subsonic.</source>
+        <translation>غير تابع لـ Emby أو Jellyfin أو Navidrome أو Subsonic.</translation>
     </message>
 </context>
 <context>

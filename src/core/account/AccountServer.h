@@ -86,6 +86,7 @@ enum class AccountServerKind : quint8 {
     Compatible,
     Jellyfin,
     Subsonic,
+    Emby,
 };
 
 // A standard OAuth 2 browser sign-in on the server's own origin.

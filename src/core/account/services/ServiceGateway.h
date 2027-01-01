@@ -56,6 +56,7 @@ private:
 
     std::shared_ptr<MusicService> m_jellyfin;
     std::shared_ptr<MusicService> m_subsonic;
+    std::shared_ptr<MusicService> m_emby;
 };
 
 } // namespace lmp::core::account::services

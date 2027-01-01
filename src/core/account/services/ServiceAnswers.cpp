@@ -20,6 +20,8 @@ constexpr auto SessionEncoding = QByteArray::Base64UrlEncoding | QByteArray::Omi
         return QStringLiteral("jellyfin");
     case AccountServerKind::Subsonic:
         return QStringLiteral("subsonic");
+    case AccountServerKind::Emby:
+        return QStringLiteral("emby");
     case AccountServerKind::Compatible:
         break;
     }
