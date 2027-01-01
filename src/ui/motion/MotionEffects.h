@@ -35,13 +35,11 @@ class MotionEffects : public QObject {
     QML_UNCREATABLE("Provided by App.effects")
 
     // What blurred surfaces show through (BackdropBlur.source): the window's
-    // content under popups and dialogs; in full screen the whole player
-    // under dialogs, and only its backdrop under its own panels and menus.
-    // Set by the shell and the player.
+    // content under menus, and the full-screen player's backdrop under its
+    // panels and menus. Set by the shell and the player.
     Q_PROPERTY(QQuickItem* windowBackdrop READ windowBackdrop WRITE setWindowBackdrop NOTIFY backdropsChanged FINAL)
     Q_PROPERTY(QQuickItem* fullscreenBackdrop READ fullscreenBackdrop WRITE setFullscreenBackdrop NOTIFY backdropsChanged
                    FINAL)
-    Q_PROPERTY(QQuickItem* fullscreenPlayer READ fullscreenPlayer WRITE setFullscreenPlayer NOTIFY backdropsChanged FINAL)
 
 public:
     // A press older than this did not start the queue action that follows.
@@ -61,8 +59,6 @@ public:
     void setWindowBackdrop(QQuickItem* item);
     [[nodiscard]] QQuickItem* fullscreenBackdrop() const { return m_fullscreenBackdrop; }
     void setFullscreenBackdrop(QQuickItem* item);
-    [[nodiscard]] QQuickItem* fullscreenPlayer() const { return m_fullscreenPlayer; }
-    void setFullscreenPlayer(QQuickItem* item);
 
     Q_INVOKABLE void heartLiked(QObject* heart);
     Q_INVOKABLE void collectionSaved(QObject* button);
@@ -95,7 +91,6 @@ private:
     std::function<qint64()> m_now;
     QPointer<QQuickItem> m_windowBackdrop;
     QPointer<QQuickItem> m_fullscreenBackdrop;
-    QPointer<QQuickItem> m_fullscreenPlayer;
     QList<Target> m_targets;
     std::optional<Press> m_press;
 };

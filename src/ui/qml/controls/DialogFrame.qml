@@ -26,13 +26,8 @@ T.Popup {
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
 
     T.Overlay.modal: Rectangle {
+        // No blur: one this light leaves a halo around every letter.
         color: Theme.scrim
-
-        BackdropBlur {
-            z: -1
-            source: App.fullscreen?.open ? App.effects.fullscreenPlayer : App.effects.windowBackdrop
-            blurPx: 3
-        }
 
         Behavior on opacity {
             enabled: !Motion.reduced

@@ -120,7 +120,7 @@ Item {
 
         anchors.fill: parent
         visible: !App.fullscreen.open || fullscreenPlayer.raised < 1
-        // What menus and dialog backdrops blur.
+        // What menus blur.
         Component.onCompleted: App.effects.windowBackdrop = page
 
         // The left sidebar: the full height of the body, beside the title strip.

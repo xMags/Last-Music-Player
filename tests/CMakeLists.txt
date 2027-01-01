@@ -1093,7 +1093,7 @@ lmp_add_test(tst_stations_page
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
 lmp_add_test(tst_dialogs
-    SOURCES ui/tst_dialogs.cpp core/PlayerFixture.h core/FakeAudioPlayer.h core/FakePlaybackClock.h core/TempLibrary.h
+    SOURCES ui/tst_dialogs.cpp
     LIBS lmp_ui lmp_uiplugin Qt6::Quick)
 
 lmp_add_test(tst_card_menus

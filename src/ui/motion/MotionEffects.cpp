@@ -69,14 +69,6 @@ void MotionEffects::setFullscreenBackdrop(QQuickItem* item)
     }
 }
 
-void MotionEffects::setFullscreenPlayer(QQuickItem* item)
-{
-    if (m_fullscreenPlayer != item) {
-        m_fullscreenPlayer = item;
-        emit backdropsChanged();
-    }
-}
-
 void MotionEffects::heartLiked(QObject* heart)
 {
     if (heart != nullptr) {

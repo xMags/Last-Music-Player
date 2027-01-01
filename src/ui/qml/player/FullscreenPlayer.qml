@@ -47,10 +47,7 @@ Rectangle {
     color: Theme.fullscreenBackground
     clip: true
 
-    Component.onCompleted: {
-        App.effects.fullscreenPlayer = player
-        body.focusPlay()
-    }
+    Component.onCompleted: body.focusPlay()
 
     // Nothing behind the player reacts to the pointer.
     MouseArea {

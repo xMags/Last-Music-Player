@@ -175,16 +175,9 @@ T.Button {
                            : Math.max(control.flyoutEdge, box.y - control.flyoutGap - implicitHeight))
         }
 
-        // Anchored, the backdrop is clear; centred it dims and blurs.
+        // Anchored, the backdrop is clear; centred it dims.
         T.Overlay.modal: Rectangle {
             color: flyout.anchoredUnder ? "transparent" : Qt.rgba(0, 0, 0, 0.45)
-
-            BackdropBlur {
-                z: -1
-                visible: !flyout.anchoredUnder
-                source: App.effects.windowBackdrop
-                blurPx: 4
-            }
         }
 
         exit: PopupExit {}
