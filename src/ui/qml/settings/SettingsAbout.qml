@@ -88,4 +88,11 @@ Column {
         text: qsTr("Licenses and credits")
         enabled: false
     }
+
+    QuietText {
+        width: parent.width
+        topPadding: 6
+        text: qsTr("Not affiliated with Jellyfin, Navidrome or Subsonic.")
+        wrapMode: Text.WordWrap
+    }
 }

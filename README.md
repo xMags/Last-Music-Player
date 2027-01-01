@@ -132,4 +132,6 @@ This builds the app and starts it. [Building from source](docs/BUILDING.md) has 
 
 Last Music Player is free software under the [GNU General Public License v3.0](LICENSE). The parts made by others keep their own terms, listed in the [third-party notices](licenses/THIRD-PARTY-NOTICES.txt). The finished artwork in the released app is not part of this repository and is not covered by this license: all rights reserved.
 
+Last Music Player is an independent project. It is not affiliated with or endorsed by Jellyfin, Navidrome or Subsonic.
+
 <sub>The songs, artists and covers in the pictures are invented.</sub>
