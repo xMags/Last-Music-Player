@@ -2,8 +2,8 @@ import QtQuick
 import LastMusicPlayer
 
 // The playing song's quality in the player bar and the full-screen player: the
-// lossless mark and "Lossless" or "Hi-Res Lossless" on one line. A click opens a small
-// panel with the format and the way to its settings. It fades in once the
+// lossless mark and "Lossless" or "Hi-Res Lossless" on one line. A click opens a
+// dialog with the format and the way to its settings. It fades in once the
 // player reports the format and keeps its last words while it fades out, so
 // the text never changes under the fade.
 Item {
@@ -12,14 +12,17 @@ Item {
     // What to show; empty hides the badge.
     property string text: ""
     property string detail: ""
+    // What the quality means for the listener, in the dialog.
+    property string meaning: ""
     // In the full-screen player, which is dark in every theme.
     property bool onDark: false
     readonly property bool shown: badge.text !== ""
 
     property string shownText: ""
     property string shownDetail: ""
+    property string shownMeaning: ""
 
-    readonly property bool lit: hover.hovered || popover.visible
+    readonly property bool lit: hover.hovered || dialog.visible
     readonly property color ink: {
         if (badge.onDark)
             return badge.lit ? Theme.fullscreenText : Theme.fullscreenTimeText
@@ -28,24 +31,29 @@ Item {
 
     signal settingsRequested()
 
-    function togglePopover() {
-        if (popover.showing)
-            popover.close()
+    function toggleDialog() {
+        if (dialog.showing)
+            dialog.close()
         else if (badge.shown && badge.shownDetail !== "")
-            popover.open()
+            dialog.open()
     }
 
     onTextChanged: {
         if (badge.text === "") {
-            popover.close()
+            dialog.close()
             return
         }
         badge.shownText = badge.text
         badge.shownDetail = badge.detail
+        badge.shownMeaning = badge.meaning
     }
     onDetailChanged: {
         if (badge.text !== "")
             badge.shownDetail = badge.detail
+    }
+    onMeaningChanged: {
+        if (badge.text !== "")
+            badge.shownMeaning = badge.meaning
     }
 
     implicitWidth: label.implicitWidth
@@ -54,14 +62,14 @@ Item {
     visible: opacity > 0
 
     activeFocusOnTab: badge.shown
-    Keys.onReturnPressed: badge.togglePopover()
-    Keys.onEnterPressed: badge.togglePopover()
-    Keys.onSpacePressed: badge.togglePopover()
+    Keys.onReturnPressed: badge.toggleDialog()
+    Keys.onEnterPressed: badge.toggleDialog()
+    Keys.onSpacePressed: badge.toggleDialog()
 
     Accessible.role: Accessible.Button
     Accessible.name: badge.shownText
     Accessible.description: badge.shownDetail
-    Accessible.onPressAction: badge.togglePopover()
+    Accessible.onPressAction: badge.toggleDialog()
 
     Behavior on opacity {
         enabled: !Motion.reduced
@@ -110,16 +118,15 @@ Item {
 
     TapHandler {
         enabled: badge.shown && badge.shownDetail !== ""
-        onTapped: badge.togglePopover()
+        onTapped: badge.toggleDialog()
     }
 
-    QualityPopover {
-        id: popover
+    QualityDialog {
+        id: dialog
 
-        x: Math.round((badge.width - width) / 2)
-        y: -height - 8
         quality: badge.shownText
         format: badge.shownDetail
+        meaning: badge.shownMeaning
         onSettingsRequested: badge.settingsRequested()
     }
 }

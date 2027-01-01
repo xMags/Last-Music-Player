@@ -616,6 +616,7 @@ void PlayerBarViewModelTest::qualityLabelsLosslessAudioOnly()
     m_fixture->audio.start();
     QCOMPARE(m_bar->quality(), QStringLiteral("Hi-Res Lossless"));
     QCOMPARE(m_bar->qualityDetail(), QStringLiteral("24-bit · 96 kHz · FLAC"));
+    QVERIFY(m_bar->qualityMeaning().contains(QStringLiteral("more detail than a CD")));
     QVERIFY(changes.count() >= 1);
 
     m_player->next();
@@ -624,6 +625,7 @@ void PlayerBarViewModelTest::qualityLabelsLosslessAudioOnly()
     m_fixture->audio.format(make(AudioCodec::Flac, 16, 44100, 0));
     QCOMPARE(m_bar->quality(), QStringLiteral("Lossless"));
     QCOMPARE(m_bar->qualityDetail(), QStringLiteral("16-bit · 44.1 kHz · FLAC"));
+    QVERIFY(m_bar->qualityMeaning().contains(QStringLiteral("as good as a CD")));
 
     // Compressed audio gets no label and no detail.
     m_player->next();
@@ -631,6 +633,7 @@ void PlayerBarViewModelTest::qualityLabelsLosslessAudioOnly()
     m_fixture->audio.format(make(AudioCodec::Aac, 16, 44100, 320000));
     QCOMPARE(m_bar->quality(), QString());
     QCOMPARE(m_bar->qualityDetail(), QString());
+    QCOMPARE(m_bar->qualityMeaning(), QString());
 }
 
 QTEST_GUILESS_MAIN(PlayerBarViewModelTest)

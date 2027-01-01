@@ -199,6 +199,7 @@ Item {
                     onDark: true
                     text: App.playerBar.quality
                     detail: App.playerBar.qualityDetail
+                    meaning: App.playerBar.qualityMeaning
                     onSettingsRequested: {
                         App.fullscreen.close()
                         App.navigator.openSettings("playback")

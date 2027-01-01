@@ -270,7 +270,7 @@ set(LMP_UI_QML_FILES
     qml/player/PlayerBarButton.qml
     qml/player/PlayerTrackBlock.qml
     qml/player/QualityBadge.qml
-    qml/player/QualityPopover.qml
+    qml/player/QualityDialog.qml
     qml/player/PlayerTransport.qml
     qml/player/QueueArtGlow.qml
     qml/player/HistoryPanel.qml

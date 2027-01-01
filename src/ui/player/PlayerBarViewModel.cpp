@@ -155,6 +155,16 @@ QString PlayerBarViewModel::qualityDetail() const
     return core::audioFormatSummary(*shownFormat());
 }
 
+QString PlayerBarViewModel::qualityMeaning() const
+{
+    if (quality().isEmpty()) {
+        return {};
+    }
+    return core::audioQualityOf(*shownFormat()) == core::AudioQuality::HiResLossless
+        ? tr("Nothing is left out of the original, and it holds more detail than a CD.")
+        : tr("Nothing is left out of the original, so it sounds as good as a CD.");
+}
+
 bool PlayerBarViewModel::remote() const
 {
     return m_connect != nullptr && m_connect->isRemote();

@@ -4110,10 +4110,14 @@
     </message>
 </context>
 <context>
-    <name>QualityPopover</name>
+    <name>QualityDialog</name>
     <message>
-        <source>Audio Quality Settings</source>
-        <translation>Configurações de áudio</translation>
+        <source>Quality settings</source>
+        <translation>Configurações de qualidade</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
     </message>
 </context>
 <context>
@@ -7789,6 +7793,14 @@
     <message>
         <source>Hi-Res Lossless</source>
         <translation>Hi-Res Lossless</translation>
+    </message>
+    <message>
+        <source>Nothing is left out of the original, and it holds more detail than a CD.</source>
+        <translation>Nada do original se perde, e há mais detalhes do que em um CD.</translation>
+    </message>
+    <message>
+        <source>Nothing is left out of the original, so it sounds as good as a CD.</source>
+        <translation>Nada do original se perde, então o som é tão bom quanto o de um CD.</translation>
     </message>
     <message>
         <source>Search for something</source>

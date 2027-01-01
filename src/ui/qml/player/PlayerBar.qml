@@ -65,6 +65,7 @@ GlassSurface {
         anchors.verticalCenter: parent.verticalCenter
         text: !bar.idle && fits ? App.playerBar.quality : ""
         detail: App.playerBar.qualityDetail
+        meaning: App.playerBar.qualityMeaning
         onSettingsRequested: App.navigator.openSettings("playback")
     }
 

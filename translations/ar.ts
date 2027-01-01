@@ -4178,10 +4178,14 @@
     </message>
 </context>
 <context>
-    <name>QualityPopover</name>
+    <name>QualityDialog</name>
     <message>
-        <source>Audio Quality Settings</source>
-        <translation>إعدادات جودة الصوت</translation>
+        <source>Quality settings</source>
+        <translation>إعدادات الجودة</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>موافق</translation>
     </message>
 </context>
 <context>
@@ -7953,6 +7957,14 @@
     <message>
         <source>Hi-Res Lossless</source>
         <translation>عالي الدقة بلا فقدان</translation>
+    </message>
+    <message>
+        <source>Nothing is left out of the original, and it holds more detail than a CD.</source>
+        <translation>لا ينقص شيء من التسجيل الأصلي، وفيه تفاصيل أكثر من القرص المضغوط.</translation>
+    </message>
+    <message>
+        <source>Nothing is left out of the original, so it sounds as good as a CD.</source>
+        <translation>لا ينقص شيء من التسجيل الأصلي، لذا يبدو الصوت بجودة القرص المضغوط.</translation>
     </message>
     <message>
         <source>Search for something</source>

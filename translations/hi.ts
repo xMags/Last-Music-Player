@@ -4110,10 +4110,14 @@
     </message>
 </context>
 <context>
-    <name>QualityPopover</name>
+    <name>QualityDialog</name>
     <message>
-        <source>Audio Quality Settings</source>
-        <translation>ऑडियो क्वालिटी सेटिंग</translation>
+        <source>Quality settings</source>
+        <translation>गुणवत्ता सेटिंग</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>ठीक है</translation>
     </message>
 </context>
 <context>
@@ -7789,6 +7793,14 @@
     <message>
         <source>Hi-Res Lossless</source>
         <translation>हाई-रेज़ लॉसलेस</translation>
+    </message>
+    <message>
+        <source>Nothing is left out of the original, and it holds more detail than a CD.</source>
+        <translation>मूल रिकॉर्डिंग से कुछ भी नहीं छूटा है, और इसमें CD से ज़्यादा बारीकी है।</translation>
+    </message>
+    <message>
+        <source>Nothing is left out of the original, so it sounds as good as a CD.</source>
+        <translation>मूल रिकॉर्डिंग से कुछ भी नहीं छूटा है, इसलिए यह CD जितना ही अच्छा सुनाई देता है।</translation>
     </message>
     <message>
         <source>Search for something</source>

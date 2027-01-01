@@ -1,3 +1,6 @@
+#include "ui/motion/MotionEffects.h"
+#include "ui/shell/AppRoot.h"
+
 #include <QGuiApplication>
 #include <QObject>
 #include <QQmlComponent>
@@ -11,7 +14,7 @@
 
 Q_IMPORT_QML_PLUGIN(LastMusicPlayerPlugin)
 
-// The player bar's quality badge with its panel, and the Audio quality row
+// The player bar's quality badge with its dialog, and the Audio quality row
 // of Settings.
 class AudioQualityUiTest : public QObject {
     Q_OBJECT
@@ -19,13 +22,15 @@ class AudioQualityUiTest : public QObject {
 private slots:
     void init();
     void cleanup();
-    void thePanelLeadsToSettings();
+    void theDialogLeadsToSettings();
     void theChoiceFollowsTheSetting();
     void theRowShowsOnlyWhatApplies();
 
 private:
     [[nodiscard]] QQuickItem* item(const char* name) const;
 
+    lmp::ui::MotionEffects m_effects;
+    std::unique_ptr<lmp::ui::AppRoot> m_app;
     std::unique_ptr<QQmlEngine> m_engine;
     std::unique_ptr<QQuickWindow> m_window;
     std::unique_ptr<QObject> m_scene;
@@ -33,6 +38,8 @@ private:
 
 void AudioQualityUiTest::init()
 {
+    m_app = std::make_unique<lmp::ui::AppRoot>(lmp::ui::AppRoot::Parts{.effects = &m_effects});
+    lmp::ui::AppRoot::registerInstance(m_app.get());
     m_engine = std::make_unique<QQmlEngine>();
     m_window = std::make_unique<QQuickWindow>();
     m_window->resize(640, 480);
@@ -56,6 +63,7 @@ Item {
         y: 440
         text: "Lossless"
         detail: "16-bit · 44.1 kHz · ALAC"
+        meaning: "As good as a CD."
         onSettingsRequested: scene.settingsOpened += 1
     }
 
@@ -89,7 +97,7 @@ QQuickItem* AudioQualityUiTest::item(const char* name) const
     return m_scene->findChild<QQuickItem*>(QLatin1StringView(name));
 }
 
-void AudioQualityUiTest::thePanelLeadsToSettings()
+void AudioQualityUiTest::theDialogLeadsToSettings()
 {
     QQuickItem* badge = item("badge");
     QVERIFY(badge != nullptr);

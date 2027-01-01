@@ -98,6 +98,8 @@ class PlayerBarViewModel : public QObject {
     Q_PROPERTY(QString quality READ quality NOTIFY qualityChanged FINAL)
     // "24-bit · 96 kHz · FLAC" behind the label; empty when it is.
     Q_PROPERTY(QString qualityDetail READ qualityDetail NOTIFY qualityChanged FINAL)
+    // What the label means for the listener, in a sentence; empty when it is.
+    Q_PROPERTY(QString qualityMeaning READ qualityMeaning NOTIFY qualityChanged FINAL)
 
 public:
     // How far an episode's two arrows move.
@@ -147,6 +149,7 @@ public:
     [[nodiscard]] SleepTimerViewModel* sleepTimer() { return &m_sleepTimer; }
     [[nodiscard]] QString quality() const;
     [[nodiscard]] QString qualityDetail() const;
+    [[nodiscard]] QString qualityMeaning() const;
     // The menu that prepareMenu() fills.
     void setTrackMenu(TrackMenuController* trackMenu) { m_trackMenu = trackMenu; }
     // The song shown: the other device's while remote, else the player's.
