@@ -10,6 +10,7 @@
 #include "core/account/AccountSessionService.h"
 #include "core/account/AccountSessionState.h"
 #include "core/account/AccountSignOutCoordinator.h"
+#include "core/account/services/MusicService.h"
 #include "core/async/Result.h"
 #include "core/mode/ModeService.h"
 #include "core/mode/SourceMode.h"
@@ -187,6 +188,10 @@ void SourceModeViewModel::watchSignIn(quint64 attempt, const QFuture<core::Resul
             if (method != SignInMethod::Browser && failure.httpStatus == 401) {
                 setSignInError(method == SignInMethod::Key ? tr("That key didn't work.")
                                                            : tr("The name or password is wrong."));
+                return;
+            }
+            if (failure.detail == core::account::services::TrialEnded) {
+                setSignInError(tr("This server's Subsonic trial has ended."));
                 return;
             }
             if (failure.kind == core::FailureKind::RateLimited || failure.httpStatus == 429) {

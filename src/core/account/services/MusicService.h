@@ -19,6 +19,10 @@
 // does not know the difference.
 namespace lmp::core::account::services {
 
+// The detail of a failure: the server's owner has to pay before apps may connect.
+// Not an HTTP status, which would make the waiting likes and plays count as refused.
+inline constexpr QLatin1StringView TrialEnded{"subsonic trial ended"};
+
 struct ServiceSong {
     QString id;
     QString title;

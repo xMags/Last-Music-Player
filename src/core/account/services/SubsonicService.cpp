@@ -43,6 +43,7 @@ enum class SubsonicError : int {
     SignInConflict = 43,
     WrongApiKey = 44,
     NotAllowed = 50,
+    TrialOver = 60,
     NotFound = 70,
 };
 
@@ -60,6 +61,8 @@ enum class SubsonicError : int {
     case SubsonicError::NotAllowed:
         // Not 403: that would sign the account out, and only this one thing is refused.
         return Failure::of(FailureKind::NotAvailable, detail);
+    case SubsonicError::TrialOver:
+        return Failure::of(FailureKind::Unknown, TrialEnded);
     case SubsonicError::NotFound:
         return Failure::of(FailureKind::NotFound, detail, 404);
     }

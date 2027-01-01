@@ -114,6 +114,7 @@ private slots:
     void oneAccountAtATime();
     void signInOpensWhereItWasAskedFor();
     void jellyfinConnectsInItsOwnWindow();
+    void anEndedSubsonicTrialIsNamed();
     void theLabelTurnsOnlyThisPcOff();
     void playbackSetupReleasesEachDialogOnClose();
     void theSignInScreenGoesOnWithoutAnAccount();
@@ -305,6 +306,22 @@ void AccountsTopicTest::jellyfinConnectsInItsOwnWindow()
     for (const auto& request : std::as_const(transport.requests)) {
         QCOMPARE(request.url.host(), QStringLiteral("music.example.com"));
     }
+}
+
+void AccountsTopicTest::anEndedSubsonicTrialIsNamed()
+{
+    auto& transport = m_modes->session.transport;
+    const auto refusal = lmp::test::FakeHttpTransport::ok(
+        R"({"subsonic-response":{"status":"failed","version":"1.16.1","error":{"code":60}}})");
+    // Once to see what the server is, once to sign in.
+    transport.script(QStringLiteral("/rest/ping.view"), refusal);
+    transport.script(QStringLiteral("/rest/ping.view"), refusal);
+
+    m_source->connectWithPassword(lmp::ui::SourceModeViewModel::Service::Subsonic, QStringLiteral("songs.example.com"),
+                                  QStringLiteral("ada"), QStringLiteral("right"));
+
+    QTRY_COMPARE(m_source->signInError(), QStringLiteral("This server's Subsonic trial has ended."));
+    QVERIFY(!m_source->signedIn());
 }
 
 void AccountsTopicTest::theLabelTurnsOnlyThisPcOff()
