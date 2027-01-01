@@ -28,20 +28,8 @@
         <translation>साइन आउट करें</translation>
     </message>
     <message>
-        <source>Your library, playlists and likes on all your devices</source>
-        <translation>आपकी लाइब्रेरी, प्लेलिस्ट और पसंद आपके सभी डिवाइस पर</translation>
-    </message>
-    <message>
         <source>Sign in</source>
         <translation>साइन इन करें</translation>
-    </message>
-    <message>
-        <source>Your own server</source>
-        <translation>आपका अपना सर्वर</translation>
-    </message>
-    <message>
-        <source>Your library, from a media server you run</source>
-        <translation>आपकी लाइब्रेरी, आपके चलाए मीडिया सर्वर से</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -56,6 +44,18 @@
         <translation>Navidrome और दूसरे Subsonic सर्वर</translation>
     </message>
     <message>
+        <source>Other server</source>
+        <translation>दूसरा सर्वर</translation>
+    </message>
+    <message>
+        <source>Last Media Server and servers that work like it</source>
+        <translation>Last Media Server और उसके जैसे सर्वर</translation>
+    </message>
+    <message>
+        <source>Disconnect first to switch</source>
+        <translation>बदलने के लिए पहले डिस्कनेक्ट करें</translation>
+    </message>
+    <message>
         <source>Songs you keep in your Drive</source>
         <translation>आपकी Drive में रखे गाने</translation>
     </message>
@@ -64,12 +64,20 @@
         <translation>बाद में आएगा</translation>
     </message>
     <message>
+        <source>Invite only</source>
+        <translation>केवल आमंत्रण से</translation>
+    </message>
+    <message>
         <source>Disconnect from %1?</source>
         <translation>%1 से डिस्कनेक्ट करें?</translation>
     </message>
     <message>
         <source>Sign out of %1?</source>
         <translation>%1 से साइन आउट करें?</translation>
+    </message>
+    <message>
+        <source>Its music leaves this PC. Nothing is deleted on the server.</source>
+        <translation>इसका संगीत इस PC से हट जाएगा। सर्वर पर कुछ भी नहीं मिटेगा।</translation>
     </message>
     <message>
         <source>Your synced library will require signing in again on this device.</source>
@@ -802,6 +810,57 @@
     <message>
         <source>Stop</source>
         <translation>रोकें</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectDialog</name>
+    <message>
+        <source>Connect %1</source>
+        <translation>%1 कनेक्ट करें</translation>
+    </message>
+    <message>
+        <source>Server address</source>
+        <translation>सर्वर का पता</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>नाम</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>पासवर्ड</translation>
+    </message>
+    <message>
+        <source>API key</source>
+        <translation>API कुंजी</translation>
+    </message>
+    <message>
+        <source>Finish signing in with your browser</source>
+        <translation>अपने ब्राउज़र में साइन इन पूरा करें</translation>
+    </message>
+    <message>
+        <source>Use an API key</source>
+        <translation>API कुंजी का उपयोग करें</translation>
+    </message>
+    <message>
+        <source>Use the browser instead</source>
+        <translation>इसके बजाय ब्राउज़र का उपयोग करें</translation>
+    </message>
+    <message>
+        <source>Use a password instead</source>
+        <translation>इसके बजाय पासवर्ड का उपयोग करें</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>Connecting to %1</source>
+        <translation>%1 से कनेक्ट हो रहा है</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>कनेक्ट करें</translation>
     </message>
 </context>
 <context>
@@ -4791,40 +4850,8 @@
 <context>
     <name>SignInDialog</name>
     <message>
-        <source>YOUR SERVER</source>
-        <translation>आपका सर्वर</translation>
-    </message>
-    <message>
-        <source>Your library, from your own server.</source>
-        <translation>आपकी लाइब्रेरी, आपके अपने सर्वर से।</translation>
-    </message>
-    <message>
         <source>Your library, synced across every platform.</source>
         <translation>आपकी लाइब्रेरी, हर प्लैटफ़ॉर्म पर सिंक।</translation>
-    </message>
-    <message>
-        <source>SERVER ADDRESS</source>
-        <translation>सर्वर का पता</translation>
-    </message>
-    <message>
-        <source>Server address</source>
-        <translation>सर्वर का पता</translation>
-    </message>
-    <message>
-        <source>NAME</source>
-        <translation>नाम</translation>
-    </message>
-    <message>
-        <source>Name</source>
-        <translation>नाम</translation>
-    </message>
-    <message>
-        <source>PASSWORD</source>
-        <translation>पासवर्ड</translation>
-    </message>
-    <message>
-        <source>Password</source>
-        <translation>पासवर्ड</translation>
     </message>
     <message>
         <source>Open Magneto again</source>
@@ -4835,44 +4862,8 @@
         <translation>Magneto खाते से जारी रखें</translation>
     </message>
     <message>
-        <source>Signing in…</source>
-        <translation>साइन इन हो रहा है…</translation>
-    </message>
-    <message>
-        <source>Sign in</source>
-        <translation>साइन इन करें</translation>
-    </message>
-    <message>
-        <source>Checking server…</source>
-        <translation>सर्वर की जांच हो रही है…</translation>
-    </message>
-    <message>
-        <source>Open the browser again</source>
-        <translation>ब्राउज़र फिर से खोलें</translation>
-    </message>
-    <message>
-        <source>Continue in browser</source>
-        <translation>ब्राउज़र में जारी रखें</translation>
-    </message>
-    <message>
-        <source>Use the browser instead</source>
-        <translation>इसके बजाय ब्राउज़र इस्तेमाल करें</translation>
-    </message>
-    <message>
-        <source>Use a password instead</source>
-        <translation>इसके बजाय पासवर्ड इस्तेमाल करें</translation>
-    </message>
-    <message>
         <source>WAITING ON BROWSER</source>
         <translation>ब्राउज़र का इंतज़ार है</translation>
-    </message>
-    <message>
-        <source>SIGNING IN</source>
-        <translation>साइन इन हो रहा है</translation>
-    </message>
-    <message>
-        <source>SELF-HOSTED</source>
-        <translation>सेल्फ़-होस्टेड</translation>
     </message>
     <message>
         <source>INVITE ONLY</source>
@@ -4881,10 +4872,6 @@
     <message>
         <source>Continue without an account</source>
         <translation>अकाउंट के बिना आगे बढ़ें</translation>
-    </message>
-    <message>
-        <source>Your server&apos;s owner can send you an invite.</source>
-        <translation>आपके सर्वर के मालिक आपको न्योता भेज सकते हैं।</translation>
     </message>
     <message>
         <source>Need help signing in? &lt;a href=&quot;https://magnetofx.com/&quot;&gt;Contact Last Music Support&lt;/a&gt;</source>
@@ -8200,10 +8187,6 @@
         <translation>साइन इन नहीं है</translation>
     </message>
     <message>
-        <source>Unavailable in this build</source>
-        <translation>इस बिल्ड में उपलब्ध नहीं है</translation>
-    </message>
-    <message>
         <source>Account library</source>
         <translation>अकाउंट लाइब्रेरी</translation>
     </message>
@@ -8220,8 +8203,12 @@
         <translation>%1 के रूप में साइन इन है</translation>
     </message>
     <message>
-        <source>That name and password don&apos;t match.</source>
-        <translation>यह नाम और पासवर्ड मेल नहीं खाते।</translation>
+        <source>That key didn&apos;t work.</source>
+        <translation>वह कुंजी काम नहीं आई।</translation>
+    </message>
+    <message>
+        <source>The name or password is wrong.</source>
+        <translation>नाम या पासवर्ड गलत है।</translation>
     </message>
     <message>
         <source>Too many tries. Wait a few minutes and try again.</source>
@@ -8236,6 +8223,10 @@
         <translation>अपना नाम और पासवर्ड डालें।</translation>
     </message>
     <message>
+        <source>Enter your key.</source>
+        <translation>अपनी कुंजी दर्ज करें।</translation>
+    </message>
+    <message>
         <source>Enter your server&apos;s address.</source>
         <translation>अपने सर्वर का पता डालें।</translation>
     </message>
@@ -8246,6 +8237,10 @@
     <message>
         <source>Could not reach that server. Check the address.</source>
         <translation>उस सर्वर से संपर्क नहीं हो सका। पता जांचें।</translation>
+    </message>
+    <message>
+        <source>That isn&apos;t a %1 server.</source>
+        <translation>वह %1 सर्वर नहीं है।</translation>
     </message>
     <message>
         <source>That isn&apos;t a compatible music server.</source>

@@ -28,20 +28,8 @@
         <translation>Cerrar sesión</translation>
     </message>
     <message>
-        <source>Your library, playlists and likes on all your devices</source>
-        <translation>Tu biblioteca, playlists y Me gusta en todos tus dispositivos</translation>
-    </message>
-    <message>
         <source>Sign in</source>
         <translation>Iniciar sesión</translation>
-    </message>
-    <message>
-        <source>Your own server</source>
-        <translation>Tu propio servidor</translation>
-    </message>
-    <message>
-        <source>Your library, from a media server you run</source>
-        <translation>Tu biblioteca, desde un servidor multimedia tuyo</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -56,6 +44,18 @@
         <translation>Navidrome y otros servidores Subsonic</translation>
     </message>
     <message>
+        <source>Other server</source>
+        <translation>Otro servidor</translation>
+    </message>
+    <message>
+        <source>Last Media Server and servers that work like it</source>
+        <translation>Last Media Server y servidores que funcionan igual</translation>
+    </message>
+    <message>
+        <source>Disconnect first to switch</source>
+        <translation>Desconéctate primero para cambiar</translation>
+    </message>
+    <message>
         <source>Songs you keep in your Drive</source>
         <translation>Canciones que guardas en tu Drive</translation>
     </message>
@@ -64,12 +64,20 @@
         <translation>Más adelante</translation>
     </message>
     <message>
+        <source>Invite only</source>
+        <translation>Solo con invitación</translation>
+    </message>
+    <message>
         <source>Disconnect from %1?</source>
         <translation>¿Desconectar de %1?</translation>
     </message>
     <message>
         <source>Sign out of %1?</source>
         <translation>¿Cerrar la sesión de %1?</translation>
+    </message>
+    <message>
+        <source>Its music leaves this PC. Nothing is deleted on the server.</source>
+        <translation>Su música desaparece de este PC. No se borra nada en el servidor.</translation>
     </message>
     <message>
         <source>Your synced library will require signing in again on this device.</source>
@@ -802,6 +810,57 @@
     <message>
         <source>Stop</source>
         <translation>Detener</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectDialog</name>
+    <message>
+        <source>Connect %1</source>
+        <translation>Conectar %1</translation>
+    </message>
+    <message>
+        <source>Server address</source>
+        <translation>Dirección del servidor</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Contraseña</translation>
+    </message>
+    <message>
+        <source>API key</source>
+        <translation>Clave de API</translation>
+    </message>
+    <message>
+        <source>Finish signing in with your browser</source>
+        <translation>Termina de iniciar sesión en el navegador</translation>
+    </message>
+    <message>
+        <source>Use an API key</source>
+        <translation>Usar una clave de API</translation>
+    </message>
+    <message>
+        <source>Use the browser instead</source>
+        <translation>Usar el navegador</translation>
+    </message>
+    <message>
+        <source>Use a password instead</source>
+        <translation>Usar una contraseña</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Connecting to %1</source>
+        <translation>Conectando con %1</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Conectar</translation>
     </message>
 </context>
 <context>
@@ -4791,40 +4850,8 @@
 <context>
     <name>SignInDialog</name>
     <message>
-        <source>YOUR SERVER</source>
-        <translation>TU SERVIDOR</translation>
-    </message>
-    <message>
-        <source>Your library, from your own server.</source>
-        <translation>Tu biblioteca, desde tu propio servidor.</translation>
-    </message>
-    <message>
         <source>Your library, synced across every platform.</source>
         <translation>Tu biblioteca, sincronizada en todas las plataformas.</translation>
-    </message>
-    <message>
-        <source>SERVER ADDRESS</source>
-        <translation>DIRECCIÓN DEL SERVIDOR</translation>
-    </message>
-    <message>
-        <source>Server address</source>
-        <translation>Dirección del servidor</translation>
-    </message>
-    <message>
-        <source>NAME</source>
-        <translation>NOMBRE</translation>
-    </message>
-    <message>
-        <source>Name</source>
-        <translation>Nombre</translation>
-    </message>
-    <message>
-        <source>PASSWORD</source>
-        <translation>CONTRASEÑA</translation>
-    </message>
-    <message>
-        <source>Password</source>
-        <translation>Contraseña</translation>
     </message>
     <message>
         <source>Open Magneto again</source>
@@ -4835,44 +4862,8 @@
         <translation>Continuar con la cuenta de Magneto</translation>
     </message>
     <message>
-        <source>Signing in…</source>
-        <translation>Iniciando sesión…</translation>
-    </message>
-    <message>
-        <source>Sign in</source>
-        <translation>Iniciar sesión</translation>
-    </message>
-    <message>
-        <source>Checking server…</source>
-        <translation>Comprobando servidor…</translation>
-    </message>
-    <message>
-        <source>Open the browser again</source>
-        <translation>Volver a abrir el navegador</translation>
-    </message>
-    <message>
-        <source>Continue in browser</source>
-        <translation>Continuar en el navegador</translation>
-    </message>
-    <message>
-        <source>Use the browser instead</source>
-        <translation>Usar el navegador</translation>
-    </message>
-    <message>
-        <source>Use a password instead</source>
-        <translation>Usar una contraseña</translation>
-    </message>
-    <message>
         <source>WAITING ON BROWSER</source>
         <translation>ESPERANDO AL NAVEGADOR</translation>
-    </message>
-    <message>
-        <source>SIGNING IN</source>
-        <translation>INICIANDO SESIÓN</translation>
-    </message>
-    <message>
-        <source>SELF-HOSTED</source>
-        <translation>SERVIDOR PROPIO</translation>
     </message>
     <message>
         <source>INVITE ONLY</source>
@@ -4881,10 +4872,6 @@
     <message>
         <source>Continue without an account</source>
         <translation>Continuar sin una cuenta</translation>
-    </message>
-    <message>
-        <source>Your server&apos;s owner can send you an invite.</source>
-        <translation>El propietario de tu servidor puede enviarte una invitación.</translation>
     </message>
     <message>
         <source>Need help signing in? &lt;a href=&quot;https://magnetofx.com/&quot;&gt;Contact Last Music Support&lt;/a&gt;</source>
@@ -8200,10 +8187,6 @@
         <translation>Sesión no iniciada</translation>
     </message>
     <message>
-        <source>Unavailable in this build</source>
-        <translation>No disponible en esta versión</translation>
-    </message>
-    <message>
         <source>Account library</source>
         <translation>Biblioteca de la cuenta</translation>
     </message>
@@ -8220,8 +8203,12 @@
         <translation>Sesión iniciada como %1</translation>
     </message>
     <message>
-        <source>That name and password don&apos;t match.</source>
-        <translation>Ese nombre y esa contraseña no coinciden.</translation>
+        <source>That key didn&apos;t work.</source>
+        <translation>Esa clave no funcionó.</translation>
+    </message>
+    <message>
+        <source>The name or password is wrong.</source>
+        <translation>El nombre o la contraseña no son correctos.</translation>
     </message>
     <message>
         <source>Too many tries. Wait a few minutes and try again.</source>
@@ -8236,6 +8223,10 @@
         <translation>Escribe tu nombre y tu contraseña.</translation>
     </message>
     <message>
+        <source>Enter your key.</source>
+        <translation>Introduce tu clave.</translation>
+    </message>
+    <message>
         <source>Enter your server&apos;s address.</source>
         <translation>Escribe la dirección de tu servidor.</translation>
     </message>
@@ -8246,6 +8237,10 @@
     <message>
         <source>Could not reach that server. Check the address.</source>
         <translation>No se pudo conectar con ese servidor. Comprueba la dirección.</translation>
+    </message>
+    <message>
+        <source>That isn&apos;t a %1 server.</source>
+        <translation>Ese no es un servidor de %1.</translation>
     </message>
     <message>
         <source>That isn&apos;t a compatible music server.</source>

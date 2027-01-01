@@ -28,20 +28,8 @@
         <translation>تسجيل الخروج</translation>
     </message>
     <message>
-        <source>Your library, playlists and likes on all your devices</source>
-        <translation>مكتبتك وقوائم التشغيل وإعجاباتك على كل أجهزتك</translation>
-    </message>
-    <message>
         <source>Sign in</source>
         <translation>تسجيل الدخول</translation>
-    </message>
-    <message>
-        <source>Your own server</source>
-        <translation>خادمك الخاص</translation>
-    </message>
-    <message>
-        <source>Your library, from a media server you run</source>
-        <translation>مكتبتك من خادم وسائط تديره بنفسك</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -56,6 +44,18 @@
         <translation>Navidrome وخوادم Subsonic الأخرى</translation>
     </message>
     <message>
+        <source>Other server</source>
+        <translation>خادم آخر</translation>
+    </message>
+    <message>
+        <source>Last Media Server and servers that work like it</source>
+        <translation>Last Media Server والخوادم التي تعمل مثله</translation>
+    </message>
+    <message>
+        <source>Disconnect first to switch</source>
+        <translation>اقطع الاتصال أولاً للتبديل</translation>
+    </message>
+    <message>
         <source>Songs you keep in your Drive</source>
         <translation>الأغاني المحفوظة في Drive لديك</translation>
     </message>
@@ -64,12 +64,20 @@
         <translation>قريبًا</translation>
     </message>
     <message>
+        <source>Invite only</source>
+        <translation>بدعوة فقط</translation>
+    </message>
+    <message>
         <source>Disconnect from %1?</source>
         <translation>هل تريد قطع الاتصال بـ %1؟</translation>
     </message>
     <message>
         <source>Sign out of %1?</source>
         <translation>تسجيل الخروج من %1؟</translation>
+    </message>
+    <message>
+        <source>Its music leaves this PC. Nothing is deleted on the server.</source>
+        <translation>ستختفي موسيقاه من هذا الكمبيوتر. لن يُحذف أي شيء من الخادم.</translation>
     </message>
     <message>
         <source>Your synced library will require signing in again on this device.</source>
@@ -802,6 +810,57 @@
     <message>
         <source>Stop</source>
         <translation>إيقاف</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectDialog</name>
+    <message>
+        <source>Connect %1</source>
+        <translation>الاتصال بـ %1</translation>
+    </message>
+    <message>
+        <source>Server address</source>
+        <translation>عنوان الخادم</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>الاسم</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>كلمة المرور</translation>
+    </message>
+    <message>
+        <source>API key</source>
+        <translation>مفتاح API</translation>
+    </message>
+    <message>
+        <source>Finish signing in with your browser</source>
+        <translation>أكمل تسجيل الدخول في المتصفح</translation>
+    </message>
+    <message>
+        <source>Use an API key</source>
+        <translation>استخدام مفتاح API</translation>
+    </message>
+    <message>
+        <source>Use the browser instead</source>
+        <translation>استخدام المتصفح بدلاً من ذلك</translation>
+    </message>
+    <message>
+        <source>Use a password instead</source>
+        <translation>استخدام كلمة مرور بدلاً من ذلك</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Connecting to %1</source>
+        <translation>جارٍ الاتصال بـ %1</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>اتصال</translation>
     </message>
 </context>
 <context>
@@ -4871,40 +4930,8 @@
 <context>
     <name>SignInDialog</name>
     <message>
-        <source>YOUR SERVER</source>
-        <translation>خادمك</translation>
-    </message>
-    <message>
-        <source>Your library, from your own server.</source>
-        <translation>مكتبتك، من خادمك الخاص.</translation>
-    </message>
-    <message>
         <source>Your library, synced across every platform.</source>
         <translation>مكتبتك، متزامنة على كل أجهزتك.</translation>
-    </message>
-    <message>
-        <source>SERVER ADDRESS</source>
-        <translation>عنوان الخادم</translation>
-    </message>
-    <message>
-        <source>Server address</source>
-        <translation>عنوان الخادم</translation>
-    </message>
-    <message>
-        <source>NAME</source>
-        <translation>الاسم</translation>
-    </message>
-    <message>
-        <source>Name</source>
-        <translation>الاسم</translation>
-    </message>
-    <message>
-        <source>PASSWORD</source>
-        <translation>كلمة المرور</translation>
-    </message>
-    <message>
-        <source>Password</source>
-        <translation>كلمة المرور</translation>
     </message>
     <message>
         <source>Open Magneto again</source>
@@ -4915,44 +4942,8 @@
         <translation>المتابعة باستخدام حساب Magneto</translation>
     </message>
     <message>
-        <source>Signing in…</source>
-        <translation>جارٍ تسجيل الدخول…</translation>
-    </message>
-    <message>
-        <source>Sign in</source>
-        <translation>تسجيل الدخول</translation>
-    </message>
-    <message>
-        <source>Checking server…</source>
-        <translation>جارٍ التحقق من الخادم…</translation>
-    </message>
-    <message>
-        <source>Open the browser again</source>
-        <translation>فتح المتصفح مجددًا</translation>
-    </message>
-    <message>
-        <source>Continue in browser</source>
-        <translation>الاستمرار في المتصفح</translation>
-    </message>
-    <message>
-        <source>Use the browser instead</source>
-        <translation>استخدام المتصفح بدلًا من ذلك</translation>
-    </message>
-    <message>
-        <source>Use a password instead</source>
-        <translation>استخدام كلمة مرور بدلًا من ذلك</translation>
-    </message>
-    <message>
         <source>WAITING ON BROWSER</source>
         <translation>في انتظار المتصفح</translation>
-    </message>
-    <message>
-        <source>SIGNING IN</source>
-        <translation>جارٍ تسجيل الدخول</translation>
-    </message>
-    <message>
-        <source>SELF-HOSTED</source>
-        <translation>استضافة ذاتية</translation>
     </message>
     <message>
         <source>INVITE ONLY</source>
@@ -4961,10 +4952,6 @@
     <message>
         <source>Continue without an account</source>
         <translation>المتابعة من دون حساب</translation>
-    </message>
-    <message>
-        <source>Your server&apos;s owner can send you an invite.</source>
-        <translation>يمكن لمالك الخادم أن يرسل إليك دعوة.</translation>
     </message>
     <message>
         <source>Need help signing in? &lt;a href=&quot;https://magnetofx.com/&quot;&gt;Contact Last Music Support&lt;/a&gt;</source>
@@ -8376,10 +8363,6 @@
         <translation>لم يتم تسجيل الدخول</translation>
     </message>
     <message>
-        <source>Unavailable in this build</source>
-        <translation>غير متاح في هذا الإصدار</translation>
-    </message>
-    <message>
         <source>Account library</source>
         <translation>مكتبة الحساب</translation>
     </message>
@@ -8396,8 +8379,12 @@
         <translation>تم تسجيل الدخول باسم %1</translation>
     </message>
     <message>
-        <source>That name and password don&apos;t match.</source>
-        <translation>الاسم وكلمة المرور غير متطابقين.</translation>
+        <source>That key didn&apos;t work.</source>
+        <translation>لم يعمل هذا المفتاح.</translation>
+    </message>
+    <message>
+        <source>The name or password is wrong.</source>
+        <translation>الاسم أو كلمة المرور غير صحيحة.</translation>
     </message>
     <message>
         <source>Too many tries. Wait a few minutes and try again.</source>
@@ -8412,6 +8399,10 @@
         <translation>أدخل اسمك وكلمة المرور.</translation>
     </message>
     <message>
+        <source>Enter your key.</source>
+        <translation>أدخل مفتاحك.</translation>
+    </message>
+    <message>
         <source>Enter your server&apos;s address.</source>
         <translation>أدخل عنوان خادمك.</translation>
     </message>
@@ -8422,6 +8413,10 @@
     <message>
         <source>Could not reach that server. Check the address.</source>
         <translation>تعذّر الوصول إلى هذا الخادم. تحقق من العنوان.</translation>
+    </message>
+    <message>
+        <source>That isn&apos;t a %1 server.</source>
+        <translation>هذا ليس خادم %1.</translation>
     </message>
     <message>
         <source>That isn&apos;t a compatible music server.</source>
