@@ -4468,6 +4468,10 @@
         <source>Licenses and credits</source>
         <translation>Licencias y créditos</translation>
     </message>
+    <message>
+        <source>Not affiliated with Jellyfin, Navidrome or Subsonic.</source>
+        <translation>Sin relación con Jellyfin, Navidrome ni Subsonic.</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAppLanguageRow</name>
@@ -8201,6 +8205,10 @@
     <message>
         <source>The name or password is wrong.</source>
         <translation>El nombre o la contraseña no son correctos.</translation>
+    </message>
+    <message>
+        <source>This server&apos;s Subsonic trial has ended.</source>
+        <translation>La prueba de Subsonic de este servidor ha terminado.</translation>
     </message>
     <message>
         <source>Too many tries. Wait a few minutes and try again.</source>

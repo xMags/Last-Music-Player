@@ -4548,6 +4548,10 @@
         <source>Licenses and credits</source>
         <translation>التراخيص وحقوق المساهمين</translation>
     </message>
+    <message>
+        <source>Not affiliated with Jellyfin, Navidrome or Subsonic.</source>
+        <translation>غير تابع لـ Jellyfin أو Navidrome أو Subsonic.</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAppLanguageRow</name>
@@ -8377,6 +8381,10 @@
     <message>
         <source>The name or password is wrong.</source>
         <translation>الاسم أو كلمة المرور غير صحيحة.</translation>
+    </message>
+    <message>
+        <source>This server&apos;s Subsonic trial has ended.</source>
+        <translation>انتهت الفترة التجريبية لـ Subsonic على هذا الخادم.</translation>
     </message>
     <message>
         <source>Too many tries. Wait a few minutes and try again.</source>
